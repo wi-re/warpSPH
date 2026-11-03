@@ -1,0 +1,221 @@
+# Native frontend operators: session handoff
+
+Status: prepared, not started. User decision, 3 November 2026: checkpoint the
+repositories and leave a handoff for a later sustained porting session. No new
+session, porting worktree or performance run is launched by this handoff.
+
+## Objective and starting point
+
+Port remaining frontend Warp numerical operations to native C++ CPU and
+CUDA/HIP GPU implementations, following the integrated core's architecture and
+measurement setup. Reuse existing native core operations before adding new
+ones. Preserve numerical methods, public results, integrator semantics and
+particle/neighbor identities. Begin with CPU and one GPU; distributed scaling
+and index-width performance tuning follow numerical qualification.
+
+Start from current main in a fresh `codex/native-frontend-operators` frontend
+worktree. Create a paired core worktree only where shared infrastructure changes
+are necessary. Do not resume the old `/tmp/warpsph-native-071` source pair:
+its source pins predate the native-core merge and current performance fixes.
+The permanent native-backend worktree is also not the current main baseline.
+
+Checkpoint source pins before this handoff commit:
+
+| Repository | Commit |
+| --- | --- |
+| Frontend source/gallery checkpoint | `f3c8bb9` |
+| Core | `2f9fc64` |
+| Integrators | `33df9b9` |
+| Plotting | `05caeb3` |
+| Remote | `f2dbd2f` |
+| Local benchmark research | `9458e44` |
+
+Core already has standard operators, CRK preparation, polynomial sums,
+meshless primals/closure, owned-row traversal and native search. The frontend
+remains mixed. `WARPSPHCORE_OPERATORS=native` selects core operators; it does
+not establish that frontend force/work, diffusion or reconstruction is native.
+Read current code and the newer owned-row reports: the earlier native 0.7.1
+integration report's rejection of chunked native operators was superseded.
+
+## Implementation structure
+
+Follow the module-owned pattern in
+`../warpSPHCore/src/warpSPHCore/crk/native`: Python adapters `nt_<operation>.py`,
+`native/sources.json`, and `csrc_<operation>/` translation units. Put shared
+pair physics in templated headers, using the core's query/reference, field,
+kernel, neighborhood and execution abstractions. CPU and GPU traversal should
+consume the same interaction/accumulator definitions. Keep Torch binding and
+validation separate from numerical interaction code.
+
+Relevant reusable core infrastructure:
+
+- `src/warpSPHCore/native/csrc/execution/` for traversal, field access,
+  CSR views, CPU/GPU execution and cooperative reductions.
+- `src/warpSPHCore/native/_row_dispatch.py` for launch records and explicit
+  query/reference/chunk/row-start roles, including owned-row output exchange.
+- `src/warpSPHCore/native/_sources.py` for manifest discovery and source
+  digests; discovery explicitly supports frontend `modules/crk/native`.
+- `src/warpSPHCore/native/_build.py` and `_loader.py` for the existing
+  build/loading conventions, include paths, streams and HIP source preparation.
+- Core CMake, packaging manifests and native tests for portable CPU builds,
+  CUDA/HIP separation and installed/prebuilt versus development builds.
+
+Inventory decorators and their reachable helpers, not only `wp_*.py` filenames.
+The present static inventory finds 100 `@wp.kernel` definitions in 65 frontend
+files, including factories; many important kernels live in `accel.py`,
+`work.py`, `flux.py` and similar modules. Classify reachable production kernels,
+tests/helpers, already-native calls and genuinely backend-specific interfaces.
+
+Use explicit backend selection. Partial mixed execution is valid during the
+port but must be reported as mixed with actual dispatch counts. An unsupported
+explicit native request must not silently run Warp. Preserve existing AD/JVP
+contracts or report unsupported derivatives explicitly; primal parity alone
+does not qualify differentiable simulations. Do not change the default backend
+as an incidental part of a kernel conversion.
+
+## Ordered work packages
+
+1. Establish module build/dispatch scaffolding and an operator coverage table.
+   Port a complete CRK acceleration/work family first, sharing pair physics
+   between the force and compatible-work sweeps. Start with
+   `modules/crk/{accel,work,terms,partition,materialDensity}.py` and the
+   corresponding `modules/compSPH` work storage/reduction paths. Preserve
+   entropy partition, half-velocity estimates, retained pair work, material
+   options, wall/control variants and stage energy budgets.
+2. Port deltaSPH density diffusion, velocity dissipation and pressure force:
+   `modules/deltaSPH/{wp_densityDelta,wp_viscosityDelta,updates}.py`,
+   `modules/pressure`, and their shared dissipation/reconstruction helpers.
+   Retain masks, pressure signs, correction choices and boundary contributions.
+3. Route MFM/MFV geometry and rates through existing native core APIs wherever
+   equivalent. Port frontend-specific material-aware flux, limiter, primitive
+   updates and timestep/retry policies in `modules/meshless` and
+   `modules/reconstruction`. Core flux alone does not cover the frontend's
+   material/device-timestep variants. Preserve conservation, mass caps, closure
+   tolerances and retry behavior.
+4. Port adaptive-support and shifting families, then remaining EOS, shock,
+   dissipation, projection, surface-detection and boundary/ghost kernels in
+   measured cost order. Include kernels in sampling/evaluation and inline
+   factories in the coverage audit. Preserve support-change-triggered neighbor
+   rebuilds and ghost-to-boundary relations.
+5. Close complete solver routes, build/package coverage and the remaining
+   supported execution/derivative contracts. Record unported APIs explicitly.
+   Commit each coherent qualified family instead of one monolithic port.
+
+The first session should deliver the inventory/scaffolding and a qualified
+CRK force/work conversion with operator and complete-step measurements, then
+continue through the ordered families as time allows.
+
+## Particle ordering, integration and addressing
+
+Keep RHS results in input particle order. Preserve the established continuation
+and accepted-step finalization protocol for topology/permutation updates. A
+trial evaluation, RK stage or implicit/JFNK perturbation must not mutate the
+accepted state's layout behind the integrator. Test repeated RHS evaluation,
+rejected steps, topology adoption, UID export order and checkpoint/restart.
+
+Separate GPU ownership from storage capacity. Multi-GPU owned ranges and their
+exchange dependencies remain necessary even if native buffers no longer need
+Warp's signed-int32 array-extent splits. The current planner packs storage
+chunks first and assigns them to owners afterward; simply increasing its
+budget can leave owners empty. Ownership-first partitioning is separate work.
+
+Native execution can remove Warp-specific extent limits, but audit every
+layer: Python validators, counts/prefix scans, CSR views, retained pair
+buffers, flattened vector indexing, pointer arithmetic, launch dimensions and
+grid-stride loops. Use wide counts/offset arithmetic where required. Particle
+IDs and edge offsets are different widths; int32 IDs may remain appropriate
+with int64 edge offsets. Available memory and other API limits still apply.
+Do not claim large-neighborhood support from a dtype declaration alone.
+
+Preserve the existing bounded/owned-row route while qualifying a full native
+wide-offset CSR route. The present CRK128 one-chunk restriction is the shared
+policy's conservative three-scalar-per-edge guard, not proof that native
+hardware cannot store that list. Removing unnecessary guards and comparing
+wide CSR against 32-bit chunks are follow-up gates; index-width tuning must
+not delay the numerical port or silently narrow native arithmetic.
+
+## Correctness gates
+
+For each family, compare native outputs with the existing Warp reference and
+independent small analytical/Torch oracles where available. Cover applicable
+dimensions, FP32/FP64, empty/masked rows, distinct/equal populations, supports,
+materials and boundary cases. Check exact particle/index relationships and
+finite outputs; use existing numerical tolerances without relaxing them to
+pass a conversion. Different reductions need tolerance-based physics checks.
+
+Exercise CPU and CUDA, full CSR and 1/2/4 owned storage chunks, input/Morton
+order where supported, retained-list/rebuild cases, non-default streams and
+the relevant graph/AD contract. Keep expensive Cartesian coverage selective.
+Test dependent force/work and complete accepted trajectories, conservation,
+retries and restarts rather than only isolated pair formulas. Keep known
+projection precision failures recorded instead of reclassifying them as passes.
+
+Compile HIP using the core's supported toolchain path. Without an AMD device,
+report compile-only coverage; it is not ROCm runtime qualification. Keep any
+unsupported graph, distributed or derivative combinations explicit.
+
+## Reuse the measurement setup
+
+Read `../warpSPHCore/docs/regression/native_frontend_stages_2026_11_03.md`
+and the newer core merge/owned-row reports. The measured CRK acceleration/work
+and delta diffusion/pressure stages dominate the remaining mixed simulation.
+Use maintained core tools:
+
+- `scripts/benchmarks/bench_backends.py` and `native/`: standalone work versus
+  completed Torch/public-call cost, allocation/reuse and CPU/GPU measurements.
+- `bench_simulations.py --stage-profile`, `stage_timing.py` and
+  `plot_simulation_stages.py`: exclusive frontend stage/engine costs plus
+  matched uninstrumented controls. Do not sum nested inclusive ranges.
+- `bench_chunking.py`: identical fixed neighbor lists, exact per-row ID checks,
+  CSR/1/2/4 chunks and existing numerical output validation.
+- Frontend `benchmarks/performance/{run,steps,analyze}.py`: complete accepted
+  steps, separate RHS/profile runs and recorded compute flags/source pins.
+
+Measure CPU first (one thread, matched threads, then native thread scaling),
+then one GPU. Record affinity and actual native threading; Torch's thread
+count does not guarantee a native kernel's parallelism. Exclude compilation
+and setup, warm relevant rebuild paths, retain raw repetitions and distinguish
+ordinary steps, rebuild steps and cold-start effects. CUDA event intervals
+include host gaps; kernel-active time needs separate profiling. Run GPU timing
+sequentially without concurrent CPU benchmark campaigns.
+
+The newest few-chunk study uses Warp 1.19 via
+`PYTHONPATH=/tmp/warpsph-bench-warp119` in the existing `warp` Python environment,
+FP32, input order/eager, Torch threads4 and affinity `0,1,4,5`. Earlier core
+stage results used other pinned settings, including Warp 1.17; establish fresh
+matched baselines rather than combine their absolute timings. Compare the same
+physical EOS/support/Verlet choices across resolutions; in particular pin
+delta's sound speed rather than let requested timestep change the physics.
+
+The few-chunk result changes priorities: MFV128 scalar full-step overhead was
+about 3-7% in the longer control; current topology-selected cooperative defaults
+still cost about 35%. Fixed-list scalar gradient/CRK factors at 128 cubed were
+within 3% of CSR with 1/2/4 chunks. Large native workloads need their own launch
+policy measurements; do not transfer Warp's 32-lane small-chunk default.
+Operator batching and further Warp lane tuning are deferred for now.
+
+Retain source/compiler/runtime pins, build flags, precision, physical fixture,
+actual degree/chunk layouts, raw wall/event samples and actual backend dispatch.
+Use the existing UID-ordered saved-state comparisons. Label mixed execution,
+instrumentation overhead and unsupported combinations. Report regressions too;
+native implementation alone does not establish a speedup.
+
+## Evidence and checkpoint discipline
+
+Existing evidence under `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`:
+`native-frontend-stages-20261103`, `native-core-merge-20261103`, and
+`chunking/20261103-few-chunks`. Reproduction sources for the last study are in
+the local research Git repository at
+`core/research/native-backend/experiments/chunking/few-chunks`, commit `9458e44`.
+Read the per-study provenance; raw run directories are not source checkouts.
+
+Use `/tmp` for disposable probes, the research Git repository for retained
+campaign scripts, and fresh external evidence directories for timings/logs/
+traces/binaries. Ordinary builds and tests must not depend on these artifacts.
+Follow the core's `AGENTS.md`, including its staged-layout check before core
+commits. Preserve the Warp reference and commit qualified source/tests/docs in
+small steps with an updated coverage ledger and reproduction commands.
+
+This handoff authorizes no new remote run: the Isambard turbulence run stays
+stopped. No deployment, backend-default change or index-width tuning is needed
+to begin the operator port.

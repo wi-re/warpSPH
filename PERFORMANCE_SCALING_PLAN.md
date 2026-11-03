@@ -12,7 +12,18 @@ now, for comparison on an RTX 3090. The initial Warp suite is in
 [benchmarks/performance](benchmarks/performance/README.md), with source-tree
 workers in the core repository. Input/Morton storage and compute flags are
 explicit sweep axes. Short local CPU/CUDA qualification is authorized; the stopped
-Isambard run stays stopped. C++ and distributed scaling remain later phases.
+Isambard run stays stopped. Native frontend conversion has a separate handoff;
+distributed scaling follows single-device qualification.
+
+**3 November checkpoint:** the native core is now integrated. Local few-chunk
+qualification confirms that 1/2/4 substantial chunks have much less overhead
+than the benchmark's deliberately small 8M-edge chunks. The longer scalar
+MFV128 control measured roughly 3-7% overhead; its current cooperative defaults
+still cost about 35%. Native frontend operator conversion is the next priority;
+further Warp batching/lane tuning is deferred. The user requested a committed
+[native frontend handoff](NATIVE_FRONTEND_PORT_PLAN.md) for a later session,
+without starting that session now. CPU and single-GPU qualification remain the
+first gate; index-width tuning and distributed scaling follow.
 
 ## Questions the suite must answer
 
