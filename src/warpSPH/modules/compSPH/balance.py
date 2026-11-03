@@ -410,6 +410,7 @@ def computeCompSPHBalanceTermWarp(
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
     materialTable=None,
+    materialGammas=None,
 ):
     if adjacency is None or isinstance(adjacency, CompactHashMap):
         raise ValueError("This module requires an adjacency structure.")
@@ -462,14 +463,24 @@ def computeCompSPHBalanceTermWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            native = backend() == 'native'
+            selected = _COMPSPH_BALANCE_TERM
+            if native:
+                from .native.nt_balance import balance_spec
+                if materialTable is not None and materialGammas is None:
+                    raise NotImplementedError('Native material partitions require the Torch materialGammas table')
+                selected = balance_spec(selected)
+            table = ((materialGammas if materialGammas is not None else queryParticles.positions.new_empty(0)) if native
+                     else (materialTable if materialTable is not None else uniformMaterialTable(device)))
             return launchOperator(
-                _COMPSPH_BALANCE_TERM, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 queryEnergies=queryEnergies_, referenceEnergies=referenceEnergies_,
                 queryPressures=queryPressures_, referencePressures=referencePressures_,
                 pairWisePressureAccel=pairWise_pressureAccel, pairWiseViscosityAccel=pairWise_viscosityAccel,
                 energyScheme=wp.int32(energyScheme.value), dt=asScalarArg(dt, device=device),
-                materialTable=materialTable if materialTable is not None else uniformMaterialTable(device),
+                materialTable=table,
                 queryMaterials=queryParticles.materials if materialTable is not None else queryParticles.kinds,
                 referenceMaterials=referenceParticles.materials if materialTable is not None else referenceParticles.kinds,
                 gamma=asScalarArg(gamma if isinstance(gamma, torch.Tensor) else deviceConstant([float(gamma)], get_torch_precision(), device), device=device),

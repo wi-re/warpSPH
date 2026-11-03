@@ -165,18 +165,24 @@ def accumulateCRKWork(system,state,update,config,scheme,adjacency,stage,index,dt
             pw.consistent,pw.work=False,None
             return
         if not pw.consistent:return
+    from ...native import backend as select_backend
+    native = select_backend() == 'native'
     new=pw.work is None
     def prepare():
         work=workBuffer(pw,state,adjacency,reducing)
         half=state.velocities+.5*dt*update.dvdt
         timestep=torch.as_tensor(dt,device=state.positions.device,dtype=state.positions.dtype).reshape(1)
         table=materialRuntime(scheme,state.densities)
-        material=table.table if table is not None else uniformMaterialTable(state.positions.device)
+        material = ((table.gammas if table is not None else state.positions.new_empty(0)) if native
+                    else (table.table if table is not None else uniformMaterialTable(state.positions.device)))
         return work,half,timestep,table,material
     work,half,timestep,table,material=workInputs(adjacency,prepare)
     ctx=SPHContext(query=state,properties=OperationProperties(kernel=config.kernel,supportMode=SupportScheme.KernelMeanSymmetric),domain=config.domain,adjacency=adjacency,
         corrections=Corrections(volumes=(stage.volumes,None),crk=stage.crkState))
     spec=_CHUNK_WORK_SPEC if isinstance(adjacency,ChunkedAdjacency) else _SPEC
+    if native:
+        from .native.nt_accel import work_spec
+        spec = work_spec(spec)
     rate=launchOperator(spec,ctx,queryVelocities=state.velocities,referenceVelocities=state.velocities,
         queryEnergies=state.internalEnergies,referenceEnergies=state.internalEnergies,individualCs=True,
         queryCs=state.soundspeeds,referenceCs=state.soundspeeds,viscositySwitch=True,queryAlphas=state.alphas,referenceAlphas=state.alphas,

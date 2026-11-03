@@ -510,7 +510,7 @@ def computeCrkSPHAccelWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, returnDudt: bool = False, retainPairs: bool = True,
+    *, returnDudt: bool = False, retainPairs: bool = True, backend=None,
 ):
     if isinstance(adjacency, ChunkedAdjacency) and retainPairs:
         raise NotImplementedError('Chunked force dispatch requires retainPairs=False; expanded pair arrays are not supported.')
@@ -585,8 +585,13 @@ def computeCrkSPHAccelWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend as select_backend
+            selected = _CHUNK_FORCE if isinstance(adjacency, ChunkedAdjacency) else _CRK_ACCEL
+            if select_backend(backend) == 'native':
+                from .native.nt_accel import force_spec
+                selected = force_spec(selected)
             result = launchOperator(
-                _CHUNK_FORCE if isinstance(adjacency, ChunkedAdjacency) else _CRK_ACCEL, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 queryEnergies=queryEnergies_, referenceEnergies=referenceEnergies_,
                 individualCs=individual_cs, queryCs=queryCs_, referenceCs=referenceCs_,

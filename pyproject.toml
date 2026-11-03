@@ -76,3 +76,6 @@ where = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
 
+
+[tool.setuptools.package-data]
+warpSPH = ["**/native/sources.json", "**/native/**/*.h", "**/native/**/*.cuh", "**/native/**/*.cpp", "**/native/**/*.cu"]

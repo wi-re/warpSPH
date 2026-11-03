@@ -74,6 +74,14 @@ def _reduceChunkedLocal(adjacency, velocity, work):
         raise ValueError('Chunked compatible reduction needs complete self rows and matching velocity/work layouts.')
     if velocity.is_cuda and torch.cuda.is_current_stream_capturing():
         raise NotImplementedError('Chunked compatible reduction does not support capture.')
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_workReduction import reduce_rows
+        out = torch.empty(len(velocity), dtype=velocity.dtype, device=velocity.device)
+        for chunk, buffer in zip(adjacency, work.buffers):
+            m = chunk.metadata
+            out[m.rowStart:m.rowStop] = reduce_rows(chunk.adjacency, velocity, buffer, m.rowStart)
+        return out
     out = torch.empty(len(velocity), dtype=velocity.dtype, device=velocity.device)
     w = lambda t: wp.from_torch(t.contiguous())
     with torchWarpStream(velocity.device):
@@ -89,6 +97,10 @@ def reducePairWork(adjacency, velocity, work):
     """sum_j (v_j-v_i).work_ij over live edges only, including empty rows."""
     if isinstance(adjacency, ChunkedAdjacency):
         return _reduceChunkedPairWork(adjacency, velocity, work)
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_workReduction import reduce_rows
+        return reduce_rows(adjacency, velocity, work)
     if (velocity.requires_grad or work.requires_grad or velocity.shape[0] == 0
             or velocity.dtype != get_torch_precision() or not hasattr(adjacency, 'edgeOffsets')
             or adjacency.numNeighbors.dtype != torch.int32):
@@ -131,6 +143,12 @@ def reduceReferenceEntropyWork(adjacency, velocity, work, entropy):
     Preserve its strict thresholds and common-gamma contract. This is not the
     default CRK entropy policy (which has different thresholds).
     """
+    from ...native import backend
+    if backend() == 'native':
+        if isinstance(adjacency, ChunkedAdjacency):
+            raise NotImplementedError('Chunked reference entropy work is not supported')
+        from .native.nt_workReduction import reduce_rows
+        return reduce_rows(adjacency, velocity, work, entropy=entropy)
     tiny = torch.finfo(velocity.dtype).tiny
     if (any(t.requires_grad for t in (velocity, work, entropy)) or len(velocity) == 0
             or velocity.dtype != get_torch_precision() or not hasattr(adjacency, 'edgeOffsets')

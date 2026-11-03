@@ -99,4 +99,8 @@ def materialDensity(particles, domain, kernel, volumes, crkState, adjacency, pol
         properties=OperationProperties(kernel=kernel, supportMode=SupportScheme.Scatter,
                                        operationMode=OperationDirection.AllToAll),
         corrections=Corrections(volumes=(volumes, volumes), crk=crkState))
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_materialDensity import material_density
+        return material_density(ctx, ids, POLICIES.index(policy))
     return launchOperator(_SPEC, ctx, ids=ids, policy=POLICIES.index(policy))

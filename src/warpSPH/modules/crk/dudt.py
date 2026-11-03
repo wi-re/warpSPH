@@ -429,6 +429,16 @@ def computeCrkSPHdudtWarp(
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
 ):
+    from ...native import backend
+    if backend() == 'native':
+        from .accel import computeCrkSPHAccelWarp
+        return computeCrkSPHAccelWarp(queryParticles, operationProperties, domain,
+            conductivityParams, crkViscosityParams, queryVelocityTensor, referenceVelocityTensor,
+            queryEnergies, referenceEnergies, queryVelocities, referenceVelocities,
+            queryCs, referenceCs, queryAlphas, referenceAlphas, queryPressures, referencePressures,
+            queryVolumes, referenceVolumes, adjacency, referenceParticles, crkState,
+            gradHState, renormalizationState, returnDudt=True, retainPairs=False, backend='native')[3]
+
     if adjacency is None or isinstance(adjacency, CompactHashMap):
         raise ValueError("This module requires an adjacency structure.")
     if referenceVelocities is None:

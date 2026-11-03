@@ -102,6 +102,10 @@ def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs,
     """`computeCRKTermsWarp`'s `(A, B, gradA, gradB)`; the kernel unless an input needs a tape (then the torch version)."""
     if any(t.requires_grad for t in (m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma)) or m_0.shape[0] == 0:
         return computeCRKTermsTorch(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports)
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_terms import compute_terms
+        return compute_terms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs)
     n, dim = m_1.shape
     A = torch.empty_like(m_0)
     B, gradA = torch.empty_like(m_1), torch.empty_like(m_1)

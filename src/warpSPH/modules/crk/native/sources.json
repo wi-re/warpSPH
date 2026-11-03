@@ -1,0 +1,12 @@
+{
+  "cpu": [
+    "csrc_accel/nt_accel_forward.cpp",
+    "csrc_terms/nt_terms_forward.cpp",
+    "csrc_materialDensity/nt_materialDensity_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_accel/nt_accel_forward.cu",
+    "csrc_terms/nt_terms_forward.cu",
+    "csrc_materialDensity/nt_materialDensity_forward.cu"
+  ]
+}

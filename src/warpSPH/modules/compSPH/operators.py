@@ -121,6 +121,7 @@ def computeCompSPHBalanceTerm(
         dt = dt,
         gamma = schemeConfig.gamma,
         materialTable = runtime.table if runtime is not None else None,
+        materialGammas = runtime.gammas if runtime is not None else None,
 
         adjacency = adjacency,
         gradHState = gradH,
