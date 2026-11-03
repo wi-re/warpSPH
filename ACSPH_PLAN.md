@@ -12,6 +12,20 @@ priority decision does not start new runs or change numerical defaults.
 ## Lobovsky comparison — 2026-10-27 (active)
 
 
+**Reference-behavior assessment (2026-11-03, user):** user reports that the
+pressure wakes were also observed during ACSPH development and remain
+unresolved. Together with the retained dynGPUSPH field comparison, regard the
+current baseline behavior as qualitatively matching the reference; the shared
+waves are not an outstanding port discrepancy. Alternative spatial operators
+or artificial sound-speed choices remain future method-research candidates,
+not established remedies or changes to make now. This assessment does not claim
+bitwise trajectories, identical wave timing, or complete numerical equivalence.
+The explicit exception is the excessive breakup/blow-up with Michel shifting
+plus PST field corrections (Taylor transport, including the BDF trial). Keep
+that discrepancy active and isolate its pressure/velocity transport terms;
+do not use the shared waves as justification for a broad convergence project.
+
+
 **Merge-ready cleanup checkpoint (2026-11-01, user):** dev was already fully
 committed; local main is an ancestor (42 commits behind the pre-cleanup head),
 so promotion is a fast-forward. Core/Integrators/Plotting/Remote working trees

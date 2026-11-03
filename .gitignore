@@ -27,6 +27,9 @@ share/python-wheels/
 MANIFEST
 # Local experiments, ad hoc checks, run data, figures and session notes.
 .tmp/
+# Local render previews and generated Isambard deployment bundle.
+/tmp/
+/warpsph-isambard.tar.gz
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
