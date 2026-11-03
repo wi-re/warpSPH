@@ -565,8 +565,13 @@ def computeDensityDiffusionDeltaSPH(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _DENSITY_DIFFUSION_DELTA_SPH
+            if backend() == 'native':
+                from ..deltaSPH.native.nt_diffusion import native_spec
+                selected = native_spec(selected, 0)
             return launchOperator(
-                _DENSITY_DIFFUSION_DELTA_SPH, ctx,
+                selected, ctx,
                 queryGradRho=queryGradRho_, referenceGradRho=referenceGradRho_,
                 queryGradRhoL=queryGradRhoL_, referenceGradRhoL=referenceGradRhoL_,
                 useField=wp.int32(1 if useField else 0),

@@ -403,8 +403,13 @@ def computeVelocityDiffusionDeltaSPH(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _VELOCITY_DIFFUSION_DELTA_SPH
+            if backend() == 'native':
+                from ..deltaSPH.native.nt_diffusion import native_spec
+                selected = native_spec(selected, 1)
             return launchOperator(
-                _VELOCITY_DIFFUSION_DELTA_SPH, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
                 inviscid=wp.bool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
                 dim=wp.int32(domain.dim), approachOnly=wp.bool(approachOnly),

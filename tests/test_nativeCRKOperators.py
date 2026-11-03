@@ -146,7 +146,7 @@ def test_warp_parity_options_and_retained_pairs(dim,limiter):
     e['conductivityParams'].betaMode=limiter%2
     e['conductivityParams'].scaleBeta=limiter%3==0
     for a,b in zip(force(ctx,e,'native'),force(ctx,e,'warp')):
-        torch.testing.assert_close(a,b,rtol=3e-5,atol=3e-5)
+        torch.testing.assert_close(a,b,rtol=3e-5 if a.dtype==torch.float32 else 2e-12,atol=3e-5 if a.dtype==torch.float32 else 2e-12)
 
 
 @pytest.mark.parametrize('ids,offsets',[(torch.int32,torch.int32),(torch.int32,torch.int64),
@@ -279,7 +279,7 @@ def test_coincident_and_half_periodic_pair_geometry(separation):
     ctx.query.positions[0]=0
     ctx.reference.positions[0]=separation
     for a,b in zip(force(ctx,e,'native'),force(ctx,e,'warp')):
-        torch.testing.assert_close(a,b,rtol=3e-5,atol=3e-5)
+        torch.testing.assert_close(a,b,rtol=3e-5 if a.dtype==torch.float32 else 2e-12,atol=3e-5 if a.dtype==torch.float32 else 2e-12)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(),reason='CUDA device unavailable')

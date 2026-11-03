@@ -192,6 +192,11 @@ def computePerSidePressureWarp(
             adjacency=adjacency, reference=referenceParticles,
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
+        from ...native import backend
+        if backend() == 'native':
+            from .native.nt_perSide import launch
+            return launch(ctx,queryVelocities=vel,referenceVelocities=vel,queryPressures=P,referencePressures=P,
+                queryOmegas=omegas,referenceOmegas=omegas,useOmega=useOmega)
         return launchOperator(
             _PER_SIDE, ctx,
             queryVelocities=vel, referenceVelocities=vel,

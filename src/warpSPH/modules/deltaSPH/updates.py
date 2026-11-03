@@ -71,6 +71,11 @@ def _view(t):
 def assembleUpdate(state, pressure, forcing, gravity, dissipation, contact, continuity, diffusion):
     from ...systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
     velocity = state.velocities
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_updates import update_fields
+        dx,dv,drho,passive=update_fields((velocity,pressure,forcing,gravity,dissipation,contact,continuity,diffusion),0)
+        return WeaklyCompressibleSystemUpdate(dxdt=dx,dvdt=dv,drhodt=drho,passive=passive,drhodt_kin=continuity)
     if not _native(velocity, pressure, forcing, gravity, dissipation, contact, continuity, diffusion):
         return WeaklyCompressibleSystemUpdate(dxdt=velocity.clone(),
             dvdt=pressure + forcing + gravity + dissipation + contact,
@@ -87,6 +92,11 @@ def assembleUpdate(state, pressure, forcing, gravity, dissipation, contact, cont
 
 def maskFluidUpdate(update, kinds, keep=None):
     tensors = (update.dxdt, update.dvdt, update.drhodt, update.drhodt_kin)
+    from ...native import backend
+    if backend() == 'native':
+        from .native.nt_updates import update_fields
+        update.dxdt,update.dvdt,update.drhodt,update.drhodt_kin=update_fields(tensors,1,kinds,keep)
+        return update
     if kinds.dtype != torch.int32 or not _native(*tensors, keep):
         if keep is not None:
             update.dvdt = update.dvdt * keep

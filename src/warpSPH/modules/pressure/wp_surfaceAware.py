@@ -347,8 +347,13 @@ def computePressureSurfaceAwareWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _PRESSURE_SURFACE_AWARE
+            if backend() == 'native':
+                from ..deltaSPH.native.nt_diffusion import native_spec
+                selected = native_spec(selected, 2)
             return launchOperator(
-                _PRESSURE_SURFACE_AWARE, ctx,
+                selected, ctx,
                 queryPressures=queryPressures, referencePressures=referencePressures,
                 querySurfaceMask=querySurfaceMask_, referenceSurfaceMask=referenceSurfaceMask_,
                 queryMaskIsField=wp.int32(querySurfaceMask_.shape[0] > 1),

@@ -1,0 +1,10 @@
+{
+  "cpu": [
+    "csrc_diffusion/nt_diffusion_forward.cpp",
+    "csrc_updates/nt_updates_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_diffusion/nt_diffusion_forward.cu",
+    "csrc_updates/nt_updates_forward.cu"
+  ]
+}

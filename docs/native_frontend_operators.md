@@ -44,6 +44,40 @@ case excluded from explicit-native execution). New tests continue to expand this
 record. HIP gfx942 compilation is compile-only; AMD execution is unavailable.
 No speedup is claimed before matched measurements.
 
+## Qualified delta / pressure increment
+
+All eight density-diffusion choices, scalar-field diffusion, artificial/projected
+viscosity, Morris shear viscosity, all six surface-aware pressure choices, and
+per-side pressure/conjugate work have module-owned native implementations.
+Corrections reuse core radial and CRK gradient definitions. Pointwise RHS assembly
+and fluid masking use C++ primals; their existing reverse/JVP equations remain
+Torch. Neighborhood derivatives reject explicitly. CPU/GPU array storage and
+per-row masks retain their original roles; boundary hooks still run between RHS
+assembly and final masking.
+
+With the paired core B7 derivative fix (`4439499`), the combined operator suite
+passes 105 tests on CPU (one CUDA-only skip) and 103 on CUDA (three accepted-step
+cases tested separately). Stricter FP64 CPU parity: 102 passed, one CUDA-only
+skip. CUDA core B7 derivative/metadata checks: 15 passed. Native-core plus native
+frontend CRK accepted steps pass for 1/2/4 chunks. Delta lifecycle, checkpoint,
+allocation-failure and stage checks pass 52 CPU / 33 CUDA cases, with existing
+optional/reference skips and explicit neighborhood-AD exclusions. Per-side
+pressure: eight CPU and eight CUDA checks pass. No tolerances were relaxed.
+
+The existing CPU unrenormalized-cancellation fixture reports a ratio of about
+0.222 against its 0.2 bound with **both Warp and native**. It remains a recorded
+baseline failure. The initial CUDA random B7 fixture failed the new operator
+bound; matching lane counts did not help. Forming B7 derivative polynomials
+before factorial scaling resolved it without changing the numerical method or
+bound. Failed logs are retained separately from the passing attempts.
+
+GPU policies are fixed initial choices: eight lanes for CRK force/work,
+material density, partitions, retained reductions and per-side pressure; 32
+lanes for delta diffusion/pressure; pointwise updates and terms use core's
+128-thread grid-stride launcher. These policies need measured qualification at
+large sizes. CPU uses core's parallel scheduler. Public-call timings include
+allocation/dispatch, and CUDA events include host submission gaps.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -53,7 +87,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The first increment converts 14 kernel source definitions through native
+The CRK and delta increments convert 23 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -81,9 +115,9 @@ selected, which is distinct from converting their custom kernels.
 | `modules/crk/materialDensity.py` | 2 | CRK / compatible work |
 | `modules/crk/terms.py` | 1 | CRK / compatible work |
 | `modules/crk/work.py` | 2 | CRK / compatible work |
-| `modules/deltaSPH/updates.py` | 2 | Pending |
-| `modules/deltaSPH/wp_densityDelta.py` | 2 | Pending |
-| `modules/deltaSPH/wp_viscosityDelta.py` | 2 | Pending |
+| `modules/deltaSPH/updates.py` | 2 | Delta / pressure |
+| `modules/deltaSPH/wp_densityDelta.py` | 2 | Delta / pressure |
+| `modules/deltaSPH/wp_viscosityDelta.py` | 2 | Delta / pressure |
 | `modules/diagnostics/distribution.py` | 1 | Pending |
 | `modules/dissipation/wp_conductivity.py` | 1 | Pending |
 | `modules/dissipation/wp_diffusion.py` | 1 | Pending |
@@ -106,8 +140,8 @@ selected, which is distinct from converting their custom kernels.
 | `modules/meshless/flux.py` | 1 | Pending |
 | `modules/meshless/primitives.py` | 1 | Pending |
 | `modules/pesph/operators.py` | 2 | Pending |
-| `modules/pressure/wp_perSidePressure.py` | 1 | Pending |
-| `modules/pressure/wp_surfaceAware.py` | 2 | Pending |
+| `modules/pressure/wp_perSidePressure.py` | 1 | Delta / pressure |
+| `modules/pressure/wp_surfaceAware.py` | 2 | Delta / pressure |
 | `modules/reconstruction/diagnostics.py` | 1 | Pending |
 | `modules/reconstruction/meshless.py` | 1 | Pending |
 | `modules/shifting/wp_deltaShiftRaw.py` | 2 | Pending |
