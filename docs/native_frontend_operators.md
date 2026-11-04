@@ -284,6 +284,43 @@ storage declares one scalar per edge plus full vector bytes; shared Warp-safe
 remain intact. The first campaign stopped at the Warp policy declaration guard
 for two chunks; it is retained separately from this passing run.
 
+## Source and prebuilt packaging checkpoint
+
+Frontend packaging now follows core's scikit-build/CMake structure. Source/JIT
+wheels include module manifests, all native headers/translation units and the
+three bootstrap/config/CLI modules. Native builds consume those manifests and
+installed core headers, use the stable Torch 2.10 ABI, and install a module-owned
+library plus provenance. CPU architecture defaults to portable; CUDA/HIP targets
+must be explicit. Shared core `0743b66` supplies reusable loading guards.
+
+`WARPSPH_FRONTEND_NATIVE_LOAD=auto|prebuilt|jit` controls frontend loading
+independently of core loading. Auto tries a matching library first; strict
+prebuilt never compiles. Guards cover Torch/runtime/architecture, frontend
+sources and the shared core source/header fingerprint. The existing
+`WARPSPHCORE_NATIVE_BUILD=cpu|gpu|auto` selector remains shared for JIT/device
+capability. Frontend/core operator selection remains separate from loading.
+
+Installed portable CPU prebuilt qualification: 379 passed, four device skips.
+Installed CUDA sm_120 prebuilt qualification: 389 passed. Both use an installed
+paired core source wheel (core operators may JIT independently); the frontend
+strict prebuilt selector is set. Installed source/JIT force/work oracle checks
+pass. The compiler-bypass/dependency guard regression passes; twelve shared core
+source/loading tests pass. Bounds are unchanged. HIP numerical units compile,
+while an installed HIP wheel and AMD runtime remain unqualified.
+
+```bash
+# Source/JIT wheel: native compilation is deferred until explicit native use.
+python -m build --wheel
+# Portable CPU library (Torch and the paired core must be installed to build).
+python -m build --wheel --no-isolation -Ccmake.define.WARPSPH_FRONTEND_BUILD_NATIVE=ON -Ccmake.define.WARPSPH_FRONTEND_NATIVE_BACKEND=cpu -Cwheel.platlib=true
+# CUDA library: select the deployment architecture explicitly.
+python -m build --wheel --no-isolation -Ccmake.define.WARPSPH_FRONTEND_BUILD_NATIVE=ON -Ccmake.define.WARPSPH_FRONTEND_NATIVE_BACKEND=cuda -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=120 -Cwheel.platlib=true
+```
+
+The host's Conda compiler wrapper initially failed a CMake linker probe with
+GLIBC_PRIVATE references. Explicit `/usr/bin/gcc` and `/usr/bin/g++` compilers
+built both passing wheels; the failed attempt remains retained evidence.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign

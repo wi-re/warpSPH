@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["scikit-build-core>=0.10,<1"]
+build-backend = "scikit_build_core.build"
 
 [project]
 name = "warpSPH"
@@ -55,6 +55,7 @@ boundaries = [
 dev = [
     "pytest",
     "build",
+    "scikit-build-core>=0.10,<1",
     "twine",
     # Notebooks are committed stripped; see CONTRIBUTING.md.
     "nbstripout",
@@ -63,19 +64,14 @@ dev = [
 [project.scripts]
 warpsph-run = "warpSPHRun:main"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
-# Must be importable before `warpSPH` -- they choose the precision that
-# `warpSPHCore.type_config` locks in at its first import.
-py-modules = ["warpSPHBootstrap", "warpSPHRun", "warpSPHConfig"]
-
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["src/warpSPH"]
+wheel.py-api = "py3"
+wheel.platlib = false
+sdist.include = ["CMakeLists.txt", "scripts/packaging/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
 
-
-[tool.setuptools.package-data]
-warpSPH = ["**/native/sources.json", "**/native/**/*.h", "**/native/**/*.cuh", "**/native/**/*.cpp", "**/native/**/*.cu"]
