@@ -41,19 +41,21 @@ def _checkChunkedStage(system, state, config, scheme, index, dt, family):
         adjacency.communication.validateAdjacency(adjacency)
     elif adjacency.plan.numOwners != 1:
         raise NotImplementedError('Chunked compatible work requires a complete list or an explicit distributed process group.')
-    ChunkedPairField._checkLayout(adjacency, (state.positions.shape[1],), state.positions.dtype)
+    from ...native import backend
+    storage_backend=backend() if family=='CRK' else 'warp'
+    ChunkedPairField._checkLayout(adjacency, (state.positions.shape[1],), state.positions.dtype, backend=storage_backend)
 
 
-def workBuffer(pairWork, state, adjacency, reducing):
+def workBuffer(pairWork, state, adjacency, reducing, *, backend='warp'):
     """Replay reduces immediately: only one unread pair placeholder is needed."""
     if reducing:
         return state.positions.new_empty((1, state.positions.shape[1]))
     if pairWork.work is None:
         if isinstance(adjacency, ChunkedAdjacency):
-            return ChunkedPairField.empty(adjacency, trailingShape=(state.positions.shape[1],), dtype=state.positions.dtype)
+            return ChunkedPairField.empty(adjacency, trailingShape=(state.positions.shape[1],), dtype=state.positions.dtype, backend=backend)
         return state.positions.new_empty((adjacency.paddedJ.numel(), state.positions.shape[1]))
     if isinstance(adjacency, ChunkedAdjacency):
-        pairWork.work.validate(adjacency)
+        pairWork.work.validate(adjacency,backend=backend)
     return pairWork.work
 
 

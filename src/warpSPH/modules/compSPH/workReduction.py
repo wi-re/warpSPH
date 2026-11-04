@@ -62,7 +62,8 @@ def _reduceChunkedPairWork(adjacency, velocity, work):
 def _reduceChunkedLocal(adjacency, velocity, work):
     if not isinstance(work, ChunkedPairField):
         raise TypeError('Chunked compatible reduction requires a ChunkedPairField; no flat pair fallback exists.')
-    work.validate(adjacency)
+    from ...native import backend
+    work.validate(adjacency,backend=backend())
     tensors = (velocity, *work.buffers)
     if any(t.requires_grad or torch.autograd.forward_ad.unpack_dual(t).tangent is not None for t in tensors):
         raise NotImplementedError('Chunked compatible reduction does not support AD.')
@@ -74,7 +75,6 @@ def _reduceChunkedLocal(adjacency, velocity, work):
         raise ValueError('Chunked compatible reduction needs complete self rows and matching velocity/work layouts.')
     if velocity.is_cuda and torch.cuda.is_current_stream_capturing():
         raise NotImplementedError('Chunked compatible reduction does not support capture.')
-    from ...native import backend
     if backend() == 'native':
         from .native.nt_workReduction import reduce_rows
         out = torch.empty(len(velocity), dtype=velocity.dtype, device=velocity.device)

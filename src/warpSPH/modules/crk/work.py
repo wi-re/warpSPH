@@ -169,7 +169,7 @@ def accumulateCRKWork(system,state,update,config,scheme,adjacency,stage,index,dt
     native = select_backend() == 'native'
     new=pw.work is None
     def prepare():
-        work=workBuffer(pw,state,adjacency,reducing)
+        work=workBuffer(pw,state,adjacency,reducing,backend='native' if native else 'warp')
         half=state.velocities+.5*dt*update.dvdt
         timestep=torch.as_tensor(dt,device=state.positions.device,dtype=state.positions.dtype).reshape(1)
         table=materialRuntime(scheme,state.densities)

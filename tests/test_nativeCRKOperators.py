@@ -243,7 +243,7 @@ def test_native_accepted_steps_and_chunk_work_match_warp(monkeypatch,chunks):
         n=len(system.state.positions)
         system.adjacency=buildChunkedVerletList(system.state,ctx.config.domain,
             policy=RowChunkPolicy(edgeBudget=100000,maxRows=math.ceil(n/chunks),
-                bytesPerEdge=4+2*system.state.positions.element_size(),maxElementsPerEdge=2),
+                bytesPerEdge=4+2*system.state.positions.element_size(),maxElementsPerEdge=1),
             verletScale=ctx.config.verletScale,supportMode=SupportScheme.SuperSymmetric)
         return system
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
