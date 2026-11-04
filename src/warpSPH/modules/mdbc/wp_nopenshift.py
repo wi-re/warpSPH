@@ -574,8 +574,13 @@ def computeMdbcNoPenShiftWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _MDBC_NOPEN_SHIFT
+            if backend() == 'native':
+                from .native.nt_mdbc import native_spec
+                selected = native_spec(selected)
             return launchOperator(
-                _MDBC_NOPEN_SHIFT, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
                 queryOffsets=queryOffsets, referenceOffsets=referenceOffsets,
             )

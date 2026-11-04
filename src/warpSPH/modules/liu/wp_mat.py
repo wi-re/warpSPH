@@ -271,7 +271,7 @@ def computeLiuMatrices_Kernel(
         kernelProperties,  #queryKinds, referenceKinds,
         # The parameters above are default parameters and shold not be changed
         queryPositions, referenceQuantities,
-        zero_like_warp(vector_out), zero_like_warp(matrix_out), zero_like_warp(shep_out)
+        zero_like_warp(vector_out[0]), zero_like_warp(matrix_out[0]), zero_like_warp(shep_out)
     )
 
     shep_out[i] = mat[0, 0]
@@ -315,7 +315,7 @@ def computeLiuMatrices_KernelTiled(
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,
         queryPositions, referenceQuantities,
-        zero_like_warp(vector_out), zero_like_warp(matrix_out), zero_like_warp(shep_out)
+        zero_like_warp(vector_out[0]), zero_like_warp(matrix_out[0]), zero_like_warp(shep_out)
     )
     vecT = laneSum(vec)
     matT = laneSum(mat)
@@ -398,8 +398,13 @@ def computeLiuMatricesWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _LIU_MATRICES
+            if backend() == 'native':
+                from .native.nt_liu import native_spec
+                selected = native_spec(selected)
             return launchOperator(
-                _LIU_MATRICES, ctx,
+                selected, ctx,
                 queryPositions=queryPositions,
                 referenceQuantities=referenceQuantities,
             )

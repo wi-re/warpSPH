@@ -524,6 +524,26 @@ compiler flags and policies, with the qualified W4 header from core `329eb4f`.
 Three fresh controls per backend and separate stages pass every accepted-state
 comparison at the unchanged 2e-4 bound. Raw failures and old timings remain.
 
+## Liu ghost matrices and modified dynamic boundary shift
+
+Both scalar/tiled alternatives now route through native CPU/CUDA interactions.
+Liu retains independently supplied query positions, the reference-support kernel,
+query correction prefix, apparent volumes, covariance orientation, shape of the
+augmented linear system, and Shepard output taken from matrix[0,0]. Native
+partial queries borrow the matching CSR/correction prefix. Automatic topology
+uses scatter reach to cover the reference-support law.
+
+The no-penetration response retains signed wall gap, normalized ghost offset,
+tilted-vector reflection, contact ramp and the post-sum contact average. An
+initial native attempt missed that final average; the parity failure is retained.
+Ten family checks pass CPU/CUDA and FP64 CPU, including independent dense Liu
+and tilted-reflection equations and 1/2/4 chunks. Two additional partial-query /
+wide-addressing checks pass CPU/CUDA; Warp controls use their configured ABI
+before native independently selects int32/int64 widths. The 3D Warp reference
+needed vec4/mat4 zero prototypes from output elements; its former compile
+failure remains retained. Neighborhood AD rejects explicitly. HIP compilation
+passes the numerical units, compile-only.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -533,7 +553,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise, PESPH and utility/diagnostic increments convert 86 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise, PESPH, utility/diagnostic and boundary increments convert 90 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -581,8 +601,8 @@ selected, which is distinct from converting their custom kernels.
 | `modules/iisph/wp_wallGradient.py` | 1 | IISPH pressure family |
 | `modules/incompressible/wp_alpha.py` | 1 | Incompressible wall / diagonal |
 | `modules/incompressible/wp_wallMoment.py` | 2 | Incompressible wall / diagonal |
-| `modules/liu/wp_mat.py` | 2 | Pending |
-| `modules/mdbc/wp_nopenshift.py` | 2 | Pending |
+| `modules/liu/wp_mat.py` | 2 | Liu ghost interpolation |
+| `modules/mdbc/wp_nopenshift.py` | 2 | Modified dynamic boundary shift |
 | `modules/meshless/flux.py` | 1 | Meshless / core reuse |
 | `modules/meshless/primitives.py` | 1 | Meshless / core reuse |
 | `modules/pesph/operators.py` | 2 | Pressure-volume SPH |
