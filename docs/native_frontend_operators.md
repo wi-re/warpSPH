@@ -620,6 +620,22 @@ Raw slower repetitions and means remain available; these medians are not claims
 of uniform per-step latency. Search/controller execution and actual dispatch
 remain separately attributed. Index-width performance tuning is deferred.
 
+The final frozen-pair GPU accepted-step medians (Warp → native frontend, ms)
+are CRKSPH 512² 20.046 → 8.729, deltaSPH 512² 7.731 → 4.878, MFM 256²
+6.872 → 3.121 and MFV 256² 3.956 → 1.759. Three fresh repetitions and separate
+exclusive stage runs pass every saved field at 2e-4 and exact final times;
+maximum scaled field error is 2.30e-5. Actual stage dispatch observes no Warp
+launches for MFM/MFV numerical steps with their Torch controller. CRK/delta
+remain mixed because the selected legacy core Verlet cache validity interface
+still launches `_validityReduce`/`_validityDecide`; their converted frontend
+forces, work and moments dispatch native. This classification is retained in
+individual result records and must not be replaced by selector-only claims.
+
+A subsequent core audit also widens borrowed CSR lane increments, matching the
+typed CSR fix. The original boundary fails UBSan; typed/borrowed CPU checks and
+a minimal real CUDA boundary traversal pass after the correction. Frozen
+performance and package artifacts above retain their original `1700e1c` pin.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
