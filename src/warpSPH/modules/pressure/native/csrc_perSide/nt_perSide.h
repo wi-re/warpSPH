@@ -1,4 +1,5 @@
 #pragma once
+#include "kernels/regularization.h"
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
 #include "util/directionality.h"
@@ -12,9 +13,10 @@ template<class T,int D>struct Operator {
     SPH_HD neighborhood::Sums<T,D+1> identity(const Query&)const{return {};}
     SPH_HD void interact(const Query& q,int64_t j,neighborhood::Neighbor,neighborhood::Sums<T,D+1>& sum)const {
         if(q.i+start==j)return;
-        T dx[D],wi,gi,wj,gj;const T radius=a.displacement(q.i,j,dx);
+        T dx[D],wi,gi,wj,gj;const T radius=warp_compat::displacement(a,q.i,j,dx);
         kernel_pair_value<T,D>(radius,a.qh[q.i],a.kernel,wi,gi);
         kernel_pair_value<T,D>(radius,a.rh[j],a.kernel,wj,gj);
+        gi*=warp_compat::gradient_scale(radius);gj*=warp_compat::gradient_scale(radius);
         const T fj=rp[j]/((ro?ro[j]:T(1))*rrho[j]*rrho[j]);
         T work=T(0);
         for(int d=0;d<D;++d) {

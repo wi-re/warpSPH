@@ -1,4 +1,5 @@
 #pragma once
+#include "kernels/regularization.h"
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
 #include "crk/native/csrc_correction/nt_correction.h"
@@ -16,7 +17,7 @@ template<class T,int D>struct Operator {
     SPH_HD void interact(const Query& q,int64_t j,neighborhood::Neighbor,neighborhood::Sums<T,2>& out)const {
         const bool same=qids[q.index]==rids[j];
         if(policy==1&&!same)return;
-        T dx[D];const T radius=a.displacement(q.index,j,dx);
+        T dx[D];const T radius=warp_compat::displacement(a,q.index,j,dx);
         T w=pair_kernel_value(a,q.index,j,radius);
         T mass=a.mass[j];
         if(policy==2){w=crk::value(q.correction,dx,w);if(!same)mass=masses[q.index];}

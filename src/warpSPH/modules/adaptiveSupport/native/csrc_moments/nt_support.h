@@ -1,4 +1,5 @@
 #pragma once
+#include "kernels/regularization.h"
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
 #include "kernels/kernel.h"
@@ -25,14 +26,14 @@ template<class T,int D>struct Operator {
     }
     SPH_HD T normalization_constant(T h)const{return sph_native::normalization<T,D>(a.kernel)/power<T,D>(h,D+2);}
     SPH_HD void interact(const Query& q,int64_t j,neighborhood::Neighbor,Accumulator& sum)const {
-        const int64_t i=q.index;T dx[D];const T radius=a.displacement(i,j,dx);
+        const int64_t i=q.index;T dx[D];const T radius=warp_compat::displacement(a,i,j,dx);
         if(mode==0) {
             T derivative_h=derivative(radius,a.radius(i,j));
             if(a.support==15)derivative_h=(derivative(radius,a.qh[i])+derivative(radius,a.rh[j]))/T(2);
             sum.values[0]+=q.dh*a.mass[j]*derivative_h;return;
         }
         T w,radial;pair_kernel(a,i,j,radius,w,radial);
-        w*=normalization;radial*=normalization;
+        w*=normalization;radial*=normalization*warp_compat::gradient_scale(radius);
         T weight=T(1);
         if(weighted&&qids[i]!=rids[j])weight=a.mass[j]*qrho[i]/(qm[i]*rrho[j]);
         sum.values[0]+=weight*(q.scale*w);
