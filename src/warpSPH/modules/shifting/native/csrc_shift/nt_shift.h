@@ -25,7 +25,7 @@ template<class T,int D,int Mode>struct Operator {
             T dot=T(0);for(int c=0;c<D;++c)dot+=(f[RVelocity][j*D+c]-f[QVelocity][i*D+c])*dx[c];
             const T value=std::abs(dot/(radius+T(1e-14)*a.qh[i]));
             // Match the reference's strict positive first winner; ignore NaNs.
-            if(value>T(0))sum.consider(value,int32_t(j));
+            if(value>T(0))sum.consider(value,j);
         }else {
             if constexpr(Mode==0)if(j==i+rowStart||radius>h)return;
             T w,radial;pair_kernel(a,i,j,radius,w,radial);w*=normalization;radial*=normalization*warp_compat::gradient_scale(radius);
