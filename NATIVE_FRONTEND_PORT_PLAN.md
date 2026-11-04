@@ -12,6 +12,13 @@ formulation research are recorded separately in
 They do not replace native qualification or waive unexplained native failures.
 Historical ACSPH trajectories are contextual evidence, not a main parity target.
 
+Latest main-track increments: CRK reverse-radius repair `61969fb`, current-stage
+launch/recovery test repairs `ef9d46f`, bounded fixed-grid/Liu graph repair
+`1fdf3a7`, and Liu mass-derivative rejection `baec36d`. The expanded audit passes
+724 CPU cases (18 skipped) and 742 CUDA cases. These checks and the fresh wave
+controls do not complete the full fluid/compressible scene matrix. The ledger
+records the remaining scene/harness and graph-route qualification work.
+
 The remainder preserves the original 3 November implementation handoff. Its
 starting checkpoints and requested gates describe the baseline, not current
 completion or a blanket fully native solver qualification.

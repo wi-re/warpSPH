@@ -1397,3 +1397,94 @@ regression is `1958a32`, documentation `7bbd564`, and retained research
 Future native failures must be resolved or explicitly recorded with their
 supported-route implications in this ledger, even when sensitivity amplifies
 them. Isambard remains stopped.
+
+## Main correctness and usability qualification, 4 November 2026
+
+The resumed primary track found a real CRK implementation error. In
+`nt_accel_pair.h`, the reverse periodic displacement was evaluated with the
+forward radius for its kernel and normalization floor. FP32 directional radii
+can differ: 804 of 2,176 live edges on the captured second wave RHS do so.
+`61969fb` uses the independently computed reverse radius. Force, raw heating,
+retained pair terms and recomputed compatible work share this repair.
+No numerical method, material/kind rule, tolerance or lane policy changed.
+
+An independent Wendland derivative regression fails old native in 1D/2D/3D
+while Warp passes. Repaired CPU/CUDA FP32/FP64 runs pass. A separate host
+long-double CRK/B7 equation oracle on actual captured operands separates
+directional FP32 geometry from pair arithmetic. Second-RHS CPU force
+difference versus Warp falls from 3.53813e-4 to 1.52588e-5; repaired CUDA gives
+1.90735e-5. Native pressure-sum error versus the independent oracle falls from
+3.74549e-4 to 4.02220e-5, compared with Warp 4.76852e-5. Repaired live pair,
+force and heating arrays pass their existing 3e-5 relative-plus-absolute gates.
+This does not assert an absolute-only 3e-5 bound on cancellation-prone net
+pressure sums. NS-02 now distinguishes this implementation repair from the
+deferred shared conditioning research.
+
+All six fresh canonical wave controls (CPU/CUDA × Warp/native-core/native-both)
+start with bitwise identical primary fields, complete 893 accepted steps to
+t=1 and pass the unchanged scaled 2e-4 endpoint field gate. Warp and native-core
+velocity errors reproduce their previous results exactly. Native-both
+normalized velocity L1 changes from 0.00745399 to 0.00651233 on CPU and from
+0.00647652 to 0.00638622 on CUDA. Endpoint improvement supports the diagnosis;
+the independent pair regression establishes the repair.
+
+The broad CUDA audit exposed three graph failures: sampled-wall Liu
+interpolation and CompSPH/CRKSPH adaptive support discarded a supplied compact
+grid, then attempted variable-sized radius search inside capture. `1fdf3a7`
+borrows fixed/eager grid tables with the core's generic row executor,
+reductions and hash/key functions. Hash collisions, unsorted eager buckets,
+short periodic axes, original reference IDs and kind filtering are preserved.
+The new traversal uses int64 pointer/index/launch arithmetic. Borrowed grid
+metadata keeps its established int32 format, without imposing it on native
+CSR or changing owned-row storage. No particle-edge list is materialized.
+
+English2025 ghost-count interpolation borrows the existing physical CSR rows
+when no Warp grid is available. Only selected row offsets/counts are gathered;
+global J storage remains shared. Uncorrected Liu observations now admit empty
+reference populations and more queries than reference particles. Supplied
+corrections must cover the observation rows. `baec36d` explicitly retains
+reference-mass derivative rejection under the forward-only contract.
+The sampled-wall inner RHS and whole-step graph routes pass, as does the
+40-step bitwise graph/eager state and diagnostics comparison.
+
+The expanded FP32 audit passes **724 CPU tests with 18 skips, and 742 CUDA
+tests without skips**. The final addressing edit passes the affected 110-case
+CUDA selection; FP64 support/Liu/grid checks pass 104 CPU cases with two skips
+and 106 CUDA cases. The final derivative-guard follow-up passes the complete
+boundary family on each device. These selections overlap. CRK family checks
+separately pass 53/one skip CPU and 54 CUDA in both precisions. Real chunk,
+allocation-recovery and restart checks pass. `ef9d46f` repairs obsolete test
+hooks that missed native launches or patched the old allocation helper; their
+numerical, ordering, bounded-storage and recovery assertions remain intact.
+Four explicit Warp lane-policy tests are not native execution qualification.
+
+The matched CRK performance campaign completes 48 uninstrumented timing runs,
+16 isolated completed force-call measurements and eight separate exclusive
+stage profiles. It uses three fresh-process repeats, five warm and twenty
+timed accepted steps, CPU64²/one thread, CUDA128², matching physical/compiler
+settings and actual CSR/1/2/4-chunk storage. All initial/endpoint field gates
+and clocks pass. Compilation is excluded and actual dispatch is verified.
+Complete runner interval median changes are CPU +0.03% to +0.33%, CUDA -0.05%
+to +1.22%; repeat ranges overlap. The CUDA four-chunk +1.22% observation is
+retained. Separate isolated fixed-grid calls remove redundant search: CUDA
+support 0.43361→0.03757 ms, Liu 0.46792→0.05165 ms; CPU support 9.105→7.875 ms,
+Liu 1.439→1.381 ms. These isolated gains are not whole-solver speedup claims.
+
+Changed CRK, support and Liu GPU translation units compile for HIP gfx942;
+AMD runtime remains unqualified. Profiles still show mixed execution because
+support/list validity kernels dispatch Warp. Other frontend grid consumers
+need graph qualification as supported scenes reach them. Full-resolution
+fluid/compressible matrix coverage remains incomplete, including the
+analytic-wall TaylorCouette matrix-versus-dedicated-runner discrepancy whose
+native-only causation has not been established. Unsupported derivative and
+topology routes retain explicit limits. Index-width performance tuning remains
+separate. Neither close statistics nor shared sensitivity waives a native gap.
+
+Full report, original failures, superseded analyses, exact source archives,
+old/fixed/final native binaries, SHA receipts, raw timings and updated figures:
+`warpSPHDevelopment/core/experiments/native-main-qualification-20261104/`.
+Reproduction code and report are retained in the external research repository,
+`experiments/frontend-operators/main-qualification-20261104/`, commit `dd42106`.
+The execution core remains `70276cf` (production sources identical to paired
+`996b605`); separate profiles use the latter's corrected tiled-launch stage
+attribution. No core production edit was needed. Isambard remains stopped.

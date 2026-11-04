@@ -37,8 +37,19 @@ rejected-step and restart contracts, and measure its cost separately.
 
 ### NS-02: CRK pressure-pair cancellation and small energy increments
 
-Status: conditioning measured; FP32 native pair-parity questions remain in the
-primary qualification track. This entry retains the broader research context.
+Status: the primary track identified and repaired a native reverse-radius
+inconsistency in `61969fb`. Broader conditioning research remains deferred.
+The shared pair helper used a reverse displacement with the forward kernel
+radius and normalization floor; directional FP32 periodic radii can differ.
+This was an implementation defect, not explained by cancellation alone.
+On the captured second wave RHS, the repaired native pressure-sum error versus
+an independent directional-geometry/long-double-physics oracle falls from
+3.74549e-4 to 4.02220e-5, compared with Warp 4.76852e-5. Repaired live pair,
+force and heating arrays pass the original operator tolerances on CPU/CUDA.
+The primary ledger and `main-qualification-20261104` evidence record the
+regression, independent oracle and complete-call qualification. This entry
+retains the broader research context without attributing the repaired defect
+to shared sensitivity.
 The CPU wave force probe has median pair cancellation around 28,000:1.
 Differences already occur within pressure-pair arithmetic before final
 reduction. A host FP64 sum of each backend's own pair terms isolates reduction
@@ -52,9 +63,9 @@ total-energy drift near 1e-7 relative can therefore be 10–16% of that signal.
 Acoustic energy is a small-amplitude diagnostic, not an exact nonlinear
 invariant; accepted conserved energy and primitive diagnostics stay distinct.
 
-Before changing formulations, the primary track must locate and bound the
-identical-state FP32 pair differences against an independent reference.
-Subsequent research can investigate better-conditioned pair arithmetic and
+The primary track has now bounded the captured identical-state FP32 pair
+differences with an independent reference; this does not close every
+conditioning or long-trajectory question. Subsequent research can investigate better-conditioned pair arithmetic and
 storage of small internal-energy increments without silently changing the
 discrete force/work method. Lane-count tuning does not resolve this by itself.
 
