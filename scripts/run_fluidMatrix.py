@@ -218,6 +218,27 @@ def snapshot(root):
             addSourceFile(archive, Path(path), relative)
 
 
+def viscosity_metadata(scheme):
+    """Report the configured scheme without assuming deltaSPH's parameter ABI."""
+    diffusion = getattr(scheme, 'diffusionParams', None)
+    if diffusion is not None:
+        return dict(actual_viscosity=float(diffusion.viscidNu),
+                    actual_inviscid=bool(diffusion.inviscid),
+                    actual_artificial_viscosity_alpha=float(diffusion.inviscidAlpha),
+                    actual_reference_sound_speed=float(scheme.fluid.fixedSoundSpeed),
+                    actual_viscosity_term=diffusion.viscousTerm.name)
+    ac = scheme.acParams
+    reference = ac.referenceSoundSpeedForViscosity
+    # The reference-speed mode derives viscosity from support; it is not the
+    # unrelated fixedSoundSpeed field, nor necessarily one scalar viscosity.
+    return dict(actual_viscosity=float(ac.nu) if reference is None else None,
+                actual_inviscid=reference is None and ac.nu == 0,
+                actual_artificial_viscosity_alpha=None,
+                actual_reference_sound_speed=None,
+                actual_viscosity_term='ACSPH physical viscosity',
+                actual_ac_viscosity_reference_sound_speed=reference)
+
+
 def worker(root, row):
     inc = row.get('solver', row['scheme']) in (*PROJECTION, 'dfsph')
     from warpSPHBootstrap import bootstrap
@@ -281,11 +302,7 @@ def worker(root, row):
                        actual_step=ctx.stepFunction.__module__+'.'+ctx.stepFunction.__qualname__,
                        pressure_seed=ctx.scratch.get('initialPressureCalibration'),
                        band_viscosity=bool(getattr(ctx.schemeConfig, 'bandViscosity', False)),
-                       actual_viscosity=float(ctx.schemeConfig.diffusionParams.viscidNu),
-                       actual_inviscid=bool(ctx.schemeConfig.diffusionParams.inviscid),
-                       actual_artificial_viscosity_alpha=float(ctx.schemeConfig.diffusionParams.inviscidAlpha),
-                       actual_reference_sound_speed=float(ctx.schemeConfig.fluid.fixedSoundSpeed),
-                       actual_viscosity_term=ctx.schemeConfig.diffusionParams.viscousTerm.name,
+                       **viscosity_metadata(ctx.schemeConfig),
                        viscosity_calibration=ctx.scratch.get('matrixViscosityCalibration'),
                        numerical_preset=row.get('numerical_preset'),
                        analytic_bodies=len(ctx.schemeConfig.boundaryProvider.scene.bodies)
