@@ -676,6 +676,45 @@ remain separate evidence. The final native pair physics and all comparison
 bounds are unchanged. Raw records live under `measurements/final-operators-*`
 and `measurements/cpu-thread-participation-r18` in the evidence workspace.
 
+## Final runtime gates and long TGV precision qualification
+
+The refreshed `complete-r18` pair passes all 564 CUDA cases in each of FP32 and
+FP64, in addition to 559 CPU cases (five device skips) in each precision. Both
+devices pass 130 focused core corrected/geometry/product derivative checks after
+the borrowed-CSR change. Real prepared wide allocations pass again in FP32 and
+FP64. HIP also compiles both affected production derivative units: 29 frontend,
+two shared meshless and two shared derivative GPU translation units are now
+covered, compile-only. AMD runtime remains unqualified.
+
+Fluid matrix replay retains historical outputs and physical declarations. Its
+first TGV deltaSPH row has a historical step-cost regression (7.86 ms versus
+3.60 ms). A same-source Warp-frontend/native-core control costs 9.44 ms, so the
+frontend conversion improves that current route while the broader historical
+regression remains. This is separate from the matched W4 speedups above. The
+fresh ACSPH TGV row completes at 36.4 ms versus 518 ms historically; the first
+attempt failed only because harness metadata assumed `diffusionParams` on
+ACSPH. The maintained harness now reads ACSPH's own viscosity configuration;
+no physical setting changed and the original error is preserved.
+
+Long FP32 TGV fields do move. Native/Warp initialization can differ by 6.2e-5
+in position after sampling. The actual W2 production route passes a ten-step
+comparison at the original 2e-4 field bound and identical clocks. A separate
+full t=5 replay from bitwise-identical saved accepted t=0 fields still fails
+that bound: scaled errors are 2.28e-4 position, 4.69e-3 velocity and 5.08e-3
+pressure. IDs, mass, support and clocks match. It remains unqualified for long
+FP32 pointwise parity; bulk-energy agreement does not replace this failure.
+
+The same identical-state experiment in FP64 reaches t=5 with a maximum scaled
+field difference of 1.60e-11 and identical clocks/IDs. Its reference fields are
+explicitly cast to FP64 before initial conditions, and derived topology/stage
+caches are reset before integration. This supports precision sensitivity as the
+explanation rather than an equation mismatch; it does not supersede the FP32
+failure or relax its bound. Both full comparisons and the ten-step control are
+retained under `matrix/fluid-tgv-*` in the external evidence workspace.
+The final non-isentropic CRK rerun reports six mismatches in its first failing
+bounded work block; the earlier full-array checkpoint counted six overall.
+No complete mismatch count is inferred from the final short-circuiting check.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
