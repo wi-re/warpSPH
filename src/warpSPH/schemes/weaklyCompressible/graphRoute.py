@@ -62,7 +62,9 @@ def _wallLoadOutputs(system, dt, config, schemeConfig, *args, **kwargs):
 
 def graphedRHS(schemeConfig, rhs):
     g = getattr(schemeConfig, '_rhsGraph', None)
-    if g is None:
+    # Older checkpoint reducers restore the three-argument graph constructor,
+    # without an external-output declaration. Recreate its cache before use.
+    if g is None or getattr(g, 'externalOutputs', None) is not _wallLoadOutputs:
         from ...utils.cudaGraph import GraphedStateFunction
         g = GraphedStateFunction(rhs, 'deltaSPH right-hand side', externalOutputs=_wallLoadOutputs)
         schemeConfig._rhsGraph = g

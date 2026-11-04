@@ -226,6 +226,10 @@ class GraphedStateFunction:
     def _replay(self, entry: _Entry, system):
         for owner, name, tensor in entry.external:
             setattr(owner, name, tensor)
+            # Warm-up can allocate this output on our capture stream. Its
+            # owner may later be rebound and the entry retired on another
+            # stream; keep storage live through this queued replay as well.
+            tensor.record_stream(torch.cuda.current_stream(tensor.device))
         src = [getattr(system.state, n) for n in entry.names]
         torch._foreach_copy_(entry.staticIn, src)
         entry.graph.replay()
