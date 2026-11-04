@@ -171,7 +171,12 @@ def _context(state, config, adjacency, supportMode=SupportScheme.Gather):
 def computePressureSums(state, config, weights, adjacency=None):
     """Gather at each h_i, including self; list must cover max(h_i,h_j)."""
     with record_function('warpSPH[PESPH pressure sums]'):
-        return PressureSums(*launchOperator(_SUMS, _context(state, config, adjacency), weights=weights))
+        from ...native import backend
+        selected = _SUMS
+        if backend() == 'native':
+            from .native.nt_pesph import native_spec
+            selected = native_spec(selected, 0)
+        return PressureSums(*launchOperator(selected, _context(state, config, adjacency), weights=weights))
 
 
 def computePressureState(state, config, schemeConfig, adjacency=None):
@@ -186,7 +191,12 @@ def computePressureState(state, config, schemeConfig, adjacency=None):
 def computePressureForce(state, pressure, config, adjacency=None):
     """Return conservative acceleration and specific pdV work for either variant."""
     with record_function('warpSPH[PESPH pressure force]'):
-        return launchOperator(_FORCE, _context(state, config, adjacency, SupportScheme.SuperSymmetric),
+        from ...native import backend
+        selected = _FORCE
+        if backend() == 'native':
+            from .native.nt_pesph import native_spec
+            selected = native_spec(selected, 1)
+        return launchOperator(selected, _context(state, config, adjacency, SupportScheme.SuperSymmetric),
                               queryVelocities=state.velocities, referenceVelocities=state.velocities,
                               queryWeights=pressure.weights, referenceWeights=pressure.weights,
                               queryFactors=pressure.pressureFactors, referenceFactors=pressure.pressureFactors,

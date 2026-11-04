@@ -479,6 +479,26 @@ These are mixed global solver routes. Compilation and snapshot export are
 outside completed accepted-step timings. Prior source-pinned results are not
 relabelled as post-Wendland4-factoring measurements.
 
+## Pressure-volume SPH and prepared native dispatch
+
+Both PESPH passes now use native CPU/CUDA traversal: the shared number/weighted/
+mass sums and support derivatives, then conservative per-side pressure force
+and conjugate work. Both entropy/energy variants retain their closure, grad-h,
+self inclusion/exclusion and stage-local authoritative fields. The support
+slope reuses the qualified adaptive-support implementation. Kinds/direction
+remain intentionally ignored, matching the original pair model.
+
+Existing independent dense sums, finite-difference support derivatives,
+variational force, momentum/energy conservation, integrator lifecycle and
+1/2/4-style bounded rows pass unchanged bounds on CPU/CUDA and FP64 CPU.
+Eight flat/chunk/prepared cases pass bitwise on both devices. The first prepared
+attempt failed because the shared launcher treated native output descriptors as
+Warp dtypes. The paired core fix dispatches native records before Warp argument/
+output conversion and creates Warp views only for actual Warp kernels; its
+existing chunk/owned-field suite passes 73 CPU (one skip) and 76 CUDA checks.
+Native neighborhood derivatives remain explicitly unsupported, with two
+operator-autograd cases excluded. HIP gfx942 compilation passes, compile-only.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -488,7 +508,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov and pointwise increments convert 79 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise and PESPH increments convert 81 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -540,7 +560,7 @@ selected, which is distinct from converting their custom kernels.
 | `modules/mdbc/wp_nopenshift.py` | 2 | Pending |
 | `modules/meshless/flux.py` | 1 | Meshless / core reuse |
 | `modules/meshless/primitives.py` | 1 | Meshless / core reuse |
-| `modules/pesph/operators.py` | 2 | Pending |
+| `modules/pesph/operators.py` | 2 | Pressure-volume SPH |
 | `modules/pressure/wp_perSidePressure.py` | 1 | Delta / pressure |
 | `modules/pressure/wp_surfaceAware.py` | 2 | Delta / pressure |
 | `modules/reconstruction/diagnostics.py` | 1 | Pending |

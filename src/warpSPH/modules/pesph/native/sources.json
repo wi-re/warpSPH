@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_pressure/nt_pesph_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_pressure/nt_pesph_forward.cu"
+  ]
+}
