@@ -42,6 +42,13 @@ separate sensitivity track. No production method, tolerance or lane-policy
 change was made to force these controls to agree. Continue the remaining
 fluid/compressible rows from the primary ledger; the full matrix is incomplete.
 
+A subsequent 26.8-minute fresh CUDA compressible screen completes all 30 Warp
+controls and 28 native controls. Twelve comparable endpoint gates pass and
+sixteen fail; native 1D Sod PESPH-E/A initialization fails its support constraint.
+See [the short results table](docs/native_compressible_screen_2026_11_04.md)
+for actual metric differences and remaining main-track failures. No solver,
+iteration-budget or numerical-tolerance change was made during this screen.
+
 The remainder preserves the original 3 November implementation handoff. Its
 starting checkpoints and requested gates describe the baseline, not current
 completion or a blanket fully native solver qualification.

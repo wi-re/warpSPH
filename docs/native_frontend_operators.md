@@ -1624,3 +1624,21 @@ or complete the remaining fluid/compressible matrix.
 Raw states, primitive captures, independent oracles and versioned controls:
 `warpSPHDevelopment/core/experiments/native-projection-*20261104*`.
 Research sources/report: `experiments/frontend-operators/projection-matrix-qualification-20261104/`.
+
+## Bounded fresh compressible screen, 4 November 2026
+
+A 26.8-minute CUDA screen completes 30 fresh all-Warp controls and 28/30
+native controls, with unchanged original physical rows and tolerances.
+Twelve comparable endpoint field gates pass and sixteen fail. Native 1D Sod
+PESPH-E/A fail their initialization support constraint; a synchronous recheck
+localizes PESPH-E to the initial refresh with `solveSupport=False`. Monaghan
+Sod density-error metrics differ by +5.98% (1D) / +8.72% (2D). CRKSPH passes
+both Sod field gates; its 2D Sedov density-error metric differs by +1.28%.
+These are unresolved main-track failures, not established shared-formulation
+sensitivity. No numerical production code changed during this screen.
+
+The [short compressible results](native_compressible_screen_2026_11_04.md)
+contain the five-case completion/gate table, close aggregate results,
+conservation limits, dispatch scope and retained evidence/research paths.
+The full matrix remains incomplete; the historical deadline counts above
+are unchanged historical records, not this new screen's counts.
