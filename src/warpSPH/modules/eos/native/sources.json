@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_material/nt_material_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_material/nt_material_forward.cu"
+  ]
+}

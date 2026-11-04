@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_pair/nt_godunov_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_pair/nt_godunov_forward.cu"
+  ]
+}

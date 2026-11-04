@@ -509,8 +509,13 @@ def computeBarecascoSurfaceDetectionWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected = _BARECASCO_SURFACE_DETECTION
+            if backend() == 'native':
+                from .native.nt_surface import native_spec
+                selected = native_spec(selected, 3)
             return launchOperator(
-                _BARECASCO_SURFACE_DETECTION, ctx,
+                selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}),
                 barecascoThreshold=scalar_t(barecascoThreshold),
             )
 

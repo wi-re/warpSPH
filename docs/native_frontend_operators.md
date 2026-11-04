@@ -395,6 +395,90 @@ and seven CUDA reverse-family cases; the converted frontend suite passes
 projection unit and updated shared kernel headers, compile-only. Prior frozen
 performance measurements keep their original math/source hashes.
 
+## Incompressible wall moments and complete surface detection
+
+Alpha and both wall-moment variants now use native row interactions. The wall
+moment retains minimum-image displacement, apparent-volume/density weighting
+and query CRK value correction. Alpha retains its separate squared gradient sum
+and fluid-only pair-reaction sum. The historical grid alpha squares each cell's
+partial sum separately: converting that path to one CSR sum would change its
+method. Explicit native alpha therefore requires CSR/owned rows and rejects
+that unqualified grid mode. The production DFSPH pressure-boundary route supplies
+explicit rows. Twenty-six operator checks pass CPU/CUDA and FP64 CPU.
+
+All ten surface decorators are converted: Barecasco cover/cone, two-pass detector,
+dilation, Maronne and nearest-surface normal. Separate legacy distance floors,
+Maronne packing ratio times kernel scale, unclamped detector acos, strict nearest
+winner/ties and not-found/query-normal fallbacks are retained. Ordered scalar
+GPU rows preserve strict branch selection; owned fields use global self indices.
+Sixteen operator checks pass CPU/CUDA and FP64 CPU, including independent dense
+cover/cone/dilation/nearest equations and 1/2/4 chunks. Twenty-four existing
+wall-pressure and stage-mask CPU checks pass with native selection. New
+neighborhood primals reject derivatives explicitly; no tolerance was relaxed.
+
+## Godunov, Gaussian density and Inutsuka pair family
+
+All three kernels now use native CPU/CUDA interactions. Shared native frontend
+Riemann solvers, pair-ratio reconstruction and one-dimensional state increments
+preserve the two distinct methods. Inutsuka retains truncated symmetric Gaussian
+density/gradient, cubic/linear volume moments, sign fallback, interface clamp,
+shock switch and the time-centered energy velocity. Simplified Godunov retains
+its original per-side density force. Wide offsets, global self identity and
+1/2/4 owned rows retain their roles. Explicit native calls require CSR/owned
+rows; the legacy grid's candidate ranges for Gaussian tails are unqualified
+and reject rather than silently dropping tail contributions.
+
+Thirty-eight new operator checks pass CPU/CUDA, covering all six solvers,
+all four state limiters, dimensions, order, Gaussian equation, width/prefix and
+owned-row roles. Thirty existing CPU conservation/Sod checks pass, including
+their strict FP64 child controls. An initial random Inutsuka probe incorrectly
+paired a compact density with a Gaussian gradient and failed HLLC parity;
+feeding a zero Gaussian density into live references also produced NaNs in
+both controls. Both failed probes remain evidence. The maintained fixture
+pairs the Gaussian density and its own gradient as required by the production
+method, at unchanged bounds. Neighborhood derivatives reject explicitly.
+
+## Material EOS and Morton key primals
+
+Material EOS now has a native pointwise primal for all four authoritative
+sources. Invalid IDs/densities and negative source behavior retain NaNs and
+signed pressure as before. The existing Torch reverse/JVP path is preserved.
+Morton keys now use native CPU/CUDA bit interleaving followed by stable Torch
+sorting; continuation, permutation adoption and accepted-state finalization are
+unchanged. Coordinates clamp before integer conversion to keep open-axis cells
+bounded for finite coordinates outside the int32 intermediate range.
+
+Thirteen new CPU/CUDA checks cover invalid material states, all four EOS sources,
+independent 1/2/3D Morton interleaving and rejection of every Warp launch in
+these selected primals. Existing EOS CUDA graph/current-stream checks pass.
+Existing CPU primal layout/UID/restart checks pass; the frontend reverse-force
+cases remain explicitly unsupported and are excluded from primal qualification.
+
+## Large matched accepted-step measurement
+
+Frozen frontend `7af0f9c` / core `cdac0f0`, research `6816c1c`, Warp 1.19, FP32,
+Wendland4, n_h=4, input order, gamma=1.4, sound speed=1, dt ceiling=1e-4,
+three-dimensional driven turbulence from rest. Each layout has three fresh
+uninstrumented controls, five warmups, ten accepted steps, and a separate stage
+profile. The adaptive case's actual accepted-time contract is retained.
+
+| 128³ layout | Warp frontend mean ms/step | Native frontend mean ms/step |
+| --- | ---: | ---: |
+| Wide CSR | unsupported compatible-work extent | 389.61 |
+| 1 chunk | unsupported compatible-work extent | 393.24 |
+| 2 chunks | 935.56 | 391.39 |
+| 4 chunks | 938.93 | 393.64 |
+
+Every initial/accepted/final UID-ordered field in all 24 controls/profile runs
+passes the maintained 2e-4 bound; the largest scaled error is 4.77e-7. This
+also checks matched instrumented versus uninstrumented states. Candidate degree
+is 515 in this trajectory (the separate fixed-list isentropic run has degree
+485). Source archives, prebuilt binary hashes, physical settings, actual stage
+dispatch, exclusive attribution and raw timings are retained in phase6 evidence.
+These are mixed global solver routes. Compilation and snapshot export are
+outside completed accepted-step timings. Prior source-pinned results are not
+relabelled as post-Wendland4-factoring measurements.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -404,7 +488,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock and IISPH increments convert 61 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov and pointwise increments convert 79 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -412,7 +496,7 @@ selected, which is distinct from converting their custom kernels.
 
 | Source under `src/warpSPH/` | Kernels | Converted custom family |
 | --- | ---: | --- |
-| `evaluation/layout.py` | 1 | Pending |
+| `evaluation/layout.py` | 1 | Native Morton keys |
 | `modules/adaptiveSupport/owenHermite.py` | 1 | Adaptive support |
 | `modules/adaptiveSupport/wp_materialPsi.py` | 2 | Adaptive support |
 | `modules/adaptiveSupport/wp_omega.py` | 1 | Adaptive support |
@@ -440,9 +524,9 @@ selected, which is distinct from converting their custom kernels.
 | `modules/dissipation/wp_diffusion.py` | 1 | Dissipation / reconstruction |
 | `modules/dissipation/wp_dissipation.py` | 1 | Dissipation / reconstruction |
 | `modules/eos/conserved.py` | 1 | Meshless / core reuse |
-| `modules/eos/materials.py` | 1 | Pending |
-| `modules/godunov/wp_gsph.py` | 1 | Pending |
-| `modules/godunov/wp_inutsuka.py` | 2 | Pending |
+| `modules/eos/materials.py` | 1 | Material EOS |
+| `modules/godunov/wp_gsph.py` | 1 | Godunov / Inutsuka |
+| `modules/godunov/wp_inutsuka.py` | 2 | Godunov / Inutsuka |
 | `modules/iisph/wp_contactPressureDiagonal.py` | 1 | IISPH pressure family |
 | `modules/iisph/wp_densityRate.py` | 1 | IISPH pressure family |
 | `modules/iisph/wp_gradientSum.py` | 1 | IISPH pressure family |
@@ -450,8 +534,8 @@ selected, which is distinct from converting their custom kernels.
 | `modules/iisph/wp_pressureDiagonal.py` | 1 | IISPH pressure family |
 | `modules/iisph/wp_sampledGravity.py` | 1 | IISPH pressure family |
 | `modules/iisph/wp_wallGradient.py` | 1 | IISPH pressure family |
-| `modules/incompressible/wp_alpha.py` | 1 | Pending |
-| `modules/incompressible/wp_wallMoment.py` | 2 | Pending |
+| `modules/incompressible/wp_alpha.py` | 1 | Incompressible wall / diagonal |
+| `modules/incompressible/wp_wallMoment.py` | 2 | Incompressible wall / diagonal |
 | `modules/liu/wp_mat.py` | 2 | Pending |
 | `modules/mdbc/wp_nopenshift.py` | 2 | Pending |
 | `modules/meshless/flux.py` | 1 | Meshless / core reuse |
@@ -468,12 +552,12 @@ selected, which is distinct from converting their custom kernels.
 | `modules/shockCapturing/Wadsley2017/kernels.py` | 2 | Shock detector family |
 | `modules/shockCapturing/wp_computeM.py` | 1 | Shock detector family |
 | `modules/shockCapturing/wp_vsig.py` | 1 | Shock detector family |
-| `modules/surfaceDetection/wp_barecasco.py` | 2 | Pending |
-| `modules/surfaceDetection/wp_barecascoCone.py` | 2 | Pending |
-| `modules/surfaceDetection/wp_barecascoCover.py` | 2 | Pending |
-| `modules/surfaceDetection/wp_dilate.py` | 2 | Pending |
-| `modules/surfaceDetection/wp_maronne.py` | 1 | Pending |
-| `modules/surfaceDetection/wp_nearestSurfaceNormal.py` | 1 | Pending |
+| `modules/surfaceDetection/wp_barecasco.py` | 2 | Surface detection |
+| `modules/surfaceDetection/wp_barecascoCone.py` | 2 | Surface detection |
+| `modules/surfaceDetection/wp_barecascoCover.py` | 2 | Surface detection |
+| `modules/surfaceDetection/wp_dilate.py` | 2 | Surface detection |
+| `modules/surfaceDetection/wp_maronne.py` | 1 | Surface detection |
+| `modules/surfaceDetection/wp_nearestSurfaceNormal.py` | 1 | Surface detection |
 | `modules/util/wp_numNeighbors.py` | 2 | Pending |
 | `modules/util/wp_sum.py` | 1 | Pending |
 | `sample/wp_deltaShift.py` | 2 | Shifting |

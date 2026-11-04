@@ -305,8 +305,13 @@ def computeAlphaWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected=_ALPHA
+            if backend()=='native':
+                from .native.nt_moments import native_spec
+                selected=native_spec(selected,0)
             return launchOperator(
-                _ALPHA, ctx,
+                selected,ctx,
                 queryApparentAreas=queryApparentAreas, referenceApparentAreas=referenceApparentAreas,
                 # boundaryReactionTerm=wp.int32(1 if includeBoundaryReaction else 0),
             )

@@ -317,8 +317,13 @@ def computeGodunovWarp(
             adjacency=adjacency, reference=referenceParticles,
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
+        from ...native import backend
+        selected = _GODUNOV
+        if backend() == 'native':
+            from .native.nt_godunov import native_spec
+            selected = native_spec(selected, 1)
         return launchOperator(
-            _GODUNOV, ctx,
+            selected, ctx,
             queryVelocities=vel, referenceVelocities=vel,
             queryPressures=P, referencePressures=P,
             queryVelocityTensor=J, referenceVelocityTensor=J,

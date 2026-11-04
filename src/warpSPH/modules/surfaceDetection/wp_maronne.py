@@ -332,7 +332,12 @@ def computeMaronneSurfaceDetection(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            result = launchOperator(_MARONNE_SURFACE_DETECTION, ctx, surfaceNormals=surfaceNormals) < 0.5
+            from ...native import backend
+            selected = _MARONNE_SURFACE_DETECTION
+            if backend() == 'native':
+                from .native.nt_surface import native_spec
+                selected = native_spec(selected, 4)
+            result = launchOperator(selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}), surfaceNormals=surfaceNormals) < 0.5
 
             return (result).to(dtype = queryParticles.positions.dtype)
 

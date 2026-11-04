@@ -292,7 +292,12 @@ def dilateSurfaceMaskWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_DILATE_SURFACE_MASK, ctx, freeSurfaceMask=freeSurfaceMask)
+            from ...native import backend
+            selected = _DILATE_SURFACE_MASK
+            if backend() == 'native':
+                from .native.nt_surface import native_spec
+                selected = native_spec(selected, 2)
+            return launchOperator(selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}), freeSurfaceMask=freeSurfaceMask)
 
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

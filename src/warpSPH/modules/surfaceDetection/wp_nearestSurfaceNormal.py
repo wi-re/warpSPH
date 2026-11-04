@@ -276,8 +276,13 @@ def computeNearestSurfaceNormalWarp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
+        from ...native import backend
+        selected = _NEAREST_SURFACE_NORMAL
+        if backend() == 'native':
+            from .native.nt_surface import native_spec
+            selected = native_spec(selected, 5)
         return launchOperator(
-            _NEAREST_SURFACE_NORMAL, ctx,
+            selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}),
             queryFreeSurfaceMask=freeSurfaceMask, referenceFreeSurfaceMask=referenceFreeSurfaceMask,
             queryNormals=normals, referenceNormals=referenceNormals,
         )

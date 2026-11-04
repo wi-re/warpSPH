@@ -169,7 +169,12 @@ def computeGaussianDensityWarp(
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
         hG = godunovInputs(adjacency,lambda:gaussianH if gaussianH is not None else queryParticles.supports / 3.0)
-        return launchOperator(_GAUSS_DENSITY, ctx, widthFactor=scalar_t(widthFactor), queryH=hG, referenceH=hG)
+        from ...native import backend
+        selected = _GAUSS_DENSITY
+        if backend() == 'native':
+            from .native.nt_godunov import native_spec
+            selected = native_spec(selected, 0)
+        return launchOperator(selected, ctx, widthFactor=scalar_t(widthFactor), queryH=hG, referenceH=hG)
 
 
 # ------------------------------------------------------------------------------------------------------- the pair volume integral
@@ -441,8 +446,13 @@ def computeInutsukaWarp(
             adjacency=adjacency, reference=queryParticles,
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
+        from ...native import backend
+        selected = _INUTSUKA
+        if backend() == 'native':
+            from .native.nt_godunov import native_spec
+            selected = native_spec(selected, 2)
         return launchOperator(
-            _INUTSUKA, ctx,
+            selected, ctx,
             queryVelocities=vel, referenceVelocities=vel,
             queryPressures=P, referencePressures=P,
             queryGradRho=gradRho, referenceGradRho=gradRho,

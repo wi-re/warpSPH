@@ -153,6 +153,12 @@ def morton_order(positions, domain, *, bits=21):
         raise ValueError('Morton sorting requires a finite box with positive extents')
     if not bool(torch.isfinite(positions).all() & torch.isfinite(domain.min).all() & torch.isfinite(domain.max).all()):
         raise ValueError('Morton coordinates and bounds must be finite')
+    from ..native import backend
+    if backend() == 'native':
+        from ..native._build import build
+        keys = build().morton_keys([positions.detach().contiguous(),domain.min.detach().contiguous(),
+            domain.max.detach().contiguous(),domain.periodic.contiguous()],bits)
+        return torch.argsort(keys,stable=True)
     keys = torch.empty(positions.shape[0], dtype=torch.int64, device=positions.device)
     if keys.numel():
         stream = wp.stream_from_torch(torch.cuda.current_stream(positions.device)) if positions.is_cuda else None

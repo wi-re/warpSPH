@@ -244,4 +244,9 @@ def computeBarecascoCoverWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_COMPUTEBARECASCOCOVER, ctx)
+            from ...native import backend
+            selected = _COMPUTEBARECASCOCOVER
+            if backend() == 'native':
+                from .native.nt_surface import native_spec
+                selected = native_spec(selected, 0)
+            return launchOperator(selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}))

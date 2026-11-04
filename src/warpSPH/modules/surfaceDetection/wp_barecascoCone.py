@@ -265,4 +265,9 @@ def computeBarecascoConeCountWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_COMPUTEBARECASCOCONECOUNT, ctx, coverAxes=coverAxes, halfAngle=scalar_t(halfAngle))
+            from ...native import backend
+            selected = _COMPUTEBARECASCOCONECOUNT
+            if backend() == 'native':
+                from .native.nt_surface import native_spec
+                selected = native_spec(selected, 1)
+            return launchOperator(selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}), coverAxes=coverAxes, halfAngle=scalar_t(halfAngle))

@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_layout/nt_layout_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_layout/nt_layout_forward.cu"
+  ]
+}

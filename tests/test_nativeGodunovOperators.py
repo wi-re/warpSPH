@@ -1,0 +1,76 @@
+"""Godunov/Gaussian/Inutsuka equations, pair reconstruction and global row roles."""
+from dataclasses import replace
+import math
+import pytest,torch
+import warpSPHCore as sph
+from test_nativeCRKOperators import fixture
+from warpSPH.modules.godunov import computeGodunovWarp,computeGaussianDensityWarp,computeInutsukaWarp
+from warpSPH.configurations.moduleConfigurations.diffusionParameters import DiffusionParameters
+DTYPE=sph.get_torch_precision()
+
+def prepare(dim,dtype=DTYPE,widths=None):
+    ctx,e=fixture(dim,dtype,equal=True,widths=widths)
+    return replace(ctx,corrections=sph.Corrections()),e
+
+def calls(ctx,e,solver=0,limiter=1,order=2):
+    q=ctx.query;dim=ctx.domain.dim
+    p=DiffusionParameters();p.riemannSolver=solver;p.stateLimiter=limiter;p.riemannReconstruction=True
+    p.reconstructionEtaCrit=.2;p.reconstructionEtaFold=.1;p.shockSwitchC=.5;p.timeCentredEnergy=True
+    h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
+    common=dict(queryParticles=q,operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency)
+    grad,rho=computeGaussianDensityWarp(**common,gaussianH=h)
+    kwargs=dict(params=p,gamma=1.4,order=order,queryVelocities=e['queryVelocities'],queryPressures=e['queryPressures'],
+        queryVelocityTensor=e['queryVelocityTensor'],queryStateGradients=G,queryAccelerations=e['queryVelocities']*.2,halfDt=.01)
+    gs=computeGodunovWarp(**common,**kwargs)
+    p.stateLimiter=max(1,limiter)
+    # Inutsuka consumes the Gaussian density paired with this same gradient.
+    ins=computeInutsukaWarp(**(common|{'queryParticles':replace(q,densities=rho)}),**kwargs,gradRho=grad,gaussianH=h,cubic=True)
+    return grad,rho,*gs,*ins
+
+@pytest.mark.parametrize('solver',range(6))
+@pytest.mark.parametrize('limiter',range(4))
+def test_solvers_and_reconstruction_warp_parity(monkeypatch,solver,limiter):
+    ctx,e=prepare(2);ctx.query.kinds[5:]=1
+    out=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend);out.append(calls(ctx,e,solver,limiter))
+    for a,b in zip(*out):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+@pytest.mark.parametrize('dim',[1,2,3])
+@pytest.mark.parametrize('order',[1,2])
+def test_dimensions_and_order(monkeypatch,dim,order):
+    ctx,e=prepare(dim);out=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend);out.append(calls(ctx,e,2,2,order))
+    for a,b in zip(*out):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+@pytest.mark.parametrize('dim',[1,2,3])
+def test_independent_truncated_gaussian_equation(monkeypatch,dim):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e=prepare(dim);q=ctx.query;h=q.supports/3
+    dx=q.positions[:,None]-q.positions[None];dx=torch.remainder(dx+.5,1)-.5;r2=dx.square().sum(-1)
+    width=math.sqrt(2)*h;hi=width[:,None];hj=width[None]
+    def gaussian(h):return torch.where(r2<9*h*h,(math.pi*h*h)**(-dim/2)*torch.exp(-r2/(h*h)),0)
+    wi,wj=gaussian(hi),gaussian(hj)
+    rho=(.5*q.masses[None]*(wi+wj)).sum(1)
+    grad=(-.5*q.masses[None,:,None]*(2*wi/(hi*hi)+2*wj/(hj*hj))[...,None]*dx).sum(1)
+    a,b=calls(ctx,e)[:2]
+    torch.testing.assert_close(a,grad,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+    torch.testing.assert_close(b,rho,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+@pytest.mark.parametrize('chunks',[1,2,4])
+def test_owned_gaussian_and_energy_fields(monkeypatch,chunks):
+    from warpSPHCore.radiusSearch import buildChunkedVerletList,RowChunkPolicy
+    from warpSPHCore.radiusSearch.native import radiusSearch
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e=prepare(2)
+    ctx=replace(ctx,adjacency=radiusSearch(ctx.query,ctx.domain,mode=sph.SupportScheme.SuperSymmetric,backend='native'))
+    expected=calls(ctx,e);adj=buildChunkedVerletList(ctx.query,ctx.domain,policy=RowChunkPolicy(edgeBudget=65536,maxRows=math.ceil(7/chunks)),verletScale=1.,supportMode=sph.SupportScheme.SuperSymmetric,storeI=False)
+    for a,b in zip(calls(replace(ctx,adjacency=adj),e),expected):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+@pytest.mark.parametrize('widths',[(torch.int32,torch.int64),(torch.int64,torch.int32)])
+def test_csr_prefix_and_derivative_guards(monkeypatch,widths):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e=prepare(2,torch.float64,widths)
+    expected=calls(ctx,e);adj=ctx.adjacency;adj.paddedJ=torch.cat((adj.paddedJ.new_full((5,),-1),adj.paddedJ));adj.edgeOffsets+=5
+    for a,b in zip(calls(ctx,e),expected):torch.testing.assert_close(a,b,rtol=0,atol=0)
+    with pytest.raises(NotImplementedError,match='Gaussian tails'):calls(replace(ctx,adjacency=None),e)
+    ctx.query.positions.requires_grad_()
+    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx,e)

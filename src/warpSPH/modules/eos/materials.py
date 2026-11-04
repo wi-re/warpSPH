@@ -198,6 +198,11 @@ def evaluateEOS(rho, materials, config, *, u=None, P=None, A=None, c=None):
             A, u, P, _ = idealGasEOS(A=A, u=u, P=P, rho=rho, gamma=gamma)
             c = torch.sqrt(gamma * P / rho)
         return tuple(torch.where(valid, x, torch.full_like(x, float('nan'))) for x in (A, u, P, c))
+    from ...native import backend
+    if backend() == 'native':
+        from ...native._build import build
+        return tuple(build().material_eos([rho.contiguous(), materials.contiguous(),
+            value.contiguous(), runtime.gammas.contiguous()], source))
     outputs = tuple(torch.empty_like(rho) for _ in range(4))
     if rho.numel():
         inputs = [

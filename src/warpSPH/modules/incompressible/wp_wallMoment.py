@@ -254,4 +254,9 @@ def computeWallMomentWarp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
-        return launchOperator(_WALL_MOMENT, ctx)
+        from ...native import backend
+        selected = _WALL_MOMENT
+        if backend() == 'native':
+            from .native.nt_moments import native_spec
+            selected = native_spec(selected, 1)
+        return launchOperator(selected, ctx)
