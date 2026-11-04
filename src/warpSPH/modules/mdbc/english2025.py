@@ -58,6 +58,7 @@ zero, the same as before this field existed.
 """
 
 from typing import Any, Optional, Union
+from ._ghostAdjacency import ghostAdjacency
 
 import torch
 from warpSPHCore.profiling import record_function
@@ -235,7 +236,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
                 kernel=config.kernel, supportMode=SupportScheme.Scatter,
                 operationMode=OperationDirection.FluidToGhost),
             domain=config.domain,
-            adjacency=adjacency.hashMap if isinstance(adjacency, AdjacencyList) else None)
+            adjacency=ghostAdjacency(adjacency, ghostRows))
 
         nNbFluid = torch.zeros(ghost.shape[0], dtype=nNbGhost.dtype, device=nNbGhost.device) \
             .index_copy(0, ghostRows, nNbGhost)

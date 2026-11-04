@@ -7,6 +7,7 @@ from warpSPHCore.native._checks import check_execution
 from warpSPHCore.native._row_dispatch import Kernel,output,spec
 from warpSPHCore.autograd import RowRole,launchOperator
 from ....native._build import build
+from ....native._grid import borrow_grid
 
 
 def _launch(ctx,e,mode):
@@ -17,13 +18,14 @@ def _launch(ctx,e,mode):
     check_execution(*fields, r.masses if mode==0 or weighted else None)
     fields=[x.contiguous() if x is not None else None for x in fields]
     g=prepare_geometry(q,r,ctx.domain)
-    a=prepare_adjacency(q,r,ctx.domain,ctx.properties,None if isinstance(ctx.adjacency,CompactHashMap) else ctx.adjacency)
-    inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets,a.numNeighbors,a.paddedJ,None,None,None,None]
+    grid,width,radius=borrow_grid(ctx.adjacency)
+    a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,ctx.adjacency)
+    inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     normalization=1.
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    result=build().support_moments(inputs,fields,mode,weighted,tabulated,float(e.get('gradientStep',1.)),normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
+    result=build().support_moments(inputs,fields,mode,weighted,tabulated,float(e.get('gradientStep',1.)),normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,grid,width,radius)
     return result[0] if mode==0 else tuple(result)
 
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "native/csrc/grid.h"
 #include "kernels/regularization.h"
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
@@ -7,7 +8,7 @@
 #include <cmath>
 namespace sph_native::frontend::support {
 template<class T>SPH_HD T pow(T x,T y) {if constexpr(sizeof(T)==4)return ::powf(x,y);else return ::pow(x,y);}
-struct Buffers{Tensors fields,outputs;int mode;bool weighted,tabulated;double step,normalization;};
+struct Buffers{Tensors fields,outputs;int mode;bool weighted,tabulated;double step,normalization;Tensors grid;double width;int radius;};
 template<class T,int D>struct Operator {
     RowArgs<T,D> a;const T *qm,*qrho,*rrho,*coeff;const int32_t *qids,*rids;
     T *out[2];int mode;bool weighted,tabulated;int64_t segments;T step,normalization;
@@ -69,12 +70,8 @@ template<class Executor>struct Rows {
         op.segments=b.fields[5].defined()?b.fields[5].numel()/3:0;op.step=T(b.step);op.normalization=T(b.normalization);
         op.mode=b.mode;op.weighted=b.weighted;op.tabulated=b.tabulated;
         for(int k=0;k<int(b.outputs.size());++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();
-        Executor{}(n,op,Loader{a.rkind,a.direction},a,launch);
+        Executor{}(n,op,Loader{a.rkind,a.direction},a,launch,b.grid,b.width,b.radius);
     }
 };
-struct Serial {template<class Op,class Load,class T,int D,class Launch>
-    void operator()(int64_t n,Op op,Load loader,const RowArgs<T,D>& a,const Launch& launch)const {
-        neighborhood::launch_serial_csr(n,op,loader,a,launch);
-    }
-};
+using Serial=grid::Serial;
 }

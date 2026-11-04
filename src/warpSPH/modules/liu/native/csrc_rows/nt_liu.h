@@ -1,4 +1,5 @@
 #pragma once
+#include "native/csrc/grid.h"
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
 #include "kernels/regularization.h"
@@ -7,7 +8,7 @@
 #include <cmath>
 namespace sph_native::frontend::liu {
 enum Field{QRHO,RRHO,QMAS,VOLUME,A,B,GA,GB,L,VALUE,QVEL,RVEL,OFFSET,FIELDS};
-struct Buffers{Tensors fields,outputs;double normalization;};
+struct Buffers{Tensors fields,outputs;double normalization;Tensors grid;double width;int radius;};
 template<class T,int D>struct Operator{
  RowArgs<T,D> a;const T* f[FIELDS];T* out[3];int32_t* counts;T normalization;
  struct Query{int64_t index;crk::Coefficients<T,D,true> correction;};
@@ -30,6 +31,6 @@ template<class T,int D>struct Operator{
  SPH_HD void finish(const Query& q,const Accumulator& sum)const{const auto i=q.index;out[0][i]=sum.values[D+1];for(int d=0;d<D+1;++d)out[1][i*(D+1)+d]=sum.values[d];for(int k=0;k<(D+1)*(D+1);++k)out[2][i*(D+1)*(D+1)+k]=sum.values[D+1+k];counts[i]=sum.count;}
 };
 template<class T,int D>struct Loader{RowArgs<T,D> a;SPH_HD bool allowed(int64_t j)const{return reference_allowed(a.rkind[j],a.direction);}SPH_HD int64_t load(int64_t j)const{return j;}};
-template<class Executor>struct Rows{const Buffers& b;template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D> a,const Launch& launch)const{Operator<T,D> op{};op.a=a;op.normalization=T(b.normalization);for(int k=0;k<FIELDS;++k)op.f[k]=ptr<T>(b.fields[k]);for(size_t k=0;k+1<b.outputs.size();++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();op.counts=b.outputs.back().mutable_data_ptr<int32_t>();Executor{}(n,op,Loader<T,D>{a},a,launch);}};
-struct Serial{template<class Op,class Load,class T,int D,class Launch>void operator()(int64_t n,Op op,Load loader,const RowArgs<T,D>& a,const Launch& launch)const{neighborhood::launch_serial_csr(n,op,loader,a,launch);}};
+template<class Executor>struct Rows{const Buffers& b;template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D> a,const Launch& launch)const{Operator<T,D> op{};op.a=a;op.normalization=T(b.normalization);for(int k=0;k<FIELDS;++k)op.f[k]=ptr<T>(b.fields[k]);for(size_t k=0;k+1<b.outputs.size();++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();op.counts=b.outputs.back().mutable_data_ptr<int32_t>();Executor{}(n,op,Loader<T,D>{a},a,launch,b.grid,b.width,b.radius);}};
+using Serial=grid::Serial;
 }

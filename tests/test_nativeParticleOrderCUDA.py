@@ -32,6 +32,8 @@ def test_native_sampled_wall_ghosts_keep_graphs_and_physical_relations():
         torch.testing.assert_close(getattr(x,name)[p],getattr(y,name)[q],rtol=3e-4,atol=atol,msg=name)
     assert b.ctx.scratch['stepGraph'].disabled is None
     assert b.ctx.scratch['stepGraph'].replays>=4
+    rhs=getattr(b.ctx.schemeConfig,'_rhsGraph',None)
+    assert rhs is None or rhs.disabled is None
     valid=y.ghostIndices>=0
     assert torch.equal(y.ghostIndices[y.ghostIndices[valid]],torch.arange(len(y.UIDs),device='cuda')[valid].to(y.ghostIndices.dtype))
     print(f'mDBC wall: native {a.wallTime:.3f}s; Morton graph {b.wallTime:.3f}s, '

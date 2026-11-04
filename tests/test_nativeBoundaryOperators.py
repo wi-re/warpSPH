@@ -8,6 +8,26 @@ from warpSPH.modules.liu.wp_mat import computeLiuMatricesWarp
 from warpSPH.modules.mdbc.wp_nopenshift import computeMdbcNoPenShiftWarp
 DTYPE=sph.get_torch_precision()
 
+
+def test_ghost_interpolation_borrows_noncontiguous_physical_rows(monkeypatch):
+    from warpSPH.modules.mdbc._ghostAdjacency import ghostAdjacency
+    ctx,e=fixture(2,DTYPE,equal=True);r=ctx.query
+    rows=torch.tensor([5,2,6],device=r.positions.device)
+    r.kinds[:]=torch.tensor([0,1,2,0,1,2,2],device=r.positions.device)
+    original=replace(ctx.adjacency,hashMap=None)
+    selected=ghostAdjacency(original,rows)
+    assert selected.paddedJ.data_ptr()==original.paddedJ.data_ptr()
+    assert selected.paddedI is None and selected.numRows==len(rows)
+    assert torch.equal(selected.edgeOffsets,original.edgeOffsets[rows])
+    props=replace(ctx.properties,supportMode=sph.SupportScheme.Scatter,
+                  operationMode=sph.OperationDirection.FluidToGhost)
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
+    result=computeLiuMatricesWarp(r.positions[rows],r,r.densities,props,ctx.domain,adjacency=selected)
+    dx=r.positions[rows,None]-r.positions[None]
+    dx=torch.remainder(dx+.5,1)-.5
+    count=((dx.norm(dim=-1)<r.supports[None])&(r.kinds==0)[None]).sum(1).int()
+    torch.testing.assert_close(result[-1],count,rtol=0,atol=0)
+
 def calls(ctx,e):
     q=ctx.query;r=ctx.reference;c=ctx.corrections
     common=dict(operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency,queryVolumes=c.volumes[0],referenceVolumes=c.volumes[1],crkState=c.crk,renormalizationState=c.renorm)
