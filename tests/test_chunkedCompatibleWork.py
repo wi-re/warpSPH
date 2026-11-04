@@ -62,6 +62,27 @@ def _run(monkeypatch, scheme, dim, tableau, support, chunked, change=False, lane
                 launches.append(('W', n, inputs[-1]._tensor.untyped_storage().nbytes()))
             return launch(kernel, n, inputs, device, lanes, **kwargs)
         patch.setattr(launcher, '_launchMaybeTiled', allocationAudit)
+        # C++ operators bypass the Warp launcher. Audit the same per-owned-row
+        # force/work ordering and bounded scratch at their actual launch boundary.
+        from warpSPHCore.native._row_dispatch import Kernel
+        nativeLaunch = Kernel.launch_native
+        forceKey = 'frontend.native.' + ('crk.force' if scheme == 'CRKSPH' else 'comp.force')
+        workKey = 'frontend.native.' + ('crk.work' if scheme == 'CRKSPH' else 'comp.work')
+        def nativeAllocationAudit(kernel, context, extras):
+            result = nativeLaunch(kernel, context, extras)
+            n = len(context.query.positions)
+            if kernel.key == forceKey:
+                assert not extras['retainPairs']
+                assert len(result) == 4
+                assert result[1].numel() <= dim and result[2].numel() <= dim
+                assert result[0].shape == (n, dim) and result[3].shape == (n,)
+                if chunked:
+                    assert n <= 5
+                launches.append(('F', n, sum(t.untyped_storage().nbytes() for t in result)))
+            elif kernel.key == workKey:
+                launches.append(('W', n, result.untyped_storage().nbytes()))
+            return result
+        patch.setattr(Kernel, 'launch_native', nativeAllocationAudit)
         patch.setattr(workModule, fn, capture)
         schemeModule = importlib.import_module('warpSPH.modules.compressibleStage')
         pairList = schemeModule.stagePairList
@@ -207,6 +228,9 @@ def test_chunk_work_on_nondefault_stream_with_32_neighbor_lanes(monkeypatch, sch
 def test_crk_cooperative_work_matches_scalar_and_replay(monkeypatch, dim, tableau, change):
     if not torch.cuda.is_available() or not os.environ.get('WARPSPH_TEST_DEVICE', 'cpu').startswith('cuda'):
         pytest.skip('CUDA required')
+    # setNeighborLanes controls Warp's scalar/cooperative kernels; C++ launch
+    # policies are fixed independently and are not selected by this override.
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', 'warp')
     scalar, history = _run(monkeypatch, 'CRKSPH', dim, tableau, 'NoScheme', True, change=change, lanes=1)
     tiled, other = _run(monkeypatch, 'CRKSPH', dim, tableau, 'NoScheme', True, change=change, lanes=32)
     assert len(history) == len(other)
@@ -232,6 +256,10 @@ def test_crk_default_kernel_selection_and_energy_budget(monkeypatch):
     launcher = importlib.import_module('warpSPHCore.autograd.launcher')
     volume = importlib.import_module('warpSPHCore.crk.crk_volume')
     work = importlib.import_module('warpSPH.modules.crk.work')
+    # This test explicitly inspects Warp kernel objects, even when the suite
+    # is invoked with native operators selected for its other contracts.
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', 'warp')
+    monkeypatch.setattr(volume, 'OPERATORS', 'warp')
     laneModule = importlib.import_module('warpSPHCore.autograd.lanes')
     monkeypatch.setattr(laneModule, '_envLanes', None)
     launch = launcher._launchMaybeTiled

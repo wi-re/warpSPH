@@ -134,7 +134,7 @@ def test_allocation_failure_preserves_accepted_checkpoint_and_restart(tmp_path, 
         patch.setattr(ChunkedPairField, 'empty', work)
         patch.setattr(chunk, '_allocateChunks', neighbors)
         if site == 'neighbors':
-            module = importlib.import_module('warpSPH.schemes.compressible.' + ('crkSPH' if scheme=='CRKSPH' else 'compSPH'))
+            module = importlib.import_module('warpSPH.modules.compressibleStage')
             native = module.stagePairList
             def rebuild(system, state, cfg, sc, **kwargs):
                 adjacency = native(system, state, cfg, sc, **kwargs)
