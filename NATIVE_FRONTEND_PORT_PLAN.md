@@ -21,10 +21,13 @@ records the remaining scene/harness and graph-route qualification work.
 
 Subsequent increments repair inner-RHS graph ownership of wall-load outputs
 (`e95c1b8`, `096d306`), including legacy reconstruction and caller streams.
-Six unchanged nx96 TaylorCouette 500-step controls pass; native-both also
-completes the original 125,000-step t=25 row. The fresh all-Warp full control
-and isolated characteristic-speed performance campaign have separate retained
-results; full matrix completion is still outstanding. Wide supplied-CSR
+Six unchanged nx96 TaylorCouette 500-step controls pass; native-both and fresh
+all-Warp also complete the original 125,000-step t=25 row. The long endpoint
+field gate remains failed despite sub-percent aggregate differences; it is
+recorded separately from the repaired runtime corruption. The 48-run isolated
+characteristic-speed campaign verifies exact outputs and reports CPU -0.39%
+to +0.27%, CUDA -0.34% to +0.88% measured wall-cost changes. Full matrix
+completion is still outstanding. Wide supplied-CSR
 addressing is qualified with actual CPU/CUDA high references and offsets,
 including vector/tensor flattening and bounded mapped storage (`4391090`,
 paired core `7ae2692`). Search keeps its existing limits. Bootstrap precision

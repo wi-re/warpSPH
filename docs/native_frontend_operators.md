@@ -1516,10 +1516,15 @@ contract. Across backends, all 37 saved checkpoints pass the original scaled
 2e-4 field gate. At t=0.1, native-both versus all-Warp maximum position and
 velocity differences are 2.09e-7 and 1.25e-6; native-core-only differences are
 2.38e-7 and 1.09e-6. Initial fields are bitwise identical across selectors.
-A fresh native-both control also completes the unchanged full
-125,000-step, t=25 physical row without alarms; its fresh all-Warp endpoint
-comparison is recorded separately when the companion run completes. These
-functional runs are not matched performance measurements.
+Fresh native-both and all-Warp controls also complete the unchanged full
+125,000-step, t=25 physical row without alarms, each with 250,002 enabled RHS
+replays. Initial fields and accepted clocks match. The original full endpoint
+field gate still fails: maximum UID position/velocity differences are
+0.174623 / 0.137648; density differs by 0.001323. Final profile amplitude,
+fluid kinetic energy and inner/outer torque magnitudes differ by +0.248%,
++0.456%, +0.625% / +0.448%. The runtime failure is resolved; long endpoint
+parity remains an explicit limit, with its research follow-up recorded as
+NS-05. These functional runs are not matched performance measurements.
 
 The supplied-CSR route now admits reference extents above INT32_MAX in paired
 core `7ae2692`. Automatic search retains its explicit global-reference limit,
@@ -1548,6 +1553,19 @@ remains unqualified. Bootstrap follow-ups `dd57b79` / paired core `e14cc90`
 recognize dynamic dimensions and Torch precision correctly, preserving the
 first-import precision lock on both backends in both precisions (four frontend
 subprocess checks plus two core policy checks).
+
+A dedicated 48-run isolated characteristic-speed benchmark follows both full
+functional controls. Three alternating fresh-process repeats compare the
+before/wide libraries with matching compiler settings: CPU64²/one thread,
+CUDA128²/eight lanes, periodic TGV velocities, Wendland2 Gather, support 4/nx,
+49 neighbors per row, actual CSR/1/2/4 chunks. Five warm calls precede seven
+samples of ten completed public calls; compilation, topology construction,
+dispatch observation and validation are excluded. Inputs and outputs match
+exactly across versions/repeats/layouts; native dispatch is verified. Median
+wall-cost changes are CPU -0.39% to +0.27%, CUDA -0.34% to +0.88%, with raw
+repeat ranges retained. CUDA CSR's +0.88% and CPU four-chunk +0.27% observations
+remain in the record. This measures the mandatory winner-width repair's cost,
+not integer-width tuning, whole-solver gains or wide-population throughput.
 
 The frontend still imports the Warp host/decorator API on legacy routes even
 when both numerical operator selectors are native. Do not equate those

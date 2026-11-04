@@ -104,6 +104,33 @@ trajectory sweeps are needed for native qualification on the strength of this
 finding. Supported native operators and execution contracts still require
 their ordinary implementation checks.
 
+### NS-05: long TaylorCouette trajectory dispersion after runtime repair
+
+Status: observation retained; cause unresolved. This is not an attribution of
+the main-track graph-storage defect to sensitivity. Repairs `e95c1b8` and
+`096d306` address an independently reproduced missing tensor owner. Fresh
+all-Warp and native-both controls then complete the original nx96, 125,000-step
+t=25 row with enabled inner RHS graphs. The 500-step cross-backend checkpoints
+all pass the original scaled 2e-4 field gate, while the full endpoint does not:
+maximum UID position/velocity differences are 0.174623 / 0.137648, and density
+differs by 0.001323. No gate was relaxed or reclassified as a pass.
+
+Final profile amplitude differs by +0.248%, fluid kinetic energy by +0.456%,
+and inner/outer torque magnitudes by +0.625% / +0.448%. Initial fields, accepted
+clocks, masses, kinds and UIDs match. Those aggregate comparisons do not prove
+the cause of the trajectory differences. The primary ledger retains the
+unresolved long endpoint parity limit alongside the qualified runtime repair.
+
+Evidence: `core/experiments/native-taylor-matrix-qualification-20261104-r2/`
+and the six 500-step controls in `native-taylor-entry-qualification-20261104-r4/`.
+Full controls use frozen frontend `e95c1b8`, numerical library `1fdf3a7` and
+execution core `70276cf`; source and binary receipts are retained. Future
+research should distinguish accumulated particle phase drift from common-state
+operator defects using paired restarts/RHS evaluations at declared intermediate
+times. Feed any implementation defect back into the main track; do not presume
+that a small final aggregate difference explains a failed particle-field gate.
+No further formulation experiment is part of this main-track increment.
+
 ## Evidence and resumption
 
 The completed periodic study has 53 target runs, 23 maintained fluid-table
