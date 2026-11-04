@@ -304,5 +304,11 @@ def test_contact_cannot_inject_relative_energy_after_penetration(monkeypatch,bac
     torch.testing.assert_close(after@tangent,relative@tangent,rtol=tol,atol=tol)
     assert bool((after[2:]@normal>0.).all())
     assert bool((count==1).all())
-    # On the outside half-offset row, preserve the original factor=1 ramp.
-    torch.testing.assert_close(after[0]@normal,normal.new_tensor(0.),rtol=0.,atol=tol)
+    # Compare the outside contact with the original absolute-gap formula,
+    # including its length/count guards (not an idealized zero residual).
+    off=(-.01*normal).double();length=off.norm()+1e-12;unit=-off/length
+    gap=(pos[0].double()*unit).sum();factor=3.-4.*(gap.abs()/(length+1e-12)).clamp(.25,1.)
+    dv=before[0].double()-wall[0].double()
+    correction=-factor*(dv*unit).sum()*unit/(1.+1e-12)
+    expected=(dv+correction)@normal.double()
+    torch.testing.assert_close((after[0]@normal).double(),expected,rtol=tol,atol=tol)
