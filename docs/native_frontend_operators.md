@@ -30,7 +30,10 @@ reference IDs global, and retain the existing communication/storage ownership.
 No continuation, trial-state adoption or accepted-step finalization is changed.
 Native edge offsets and flattened field/pair addresses are int64, independent of
 int32/int64 particle IDs. Native calls impose no Warp array-extent guard. Per-row
-counts retain the core int32 contract; no billion-edge allocation is claimed.
+counts retain the core int32 contract. A real allocation probe read one live
+edge beyond 2^31 and wrote flattened work element 6,442,450,958 on CUDA in
+FP32/FP64 (about 60.1 GB peak allocated). This qualifies wide addressing, not
+billions of live-neighbor throughput.
 The paired core fixes a cooperative lane increment overflow at INT32_MAX and
 adds a focused UBSan boundary check. Index-width performance tuning is deferred.
 
@@ -78,6 +81,77 @@ lanes for delta diffusion/pressure; pointwise updates and terms use core's
 large sizes. CPU uses core's parallel scheduler. Public-call timings include
 allocation/dispatch, and CUDA events include host submission gaps.
 
+## Meshless geometry, reconstruction and updates
+
+The frontend selects core meshless execution per geometry, independently of the
+process backend. Geometry moments/gradients, closure/CG/multigrid, limiter,
+canonical-pair Riemann flux and CFL reuse core native implementations. The core
+flux now accepts reference-indexed gamma/material fields and a device timestep,
+retaining two-sided caloric indices, contact-moving cross-material faces, retry
+fallbacks, mass caps and face guards. Backend identity is part of geometry,
+multigrid and captured-closure workspace caches. Workspace reassignment rejects
+index/offset dtype changes rather than narrowing a wide CSR.
+
+Conserved primitives and support/sound/entropy diagnostics have native pointwise
+primals. Shared ideal-gas reverse/JVP equations remain Torch, including gamma
+field derivatives; meshless geometry/rates retain their explicit forward-only
+contract. Cached flat Verlet build/filter selects native search with native
+geometry. Explicit external chunk factories keep their existing search backend.
+RHS and restart/finalization protocols are unchanged.
+
+CPU and CUDA material/reconstruction/conservation checks pass across dimensions,
+including 1/2/4 chunks. FP64 CPU checks pass. The existing meshless accepted-step,
+material-contact, retry, energy-budget and restart suites pass on CPU and CUDA.
+Native core geometry/closure/graph checks pass on both devices. A CUDA graph test
+changes gamma and timestep on device and matches fresh evaluation exactly.
+A native geometry/rates/CFL/primitive dispatch test rejects any Warp launch.
+HIP gfx942 compilation passes all nine frontend GPU translation units plus both
+shared meshless units; this is compile-only coverage.
+
+## First matched performance checkpoint
+
+Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
+`459d31f`. Core operators are native in both controls. Frontend selection is
+varied; these remain mixed executions. Warp 1.19, FP32, input order, Wendland4,
+n_h=4, fixed dt=1e-4 and delta sound speed=10 are pinned. Each row has three
+uninstrumented fresh-process repetitions, five warmup and ten accepted steps,
+plus separate exclusive stage attribution. Initial/every accepted/final saved
+UID-ordered fields pass the maintained 2e-4 comparison and identical final time.
+Compilation is excluded. CPU affinity is 0,1,4,5; GPU is RTX PRO 6000 Blackwell.
+
+| Workload | Warp frontend mean ms/step | Native frontend mean ms/step |
+| --- | ---: | ---: |
+| CRKSPH 128², CPU 1 thread | 1447.02 | 905.49 |
+| CRKSPH 128², CPU 4 threads | 1417.34 | 567.15 |
+| deltaSPH 128², CPU 1 thread | 571.36 | 420.62 |
+| deltaSPH 128², CPU 4 threads | 516.76 | 147.60 |
+| CRKSPH 512², CUDA | 20.04 | 9.76 |
+| deltaSPH 512², CUDA | 7.78 | 4.89 |
+
+Slower first native CPU repetitions remain in these means and raw evidence.
+Stage instrumentation increases runtime and is not used for speedup ratios.
+Exclusive CRK GPU force cost changes 10.41→2.68 ms and work accumulation
+3.54→1.46 ms. Delta density/velocity/pressure costs change 2.14/1.88/1.33→
+1.25/1.00/0.77 ms. Dispatch records confirm the expected frontend native calls;
+Warp support/validity kernels remain in this checkpoint.
+
+Isolated completed CRK force+heating and compatible-store calls compare one
+fixed CSR with identical 1/2/4-chunk row lists. On the 64³ CUDA isentropic
+fixture (127,139,840 stored edges, degree 485), CSR force/store median wall
+cost is 24.59/19.06 ms Warp and 6.74/7.14 ms native. Four chunks cost
+7.23/7.64 ms native: about 7% chunk overhead, retained as a regression against
+CSR. CPU 128² four-thread CSR force/store is 187.30/186.20 ms Warp and
+17.92/20.35 ms native. Timings include outputs, allocation and public dispatch.
+Policies are recorded in raw metadata; these are initial fixed policies.
+
+The non-isentropic smooth-shear GPU fixture fails retained pair-vector parity
+for six of 381 million components, across every layout; force outputs pass.
+Its near-zero estimated pair-work sign makes the entropy split sensitive to
+roundoff. It remains unqualified, with the failed bound unchanged. The separate
+isentropic fixture passes the same bound; it does not replace that failure.
+The first isolated chunk setup also exposed different search row orders;
+retained fixed-list runs upload the same CSR order before timing.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -87,7 +161,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK and delta increments convert 23 kernel source definitions through native
+The CRK, delta and meshless increments convert 27 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -122,7 +196,7 @@ selected, which is distinct from converting their custom kernels.
 | `modules/dissipation/wp_conductivity.py` | 1 | Pending |
 | `modules/dissipation/wp_diffusion.py` | 1 | Pending |
 | `modules/dissipation/wp_dissipation.py` | 1 | Pending |
-| `modules/eos/conserved.py` | 1 | Pending |
+| `modules/eos/conserved.py` | 1 | Meshless / core reuse |
 | `modules/eos/materials.py` | 1 | Pending |
 | `modules/godunov/wp_gsph.py` | 1 | Pending |
 | `modules/godunov/wp_inutsuka.py` | 2 | Pending |
@@ -137,13 +211,13 @@ selected, which is distinct from converting their custom kernels.
 | `modules/incompressible/wp_wallMoment.py` | 2 | Pending |
 | `modules/liu/wp_mat.py` | 2 | Pending |
 | `modules/mdbc/wp_nopenshift.py` | 2 | Pending |
-| `modules/meshless/flux.py` | 1 | Pending |
-| `modules/meshless/primitives.py` | 1 | Pending |
+| `modules/meshless/flux.py` | 1 | Meshless / core reuse |
+| `modules/meshless/primitives.py` | 1 | Meshless / core reuse |
 | `modules/pesph/operators.py` | 2 | Pending |
 | `modules/pressure/wp_perSidePressure.py` | 1 | Delta / pressure |
 | `modules/pressure/wp_surfaceAware.py` | 2 | Delta / pressure |
 | `modules/reconstruction/diagnostics.py` | 1 | Pending |
-| `modules/reconstruction/meshless.py` | 1 | Pending |
+| `modules/reconstruction/meshless.py` | 1 | Meshless / core reuse |
 | `modules/shifting/wp_deltaShiftRaw.py` | 2 | Pending |
 | `modules/shifting/wp_implicitShifting.py` | 1 | Pending |
 | `modules/shifting/wp_michelUChar.py` | 1 | Pending |

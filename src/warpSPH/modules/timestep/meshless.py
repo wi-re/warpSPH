@@ -24,7 +24,7 @@ from ...configurations.simulationConfig import SimulationConfig
 from ...systems.meshless import MeshlessSystem
 from warpSPHCore.mfm import MeshlessWarp
 from ..meshless.primitives import primitives, particleGamma
-from ..meshless.geometry import stashGeometry, takeGeometry, cachedAdjacency
+from ..meshless.geometry import stashGeometry, takeGeometry, cachedAdjacency, geometry_backend
 
 __all__ = ['computeTimestep']
 
@@ -54,7 +54,7 @@ def computeTimestep(
         g = takeGeometry(state.positions, state.supports, system.domain, config.kernel, compParams, owner=state)
         if g is None:
             g = MeshlessWarp.build(
-                state.positions, state.supports, system.domain, config.kernel,
+                state.positions, state.supports, system.domain, config.kernel, backend=geometry_backend(),
                 adjacency=cachedAdjacency(state.positions, state.supports, system.domain, compParams, owner=state,
                                           storeI=neighborSearchOptions(config)['storeI'], config=config),
                 storeI=neighborSearchOptions(config)['storeI'],

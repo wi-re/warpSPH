@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_primitives/nt_primitives_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_primitives/nt_primitives_forward.cu"
+  ]
+}

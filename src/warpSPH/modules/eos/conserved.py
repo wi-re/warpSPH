@@ -33,6 +33,13 @@ def _primitives(Q: wp.array2d(dtype=scalar_t), volume: wp.array(dtype=scalar_t),
 
 
 def idealGasPrimitives(Q, volume, gamma, *, returnEnergy=False, floorPressure=True):
+    from ...native import backend
+    values=(Q,volume,*((gamma,) if isinstance(gamma,torch.Tensor) else ()))
+    differentiable=any((torch.is_grad_enabled() and v.requires_grad) or fwAD.unpack_dual(v).tangent is not None for v in values)
+    if backend()=='native' and not differentiable:
+        from ..meshless.native.nt_primitives import conserved
+        result=conserved(Q,volume,gamma,floorPressure)
+        return result if returnEnergy else result[:3]
     if (not floorPressure or isinstance(gamma, torch.Tensor) or Q.dtype != get_torch_precision() or volume.dtype != Q.dtype
             or (torch.is_grad_enabled() and (Q.requires_grad or volume.requires_grad))
             or fwAD.unpack_dual(Q).tangent is not None or fwAD.unpack_dual(volume).tangent is not None):

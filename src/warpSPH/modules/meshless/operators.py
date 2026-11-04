@@ -25,6 +25,14 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
     mode = mode.upper()
     if mode not in ("MFM", "MFV"):
         raise ValueError("mode must be 'MFM' or 'MFV'")
+    from ...native import backend as frontend_backend
+    native = frontend_backend() == 'native'
+    launcher = geometry._fast
+    if native:
+        from warpSPHCore.mfm.native.nt_mfm import PreparedLauncher, _LIMITER_SPEC as native_limiter, _MATERIAL_FLUX_SPEC as native_flux
+        from warpSPHCore.autograd import SPHContext
+        if not isinstance(launcher, PreparedLauncher):
+            launcher = PreparedLauncher(SPHContext(geometry.particles,geometry.props,geometry.domain,geometry.adjacency))
     N, dim = vel.shape
     gammas = gamma.to(rho).contiguous() if isinstance(gamma, torch.Tensor) else torch.full_like(rho, gamma)
     if gammas.shape != rho.shape:
@@ -35,9 +43,14 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
     with record_function('[warpSPH] - [meshless rates - 01] reconstruction'):
         if order >= 2:
             gRho, gVel, gP = geometry.gradients(rho, vel, pres)
-            aRho, aVel, aP = geometry._fast.launch(_LIMITER_SPEC, rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel,
-                                               gP=gP, cond=geometry.cond, betaMin=scalar_t(beta_min),
-                                               betaMax=scalar_t(beta_max), condCrit=scalar_t(cond_crit), rowStart=0)
+            if native:
+                from warpSPHCore.mfm.limiters import conditionBeta
+                beta = conditionBeta(geometry.cond, beta_min, beta_max, cond_crit)
+                aRho,aVel,aP=launcher.launch(native_limiter,rho=rho,vel=vel,pres=pres,gRho=gRho,gVel=gVel,gP=gP,beta=beta,rowStart=0)
+            else:
+                aRho, aVel, aP = geometry._fast.launch(_LIMITER_SPEC, rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel,
+                                                   gP=gP, cond=geometry.cond, betaMin=scalar_t(beta_min),
+                                                   betaMax=scalar_t(beta_max), condCrit=scalar_t(cond_crit), rowStart=0)
         else:
             gRho = torch.zeros(N, dim, dtype=rho.dtype, device=rho.device)
             gVel = torch.zeros(N, dim, dim, dtype=rho.dtype, device=rho.device)
@@ -45,8 +58,9 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
             aRho, aP = torch.ones_like(rho), torch.ones_like(rho)
             aVel = torch.ones_like(vel)
     with record_function('[warpSPH] - [meshless rates - 02] Riemann flux'):
-        dm, dp, de = geometry._fast.launch(
-            fluxSpec(geometry._fast.useAdjacency), rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel, gP=gP, aRho=aRho, aVel=aVel, aP=aP,
+        declaration=native_flux if native else fluxSpec(geometry._fast.useAdjacency)
+        dm, dp, de = launcher.launch(
+            declaration, rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel, gP=gP, aRho=aRho, aVel=aVel, aP=aP,
             vol=geometry.volume, Einv=geometry.Einv, lam=geometry.lam, condBad=geometry.condBad, gamma=gammas, materials=materials, dt=deviceTimestep(dt, rho.device),
             mode=int(0 if mode.upper() == "MFM" else 1), order=int(order), psi1=scalar_t(psi1), psi2=scalar_t(psi2),
             power=scalar_t(geometry.closure_power), timeCentred=int(timeCentredFrame), centred=int(geometry.centred),

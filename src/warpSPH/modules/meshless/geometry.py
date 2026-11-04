@@ -7,6 +7,7 @@ reuse without reading GPU values. External callers retain the legacy one-slot AP
 from dataclasses import dataclass
 import torch
 from warpSPHCore.mfm import MeshlessWarp
+from ...native import backend as frontend_backend
 from ...configurations.compute import neighborSearchOptions
 
 
@@ -14,6 +15,10 @@ from ...configurations.compute import neighborSearchOptions
 class NeighborCache:
     signature: tuple = None
     adjacency: object = None
+
+
+def geometry_backend():
+    return 'native' if frontend_backend() == 'native' else None
 
 
 def cachedAdjacency(positions, supports, domain, schemeConfig, *, owner=None, storeI=True, config=None):
@@ -39,11 +44,14 @@ def cachedAdjacency(positions, supports, domain, schemeConfig, *, owner=None, st
         return None
     from warpSPHCore.dataTypes import ParticleState
     from warpSPHCore.enumTypes import SupportScheme
-    from warpSPHCore.radiusSearch.verlet import buildVerletList, filterVerletList
+    if geometry_backend() == 'native':
+        from warpSPHCore.radiusSearch.native import buildVerletList, filterVerletList
+    else:
+        from warpSPHCore.radiusSearch.verlet import buildVerletList, filterVerletList
     cache = getattr(owner, '_meshlessNeighbors', None)
     if cache is None:
         cache = owner._meshlessNeighbors = NeighborCache()
-    signature = (id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic),
+    signature = (frontend_backend(), id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic),
                  positions.shape, positions.device, positions.dtype, skin, storeI)
     prior = cache.adjacency if cache.signature == signature else None
     particles = ParticleState(positions=positions, supports=supports,
@@ -64,7 +72,7 @@ def _versions(*values):
 
 
 def _settings(domain, kernel, config):
-    return (id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic), kernel,
+    return (frontend_backend(), id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic), kernel,
             config.condMax, config.faceCondMax)
 
 
@@ -128,7 +136,7 @@ def takeGeometry(positions, supports, domain, kernel, schemeConfig, *, owner=Non
 
 def buildGeometry(positions, supports, lam0, config, schemeConfig, domain, *, owner=None):
     return MeshlessWarp.build(
-        positions, supports, domain, config.kernel,
+        positions, supports, domain, config.kernel, backend=geometry_backend(),
         adjacency=cachedAdjacency(positions, supports, domain, schemeConfig, owner=owner,
                                   storeI=neighborSearchOptions(config)['storeI'], config=config),
         storeI=neighborSearchOptions(config)['storeI'],

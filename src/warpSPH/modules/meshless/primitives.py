@@ -41,12 +41,17 @@ def primitives(Q, volume, gamma, *, returnEnergy=False):
 def refreshPrimitives(state, geom, gamma, nngb, dim, *, updateSupports=True):
     rho, vel, pressure, energy = primitives(state.Q, geom.volume, gamma, returnEnergy=True)
     gammas = gamma.contiguous() if isinstance(gamma, torch.Tensor) else torch.full_like(rho, gamma)
-    support, sound, entropy = (torch.empty_like(rho) for _ in range(3))
-    w = lambda t: wp.from_torch(t.detach(), dtype=scalar_t)
-    with torchWarpStream(rho.device):
-        wp.launch(_diagnostics, dim=len(rho), device=wp.device_from_torch(rho.device),
-            inputs=[w(geom.volume), w(rho), w(pressure), w(gammas), scalar_t(nngb), scalar_t(BALL[dim]),
-                    scalar_t(1. / dim), w(support), w(sound), w(entropy)])
+    from ...native import backend
+    if backend()=='native':
+        from .native.nt_primitives import diagnostics
+        support,sound,entropy=diagnostics(geom.volume,rho,pressure,gammas,nngb,dim,BALL[dim])
+    else:
+        support, sound, entropy = (torch.empty_like(rho) for _ in range(3))
+        w = lambda t: wp.from_torch(t.detach(), dtype=scalar_t)
+        with torchWarpStream(rho.device):
+            wp.launch(_diagnostics, dim=len(rho), device=wp.device_from_torch(rho.device),
+                inputs=[w(geom.volume), w(rho), w(pressure), w(gammas), scalar_t(nngb), scalar_t(BALL[dim]),
+                        scalar_t(1. / dim), w(support), w(sound), w(entropy)])
     if updateSupports:
         state.supports = support
     state.soundspeeds, state.entropies = sound, entropy
