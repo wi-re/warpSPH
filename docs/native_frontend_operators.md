@@ -1067,3 +1067,71 @@ status are retained under `warpSPHDevelopment/core/experiments/` in
 `marrone-interpolation-investigation-20261104/`. Reproduction sources live in
 the matching external native-backend research directories, commit `e700a45`.
 Isambard remains stopped.
+
+
+## Marrone lane mechanics and conditioning — 2026-11-04
+
+A focused audit of the actual production Warp interpolation loop finds exact
+CSR edge ownership for 2/4/8/16/32 lanes on the original initial and half-step
+states: every allowed edge once, excluded kinds never visited, and exact row
+counts/reference-index checksums. Captured production per-lane partials match
+the public operator bitwise. Independent host FP32 reduction trees reproduce
+all 36 state/policy/field totals, including serial execution. All 3,600 eager
+repeat calls are deterministic. A separate 1,600-replay live-input graph audit
+covers Warp serial/8/32 and native 8 with one-ULP position/density perturbations;
+every replay matches eager output bitwise. These CSR checks found no race,
+stale input or neighbor-partition error; other traversal routes remain outside
+this focused qualification.
+
+The demonstrated early problem is cancellation in English2025 wall pressure:
+separate FP32 sums M=sum(w) and S=sum(w*rho), both near one, form
+Pg=c0^2*(S/M-rho0), whose true density perturbation is near 1e-7. A real ghost
+row at the first half step has identical rounded M for Warp8/32, but rounded S
+produces density perturbations 0 and 2.3842e-7 respectively, versus 7.5324e-8
+from an independent analytic FP64 reference. Its density-derived pressure
+contributions are 0 and 5.3364e-4, versus 1.6859e-4. This is not total wall
+pressure. Serial summation has comparable or larger errors; it is not an
+accuracy reference.
+
+An experiment-only centered form accumulates sum(w*(rho-rho0)) and retains
+that small signal through pressure formation. Entirely FP32 pressure error
+falls from about 4–5e-4 to below 1e-9 at this state; adding back rho0 still
+quantizes stored FP32 density. In five-step controls changing only wall-density
+interpolation among Warp32, Warp8 and native, centered fluid x/v/rho/P are
+bitwise identical throughout. Hydrostatic extension, trust gates and other
+operator policies are unchanged. No production implementation was modified.
+
+Full all-Warp centered controls still differ materially. Warp8 changes all
+core interpolation, including wall velocity, matching the previous full policy
+control. Both reach t=2.45 in 18,328 steps, with identical initial fields and
+18,329 clocks, zero mass drift and no half-spacing penetration alarms. Actual
+native calls and full-run graph replays are zero; graphs were checked separately.
+
+| Wall-density expression | Final KE, Warp32 | Final KE, Warp8 | Endpoint difference | Energy-curve relative L2 | Largest transient difference |
+|---|---:|---:|---:|---:|---:|
+| Existing | 0.4031878904 | 0.3845350106 | -4.6263% | 2.2526% | 11.4285% |
+| Centered diagnostic | 0.4226322363 | 0.4285645508 | +1.4037% | 1.9703% | 18.4266% |
+
+The smaller endpoint gap does not qualify a fix: the maximum transient gap
+worsens, and the centered reference trajectory itself changes. The original
+numerical differences remain explicit, with no tolerance waiver.
+
+Two existing hard switches can amplify perturbations. English2025's integer
+neighbor trust changes from zero at four to full at five, even when the new
+neighbor contributes negligible weight. The no-penetration operator uses strict
+contact cutoffs and averages finite corrections over integer accepted contacts.
+A controlled call to that unchanged production Warp operator changes accepted
+contacts from one to two for a 1.1642e-10 position increment, jumping its averaged
+y velocity correction by 0.05. The original full Warp8/32 active correction
+counts first differ near t=0.62735, before energy differs by 0.01% at t=0.76731.
+This is a demonstrated amplification mechanism and a tracing target, not a
+reconstruction of the historical event or a unique explanation of all late drift.
+
+Report, figures, partials, states, setup failures, source/binary receipts and
+counterfactual regressions are retained externally under
+`warpSPHDevelopment/core/experiments/marrone-lane-mechanics-20261104/`.
+Reproduction sources are in the matching external research directory, commit
+`73a4c45`. This adds CUDA FP32 primal/graph evidence and one CPU
+elementwise gate example; no new CPU solver, HIP, derivative, chunk, wide-offset
+or performance qualification is claimed. The broad ablation and Isambard remain
+stopped.
