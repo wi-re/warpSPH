@@ -28,7 +28,7 @@ def _launch(ctx,e):
     fields=[None,r.densities,None,volume,
         *(x[:n] if x is not None else None for x in corrections),L[:n] if L is not None else None,
         e.get('referenceQuantities'),e.get('queryVelocities'),e.get('referenceVelocities'),e.get('referenceOffsets')]
-    check_execution(*fields,e.get('queryPositions'));fields=[f.contiguous() if f is not None else None for f in fields]
+    check_execution(*fields,r.masses,e.get('queryPositions'));fields=[f.contiguous() if f is not None else None for f in fields]
     adjacency=ctx.adjacency
     if isinstance(adjacency,AdjacencyList) and adjacency.numRows>len(q.supports):
         adjacency=replace(adjacency,paddedI=None,numNeighbors=adjacency.numNeighbors[:n],edgeOffsets=adjacency.edgeOffsets[:n],numRows=n)
