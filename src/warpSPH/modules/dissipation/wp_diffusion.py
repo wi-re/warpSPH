@@ -22,7 +22,7 @@ from ..reconstruction.gradient import needsJacobian, needsBalsara, needsStateGra
 
 from .pi import computePi_pair
 from ..reconstruction import rawPairVelocity, reconstructPairVelocity, pairRiemannStates, velocityTensorArguments, stateGradientArguments
-from ...configurations.moduleConfigurations.diffusionParameters import DiffusionParameters, VelocityPairPolicy
+from ...configurations.moduleConfigurations.diffusionParameters import DiffusionParameters, VelocityPairPolicy, ViscosityTerms
 
 __all__ = ['computeViscosityWarp']
 
@@ -115,7 +115,7 @@ def computeViscosity_Func_i(
         # GODUNOV_SPH_PLAN layer 1: the left / right density and pressure of the Riemann dissipation term, extrapolated to the
         # pair midpoint with the limited gradients (negative = not reconstructed)
         rhoRec_i, rhoRec_j, PRec_i, PRec_j = pairRiemannStates(
-            viscosityParams.riemannReconstruction,
+            viscosityParams.riemannReconstruction and viscosityParams.viscosityTerm == wp.static(ViscosityTerms.RiemannDissipation.value),
             rhoi, rhoj, P_i, access_optional(referencePressures, j, explicitPressure, scalar_t(0.0)),
             G_i, referenceStateGradients, j, x_ij, hi, hj, kernelProperties.kernelFunction, dim,
             viscosityParams.reconstructionEtaCrit, viscosityParams.reconstructionEtaFold, viscosityParams.limiterType)
@@ -203,7 +203,7 @@ def computeViscosity_Func_Adjacency(
     if viscosityParams.velocityPairPolicy == wp.static(VelocityPairPolicy.BalsaraLimited.value) or viscosityParams.balsaraPairLimiter:
         B_i = queryBalsara[i]
     G_i = queryStateGradients[0]
-    if viscosityParams.riemannReconstruction:
+    if viscosityParams.riemannReconstruction and viscosityParams.viscosityTerm == wp.static(ViscosityTerms.RiemannDissipation.value):
         G_i = queryStateGradients[i]
 
     out = zero_like_warp(outputValue)
@@ -416,8 +416,13 @@ def computeViscosityWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            selected=_VISCOSITY
+            from ...native import backend
+            if backend()=='native':
+                from .native.nt_rates import native_spec
+                selected=native_spec(selected,0)
             return launchOperator(
-                _VISCOSITY, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 individualCs=individual_cs, queryCs=queryCs_, referenceCs=referenceCs_,
                 viscositySwitch=viscositySwitch, queryAlphas=queryAlphas_, referenceAlphas=referenceAlphas_,

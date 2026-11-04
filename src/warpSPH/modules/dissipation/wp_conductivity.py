@@ -372,8 +372,13 @@ def computeConductivityWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            selected=_CONDUCTIVITY
+            from ...native import backend
+            if backend()=='native':
+                from .native.nt_rates import native_spec
+                selected=native_spec(selected,2)
             return launchOperator(
-                _CONDUCTIVITY, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 queryEnergies=queryEnergies_, referenceEnergies=referenceEnergies_,
                 individualCs=individual_cs, queryCs=queryCs_, referenceCs=referenceCs_,

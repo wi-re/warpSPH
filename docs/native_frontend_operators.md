@@ -212,6 +212,31 @@ The maintained independent pair oracle includes this existing regularization,
 with the same 3e-12 bound; original failed zero-residual probes are retained.
 No physics correction, tolerance relaxation or backend-default change is made.
 
+## General dissipation and pair reconstruction
+
+Artificial-viscosity acceleration, its conjugate heating and thermal conduction
+now use shared native Pi and reconstruction headers. All five pair-velocity
+policies, seven ratio limiters, Balsara pair factors, limited density/pressure
+states, six Riemann solvers and 15 viscosity/conduction models are covered.
+The heating keeps one reconstructed and one raw velocity factor. Conduction
+keeps raw velocities. Scalar, energy and velocity channels retain their roles;
+row chunks use global reference fields and independently wide offsets/IDs.
+
+The combined CompSPH/dissipation suites pass all 149 CUDA checks. FP64 CPU
+passes 145 with one CUDA-only skip and three accepted-step cases tested
+separately. Dissipation itself passes 85 CPU/CUDA checks, including an independent
+two-particle signal-viscosity/heat equation. Its original zero-energy oracle
+missed 3e-12 by 5.6e-15 in FP64 because the legacy Laplacian regularizer gives
+a factor (r/(r+epsilon*h))². The retained method-aware oracle checks that exact
+regularized residual at the unchanged bound; the failed attempt is retained.
+No numerical method or tolerance was changed to force zero energy residual.
+
+An enabled Riemann-reconstruction flag with another Pi model previously caused
+Warp to read a one-element gradient placeholder as a particle field. Both
+backends now guard that unused read with the Riemann model selection. HIP
+gfx942 compilation passes the new rates unit and shared headers, compile-only.
+Native neighborhood derivatives reject explicitly; Warp remains available.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
@@ -265,7 +290,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting and CompSPH increments convert 45 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH and dissipation increments convert 48 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -297,9 +322,9 @@ selected, which is distinct from converting their custom kernels.
 | `modules/deltaSPH/wp_densityDelta.py` | 2 | Delta / pressure |
 | `modules/deltaSPH/wp_viscosityDelta.py` | 2 | Delta / pressure |
 | `modules/diagnostics/distribution.py` | 1 | Pending |
-| `modules/dissipation/wp_conductivity.py` | 1 | Pending |
-| `modules/dissipation/wp_diffusion.py` | 1 | Pending |
-| `modules/dissipation/wp_dissipation.py` | 1 | Pending |
+| `modules/dissipation/wp_conductivity.py` | 1 | Dissipation / reconstruction |
+| `modules/dissipation/wp_diffusion.py` | 1 | Dissipation / reconstruction |
+| `modules/dissipation/wp_dissipation.py` | 1 | Dissipation / reconstruction |
 | `modules/eos/conserved.py` | 1 | Meshless / core reuse |
 | `modules/eos/materials.py` | 1 | Pending |
 | `modules/godunov/wp_gsph.py` | 1 | Pending |
