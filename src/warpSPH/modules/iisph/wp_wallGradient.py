@@ -123,8 +123,13 @@ def computeIISPHWallGradientWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_WALL_GRADIENT
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,1)
     return launchOperator(
-        _WALL_GRADIENT, ctx,
+        selected,ctx,
         restVolumes=restVolumes,
         rowStart=0,
     )

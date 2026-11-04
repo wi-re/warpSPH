@@ -151,8 +151,13 @@ def computeIISPHPressureAccelerationWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_PRESSURE_ACCELERATION
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,3)
     return launchOperator(
-        _PRESSURE_ACCELERATION, ctx,
+        selected,ctx,
         restVolumes=restVolumes, densityRatio=densityRatio, gradientSum=gradientSum, wallGradient=wallGradient, contactPressure=contactPressure, normalizedPressure=normalizedPressure,
         rowStart=0,
     )

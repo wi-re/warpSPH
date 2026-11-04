@@ -135,8 +135,13 @@ def computeIISPHPressureDiagonalWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_PRESSURE_DIAGONAL
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,4)
     return launchOperator(
-        _PRESSURE_DIAGONAL, ctx,
+        selected,ctx,
         restVolumes=restVolumes, densityRatio=densityRatio, gradientSum=gradientSum,
         rowStart=0,
     )

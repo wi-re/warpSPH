@@ -365,6 +365,36 @@ isentropic fixture passes the same bound; it does not replace that failure.
 The first isolated chunk setup also exposed different search row orders;
 retained fixed-list runs upload the same CSR order before timing.
 
+## IISPH pressure maps and shared derivative precision
+
+All seven IISPH pressure/wall/contact/gravity maps now use module-owned native
+CPU/CUDA row interactions. They retain the fluid/wall masks, normalization,
+contact interpolation denominator, global query identity and the original
+post-sum order. The coupled diagonal matches an independent dense linear map.
+Explicit tensor roles preserve global references under 1/2/4 owned chunks;
+wide CSR offsets/IDs and unused prefixes are covered. New neighborhood
+primals reject derivatives explicitly rather than executing Warp implicitly.
+
+The 20 family checks pass CPU/CUDA and FP64 CPU. Existing chunked projection
+checks pass 31 CPU and CUDA cases, including accepted stages, continuation,
+restart and allocation-failure handling (five derivative cases excluded).
+Projection/routing passes 153 CPU checks with ten existing skips and two
+explicit derivative exclusions. A native-core-selected combined run passes
+193 checks with one unchanged uniform-transport failure: max 2.2769e-5 against
+2e-5. The identical residual occurs with Warp frontend kernels and in the
+frozen pre-IISPH core/frontend control; the all-Warp control passes. This
+pre-existing native-core precision limitation remains unqualified and recorded.
+
+The conversion also exposed a separate FP32 dense-Jacobi failure, 5.44e-5
+against 2e-5, from cancellation in native Wendland4's product-rule derivative.
+Paired core `329eb4f` evaluates the same derivative polynomials in factored
+form, preserving the complete RadialJet chain rule. All 16 dense-Jacobi CPU
+cases now pass unchanged bounds. Core checks pass 21 CPU/21 CUDA kernel cases
+and seven CUDA reverse-family cases; the converted frontend suite passes
+405 CPU (four skips) and 409 CUDA checks. HIP gfx942 compilation passes the
+projection unit and updated shared kernel headers, compile-only. Prior frozen
+performance measurements keep their original math/source hashes.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -374,7 +404,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation and shock increments convert 54 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock and IISPH increments convert 61 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -413,13 +443,13 @@ selected, which is distinct from converting their custom kernels.
 | `modules/eos/materials.py` | 1 | Pending |
 | `modules/godunov/wp_gsph.py` | 1 | Pending |
 | `modules/godunov/wp_inutsuka.py` | 2 | Pending |
-| `modules/iisph/wp_contactPressureDiagonal.py` | 1 | Pending |
-| `modules/iisph/wp_densityRate.py` | 1 | Pending |
-| `modules/iisph/wp_gradientSum.py` | 1 | Pending |
-| `modules/iisph/wp_pressureAcceleration.py` | 1 | Pending |
-| `modules/iisph/wp_pressureDiagonal.py` | 1 | Pending |
-| `modules/iisph/wp_sampledGravity.py` | 1 | Pending |
-| `modules/iisph/wp_wallGradient.py` | 1 | Pending |
+| `modules/iisph/wp_contactPressureDiagonal.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_densityRate.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_gradientSum.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_pressureAcceleration.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_pressureDiagonal.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_sampledGravity.py` | 1 | IISPH pressure family |
+| `modules/iisph/wp_wallGradient.py` | 1 | IISPH pressure family |
 | `modules/incompressible/wp_alpha.py` | 1 | Pending |
 | `modules/incompressible/wp_wallMoment.py` | 2 | Pending |
 | `modules/liu/wp_mat.py` | 2 | Pending |

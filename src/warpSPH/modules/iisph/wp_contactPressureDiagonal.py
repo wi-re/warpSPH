@@ -145,8 +145,13 @@ def computeIISPHContactPressureDiagonalWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_CONTACT_PRESSURE_DIAGONAL
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,5)
     return launchOperator(
-        _CONTACT_PRESSURE_DIAGONAL, ctx,
+        selected,ctx,**({"rowStart":0} if backend()=="native" else {}),
         restVolumes=restVolumes, wallGradient=wallGradient, gradientSum=gradientSum, contactPoints=contactPoints, denominator=denominator,
     )
 

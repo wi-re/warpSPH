@@ -131,8 +131,13 @@ def computeIISPHSampledGravityWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_SAMPLED_GRAVITY
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,6)
     return launchOperator(
-        _SAMPLED_GRAVITY, ctx,
+        selected,ctx,**({"rowStart":0} if backend()=="native" else {}),
         restVolumes=restVolumes, contactPoints=contactPoints, gravity=gravity,
     )
 

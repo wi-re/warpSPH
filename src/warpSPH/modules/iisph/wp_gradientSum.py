@@ -127,8 +127,13 @@ def computeIISPHGradientSumWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_GRADIENT_SUM
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,0)
     return launchOperator(
-        _GRADIENT_SUM, ctx,
+        selected,ctx,
         restVolumes=restVolumes, wallGradient=wallGradient,
         rowStart=0,
     )

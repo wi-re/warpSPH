@@ -130,8 +130,13 @@ def computeIISPHDensityRateWarp(
         query=queryParticles, properties=operationProperties, domain=domain,
         adjacency=adjacency, reference=referenceParticles,
     )
+    from ...native import backend
+    selected=_DENSITY_RATE
+    if backend()=='native':
+        from .native.nt_projection import native_spec
+        selected=native_spec(selected,2)
     return launchOperator(
-        _DENSITY_RATE, ctx,
+        selected,ctx,
         restVolumes=restVolumes, wallGradient=wallGradient, field=field,
         rowStart=0,
     )
