@@ -82,8 +82,9 @@ _CAPTURE: Optional[list] = None
 
 
 @compileGlue
-def _boundaryDensity(M, Sq, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float, oneSided: bool):
+def _boundaryDensity(M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float, oneSided: bool):
     """The per-row english2025 boundary density from the ghost gathers:
+    Sdelta is sum(V W (rho-rho0)), not the uncentered density sum.
     Shepard `alpha` with its neighbour-count trust ramp, Eq. (10) pressure
     extension, rest-density fallbacks. Pure elementwise torch (fused by
     `compileGlue` when enabled). Returns (rho_b, hasAny, Mb, alpha, P_g, P_b)."""
@@ -125,7 +126,10 @@ def _boundaryDensity(M, Sq, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float, 
     # `rho0` instead of the wrong `9.6e-12`. `BOUNDARY_DENSITY_PLAN.md`
     # §9.6/§9.7 has the full comparison.
     _ALPHA_EPS = 1e-30
-    alpha = (Sq + _ALPHA_EPS * rho0) / (Mb + _ALPHA_EPS)
+    # Sum the density perturbation, rather than subtracting rho0 from a
+    # ratio of two independently rounded O(rho0) sums. This is the same
+    # regularized Shepard relation: alpha-rho0 = Sdelta/(Mb+eps).
+    delta = Sdelta / (Mb + _ALPHA_EPS)
 
     # -- Trust ramp: blend the 0th-order Shepard value `alpha` toward
     # `rho0` as the fluid-neighbour count drops, instead of trusting it
@@ -148,15 +152,16 @@ def _boundaryDensity(M, Sq, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float, 
     _ALPHA_NBR_FLOOR = 4.0
     _ALPHA_NBR_RAMP = 1.0
     wAlpha = torch.clamp(
-        (nNbFluid.to(alpha.dtype) - _ALPHA_NBR_FLOOR) / _ALPHA_NBR_RAMP,
+        (nNbFluid.to(delta.dtype) - _ALPHA_NBR_FLOOR) / _ALPHA_NBR_RAMP,
         0.0, 1.0)
-    alpha = wAlpha * alpha + (1.0 - wAlpha) * rho0
+    delta = wAlpha * delta
+    alpha = rho0 + delta
 
     # -- Eq. (10), corrected sign (module docstring / plan §5.1):
     # P_b = P_g + rho0 * dot(g - a_b, relPos). `a_b` is the boundary
     # particle's own rigid-body acceleration -- zero for every static wall
     # (see module docstring).
-    P_g = c0 ** 2 * (alpha - rho0)
+    P_g = c0 ** 2 * delta
     hydro = rho0 * torch.einsum('nu,nu->n', g_b - a_b, relPos)
     if oneSided:
         # never tension from the hydrostatic extension (config docstring)
@@ -213,7 +218,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
 
         ones = torch.ones_like(currentState.densities)
         M = gather(ones)
-        Sq = gather(currentState.densities)
+        Sdelta = gather(currentState.densities - rho0)
 
         # Exact integer fluid-neighbour count, not a scale-sensitive
         # threshold on `M` itself -- `densityBand.py`'s Mb-precision fix
@@ -241,7 +246,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
         else:
             a_b = torch.zeros_like(relPos)
         rho_b, hasAny, Mb, alpha, P_g, P_b = _boundaryDensity(
-            M, Sq, nNbFluid, g_b, a_b, relPos, rho0, c0,
+            M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0, c0,
             bool(getattr(schemeConfig, 'mdbcOneSidedHydrostatic', False)))
 
         if _CAPTURE is not None:

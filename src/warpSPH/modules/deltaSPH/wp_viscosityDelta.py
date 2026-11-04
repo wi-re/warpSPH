@@ -48,6 +48,7 @@ from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
+from .._accumulation import wide, stored
 from warpSPHCore.autograd.operator_spec import RowRole
 
 __all__ = ['computeVelocityDiffusionDeltaSPH', 'nuToAlpha', 'alphaToNu']
@@ -101,7 +102,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     outputValue: Any, # type: ignore
 ):
     # Initialize the output value
-    out     = zero_like_warp(outputValue)
+    out     = wide(zero_like_warp(outputValue))
     
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
@@ -159,7 +160,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
             # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
             morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
             contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
-        out += contrib
+        out += wide(contrib)
         
     return out
 
@@ -199,7 +200,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return zero_like_warp(outputValue)
+            return wide(zero_like_warp(outputValue))
         
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -208,7 +209,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     v_i = queryVelocities[i]
 
-    out = zero_like_warp(outputValue)
+    out = wide(zero_like_warp(outputValue))
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -279,7 +280,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     if i >= numParticles:
         return
 
-    outputValues[i] = computeVelocityDiffusionDeltaSPH_Func_Adjacency(
+    outputValues[i] = stored(computeVelocityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, 0, 1, 
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -291,7 +292,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
 
 
         zero_like_warp(outputValues)
-    )
+    ))
 
 
 @wp.kernel
@@ -328,7 +329,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     )
     total = laneSum(partial)
     if lane == 0:
-        outputValues[i] = total
+        outputValues[i] = stored(total)
 
 
 def _velocityDiffusionDtype(ctx, extras):

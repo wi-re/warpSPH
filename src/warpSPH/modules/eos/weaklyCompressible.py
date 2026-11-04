@@ -17,9 +17,23 @@ import torch
 
 __all__ = ['weaklyCompressibleEOS']
 
+def _powerDensityIncrement(rho, rho0: float, exponent: float):
+    """(rho/rho0)**exponent - 1 without losing the near-rest signal.
+
+    The original power expression remains the continuation away from rest,
+    including its behavior for zero/negative densities. Sanitize the inactive
+    logarithm branch so it cannot poison otherwise valid AD inputs.
+    """
+    delta = (rho - rho0) / rho0
+    near = delta.abs() < 0.5
+    small = torch.where(near, delta, torch.zeros_like(delta))
+    centered = torch.expm1(exponent * torch.log1p(small))
+    return torch.where(near, centered, (rho / rho0)**exponent - 1)
+
+
 def stiffTaitEOS(rho, rho0: float, c_s: float, polytropicExponent: float):
 
-    return rho0 * c_s**2 / polytropicExponent * ((rho / rho0)**polytropicExponent - 1)
+    return rho0 * c_s**2 / polytropicExponent * _powerDensityIncrement(rho, rho0, polytropicExponent)
 
 def TaitEOS(rho, rho0: float, kappa: float):
     return kappa * (rho - rho0)
@@ -31,7 +45,7 @@ def polytropicEOS(rho, polytropicExponent : float, kappa : float):
     return kappa * (rho)**polytropicExponent
 
 def murnaghanEOS(rho, rho0: float, kappa: float, exponent: float):
-    return kappa / exponent * ((rho / rho0)**exponent - 1)
+    return kappa / exponent * _powerDensityIncrement(rho, rho0, exponent)
 
 
 def weaklyCompressibleEOS(particleState, schemeConfig):

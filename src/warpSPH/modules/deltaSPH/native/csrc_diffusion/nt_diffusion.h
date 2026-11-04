@@ -18,8 +18,8 @@ template<class T,int D>struct Operator {
     SPH_HD Query<T,D> prepare(int64_t i)const{
         return {i,f[QRHO][i],a.qh[i],crk::prepare<T,D,true>({f[A],f[B],f[GA],f[GB]},i)};
     }
-    SPH_HD neighborhood::Sums<T,D> identity(const Query<T,D>&)const{return {};}
-    SPH_HD void interact(const Query<T,D>& q,int64_t j,neighborhood::Neighbor,neighborhood::Sums<T,D>& out)const {
+    SPH_HD neighborhood::Sums<double,D> identity(const Query<T,D>&)const{return {};}
+    SPH_HD void interact(const Query<T,D>& q,int64_t j,neighborhood::Neighbor,neighborhood::Sums<double,D>& out)const {
         const auto i=q.index;
         T dx[D],gradient[D],raw[D],w,radial;
         const T radius=warp_compat::displacement(a,i,j,dx),rhoj=f[RRHO][j];
@@ -48,7 +48,7 @@ template<class T,int D>struct Operator {
                 case 3:psi=-(f[QGRL][i*D+d]+f[RGRL][j*D+d]);break;
                 case 4:psi=-(f[QGR][i*D+d]+f[RGR][j*D+d]);break;
                 case 5:psi=(f[QGRL][i*D+d]+f[RGRL][j*D+d])-difference;break;
-                case 6:psi=-T(2)*T(p.rho0)*(fj/fi-T(1))*dx[d]/(r2+T(.01)*q.support*q.support);break;
+                case 6:psi=-T(2)*T(p.rho0)*((fj-fi)/fi)*dx[d]/(r2+T(.01)*q.support*q.support);break;
                 case 7:psi=-T(2)*(fj-fi+hydro)*(dx[d]/epsilon)/epsilon;break;
                 }
                 dot+=psi*gradient[d];
@@ -80,9 +80,9 @@ template<class T,int D>struct Operator {
             for(int d=0;d<D;++d)out.values[d]+=volume*pressure*gradient[d];
         }
     }
-    SPH_HD void finish(const Query<T,D>& q,const neighborhood::Sums<T,D>& out)const {
+    SPH_HD void finish(const Query<T,D>& q,const neighborhood::Sums<double,D>& out)const {
         if(p.mode==0)output[q.index]=out.values[0];
-        else for(int d=0;d<D;++d)output[q.index*D+d]=p.mode==2?-out.values[d]/q.rho:out.values[d];
+        else for(int d=0;d<D;++d)output[q.index*D+d]=p.mode==2?-T(out.values[d])/q.rho:T(out.values[d]);
     }
 };
 template<class T,int D>struct Loader {

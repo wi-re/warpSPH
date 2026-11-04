@@ -24,6 +24,7 @@ from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
+from .._accumulation import wide, stored
 from warpSPHCore.autograd.operator_spec import RowRole
 
 
@@ -75,7 +76,7 @@ def computePressureSurfaceAware_Func_i(
     outputValue: Any, # type: ignore
 ):
     # Initialize the output value
-    out     = zero_like_warp(outputValue)
+    out     = wide(zero_like_warp(outputValue))
     
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
@@ -119,7 +120,7 @@ def computePressureSurfaceAware_Func_i(
             p_ij = (P_j / (rhoj * rhoj) + P_i / (rhoi * rhoi)) * rhoj
         
 
-        out += apparentVolume * p_ij * gradw_ij
+        out += wide(apparentVolume * p_ij * gradw_ij)
         
     return out
 
@@ -150,7 +151,7 @@ def computePressureSurfaceAware_Func_Adjacency(
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return zero_like_warp(outputValue)
+            return wide(zero_like_warp(outputValue))
         
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -160,7 +161,7 @@ def computePressureSurfaceAware_Func_Adjacency(
     P_i = access_optional(queryPressures, i, queryPressures.shape[0] > 1, queryPressures[0])
     mask_i = access_optional(querySurfaceMask, i, queryMaskIsField != 0,0)
 
-    out = zero_like_warp(outputValue)
+    out = wide(zero_like_warp(outputValue))
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -230,7 +231,7 @@ def computePressureSurfaceAware_Kernel(
     if i >= numParticles:
         return
 
-    outputValues[i] = -computePressureSurfaceAware_Func_Adjacency(
+    outputValues[i] = -stored(computePressureSurfaceAware_Func_Adjacency(
         i, domainState.dim, 0, 1, 
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -241,7 +242,7 @@ def computePressureSurfaceAware_Kernel(
         queryMaskIsField, pressureTerm,
 
         zero_like_warp(outputValues)
-    ) / queryState.densities[i]
+    )) / queryState.densities[i]
 
 
 @wp.kernel
@@ -277,7 +278,7 @@ def computePressureSurfaceAware_KernelTiled(
     )
     total = laneSum(partial)
     if lane == 0:
-        outputValues[i] = -total / queryState.densities[i]
+        outputValues[i] = -stored(total) / queryState.densities[i]
 
 
 def _surfaceAwareDtype(ctx, extras):

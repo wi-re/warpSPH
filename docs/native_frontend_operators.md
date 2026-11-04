@@ -1202,3 +1202,35 @@ in the matching external research directory, commit `7129392`.
 No production numerics or tolerances changed. There is no new CPU solver, HIP,
 derivative, restart, wide-offset, chunk or performance qualification. The broad
 native ablation and Isambard remain stopped.
+
+## Numerical robustness implementation — 2026-11-04
+
+English2025 now gathers density minus rest density and retains that perturbation
+through trust weighting and pressure formation. Its epsilon, neighbor trust,
+hydrostatic extension and boundary fallback are unchanged. Both core backends
+consume the same centered field and shared Torch boundary map. Stiff-Tait and
+Murnaghan use a shared `log1p`/`expm1` expression near rest, retaining the original
+power continuation away from rest and for nonpositive density. Molteni diffusion
+forms `(rho_j-rho_i)/rho_i` before division in both Warp and native.
+
+Frontend pressure, density diffusion and velocity diffusion retain configured
+pair precision and output dtype but accumulate local and lane-tree sums in
+FP64 on both CPU and CUDA/HIP. The native implementation reuses core's existing
+accumulator/traversal abstractions; no core source changes are required. This
+reduces accumulation loss without promising exact FP64 sums or identical late
+trajectories. Contact gates, surface switches, integrator storage and derivative
+backend admission remain unchanged.
+
+Initial qualification passes existing CUDA operator parity (55 cases), CPU
+operator/boundary/algebra checks (73 cases before the added momentum checks),
+and CUDA boundary/algebra checks (18 cases). Added tests cover nonunit rest
+density, tiny regularized weights, trust/hydrostatic behavior, near-rest EOS
+values/derivatives and FP32 cancellation against independently summed pair
+terms. The exact cancellation regression explicitly concerns FP32 terms widened
+to FP64; applying an exact-sum assertion to FP64 terms failed the deliberately
+extreme cancellation stress, retained as an accumulation limitation. Ordinary
+FP64 operator/algebra/derivative checks pass (66 cases, four FP32-only skips).
+The changed native diffusion and its sibling update translation units compile
+for HIP gfx942; this is compile-only coverage. Full matched trajectories,
+completed-call cost measurements and final evidence follow in the qualification
+record; no full-run improvement is claimed from these local checks alone.
