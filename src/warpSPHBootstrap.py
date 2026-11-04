@@ -58,7 +58,10 @@ def activePrecision() -> Optional[str]:
     module = sys.modules.get('warpSPHCore.type_config')
     if module is None:
         return None
-    return _CANONICAL.get(getattr(module.get_precision(), '__name__', ''))
+    precision = module.get_precision()
+    # Warp exposes scalar classes; the native host policy exposes torch.dtype.
+    name = getattr(precision, '__name__', str(precision).removeprefix('torch.'))
+    return _CANONICAL.get(name)
 
 
 def bootstrap(
