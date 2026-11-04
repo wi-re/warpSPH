@@ -890,3 +890,41 @@ Evidence, recordings, videos, time-series CSVs and figures live outside Git at
 `warpSPHDevelopment/remote/tgv-native-port-20261104/`; reproduction scripts are
 research commit 0ead158 under `experiments/frontend-operators/tgv-remote-review-20261104`.
 The Isambard run remains stopped.
+
+## Historical derived scene metrics — 2026-11-04
+
+The established fluid-matrix analyzer was rerun on independent copies of both
+old and selected native diagnostic series. Thirty of the 32 completed native
+rows have completed, matching old endpoints; four wedge pairs retain their
+changed-initial-field qualification. All 60 paired summaries reproduce the
+retained metrics without disagreements. Original input hashes are unchanged.
+The report contains 577 scalar comparisons and 21 fully observed pressure
+estimator/impact-window comparisons, using the existing tail, fit, extrema,
+roundoff-endpoint exclusion and 10 ms smoothing definitions.
+
+Shear fitted viscosity changes by less than 4.85e-6 percent. Delta/Sun vortex
+energy ratios change by less than 0.085 percent, while ACSPH decaying vortices
+changes by -4.29 percent. Hydrostatic pressure-slope ratios change by -0.219 to
++0.0863 percent across the nine comparable rows. Impact diagnostics move more:
+Marrone final kinetic energy changes by -7.28 to +6.41 percent, sloshing by
++0.901 to +9.76 percent, and matched smoothed sloshing Sensor-1 pressure peaks
+by -11.3 to +25.9 percent, with peak-time shifts up to 70 ms.
+
+IISPH particle-wall pressure jitter rises from 4.407e-5 to 0.01430, and DFSPH
+predictor analytic-wall jitter from 4.972e-5 to 0.01536 simulation pressure
+units, approximately 0.584 and 0.625 percent of their respective new tail mean
+pressures. DFSPH particle-wall CD caps increase from 16 to 1,528. These remain
+recorded behavior differences despite close mean pressure slopes. Both sides
+retain zero recorded mass drift for every paired row.
+
+This historical comparison includes wider source/runtime changes and mixed
+execution; it does not isolate frontend attribution or supersede pointwise
+failures. Unfinished old/native rows have no final-metric parity claim. No
+completed native compressible trajectories exist in the preceding sweep, so
+its 142 pending and eight unsupported rows remain explicit. No new simulation,
+method/tolerance change, or Isambard continuation was needed for this analysis.
+External evidence is under
+`warpSPHDevelopment/core/experiments/native-frontend-derived-20261104/`, including
+`REPORT.md`, searchable `comparison.html`, paired CSVs, source hashes and figures.
+Reproduction scripts are retained in research commit `3e88705` under
+`experiments/frontend-operators/derived-scene-metrics-20261104`.
