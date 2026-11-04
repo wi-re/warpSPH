@@ -207,8 +207,13 @@ def computeReadHayfieldVmaxWarp(
             adjacency=adjacency, reference=referenceParticles,
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
+        from ....native import backend
+        selected=_RH_VMAX
+        if backend()=='native':
+            from ..native.nt_shock import native_spec
+            selected=native_spec(selected,2)
         return launchOperator(
-            _RH_VMAX, ctx,
+            selected,ctx,**({'rowStart':0} if backend()=='native' else {}),
             queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
             queryCs=queryCs, referenceCs=referenceCs,
         )
@@ -399,8 +404,13 @@ def computeReadHayfieldEntropyDissipationWarp(
             adjacency=adjacency, reference=referenceParticles,
             corrections=Corrections(volumes=(None, None), crk=None, gradH=None, renorm=None),
         )
+        from ....native import backend
+        selected=_RH_ENTROPY
+        if backend()=='native':
+            from ..native.nt_shock import native_spec
+            selected=native_spec(selected,3)
         return launchOperator(
-            _RH_ENTROPY, ctx,
+            selected,ctx,**({'rowStart':0} if backend()=='native' else {}),
             queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
             queryCs=queryCs, referenceCs=referenceCs,
             queryAlphas=queryAlphas, referenceAlphas=referenceAlphas,

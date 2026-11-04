@@ -357,8 +357,13 @@ def computeVsigWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            from ...native import backend
+            selected=_VSIG
+            if backend()=='native':
+                from .native.nt_shock import native_spec
+                selected=native_spec(selected,1)
             return launchOperator(
-                _VSIG, ctx,
+                selected,ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 individualCs=individual_cs, queryCs=queryCs_, referenceCs=referenceCs_, rowStart=0,
             )

@@ -237,6 +237,53 @@ backends now guard that unused read with the Riemann model selection. HIP
 gfx942 compilation passes the new rates unit and shared headers, compile-only.
 Native neighborhood derivatives reject explicitly; Warp remains available.
 
+## Shock matrices, maxima, entropy and Wadsley detector
+
+The matrix moment, Monaghan signal maximum, Read/Hayfield maximum and entropy
+rate, and both Wadsley kernels now use native CPU/CUDA implementations. They
+reuse core radial/CRK functions and owned-row traversal. The matrix preserves
+its frontend gradient floor and ignored grad-h slots. Strict first-winner,
+empty/masked-row fallback, global self identity, and the Wadsley nearest-even
+periodic convention retain their separate policies. Maxima and weighted means
+keep row summation order; matrix/entropy GPU sums use 32 cooperative lanes.
+Wadsley pointwise work uses the shared 128-thread launcher. No atomics or
+host scalar reads are introduced in the detector route.
+
+Sixteen family checks pass CPU/CUDA and FP64 CPU, with independent Wadsley
+point/mean equations and core covariance comparisons where their policies agree.
+Thirty-eight existing CPU shock/reconstruction/Monaghan energy checks pass with
+native core/frontend selection. Twenty CUDA family/periodic/full-detector checks
+pass, including the existing no-host-sync detector check. HIP gfx942 compilation
+passes both new units, compile-only. Neighborhood derivatives reject explicitly.
+
+## Realistic wide native force/work measurement
+
+Frozen frontend `0f2ec9b` / core `ffe752d`, Warp 1.19, FP32, Wendland4, n_h=4,
+Verlet=1.24, input order, gamma=1.4 and the isentropic smooth fixture: 128³
+particles (2,097,152) and 1,017,118,720 live stored edges (degree 485).
+All CSR/1/2/4 fixed row IDs and force/work outputs pass the unchanged 2e-4
+qualification. Native full-CSR work is checked against Warp's supported bounded
+2/4-chunk work. CSR and one-chunk vector capacity exceeds Warp's flattened
+extent; the native one-chunk allocation holds 3,356,491,776 scalars and validates
+3,051,356,160 live components. Recorded peak allocated memory is about 36.4 GB.
+
+| Layout | Force Warp/native ms | Work Warp/native ms |
+| --- | ---: | ---: |
+| CSR | 184.00 / 53.82 | unsupported extent / 58.31 |
+| 1 chunk | 184.36 / 54.03 | unsupported extent / 58.68 |
+| 2 chunks | 185.79 / 54.13 | 150.37 / 58.81 |
+| 4 chunks | 187.66 / 54.68 | 157.30 / 59.39 |
+
+These are completed operator wall medians, seven repetitions of five calls after
+warmup. Output allocations/public dispatch are included; retained vector buffers
+are allocated in setup and reused. Actual observed calls are one native/Warp
+force/work launch per row chunk, and zero Warp launches in each native call.
+Warp scalar lanes=1 and native CRK lanes=8 remain pinned. Native one-chunk
+storage declares one scalar per edge plus full vector bytes; shared Warp-safe
+2/4-chunk controls declare three scalars. Owners, dedicated storage and leases
+remain intact. The first campaign stopped at the Warp policy declaration guard
+for two chunks; it is retained separately from this passing run.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
@@ -290,7 +337,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH and dissipation increments convert 48 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation and shock increments convert 54 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -350,10 +397,10 @@ selected, which is distinct from converting their custom kernels.
 | `modules/shifting/wp_deltaShiftRaw.py` | 2 | Shifting |
 | `modules/shifting/wp_implicitShifting.py` | 1 | Shifting |
 | `modules/shifting/wp_michelUChar.py` | 1 | Shifting |
-| `modules/shockCapturing/ReadHayfield2012/kernels.py` | 2 | Pending |
-| `modules/shockCapturing/Wadsley2017/kernels.py` | 2 | Pending |
-| `modules/shockCapturing/wp_computeM.py` | 1 | Pending |
-| `modules/shockCapturing/wp_vsig.py` | 1 | Pending |
+| `modules/shockCapturing/ReadHayfield2012/kernels.py` | 2 | Shock detector family |
+| `modules/shockCapturing/Wadsley2017/kernels.py` | 2 | Shock detector family |
+| `modules/shockCapturing/wp_computeM.py` | 1 | Shock detector family |
+| `modules/shockCapturing/wp_vsig.py` | 1 | Shock detector family |
 | `modules/surfaceDetection/wp_barecasco.py` | 2 | Pending |
 | `modules/surfaceDetection/wp_barecascoCone.py` | 2 | Pending |
 | `modules/surfaceDetection/wp_barecascoCover.py` | 2 | Pending |

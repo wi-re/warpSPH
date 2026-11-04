@@ -249,7 +249,12 @@ def computeMWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_COMPUTE_M, ctx)
+            from ...native import backend
+            selected=_COMPUTE_M
+            if backend()=='native':
+                from .native.nt_shock import native_spec
+                selected=native_spec(selected,0)
+            return launchOperator(selected,ctx,**({'rowStart':0} if backend()=='native' else {}))
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):
         #     warp_result = warpWrapper(

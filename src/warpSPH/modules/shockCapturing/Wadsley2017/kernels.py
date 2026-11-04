@@ -117,6 +117,10 @@ def _w(t: torch.Tensor):
 
 def wadsleyPoint(V: torch.Tensor, gradP: torch.Tensor):
     """`(D, |T|, D/|T|, n)` from the corrected velocity Jacobian `(N, dim, dim)` and the pressure gradient `(N, dim)`."""
+    from ....native import backend
+    if backend()=='native':
+        from ..native.nt_shock import point
+        return point(V,gradP)
     N, dim, _ = V.shape
     D, Tnorm, ratio = (torch.empty(N, dtype=V.dtype, device=V.device) for _ in range(3))
     normal = torch.empty(N, dim, dtype=V.dtype, device=V.device)
@@ -128,6 +132,10 @@ def wadsleyPoint(V: torch.Tensor, gradP: torch.Tensor):
 
 def wadsleyNeighbourMean(state, ratio: torch.Tensor, adjacency, domain) -> torch.Tensor:
     """R (Eq. 29) for every particle from its CSR row of `adjacency`."""
+    from ....native import backend
+    if backend()=='native':
+        from ..native.nt_shock import mean
+        return mean(state,ratio,adjacency,domain)
     N, dim = state.positions.shape
     R = torch.empty(N, dtype=ratio.dtype, device=ratio.device)
     # Adjacency buffers already use the configured integer roles.

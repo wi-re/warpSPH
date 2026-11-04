@@ -1,0 +1,10 @@
+{
+  "cpu": [
+    "csrc_rows/nt_shock_forward.cpp",
+    "csrc_point/nt_point_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_rows/nt_shock_forward.cu",
+    "csrc_point/nt_point_forward.cu"
+  ]
+}
