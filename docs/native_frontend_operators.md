@@ -636,6 +636,46 @@ typed CSR fix. The original boundary fails UBSan; typed/borrowed CPU checks and
 a minimal real CUDA boundary traversal pass after the correction. Frozen
 performance and package artifacts above retain their original `1700e1c` pin.
 
+## CPU thread control and refreshed package evidence
+
+The later borrowed-CSR count-boundary fix is core `70276cf`. Refreshed frontend
+CMake CPU/CUDA wheel dependency metadata matches it; the frontend CUDA shared
+library is byte-identical to the earlier fully qualified artifact. The new
+frozen source/binary pair (`sources/complete-r18`) records frontend `04125a4`
+and core `70276cf`. Strict prebuilt CPU packages pass the complete suite in
+both FP32 and FP64: 559 passed, five CUDA-only skips in each. The earlier
+`complete-r14` artifacts and qualification are preserved separately.
+
+A dedicated CPU repeat with builds and GPU work idle still showed four-thread
+variation. Subsequent matched four-thread runs set OMP/MKL/OpenBLAS startup
+thread limits to four before imports, retaining affinity 0/1/4/5 and the same
+physical settings/source binaries. Isolated public native CRK calls observe
+four participating CPU thread IDs; all three capped probes have process-CPU /
+wall-time ratios about four. This measures participation, not per-instruction
+profiling. It does not imply uniform latency in all solver families.
+
+The preferred one-thread results are the dedicated quiet campaign. Median
+Warp/native steps (ms) are CRKSPH 1228.21/636.55, deltaSPH 345.63/338.45,
+MFM 318.83/331.58 and MFV 175.04/197.78. MFM/MFV regress by 4.0%/13.0%.
+The capped four-thread campaign reports both median and mean across all raw
+samples; three fresh repetitions and separate stage runs pass every saved
+state at 2e-4 and exact final times:
+
+| Scheme, 128² | Median Warp/native ms | Mean Warp/native ms |
+| --- | ---: | ---: |
+| CRKSPH | 1261.61 / 178.86 | 1245.75 / 191.83 |
+| deltaSPH | 324.18 / 88.70 | 326.13 / 95.01 |
+| MFM | 518.34 / 89.01 | 525.17 / 191.67 |
+| MFV | 234.07 / 52.76 | 254.31 / 106.91 |
+
+Meshless still has slow native run medians near 394 ms MFM and 211 ms MFV,
+even with startup caps. All such runs remain included; the faster medians
+must not be presented as a uniform speed guarantee. Earlier uncapped campaigns
+and the incompatible CPU-only selector attempt against a GPU-capable artifact
+remain separate evidence. The final native pair physics and all comparison
+bounds are unchanged. Raw records live under `measurements/final-operators-*`
+and `measurements/cpu-thread-participation-r18` in the evidence workspace.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
