@@ -31,7 +31,7 @@ def prepare(dim):
     e['queryStateGradients']=e['queryVelocityTensor'][:,0,:].unsqueeze(1).repeat(1,2,1).contiguous()
     e['referenceStateGradients']=e['referenceVelocityTensor'][:,0,:].unsqueeze(1).repeat(1,2,1).contiguous()
     p=e['conductivityParams'];p.reconstructionEtaCrit=.25;p.reconstructionEtaFold=.05;p.reconstructionBalsaraPower=2
-    p.Cu_l=.7;p.Cu_q=.9
+    p.Cu_l=.7;p.Cu_q=.9;p.thermalConductivity=1.
     return ctx,e
 
 
@@ -111,3 +111,34 @@ def test_unused_riemann_reconstruction_never_reads_dummy_gradients(monkeypatch):
     for backend in ('warp','native'):
         monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend);outputs.append([call(ctx,e,k) for k in (0,1)])
     for a,b in zip(*outputs):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+
+@pytest.mark.parametrize('scale', [0., .25, .5, 1., 2.])
+def test_conduction_scale_matches_pair_oracle_and_conserves_heat(monkeypatch, scale):
+    ctx,e=prepare(2);q=ctx.query
+    q.positions=q.positions.new_tensor([[.125,0.],[.375,0.]])
+    q.supports=q.supports.new_ones(2);q.masses=q.masses.new_ones(2)
+    q.densities=q.densities.new_ones(2);q.kinds=q.kinds.new_zeros(2)
+    ctx=replace(ctx,reference=q,corrections=sph.Corrections(),
+        domain=replace(ctx.domain,periodic=ctx.domain.periodic.new_zeros(2)))
+    ctx.adjacency=sph.AdjacencyList(None,torch.tensor([0,1,0,1],device=DEVICE,dtype=sph.get_torch_index_dtype()),
+        torch.tensor([2,2],device=DEVICE,dtype=torch.int32),
+        torch.tensor([0,2],device=DEVICE,dtype=sph.get_torch_offset_dtype()),2,2,numEdges=4)
+    for prefix in ('query','reference'):
+        e[prefix+'Velocities']=q.positions.new_zeros((2,2))
+        e[prefix+'Cs']=q.supports.new_full((2,),2.)
+        e[prefix+'Alphas']=q.supports.new_ones(2)
+        e[prefix+'Pressures']=q.supports.new_ones(2)
+        e[prefix+'Energies']=q.supports.new_tensor([1.,2.])
+    p=e['conductivityParams'];p.thermalConductivity=scale
+    p.thermalConductivityTerm=7;p.Cu_l=.7;p.Cu_q=0.
+    gradient=20*(7/math.pi)*.25*(1-.25)**3
+    expected=q.supports.new_tensor([.7*gradient*scale,-.7*gradient*scale])
+    tolerance=3e-6 if DTYPE==torch.float32 else 3e-12
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+        actual=call(ctx,e,2)
+        torch.testing.assert_close(actual,expected,rtol=tolerance,atol=tolerance)
+        torch.testing.assert_close((q.masses*actual).sum(),actual.new_zeros(()),rtol=0,atol=tolerance)
+        if scale:
+            assert actual.abs().sum()>0, 'The conduction oracle must exercise active heat exchange'

@@ -8,7 +8,7 @@
 #include "modules/crk/native/csrc_accel/nt_accel_pair.h"
 namespace sph_native::frontend::dissipation {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QVEL,RVEL,QCS,RCS,QALPHA,RALPHA,QP,RP,QENERGY,RENERGY,QJAC,RJAC,QBALS,RBALS,QSTATE,RSTATE,FIELDS};
-struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
+struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization,conductivity_scale;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
 struct Buffers{Tensors fields;Tensor output;RateParameters p;};
 template<class T,int D>SPH_HD T taper(const T (&dx)[D],T hi,T hj,T crit,T fold){
  T ei=T(0),ej=T(0);for(int d=0;d<D;++d){ei+=(dx[d]/hi)*(dx[d]/hi);ej+=(dx[d]/hj)*(dx[d]/hj);}
@@ -67,7 +67,7 @@ template<class T,int D>struct Operator{
    else{const T raw=rawux/den;const T product=p.velocity_policy?-ux/den*raw:raw*raw;out.values[0]+=-T(.5)*volume*value*product*laplacian;}
   }
  }
- SPH_HD void finish(const Query<T,D>& q,const neighborhood::Sums<T,D>& out)const{if(p.mode==0)for(int d=0;d<D;++d)output[q.index*D+d]=out.values[d];else output[q.index]=out.values[0];}
+ SPH_HD void finish(const Query<T,D>& q,const neighborhood::Sums<T,D>& out)const{if(p.mode==0)for(int d=0;d<D;++d)output[q.index*D+d]=out.values[d];else output[q.index]=out.values[0]*(p.mode==2?T(p.conductivity_scale):T(1));}
 };
 template<class T,int D>struct Loader{RowArgs<T,D> a;SPH_HD bool allowed(int64_t j)const{return reference_allowed(a.rkind[j],a.direction);}SPH_HD int64_t load(int64_t j)const{return j;}};
 template<class Executor>struct Rows{const Buffers& b;template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D> a,const Launch& launch)const{Operator<T,D> op{};op.a=a;op.p=b.p;for(int k=0;k<FIELDS;++k)op.f[k]=ptr<T>(b.fields[k]);op.output=b.output.mutable_data_ptr<T>();Executor{}(n,op,Loader<T,D>{a},a,launch);}};

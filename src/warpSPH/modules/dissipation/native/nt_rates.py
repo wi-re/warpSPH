@@ -33,7 +33,7 @@ def _launch(ctx,e,mode=0):
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    params=[p.c_s,p.C_l,p.C_q,p.Cu_l,p.Cu_q,p.reconstructionEtaCrit,p.reconstructionEtaFold,p.reconstructionBalsaraPower,normalization]
+    params=[p.c_s,p.C_l,p.C_q,p.Cu_l,p.Cu_q,p.reconstructionEtaCrit,p.reconstructionEtaFold,p.reconstructionBalsaraPower,normalization,p.thermalConductivity]
     flags=[p.viscosityTerm,p.betaMode,p.riemannSolver,p.scaleBeta,p.monaghanSwitch,p.correctXi,mode,p.velocityPairPolicy,p.limiterType,p.balsaraPairLimiter,state,p.thermalConductivityTerm,0]
     return build().dissipation_rates(inputs,fields,list(map(float,params)),list(map(int,flags)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
 

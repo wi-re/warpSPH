@@ -1665,3 +1665,22 @@ An initial unfiltered native nested AD test rejects that unsupported request;
 an initial campaign observer failed on a missing `_lib` directory after warmup.
 Both failures are retained, separate from successful frozen-source controls.
 Evidence: `native-compressible-main-fixes-20261104-r2` in the external workspace.
+
+### Native conductivity coefficient repaired
+
+The large Monaghan discrepancies expose a direct implementation defect: the
+native conduction accumulator omitted `DiffusionParameters.thermalConductivity`.
+The standard host uses 0.5, so native exchanged twice the configured heat. On
+400 identical frontend calls, viscosity/heating differed by at most 4.43e-7 /
+2.82e-7 scaled, while conductivity differed by a factor of two from the first
+call. The new shared CPU/CUDA/HIP accumulator applies the coefficient after
+row reduction, as Warp does, without an additional tensor launch.
+
+The previous dissipation fixture left Warp-struct conductivity at zero, making
+its conductivity comparisons inactive. The fixture now sets it to one. A
+separate two-particle analytical heat-exchange/conservation oracle covers
+0, 0.25, 0.5, 1 and 2; it demonstrably fails the old implementation at 0.5.
+All 90 active dissipation tests pass on CPU, CUDA FP32 and CUDA FP64 with their
+existing tolerances. The changed GPU unit compiles for HIP gfx942; no AMD
+runtime qualification is inferred. The original scene subset is being rerun
+with this repair; the short screen's differences remain retained evidence.
