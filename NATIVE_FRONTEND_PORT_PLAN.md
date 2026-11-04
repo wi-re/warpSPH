@@ -1,8 +1,13 @@
 # Native frontend operators: session handoff
 
-Status: prepared, not started. User decision, 3 November 2026: checkpoint the
-repositories and leave a handoff for a later sustained porting session. No new
-session, porting worktree or performance run is launched by this handoff.
+Status, 4 November 2026: implemented on `codex/native-frontend-operators` from
+frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
+native primal routes. See [the coverage and qualification ledger](docs/native_frontend_operators.md)
+for current contracts, source pins, measurements and retained failures.
+
+The remainder preserves the original 3 November implementation handoff. Its
+starting checkpoints and requested gates describe the baseline, not current
+completion or a blanket fully native solver qualification.
 
 ## Objective and starting point
 

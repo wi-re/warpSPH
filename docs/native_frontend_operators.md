@@ -572,6 +572,54 @@ ACSPH, boundary and utility calls passes on CUDA with changed authoritative
 inputs. All 29 frontend numerical GPU units plus both shared meshless units
 compile for HIP gfx942; no AMD runtime or installed HIP wheel is claimed.
 
+## Complete operator and installed-package qualification
+
+The final numerical source pins are frontend `148551f` and core `1700e1c`.
+The AST audit accounts for all 100 kernel definitions in 65 files and 179 Warp
+function definitions in 76 files, including factories and non-`wp_` filenames.
+The inventory retains source hashes and conservative reachable-helper edges.
+The definitions retain explicit Warp reference routes; backend defaults are
+unchanged. This is complete audited primal coverage, with explicit unsupported
+neighborhood derivative and legacy-grid modes as documented above.
+
+The complete operator/compatibility/launch suite passes 559 CPU cases with five
+CUDA-only skips. CUDA passes all 564 cases in FP32 and all 564 in FP64. Installed
+frontend/core portable CMake CPU wheels, both restricted to prebuilt loading,
+pass the same 559 cases. The installed CMake CUDA frontend wheel paired with the
+qualified core development-JIT GPU library snapshot passes all 564 FP32 cases
+and 59 selected independent/dense/width FP64 oracles. That GPU core artifact is
+not a separately built core CMake CUDA wheel. All binaries, source archives,
+compiler flags and SHA-256 manifests are retained under `sources/complete-r14`
+and `sources/core-portable-cpu-r15` in the external evidence directory.
+HIP gfx942 compilation passes all 29 frontend and two shared meshless GPU units;
+no AMD device was available, so HIP remains compile-only.
+
+Prepared native public calls also pass real sparse CUDA allocations above 2^31
+in both precisions without creating Warp tensor views. FP64 peak allocation is
+60,129,564,672 bytes; the largest flattened work element is 6,442,450,958.
+This sparse check is separate from the realistic 128³ fixed-list measurement:
+1,017,118,720 live edges, mean degree 485 and identical isentropic W4 physics.
+Final native CSR/1/2/4-chunk force medians are 53.17/53.25/53.59/53.94 ms;
+compatible work costs 57.50/57.93/58.18/58.67 ms. Matched Warp force costs
+183.60/184.25/185.52/187.21 ms; Warp work is extent-limited for CSR/one chunk
+and costs 150.69/158.08 ms for two/four chunks. Seven five-call repetitions
+exclude compilation and record actual dispatch and policies. All isentropic
+force/work comparisons pass the unchanged bounds. The final non-isentropic
+64³ rerun still fails the same six near-zero entropy-sign work components for
+CSR and 1/2/4 chunks; it remains unqualified. The initial final-source probe's
+incorrect one-chunk Warp storage declaration is also retained separately.
+
+Matched final-source CPU accepted steps, with three fresh repetitions and
+separate exclusive stage runs, pass every saved initial/accepted/final field
+and exact final-time comparison at the existing 2e-4 bound. At 128², one-thread
+median step costs (Warp → native, ms) are CRKSPH 1228.03 → 637.46, deltaSPH
+346.62 → 338.67, MFM 319.41 → 330.84 and MFV 175.67 → 197.68. The two meshless
+single-thread regressions remain recorded. Four-thread medians are respectively
+1280.07 → 180.91, 328.97 → 89.24, 489.07 → 89.76 and 258.44 → 53.15.
+Raw slower repetitions and means remain available; these medians are not claims
+of uniform per-step latency. Search/controller execution and actual dispatch
+remain separately attributed. Index-width performance tuning is deferred.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
