@@ -68,3 +68,44 @@ def test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr(monke
         out.append(computeLiuMatricesWarp(positions,r,e['referencePressures'],ctx.properties,ctx.domain,
             adjacency=ctx.adjacency,crkState=ctx.corrections.crk[0],referenceVolumes=ctx.corrections.volumes[1]))
     for a,b in zip(*out):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
+
+
+@pytest.mark.parametrize('direction', [sph.OperationDirection.FluidToGhost,
+                                      sph.OperationDirection.BoundaryToGhost,
+                                      sph.OperationDirection.AllToAll])
+def test_liu_observation_queries_filter_only_reference_kinds(monkeypatch,direction):
+    ctx,e=fixture(2,DTYPE);r=ctx.reference
+    r.kinds[:]=torch.tensor([1,1,1,0,1,2,0,1,2,0,1],device=r.kinds.device)
+    # Observation points are compacted independently of the physical prefix.
+    # In particular, the first three physical particles are not ghost queries.
+    positions=(r.positions[[8,5,2]]+.03).contiguous()
+    props=replace(ctx.properties,operationMode=direction,supportMode=sph.SupportScheme.Scatter)
+    allowed=(r.kinds==0 if direction is sph.OperationDirection.FluidToGhost else
+             r.kinds==1 if direction is sph.OperationDirection.BoundaryToGhost else r.kinds!=2)
+    delta=positions[:,None]-r.positions[None]
+    delta=torch.remainder(delta+.5,1)-.5
+    expected_count=((delta.norm(dim=-1)<r.supports[None])&allowed[None]).sum(1).int()
+    assert bool((expected_count>0).all())
+    results=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+        adjacency=ctx.adjacency
+        if backend=='native':
+            adjacency=replace(adjacency,paddedJ=adjacency.paddedJ.long(),
+                              edgeOffsets=adjacency.edgeOffsets.long())
+        def evaluate(reference,values):
+            return computeLiuMatricesWarp(positions,reference,values,props,ctx.domain,
+                                          adjacency=adjacency)
+        baseline=evaluate(r,e['referencePressures'])
+        torch.testing.assert_close(baseline[3],expected_count,rtol=0,atol=0)
+        poisoned=replace(r,masses=torch.where(allowed,r.masses,r.masses*1e6),
+                         densities=torch.where(allowed,r.densities,r.densities*.17))
+        values=torch.where(allowed,e['referencePressures'],e['referencePressures']*1e7+123456.)
+        for before,after in zip(baseline,evaluate(poisoned,values)):
+            torch.testing.assert_close(after,before,rtol=0,atol=0)
+        forbidden=evaluate(r,(~allowed).to(DTYPE))
+        assert torch.count_nonzero(forbidden[1])==0
+        results.append(baseline)
+    tolerance=3e-5 if DTYPE==torch.float32 else 3e-11
+    for left,right in zip(*results):
+        torch.testing.assert_close(right,left,rtol=tolerance,atol=tolerance)

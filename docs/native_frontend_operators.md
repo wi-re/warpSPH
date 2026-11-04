@@ -974,3 +974,39 @@ Evidence, stage/UID histories and scientific figures are retained externally at
 Reproduction scripts are retained in research commit `7ebde9d`, under
 `experiments/frontend-operators/marrone-backend-isolation-20261104`.
 The Isambard run remains stopped.
+
+## Kind masks and Liu observation queries — 2026-11-04
+
+The all-Warp Marrone control above is a fresh simulation, not reused historical
+output. A subsequent same-state audit found no kind-filter discrepancy in the
+tested core or Liu paths. CPU and CUDA each pass 240 mixed-kind core cases
+(all 15 directions, interpolation/density/gradient/covariance, Gather and
+SuperSymmetric support, native int32/int64 CSR) plus six saved-state checks.
+Changing excluded reference masses, densities and values by large finite
+factors has exactly zero effect; rejected core query rows remain exactly zero.
+
+Liu deliberately accepts every observation query in both Warp and native code;
+its coordinates need not match the physical particle prefix. Its reference
+iterator still applies the direction mask. Sixty synthetic cases per device
+cover all directions, compacted independent observation positions, both native
+CSR widths, and explicit volumes/renormalization. Forbidden-kind right-hand-side
+contributions are exactly zero, poisoned excluded fields leave all four outputs
+bitwise unchanged, and integer neighbor counts match Warp. The maintained
+boundary suite adds a regression for this distinction and passes all 15 tests
+on CPU and CUDA with existing tolerances.
+
+At Marrone's initial and first half-step states, all 5,184 Liu ghost-query counts
+and diagnostic full-fit acceptance masks agree exactly; 1,128 fits are accepted.
+The CUDA full density-fit value differs by at most 1.431e-6 initially and
+3.457e-6 at the half-step, with gradient differences up to 2.026e-4. These are
+diagnostic fits: the actual English2025 wall stage consumes only Liu's exact
+integer count and computes density from the separate core Shepard sums. The
+observed initial divergence therefore remains in allowed-fluid arithmetic,
+without establishing the cause of every later difference. This audit does not
+qualify all frontend families, derivatives, chunk routes or HIP.
+
+Raw results, logs, source/binary hashes and the audit report are retained at
+`warpSPHDevelopment/core/experiments/native-kind-mask-audit-20261104/`;
+reproduction scripts are under the matching `experiments/frontend-operators/`
+directory in the external research repository, commit `e2cbd9b`. Numerical implementation,
+backend defaults and failure tolerances are unchanged. Isambard remains stopped.
