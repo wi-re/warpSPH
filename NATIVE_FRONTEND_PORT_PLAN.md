@@ -33,6 +33,15 @@ including vector/tensor flattening and bounded mapped storage (`4391090`,
 paired core `7ae2692`). Search keeps its existing limits. Bootstrap precision
 and dynamic-dimension repairs are `dd57b79` / paired core `e14cc90`.
 
+The next two analytic hydrostatic rows also complete their original t=4 calls
+on native-both and fresh all-Warp. Their endpoint gates remain failed and
+projection cap counts are retained. Identical-state step controls isolate a
+near-zero source warm-start sign amplifier and a density-source amplification;
+independent row oracles and causal controls are documented as NS-06 on the
+separate sensitivity track. No production method, tolerance or lane-policy
+change was made to force these controls to agree. Continue the remaining
+fluid/compressible rows from the primary ledger; the full matrix is incomplete.
+
 The remainder preserves the original 3 November implementation handoff. Its
 starting checkpoints and requested gates describe the baseline, not current
 completion or a blanket fully native solver qualification.

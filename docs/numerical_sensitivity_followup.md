@@ -131,6 +131,59 @@ times. Feed any implementation defect back into the main track; do not presume
 that a small final aggregate difference explains a failed particle-field gate.
 No further formulation experiment is part of this main-track increment.
 
+### NS-06: projection warm-start signs and density-source amplification
+
+Status: causal CUDA controls and independent row oracles retained; no production
+method, tolerance or lane policy changed. This was found while checking the
+next two original nx128 analytic hydrostatic rows on frozen frontend `dd57b79`
+and paired core `e14cc90`. Both backends complete 4,000 steps to t=4. DFSPH
+shifting hits its density-projection cap on 3,996 steps in both; IISPH hits its
+cap on 71 native / 60 Warp steps. Neither full endpoint passes the original
+scaled 2e-4 particle-field gate. Final RMS-speed/kinetic-energy differences are
++0.0878% / +0.1757% for shifting and -0.2549% / -0.5092% for IISPH; those
+aggregates do not waive the field or convergence limits.
+
+Twelve independent accepted-step calls use bitwise-identical saved Warp
+initial/final inputs with all-Warp, native-core and native-both selectors.
+The first shifting step passes with native core alone but fails with native
+frontend (velocity difference 0.0323157). Family and single-operation ablations
+isolate the first IISPH density-rate call. Its maximum backend difference is
+2.98e-8, while 271 positive/negative decisions differ. Every affected row has
+a nonzero prior pressure impulse. The `source < 0` warm-start rule converts
+those sign differences into pressure-guess jumps up to 2.14594.
+
+An independent long-double Wendland4 equation on saved FP32 inputs puts the
+affected true rates below 2.31e-18, with median cancellation about 1.42e12.
+Native has smaller maximum/mean row error in both captured initial-rate and
+large intermediate-rate examples. Some cancelled intermediate outputs still
+fail the probe's 3e-5 per-element comparison; those failures remain recorded.
+Replacing only the first density-rate call with Warp in a diagnostic control,
+then retaining native execution, reduces velocity difference to 3.92e-8 and
+passes the unchanged accepted-step gate. This is a causal counterfactual,
+not a production mixed-backend fallback or a tolerance waiver.
+
+The late IISPH common-state step instead fails pressure with native core alone:
+0.00165337 absolute, 2.962e-4 scaled, while velocity differs by 8.58e-6. A
+2.384e-7 difference in recomputed particle density explains this sample:
+using only Warp's density sum reduces pressure difference to 3.34e-6 and
+velocity to 8.30e-8, passing the same step gate. The independent long-double
+mass-sum oracle gives maximum density errors 2.50e-7 native / 2.64e-7 Warp.
+No incorrect native density equation was established by this control.
+
+Future formulation work should address the warm-start discontinuity and
+conditioning of the density source before applying equivalent changes to both
+backends. Test the existing cap-limited baselines explicitly and retain the
+original convergence limits. Do not force bitwise agreement with a less
+accurate reduction or start another lane sweep as a substitute for that work.
+The main track retains the failed gates and continues operator/execution
+qualification independently.
+
+Raw evidence roots under `core/experiments/`: `native-projection-matrix-qualification-20261104`,
+`native-projection-common-state-20261104`, `native-projection-ablation-20261104-r1`,
+`native-projection-operator-isolation-20261104`, `native-projection-density-causal-20261104`,
+and `native-projection-iisph-density-causal-20261104`. Retained research sources
+and report: `experiments/frontend-operators/projection-matrix-qualification-20261104/`.
+
 ## Evidence and resumption
 
 The completed periodic study has 53 target runs, 23 maintained fluid-table

@@ -1581,3 +1581,46 @@ research repository retains scripts in
 `experiments/frontend-operators/taylor-graph-output-ownership-20261104/` and
 `wide-csr-addressing-20261104/`. Failed setup, overstrict experimental assertions
 and superseded attempts remain labeled alongside the qualified results.
+
+### Next full fluid rows and controlled-step limits
+
+The unchanged nx128 analytic hydrostatic DFSPH-shift and IISPH rows now complete
+4,000 accepted steps to t=4 with both native-both and fresh all-Warp controls.
+They use copied original shared fixtures, frozen frontend `dd57b79` / paired
+core `e14cc90`, and explicit retained native binaries. Primary initial fields,
+accepted clocks, particle identities and original physical settings match.
+Initial density recomputation passes the original field bound. Actual first
+interval dispatch remains mixed (core search and external boundary kernels
+still use Warp); this is not fully native execution certification.
+
+Both full endpoint field gates fail. DFSPH shift has maximum position/velocity
+differences 0.237418 / 0.209299 and density difference 0.121908. Its final
+RMS-speed/kinetic-energy differences are +0.0878% / +0.1757%, but minimum density
+differs by -5.648%. Both hit the density-projection cap on 3,996/4,000 steps.
+IISPH has maximum position/velocity differences 0.0007905 / 0.0013291 and density
+difference 0.018995; RMS speed/kinetic energy differ by -0.2549% / -0.5092%.
+Pressure-iteration caps occur on 71 native / 60 Warp steps. Completion is not
+convergence or a numerical-parity pass; all failures and cap counts are retained.
+
+Twelve fresh identical-state accepted-step calls isolate two failed short
+gates. The first shifting discrepancy comes from the sign-dependent warm-start
+rule: a 2.98e-8 density-rate difference changes 271 near-zero source signs and
+pressure guesses by up to 2.14594. A diagnostic control using only Warp's first
+rate, then native calls, reduces velocity difference 0.0323157→3.92e-8 and
+passes the same step gate. The late IISPH pressure difference instead follows
+a 2.384e-7 particle-density difference; replacing only that diagnostic sum
+reduces pressure difference 0.00165337→3.34e-6 and restores its step gate.
+Independent long-double row equations do not establish a native pair-equation
+defect in either sample; native maximum/mean errors are smaller than Warp's in
+the captured examples. The original failed gates remain failed.
+
+The causal probes preserve the Warp reference chain and normal integrator
+finalization, and do not change production selection, equations, tolerances or
+lane policies. This newly identified shared-formulation follow-up is NS-06 in
+the separate sensitivity document. These controls bound the sampled native
+implementation differences; they do not explain every long-trajectory error
+or complete the remaining fluid/compressible matrix.
+
+Raw states, primitive captures, independent oracles and versioned controls:
+`warpSPHDevelopment/core/experiments/native-projection-*20261104*`.
+Research sources/report: `experiments/frontend-operators/projection-matrix-qualification-20261104/`.
