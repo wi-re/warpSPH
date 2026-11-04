@@ -12,6 +12,7 @@ import torch
 import warp as wp
 from warp.types import vector, matrix
 from warpSPHCore import *
+from .native.nt_reference import launch_operator as launchOperator
 from warpSPHCore.type_config import offset_t
 from ...configurations.compute import neighborSearchOptions
 

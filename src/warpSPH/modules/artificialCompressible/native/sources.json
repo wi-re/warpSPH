@@ -1,0 +1,10 @@
+{
+  "cpu": [
+    "csrc_residual/nt_ac_forward.cpp",
+    "csrc_reference/nt_reference_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_residual/nt_ac_forward.cu",
+    "csrc_reference/nt_reference_forward.cu"
+  ]
+}

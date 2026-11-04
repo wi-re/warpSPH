@@ -3,7 +3,11 @@
 This branch starts at frontend `00061ed` and core `2f9fc64`. Warp remains the
 default. Set `WARPSPH_FRONTEND_OPERATORS=native` to select converted frontend
 families independently of `WARPSPHCORE_OPERATORS=native`. These selectors still
-produce **mixed simulations** until the coverage table is closed. A native core
+select the converted numerical primals. All 100 audited frontend kernel
+source definitions have native routes, but this alone does not certify an
+entire solver as fully native: search factories, external boundaries, topology
+setup and unsupported execution modes retain separate contracts. Report actual
+dispatch and remaining Warp launches for each measured route. A native core
 selection alone does not convert custom frontend kernels.
 
 ## Qualified CRK force/work increment
@@ -544,6 +548,30 @@ needed vec4/mat4 zero prototypes from output elements; its former compile
 failure remains retained. Neighborhood AD rejects explicitly. HIP compilation
 passes the numerical units, compile-only.
 
+## Complete ACSPH residual and named reference family
+
+The nonlinear JST sensor and fused divergence/pressure/viscosity/acoustic sums
+now have native CPU/CUDA implementations for all six pressure policies and
+applicable dimensions. The seven named 2D reference kernels also use native
+rows: wall closures, moments, residual, surface fields/cone/vicinity, and external
+shift/transport. They preserve source-cell stencils, strict branch policies,
+wall tangential/normal velocities, prior/frozen channels, ghost exclusions,
+nonlinear support-quality solve, separate dual-time clocks and the original
+cohesion/collision/cap/pressure guards. Core SmallVector/SmallMatrix, radial
+kernels, regularization and traversal are reused. Reference GPU rows preserve
+ordered serial reductions; generic sums use 32 cooperative lanes.
+
+Twenty-four new family checks pass CPU, CUDA and FP64 CPU. Existing named
+reference checks pass 18 CPU/CUDA cases. The broader CPU primal stage, BDF,
+conservation, shifting and motion checks pass 136 cases; FP64 focused checks
+pass 56. Two cases remain outside that gate: native neighborhood adjoints reject
+explicitly, and an unchanged wall/no-wall no-op check fails its 1e-6 bound with
+both Warp and native frontend kernels over native core. That failure is retained;
+no tolerance or wall method changed. Current-stream graph replay for generic
+ACSPH, boundary and utility calls passes on CUDA with changed authoritative
+inputs. All 29 frontend numerical GPU units plus both shared meshless units
+compile for HIP gfx942; no AMD runtime or installed HIP wheel is claimed.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -553,11 +581,11 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise, PESPH, utility/diagnostic and boundary increments convert 90 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise, PESPH, utility/diagnostic, boundary and ACSPH increments convert all 100 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
-not instantiated kernels or API calls. Other rows remain Warp pending conversion;
-several wrappers already dispatch standard numerical work to native core when
-selected, which is distinct from converting their custom kernels.
+not instantiated kernels or API calls. Every table row now has a native numerical route. Explicitly unqualified
+legacy grid modes and derivatives are listed above; source-definition coverage
+is distinct from full execution-mode or solver qualification.
 
 | Source under `src/warpSPH/` | Kernels | Converted custom family |
 | --- | ---: | --- |
@@ -567,10 +595,10 @@ selected, which is distinct from converting their custom kernels.
 | `modules/adaptiveSupport/wp_omega.py` | 1 | Adaptive support |
 | `modules/adaptiveSupport/wp_psi.py` | 1 | Adaptive support |
 | `modules/adaptiveSupport/wp_psi0.py` | 2 | Adaptive support |
-| `modules/artificialCompressible/dyngpusphOperators.py` | 3 | Pending |
-| `modules/artificialCompressible/dyngpusphShifting.py` | 4 | Pending |
-| `modules/artificialCompressible/wp_jstSwitch.py` | 1 | Pending |
-| `modules/artificialCompressible/wp_residual.py` | 2 | Pending |
+| `modules/artificialCompressible/dyngpusphOperators.py` | 3 | ACSPH residual / named reference family |
+| `modules/artificialCompressible/dyngpusphShifting.py` | 4 | ACSPH residual / named reference family |
+| `modules/artificialCompressible/wp_jstSwitch.py` | 1 | ACSPH residual / named reference family |
+| `modules/artificialCompressible/wp_residual.py` | 2 | ACSPH residual / named reference family |
 | `modules/compSPH/accel.py` | 2 | CompSPH / shared pair viscosity |
 | `modules/compSPH/balance.py` | 2 | CRK / compatible work |
 | `modules/compSPH/dudt.py` | 2 | CompSPH / shared pair viscosity |

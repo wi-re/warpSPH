@@ -151,7 +151,12 @@ def fusedPairSums(view, config, scheme, adjacency, dynamicNu, referenceVelocitie
     context=SPHContext(query=view,properties=OperationProperties(kernel=config.kernel,
         supportMode=SupportScheme.SuperSymmetric,operationMode=OperationDirection.AllToAll),
         domain=config.domain,adjacency=adjacency)
-    return launchOperator(_SPEC,context,velocities=view.velocities,
+    from ...native import backend
+    selected = _SPEC
+    if backend() == 'native':
+        from .native.nt_ac import native_spec
+        selected = native_spec(selected, 1)
+    return launchOperator(selected,context,**({'rowStart':0} if backend()=='native' else {}),velocities=view.velocities,
         viscosityVelocities=referenceVelocities,pressures=view.pressures,masks=masks,
         pressureTerm=wp.int32(scheme.pressureForceTerm.value),dynamicNu=scalar_t(dynamicNu),
         fluidDiv=dummy if fluidDiv is None else fluidDiv,acoustic=fluidDiv is not None)

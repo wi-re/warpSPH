@@ -226,8 +226,13 @@ def computeJstSwitchWarp(
             adjacency=adjacency, reference=referenceParticles,
             corrections=Corrections(volumes=(queryVolumes, referenceVolumes)),
         )
+        from ...native import backend
+        selected = _JST_SWITCH
+        if backend() == 'native':
+            from .native.nt_ac import native_spec
+            selected = native_spec(selected, 0)
         numerator, denominator = launchOperator(
-            _JST_SWITCH, ctx,
+            selected, ctx,
             queryPressures=pressures, referencePressures=referencePressures,
         )
     return numerator / torch.clamp(denominator, min=_EPS)
