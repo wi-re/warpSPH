@@ -852,3 +852,41 @@ remain separately retained.
 The Isambard run was not started or resumed. HIP coverage is compile-only;
 long FP32 pointwise parity, non-isentropic CRK cancellation-sensitive work,
 legacy unsupported grid modes and neighborhood AD retain the limits above.
+
+## Time-resolved common-state TGV comparison — 2026-11-04
+
+A fresh 256² CUDA FP32 replay records 325 accepted states from t=0 to t=5
+for native frontend/native core, same-source Warp frontend/native core, and
+original-checkpoint 00061ed/2f9fc64 all-Warp. All initial saved fields are
+bitwise equal; all sampled clocks and UIDs match exactly. Each run takes 3,222
+accepted steps. Recording costs are excluded from performance claims.
+
+At t=5, native versus the same-source Warp control differs by 1.286e-7 in
+relative total kinetic energy, 1.771e-5 in spatial velocity relative L2, and
+1.803e-7 in shell-energy spectrum relative L1. UID velocity vector RMS is
+4.542e-5 while the maximum component is 4.686e-3; 167/65,536 particles exceed
+the unchanged 2e-4 component gate. Periodic position RMS is 2.766e-5 and the
+maximum vector separation is 2.456e-3, about 0.100 particle spacings. Long FP32
+pointwise parity remains unqualified despite close statistical agreement.
+
+All three normalized final kinetic energies are approximately 0.8136754,
+versus analytic exp(-0.2)=0.8187308; fits over t=0.2..5 give nu_eff=0.0103394
+for prescribed nu=0.01. This shared decay bias is much larger than the backend
+difference. Spectra use both velocity components on a common 128² periodic,
+volume-weighted CIC grid with no window or empty-cell filling. Parseval
+residual is at most 1.12e-16; 64²/128²/256² resolution checks are retained.
+At t=5, relative L1 discrepancy within k>=8 is 0.0660%; that tail holds only
+7.365e-6 of total grid kinetic energy.
+
+Remote-rendered videos initially exposed a viewer metadata bug: stored
+unwrapped positions were drawn because the 2D renderer ignored per-frame
+periodic bounds. Remote commit 531547e fixes the renderer and service analysis
+precedence; 135 viewer tests pass with one existing skip, plus type checks and
+a production build. Corrected videos use identical periodic bounds, camera,
+colors and timestamps. Earlier unwrapped videos remain failed rendering
+evidence. Solver records and statistical analysis were not modified by the fix.
+
+Evidence, recordings, videos, time-series CSVs and figures live outside Git at
+`warpSPHDevelopment/remote/tgv-native-port-20261104/`; reproduction scripts are
+research commit 0ead158 under `experiments/frontend-operators/tgv-remote-review-20261104`.
+The Isambard run remains stopped.
