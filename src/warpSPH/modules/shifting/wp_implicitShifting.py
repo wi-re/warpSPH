@@ -86,6 +86,10 @@ def computeShiftingPairTerms(
     `(i, j) = adjacency.livePairs()` pair, evaluated with gather support
     (`h = h_i`), matching diffSPH's `implicitShifting.evalKernel` convention.
     """
+    from ...native import backend
+    if backend()=='native':
+        from .native.nt_shift import pairs
+        return pairs(state,domain,kernel,adjacency)
     dim = domain.dim
     liveI, liveJ = adjacency.livePairs()
     numPairs = liveI.shape[0]

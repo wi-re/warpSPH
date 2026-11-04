@@ -285,4 +285,9 @@ def computeDeltaShiftRawWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_COMPUTEDELTASHIFTRAW, ctx, R=scalar_t(R), n=n, W0=scalar_t(W0))
+            from ...native import backend
+            selected=_COMPUTEDELTASHIFTRAW
+            if backend()=='native':
+                from .native.nt_shift import native_spec
+                selected=native_spec(selected,0)
+            return launchOperator(selected, ctx, R=scalar_t(R), n=n, W0=scalar_t(W0), **({'rowStart':0} if backend()=='native' else {}))

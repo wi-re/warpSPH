@@ -351,8 +351,13 @@ def computeDeltaShiftWarp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
+        from ..native import backend
+        selected=_DELTA_SHIFT
+        if backend()=='native':
+            from ..modules.shifting.native.nt_shift import native_spec
+            selected=native_spec(selected,1)
         return launchOperator(
-            _DELTA_SHIFT, ctx,
+            selected, ctx, **({'rowStart':0} if backend()=='native' else {}),
             R=R, n=n, CFL=CFL, computeMach=computeMach, c_max=c_max,
             rho0=rho0, dx=dx, volumeWeighted=volumeWeighted,
         )

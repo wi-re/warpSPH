@@ -283,7 +283,12 @@ def computeUCharWarp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
+        from ...native import backend
+        selected=_UCHAR
+        if backend()=='native':
+            from .native.nt_shift import native_spec
+            selected=native_spec(selected,2)
         return launchOperator(
-            _UCHAR, ctx,
+            selected, ctx, **({'rowStart':0} if backend()=='native' else {}),
             queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
         )

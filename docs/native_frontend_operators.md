@@ -145,6 +145,44 @@ retained; the initial measurement attempt failed only when extracting the
 meshless neighborhood metadata, and remains separate evidence. The maintained
 benchmark now reads the active geometry and saves conserved state explicitly.
 
+## Shifting and shared pair compatibility
+
+Raw/sample delta shifts, characteristic velocity and implicit per-pair value,
+gradient and Hessian now use module-owned CPU/CUDA primals. They reuse core
+radial/CRK functions and traversal. The implicit solver retains its original
+epsilon-regularized Hessian rather than substituting the analytic core Hessian.
+Global row IDs remain explicit in chunked self tests. Sampling scalar ABI
+conversions and controller-side CFL/Mach scaling remain unchanged.
+
+Shared core `c9aee1c` evaluates the exact B7 central polynomial, preserving
+vanishing derivatives without cancellation amplified by the regularized Hessian.
+Reverse curvature has an independent check. Core `ffe752d` exposes the legacy
+frontend gradient floor and periodic add/wrap/subtract order, and allows native
+COO reconstruction with wide offsets in a Warp process. Analytic core kernel
+primitives retain their own methods. Frontend `ea3c7f2` applies this policy to
+previously converted pair families as well.
+
+The combined converted-family suite passes 224 CUDA checks; FP64 CPU passes
+218 with three device skips and three accepted-step cases tested separately.
+Shifting itself passes 22 CPU/CUDA and 22 FP64 CPU primal checks. Existing
+shifting convergence/comparison checks pass ten CPU and ten CUDA cases; eight
+remaining fallback and matrix-free gradient/Hessian checks pass on CPU/CUDA.
+One unchanged production-breakdown fixture fails with **both Warp and native**:
+it requires BiCGStab to bail at zero jitter, but the primary converges in nine
+Warp / ten native iterations on this host. The failed attempts remain evidence;
+the assertion and numerical bounds are unchanged. Shared B7 native CUDA checks
+pass 15 cases; explicit wide COO/meshless compatibility and reverse curvature
+pass 15 CUDA checks. HIP gfx942 compilation passes all 13 frontend units plus
+both shared meshless units, with no AMD runtime claim. Neighborhood AD remains
+explicitly unsupported in these new primals.
+
+Frozen meshless measurements also retain a CPU single-thread regression:
+MFM 128² changes 319.02→462.57 ms/accepted step and MFV 174.89→275.89 ms.
+Pair flux and reconstruction dominate it. Four-thread means are 531.27→200.38 ms
+MFM and 300.19→156.79 ms MFV; slower native repetitions remain included.
+MFM 256² CUDA changes 7.50→3.39 ms. These use the same frozen source pins and
+matched accepted-state/stage protocol described above; width tuning is deferred.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
@@ -198,7 +236,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless and support increments convert 34 kernel source definitions through native
+The CRK, delta, meshless, support and shifting increments convert 40 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -255,9 +293,9 @@ selected, which is distinct from converting their custom kernels.
 | `modules/pressure/wp_surfaceAware.py` | 2 | Delta / pressure |
 | `modules/reconstruction/diagnostics.py` | 1 | Pending |
 | `modules/reconstruction/meshless.py` | 1 | Meshless / core reuse |
-| `modules/shifting/wp_deltaShiftRaw.py` | 2 | Pending |
-| `modules/shifting/wp_implicitShifting.py` | 1 | Pending |
-| `modules/shifting/wp_michelUChar.py` | 1 | Pending |
+| `modules/shifting/wp_deltaShiftRaw.py` | 2 | Shifting |
+| `modules/shifting/wp_implicitShifting.py` | 1 | Shifting |
+| `modules/shifting/wp_michelUChar.py` | 1 | Shifting |
 | `modules/shockCapturing/ReadHayfield2012/kernels.py` | 2 | Pending |
 | `modules/shockCapturing/Wadsley2017/kernels.py` | 2 | Pending |
 | `modules/shockCapturing/wp_computeM.py` | 1 | Pending |
@@ -270,7 +308,7 @@ selected, which is distinct from converting their custom kernels.
 | `modules/surfaceDetection/wp_nearestSurfaceNormal.py` | 1 | Pending |
 | `modules/util/wp_numNeighbors.py` | 2 | Pending |
 | `modules/util/wp_sum.py` | 1 | Pending |
-| `sample/wp_deltaShift.py` | 2 | Pending |
+| `sample/wp_deltaShift.py` | 2 | Shifting |
 
 ## Reproduction and retained evidence
 
