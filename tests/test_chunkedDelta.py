@@ -197,7 +197,10 @@ def test_single_row_pressure_mask_keeps_field_identity():
 
 
 @pytest.mark.parametrize('operator',['pressure','viscosity'])
-def test_flat_reverse_derivatives_and_chunked_ad_rejection(operator):
+def test_flat_reverse_derivatives_and_chunked_ad_rejection(operator, monkeypatch):
+    # The flat reverse contract belongs to Warp. Explicit native selection is
+    # primal-only, independently of flat versus bounded neighbor storage.
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', 'warp')
     import torch.autograd.forward_ad as fwAD
     from warpSPHCore import ParticleState,DomainDescription,OperationProperties,KernelFunctions,buildVerletList,get_torch_precision
     from warpSPH.modules.pressure.wp_surfaceAware import computePressureSurfaceAwareWarp

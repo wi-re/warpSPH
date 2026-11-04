@@ -1234,3 +1234,27 @@ The changed native diffusion and its sibling update translation units compile
 for HIP gfx942; this is compile-only coverage. Full matched trajectories,
 completed-call cost measurements and final evidence follow in the qualification
 record; no full-run improvement is claimed from these local checks alone.
+
+The next chain audit found a second loss after the centered wall map: converting
+its cloned pressure to FP32 total density and then reconstructing pressure in
+the bulk EOS loses up to 1.32e-4 on the saved half-step, including 25 nonzero
+values rounded to zero. English2025 can now return an optional RHS-local density
+perturbation; delta/Sun carry it into the shared EOS without adding persistent
+particle fields or integrator memory. The default density-only API is retained.
+Density Dirichlet cases retain the stored-density EOS path so prescribed density
+remains authoritative. No-neighbor/nonfinite fallbacks, background pressure,
+nonunit rest density and EOS choice are preserved. Independent CPU handoff,
+scatter-identity, boundary and restart checks pass; GPU/full-run qualification
+is recorded separately.
+
+A separate contact audit found an actual energy-injection bug in both backends:
+`abs(signed_gap)` made the correction factor negative for sufficiently deep
+penetration. A controlled static-wall example increased kinetic energy by 44%
+and 4x. Warp and native now use signed distance in the existing ramp. Outside
+contacts retain their original behavior; penetrated contacts continue at full
+reflection. The correction factor stays in [0,2], so a single static-wall
+reflection cannot add relative kinetic energy; averaging accepted corrections
+preserves that bound for a common wall velocity. CPU tests cover tilted/moving
+walls and tangential preservation. This is an intentional correction of the
+penetrated-side contact continuation, separate from precision-only changes;
+strict contact eligibility and integer averaging remain unchanged.

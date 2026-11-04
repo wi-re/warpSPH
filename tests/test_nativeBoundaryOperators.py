@@ -49,7 +49,7 @@ def test_dense_liu_system_and_tilted_reflection_equations(monkeypatch):
     dx=q.positions[:,None]-q.positions[None];dx=torch.remainder(dx+.5,1)-.5;r=dx.norm(dim=-1);off=(q.positions-.5)*.1
     length=off.norm(dim=-1)+1e-12;normal=-off/length[:,None];gap=(dx*normal[None]).sum(-1);vn=((e['queryVelocities'][:,None]-e['queryVelocities'][None])*normal[None]).sum(-1);spacing=q.masses.sqrt()
     active=(r<1.25*spacing[:,None])&(gap<.75*length[None])&(length[None]<1.75*spacing[:,None])&(vn<0)
-    factor=3-4*(gap.abs()/(length[None]+1e-12)).clamp(.25,1);expected=(-factor[...,None]*vn[...,None]*normal[None]*active[...,None]).sum(1)
+    factor=3-4*(gap/(length[None]+1e-12)).clamp(.25,1);expected=(-factor[...,None]*vn[...,None]*normal[None]*active[...,None]).sum(1)
     expected=expected/(active.sum(1).to(DTYPE)[:,None]+1e-12)
     torch.testing.assert_close(out[4],expected,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
     torch.testing.assert_close(out[5],active.sum(1).int()[:,None].expand(-1,2),rtol=0,atol=0)

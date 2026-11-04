@@ -178,9 +178,10 @@ def _boundaryDensity(M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0: float, c0: flo
 
 
 def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, schemeConfig: Any,
-                                  adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
+                                  adjacency: Optional[Union[AdjacencyList, CompactHashMap]], *,
+                                  returnPerturbation: bool = False):
     if not stateHasBoundaryParticles(currentState, config):
-        return currentState.densities
+        return (currentState.densities, None) if returnPerturbation else currentState.densities
     dim = currentState.positions.shape[1]
     if dim != 2:
         raise NotImplementedError(
@@ -249,6 +250,15 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
             M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0, c0,
             bool(getattr(schemeConfig, 'mdbcOneSidedHydrostatic', False)))
 
+        densityPerturbation = None
+        if returnPerturbation:
+            # Keep the derived wall signal through the subsequent EOS call.
+            # It is an RHS-local value, never accepted-state/integrator memory.
+            delta_b = P_b / c0**2
+            valid = hasAny & torch.isfinite(delta_b) & torch.isfinite(rho0 + delta_b)
+            delta_b = torch.where(valid, delta_b, torch.zeros_like(delta_b))
+            densityPerturbation = scatterRows(currentState.densities-rho0, bTarget, delta_b)
+
         if _CAPTURE is not None:
             # debug capture: the historical ghost-row-only arrays (syncs are fine here)
             bIndices = currentState.ghostIndices[ghost]
@@ -272,6 +282,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
 
             merged = currentState.densities.clone()
             merged[bIndices] = rho_b
-            return merged
+            return (merged, densityPerturbation) if returnPerturbation else merged
 
-        return scatterRows(currentState.densities, bTarget, rho_b)
+        updated = scatterRows(currentState.densities, bTarget, rho_b)
+        return (updated, densityPerturbation) if returnPerturbation else updated

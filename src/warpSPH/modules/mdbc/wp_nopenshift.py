@@ -329,7 +329,12 @@ def computeMdbcNoPenShift_Func_i(
             # DualSPHysics intends was dead in both codes. With this form
             # `factor` runs 1 (grazing contact, normal velocity absorbed) to 2
             # (deep contact, full specular reflection).
-            ratio = wp.clamp(wp.abs(normDist) / (norm_j + scalar_t(1.0e-12)),
+            # Continue into the wall with full reflection. abs(normDist)
+            # instead weakens the correction after penetration and eventually
+            # makes factor negative, accelerating a closing particle inward.
+            # For eligible outside contacts the signed distance is positive,
+            # so their original ramp is unchanged. Every factor is in [0, 2].
+            ratio = wp.clamp(normDist / (norm_j + scalar_t(1.0e-12)),
                              scalar_t(0.25), scalar_t(1.0))
             factor = - scalar_t(4.0) * ratio + scalar_t(3.0)
 

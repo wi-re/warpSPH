@@ -100,12 +100,23 @@ def _deltaSPH_rhs(
             print("Computing densities...")
             currentState.densities = computeDensities(currentState, config, schemeConfig, adjacency)
 
+    densityPerturbation = None
     with record_function("[warpSPH] - [deltaSPH - 03] mDBC density"):
         _mdbcDensityScheme = getattr(schemeConfig, 'mdbcDensityScheme', 'ramped')
         if _mdbcDensityScheme == 'band':
             currentState.densities = computeMdbcDensityBand(currentState, config, schemeConfig, adjacency)
         elif _mdbcDensityScheme == 'english2025':
-            currentState.densities = computeMdbcDensityEnglish2025(currentState, config, schemeConfig, adjacency)
+            # A prescribed density is authoritative, even if its rounded value
+            # happens to equal the cloned value. Keep the legacy EOS path for
+            # cases with a density Dirichlet condition rather than overriding it
+            # with a pre-BC perturbation. No accepted-state cache is introduced.
+            carry = not any('densities' in (bc.dirichletFunctions or {})
+                            for bc in (getattr(schemeConfig, 'boundaryConditions', ()) or ()))
+            if carry:
+                currentState.densities, densityPerturbation = computeMdbcDensityEnglish2025(
+                    currentState, config, schemeConfig, adjacency, returnPerturbation=True)
+            else:
+                currentState.densities = computeMdbcDensityEnglish2025(currentState, config, schemeConfig, adjacency)
         else:
             currentState.densities = computeMdbcDensity(currentState, config, schemeConfig, adjacency)
 
@@ -116,7 +127,7 @@ def _deltaSPH_rhs(
         enforceDirichlet(currentSystem, currentSystem.t, config.dt, config, schemeConfig)
 
     with record_function("[warpSPH] - [deltaSPH - 06] EOS"):
-        currentState.pressures = weaklyCompressibleEOS(currentState, schemeConfig)
+        currentState.pressures = weaklyCompressibleEOS(currentState, schemeConfig, densityPerturbation=densityPerturbation)
 
     # Analytic boundaries (a boundary provider, no wall particles): the kernel integrals over the solid at the fluid particles, once per right-hand-side
     # evaluation. None without analytic bodies: the particle path above is then untouched.

@@ -183,3 +183,126 @@ def test_symmetric_pressure_retains_momentum_balance(monkeypatch, backend):
         expected = torch.stack([(force(torch.eye(4,dtype=dtype,device=DEVICE)[i])*vector).sum()
                                 for i in range(4)])
         torch.testing.assert_close(grad, expected, rtol=tolerance, atol=tolerance)
+
+
+@pytest.mark.parametrize('eos_name', ['isoThermal', 'Tait', 'stiffTait', 'Murnaghan'])
+def test_eos_preserves_carried_wall_signal_below_density_ulp(eos_name):
+    from types import SimpleNamespace
+    from warpSPH.enumTypes import EquationOfState
+    from warpSPH.modules.eos.weaklyCompressible import weaklyCompressibleEOS
+    dtype = sph.get_torch_precision()
+    # A derived wall signal can be smaller than the spacing of total density;
+    # it must reach the pressure calculation without that lossy round trip.
+    delta = torch.tensor([1e-9, -1e-9, 0.], dtype=dtype, device=DEVICE)
+    rho = 1. + delta
+    fluid = SimpleNamespace(restDensity=1., fixedSoundSpeed=47., backgroundPressure=.25,
+                            eosType=getattr(EquationOfState,eos_name), kappa=47.**2, polytropicExponent=7.)
+    actual = weaklyCompressibleEOS(SimpleNamespace(densities=rho), SimpleNamespace(fluid=fluid),
+                                   densityPerturbation=delta)
+    ref = delta.double()*47.**2
+    if eos_name in ('stiffTait','Murnaghan'):
+        ref = 47.**2/7.*torch.expm1(7.*torch.log1p(delta.double()))
+    torch.testing.assert_close(actual.double(), ref+.25, rtol=3e-7, atol=0.)
+    assert actual[0] > .25 and actual[1] < .25 and actual[2] == .25
+
+
+@pytest.mark.parametrize('capture', [False, True])
+def test_boundary_pressure_handoff_keeps_scatter_identity_and_fallback(monkeypatch, capture):
+    from types import SimpleNamespace
+    import warpSPH.modules.mdbc.english2025 as mdbc
+    dtype = sph.get_torch_precision()
+    rho = torch.ones(6, dtype=dtype, device=DEVICE)
+    kinds = torch.tensor([0,1,0,2,1,2], dtype=torch.int32, device=DEVICE)
+    state = SimpleNamespace(densities=rho, kinds=kinds, positions=rho.new_zeros(6,2),
+        ghostIndices=torch.tensor([0,1,2,4,4,1],dtype=torch.int32,device=DEVICE),
+        ghostOffsets=rho.new_zeros(6,2),boundaryAccelerations=None,UIDs=None)
+    M = rho.new_ones(6);D = rho.new_zeros(6);D[3]=1e-9;D[5]=-1e-9
+    calls=[]
+    def gather(*args, **kwargs):
+        calls.append(kwargs['referenceValues'])
+        return M if len(calls)%2 else D
+    monkeypatch.setattr(mdbc,'warpOperation',gather)
+    def liu(**kwargs):
+        return None,None,None,torch.tensor([5,0],dtype=torch.int32,device=DEVICE)
+    monkeypatch.setattr(mdbc,'computeLiuMatricesWarp',liu)
+    monkeypatch.setattr(mdbc,'computeGravity',lambda *args:rho.new_zeros(6,2))
+    monkeypatch.setattr(mdbc,'_CAPTURE',[] if capture else None)
+    fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=47.)
+    config=SimpleNamespace(kernel=sph.KernelFunctions.Wendland2,domain=None)
+    result,delta=mdbc.computeMdbcDensityEnglish2025(state,config,SimpleNamespace(fluid=fluid),None,
+                                                   returnPerturbation=True)
+    expected=rho.new_zeros(6);expected[4]=1e-9
+    torch.testing.assert_close(delta,expected,rtol=3e-6,atol=0.)
+    assert result[1]==1.  # zero-neighbor fallback has zero carried pressure
+    torch.testing.assert_close(result[[0,2,3,5]],rho[[0,2,3,5]],rtol=0.,atol=0.)
+    torch.testing.assert_close(calls[1],rho-1.,rtol=0.,atol=0.)
+
+
+@pytest.mark.parametrize('density_bc', [False, True])
+def test_delta_rhs_handoff_defers_to_density_dirichlet(monkeypatch, density_bc):
+    import importlib
+    from types import SimpleNamespace
+    from warpSPH.enumTypes import EquationOfState
+    from warpSPH.modules.eos.weaklyCompressible import weaklyCompressibleEOS
+    module=importlib.import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
+    dtype=sph.get_torch_precision()
+    rho=torch.ones(2,dtype=dtype,device=DEVICE)
+    state=SimpleNamespace(densities=rho,velocities=rho.new_zeros(2,2))
+    fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=47.,eosType=EquationOfState.isoThermal,
+                          kappa=1.,polytropicExponent=7.)
+    scheme=SimpleNamespace(mdbcDensityScheme='english2025',fluid=fluid,
+        boundaryConditions=[SimpleNamespace(dirichletFunctions={'densities':None})] if density_bc else [])
+    carried=rho.new_tensor([0.,1e-9]);observed={}
+    def clone(*args,returnPerturbation=False):
+        observed['requested']=returnPerturbation
+        return (rho.clone(),carried) if returnPerturbation else rho.clone()
+    def enforce(system,*args):
+        if density_bc:system.state.densities[1]=1.2
+    class StopAfterEOS(Exception):pass
+    def eos(st,sc,**kw):
+        observed['pressure']=weaklyCompressibleEOS(st,sc,**kw)
+        raise StopAfterEOS
+    monkeypatch.setattr(module,'computeMdbcDensityEnglish2025',clone)
+    monkeypatch.setattr(module,'computeBoundaryVelocities',lambda st,*a:st.velocities)
+    monkeypatch.setattr(module,'enforceDirichlet',enforce)
+    monkeypatch.setattr(module,'weaklyCompressibleEOS',eos)
+    with pytest.raises(StopAfterEOS):
+        module._deltaSPH_rhs(SimpleNamespace(state=state,adjacency=None,t=0.),.01,
+                             SimpleNamespace(dt=.01),scheme)
+    assert observed['requested'] is (not density_bc)
+    expected=47.**2*(state.densities-1.) if density_bc else 47.**2*carried
+    torch.testing.assert_close(observed['pressure'],expected,rtol=0.,atol=0.)
+
+
+@pytest.mark.parametrize('backend',['warp','native'])
+@pytest.mark.parametrize('tilted',[False,True])
+@pytest.mark.parametrize('moving',[False,True])
+def test_contact_cannot_inject_relative_energy_after_penetration(monkeypatch,backend,tilted,moving):
+    from warpSPH.modules.mdbc.wp_nopenshift import computeMdbcNoPenShiftWarp
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+    dtype=sph.get_torch_precision()
+    normal=torch.tensor([1.,1.] if tilted else [0.,1.],dtype=dtype,device=DEVICE)
+    normal=normal/normal.norm();tangent=torch.stack((normal[1],-normal[0]))
+    gaps=normal.new_tensor([.5,.25,0.,-.8,-1.])*.01
+    pos=gaps[:,None]*normal;size=len(pos)
+    def state(x,kind):return sph.ParticleState(x,x.new_full((len(x),),.08),x.new_full((len(x),),.0001),
+        torch.full((len(x),),kind,dtype=torch.int32,device=DEVICE),x.new_ones(len(x)))
+    q,r=state(pos,0),state(pos.new_zeros(1,2),1)
+    domain=sph.DomainDescription(pos.new_full((2,),-1),pos.new_full((2,),1),
+                                 torch.zeros(2,dtype=torch.bool,device=DEVICE),2)
+    adj=sph.AdjacencyList(None,torch.zeros(size,dtype=sph.get_torch_index_dtype(),device=DEVICE),
+        torch.ones(size,dtype=torch.int32,device=DEVICE),torch.arange(size,dtype=sph.get_torch_offset_dtype(),device=DEVICE),size,1,numEdges=size)
+    props=sph.OperationProperties(kernel=sph.KernelFunctions.Wendland2,supportMode=sph.SupportScheme.SuperSymmetric,
+                                   operationMode=sph.OperationDirection.BoundaryToFluid)
+    wall=(normal*.3 if moving else normal*0.).reshape(1,2)
+    before=(wall-.2*normal+.1*tangent).expand(size,2).contiguous()
+    correction,count=computeMdbcNoPenShiftWarp(q,props,domain,queryVelocities=before,referenceVelocities=wall,
+        queryOffsets=torch.zeros_like(pos),referenceOffsets=(-.01*normal).reshape(1,2),referenceParticles=r,adjacency=adj)
+    after=before+correction-wall;relative=before-wall
+    tol=3e-6 if dtype==torch.float32 else 3e-11
+    assert bool(((after*after).sum(-1)<=(relative*relative).sum(-1)+tol).all())
+    torch.testing.assert_close(after@tangent,relative@tangent,rtol=tol,atol=tol)
+    assert bool((after[2:]@normal>0.).all())
+    assert bool((count==1).all())
+    # On the outside half-offset row, preserve the original factor=1 ramp.
+    torch.testing.assert_close(after[0]@normal,normal.new_tensor(0.),rtol=0.,atol=tol)
