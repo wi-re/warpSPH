@@ -1488,3 +1488,78 @@ Reproduction code and report are retained in the external research repository,
 The execution core remains `70276cf` (production sources identical to paired
 `996b605`); separate profiles use the latter's corrected tiled-launch stage
 attribution. No core production edit was needed. Isambard remains stopped.
+
+## Subsequent runtime and wide-address qualification, 4 November
+
+The TaylorCouette failure above is superseded by a reproduced graph-storage
+defect and repairs `e95c1b8` / `096d306`. With a host-float timestep hook the
+runner uses inner RHS graphs rather than a whole-step graph. Pipelined wall
+diagnostics replace `rigidBody.load`; the RHS graph retained its address but
+did not retain the tensor. Replaying after its allocator storage was recycled
+could corrupt unrelated state. Both Warp and native controls reached this
+route. A lifetime probe demonstrates the missing owner independently of the
+simulation; this is not evidence of physical sensitivity or a kind-mask error.
+
+RHS graphs now declare, retain and restore external wall-load outputs. Legacy
+three-argument graph reconstruction is upgraded on first use, and replay
+records retained storage on the caller's CUDA stream. Existing state/update
+graph validation stays in place. The repair does not disable capture or change
+the numerical equations. New tests cover diagnostics, legacy reconstruction,
+storage lifetime and a non-default replay stream.
+
+Six fresh nx96, 500-step controls compare pipelined and sequential output for
+all-Warp, native-core/Warp-frontend and native-both execution. All reach t=0.1
+with enabled inner RHS graphs and 1,002 replays. All saved particle checkpoints
+are bitwise identical within each pair; time, profile, velocity and density
+diagnostics match exactly. Inner torque retains the existing 1e-12 relative
+contract. Across backends, all 37 saved checkpoints pass the original scaled
+2e-4 field gate. At t=0.1, native-both versus all-Warp maximum position and
+velocity differences are 2.09e-7 and 1.25e-6; native-core-only differences are
+2.38e-7 and 1.09e-6. Initial fields are bitwise identical across selectors.
+A fresh native-both control also completes the unchanged full
+125,000-step, t=25 physical row without alarms; its fresh all-Warp endpoint
+comparison is recorded separately when the companion run completes. These
+functional runs are not matched performance measurements.
+
+The supplied-CSR route now admits reference extents above INT32_MAX in paired
+core `7ae2692`. Automatic search retains its explicit global-reference limit,
+and per-row counts remain int32. Shared maximum reductions keep their winning
+reference index in int64; frontend `4391090` removes the characteristic-speed
+winner's narrowing cast. Before the cast repair, an actual high-reference
+fixture incorrectly returned 0.5 instead of 2.0 despite correct interpolation.
+No int32-versus-int64 tuning or ownership/storage-policy change is included.
+
+CPU sparse mappings and CUDA virtual-memory mappings exercise reference
+2,147,483,650 and edge offset 2,147,483,655, including 3D vector/tensor field
+products beyond uint32 range. Interpolation and gradients are bitwise equal
+to equivalent compact layouts. Characteristic-speed reductions select the
+correct high-ID winner and retain FluidToFluid filtering. The CUDA 3D case
+maps 38 MiB physically, reserves about 200 GiB virtually, and allocates less
+than 15 KiB extra Torch storage. Actual core/frontend native dispatch and
+borrowed-buffer cleanup are checked. These are addressing and bounded-storage
+checks, not a billion-particle solver or search throughput claim.
+
+Expanded selections pass 729 CPU tests with 18 skips and 748 CUDA tests with
+four CPU-only skips. Core CSR/public-adjoint/chunk checks pass 2,152 CPU cases
+and 2,603 CUDA cases (20 skips); standalone CTest passes all five targets.
+These overlapping selections do not qualify every API at a wide extent.
+Both shifting GPU translation units compile for HIP gfx942; AMD execution
+remains unqualified. Bootstrap follow-ups `dd57b79` / paired core `e14cc90`
+recognize dynamic dimensions and Torch precision correctly, preserving the
+first-import precision lock on both backends in both precisions (four frontend
+subprocess checks plus two core policy checks).
+
+The frontend still imports the Warp host/decorator API on legacy routes even
+when both numerical operator selectors are native. Do not equate those
+selectors with a Warp-free process or whole-solver native execution. Other
+grid consumers, the full fluid/compressible matrix and unsupported derivatives
+retain their previous qualification limits. Shared formulation research stays
+in the separate numerical-sensitivity track.
+
+Retained evidence: `core/experiments/native-taylor-entry-qualification-20261104*`,
+`native-taylor-matrix-qualification-20261104*`, and
+`native-wide-csr-addressing-20261104` under `warpSPHDevelopment`. The external
+research repository retains scripts in
+`experiments/frontend-operators/taylor-graph-output-ownership-20261104/` and
+`wide-csr-addressing-20261104/`. Failed setup, overstrict experimental assertions
+and superseded attempts remain labeled alongside the qualified results.

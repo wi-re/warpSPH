@@ -19,6 +19,17 @@ launch/recovery test repairs `ef9d46f`, bounded fixed-grid/Liu graph repair
 controls do not complete the full fluid/compressible scene matrix. The ledger
 records the remaining scene/harness and graph-route qualification work.
 
+Subsequent increments repair inner-RHS graph ownership of wall-load outputs
+(`e95c1b8`, `096d306`), including legacy reconstruction and caller streams.
+Six unchanged nx96 TaylorCouette 500-step controls pass; native-both also
+completes the original 125,000-step t=25 row. The fresh all-Warp full control
+and isolated characteristic-speed performance campaign have separate retained
+results; full matrix completion is still outstanding. Wide supplied-CSR
+addressing is qualified with actual CPU/CUDA high references and offsets,
+including vector/tensor flattening and bounded mapped storage (`4391090`,
+paired core `7ae2692`). Search keeps its existing limits. Bootstrap precision
+and dynamic-dimension repairs are `dd57b79` / paired core `e14cc90`.
+
 The remainder preserves the original 3 November implementation handoff. Its
 starting checkpoints and requested gates describe the baseline, not current
 completion or a blanket fully native solver qualification.
