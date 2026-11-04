@@ -928,3 +928,49 @@ External evidence is under
 `REPORT.md`, searchable `comparison.html`, paired CSVs, source hashes and figures.
 Reproduction scripts are retained in research commit `3e88705` under
 `experiments/frontend-operators/derived-scene-metrics-20261104`.
+
+## Marrone backend isolation — 2026-11-04
+
+Three CUDA FP32 deltaSPH particle-wall controls use the same frozen
+04125a4/70276cf pair and bitwise-identical accepted initial fields. All reach
+t=2.45 in 18,328 accepted steps with 18,329 identical diagnostic clocks and
+zero mass drift. All-Warp exactly reproduces the historical endpoint fields;
+both-native exactly reproduces the preceding native endpoint. Core-only
+selects native core operators with a Warp frontend; native selections retain
+Warp search/control paths and mixed-execution qualification.
+
+Final fluid kinetic energies are 0.4031878904 all-Warp, 0.4157875799 core-only
+(+3.125 percent), and 0.4170806763 both-native (+3.446 percent). Whole-run
+maximum penetration depths are 0.223544, 0.155842 and 0.702262 particle spacings.
+Only both-native crosses the half-spacing count threshold, first at t=2.3873504;
+the next saved state identifies UID 2037 at the upper-left corner. Endpoint
+energy changes are not an additive attribution: transient energy differences
+are larger and the trajectories separate.
+
+The first traced core intermediates differ inside English2025 wall-density
+stage 03: Shepard sums M and Sq differ by at most 2.384e-7 at t=0, but cancel
+in the uniform-density ratio. At the first half-step, the ratio produces a
+2.384e-7 wall-density difference, a 5.336e-4 cloned-pressure difference, and
+a maximum fluid pressure-acceleration difference of 0.005485 near the floor.
+The first accepted velocity difference is 7.332e-7, already present before
+the no-penetration impulse in finalization. Core-only first exceeds 0.01 percent
+energy difference at t=0.810488 and one percent at t=1.372737.
+
+The first frontend intermediate difference is density diffusion at t=0,
+5.588e-9; its first accepted velocity difference is 1.455e-10 versus core-only.
+Both-native first exceeds one percent energy difference versus all-Warp at
+t=1.445725. Initial surface classifications match. Large initial normal changes
+occur only on bulk rows with nearly zero gradients; maximum normal difference
+on the expanded surface mask is 3.086e-6.
+
+Separate eager five-step traces reproduce every accepted particle field of
+the corresponding full controls bit-for-bit. Full-run graph policy is unchanged;
+both-native uses the existing eager fallback for a variable-sized native radius
+query. No tolerance, timestep, method, or contact arithmetic was changed.
+Original pointwise failures remain explicit. This localizes an initial
+roundoff-amplification path, without proving a unique cause for all late drift.
+Evidence, stage/UID histories and scientific figures are retained externally at
+`warpSPHDevelopment/core/experiments/marrone-backend-isolation-20261104/`.
+Reproduction scripts are retained in research commit `7ebde9d`, under
+`experiments/frontend-operators/marrone-backend-isolation-20261104`.
+The Isambard run remains stopped.
