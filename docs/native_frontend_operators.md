@@ -1364,127 +1364,36 @@ research commit `d7a522d`.
 No core infrastructure or index-width tuning was required. Isambard and the
 earlier cumulative core ablation remain stopped.
 
-## Boundary-free energy isolation, 4 November 2026
+## Qualification versus numerical sensitivity, 4 November 2026
 
-The follow-up study isolates fully periodic domains with fluid-kind particles,
-no walls and no imposed sources. It holds execution core `70276cf` fixed and
-uses frontend numerical source `b1e3e60`, unchanged through `11afbd2` and the
-test-only `1958a32`. The paired core checkout remains clean at `996b605`.
-Fresh common-state Warp, native-core and both-native controls distinguish
-backend conversion from shared numerical conditioning and historical changes.
-Native selections remain explicitly identified as mixed where appropriate.
-All 53 target runs complete; 23 fluid/control endpoints also pass through the
-maintained final-table analysis on copies. The interrupted final AC prefix is
-preserved separately; a fresh rerun matches its first 2,820 accepted clocks,
-energy, mass and momentum values exactly before reaching the full endpoint.
+Native correctness and usability are the active priority. The separate
+[numerical sensitivity follow-up](numerical_sensitivity_followup.md) records
+shared conditioning, pressure-work formulation and historical ACSPH findings,
+with stable issue identifiers and retained evidence for later resumption.
+These observations do not qualify native implementation differences or waive
+existing tolerances. Identical-state FP32 CRK pair differences still require
+classification in the primary track; FP64 agreement alone does not close them.
+Historical ACSPH trajectories are contextual evidence, not a main parity target.
 
-At the original fluid resolutions and endpoints, both-native relative to fresh
-Warp gives:
+The periodic investigation completed 53 target runs and 23 maintained
+fluid/control reanalyses. Original field gates remain: 2,047 of 5,773 sampled
+checkpoint/field comparisons fail. This is not 53 run-level failures or a
+blanket supported-solver qualification. Gresho/contact cases are reduced
+resolution/prefix diagnostics. The follow-up document and full external report
+preserve the scopes, statistical comparisons and numerical mechanisms.
 
-| Periodic scene | Final kinetic energy difference | Final stored mechanical energy difference |
-| --- | ---: | ---: |
-| TGV deltaSPH, 256², t=5 | -0.00000541% | -0.00000775% |
-| Vortex deltaSPH, 192², t=5 | -0.0166173% | +0.00152967% |
-| Shear deltaSPH, 192², t=2 | -0.00000786% | -0.00000786% |
-| Vortex ACSPH, 192², t=5 | -0.00017779% | Kinetic diagnostic only |
+Direct qualification evidence from that study is narrower: six FP32 CPU, six
+FP64 CPU and six CUDA analytic pressure/continuity work tests pass without
+changed tolerances. Observer-on/off five-step Warp and native controls retain
+all saved fields bitwise. Source and binary receipts match. MFM/MFV core-only
+controls issue no native numerical calls in the observed first interval and
+are duplicate controls; observed native calls over one interval do not certify
+a fully native whole solver. No new HIP runtime or performance claim is made.
 
-DeltaSPH stored mechanical energy here is K plus the barotropic compression
-energy defined above. ACSPH does not evolve a barotropic or thermal energy
-equation. Initial primary fields match and fluid mass drift is zero. UID
-histories retain the original scaled 2e-4 field gates, raw position errors and
-minimum-image periodic errors; energy agreement does not waive field failures.
-Periodic volume-weighted CIC spectra on a covered 64² grid pass a Parseval
-check. Both-native TGV/vortex endpoint spectrum relative L1 differences are
-6.98e-8/1.65e-4; reconstructed velocity relative L2 differences are
-1.35e-5/3.48e-3. This reconstruction filters fine scales and is not an
-independent continuum accuracy test.
-
-An observer records actual pressure, viscosity, continuity and density-diffusion
-work, RHS/state rounding, and pre/post-finalization work. It uses finite-update
-mean velocity and the exact compression-energy secant over the actual density
-update. These periodic delta cases use RK2; the observer also handles the
-Verlet-family density drift when present. A budget including measured rounding
-residuals closes by construction, so its closure alone is not a conservation
-test. Independent same-RHS power and analytic pair balances provide that check.
-
-Two shared mechanisms remain visible without boundaries:
-
-- The query-local Antuono negative-pressure switch is not compatible with the
-  ordinary continuity pressure-work identity. TGV accumulates about -0.02864
-  pressure-plus-compression work. A labelled all-plus pressure counterfactual
-  reduces this to about -2.4e-6, but increases pairing and viscous loss and
-  lowers final mechanical energy. It is not promoted as a production fix.
-  The historical enum `nonConservative` denotes this all-plus branch; the name
-  does not determine its measured pair-energy balance.
-  The dt-weighted same-RHS pressure/continuity power sums are -0.02863675
-  for default Warp and +1.30e-8 for all-plus. The latter's approximately
-  -2.39e-6 finite-work difference is separated from this stage-power check;
-  finite integration and the spatial pair identity are distinct checks.
-- FP32 vortex density assembly/state updates contribute about -0.001674 energy
-  units, 0.42% of initial energy, compared with -0.000218 density-diffusion
-  work. With exactly promoted initial fields and the same sound speed, this
-  rounding contribution falls to approximately 1e-16 in FP64. Warp/native final
-  FP64 mechanical energies differ by 3.37e-12 relative. The changed viscous
-  and compression histories are retained, so the endpoint shift is not all
-  attributed to one rounding term.
-
-TGV also has shared maximum momentum drift of 0.161% of the initial flow
-scale `sqrt(2*M*K)`. The all-plus counterfactual reduces it to approximately
-0.000073% of that scale. A query-local tensile switch can produce nonzero net
-pair force even with symmetric pair geometry; this is a method effect rather
-than a native-only momentum leak. The increased pairing remains a material
-trade-off. All controls retain mass and momentum diagnostics, including the
-larger FP32 CRK wave momentum drift in both-native execution, which falls to
-about 1e-15 absolute in the FP64 CPU control.
-
-The historical ACSPH vortex gap is largely separate from native conversion.
-Fresh all-Warp is 4.28703% below the saved historical kinetic energy. Initial
-energy and every accepted clock match. A source audit finds that incremental
-BDF position arithmetic and fused residuals were already enabled before the
-`00061ed` port checkpoint. In the all-Warp 2×2 control, absolute-coordinate BDF
-with fusion retained restores the endpoint to within +0.002305% of history;
-disabling fusion alone leaves the gap at -4.28738%. Incremental differences
-and retained sub-ULP motion change the conditioning of the position update.
-The absolute-position, unfused endpoint is within -0.005046% of history.
-This study changes neither default. Graph-requested default and eager final
-primary fields are bitwise identical; graph timings are not used.
-
-Closed compressible controls use true stored total energy: FP64 reductions of
-`m*(u+v²/2)` for SPH and conserved `Q[:,-1]` for meshless, with primitive
-reconstructions kept separately. They include canonical 128-particle acoustic
-waves for CompSPH/CRKSPH/MFM/MFV on CUDA, CPU CompSPH/CRKSPH waves, and FP64 CPU
-CRKSPH controls. Gresho CRKSPH/MFM at nx64 to t=3 and two-gas CRKSPH at nx64 to
-t=0.5 are resolution/prefix diagnostics, not the full canonical matrix.
-All completed target controls retain finite positive admissible states.
-
-Wave background thermal energy is about 1.8 million times initial acoustic
-energy. Maximum FP32 total-energy drift near 1e-7 relative can therefore be
-10–16% of the acoustic signal; both normalizations are retained. Acoustic
-energy is a small-amplitude diagnostic, not an exact nonlinear invariant.
-CPU FP64 CRKSPH Warp/native velocity errors agree within about 6e-13 absolute
-and final total energies within 2e-16. Same-state force probes find median
-pair cancellation around 28,000:1 and differences already inside pressure-pair
-arithmetic before reduction. The host sum of each backend's own pair terms
-isolates accumulation only; it is not an independent pair-physics oracle.
-Only live offsets/counts are included, excluding unwritten padded capacity.
-
-The maintained analytic pressure/continuity work regression passes six FP32
-CPU, six FP64 CPU and six CUDA cases without tolerance changes. It covers
-positive, mixed and surface-marked pressures and the finite tensile-switch
-defect. New numerical production code is not introduced by this study. HIP
-runtime is not newly qualified. MFM/MFV core-only selections issue no native
-numerical calls in the observed first interval and are duplicate controls;
-even observed all-native numerical calls over one interval do not establish a
-fully native whole solver. This instrumented study makes no performance claim.
-
-Raw histories, source/dispatch/compiler receipts, preserved failed probes,
-unchanged field gates, final-table reanalysis and figures are retained under
+The numerical source is unchanged by that investigation; the maintained
+regression is `1958a32`, documentation `7bbd564`, and retained research
+`badbca7`. Raw evidence remains under
 `warpSPHDevelopment/core/experiments/periodic-energy-isolation-20261104/`.
-Reproduction scripts and the full report are in the corresponding external
-research repository directory. FP32 density/state representation, small
-internal-energy increments on a large background and pressure-pair arithmetic
-are the measured remaining conditioning targets. Any representation repair
-must preserve accepted-state continuation and restart contracts. Isambard
-remains stopped.
-Research commit: `badbca7`. Numerical operator source is unchanged by this
-investigation; the maintained regression is in `1958a32`.
+Future native failures must be resolved or explicitly recorded with their
+supported-route implications in this ledger, even when sensitivity amplifies
+them. Isambard remains stopped.

@@ -1,0 +1,123 @@
+# Numerical sensitivity follow-up
+
+Status: recorded for follow-up, 4 November 2026. Native implementation
+correctness and usability are the active priority. This document preserves
+numerical-method and conditioning findings so that they can be resumed after
+the supported native routes and their remaining failures are established.
+
+The primary record is [the native qualification ledger](native_frontend_operators.md).
+Close statistics, agreement in FP64, or sensitivity in Warp do not qualify an
+unexplained native discrepancy. Incorrect masks, material rules, addressing,
+ordering, derivatives, stage behavior or restart behavior remain implementation
+issues in that primary track. A native-specific difference stays there until
+its cause and acceptability have been established on identical input states.
+
+## Recorded findings
+
+### NS-01: deltaSPH density/state-update conditioning
+
+Status: shared FP32 effect measured; representation improvement deferred.
+In periodic vortex decay, density RHS assembly and stored-state updates
+contribute approximately -0.001674 mechanical-energy units, 0.42% of initial
+energy. Modeled density-diffusion work is approximately -0.000218. With exactly
+promoted initial fields and the same sound speed, the rounding contribution
+falls to approximately 1e-16 in FP64. Warp/native final FP64 mechanical energies
+agree to 3.37e-12 relative.
+
+This identifies a shared conditioning target, not a proof of FP32 native
+correctness. Pressure/compression and viscous histories also change with
+precision; the endpoint shift cannot all be assigned to one rounding term.
+The complete work ledger includes measured rounding residuals and closes by
+construction. Its closure is accounting, not an independent conservation test.
+
+Resume with a common-state update oracle separating RHS assembly from storage
+rounding. Evaluate any compensated or split representation in Warp and native
+with the same equations and tolerances. Preserve accepted-state UID/layout,
+rejected-step and restart contracts, and measure its cost separately.
+
+### NS-02: CRK pressure-pair cancellation and small energy increments
+
+Status: conditioning measured; FP32 native pair-parity questions remain in the
+primary qualification track. This entry retains the broader research context.
+The CPU wave force probe has median pair cancellation around 28,000:1.
+Differences already occur within pressure-pair arithmetic before final
+reduction. A host FP64 sum of each backend's own pair terms isolates reduction
+error only; it is not an independent pair-physics oracle. Only live edge ranges
+are valid; unwritten padded capacity is excluded.
+
+In the canonical CPU CRK wave, FP64 backend velocity errors agree within about
+6e-13 absolute and final total energies within about 2e-16. The thermal
+background is approximately 1.8 million times initial acoustic energy. An FP32
+total-energy drift near 1e-7 relative can therefore be 10–16% of that signal.
+Acoustic energy is a small-amplitude diagnostic, not an exact nonlinear
+invariant; accepted conserved energy and primitive diagnostics stay distinct.
+
+Before changing formulations, the primary track must locate and bound the
+identical-state FP32 pair differences against an independent reference.
+Subsequent research can investigate better-conditioned pair arithmetic and
+storage of small internal-energy increments without silently changing the
+discrete force/work method. Lane-count tuning does not resolve this by itself.
+
+### NS-03: tensile stabilization versus compatible pressure work
+
+Status: shared method trade-off demonstrated; no production change proposed.
+The query-local Antuono negative-pressure switch is incompatible with the
+ordinary continuity pressure-work identity. Default periodic TGV has a
+dt-weighted same-RHS pressure/continuity power imbalance of -0.02863675 in Warp,
+closely reproduced by native. The all-plus pressure counterfactual gives
+approximately +1.30e-8, with its finite-update work recorded separately.
+Maximum momentum drift falls from 0.161% to approximately 0.000073% of the
+initial flow scale sqrt(2*M*K).
+
+However, all-plus increases pairing and viscous loss and lowers final stored
+mechanical energy. Better pair conservation alone does not establish a better
+particle solution. The historical enum `nonConservative` names the all-plus
+branch; its name does not determine the measured balance. A future formulation
+study must assess both tensile stability and compatible work, independently of
+the port. The analytic pair regression preserves and checks the current method.
+
+### NS-04: historical ACSPH position arithmetic
+
+Status: historical explanation retained; excluded as a main trajectory-parity
+target because ACSPH is actively changing and expensive to run.
+Fresh current Warp vortex kinetic energy is 4.28703% below the historical saved
+endpoint despite identical initial energy and accepted clocks. Incremental BDF
+position arithmetic and fused residuals were already enabled before the
+frontend port checkpoint `00061ed`. All-Warp absolute-position controls finish
+within +0.002305% / -0.005046% of history with fusion enabled / disabled.
+Disabling fusion alone retains the approximately 4.287% gap.
+
+This separates a pre-port arithmetic change from native conversion. It does
+not establish which historical formulation is more accurate. No further ACSPH
+trajectory sweeps are needed for native qualification on the strength of this
+finding. Supported native operators and execution contracts still require
+their ordinary implementation checks.
+
+## Evidence and resumption
+
+The completed periodic study has 53 target runs, 23 maintained fluid-table
+reanalyses and unchanged field gates. It is not full solver-parity qualification
+or the full-resolution compressible matrix: Gresho uses nx64 to t=3 and the
+two-gas contact nx64 to t=0.5. All studied particles have fluid kind; this does
+not rule out a separate mask issue in boundary cases. The interrupted final AC
+prefix and its fresh completed rerun are both retained.
+
+- Numerical frontend source: `b1e3e60`, unchanged through test `1958a32` and
+  qualification documentation `7bbd564`.
+- Fixed execution core: `70276cfadd438d8ed35abdb86416cc4c232e5c3d`; paired core
+  checkout unchanged at `996b605`.
+- Retained reproduction code and full report: research commit `badbca7`,
+  `warpSPHDevelopment/core/research/native-backend/experiments/frontend-operators/periodic-energy-isolation-20261104/`.
+- Raw states, work histories, UID errors, spectra, figures, dispatch/source/binary
+  receipts, preserved failures and final verification:
+  `warpSPHDevelopment/core/experiments/periodic-energy-isolation-20261104/`.
+- Earlier robustness findings and qualified fixes: research commit `d7a522d`
+  and the sibling evidence study `frontend-robustness-20261104/`.
+
+Resume from these receipts rather than reusing unrecorded temporary scripts.
+Record future findings under the stable NS identifiers with source pins,
+observations, unresolved questions and the next discriminating experiment.
+Keep probes/reproduction code in the external research repository and raw
+evidence in the external experiment workspace. Feed any discovered native
+implementation defect back into the primary ledger immediately. Numerical
+method changes need their own qualification and performance measurements.

@@ -5,6 +5,13 @@ frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
 native primal routes. See [the coverage and qualification ledger](docs/native_frontend_operators.md)
 for current contracts, source pins, measurements and retained failures.
 
+Current priority: establish correctness and usability of the native routes on
+identical states and complete supported calls. Numerical sensitivity and shared
+formulation research are recorded separately in
+[the numerical sensitivity follow-up](docs/numerical_sensitivity_followup.md).
+They do not replace native qualification or waive unexplained native failures.
+Historical ACSPH trajectories are contextual evidence, not a main parity target.
+
 The remainder preserves the original 3 November implementation handoff. Its
 starting checkpoints and requested gates describe the baseline, not current
 completion or a blanket fully native solver qualification.
