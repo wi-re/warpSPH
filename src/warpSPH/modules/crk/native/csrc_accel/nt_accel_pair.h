@@ -43,7 +43,7 @@ SPH_HD Pair<T,D> pair(const Fields<T,D>& f,const Particle<T,D>& q,const Particle
     const auto& a=f.geometry;
     T dx[D],reverse[D];
     const T radius=warp_compat::minimum_image_displacement<T,D>(q.x,r.x,a.lo,a.hi,a.periodic,dx);
-    warp_compat::minimum_image_displacement<T,D>(r.x,q.x,a.lo,a.hi,a.periodic,reverse);
+    const T reverse_radius=warp_compat::minimum_image_displacement<T,D>(r.x,q.x,a.lo,a.hi,a.periodic,reverse);
     T ci[D]={},cj[D]={},gi=T(0),gj=T(0);
     // Quadratic forms use half-displacements, as in the Warp limiter.
     for(int d=0;d<D;++d) {
@@ -77,8 +77,10 @@ SPH_HD Pair<T,D> pair(const Fields<T,D>& f,const Particle<T,D>& q,const Particle
     }
     T wi,ki,wj,kj,gradient_i[D],gradient_j[D];
     kernel_pair_value<T,D>(radius,r.h,a.kernel,wi,ki); // intentionally opposite support
-    kernel_pair_value<T,D>(radius,q.h,a.kernel,wj,kj);
-    ki*=warp_compat::gradient_scale(radius);kj*=warp_compat::gradient_scale(radius);
+    // The reference evaluates each direction independently. Periodic wrapping
+    // can round their magnitudes differently, even to zero in one direction.
+    kernel_pair_value<T,D>(reverse_radius,q.h,a.kernel,wj,kj);
+    ki*=warp_compat::gradient_scale(radius);kj*=warp_compat::gradient_scale(reverse_radius);
     crk::gradient(q.correction,dx,wi,ki,gradient_i);
     crk::gradient(r.correction,reverse,wj,kj,gradient_j);
     T gradient[D];

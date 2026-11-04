@@ -282,6 +282,70 @@ def test_coincident_and_half_periodic_pair_geometry(separation):
         torch.testing.assert_close(a,b,rtol=3e-5 if a.dtype==torch.float32 else 2e-12,atol=3e-5 if a.dtype==torch.float32 else 2e-12)
 
 
+@pytest.mark.parametrize('dim', [1, 2, 3])
+def test_periodic_reverse_kernel_uses_its_own_distance(dim):
+    """Wrapping can round the forward displacement to zero but not its reverse.
+
+    Pin that geometry analytically and differentiate Wendland C2 independently.
+    The reverse kernel must use its own radius, including the normalization
+    floor, in force, raw heating and recomputed compatible work.
+    """
+    dtype = get_torch_precision()
+    ctx, e = fixture(dim, dtype, equal=True)
+    delta = 2.**(-25 if dtype == torch.float32 else -54)
+    h = 2*delta
+    q = ctx.query
+    q.positions.fill_(.125)
+    q.positions[:2, 0] = q.positions.new_tensor([.25+delta, .25])
+    q.supports.fill_(h)
+    q.masses.fill_(1)
+    q.densities.fill_(1)
+    ctx.corrections.volumes[0].fill_(h**(dim/2))
+    c = ctx.corrections.crk[0]
+    c.A.fill_(1)
+    for value in (c.B, c.gradA, c.gradB):
+        value.zero_()
+    e['queryPressures'].fill_(1)
+    e['queryVelocities'].zero_()
+    e['queryVelocities'][0, 0] = .01
+    e['queryVelocityTensor'].zero_()
+    e['conductivityParams'].C_l = e['conductivityParams'].C_q = 0
+    n = len(q.positions)
+    ids = torch.tensor([1, 0], device=DEVICE, dtype=get_torch_index_dtype())
+    counts = torch.zeros(n, device=DEVICE, dtype=torch.int32)
+    counts[:2] = 1
+    offsets = torch.full((n,), 2, device=DEVICE, dtype=get_torch_offset_dtype())
+    offsets[:2] = offsets.new_tensor([0, 1])
+    ctx = replace(ctx, adjacency=AdjacencyList(None, ids, counts, offsets, n, n, numEdges=2))
+
+    # Rounded forward/reverse displacements are 0/-delta, so only the reverse
+    # gradient contributes. q=1/2 and x/max(|x|, eps)=-delta/eps there.
+    C = (1.25, 7/math.pi, 21/(2*math.pi))[dim-1]
+    power = 3 if dim == 1 else 4
+    epsilon = 1e-7 if dtype == torch.float32 else 1e-15
+    volume = float(ctx.corrections.volumes[0][0])
+    magnitude = C*power*(power+1)*.5**power/h**(dim+1)*delta/epsilon*volume**2
+    expected = torch.zeros_like(e['queryVelocities'])
+    expected[:2, 0] = expected.new_tensor([magnitude, -magnitude])
+    heating = torch.zeros_like(q.masses)
+    heating[:2] = -.5*float(e['queryVelocities'][0, 0])*magnitude
+    tolerance = 3e-5 if dtype == torch.float32 else 2e-12
+    for backend in ('warp', 'native'):
+        acceleration, pressure, viscosity, rate = force(ctx, e, backend)
+        torch.testing.assert_close(acceleration, expected, rtol=tolerance, atol=tolerance)
+        torch.testing.assert_close(pressure, expected[:2], rtol=tolerance, atol=tolerance)
+        torch.testing.assert_close(viscosity, torch.zeros_like(viscosity), rtol=0, atol=0)
+        torch.testing.assert_close(rate, heating, rtol=tolerance, atol=tolerance)
+
+    work = expected.new_empty((2, dim))
+    e.update(half=e['queryVelocities'], finalHalf=e['queryVelocities'],
+             dt=q.masses.new_tensor([.002]), gamma=5/3, weight=1., add=False,
+             reduce=False, work=work, rowStart=0, materialTable=q.masses.new_empty(0),
+             queryMaterials=q.kinds, referenceMaterials=q.kinds)
+    _launch(ctx, e, work=True)
+    torch.testing.assert_close(work, .5*expected[:2], rtol=tolerance, atol=tolerance)
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(),reason='CUDA device unavailable')
 def test_native_force_nondefault_stream_and_graph_replay():
     if DEVICE!='cuda':pytest.skip('Select WARPSPH_TEST_DEVICE=cuda')
