@@ -1258,3 +1258,108 @@ preserves that bound for a common wall velocity. CPU tests cover tilted/moving
 walls and tangential preservation. This is an intentional correction of the
 penetrated-side contact continuation, separate from precision-only changes;
 strict contact eligibility and integer averaging remain unchanged.
+
+### Completed trajectory qualification and energy accounting
+
+The common Marrone fixture was rerun through four FP32 selections and two FP64
+controls, all to t=2.45 in 18,328 accepted steps. Execution keeps the qualified
+core snapshot `70276cf` fixed; the paired core checkout remains unchanged at
+`996b605`. The old frontend control is the immutable `04125a4` snapshot. Native
+operator selections retain Warp search/validity and Torch control; these are
+mixed executions. Every run retains source archives, runtime/library hashes,
+kernel policies and actual dispatch receipts. Initial particle fields match
+the original fixture (exactly promoted for FP64), fluid mass drift is zero,
+and each full FP32 run reproduces its own eager first five accepted states
+bitwise.
+
+The first increment alone did **not** resolve trajectory sensitivity: its
+native-core endpoint kinetic energy differed by about 12.7% from its Warp
+control. Those full results are retained. After the pressure handoff/contact
+increment, final FP32 fluid kinetic energies are 0.4135003884 (Warp32),
+0.4339407968 (native core), 0.4497994680 (both native), and 0.3997022416 (one
+Warp lane globally): +4.94%, +8.78%, and -3.34% relative to Warp32. Late
+particle-field comparisons still fail the original scaled 2e-4 gate where
+recorded. No tolerance was relaxed. FP64 Warp/native-both endpoint energies
+are 0.4208382780/0.4269409132 (+1.45%); the energy-history relative L2 difference
+is 0.399%, with a maximum transient relative difference of 5.25%. This is
+evidence of reduced sensitivity, not proof of global backend agreement.
+
+Local checks distinguish the repaired mechanisms from those remaining limits.
+At the retained initial/half-step states, pressure sensitivity to 1 versus 32
+lanes falls from 1.14e-5/1.26e-5 to 8.02e-15/7.63e-17; density diffusion is
+bitwise lane-invariant for those states. Pressure is not universally bitwise
+invariant. Pair-term references sum each backend's configured-precision raw
+terms in host FP64 before normalization: they isolate accumulation error,
+without independently validating pair physics. The wall pressure round-trip
+RMS falls from 6.98e-5 to 3.06e-9 on the retained half-step. Bulk FP32 total
+density still quantizes near-rest pressure: at this sound speed, the density
+ULPs below/above rho0 map to about 1.33e-4/2.67e-4 pressure increments. Hard
+trust/support/contact switches and stored-state quantization remain; no
+particular remaining mechanism is established as the cause of every late
+difference.
+
+The energy percentages above concern **kinetic energy**, not a closed
+total-energy conservation residual. DeltaSPH evolves position, velocity and
+density without a thermal internal-energy equation. Its saved mechanical
+diagnostic is K + gravitational V + barotropic compression C, where the
+configured isothermal EOS gives
+`C = sum(m*c0^2*(log(rho/rho0) + rho0/rho - 1))`.
+With potential zero at the initial bed mid-gap, initial mechanical energy is
+2.11870474. Final FP32 Warp32/native-core/native-both/Warp1 values are
+1.43399684/1.48195979/1.40470011/1.33490931. Native-both has 8.78% more K but
+2.04% less stored mechanical energy than Warp32, partly through a lower
+gravitational potential. Net mechanical losses are 32.32%/30.05%/33.70%/36.99%.
+FP64 native-both differs from Warp by -0.29% in stored mechanical energy.
+
+These losses are not established numerical conservation errors: artificial
+viscosity remains active even in this case's `inviscid` mode, and density
+diffusion alters the mechanical budget. Their accumulated work, boundary work,
+exact discrete contact work and integration defect were not recorded. Density
+diffusion is not assumed to be a nonnegative sink in every configuration.
+Stored pressure can refer to a preceding RHS stage, so compression energy is
+computed from accepted density rather than cached pressure. A small initial
+mechanical overshoot (about 0.022%) is retained. The contact repair establishes
+a local relative-energy bound; summation accuracy and momentum balance alone
+do not establish whole-system energy conservation or compatible pressure work.
+Partial contact corrections can dissipate normal kinetic energy; the local
+bound is not an assertion of elastic energy conservation at every gap.
+
+Final explicit-native CUDA qualification passes 119 tests with one existing
+skip, including boundary/operator, launch-contract and chunk/restart checks.
+Final FP64 CPU conditioning/boundary checks pass 42 tests with four FP32-only
+accumulation skips; expanded FP64 operator/AD checks previously passed 66 with
+four such skips. An explicit-native CPU chunk selection passes 18 tests.
+These selections overlap and are not added together. Failed probes, the
+overbroad FP64 exact-summation assertion, architecture setup errors and the
+corrected epsilon-aware contact reference are retained. Existing tolerances
+and native derivative admission remain unchanged. Changed delta/update and
+contact translation units compile for HIP gfx942; AMD runtime is unqualified.
+
+Matched-build isolated calls retain performance costs as well as numerical
+improvements: native GPU pressure/diffusion medians increase 1.24%/6.42%, CPU
+native 2.42%/2.64%, and CPU Warp diffusion 10.87% in that measurement window.
+Unmatched prebuilt-versus-JIT observations are excluded from that comparison.
+The separate accepted-step matrix uses the core's maintained benchmark, matched
+old/current compiler flags and physical settings, CPU64² at one/four threads,
+CUDA128², actual CSR/1/2/4-chunk routes, three fresh-process repeats and five
+warm plus twenty timed steps. Compilation is excluded; separate exclusive
+frontend stage profiles verify actual mixed dispatch. Complete timings,
+original field gates and repeat ranges are retained with the evidence.
+All 144 timed runs and 12 separate profiles complete without process failure.
+There are 72 pressure-field gate failures, split equally between old and final
+runs; the other compared fields pass. Their maximum pressure difference is
+2.66809e-4, consistent with one total-density ULP. Accepted-step native CUDA
+cost changes range from approximately 0% to +2.58% across storage routes.
+The four-thread CPU one-chunk native route has a reproducible existing
+throughput cliff: old/final medians 77.06/80.98 ms versus CSR 19.57/19.91 ms.
+Its cause is not established here and is retained as a separate performance
+target, alongside the measured +5.08% change in that route.
+
+Evidence, plots, maintained final-table reanalysis and the full qualification
+report are under
+`warpSPHDevelopment/core/experiments/frontend-robustness-20261104/`.
+Reproduction scripts and the report are retained in the corresponding
+`core/research/native-backend/experiments/frontend-operators/` directory,
+research commit `d7a522d`.
+No core infrastructure or index-width tuning was required. Isambard and the
+earlier cumulative core ablation remain stopped.
