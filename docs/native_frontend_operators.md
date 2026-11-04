@@ -1135,3 +1135,70 @@ Reproduction sources are in the matching external research directory, commit
 elementwise gate example; no new CPU solver, HIP, derivative, chunk, wide-offset
 or performance qualification is claimed. The broad ablation and Isambard remain
 stopped.
+
+## Global one-lane Marrone and broader conditioning audit — 2026-11-04
+
+A fresh all-Warp control sets `WARPSPHCORE_NEIGHBOR_LANES=1` globally before
+import and asserts the override remains one at every observed Warp launch.
+This applies to all core and frontend neighbor operators, including Liu,
+surface detection, diffusion, pressure and contact. Actual dispatch selects
+their serial kernels with zero native calls. The original English2025 algebra,
+initial fixture, physical parameters and integrator are retained; no centered
+intervention is used. Torch/library reductions and search/scan primitives
+retain their normal parallel implementations. The launch receipt includes
+graph capture, not device replays; the full-step `graph_replays` counter does
+not describe separately cached RHS graphs.
+
+The new run and historical record have bitwise-identical initial fields,
+18,329 identical accepted clocks, 18,328 steps and t=2.45. The preceding fresh
+Warp32 control reproduces the actual historical energy history and endpoint
+particle fields bitwise. The historical lane policy is not inferred from that
+match; the reproducing fresh control has a verified 32-lane policy.
+
+| Metric | Historical | Global one lane |
+|---|---:|---:|
+| Final fluid kinetic energy | 0.4031878904 | 0.4212362972 |
+| Peak speed | 8.78358 | 11.26918 |
+| Minimum fluid density, all times | 0.833733 | 0.885935 |
+| Maximum fluid density, all times | 1.170158 | 1.127366 |
+| Maximum penetration / spacing | 0.223544 | 0.150824 |
+| Half-spacing penetration alarms | 0 | 0 |
+| Relative mass drift | 0 | 0 |
+
+The endpoint energy change is +4.4764%, full energy-curve relative L2 is
+1.8047%, and maximum transient relative change is 14.7615% at t=2.026153.
+First 1% energy difference occurs at t=1.351214. Peak speed increases about
+28.3%; lower density/penetration excursions do not establish greater accuracy.
+Original pointwise differences remain explicit. One lane is another distinct
+trajectory, not a numerical accuracy reference. The maintained final-table
+analyzer runs unchanged on copies of historical and new evidence.
+
+The broader source audit records 64 `laneSum` call sites in 34 files and a
+source-hashed ledger covering ten families. Additional Torch/native/atomic
+reduction candidates are recorded separately. Risks include normalized wall
+pressure, signed force/diffusion sums, fitted matrices and CRK Schur complements,
+meshless total-minus-kinetic energy, normalized normals, slope ratios and hard
+support/contact/limiter decisions. Static risks in inactive families are not
+reported as active Marrone failures. Early fluid renormalization matrices are
+full rank with condition number at most 2.316; the active isothermal EOS lacks
+the inactive stiff-Tait power-minus-one cancellation.
+
+Same-state CUDA probes independently sum production FP32 single-edge pressure,
+Fourtakas diffusion and continuity terms in FP64 on the CPU. Warp32 replays
+match the recorded stages bitwise. At the half step, serial versus Warp32
+relative L2 accumulation errors are 2.39e-7 versus 4.20e-8 for pressure and
+3.16e-7 versus 1.91e-7 for raw density diffusion. These are small absolute
+errors, with strongly cancelling components; this reference isolates reduction
+order and does not independently validate FP32 pair physics. Serial summation
+is not consistently more accurate. The global one-lane control already changes
+initial fluid pressure acceleration by 9.54e-7 with identical pressure inputs,
+so its onset includes pathways beyond the earlier wall-density-only conversion.
+
+External evidence is under
+`warpSPHDevelopment/core/experiments/marrone-one-lane-and-conditioning-20261104/`:
+report, figures, UID histories, derived metrics, launch receipts, source/binary
+hashes and preserved diagnostic failures. Reproduction sources are committed
+in the matching external research directory, commit `7129392`.
+No production numerics or tolerances changed. There is no new CPU solver, HIP,
+derivative, restart, wide-offset, chunk or performance qualification. The broad
+native ablation and Isambard remain stopped.
