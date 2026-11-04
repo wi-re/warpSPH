@@ -256,7 +256,12 @@ def warpSum(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_WARP_SUM, ctx, queryValues=queryValues)
+            from ...native import backend
+            selected = _WARP_SUM
+            if backend() == 'native':
+                from .native.nt_util import native_spec
+                selected = native_spec(selected, 1)
+            return launchOperator(selected, ctx, queryValues=queryValues)
 
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

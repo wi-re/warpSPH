@@ -282,7 +282,12 @@ def countNeighborsWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
-            return launchOperator(_COUNT_NEIGHBORS, ctx)
+            from ...native import backend
+            selected = _COUNT_NEIGHBORS
+            if backend() == 'native':
+                from .native.nt_util import native_spec
+                selected = native_spec(selected, 0)
+            return launchOperator(selected, ctx)
 
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

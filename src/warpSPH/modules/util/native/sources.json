@@ -1,0 +1,8 @@
+{
+  "cpu": [
+    "csrc_rows/nt_util_forward.cpp"
+  ],
+  "gpu": [
+    "csrc_rows/nt_util_forward.cu"
+  ]
+}

@@ -35,5 +35,10 @@ _SPEC=OperatorSpec(kernel=_distribution,rowChunked=True,
 
 def distributionRows(particles,config,adjacency):
     from warpSPHCore import OperationProperties
-    return launchOperator(_SPEC,SPHContext(query=particles,properties=OperationProperties(kernel=config.kernel),
+    from ...native import backend
+    selected = _SPEC
+    if backend() == 'native':
+        from ..util.native.nt_util import native_spec
+        selected = native_spec(selected, 2)
+    return launchOperator(selected,SPHContext(query=particles,properties=OperationProperties(kernel=config.kernel),
         domain=config.domain,adjacency=adjacency),rowStart=0)

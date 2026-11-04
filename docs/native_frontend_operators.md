@@ -499,6 +499,31 @@ existing chunk/owned-field suite passes 73 CPU (one skip) and 76 CUDA checks.
 Native neighborhood derivatives remain explicitly unsupported, with two
 operator-autograd cases excluded. HIP gfx942 compilation passes, compile-only.
 
+## Bounded utility and reconstruction diagnostics
+
+Positive-kernel neighbor counts and scalar/vector/matrix sums now use native
+rows. Distribution nearest distance/count and reconstruction mean-phi also use
+bounded reductions; native diagnostics no longer expand or flatten pair arrays.
+Query/reference masks, strict self identity and empty-row infinities retain their
+policies. The pair limiter factor is shared with viscosity and Godunov instead
+of introducing a third implementation. Full CSR and 1/2/4 chunks use wide
+edge addressing and global reference fields. Integer counts remain exact.
+
+Twenty-five family checks pass CPU/CUDA and FP64 CPU, including independent
+nearest/count equations, ranks, corrections, masks and owned-row roles. The
+shared viscosity/Godunov/utility matrix passes all 148 CUDA checks. An existing
+Warp diagnostic passed Python float32 scalars to its FP64 signature; typed
+scalar_t arguments fix that reference interface, with the original failure
+retained. No tolerance changed. Neighborhood AD rejects explicitly.
+
+Factored Wendland4 improves the frozen single-thread meshless measurements:
+MFV native 275.89→206.72 ms versus Warp 175.09 ms; MFM 462.57→324.97 ms versus
+Warp 319.23 ms. Remaining regressions are 18% MFV and 1.8% MFM. This one-file
+patch experiment keeps the original phase3 source pair, physical settings,
+compiler flags and policies, with the qualified W4 header from core `329eb4f`.
+Three fresh controls per backend and separate stages pass every accepted-state
+comparison at the unchanged 2e-4 bound. Raw failures and old timings remain.
+
 ## Coverage ledger
 
 The source audit finds **100 kernel decorators in 65 files**, plus 179 decorated
@@ -508,7 +533,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise and PESPH increments convert 81 kernel source definitions through native
+The CRK, delta, meshless, support, shifting, CompSPH, dissipation, shock, IISPH, incompressible wall, surface, Godunov pointwise, PESPH and utility/diagnostic increments convert 86 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -539,7 +564,7 @@ selected, which is distinct from converting their custom kernels.
 | `modules/deltaSPH/updates.py` | 2 | Delta / pressure |
 | `modules/deltaSPH/wp_densityDelta.py` | 2 | Delta / pressure |
 | `modules/deltaSPH/wp_viscosityDelta.py` | 2 | Delta / pressure |
-| `modules/diagnostics/distribution.py` | 1 | Pending |
+| `modules/diagnostics/distribution.py` | 1 | Bounded distribution diagnostics |
 | `modules/dissipation/wp_conductivity.py` | 1 | Dissipation / reconstruction |
 | `modules/dissipation/wp_diffusion.py` | 1 | Dissipation / reconstruction |
 | `modules/dissipation/wp_dissipation.py` | 1 | Dissipation / reconstruction |
@@ -563,7 +588,7 @@ selected, which is distinct from converting their custom kernels.
 | `modules/pesph/operators.py` | 2 | Pressure-volume SPH |
 | `modules/pressure/wp_perSidePressure.py` | 1 | Delta / pressure |
 | `modules/pressure/wp_surfaceAware.py` | 2 | Delta / pressure |
-| `modules/reconstruction/diagnostics.py` | 1 | Pending |
+| `modules/reconstruction/diagnostics.py` | 1 | Bounded reconstruction diagnostics |
 | `modules/reconstruction/meshless.py` | 1 | Meshless / core reuse |
 | `modules/shifting/wp_deltaShiftRaw.py` | 2 | Shifting |
 | `modules/shifting/wp_implicitShifting.py` | 1 | Shifting |
@@ -578,8 +603,8 @@ selected, which is distinct from converting their custom kernels.
 | `modules/surfaceDetection/wp_dilate.py` | 2 | Surface detection |
 | `modules/surfaceDetection/wp_maronne.py` | 1 | Surface detection |
 | `modules/surfaceDetection/wp_nearestSurfaceNormal.py` | 1 | Surface detection |
-| `modules/util/wp_numNeighbors.py` | 2 | Pending |
-| `modules/util/wp_sum.py` | 1 | Pending |
+| `modules/util/wp_numNeighbors.py` | 2 | Bounded utility reductions |
+| `modules/util/wp_sum.py` | 1 | Bounded utility reductions |
 | `sample/wp_deltaShift.py` | 2 | Shifting |
 
 ## Reproduction and retained evidence

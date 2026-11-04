@@ -35,8 +35,7 @@ template<class T,int D,int Mode>struct Operator{
     const T vi=T(1)/rhoi,vj=T(1)/rhoj;T di=T(0),dj=T(0);for(int d=0;d<D;++d){di-=n[d]*f[QGRHO][i*D+d]*vi*vi;dj-=n[d]*f[RGRHO][j*D+d]*vj*vj;}T vi2,vj2,si,sj;volumes(vi,vj,di,dj,r,hi,p.cubic,vi2,si);volumes(vi,vj,di,dj,r,hj,p.cubic,vj2,sj);T star=T(.5)*(si+sj);if(p.clamp)star=riemann::max(riemann::min(star,T(.5)*r),-T(.5)*r);interface=star/r;K=vi2*wi/(hi*hi)+vj2*wj/(hj*hj);
    }
    if(p.order>=2){
-    if constexpr(Mode==1){if(p.state_limiter==0){     T gi=T(0),gj=T(0);for(int d=0;d<D;++d){T ci=T(0),cj=T(0);for(int c=0;c<D;++c){ci+=f[QJ][i*D*D+d*D+c]*(T(.5)*dx[c]);cj+=f[RJ][j*D*D+d*D+c]*(T(.5)*dx[c]);}gi+=ci*(T(.5)*dx[d]);gj+=cj*(T(.5)*dx[d]);}
-     T ri=std::abs(gj)>T(1e-30)?gi/gj:T(1),rj=std::abs(gi)>T(1e-30)?gj/gi:T(1),phi=crk_force::limiter(riemann::min(ri,rj),p.ratio_limiter)*dissipation::taper(dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold));phi=riemann::max(riemann::min(phi,T(1)),T(0));right=left=T(0);
+    if constexpr(Mode==1){if(p.state_limiter==0){     const T phi=dissipation::pair_phi<T,D>(f[QJ]+i*D*D,f[RJ]+j*D*D,dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold),p.ratio_limiter);right=left=T(0);
      for(int d=0;d<D;++d){T ji=T(0),jj=T(0);for(int c=0;c<D;++c){ji+=f[QJ][i*D*D+d*D+c]*dx[c];jj+=f[RJ][j*D*D+d*D+c]*dx[c];}right+=(f[QVEL][i*D+d]-T(.5)*phi*ji)*n[d];left+=(f[RVEL][j*D+d]+T(.5)*phi*jj)*n[d];}
      if(p.reconstruct){const T taper=dissipation::taper(dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold));dissipation::pair_scalar<T,D>(rhoi,rhoj,f[QG]+i*2*D,f[RG]+j*2*D,dx,taper,p.ratio_limiter,rhoR,rhoL);dissipation::pair_scalar<T,D>(Pi,Pj,f[QG]+i*2*D+D,f[RG]+j*2*D+D,dx,taper,p.ratio_limiter,PR,PL);}if(rhoR<T(0)){rhoR=rhoi;rhoL=rhoj;PR=Pi;PL=Pj;}
     }}

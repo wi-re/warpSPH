@@ -63,6 +63,10 @@ def computePairPhiMean(system, simulationConfig, diffusionParams) -> torch.Tenso
     params, grad, B = reconstructionInputs(st, simulationConfig, diffusionParams, adj)
     if B is None:
         B = torch.zeros_like(st.supports)
+    from ...native import backend
+    if backend() == 'native':
+        from ..util.native.nt_util import mean_phi
+        return mean_phi(st,simulationConfig,params,adj,grad,B)
     dev = str(st.positions.device)
     adjI, adjJ = adj.livePairs()
     nPairs = adjI.shape[0]
@@ -72,7 +76,7 @@ def computePairPhiMean(system, simulationConfig, diffusionParams) -> torch.Tenso
         castTorchToWarpAsBuiltins(st.positions), castTorchToWarpAsBuiltins(st.velocities),
         castTorchToWarp(st.supports), castTorchToWarpAsBuiltins(grad.contiguous()), castTorchToWarp(B.contiguous()),
         buildDomainState(simulationConfig.domain), int(params.velocityPairPolicy), simulationConfig.kernel.value,
-        float(params.reconstructionEtaCrit), float(params.reconstructionEtaFold), float(params.reconstructionBalsaraPower), int(params.limiterType),
+        scalar_t(params.reconstructionEtaCrit), scalar_t(params.reconstructionEtaFold), scalar_t(params.reconstructionBalsaraPower), int(params.limiterType),
         phi])
     phi = wp.to_torch(phi)
     notSelf = (adjI != adjJ).to(phi.dtype)
