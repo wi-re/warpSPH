@@ -134,16 +134,27 @@ def build_coefficients(gradient_samples,dim,*,points=4096,minimum=1.1,maximum=25
 
 
 @lru_cache(maxsize=64)
-def coefficients(kernel,dim,points=4096,minimum=1.1,maximum=256.,inverse_space='log'):
+def _coefficients(kernel,dim,points=4096,minimum=1.1,maximum=256.,inverse_space='log',backend='warp'):
     # Surface-force / singular viscosity kernels are not density-support kernels.
     if kernel in (KernelFunctions.ViscosityKernel,KernelFunctions.CohesionKernel,KernelFunctions.AdhesionKernel):
         raise ValueError('This kernel is not supported as a hydrodynamic Owen calibration kernel')
     if dim not in (1,2,3):raise ValueError('Owen shell dimension must be 1, 2 or 3')
     n=points+1 if points%2==0 else points
     # CPU sampling avoids making coefficient generation depend on a CUDA device.
-    values=wp.empty(n,dtype=scalar_t,device='cpu')
-    wp.launch(_sample_gradient,dim=n,inputs=[kernel.value,dim,n,values],device='cpu')
-    return build_coefficients(values.numpy().astype(np.float64),dim,points=points,minimum=minimum,maximum=maximum,inverse_space=inverse_space)
+    if backend=='native':
+        from .native.nt_support import samples
+        from warpSPHCore import get_torch_precision
+        values=samples(kernel,dim,n,'cpu',get_torch_precision())[0].numpy()
+    else:
+        values=wp.empty(n,dtype=scalar_t,device='cpu')
+        wp.launch(_sample_gradient,dim=n,inputs=[kernel.value,dim,n,values],device='cpu')
+        values=values.numpy()
+    return build_coefficients(values.astype(np.float64),dim,points=points,minimum=minimum,maximum=maximum,inverse_space=inverse_space)
+
+
+def coefficients(kernel,dim,points=4096,minimum=1.1,maximum=256.,inverse_space='log'):
+    from ...native import backend
+    return _coefficients(kernel,dim,points,minimum,maximum,inverse_space,backend())
 
 
 class HermiteOwen:

@@ -367,7 +367,12 @@ def computePsi0Warp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
-        return launchOperator(_PSI0, ctx)
+        from ...native import backend
+        selected=_PSI0
+        if backend()=='native':
+            from .native.nt_support import native_spec
+            selected=native_spec(selected,1)
+        return launchOperator(selected, ctx)
 
 
         # with record_function("warpSPH[CRKVolume] - Preprocessing"):

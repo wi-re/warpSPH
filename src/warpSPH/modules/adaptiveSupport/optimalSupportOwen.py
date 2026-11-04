@@ -104,7 +104,8 @@ def evaluateOptimalSupportOwen(
         # this call resolved to, so a caller that leaves `kernel_` at None gets
         # a table for `config.kernel` rather than one built from None.
         table = getattr(compConfig, 'owenTable', 'lattice')
-        key = (kernel, config.domain.dim, table)
+        from ...native import backend
+        key = (kernel, config.domain.dim, table, backend())
         PsiLUT_fn = PsiLUTs.get(key)
         if PsiLUT_fn is None:
             if table == 'hermiteShell':

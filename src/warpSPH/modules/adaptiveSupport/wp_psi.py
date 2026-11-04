@@ -18,6 +18,10 @@ from warpSPHCore.kernels.eval_kernel import eval_k, eval_dkdq, eval_C_d
 
 __all__ = ['generatePSILut_warp']
 
+# Named leaf preserves FP64 in Warp tracing; an inline 4/3 is folded in FP32.
+_SPHERE_FACTOR = 4.0 / 3.0
+
+
 @wp.kernel
 def computePsi(
     kernel: wp.int32,
@@ -54,7 +58,7 @@ def computePsi(
     elif dim == 2:
         vH = scalar_t(math.pi) * h * h
     elif dim == 3:
-        vH = scalar_t(4.0/3.0) * scalar_t(math.pi) * h * h * h
+        vH = scalar_t(_SPHERE_FACTOR) * scalar_t(math.pi) * h * h * h
 
     numNeighbors = wp.int32(0)
     kSum = scalar_t(0.0)
@@ -128,6 +132,10 @@ def generatePSILut_warp(
     nLut: int,
     table: str = 'lattice',
 ):
+    from ...native import backend
+    if backend()=='native':
+        from .native.nt_support import lattice
+        return lattice(kernel,n_min,n_max,nLut,table)
     device = torch.device('cuda',torch.cuda.current_device()) if torch.cuda.is_available() else torch.device('cpu')
     warpDevice = wp.device_from_torch(device)
     # torch_t = get_torch_precision()

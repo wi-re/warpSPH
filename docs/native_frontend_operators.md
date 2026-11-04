@@ -108,6 +108,43 @@ A native geometry/rates/CFL/primitive dispatch test rejects any Warp launch.
 HIP gfx942 compilation passes all nine frontend GPU translation units plus both
 shared meshless units; this is compile-only coverage.
 
+## Adaptive support and native owned work storage
+
+Psi/gradient-norm moments, Monaghan omega, material-volume weighted/tabulated
+Owen moments, lattice/shell calibration and Hermite gradient sampling now have
+native CPU/CUDA implementations. Pair evaluations reuse core radial functions,
+traversal, masking and independent CSR widths. Calibration keeps its existing
+lattice extent, shell accumulation and configured sampling precision. Backend
+identity is part of support-table caches. Neighborhood derivatives remain
+explicitly unsupported by the native primals.
+
+Primal checks pass on CPU/CUDA and FP64 CPU across all support modes, distinct
+populations, masked/empty rows, normalization calibration, independent index/
+offset widths, graph replay and caller streams. Existing Owen material/table
+checks and accepted Monaghan/CRK stage/support checks pass without tolerance
+changes. The FP64 table check exposed Warp tracing an inline `4/3` at FP32
+precision; a named constant fixes the sphere-volume factor in the reference as
+well. The failed attempt is retained. HIP gfx942 compilation passes both new support units; runtime is unqualified.
+
+Native CRK owned work storage explicitly selects `ChunkedPairField`'s native
+mode. It retains byte budgets, dedicated resident chunks, leases and ownership,
+while removing the unnecessary flattened scalar-extent guard. Warp consumers
+revalidate their own rule before allocation. The existing scalar J-list planner
+bound remains on the bounded mixed search route; full native CSR has its wide
+addressing route. CPU/CUDA owned-field checks and native 1/2/4-chunk accepted
+CRK steps pass with `maxElementsPerEdge=1` and full vector byte accounting.
+
+Frozen meshless checkpoint: frontend `6c348f3`, core `9b7df9a`. The MFV 256²
+GPU campaign uses Gresho, Wendland4, n_h=4 and dt=1e-4 with the same warmup,
+three repetitions and separate stage protocol. Saved conserved Q, material and
+primitive fields pass every accepted-state comparison. Measured stage frames
+contain native kernels and a Torch controller with no Warp launches on this
+MFV route; other solver routes remain mixed. Mean accepted-step time
+is 4.087 ms Warp / 1.787 ms native. The source archives and script hashes are
+retained; the initial measurement attempt failed only when extracting the
+meshless neighborhood metadata, and remains separate evidence. The maintained
+benchmark now reads the active geometry and saves conserved state explicitly.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
@@ -161,7 +198,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta and meshless increments convert 27 kernel source definitions through native
+The CRK, delta, meshless and support increments convert 34 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -170,11 +207,11 @@ selected, which is distinct from converting their custom kernels.
 | Source under `src/warpSPH/` | Kernels | Converted custom family |
 | --- | ---: | --- |
 | `evaluation/layout.py` | 1 | Pending |
-| `modules/adaptiveSupport/owenHermite.py` | 1 | Pending |
-| `modules/adaptiveSupport/wp_materialPsi.py` | 2 | Pending |
-| `modules/adaptiveSupport/wp_omega.py` | 1 | Pending |
-| `modules/adaptiveSupport/wp_psi.py` | 1 | Pending |
-| `modules/adaptiveSupport/wp_psi0.py` | 2 | Pending |
+| `modules/adaptiveSupport/owenHermite.py` | 1 | Adaptive support |
+| `modules/adaptiveSupport/wp_materialPsi.py` | 2 | Adaptive support |
+| `modules/adaptiveSupport/wp_omega.py` | 1 | Adaptive support |
+| `modules/adaptiveSupport/wp_psi.py` | 1 | Adaptive support |
+| `modules/adaptiveSupport/wp_psi0.py` | 2 | Adaptive support |
 | `modules/artificialCompressible/dyngpusphOperators.py` | 3 | Pending |
 | `modules/artificialCompressible/dyngpusphShifting.py` | 4 | Pending |
 | `modules/artificialCompressible/wp_jstSwitch.py` | 1 | Pending |

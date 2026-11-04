@@ -89,4 +89,8 @@ def computeMaterialPsi0Warp(queryParticles,operationProperties,domain,*,adjacenc
     ctx=SPHContext(query=queryParticles,properties=operationProperties,domain=domain,adjacency=adjacency)
     gradient=queryParticles.supports[:0] if table is None else table.tensors(queryParticles.supports.device,queryParticles.supports.dtype)['gradData']
     step=1. if table is None else float(table.arrays['gradMeta'][2])
+    from ...native import backend
+    if backend()=='native':
+        from .native.nt_support import material
+        return material(ctx,ids,weighted,gradient,step,table is not None)
     return launchOperator(_SPEC,ctx,ids=ids,weighted=weighted,tabulated=table is not None,gradientCoefficients=gradient,gradientStep=scalar_t(step))

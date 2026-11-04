@@ -221,7 +221,12 @@ def computeOmegaWarp(
                 crk=crkState, gradH=gradHState, renorm=renormalizationState,
             ),
         )
-        return launchOperator(_OMEGA, ctx)
+        from ...native import backend
+        selected=_OMEGA
+        if backend()=='native':
+            from .native.nt_support import native_spec
+            selected=native_spec(selected,0)
+        return launchOperator(selected, ctx)
 
 
         # with record_function("warpSPH[CRKVolume] - Preprocessing"):
