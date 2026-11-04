@@ -158,14 +158,18 @@ def _cloneState(system):
 
 class _Entry:
     __slots__ = ('adjacency', 'graph', 'names', 'staticIn', 'outState', 'outUpdate',
-                 'updateType', 'updateNonTensor')
+                 'updateType', 'updateNonTensor', 'external')
 
 
 class GraphedStateFunction:
-    def __init__(self, fn: Callable, name: str, verbose: bool = False):
+    def __init__(self, fn: Callable, name: str, verbose: bool = False, externalOutputs=None):
         self.fn = fn
         self.name = name
         self.verbose = verbose
+        # Optional fn(system,*args,**kwargs) -> [(owner,attribute,tensor)].
+        # A captured write to an object outside state/update is still an
+        # output: retain its storage and restore the owner's binding on replay.
+        self.externalOutputs = externalOutputs
         self.disabled: Optional[str] = None
         self._entries: Dict[Tuple, _Entry] = {}
         self._adjacency = None
@@ -180,10 +184,10 @@ class GraphedStateFunction:
 
     def __deepcopy__(self, memo):
         # graphs and their memory pools are not copyable; a copy re-captures
-        return GraphedStateFunction(self.fn, self.name, self.verbose)
+        return GraphedStateFunction(self.fn, self.name, self.verbose, self.externalOutputs)
 
     def __reduce__(self):
-        return (GraphedStateFunction, (self.fn, self.name, self.verbose))
+        return (GraphedStateFunction, (self.fn, self.name, self.verbose, self.externalOutputs))
 
     # ------------------------------------------------------------------ utils
     def _key(self, system, extraKey) -> Tuple:
@@ -220,6 +224,8 @@ class GraphedStateFunction:
         return self._replay(entry, system)
 
     def _replay(self, entry: _Entry, system):
+        for owner, name, tensor in entry.external:
+            setattr(owner, name, tensor)
         src = [getattr(system.state, n) for n in entry.names]
         torch._foreach_copy_(entry.staticIn, src)
         entry.graph.replay()
@@ -273,6 +279,7 @@ class GraphedStateFunction:
 
         after = _tensorAttrs(staticSys.state)
         entry = _Entry()
+        entry.external = list(self.externalOutputs(staticSys, *args, **kwargs)) if self.externalOutputs else []
         entry.adjacency = system.adjacency
         entry.graph = graph
         entry.names = list(staticIn)

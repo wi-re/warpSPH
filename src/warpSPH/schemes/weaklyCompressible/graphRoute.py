@@ -53,11 +53,18 @@ def rhsIsGraphable(schemeConfig, stageIndex) -> bool:
     return True
 
 
+def _wallLoadOutputs(system, dt, config, schemeConfig, *args, **kwargs):
+    provider = getattr(schemeConfig, 'boundaryProvider', None)
+    if provider is None:
+        return []
+    return [(rb, 'load', rb.load) for rb in provider.rigidBodies if getattr(rb, 'load', None) is not None]
+
+
 def graphedRHS(schemeConfig, rhs):
     g = getattr(schemeConfig, '_rhsGraph', None)
     if g is None:
         from ...utils.cudaGraph import GraphedStateFunction
-        g = GraphedStateFunction(rhs, 'deltaSPH right-hand side')
+        g = GraphedStateFunction(rhs, 'deltaSPH right-hand side', externalOutputs=_wallLoadOutputs)
         schemeConfig._rhsGraph = g
     return g
 
