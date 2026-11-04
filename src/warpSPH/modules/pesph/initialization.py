@@ -4,7 +4,7 @@ import torch
 
 from ..eos import idealGasEOS
 from ..adaptiveSupport import solveStageSupport
-from .operators import computePressureSums
+from .operators import computePressureSums, computeNumberDensityConstraint
 from .stage import refreshPESPHState
 from .thermodynamics import requirePositive
 from .chunked import checkPESPHChunks, pesphInputs
@@ -42,7 +42,8 @@ def initializePESPHState(system, config, schemeConfig):
     # solveStageSupport when it changes; keep their policy and communication.
     if not isinstance(system.adjacency, ChunkedAdjacency):
         system.adjacency = None
-    solveStageSupport(system, state, config, schemeConfig)
+    solveStageSupport(system, state, config, schemeConfig,
+                      numberDensitySums=computeNumberDensityConstraint)
     sums = computePressureSums(state, config, state.masses, system.adjacency)
     rhoVolume = state.masses*sums.numberDensity
     A, u, _, _ = idealGasEOS(A=None, u=None, P=state.pressures,

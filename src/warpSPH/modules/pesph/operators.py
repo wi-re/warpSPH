@@ -179,6 +179,23 @@ def computePressureSums(state, config, weights, adjacency=None):
         return PressureSums(*launchOperator(selected, _context(state, config, adjacency), weights=weights))
 
 
+def computeNumberDensityConstraint(state, config, adjacency):
+    """Use the pressure kernel's own n and dn/dh in its support constraint.
+
+    Core density and legacy pressure sums can round periodic displacements
+    differently. Solving one discrete sum and checking the other can reject
+    a converged state, even with otherwise valid mixed backend selection.
+    Remove only the optional constant lattice calibration, as in the guard.
+    """
+    sums = computePressureSums(state, config, state.masses, adjacency)
+    n, dn = sums.numberDensity, sums.numberSupportDerivative
+    if getattr(config, 'calibrateNormalization', False):
+        from warpSPHCore.util.latticeDensity import latticeDensityFactor
+        factor = latticeDensityFactor(config.kernel, float(config.n_h), int(config.dim))
+        n, dn = n / factor, dn / factor
+    return n, dn
+
+
 def computePressureState(state, config, schemeConfig, adjacency=None):
     """One shared sum pass and variant-specific thermodynamic closure."""
     weights = pesphInputs(adjacency, lambda: pressureWeights(state, schemeConfig.variant, schemeConfig.gamma))

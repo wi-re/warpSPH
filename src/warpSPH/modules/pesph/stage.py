@@ -7,7 +7,7 @@ from ...utils.support import volumeToSupport
 from warpSPHCore.util.latticeDensity import latticeDensityFactor
 from ...systems.pesph import pesphStateType
 from ..adaptiveSupport import solveStageSupport
-from .operators import computePressureState
+from .operators import computePressureState, computeNumberDensityConstraint
 from .thermodynamics import requirePositive
 from .chunked import checkPESPHChunks, pesphInputs
 
@@ -27,7 +27,8 @@ def refreshPESPHState(system, config, schemeConfig, *, solveSupport=True):
         torch._assert_async(torch.all(state.kinds == 0), 'PESPH solid walls are not implemented')
     pesphInputs(system.adjacency, validate)
     if solveSupport:
-        solveStageSupport(system, state, config, schemeConfig)
+        solveStageSupport(system, state, config, schemeConfig,
+                          numberDensitySums=computeNumberDensityConstraint)
     pressure = computePressureState(state, config, schemeConfig, system.adjacency)
     if schemeConfig.adaptiveSupportScheme is AdaptiveSupportScheme.NumberDensity:
         # The shared support Newton solve uses the uncalibrated kernel. A

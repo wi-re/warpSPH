@@ -1642,3 +1642,26 @@ contain the five-case completion/gate table, close aggregate results,
 conservation limits, dispatch scope and retained evidence/research paths.
 The full matrix remains incomplete; the historical deadline counts above
 are unchanged historical records, not this new screen's counts.
+
+### PESPH initialization repaired after the short screen
+
+The native-core Sod failure was a mismatch between the discrete number-density
+sum used by the support solve and the pressure sum used to check its constraint.
+Their FP32 periodic geometry arithmetic differs. Native core plus Warp frontend
+also fails, while Warp core plus native frontend succeeds; Warp/native pressure
+sums agree on the failing input. PESPH now supplies its own existing pressure
+number density and support derivative to the Newton solve, with the same
+calibration removal as the closing guard. The equation, iteration budget,
+convergence threshold, neighbor validation and backend selectors are unchanged.
+
+Both original full 1D Sod PESPH variants complete on fresh Warp, native-core and
+native-both controls. Native-both density-error metric differences are +1.959%
+(PESPH-E) / +1.952% (PESPH-A); no exact-trajectory verdict is inferred. Maximum
+startup residual falls from 2.114e-5 to 3.725e-7 at the unchanged 1e-5 threshold.
+CPU and CUDA focused selections each pass 85 tests (10 skips); Warp FP64 passes
+118 (12 skips), including conservation/AD/restart/chunks; native FP64 primal
+passes 67 (12 skips, 3 deselected). Native PESPH AD remains explicitly unsupported.
+An initial unfiltered native nested AD test rejects that unsupported request;
+an initial campaign observer failed on a missing `_lib` directory after warmup.
+Both failures are retained, separate from successful frozen-source controls.
+Evidence: `native-compressible-main-fixes-20261104-r2` in the external workspace.

@@ -23,9 +23,13 @@ __all__ = ['solveStageSupport']
 
 
 def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = False, rebuildSlack: float = 0.0,
-                      computeDensity: bool = False, listBuilder=None) -> None:
+                      computeDensity: bool = False, listBuilder=None, numberDensitySums=None) -> None:
     """Solve for the stage's supports; sets `state.supports` / `state.densities` (and, in list mode, `system.adjacency`).
-    `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h)."""
+    `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h).
+    `numberDensitySums` optionally supplies the constraint's own (n, dn/dh)
+    on a list, so its solve and subsequent thermodynamic closure use the same
+    discrete kernel. Other support schemes keep their existing operators.
+    """
     if onGrid:
         from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid       # (the grid belongs to the CompSPH step; not needed in list mode)
         holder = ensureSupportGrid(system.supportGrid, state, config)
@@ -44,5 +48,6 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
             verbose=False, **neighborSearchOptions(config))
     rho, h, system.adjacency, *_ = evaluateOptimalSupport(
         state, config, schemeConfig, SupportScheme.Gather, system.adjacency,
-        validateOnce=True, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder)
+        validateOnce=True, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
+        numberDensitySums=numberDensitySums)
     state.supports, state.densities = h, rho

@@ -3,7 +3,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 import pytest
 import torch
-from test_pesphOperators import setup, DOUBLE, TOL
+from test_pesphOperators import setup, DOUBLE, TOL, DEV
 from test_pesphHamiltonian import independent_gradient
 from warpSPH.enumTypes import PESPHVariant, AdaptiveSupportScheme, ViscositySwitch
 from warpSPH.modules.pesph.stage import refreshPESPHState
@@ -74,3 +74,31 @@ def test_adaptive_nonlocal_viscous_power_and_entropy(switch,policy):
     assert update.dAdt.min()>=-1e-12
     entropyRate=torch.sum(state.masses*update.dAdt/((sc.gamma-1)*state.entropies))
     assert entropyRate>=0
+
+
+@pytest.mark.skipif(DOUBLE, reason='FP32 periodic-distance regression')
+@pytest.mark.parametrize('variant', ['PressureEnergy', 'PressureEntropy'])
+@pytest.mark.parametrize('calibrated', [False, True])
+@pytest.mark.parametrize('core,frontend', [('warp', 'warp'), ('native', 'warp'), ('native', 'native')])
+def test_sod_initialization_solves_the_pressure_number_density_constraint(monkeypatch, variant, calibrated, core, frontend):
+    from warpSPH.runner import RunConfiguration
+    from warpSPH.modules.pesph.operators import computePressureState
+    from warpSPHCore.util.latticeDensity import latticeDensityFactor
+    from warpSPH.utils.support import volumeToSupport
+    monkeypatch.setenv('WARPSPHCORE_OPERATORS', core)
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', frontend)
+    run = RunConfiguration('sod', simulation=dict(device=str(DEV), precision='float32',
+        nx=800, nSteps=0, kernel='B7', n_h=4., calibrateNormalization=calibrated,
+        execution='eager', cudaGraph=False, progress=False, quiet=True),
+        params=dict(gamma=1.4, right_rho=.125, right_pressure=.1, samplingRatio=8),
+        solver=dict(scheme='PESPH', variant=variant, dissipation=True,
+                    **({'entropyHeating': 'SwiftLocal'} if variant == 'PressureEntropy' else {}))).run()
+    system, ctx = run.state, run.ctx
+    pressure = computePressureState(system.state, ctx.config, ctx.schemeConfig, system.adjacency)
+    number = pressure.sums.numberDensity
+    if calibrated:
+        number = number / latticeDensityFactor(ctx.config.kernel, float(ctx.config.n_h), ctx.config.dim)
+    target = volumeToSupport(1 / number, ctx.config.targetNeighbors, ctx.config.dim)
+    residual = (system.state.supports - target).abs() / system.state.supports
+    assert residual.max() <= max(ctx.schemeConfig.adaptiveSupportThreshold,
+                                32 * torch.finfo(number.dtype).eps)

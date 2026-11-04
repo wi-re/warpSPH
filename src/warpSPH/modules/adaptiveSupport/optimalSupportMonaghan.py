@@ -56,6 +56,7 @@ def evaluateOptimalSupportMonaghan(
         rebuildSlack: float = 0.0,
         computeDensity: bool = True,
         listBuilder = None,
+        constraintSums = None,
 ):
     """Validate all Newton iterates once when requested, retaining eager fallback.
 
@@ -64,6 +65,8 @@ def evaluateOptimalSupportMonaghan(
     the list was too short, discard the solve and restart from the input with
     per-iteration validation. No state from an invalid list is accepted.
     computeDensity=False skips only the closing sum, not the Newton densities.
+    constraintSums optionally evaluates (density, derivative with respect to h)
+    together; the Newton equation and list validation remain unchanged.
     """
     buildList = buildVerletList if listBuilder is None else listBuilder
     if numberDensity:
@@ -72,7 +75,8 @@ def evaluateOptimalSupportMonaghan(
         try:
             n, h, adjacency, ns, supports = evaluateOptimalSupportMonaghan(
                 particleState, config, compParams, supportScheme, adjacency,
-                validateOnce=validateOnce, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder)
+                validateOnce=validateOnce, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
+                constraintSums=constraintSums)
         finally:
             particleState.masses = realMasses
         return (realMasses * n if computeDensity else n), h, adjacency, ns, supports
@@ -110,21 +114,22 @@ def evaluateOptimalSupportMonaghan(
                                 verbose=False,
                                 **neighborSearchOptions(config))
 
-                    iterState.densities = warpOperation(
-                        iterState,
-                        OperationProperties(
-                            kernel = config.kernel,
-                            operation = WarpOperation.Density,
-                            supportMode = supportScheme,
-                        ),
-                        domain = config.domain,
-                        adjacency=adjacency
-                    )
+                    if constraintSums is not None:
+                        iterState.densities, densityDerivative = constraintSums(iterState, config, adjacency)
+                    else:
+                        iterState.densities = warpOperation(
+                            iterState,
+                            OperationProperties(kernel=config.kernel, operation=WarpOperation.Density,
+                                                supportMode=supportScheme),
+                            domain=config.domain, adjacency=adjacency)
                     h_prev = iterState.supports
 
                     safe_rho = torch.clamp(torch.nan_to_num(iterState.densities, nan=1.0, posinf=1.0, neginf=1.0), min=1e-12)
                     F_ = F(h_prev, safe_rho, iterState.masses, targetNeighbors = config.targetNeighbors, dim = config.dim)
-                    dFdh_ = computeOmegaWarp(iterState,
+                    if constraintSums is not None:
+                        dFdh_ = 1 + h_prev * densityDerivative / (config.dim * safe_rho)
+                    else:
+                        dFdh_ = computeOmegaWarp(iterState,
                             OperationProperties(
                                 kernel = config.kernel,
                                 supportMode = supportScheme,
@@ -184,11 +189,14 @@ def evaluateOptimalSupportMonaghan(
             break
 
         if computeDensity:
-            densities = warpOperation(
-                iterState,
-                OperationProperties(kernel=config.kernel, operation=WarpOperation.Density,
-                                    supportMode=supportScheme),
-                domain=config.domain, adjacency=adjacency)
+            if constraintSums is not None:
+                densities, _ = constraintSums(iterState, config, adjacency)
+            else:
+                densities = warpOperation(
+                    iterState,
+                    OperationProperties(kernel=config.kernel, operation=WarpOperation.Density,
+                                        supportMode=supportScheme),
+                    domain=config.domain, adjacency=adjacency)
         else:
             densities = originalDensities
         particleState.densities = originalDensities
