@@ -1010,3 +1010,60 @@ Raw results, logs, source/binary hashes and the audit report are retained at
 reproduction scripts are under the matching `experiments/frontend-operators/`
 directory in the external research repository, commit `e2cbd9b`. Numerical implementation,
 backend defaults and failure tolerances are unchanged. Isambard remains stopped.
+
+## Marrone interpolation isolation — 2026-11-04
+
+The cumulative core ablation was stopped at the user's request after native
+interpolation alone changed final fluid kinetic energy by -5.6741 percent.
+Completed additions of covariance and gradient leave the transported fields
+and energy bitwise identical to interpolation-only; auxiliary normals differ.
+The all-four run was intentionally interrupted, and the other individual full
+controls were not started. No automatic continuation is scheduled.
+
+Fresh five-step call-site probes localize the first accepted difference to
+English2025 wall-density interpolation: making only its SuperSymmetric gathers
+native produces the same maximum fluid velocity difference, 7.3321e-7 at step 1.
+Making only the Gather wall-velocity interpolation native produces 1.1369e-13
+at step 1, with density, pressure and position exact through all five steps.
+This identifies first onset; it does not attribute the entire late trajectory
+to one call site.
+
+A matched all-Warp control changes only core interpolation from the original
+32-lane reduction to eight lanes. Every other operator and frontend policy is
+unchanged, and actual dispatch contains zero native calls. All three controls
+use identical accepted initial fields and reach t=2.45 in 18,328 steps with
+18,329 identical clocks:
+
+| Interpolation | Final fluid KE | Endpoint change | Energy-curve relative L2 | Max transient change |
+|---|---:|---:|---:|---:|
+| Warp, 32 lanes | 0.4031878904 | reference | reference | reference |
+| Native, 8 lanes | 0.3803107249 | -5.6741% | 1.1870% | 14.5376% |
+| Warp, 8 lanes | 0.3845350106 | -4.6263% | 2.2526% | 11.4285% |
+
+All retain zero mass drift and no half-spacing penetration alarm. The original
+Warp control reproduces the preceding fresh control's endpoint fields and
+every accepted-step energy bitwise. Numerical methods and tolerances are
+unchanged; the measured late differences remain explicit.
+
+Isolated interpolation uses the original all-Warp initial and half-step states,
+with 86,711 allowed fluid-to-ghost edges. At the half-step, native and Warp
+single-edge M terms differ by at most 2.9802e-8 on 1,349 edges; unit/precomputed
+volume controls retain those changed edges. FP64 reduction of the FP32 pair
+terms leaves normalized-density differences at most 2.6080e-8, compared with
+2.3842e-7 for full FP32 sums. Changing Warp's lane policy alone produces the
+same 2.3842e-7 maximum normalized-density change. Both FP32 results have similar
+local errors against an FP64 evaluation of identical promoted input values.
+
+This supports wall-normalization/EOS amplification of FP32 arithmetic and
+reduction differences. It does not identify a unique compiler instruction,
+define a statistical uncertainty envelope, prove all native details correct,
+or qualify Marrone as passing. No numerical implementation was changed.
+The study adds CUDA FP32 primal evidence with isolated FP64 diagnostics, with
+no new CPU/HIP/derivative/chunk or performance claim.
+
+Reports, raw histories, figures, source/binary hashes and the stopped queue
+status are retained under `warpSPHDevelopment/core/experiments/` in
+`marrone-core-ablation-20261104/` and
+`marrone-interpolation-investigation-20261104/`. Reproduction sources live in
+the matching external native-backend research directories, commit `e700a45`.
+Isambard remains stopped.
