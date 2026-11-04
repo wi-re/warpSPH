@@ -525,8 +525,13 @@ def computeCompSPHAccelWarp(
                     crk=crkState, gradH=gradHState, renorm=renormalizationState,
                 ),
             )
+            selected=_CHUNK_FORCE if isinstance(adjacency,ChunkedAdjacency) else _COMPSPH_ACCEL
+            from ...native import backend
+            if backend()=='native':
+                from .native.nt_comp import native_spec
+                selected=native_spec(selected)
             result = launchOperator(
-                _CHUNK_FORCE if isinstance(adjacency, ChunkedAdjacency) else _COMPSPH_ACCEL, ctx,
+                selected, ctx,
                 queryVelocities=queryVelocities_, referenceVelocities=referenceVelocities_,
                 queryEnergies=queryEnergies_, referenceEnergies=referenceEnergies_,
                 individualCs=individual_cs, queryCs=queryCs_, referenceCs=referenceCs_,

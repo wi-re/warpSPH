@@ -183,6 +183,35 @@ MFM and 300.19→156.79 ms MFV; slower native repetitions remain included.
 MFM 256² CUDA changes 7.50→3.39 ms. These use the same frozen source pins and
 matched accepted-state/stage protocol described above; width tuning is deferred.
 
+## CompSPH and shared pair viscosity
+
+CompSPH acceleration, gather predictor heating, configured-support standalone
+heating and compatible work now share a native pair implementation. The current
+mean-gradient pressure/viscosity force and distinct gather predictor are retained.
+Grad-h, query CRK/matrix corrections, apparent volume, beta policies, masks,
+explicit/fallback sound and pressure fields, and entropy split retain their roles.
+Owned work explicitly uses native storage with full byte accounting. Inputs and
+RHS outputs retain their particle order and accepted-stage/restart contracts.
+
+A shared header implements all 15 Pi models and the six frontend star-state
+solvers. Their wave speeds/floors differ from core's guarded meshless flux, so
+they share frontend pair physics rather than substituting that flux model.
+Core radial functions, CRK correction, scheduling and traversal remain reused.
+The new primals reject neighborhood derivatives explicitly.
+
+CompSPH primal, width, owned-row, retained/recomputed work, graph/stream and
+1/2/4-chunk accepted-step checks pass CPU/CUDA and FP64 operator checks.
+Existing expanded/recompute, replay, integrator and restart comparisons pass
+14 CPU/CUDA cases, excluding one explicitly unsupported derivative fixture.
+HIP gfx942 compilation passes all three CompSPH units, compile-only.
+
+The initial random FP64 CUDA zero-momentum oracle failed at 4.55e-12 against
+3e-12; the matched Warp residual is 4.55e-12 too. The query-support epsilon
+in the velocity denominator breaks exact antisymmetry for unequal supports.
+The maintained independent pair oracle includes this existing regularization,
+with the same 3e-12 bound; original failed zero-residual probes are retained.
+No physics correction, tolerance relaxation or backend-default change is made.
+
 ## First matched performance checkpoint
 
 Frozen source pins: frontend `94be122`, core `c6d1ff4`; research campaign
@@ -236,7 +265,7 @@ helper matches and unresolved/core calls explicitly; it is not a claim of dynami
 reachability proof. The active force/work and meshless factories were reviewed
 against their production call sites. All existing Warp definitions are retained.
 
-The CRK, delta, meshless, support and shifting increments convert 40 kernel source definitions through native
+The CRK, delta, meshless, support, shifting and CompSPH increments convert 45 kernel source definitions through native
 adapters (including scalar/tiled alternatives). The table counts definitions,
 not instantiated kernels or API calls. Other rows remain Warp pending conversion;
 several wrappers already dispatch standard numerical work to native core when
@@ -254,10 +283,10 @@ selected, which is distinct from converting their custom kernels.
 | `modules/artificialCompressible/dyngpusphShifting.py` | 4 | Pending |
 | `modules/artificialCompressible/wp_jstSwitch.py` | 1 | Pending |
 | `modules/artificialCompressible/wp_residual.py` | 2 | Pending |
-| `modules/compSPH/accel.py` | 2 | Pending |
+| `modules/compSPH/accel.py` | 2 | CompSPH / shared pair viscosity |
 | `modules/compSPH/balance.py` | 2 | CRK / compatible work |
-| `modules/compSPH/dudt.py` | 2 | Pending |
-| `modules/compSPH/work.py` | 1 | Pending |
+| `modules/compSPH/dudt.py` | 2 | CompSPH / shared pair viscosity |
+| `modules/compSPH/work.py` | 1 | CompSPH / shared pair viscosity |
 | `modules/compSPH/workReduction.py` | 3 | CRK / compatible work |
 | `modules/crk/accel.py` | 2 | CRK / compatible work |
 | `modules/crk/dudt.py` | 2 | CRK / compatible work |

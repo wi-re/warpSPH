@@ -1,0 +1,42 @@
+#pragma once
+#include "config.h"
+#include <cmath>
+namespace sph_native::frontend::riemann {
+template<class T> SPH_HD T min(T a,T b){return a<b?a:b;}
+template<class T> SPH_HD T max(T a,T b){return a>b?a:b;}
+template<class T>struct Star{T pressure,velocity;};
+template<class T>SPH_HD Star<T> acoustic(T ul,T pl,T ur,T pr,T zl,T zr){return {(zr*pl+zl*pr+zl*zr*(ul-ur))/(zl+zr),(zl*ul+zr*ur+pl-pr)/(zl+zr)};}
+template<class T>SPH_HD T pvrs(T rl,T ul,T pl,T al,T rr,T ur,T pr,T ar){return T(.5)*(pl+pr)-T(.125)*(ur-ul)*(rl+rr)*(al+ar);}
+template<class T>SPH_HD Star<T> trrs(T ul,T pl,T al,T ur,T pr,T ar,T gamma){
+ const T z=(gamma-T(1))/(T(2)*gamma),ratio=std::pow(pl/pr,z);
+ const T num=al+ar-T(.5)*(gamma-T(1))*(ur-ul),den=al/std::pow(pl,z)+ar/std::pow(pr,z);
+ return {std::pow(max(num,T(1e-30))/den,T(1)/z),(ratio*ul/al+ur/ar+T(2)*(ratio-T(1))/(gamma-T(1)))/(ratio/al+T(1)/ar)};
+}
+template<class T>SPH_HD Star<T> tsrs(T rl,T ul,T pl,T rr,T ur,T pr,T gamma,T p0){
+ const T gp=gamma+T(1),gm=gamma-T(1);
+ const T gl=std::sqrt(min(T(2)/(gp*rl)/(p0+gm/gp*pl),T(1e30))),gr=std::sqrt(min(T(2)/(gp*rr)/(p0+gm/gp*pr),T(1e30)));
+ const T ps=(gl*pl+gr*pr-(ur-ul))/(gl+gr);
+ return {ps,T(.5)*(ul+ur)+T(.5)*((ps-pr)*gr-(ps-pl)*gl)};
+}
+template<class T>SPH_HD Star<T> star(int solver,T rl,T ul,T pl,T rr,T ur,T pr,T gamma){
+ rl=max(rl,T(1e-30));rr=max(rr,T(1e-30));pl=max(pl,T(1e-30));pr=max(pr,T(1e-30));
+ const T al=std::sqrt(gamma*pl/rl),ar=std::sqrt(gamma*pr/rr),pv=pvrs(rl,ul,pl,al,rr,ur,pr,ar);
+ Star<T> out{};
+ if(solver==0)out=acoustic(ul,pl,ur,pr,rl*al,rr*ar);
+ else if(solver==1)out=acoustic(ul,pl,ur,pr,T(.25)*(rl+rr)*(al+ar),T(.25)*(rl+rr)*(al+ar));
+ else if(solver==2)out=trrs(ul,pl,al,ur,pr,ar,gamma);
+ else if(solver==3)out=tsrs(rl,ul,pl,rr,ur,pr,gamma,max(pv,T(0)));
+ else if(solver==4){
+  if(max(pl,pr)/min(pl,pr)<=T(2)&&pv>=min(pl,pr)&&pv<=max(pl,pr))out=acoustic(ul,pl,ur,pr,T(.25)*(rl+rr)*(al+ar),T(.25)*(rl+rr)*(al+ar));
+  else if(pv<min(pl,pr))out=trrs(ul,pl,al,ur,pr,ar,gamma);
+  else out=tsrs(rl,ul,pl,rr,ur,pr,gamma,max(pv,T(0)));
+ }else{
+  const T pe=max(pv,T(0)),k=(gamma+T(1))/(T(2)*gamma);
+  const T ql=pe>pl?std::sqrt(T(1)+k*(pe/pl-T(1))):T(1),qr=pe>pr?std::sqrt(T(1)+k*(pe/pr-T(1))):T(1);
+  const T sl=ul-al*ql,sr=ur+ar*qr;
+  const T speed=(pr-pl+rl*ul*(sl-ul)-rr*ur*(sr-ur))/(rl*(sl-ul)-rr*(sr-ur));
+  out={pl+rl*(sl-ul)*(speed-ul),speed};
+ }
+ out.pressure=max(out.pressure,T(0));return out;
+}
+}

@@ -95,14 +95,20 @@ def accumulateCompWork(system,state,update,config,scheme,adjacency,gradH,index,d
         if not pw.consistent:return
     new=pw.work is None
     def prepare():
-        work=workBuffer(pw,state,adjacency,reducing)
+        from ...native import backend
+        work=workBuffer(pw,state,adjacency,reducing,backend=backend())
         half=state.velocities+.5*dt*update.dvdt
         timestep=torch.as_tensor(dt,device=state.positions.device,dtype=state.positions.dtype).reshape(1)
         return work,half,timestep
     work,half,timestep=workInputs(adjacency,prepare)
     ctx=SPHContext(query=state,properties=OperationProperties(kernel=config.kernel,supportMode=SupportScheme.KernelMeanSymmetric),domain=config.domain,adjacency=adjacency,corrections=Corrections(gradH=gradH))
     alphas=state.alphas if state.alphas is not None else state.internalEnergies
-    rate=launchOperator(_SPEC,ctx,queryVelocities=state.velocities,referenceVelocities=state.velocities,
+    from ...native import backend
+    selected=_SPEC
+    if backend()=='native':
+        from .native.nt_comp import native_spec
+        selected=native_spec(selected,1)
+    rate=launchOperator(selected,ctx,queryVelocities=state.velocities,referenceVelocities=state.velocities,
         queryEnergies=state.internalEnergies,referenceEnergies=state.internalEnergies,
         individualCs=True,queryCs=state.soundspeeds,referenceCs=state.soundspeeds,
         viscositySwitch=state.alphas is not None,queryAlphas=alphas,referenceAlphas=alphas,

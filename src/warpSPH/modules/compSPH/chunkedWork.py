@@ -42,7 +42,7 @@ def _checkChunkedStage(system, state, config, scheme, index, dt, family):
     elif adjacency.plan.numOwners != 1:
         raise NotImplementedError('Chunked compatible work requires a complete list or an explicit distributed process group.')
     from ...native import backend
-    storage_backend=backend() if family=='CRK' else 'warp'
+    storage_backend=backend() if family in ('CRK','Comp') else 'warp'
     ChunkedPairField._checkLayout(adjacency, (state.positions.shape[1],), state.positions.dtype, backend=storage_backend)
 
 
