@@ -12,7 +12,7 @@ from ....native._build import build
 
 def _launch(ctx,e):
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
-    
+
     crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
     volume=c.volumes[1] if c.volumes[1] is not None else c.volumes[0]
     L=c.renorm
