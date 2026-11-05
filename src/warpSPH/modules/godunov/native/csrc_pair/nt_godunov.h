@@ -34,6 +34,9 @@ template<class T,int D,int Mode>struct Operator{
  SPH_HD void interact(int64_t i,int64_t j,neighborhood::Neighbor,neighborhood::Sums<T,D+1>& sum)const{
   if constexpr(Mode!=0)if(i+row_start==j)return;
   T dx[D],n[D];const T r=warp_compat::displacement(a,i,j,dx);T r2=T(0);for(int d=0;d<D;++d)r2+=dx[d]*dx[d];
+  // The Gaussian force is zero at coincidence; its interpolation axis is not
+  // defined. Density mode still includes these distinct particles normally.
+  if constexpr(Mode==2)if(r2==T(0))return;
   if constexpr(Mode==0){const T hi=T(p.width)*f[QH][i],hj=T(p.width)*f[RH][j],wi=r2<T(9)*hi*hi?gaussian<T,D>(r2,hi):T(0),wj=r2<T(9)*hj*hj?gaussian<T,D>(r2,hj):T(0);
    sum.values[D]+=T(.5)*a.mass[j]*(wi+wj);for(int d=0;d<D;++d)sum.values[d]-=T(.5)*a.mass[j]*(T(2)*wi/(hi*hi)+T(2)*wj/(hj*hj))*dx[d];return;
   }else{

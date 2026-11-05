@@ -136,3 +136,19 @@ def test_inutsuka_pair_moments_remain_finite_in_small_length_units(monkeypatch):
             torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)
         results.append(pair[1])
     for a,b in zip(*results):torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)
+
+
+@pytest.mark.parametrize('cubic',[False,True])
+def test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient(monkeypatch,cubic):
+    ctx,e=prepare(2);q=ctx.query;q.positions.fill_(.25)
+    p=DiffusionParameters();p.riemannSolver=0;p.stateLimiter=1;p.cubicVolume=cubic
+    h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+        common=dict(queryParticles=q,operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency)
+        grad,rho=computeGaussianDensityWarp(**common,gaussianH=h)
+        result=computeInutsukaWarp(**common,params=p,gamma=1.4,order=2,
+            queryVelocities=e['queryVelocities'],queryPressures=e['queryPressures'],
+            queryVelocityTensor=e['queryVelocityTensor'],queryStateGradients=G,
+            gradRho=grad,gaussianH=h,cubic=cubic)
+        for value in result:torch.testing.assert_close(value,torch.zeros_like(value),rtol=0,atol=0)

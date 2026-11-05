@@ -272,6 +272,11 @@ def inutsuka_Func_Adjacency(
             hGj = referenceGaussianH[j]
             x_ij = computeDistanceVec(xi, xj, domainState)
             r2 = wp.dot(x_ij, x_ij)
+            # Distinct particles can occupy the same representable position.
+            # Their Gaussian pair gradient is zero; the volume interpolant's
+            # axis and s*/r are undefined and must not be evaluated there.
+            if r2 == scalar_t(0.0):
+                continue
             r = safe_sqrt(r2)
             wi = scalar_t(0.0)
             wj = scalar_t(0.0)

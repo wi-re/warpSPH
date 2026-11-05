@@ -39,6 +39,13 @@ Historical particle equality is diagnostic, not the acceptance target.
   full CPU/CUDA FP32/FP64 pair families and Warp derivative checks pass.
   Cubic interpolation is explicitly enabled in the native regression suite;
   its bare parameter struct otherwise selects the linear fallback.
+- Inutsuka force/work skip a zero-separation pair before evaluating its
+  undefined interpolation axis. Distinct FP32 particles were exactly coincident
+  in the last regular state before the linear-volume KH failure. Their Gaussian
+  gradient is zero, while density sums must still include both particles.
+  The original linear/cubic controls both produce NaNs; the corrected full
+  CPU/CUDA FP32/FP64 Godunov/moment families pass. Complete KH/row qualification
+  is retained separately from this direct finite-origin regression.
 
 On identical stored FP32 Sod inputs and CSR, the independent long-double
 pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp
