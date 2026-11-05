@@ -74,3 +74,35 @@ def test_csr_prefix_and_derivative_guards(monkeypatch,widths):
     with pytest.raises(NotImplementedError,match='Gaussian tails'):calls(replace(ctx,adjacency=None),e)
     ctx.query.positions.requires_grad_()
     with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx,e)
+
+
+@pytest.mark.parametrize('solver',range(6))
+@pytest.mark.parametrize('order',[1,2])
+def test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame(monkeypatch,solver,order):
+    """An exactly representable uniform boost must not erase star-state work."""
+    ctx,e=prepare(2);q=ctx.query
+    q.kinds.zero_();q.densities.fill_(1)
+    p=DiffusionParameters();p.riemannSolver=solver;p.stateLimiter=1
+    p.riemannReconstruction=True;p.reconstructionEtaCrit=.2;p.reconstructionEtaFold=.1
+    h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
+    base=dict(queryParticles=q,operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency)
+    # All sampled velocities are identical in both frames, so the boost adds
+    # no input-quantization uncertainty. The unchanged Jacobians exercise
+    # small reconstructed increments at order two.
+    boost=2.**(20 if DTYPE==torch.float32 else 45)
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+        grad,rho=computeGaussianDensityWarp(**base,gaussianH=h)
+        outputs=[]
+        for velocity in (torch.zeros_like(q.positions),torch.full_like(q.positions,boost)):
+            kwargs=dict(params=p,gamma=1.4,order=order,queryVelocities=velocity,
+                queryPressures=e['queryPressures'],queryVelocityTensor=e['queryVelocityTensor'],
+                queryStateGradients=G)
+            gs=computeGodunovWarp(**base,**kwargs)
+            ins=computeInutsukaWarp(**(base|{'queryParticles':replace(q,densities=rho)}),
+                **kwargs,gradRho=grad,gaussianH=h,cubic=True)
+            outputs.append((*gs,*ins))
+        assert outputs[0][1].abs().max()>0 and outputs[0][3].abs().max()>0
+        tolerance=3e-5 if DTYPE==torch.float32 else 3e-11
+        for a,b in zip(*outputs):
+            torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)

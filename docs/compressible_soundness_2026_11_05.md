@@ -23,6 +23,13 @@ Historical particle equality is diagnostic, not the acceptance target.
   Analytic Warp derivatives and compatible force/work checks also pass.
   Each Jacobian correction is scaled before addition to preserve finite range;
   the initial factored sum overflowed in five retained extreme-range controls.
+- Godunov and Inutsuka pair reconstruction and Riemann solves now use the
+  queried particle's sampled rest frame. Thermal work retains the small relative
+  star velocity rather than subtracting bulk velocities afterwards. All twelve
+  old uniform-boost controls fail; the repaired six solvers, both orders and
+  shared native/Warp implementations pass CPU/CUDA FP32/FP64 controls, existing
+  conservation checks and Warp finite-difference derivatives. The optional
+  time-centred energy velocity is represented as its acceleration increment.
 
 On identical stored FP32 Sod inputs and CSR, the independent long-double
 pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp

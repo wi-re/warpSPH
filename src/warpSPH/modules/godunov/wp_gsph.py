@@ -125,9 +125,10 @@ def godunov_Func_i(
         r = safe_sqrt(wp.dot(x_ij, x_ij))
         n = x_ij / (r + scalar_t(1.0e-14) * hi)
 
-        # left state j, right state i along n: particle values (first order) or midpoint extrapolations (second order)
+        # Solve in particle i's rest frame: form the sampled difference before
+        # projection/reconstruction, and retain the small star-work velocity.
         uR, uL, rhoR, rhoL, PR, PL = godunovStates(
-            params, order, x_ij, n, hi, hj, vel_i, vel_j, rhoi, rhoj, P_i, P_j, J_i, referenceVelocityTensor,
+            params, order, x_ij, n, hi, hj, zero_like_warp(vel_i), vel_j - vel_i, rhoi, rhoj, P_i, P_j, J_i, referenceVelocityTensor,
             G_i, referenceStateGradients, j, kernelProperties.kernelFunction, dim, gamma)
         pStar, uStar = riemannStarState(params.riemannSolver, rhoL, uL, PL, rhoR, uR, PR, gamma)
 
@@ -160,10 +161,10 @@ def godunov_Func_Adjacency(
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
             return acc, work
-    # the velocity of the energy equation: the particle's own, or the time-centred one (Inutsuka 2002 Eq. 67)
-    vEnergy_i = queryVelocities[i]
+    # Energy velocity relative to particle i's sampled rest frame.
+    vEnergy_i = zero_like_warp(queryVelocities[i])
     if params.timeCentredEnergy and halfDt > scalar_t(0.0):
-        vEnergy_i = queryVelocities[i] + halfDt * queryAccelerations[i]
+        vEnergy_i = halfDt * queryAccelerations[i]
     J_i = queryVelocityTensor[0]
     G_i = queryStateGradients[0]
     if order >= 2:

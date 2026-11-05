@@ -229,9 +229,10 @@ def inutsuka_Func_Adjacency(
             return acc, work
     hGi = queryGaussianH[i]
     vel_i = queryVelocities[i]
-    vEnergy_i = queryVelocities[i]
+    # Riemann and energy velocities use particle i's sampled rest frame.
+    vEnergy_i = zero_like_warp(queryVelocities[i])
     if params.timeCentredEnergy and halfDt > scalar_t(0.0):
-        vEnergy_i = queryVelocities[i] + halfDt * queryAccelerations[i]
+        vEnergy_i = halfDt * queryAccelerations[i]
     P_i = queryPressures[i]
     gradRho_i = queryGradRho[i]
     J_i = queryVelocityTensor[0]
@@ -294,8 +295,8 @@ def inutsuka_Func_Adjacency(
                 sStar = wp.max(wp.min(sStar, scalar_t(0.5) * r), -scalar_t(0.5) * r)
 
             # states of the Riemann problem at the interface s*: i at +s/2, j at -s/2 on the axis n (j to i)
-            uI = wp.dot(vel_i, n)
-            uJ = wp.dot(vel_j, n)
+            uI = scalar_t(0.0)
+            uJ = wp.dot(vel_j - vel_i, n)
             uR = uI
             uL = uJ
             rhoR = rhoi

@@ -29,14 +29,15 @@ template<class T,int D,int Mode>struct Operator{
    sum.values[D]+=T(.5)*a.mass[j]*(wi+wj);for(int d=0;d<D;++d)sum.values[d]-=T(.5)*a.mass[j]*(T(2)*wi/(hi*hi)+T(2)*wj/(hj*hj))*dx[d];return;
   }else{
    const T rhoi=f[QRHO][i],rhoj=f[RRHO][j],Pi=f[QP][i],Pj=f[RP][j],gamma=T(p.gamma);
-   T ui=T(0),uj=T(0),energy=T(0);for(int d=0;d<D;++d){n[d]=dx[d]/(r+T(1e-14)*a.qh[i]);ui+=f[QVEL][i*D+d]*n[d];uj+=f[RVEL][j*D+d]*n[d];T v=f[QVEL][i*D+d];if(p.centred&&p.half_dt>0)v+=T(p.half_dt)*f[QACC][i*D+d];energy+=v*n[d];}
+   // Keep reconstruction and star work in particle i's sampled rest frame.
+   T ui=T(0),uj=T(0),energy=T(0);for(int d=0;d<D;++d){n[d]=dx[d]/(r+T(1e-14)*a.qh[i]);uj+=(f[RVEL][j*D+d]-f[QVEL][i*D+d])*n[d];if(p.centred&&p.half_dt>0)energy+=T(p.half_dt)*f[QACC][i*D+d]*n[d];}
    T right=ui,left=uj,rhoR=rhoi,rhoL=rhoj,PR=Pi,PL=Pj,interface=T(0),K=T(0);
    if constexpr(Mode==2){const T hi=f[QH][i],hj=f[RH][j],wi=r2<T(18)*hi*hi?gaussian<T,D>(r2,T(1.4142135623730951)*hi):T(0),wj=r2<T(18)*hj*hj?gaussian<T,D>(r2,T(1.4142135623730951)*hj):T(0);if(wi+wj<=T(0))return;
     const T vi=T(1)/rhoi,vj=T(1)/rhoj;T di=T(0),dj=T(0);for(int d=0;d<D;++d){di-=n[d]*f[QGRHO][i*D+d]*vi*vi;dj-=n[d]*f[RGRHO][j*D+d]*vj*vj;}T vi2,vj2,si,sj;volumes(vi,vj,di,dj,r,hi,p.cubic,vi2,si);volumes(vi,vj,di,dj,r,hj,p.cubic,vj2,sj);T star=T(.5)*(si+sj);if(p.clamp)star=riemann::max(riemann::min(star,T(.5)*r),-T(.5)*r);interface=star/r;K=vi2*wi/(hi*hi)+vj2*wj/(hj*hj);
    }
    if(p.order>=2){
     if constexpr(Mode==1){if(p.state_limiter==0){     const T phi=dissipation::pair_phi<T,D>(f[QJ]+i*D*D,f[RJ]+j*D*D,dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold),p.ratio_limiter);right=left=T(0);
-     for(int d=0;d<D;++d){T ji=T(0),jj=T(0);for(int c=0;c<D;++c){ji+=f[QJ][i*D*D+d*D+c]*dx[c];jj+=f[RJ][j*D*D+d*D+c]*dx[c];}right+=(f[QVEL][i*D+d]-T(.5)*phi*ji)*n[d];left+=(f[RVEL][j*D+d]+T(.5)*phi*jj)*n[d];}
+     for(int d=0;d<D;++d){T ji=T(0),jj=T(0);for(int c=0;c<D;++c){ji+=f[QJ][i*D*D+d*D+c]*dx[c];jj+=f[RJ][j*D*D+d*D+c]*dx[c];}right-=T(.5)*phi*ji*n[d];left+=((f[RVEL][j*D+d]-f[QVEL][i*D+d])+T(.5)*phi*jj)*n[d];}
      if(p.reconstruct){const T taper=dissipation::taper(dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold));dissipation::pair_scalar<T,D>(rhoi,rhoj,f[QG]+i*2*D,f[RG]+j*2*D,dx,taper,p.ratio_limiter,rhoR,rhoL);dissipation::pair_scalar<T,D>(Pi,Pj,f[QG]+i*2*D+D,f[RG]+j*2*D+D,dx,taper,p.ratio_limiter,PR,PL);}if(rhoR<T(0)){rhoR=rhoi;rhoL=rhoj;PR=Pi;PL=Pj;}
     }}
     if(Mode==2||p.state_limiter!=0){T dui=T(0),duj=T(0),dri=T(0),drj=T(0),dpi=T(0),dpj=T(0);for(int d=0;d<D;++d){T ji=T(0),jj=T(0);for(int c=0;c<D;++c){ji+=f[QJ][i*D*D+d*D+c]*dx[c];jj+=f[RJ][j*D*D+d*D+c]*dx[c];}dui+=n[d]*ji;duj+=n[d]*jj;if(Mode==2||p.reconstruct){dri+=f[QG][i*2*D+d]*dx[d];drj+=f[RG][j*2*D+d]*dx[d];dpi+=f[QG][i*2*D+D+d]*dx[d];dpj+=f[RG][j*2*D+D+d]*dx[d];}}
