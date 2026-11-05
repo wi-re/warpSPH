@@ -164,3 +164,6 @@ def test_inutsuka_linear_factory_and_explicit_cubic_roundtrip():
     scheme.diffusionParams.cubicVolume = True
     restored = dictToInutsukaGSPHConfig(gsphConfigToDict(scheme))
     assert restored.diffusionParams.cubicVolume
+    legacy = gsphConfigToDict(scheme)
+    del legacy['diffusionParams']['cubicVolume']
+    assert dictToInutsukaGSPHConfig(legacy).diffusionParams.cubicVolume
