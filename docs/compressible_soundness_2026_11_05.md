@@ -21,6 +21,8 @@ Historical particle equality is diagnostic, not the acceptance target.
   Independent stored-input force/heating oracles fail all six old controls;
   the repaired CPU/CUDA FP32/FP64 families pass their existing tolerances.
   Analytic Warp derivatives and compatible force/work checks also pass.
+  Each Jacobian correction is scaled before addition to preserve finite range;
+  the initial factored sum overflowed in five retained extreme-range controls.
 
 On identical stored FP32 Sod inputs and CSR, the independent long-double
 pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp

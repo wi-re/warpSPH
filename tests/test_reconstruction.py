@@ -78,6 +78,22 @@ def test_midpoint_jump_piecewise_derivatives_match_analytic_equations():
                                    rtol=tolerance, atol=tolerance)
 
 
+@pytest.mark.parametrize('factor', [0., .25, 1.])
+def test_midpoint_corrections_scale_before_their_sum(factor):
+    dtype = torch.float64 if FLOAT64 else torch.float32
+    zero = torch.zeros((1,2), dtype=dtype)
+    gradient = torch.zeros((1,2,2), dtype=dtype)
+    gradient[0,0,0] = .75*torch.finfo(dtype).max
+    dx = torch.tensor([[1.,0.]], dtype=dtype)
+    phi = torch.tensor([factor], dtype=dtype)
+    out = wp.zeros(1, dtype=vec2, device='cpu')
+    arrays = [wp.from_torch(t, dtype=k) for t,k in
+              zip((zero,zero,gradient,gradient,dx,phi),(vec2,vec2,mat2,mat2,vec2,scalar_t))]
+    wp.launch(_linearPairDerivativeKernel, 1, inputs=[*arrays,out], device='cpu')
+    expected = torch.zeros_like(zero);expected[0,0]=-factor*gradient[0,0,0]
+    torch.testing.assert_close(wp.to_torch(out),expected,rtol=0,atol=0)
+
+
 @wp.kernel
 def _pairVelocityKernel(
     I: wp.array(dtype=wp.int64), J: wp.array(dtype=wp.int64),

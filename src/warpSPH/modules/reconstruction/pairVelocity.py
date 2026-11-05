@@ -44,8 +44,11 @@ def linearPairVelocity(
     absolute velocities can round away the small midpoint correction in a
     moving frame. The equations and pair symmetry are unchanged."""
     sampled = v_i - v_j
-    gradientJump = matmul(J_i, x_ij) + matmul(J_j, x_ij)
-    return sampled - phi / scalar_t(2.0) * gradientJump
+    scale = phi / scalar_t(2.0)
+    # Scale before adding: Ji*x + Jj*x can overflow even when their weighted
+    # midpoint correction is representable (including phi=0).
+    correction = scale * matmul(J_i, x_ij) + scale * matmul(J_j, x_ij)
+    return sampled - correction
 
 
 @wp.func

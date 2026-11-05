@@ -184,3 +184,31 @@ def test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle(monkeypa
     # two huge bulk-frame powers in the independent conservation calculation.
     torch.testing.assert_close(raw*acceleration[0,0]+heat.sum(),heat.new_zeros(()),
                                rtol=0,atol=tolerance)
+
+
+@pytest.mark.parametrize('backend', ['warp','native'])
+def test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum(monkeypatch,backend):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+    ctx,e=prepare(2);q=ctx.query
+    q.positions=q.positions.new_tensor([[0.,0.],[1.,0.]])
+    q.supports=q.supports.new_full((2,),2.);q.masses=q.masses.new_ones(2)
+    density=1e20 if DTYPE==torch.float32 else 1e280
+    q.densities=q.densities.new_full((2,),density);q.kinds=q.kinds.new_zeros(2)
+    ctx=replace(ctx,reference=q,corrections=sph.Corrections(),
+        domain=replace(ctx.domain,periodic=ctx.domain.periodic.new_zeros(2)))
+    ctx.adjacency=sph.AdjacencyList(None,torch.tensor([1,0],device=DEVICE,dtype=sph.get_torch_index_dtype()),
+        torch.ones(2,device=DEVICE,dtype=torch.int32),
+        torch.arange(2,device=DEVICE,dtype=sph.get_torch_offset_dtype()),2,2,numEdges=2)
+    jacobian=q.positions.new_zeros((2,2,2));jacobian[:,0,0]=.75*torch.finfo(DTYPE).max
+    for prefix in ('query','reference'):
+        e[prefix+'Velocities']=q.positions.new_zeros((2,2));e[prefix+'VelocityTensor']=jacobian
+        e[prefix+'Cs']=q.supports.new_full((2,),2.);e[prefix+'Alphas']=q.supports.new_ones(2)
+        e[prefix+'Pressures']=q.supports.new_ones(2);e[prefix+'Energies']=q.supports.new_ones(2)
+    p=e['conductivityParams'];p.velocityPairPolicy=1;p.viscosityTerm=7;p.C_l=1.;p.C_q=0.;p.monaghanSwitch=True
+    gradient=20*(7/math.pi)*.5*(1-.5)**3/2**3
+    strength=float(jacobian[0,0,0])/float(q.densities[0])
+    expected=q.positions.new_tensor([[-2*gradient*strength,0.],[2*gradient*strength,0.]])
+    tolerance=3e-6 if DTYPE==torch.float32 else 3e-12
+    actual=call(ctx,e,0)
+    assert torch.isfinite(actual).all()
+    torch.testing.assert_close(actual,expected,rtol=tolerance,atol=0)

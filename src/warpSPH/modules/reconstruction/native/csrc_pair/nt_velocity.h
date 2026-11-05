@@ -8,6 +8,7 @@ namespace sph_native::frontend::reconstruction {
 // must consume the same algebra.
 template<class T>
 SPH_HD T midpoint_velocity_jump(T vi, T vj, T ji_dx, T jj_dx, T phi) {
-    return (vi - vj) - (phi / T(2)) * (ji_dx + jj_dx);
+    const T scale = phi / T(2);
+    return (vi - vj) - (scale * ji_dx + scale * jj_dx);
 }
 } // namespace sph_native::frontend::reconstruction
