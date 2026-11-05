@@ -32,14 +32,51 @@ from -0.57% to +0.72%; no CPU speedup is established. An unrelated GPU simulatio
 was active during these CPU calls. Initial states/order/clocks match; final
 fields pass the existing 3e-6 / 3e-7 bounds. No tolerance changed.
 
-GPU timing is pending an idle device; CUDA correctness above is distinct from
-performance qualification. The maintained core stage plot now separates
-`Adaptive support` and `Neighbor search`. Existing profile results are preserved.
+The clean-GPU comparison is complete: three ordinary repetitions per size,
+10 warmup + 40 measured accepted steps per call, alternating reference/native
+order. Both sides select native moments, forces and neighborhoods; only the
+pointwise controller changes. The numerical implementation is frontend
+`844be8b`, paired numerical core `77dd7a9`; core plot checkpoint `d1a44e8` adds
+separate `Adaptive support` and `Neighbor search` categories. CPU calls used
+the same numerical sources before the checkpoint; source patches and exact
+libraries are retained independently. Existing profile results are preserved.
+
+| Particles | Reference controller [ms] | Fused controller [ms] | Step-time reduction |
+| --- | ---: | ---: | ---: |
+| 4,096 | 2.857 | 2.518 | 11.8% |
+| 65,536 | 3.084 | 2.674 | 13.3% |
+| 262,144 | 8.028 | 7.909 | 1.5% |
+
+Values are medians of three ordinary integrator/layout step medians, not total
+runner wall time. Paired reductions span 9.5–14.5%, 6.4–14.9%, and 1.5–2.2%
+respectively; keep the raw variation rather than treating these as precise
+cross-workload speedups. No concurrent CPU benchmark campaign ran during GPU
+timing; each GPU call waited for an empty compute-process list before launch.
+
+All 16 native/reference pairs pass unchanged 3e-6 / 3e-7 field bounds, exact
+initial states, particle order and accepted clocks. All six ordinary/profile
+initial and final state comparisons are bit-identical. Natural list rebuilds
+at measured step IDs 32 (64K) and 16/33/49 (256K) match on both controllers.
+They produce 81/83 support calls rather than the steady-window assumption of
+80; actual existing dispatch counts match, and the fused update runs once per
+support moment call. No Warp launches occur in either profile. The initial
+fixed-count validator failure is a corrected analysis assumption, with raw
+runs unchanged. Per-step samples and separate rebuild classifications are kept.
+
+The four existing full CRK eager/graph and out-of-list recovery checks also
+pass after timing, including bit-identical graph/eager fields. Support-region
+Torch/Python elapsed costs fall from 0.822/0.685/0.441 to
+0.421/0.382/0.208 ms at the three sizes. These separately instrumented stream
+intervals include submission gaps and are not kernel-active time. Global
+reductions and continuation policy still use Torch/Python; fusion of those
+reductions remains a later measured increment.
+
 Fresh evidence is under external `core/experiments/native-owen-controller-20261105-r1/`;
 reproduction sources are in the research repository under
-`experiments/frontend-operators/owen-controller-20261105/`. Read that study's
-protocol and progress before resuming. Reduction fusion is a later measured
-increment; no complete native-controller or GPU-speedup claim is made here.
+`experiments/frontend-operators/owen-controller-20261105/`. Read
+`analysis-final.json`, `profile-and-rebuild-checks.json`, `checkpoint-receipt.json`
+and the protocol for results, exact sources/libraries and scope. No full
+trajectory collection was added by this timing campaign.
 
 Status, 5 November 2026: implemented on `codex/native-frontend-operators` from
 frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
