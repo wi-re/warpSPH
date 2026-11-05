@@ -39,8 +39,9 @@ def _step(system, dt, config, schemeConfig, *, dissipative):
     energyGradient = conductivityEnergies = None
     if schemeConfig.entropyHeating == 'NonlocalThermal':
         from ...modules.pesph.entropyHeating import entropyEnergyGradient, entropyTemperature
-        energyGradient = entropyEnergyGradient(state, pressure, config, schemeConfig.gamma, system.adjacency)
-        conductivityEnergies = entropyTemperature(state, energyGradient)
+        with record_function('[PESPH] entropy thermodynamics'):
+            energyGradient = entropyEnergyGradient(state, pressure, config, schemeConfig.gamma, system.adjacency)
+            conductivityEnergies = entropyTemperature(state, energyGradient)
     if dissipative:
         with record_function('[PESPH] dissipation'):
             rates = computeDissipationRates(state, dt, config, schemeConfig, system.adjacency, acceleration,
@@ -55,8 +56,9 @@ def _step(system, dt, config, schemeConfig, *, dissipative):
     entropyRate = None
     if schemeConfig.variant is PESPHVariant.PressureEntropy:
         from ...modules.pesph.entropyHeating import entropyHeatingRate
-        entropyRate = entropyHeatingRate(state, pressure, heating, config, schemeConfig, system.adjacency,
-                                        energyGradient=energyGradient)
+        with record_function('[PESPH] entropy update'):
+            entropyRate = entropyHeatingRate(state, pressure, heating, config, schemeConfig, system.adjacency,
+                                            energyGradient=energyGradient)
     update = PESPHSystemUpdate(dxdt=state.velocities.clone(), dvdt=acceleration.clone(),
                               dEdt=energyRate, dAdt=entropyRate)
     enforceUpdates(update, system, dt, system.t, config, schemeConfig)
