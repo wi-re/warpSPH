@@ -179,11 +179,14 @@ def solverParameters(scheme):
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
     if scheme in ('GSPH', 'InutsukaGSPH'):
-        return {
+        out = {
             'diffusionParams.riemannSolver': choice(RiemannSolver, 'Pair Riemann solver.', 'riemann'),
             'diffusionParams.stateLimiter': choice(StateLimiter, 'Reconstructed-state limiter.', 'reconstruction'),
             'diffusionParams.shockSwitchC': positive('First-order shock-switch coefficient; 0 disables it.', 'reconstruction'),
         }
+        if scheme == 'InutsukaGSPH':
+            out['diffusionParams.cubicVolume'] = P('boolean', 'Use cubic rather than linear specific-volume interpolation.', 'reconstruction')
+        return out
     if scheme == 'PESPH':
         from ..enumTypes import PESPHVariant, AdaptiveSupportScheme
         out = solverParameters('Monaghan')

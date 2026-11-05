@@ -39,6 +39,9 @@ def buildDefaultDiffusionParamsInutsuka() -> DiffusionParameters:
     (the user's default decision 2026-10-08: without it the strong-shock energy is not conserved, docs/av/godunov_l3_2026-10-08)."""
     p = buildDefaultDiffusionParamsGSPH()
     p.shockSwitchC = 3.0
+    # The linear volume interpolant avoids cubic overshoot at sharp contacts;
+    # explicit and serialized cubicVolume=True remain available.
+    p.cubicVolume = False
     return p
 
 

@@ -143,7 +143,7 @@ def test_schemeDefaultsAreTheDecidedOnes():
     g, i = GSPHConfig().diffusionParams, InutsukaGSPHConfig().diffusionParams
     assert g.stateLimiter == StateLimiter.VanLeerHarmonic.value and float(g.shockSwitchC) == 3.0
     assert i.stateLimiter == StateLimiter.VanLeerHarmonic.value and float(i.shockSwitchC) == 3.0
-    assert float(i.gaussianEta) == 1.0 and bool(i.cubicVolume)
+    assert float(i.gaussianEta) == 1.0 and not bool(i.cubicVolume)
 
 
 def test_new_configuration_uses_shock_switch_and_saved_zero_stays_explicit():
@@ -153,3 +153,14 @@ def test_new_configuration_uses_shock_switch_and_saved_zero_stays_explicit():
     scheme.diffusionParams.shockSwitchC=0.
     restored=dictToGSPHConfig(gsphConfigToDict(scheme))
     assert restored.diffusionParams.shockSwitchC==0.
+
+
+def test_inutsuka_linear_factory_and_explicit_cubic_roundtrip():
+    from warpSPH.configurations.gsph import InutsukaGSPHConfig, gsphConfigToDict, dictToInutsukaGSPHConfig
+    from warpSPH.runner.configuration import solverParameters
+    scheme = InutsukaGSPHConfig()
+    assert not scheme.diffusionParams.cubicVolume
+    assert 'diffusionParams.cubicVolume' in solverParameters('InutsukaGSPH')
+    scheme.diffusionParams.cubicVolume = True
+    restored = dictToInutsukaGSPHConfig(gsphConfigToDict(scheme))
+    assert restored.diffusionParams.cubicVolume

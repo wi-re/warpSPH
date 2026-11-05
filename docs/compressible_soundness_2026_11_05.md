@@ -150,3 +150,9 @@ Reproduction sources: external research repository,
 Every matrix case starts from fresh seeded initial conditions. Failed states
 never feed another case. These diagnostic calls are numerical qualification;
 their recorded wall times are not matched, uninstrumented performance evidence.
+
+The repaired Inutsuka linear-volume row now reaches every supported endpoint,
+including both 65,536-particle Kelvin–Helmholtz cases and 3D Sedov. New factories
+select this linear interpolant; explicit/saved cubic interpolation remains
+available through `diffusionParams.cubicVolume`. The configuration round-trip
+and existing Godunov CPU tests pass with this deliberate default change.
