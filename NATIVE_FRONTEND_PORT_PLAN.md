@@ -29,6 +29,14 @@ pressure-trace error and visually reduced late oscillations. Attribution of
 remaining backend differences is retained as non-blocking NS-10; no universal
 accuracy claim follows. The wider fluid matrix is still incomplete.
 
+The subsequent [plain DFSPH row](docs/dfsph_fluid_matrix_2026_11_05.md), using
+`df_np_cd` and excluding VD+PS, completes all 13 supported CUDA cells on both
+backends (26 fresh calls); the two Couette slots remain unsupported. Finite-state,
+mass, order, timestep and actual-dispatch checks pass without tolerance changes.
+Impact-derived differences remain explicit. Analytic hydrostatics has 1,777 native
+versus 60 Warp CD-budget steps despite a lower native rest-state score; NS-11/12
+retain budget and impact attribution separately. Other fluid rows remain incomplete.
+
 The completed eight-hour compressible numerical investigation is recorded in
 [the concise compressible continuation](docs/compressible_soundness_2026_11_05.md).
 Numerical sensitivity and shared formulation research remain recorded separately in

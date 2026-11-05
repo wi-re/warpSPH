@@ -423,3 +423,39 @@ do not loosen the declared solver target to remove cap events.
 
 Evidence: `core/experiments/dfsph-fluid-matrix-20261105/` in the development
 workspace; reproduction scripts are in the matching external research directory.
+
+## NS-12: plain DFSPH impact-derived differences
+
+The completed `df_np_cd` CUDA row uses frontend `c37471f` / core `3277efd`,
+fresh independent all-Warp/native-both processes, shared prepared fixtures and
+unchanged settings. Initial positions, velocities, masses and supports match
+exactly; density is recomputed by the selected backend. All four impact pairs
+complete without mass drift or DF caps. CD caps match (3/3 sampled Marrone,
+1/1 analytic Marrone, zero for both sloshing walls).
+
+| Case / wall | Native vs fresh final K | Energy-history relative L2 | Fresh Warp pressure score [%] | Native pressure score [%] |
+| --- | ---: | ---: | ---: | ---: |
+| Marrone / particles | -4.29566% | 1.57294% | 45.3565 | 45.2902 |
+| Marrone / analytic | -9.21908% | 2.63356% | 46.4238 | 48.4703 |
+| Sloshing / particles | -0.856080% | 2.64452% | 80.3266 | 67.5854 |
+| Sloshing / analytic | -0.459521% | 3.17510% | 69.1038 | 70.5628 |
+
+Pressure scores retain the established coarse Buchner and full SPHERIC criteria;
+lower is better within the respective criterion. They are not particle-error
+gates. Analytic Marrone's maximum energy gap is 0.0480380 at t=2.004675,
+4.63098% of peak Warp energy. The endpoint difference is larger relative to its
+smaller late energy. Neither that normalization nor visual trajectory similarity
+establishes the cause of the remaining differences.
+
+If attribution is resumed, analytic Marrone provides the clearest endpoint
+outlier. Capture a common accepted state before the late rebound, then replay
+boundary reconstruction, nonpressure prediction and DF/CD pressure operations
+with matched physical histories. Saved initial/final fields and diagnostics do
+not substitute for a newly captured common late state. No implementation defect
+or chaotic cause is established by this row; keep numerical attribution separate
+from the completed execution/derived-metric report. Do not force agreement with
+historical Warp or relax the declared solver tolerances.
+
+The [full-row report](dfsph_fluid_matrix_2026_11_05.md) and external
+`core/experiments/dfsph-fluid-matrix-20261105/` retain the figures, exact metrics,
+dispatch/field audit, source/library receipts and reproduction scripts.

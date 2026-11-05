@@ -21,6 +21,16 @@ detailed impact attribution is retained as non-blocking NS-10 in the separate
 numerical follow-up. This does not complete other methods' fluid rows or establish
 that native is universally more accurate.
 
+The [plain DFSPH full row](dfsph_fluid_matrix_2026_11_05.md) also completes:
+13 supported CUDA cells on native-both and fresh all-Warp (26 calls), excluding
+`dfsphShift` / VD+PS. Two rotating Couette slots remain unsupported. Completion,
+finite fields, unchanged masses/order, physical timestep limits and dispatch pass.
+Derived differences and solver-budget counts are reported separately: analytic
+hydrostatics has 1,777 native / 60 Warp CD caps; analytic Marrone final energy
+differs by -9.22%, versus a 2.63% energy-history L2 difference. NS-11/12 retain
+numerical attribution; neither exact historical matching nor blanket convergence
+is implied. No numerical source or tolerance change was made for this row.
+
 ## Qualified CRK force/work increment
 
 Module-owned `native/sources.json` files feed core manifest discovery and its
