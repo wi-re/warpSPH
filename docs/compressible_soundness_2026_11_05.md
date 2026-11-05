@@ -76,6 +76,16 @@ analytical error. The full final-source matrix remains a separate qualification.
 
 ## Evidence and scope
 
+The meshless core's retry chain previously replaced a physical vacuum-opening
+pair by a zero velocity jump and nonzero pressure. The corrected shared core
+samples exact vacuum/rarefaction fans and accepts their zero star pressure.
+The material-aware frontend Warp path reuses the core helpers. Full original
+MFV Noh changes from minimum `u=-9.5938e-8` to `u=+9.9980e-9` on CPU and CUDA,
+with Warp/native total-energy changes at roundoff. MFM remains positive.
+Independent fan/exterior-state fluxes, core Torch derivatives, native graph
+execution, material/chunk conservation and core owner suites pass. No floors,
+timesteps or tolerances were changed for this correction.
+
 `PESPH entropyHeating=NonlocalThermal` is a separate, explicit experimental
 alternative to the matrix's historical `SwiftLocal` entropy conversion. With
 `G=dU/dA`, it conducts `theta=A*G/m` using symmetric positive Price2008 pairs

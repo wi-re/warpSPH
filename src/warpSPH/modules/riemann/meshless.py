@@ -9,6 +9,8 @@ from typing import Any
 from warpSPHCore.type_config import scalar_t
 from .solvers import hllcContact as _starFromSpeeds
 
+from warpSPHCore.mfm.vacuum import opensVacuum, vacuumContact, vacuumFaceFlux
+
 _TINY = 1.e-30
 
 @wp.func
@@ -62,6 +64,8 @@ def hllcStarMaterial(rhoL: scalar_t, uL: scalar_t, vtL: Any, PL: scalar_t,
     """``(S_L, S_R, S*, P*)`` with the Gaburov -> Roe -> PVRS -> Rusanov fallback chain (GIZMO)."""
     aL = wp.sqrt(gamma * PL / rhoL)
     aR = wp.sqrt(gammaRight * PR / rhoR)
+    if opensVacuum(rhoL,uL,PL,rhoR,uR,PR,gamma,gammaRight):
+        return uL-aL,uR+aR,vacuumContact(rhoL,uL,PL,rhoR,uR,PR,gamma,gammaRight),scalar_t(0.)
     SL, SR = _speedsGaburov(uL, uR, aL, aR)
     Ss, Ps = _starFromSpeeds(SL, SR, rhoL, uL, PL, rhoR, uR, PR)
     if not _okStar(Ss, Ps):
@@ -104,6 +108,8 @@ def faceFluxPairMaterial(rhoL: scalar_t, uL: scalar_t, vtL: Any, PL: scalar_t,
                  rhoR: scalar_t, uR: scalar_t, vtR: Any, PR: scalar_t, gamma: scalar_t,
                  mode: wp.int32, normal: Any, vframe: Any, gammaRight: scalar_t):
     """Lab-frame flux per unit face area: ``(mass, momentum vector, energy)``."""
+    if opensVacuum(rhoL,uL,PL,rhoR,uR,PR,gamma,gammaRight):
+        return vacuumFaceFlux(rhoL,uL,vtL,PL,rhoR,uR,vtR,PR,gamma,mode,normal,vframe,gammaRight)
     SL, SR, Ss, Ps = hllcStarMaterial(rhoL, uL, vtL, PL, rhoR, uR, vtR, PR, gamma, gammaRight)
     vn = wp.dot(vframe, normal)
     if mode == 0:  # MFM: the face moves with the contact -> no mass flux

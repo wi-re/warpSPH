@@ -4,6 +4,7 @@ Both sides evaluate the same canonical pair; this preserves antisymmetry.
 The timestep stays on device, including Hancock prediction and the MFV mass cap.
 """
 import warp as wp
+from warpSPHCore.mfm.vacuum import opensVacuum
 from typing import Any
 from warpSPHCore.type_config import *
 from warpSPHCore.autograd import *
@@ -149,7 +150,7 @@ def mfmFlux_Func_i(
             limit = scalar_t(1.1) * wp.max(pres[a] + rho[a] * v2, pres[b] + rho[b] * v2)
             if pairMode == 1:
                 limit = limit * scalar_t(2.0)
-            ok = Ps > scalar_t(0.0) and wp.isfinite(Ps) and wp.isfinite(Ss) and Ps <= scalar_t(1.4) * limit and wp.isfinite(Fm) and wp.isfinite(Fe)
+            ok = (Ps > scalar_t(0.0) or (Ps == scalar_t(0.0) and opensVacuum(rL,uL,pL,rR,uR,pR,gamma[a],gamma[b]))) and wp.isfinite(Ps) and wp.isfinite(Ss) and Ps <= scalar_t(1.4) * limit and wp.isfinite(Fm) and wp.isfinite(Fe)
             if not ok:
                 vL1 = va - vframe
                 vR1 = vb - vframe
@@ -161,7 +162,7 @@ def mfmFlux_Func_i(
                 p1R = wp.max(pres[b], scalar_t(_TINY))
                 Fm, Fp, Fe, Ss, Ps = faceFluxPairMaterial(r1L, uL1, vL1 - uL1 * nrm, p1L, r1R, uR1, vR1 - uR1 * nrm, p1R,
                                                   gamma[a], pairMode, nrm, vframe, gamma[b])
-                ok2 = Ps > scalar_t(0.0) and wp.isfinite(Ps) and wp.isfinite(Ss) and wp.isfinite(Fm) and wp.isfinite(Fe)
+                ok2 = (Ps > scalar_t(0.0) or (Ps == scalar_t(0.0) and opensVacuum(r1L,uL1,p1L,r1R,uR1,p1R,gamma[a],gamma[b]))) and wp.isfinite(Ps) and wp.isfinite(Ss) and wp.isfinite(Fm) and wp.isfinite(Fe)
                 if not ok2:
                     zero = scalar_t(0.0)
                     Fm, Fp, Fe, Ss, Ps = faceFluxPairMaterial(r1L, zero, vL1 * zero, p1L, r1R, zero, vR1 * zero, p1R,

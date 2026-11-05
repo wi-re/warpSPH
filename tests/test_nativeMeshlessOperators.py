@@ -136,3 +136,20 @@ def test_device_timestep_and_materials_follow_captured_stream(monkeypatch):
         expected=computeRates(geom,rho,vel,pressure,gamma,dt=dt,mode='MFV')
     torch.cuda.current_stream().wait_stream(stream)
     torch.testing.assert_close(result,expected,rtol=0,atol=0)
+
+
+@pytest.mark.parametrize('mode',['MFM','MFV'])
+@pytest.mark.parametrize('material',[False,True])
+def test_expanding_cold_pair_preserves_physical_vacuum_in_retry(monkeypatch,mode,material):
+    x=torch.tensor([[-.2],[.2]],device=DEVICE,dtype=DTYPE);h=torch.ones(2,device=DEVICE,dtype=DTYPE)
+    domain=sph.DomainDescription(h.new_tensor([-1.]),h.new_tensor([1.]),torch.zeros(1,device=DEVICE,dtype=torch.bool),1)
+    adj=sph.AdjacencyList(None,torch.tensor([0,1,0,1],device=DEVICE,dtype=sph.get_torch_index_dtype()),
+        torch.full((2,),2,device=DEVICE,dtype=torch.int32),torch.tensor([0,2],device=DEVICE,dtype=sph.get_torch_offset_dtype()),2,2,numEdges=4)
+    gamma=h.new_tensor([1.4,5/3]) if material else 1.4
+    ids=torch.tensor([0,1],device=DEVICE,dtype=torch.int32) if material else None
+    for owner in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',owner)
+        geom=MeshlessWarp.build(x,h,domain,sph.KernelFunctions.CubicSpline,adjacency=adj,closure='none',backend=owner)
+        result=computeRates(geom,h,h.new_tensor([[-1.],[1.]]),h*1e-8,gamma,
+            materials=ids,mode=mode,order=1,dt=0.,retry=True)
+        torch.testing.assert_close(result,torch.zeros_like(result),rtol=0,atol=0)
