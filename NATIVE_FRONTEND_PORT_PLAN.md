@@ -19,10 +19,15 @@ entropy defects and the excluded unstable IISPH timing window stay explicit.
 The full fluid scene matrix remains incomplete. The chronological checkpoints
 below describe earlier evidence, not the current compressible coverage count.
 
-Current priority, resumed 5 November: the user authorized eight hours of
-compressible numerical investigation after the committed merge-candidate
-checkpoint. Work method by method and case by case, fix actual failures first,
-and prefer independently sound arithmetic over historical agreement. See
+The 5 November fluid continuation completes the full Sun delta+ row: eight
+supported original-resolution cases on native-both and fresh all-Warp, with
+seven unsupported slots retained. All 16 calls pass completion, finite-state,
+mass and actual-dispatch checks. See [the full row and measured-reference
+scores](docs/delta_plus_fluid_matrix_2026_11_05.md). Sloshing retains material
+backend differences while native has a lower experimental pressure-trace error;
+their numerical cause remains open. The wider fluid matrix is still incomplete.
+
+The completed eight-hour compressible numerical investigation is recorded in
 [the concise compressible continuation](docs/compressible_soundness_2026_11_05.md).
 Numerical sensitivity and shared formulation research remain recorded separately in
 [the numerical sensitivity follow-up](docs/numerical_sensitivity_followup.md).

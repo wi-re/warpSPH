@@ -332,3 +332,53 @@ matched boosted trajectories before changing either backend. CPU helper/Warp
 FP32/FP64 evidence and compiler/source hashes are retained in external
 `compressible-soundness-20261105/meshless-reconstruction-boost-followup/`;
 the research sources are `probe_meshless_reconstruction_boost.{cpp,py}`.
+
+## NS-10: delta+ impact histories after the full fluid row
+
+The 5 November full Sun delta+ row uses frozen frontend `2c265e6` and core
+`3277efd`, with independent native-both and fresh all-Warp calls. The main
+runtime/derived-value qualification is in
+[the full-row report](delta_plus_fluid_matrix_2026_11_05.md). Physical declarations
+and numerical tolerances remain unchanged. This item records unresolved
+attribution questions; it does not establish that a backend difference is either
+an implementation defect or harmless numerical sensitivity.
+
+Marrone reaches t=2.45 with identical primary initial fields and zero mass
+drift. Native/fresh-Warp final kinetic energy differs by -1.03752%; the
+time-integrated relative L2 energy-history difference is 1.24124%. A brief
+excursion at t=2.025351 reaches 0.0913429 kinetic-energy units, 8.65810% of the
+peak Warp kinetic energy. The maintained P1/P2 pressure scores against coarse
+Buchner digitization are 33.1928% native and 32.9893% Warp; the coarse reference
+does not resolve a close accuracy ranking.
+
+Sloshing reaches t=7 on both backends with identical initial positions, masses,
+velocities, densities and supports, zero mass drift and no velocity alarms.
+Native/fresh-Warp final kinetic energy differs by -5.90550%; energy-history
+relative L2 is 8.54262%, and the maximum absolute difference is 14.5541% of peak
+reference kinetic energy at t=5.6486. The 10 ms-smoothed wall-sensor peak changes
+are +27.5139%, -14.9312% and -2.98143%; independent fluid-probe peak changes
+are -38.5458%, -46.8516% and -7.57200%. Peak-time shifts are retained separately.
+The completed runs preserve UID/kind order and fixed boundary positions, so
+their cached wall-sensor indices remain valid.
+
+The native sloshing pressure-trace error against the SPHERIC measurement is
+138.761%, versus 157.358% for fresh Warp. Both errors remain large. This
+independent reference is essential: the native/Warp gap alone does not identify
+which result is more accurate. The case-native wall sensor is a Tait-pressure
+conversion of a boundary density; the fluid probe is a different spatial
+observation. Their opposite first-impact changes exclude a single constant
+pressure-scale explanation, without localizing the numerical cause.
+
+Next: retain common accepted states before the first sloshing impact and replay
+boundary density/EOS, surface classification, both frozen diffusion rates,
+pressure force and accepted-step shifting independently. Keep CSR, input
+particles, kinds/materials and stage ownership identical. Verify native pair
+physics and masks against independent small oracles before assigning remaining
+differences to summation, conditioning or discontinuous switches. Existing
+kind-mask and Liu audits are prior evidence, not a replacement for these
+late-state checks. Preserve the distinction between a replay at common input
+and a trajectory already changed by preceding native operations.
+
+Evidence: external `core/experiments/delta-plus-fluid-matrix-20261105/`;
+reproduction and analysis sources in the matching research experiment directory.
+The main report contains the complete matrix and the established case scores.

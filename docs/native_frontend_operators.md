@@ -10,6 +10,15 @@ setup and unsupported execution modes retain separate contracts. Report actual
 dispatch and remaining Warp launches for each measured route. A native core
 selection alone does not convert custom frontend kernels.
 
+The [full Sun delta+ fluid row](delta_plus_fluid_matrix_2026_11_05.md) now
+completes all eight supported original-resolution CUDA cases on native-both
+and fresh all-Warp, with seven unsupported slots retained. All 16 calls pass
+completion, finite-state, mass and dispatch checks. Established experimental
+and analytical scores are reported separately from backend differences;
+sloshing's material discrepancies remain open. This does not complete the
+other methods' fluid rows. Detailed impact attribution is retained as NS-10
+in the separate numerical follow-up.
+
 ## Qualified CRK force/work increment
 
 Module-owned `native/sources.json` files feed core manifest discovery and its
