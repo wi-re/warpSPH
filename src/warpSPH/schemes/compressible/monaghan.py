@@ -202,7 +202,10 @@ def compressibleSPH_Monaghan(
             dudt_entropy = torch.zeros_like(dudt)
 
     with record_function("[warpSPH] - [monaghan - 19] dE/dt"):
-        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, (dvdt + dvdt_diss)) + currentState.masses * (dudt + dudt_diss + dudt_entropy)
+        # The integrated total-energy rate includes the same viscous heating
+        # as internal energy; otherwise it loses the kinetic energy dissipated
+        # by the artificial-viscosity acceleration.
+        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, (dvdt + dvdt_diss)) + currentState.masses * (dudt + dudt_diss + dudt_thermal + dudt_entropy)
 
     with record_function("[warpSPH] - [monaghan - 20] forcing"):
         forcing = computeForcing(currentSystem, dt, t, config, schemeConfig)

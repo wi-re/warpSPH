@@ -42,6 +42,14 @@ def test_each_rhs_piece_injects_no_net_energy(Cq):
     # the viscous piece must actually be doing something, or the test proves nothing
     dvdt, dudt = out['viscous force + heating']
     assert abs((m * dudt).sum().item()) > 1e-3
+    # The public RHS's separately integrated total energy must include every
+    # internal-energy source, including the active viscous heat above.
+    from warpSPH.schemes.compressible.monaghan import compressibleSPH_Monaghan
+    update, _, state = compressibleSPH_Monaghan(res.state, res.ctx.config.dt,
+                                               res.ctx.config, res.ctx.schemeConfig)
+    expected = state.masses * ((state.velocities * update.dvdt).sum(-1) + update.dudt)
+    tolerance = 1e-6 if expected.dtype == torch.float32 else 1e-12
+    torch.testing.assert_close(update.dEdt, expected, rtol=tolerance, atol=tolerance)
 
 
 def test_read_hayfield_entropy_dissipation_conserves_energy():
