@@ -241,3 +241,34 @@ and investigate remaining medium case-level differences after the repaired
 conductivity. Keep this detailed formulation work separate from native primal
 implementation acceptance. It does not justify changing current methods,
 operator tolerances or backend defaults as part of the port.
+
+## NS-08: entropy thermal integration and reconstruction tradeoffs
+
+The user explicitly authorized a separate eight-hour compressible soundness
+investigation on 5 November. Its maintained changes and concise evidence are
+in `compressible_soundness_2026_11_05.md`; native implementation defects remain
+separate from shared method behavior. Core `08e3d86` applies relative periodic
+geometry to Warp too, resolving the captured NS-07 force bias by about 325x
+in the CPU mean-error oracle. It does not close all near-seam conditioning.
+
+The explicit experimental NonlocalThermal entropy source uses the exact
+nonlocal discrete energy derivative and conducts its conjugate temperature.
+Independent continuous-power and entropy oracles pass. Full nx256 Sedov
+energy drift is -0.2434%, -0.0748%, -0.0224% at CFL .15, .075, .0375;
+the remaining error decreases under timestep refinement. Future work can study
+a finite-step entropy/energy update with positivity and entropy guarantees,
+using fixed prescribed-energy ICs and matched accepted states. Do not restore
+SwiftLocal merely to reproduce historical trajectories or silently substitute
+the alternative into the historical method row. Gamma-three Kidder keeps its
+PressureVolume IC because the ThermalEnergy fixed-point initialization contract
+requires gamma below two.
+
+Bounded reconstructed normal velocity removes negative dissipative work in
+cold Noh for both Warp and native, but increases Gresho analytical error. Fresh
+same-formulation CRK Gresho differs by 0.503% in the error metric and 0.00425%
+in retained kinetic energy between backends; the approximately 47% historical
+error-metric change primarily reflects the method change. Further accuracy /
+admissibility tradeoffs belong here, with independent work/positivity checks
+and explicitly recorded policies. They are not evidence for bitwise historical
+backend acceptance. The full same-source outlier and performance controls are
+retained under `core/experiments/compressible-soundness-20261105/`.
