@@ -17,6 +17,13 @@ with up to a 1.7% rebuild regression retained. In-place graph snapshot ownership
 is repaired. These neighborhood-only ratios fix native numerical operators on
 both sides and do not replace the earlier whole-backend comparisons.
 
+Next-session benchmark handoff: [the retained 4K/64K/256K scheme matrix and
+resume notes](docs/native_scheme_size_profile_2026_11_05.md#resume-here-in-the-next-session).
+All 48 size/method cells are recorded with figures, commands and source/library
+receipts. CRK's blue bar includes the still-Torch Owen support controller;
+separate it from neighbor search before optimizing that chain. No further runs
+are pending from this session.
+
 Current checkpoint: [documented primal routes are a merge candidate](docs/native_frontend_merge_candidate_2026_11_05.md).
 The two implementation defects found in the compressible screen are repaired
 (`229e7b0`, `869c615`); all 30 screened native scenes now complete. No blanket

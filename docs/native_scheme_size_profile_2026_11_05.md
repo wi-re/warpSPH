@@ -88,3 +88,57 @@ library SHA256s are pinned in the external protocol. Research sources are under
 Raw runs, logs, policies and figures are under external
 `core/experiments/native-scheme-profile-20261105/`; selected figures/tables are
 in `analysis-qualified/` (initial and superseded analyses remain available).
+
+## Resume here in the next session
+
+This matrix is the retained baseline for subsequent optimization. Do not replace
+its runs with new results; create a fresh study/output root for comparisons.
+The numerical baseline is frontend `52d667c` / core `77dd7a9`; the matrix and
+initial analysis handoff are committed in frontend `2e4021e`, research `8598bb4`.
+The active branch is `codex/native-frontend-operators`, frontend worktree
+`/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`; paired core
+worktree `/tmp/warpsph-native-frontend-core`. Read applicable AGENTS.md first.
+
+Authoritative retained artifacts:
+
+- Evidence: `/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-scheme-profile-20261105/`.
+- Selected results: `analysis-qualified/summary.json`, `profile-table.csv`,
+  `detailed-stages.csv`, `scheme-stage-shares.png`, `scheme-step-times.png`.
+- Provenance/checks: `protocol.json`, `final-receipt.json`, `complete.json`,
+  `complete-refined.json`, `paired-profile-validation.json`.
+- Reproduction sources: `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend/experiments/frontend-operators/native-scheme-profile-20261105/`.
+  `entry.py`/`run.py` own policies and commands; `entry_refined.py`/`run_refined.py`
+  add the missing benchmark owner boundaries; `analyze.py` selects final results;
+  `verify.py` checks exact ordinary/profile endpoints and resolved configuration.
+  `python-wrapper.sh` preserves the environment launcher used for the campaign.
+- Source archives and exact libraries remain in the sibling evidence study
+  `native-neighborhood-20261105/retention/`, including `frontend-source.tar`,
+  `core-cooperative-source.tar` and `warpsph_native_cooperative_stable_gpu.so`.
+  The protocol records their paths/hashes. Its frozen source paths are under
+  `/tmp`; restore from the retained archives if absent, checking hashes and
+  preserving any existing directories. Raw results do not depend on `/tmp`.
+
+The user's final question identified an important interpretation and optimization
+follow-up: CRKSPH's blue bar combines adaptive support with neighbor search.
+Most of its small-size Torch/Python cost is the existing Owen support controller,
+not list construction. The measured support solve is:
+
+| Mean ms per step | 4,096 | 65,536 | 262,144 |
+| --- | ---: | ---: | ---: |
+| Native moment/validity calls | 0.161 | 0.236 | 0.497 |
+| Torch/Python support controller and submission gaps | 0.767 | 0.699 | 0.392 |
+
+There are no list rebuilds in this CRK measured window. Native support moments
+and Verlet validity run twice per step; the separate adjacency handoff costs
+about 0.010 ms. The remaining controller uses Torch LUT search/interpolation,
+FP64 table conversions, support arithmetic/clamps, reductions/convergence,
+and the host-side validity decision. Relevant owners are
+`modules/adaptiveSupport/optimalSupportOwen.py`, `owenLUT.py`, `stage.py` and
+core `radiusSearch/native/nt_verlet.py`.
+
+When optimization resumes, separate adaptive-support and search colors first;
+then isolate/fuse the support LUT/update/reduction chain using existing native
+moment outputs, retaining the numerical method, dtype behavior, validity and
+continuation contracts. This is a follow-up candidate, not an implemented fix.
+PESPH's residual core pseudoinverse dispatch is another small coverage follow-up.
+The user has ended this session; no additional runs are pending or scheduled.
