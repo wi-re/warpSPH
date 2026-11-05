@@ -171,7 +171,7 @@ The original nx256 Sedov entropy alternative converges under timestep refinement
 
 | CFL | Relative physical-energy change | Volume-weighted density L1 |
 | --- | ---: | ---: |
-| 0.15 | -0.243420% | 0.118489 |
+| 0.15 | -0.243420% | 0.118124 |
 | 0.075 | -0.0747803% | 0.112508 |
 | 0.0375 | -0.0223578% | 0.106478 |
 
