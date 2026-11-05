@@ -1,7 +1,7 @@
-"""Opt-in normal-jump minmod composition: bounded viscosity and conjugate work.
+"""Normal-jump minmod composition: bounded viscosity and conjugate work.
 
-This is an experimental reconstruction policy, separate from native Frontiere
-Limited. Check its pair contract independently of simulation pictures.
+This is distinct from published Frontiere Limited. Check its pair contract
+independently of simulation pictures and exercise the compressible default.
 """
 import torch
 import pytest
@@ -10,7 +10,9 @@ from warp.types import vector, matrix
 
 from warpSPHCore import scalar_t, KernelFunctions
 from warpSPHCore.util import castTorchToWarpAsBuiltins
-from warpSPH.configurations.moduleConfigurations.diffusionParameters import VelocityPairPolicy
+from warpSPH.configurations.moduleConfigurations.diffusionParameters import (
+    VelocityPairPolicy, buildDefaultDiffusionParamsCompressibleSPH,
+    diffusionParamsToDict, dictToDiffusionParams)
 from warpSPH.enumTypes import PESPHVariant, ViscositySwitch
 from warpSPH.modules.reconstruction import reconstructPairVelocity
 from warpSPH.modules.dissipation.rates import computeDissipationRates
@@ -68,7 +70,8 @@ def test_admissible_pair_jump_is_symmetric_bounded_and_preserves_smooth_reconstr
     vi += torch.tensor([.13,-.21],device=dev,dtype=dtype)
     vj += torch.tensor([.13,-.21],device=dev,dtype=dtype)
     native = evaluate(x,vi,vj,gi,gi,VelocityPairPolicy.Limited)
-    bounded = evaluate(x,vi,vj,gi,gi,VelocityPairPolicy.MonotoneLimited)
+    default = buildDefaultDiffusionParamsCompressibleSPH()
+    bounded = evaluate(x,vi,vj,gi,gi,VelocityPairPolicy(default.velocityPairPolicy))
     raw = ((vi-vj)*n).sum(-1)
     nativeNormal = (native*n).sum(-1)
     actual = (bounded*n).sum(-1)
@@ -83,6 +86,14 @@ def test_admissible_pair_jump_is_symmetric_bounded_and_preserves_smooth_reconstr
     # Projection changes only the normal component.
     tangent = torch.stack([-n[:,1],n[:,0]],dim=-1)
     assert torch.allclose((bounded*tangent).sum(-1),(native*tangent).sum(-1),atol=10*TOL,rtol=10*TOL)
+
+
+def test_explicit_saved_limited_policy_is_not_upgraded_by_the_new_default():
+    saved=diffusionParamsToDict(buildDefaultDiffusionParamsCompressibleSPH())
+    saved['velocityPairPolicy']='Limited'
+    restored=dictToDiffusionParams(saved)
+    assert restored.velocityPairPolicy==VelocityPairPolicy.Limited.value
+    assert diffusionParamsToDict(restored)==saved
 
 
 def test_admissible_viscosity_heats_locally_and_keeps_pair_energy_momentum_balance():

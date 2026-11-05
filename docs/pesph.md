@@ -55,8 +55,10 @@ does not qualify state-dependent adaptive stepping as symplectic.
   failed. No automatic positivity controller or energy floor is provided.
 - Native cold Noh/shearing-Noh failures, vortex/shear damping, coarse Sedov
   errors and cost relative to CRKSPH remain limitations. Opt-in
-  `velocityPairPolicy='MonotoneLimited'` improves the tested Noh positivity but
-  increases KH damping. It is not a default accuracy improvement.
+  The inherited `MonotoneLimited` compressible default improves tested Noh
+  positivity by bounding the normal jump, but can increase shear/vortex damping.
+  Explicit saved `Limited` policies retain their original behavior. This is a
+  robustness choice, not a claim of uniformly lower analytical error.
 - The shared conductivity strength multiplier is now applied correctly.
   Opt-in thermal-only Hopkins2015 conductivity has a separate signal and
   pressure limiter; it is not a momentum-viscosity selector.

@@ -49,9 +49,14 @@ CPU Warp, CUDA Warp and CUDA native, with matching statistics:
 | Post-shock density error | 0.0644094% | 0.0642521% |
 | Relative physical-energy change | +0.0043787% | +0.0043855% |
 
-This uses no thermal floor or conservation correction. The policy remains
-explicit while its complete matrix row and shear/vortex costs are investigated;
-it is not yet a default change or a blanket accuracy claim.
+This uses no thermal floor or conservation correction. The complete explicit
+policy row finishes all 15 cases. Matched-geometry controls put its additional
+Gresho velocity L1 error at 0.00358 (peak speed 1), hydrostatic maximum-pressure
+error at 0.00169 (pressure 1), and wave velocity L1 error at 7.66e-7.
+New Monaghan/PESPH configurations therefore use this bounded reconstruction;
+explicit and saved `Limited` configurations retain the original method.
+This favors admissibility and conjugate dissipative work, not uniformly lower
+analytical error. The full final-source matrix remains a separate qualification.
 
 ## Evidence and scope
 

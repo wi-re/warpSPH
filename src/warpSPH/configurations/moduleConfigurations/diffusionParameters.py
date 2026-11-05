@@ -69,9 +69,10 @@ class VelocityPairPolicy(Enum):
     * `BalsaraLimited`: `Limited` with `phi_ij` further scaled by `1 - Bbar_ij^p` (Garcia-Senz & Cabezon 2026
       Eqs. 18-19, `p = reconstructionBalsaraPower`): less reconstruction -- more dissipation -- where the flow is
       compressive (B -> 1), full reconstruction in shear (B -> 0). Their recommended AVSLRB2 is p = 2.
-    * `MonotoneLimited`: experimental composition of `Limited` with a minmod bound on its normal correction
+    * `MonotoneLimited`: composition of `Limited` with a minmod bound on its normal correction
       against the sampled normal velocity jump. Prevents a reversed/enlarged normal jump, retaining tangential
-      reconstruction. This is not the published Frontiere limiter; native/default `Limited` stays unchanged.
+      reconstruction. This is distinct from the published Frontiere limiter.
+      The compressible Monaghan/PESPH factory uses this bounded policy.
 
     Only the viscous force and its heating use it; the conductivity keeps the raw velocity.
     """
@@ -186,7 +187,15 @@ def buildDefaultDiffusionParamsCompressibleSPH():
     viscosity, Noh's post-shock density was 50 % off -- and switches off with the linear one in smooth flow) and
     the limited reconstruction of the pair velocity (`VelocityPairPolicy.Limited`), with the Rosswog (2020) switch
     as the scheme's default (`buildDefaultViscositySwitchConfigCompressibleSPH`). Before: `C_q = 0`, raw pair
-    velocity, no switch -- `scripts/av_report.py` pins that for its M0-era columns."""
+    velocity, no switch -- `scripts/av_report.py` pins that for its M0-era columns.
+
+    Since 2026-11-05 the normal jump is additionally bounded (MonotoneLimited):
+    Limited can reverse an expanding pair's sampled jump and produce negative
+    viscous heat, failing cold periodic Noh. The bound preserves conjugate work
+    and fixes that failure without a thermal floor. It can increase smooth-flow
+    damping; explicit Limited and saved configurations retain their policies.
+    See docs/compressible_soundness_2026_11_05.md for the complete-row trade-off.
+    """
     diffusionParams = DiffusionParameters()
     diffusionParams.c_s = 1
     diffusionParams.C_l = 1
@@ -201,7 +210,7 @@ def buildDefaultDiffusionParamsCompressibleSPH():
     diffusionParams.monaghanSwitch = True
     diffusionParams.correctXi = True
     diffusionParams.betaMode = BetaMode.Coupled.value
-    diffusionParams.velocityPairPolicy = VelocityPairPolicy.Limited.value
+    diffusionParams.velocityPairPolicy = VelocityPairPolicy.MonotoneLimited.value
     # the Godunov-scheme knobs (a wp.struct is zero-initialised: the `field(default=...)`s do not apply to an instance)
     diffusionParams.gaussianEta = 1.0
     diffusionParams.cubicVolume = True
