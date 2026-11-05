@@ -65,6 +65,17 @@ def computeNewSupport(target, n_h, h):
     # h_i_new = s * h
     return h_i_new
 
+def updateSupportFromPsi(table, psi, target, supports, minimum, maximum, verbose=False):
+    """Keep custom/Hermite lookups and verbose diagnostics on their reference path."""
+    from ...native import backend
+    if backend() == 'native' and type(table) is computeOwen and not verbose:
+        return table.updateSupports(psi, supports, target, minimum, maximum)
+    n_h = table.fromPsiH(psi).to(dtype=supports.dtype, device=supports.device)
+    if verbose:
+        print(f'n_h: {n_h.min()} | {n_h.max()} | {n_h.mean()}')
+    return computeNewSupport(target, n_h, supports).clamp(min=minimum*.25, max=maximum*4.)
+
+
 from .listValidation import listFits as _listFits
 
 
@@ -179,13 +190,9 @@ def evaluateOptimalSupportOwen(
             if verbose:
                 print(f'Psi: {psi_0_H.min()} | {psi_0_H.max()} | {psi_0_H.mean()}')
                 
-            n_h_i = PsiLUT_fn.fromPsiH(psi_0_H).to(dtype = particles.supports.dtype, device = particles.supports.device)
-            if verbose:
-                print(f'n_h: {n_h_i.min()} | {n_h_i.max()} | {n_h_i.mean()}')
-            
-            h = computeNewSupport(nhTarget, n_h_i, particles.supports)
+            h = updateSupportFromPsi(PsiLUT_fn, psi_0_H, nhTarget,
+                                     particles.supports, hMin, hMax, verbose)
             psis.append(psi_0_H)
-            h = h.clamp(min = hMin * 0.25, max = hMax * 4.0)
             if onGrid:
                 binding = h.max() > gridRadius
                 outgrown = binding if outgrown is None else (outgrown | binding)

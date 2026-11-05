@@ -77,7 +77,7 @@ def test_support_iteration_peak_is_checked_even_when_final_support_shrinks(monke
         result=supplied*(2 if len(visits)==0 else 1)
         visits.append(result.clone())
         return result
-    monkeypatch.setattr(owen,'computeNewSupport',supports)
+    monkeypatch.setattr(owen,'updateSupportFromPsi',supports)
     resources=CompressibleSpatialResources()
     with resources.session(coverage={(0,):(envelope,fixed)}), resource_scope('stage',key=0), resource_scope('nonlinear_solve'), resource_scope('linearization'):
         with pytest.raises(CoverageInvalidated) as caught, resource_scope('fd_probe'):

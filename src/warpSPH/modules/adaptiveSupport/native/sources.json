@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_moments/nt_support_forward.cpp",
-    "csrc_tables/nt_tables_forward.cpp"
+    "csrc_tables/nt_tables_forward.cpp",
+    "csrc_update/nt_update_forward.cpp"
   ],
   "gpu": [
     "csrc_moments/nt_support_forward.cu",
-    "csrc_tables/nt_tables_forward.cu"
+    "csrc_tables/nt_tables_forward.cu",
+    "csrc_update/nt_update_forward.cu"
   ]
 }

@@ -1,5 +1,46 @@
 # Native frontend operators: session handoff
 
+## Owen controller continuation — 5 November 2026
+
+The next pointwise increment now fuses ordinary lattice/shell Owen lookup,
+relaxation and support clamping in one module-owned CPU/CUDA/HIP operation.
+Native support moments feed it directly. The reference lookup remains available
+through the Warp frontend selection; custom/Hermite and verbose controllers
+retain their existing Torch composition. Backend defaults are unchanged.
+
+The binary search preserves right-biased ties and endpoint clamping. Lookup
+arithmetic is FP64, rounded through the moment dtype and then support dtype.
+Cached FP64 columns track public table identity and mutation versions; inference
+tables are not cached. Global min/max, convergence freezing, peak-support
+coverage, grid-outgrown flags and retry/history policy remain in Python.
+Native reverse/JVP requests reject explicitly.
+
+Focused FP32 CUDA qualification passes 106 cases, covering the new controller,
+support operators, clamps, CRK energy/work and checkpoint continuation. The
+selected FP64 CPU suite passes with expected device/reference skips. The new
+oracle also exercises all FP32/FP64 moment/support dtype combinations, ties,
+out-of-range and nonfinite moments, empty arrays and table mutation. Caller
+stream/graph replay and complete multi-iteration CRK steps pass. The existing
+peak-coverage regression now intercepts the shared controller update hook, so
+its grow-then-shrink/renewal invariant also exercises native routing. All three
+adaptive-support GPU units compile for HIP gfx942; this is compile-only coverage.
+
+Matched 4,096-particle CRK controls (two repetitions, 10 warmup + 40 accepted
+steps, fixed native moments/forces/search) show +0.07% median step change with
+one CPU thread and -0.39% with four threads. The one-thread paired changes range
+from -0.57% to +0.72%; no CPU speedup is established. An unrelated GPU simulation
+was active during these CPU calls. Initial states/order/clocks match; final
+fields pass the existing 3e-6 / 3e-7 bounds. No tolerance changed.
+
+GPU timing is pending an idle device; CUDA correctness above is distinct from
+performance qualification. The maintained core stage plot now separates
+`Adaptive support` and `Neighbor search`. Existing profile results are preserved.
+Fresh evidence is under external `core/experiments/native-owen-controller-20261105-r1/`;
+reproduction sources are in the research repository under
+`experiments/frontend-operators/owen-controller-20261105/`. Read that study's
+protocol and progress before resuming. Reduction fusion is a later measured
+increment; no complete native-controller or GPU-speedup claim is made here.
+
 Status, 5 November 2026: implemented on `codex/native-frontend-operators` from
 frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
 native primal routes. See [the coverage and qualification ledger](docs/native_frontend_operators.md)

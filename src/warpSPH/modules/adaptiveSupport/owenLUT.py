@@ -72,7 +72,32 @@ class computeOwen:
         LUTorch = [n_h, [psi[:,dim-1]], [psiH[:,dim-1]], [N_H[:,dim-1]]]
         self.LUT = LUTorch
         self.dim = dim
+        self._nativeSupportTables = {}
         
+    def updateSupports(self, psiH, supports, target, minimum, maximum):
+        """Cache only the two FP64 columns used by the native support update.
+
+        Track tensor identity and mutation versions so editing a public LUT
+        cannot leave stale device columns. Inference tensors are not cached.
+        """
+        from .native.nt_update import update
+        from warpSPHCore.native._checks import check_execution
+        column = self.dim - 1 if len(self.LUT[2]) == 3 else 0
+        values, knots = self.LUT[0], self.LUT[2][column]
+        check_execution(values, knots)
+        cacheable = not (values.is_inference() or knots.is_inference())
+        entry = self._nativeSupportTables.get(psiH.device) if cacheable else None
+        if (entry is None or entry[0] is not values or entry[1] is not knots or
+                entry[2:4] != (values._version, knots._version)):
+            columns = tuple(t.to(device=psiH.device, dtype=torch.float64).contiguous()
+                            for t in (knots, values))
+            if cacheable:
+                self._nativeSupportTables[psiH.device] = (
+                    values, knots, values._version, knots._version, columns)
+        else:
+            columns = entry[4]
+        return update(psiH, supports, *columns, target, minimum, maximum)
+
     def __call__(self, psiH_):
         return interpolateLUT(self.LUT, self.dim, which = 'n_h', psiH = psiH_.to(torch.float64)).to(dtype = psiH_.dtype, device = psiH_.device)
     
