@@ -23,9 +23,11 @@ The 5 November fluid continuation completes the full Sun delta+ row: eight
 supported original-resolution cases on native-both and fresh all-Warp, with
 seven unsupported slots retained. All 16 calls pass completion, finite-state,
 mass and actual-dispatch checks. See [the full row and measured-reference
-scores](docs/delta_plus_fluid_matrix_2026_11_05.md). Sloshing retains material
-backend differences while native has a lower experimental pressure-trace error;
-their numerical cause remains open. The wider fluid matrix is still incomplete.
+scores](docs/delta_plus_fluid_matrix_2026_11_05.md). The user accepted this native
+row on 5 November: keep the implementation. Sloshing has a lower experimental
+pressure-trace error and visually reduced late oscillations. Attribution of
+remaining backend differences is retained as non-blocking NS-10; no universal
+accuracy claim follows. The wider fluid matrix is still incomplete.
 
 The completed eight-hour compressible numerical investigation is recorded in
 [the concise compressible continuation](docs/compressible_soundness_2026_11_05.md).

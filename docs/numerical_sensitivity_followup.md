@@ -343,6 +343,13 @@ and numerical tolerances remain unchanged. This item records unresolved
 attribution questions; it does not establish that a backend difference is either
 an implementation defect or harmless numerical sensitivity.
 
+The user accepted the native outcome for this tested delta+ row on 5 November.
+Keep the implementation: the measured sloshing pressure-trace error is lower and
+late oscillations look reduced, although no separate oscillation metric was
+computed. Detailed attribution below is optional and non-blocking for this row's
+acceptance. Neither chaotic amplification nor universal native superiority is
+established by these observations.
+
 Marrone reaches t=2.45 with identical primary initial fields and zero mass
 drift. Native/fresh-Warp final kinetic energy differs by -1.03752%; the
 time-integrated relative L2 energy-history difference is 1.24124%. A brief
@@ -369,8 +376,9 @@ conversion of a boundary density; the fluid probe is a different spatial
 observation. Their opposite first-impact changes exclude a single constant
 pressure-scale explanation, without localizing the numerical cause.
 
-Next: retain common accepted states before the first sloshing impact and replay
-boundary density/EOS, surface classification, both frozen diffusion rates,
+If this follow-up is resumed, retain common accepted states before the first
+sloshing impact and replay boundary density/EOS, surface classification, both
+frozen diffusion rates,
 pressure force and accepted-step shifting independently. Keep CSR, input
 particles, kinds/materials and stage ownership identical. Verify native pair
 physics and masks against independent small oracles before assigning remaining

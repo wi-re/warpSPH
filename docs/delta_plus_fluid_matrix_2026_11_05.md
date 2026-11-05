@@ -2,8 +2,12 @@
 
 All eight supported full-resolution CUDA cases complete on native core + frontend
 and fresh all-Warp. Seven unsupported slots retain their original declarations.
-This is completion and derived-metric evidence; the sloshing pressure differences
-and impact-history excursions remain unresolved backend discrepancies.
+The user accepted this native delta+ outcome on 5 November: keep the implementation
+for the tested row. Sloshing has a lower measured pressure-trace error and visually
+reduced late oscillations; matching Warp trajectories is not an acceptance gate.
+The oscillation reduction is a visual observation, not a separately quantified
+metric. The cause of the remaining impact-history differences is unestablished;
+detailed attribution remains a non-blocking numerical follow-up (NS-10).
 No production code, numerical tolerance, physical preset or outcome-driven setting
 was changed for this study. Native SPH remains mixed execution.
 
@@ -43,8 +47,9 @@ Hydrostatic/wedge use the established worst normalized rest-state diagnostic.
 Native sloshing is closer to the experimental pressure trace than fresh Warp
 (138.76% versus 157.36% error), while both errors remain large. Marrone scores
 (33.19% versus 32.99%) are close relative to the coarse experimental reference.
-Backend discrepancies therefore warrant attribution without assuming Warp is
-an exact physical solution. The scalar diagnostics below are complementary.
+These results support keeping native within this tested scope without assuming
+Warp is an exact physical solution or native is universally more accurate.
+The scalar diagnostics below are complementary.
 
 ## Derived-value backend differences
 
@@ -108,10 +113,12 @@ positions, ruling out a stale sensor index in that run. Large differences in bot
 estimators remain material; opposite changes in the two estimators are not a
 single pressure-scale mismatch. Their numerical cause is not established.
 
-Next attribution should capture common accepted states before the first sloshing
-impact and replay boundary density/EOS, surface classification, diffusion,
-pressure force and shifting separately. Preserve this unresolved question instead
-of calling all impact differences harmless chaos or tightening historical matching.
+Optional future attribution can capture common accepted states before the first
+sloshing impact and replay boundary density/EOS, surface classification, diffusion,
+pressure force and shifting separately. This belongs to NS-10 and does not block
+acceptance of this row. Chaotic amplification is a possible explanation, not an
+established cause. Acceptance does not extend to unsupported routes or other
+methods' fluid rows.
 
 ## Retained evidence
 

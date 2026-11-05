@@ -14,10 +14,12 @@ The [full Sun delta+ fluid row](delta_plus_fluid_matrix_2026_11_05.md) now
 completes all eight supported original-resolution CUDA cases on native-both
 and fresh all-Warp, with seven unsupported slots retained. All 16 calls pass
 completion, finite-state, mass and dispatch checks. Established experimental
-and analytical scores are reported separately from backend differences;
-sloshing's material discrepancies remain open. This does not complete the
-other methods' fluid rows. Detailed impact attribution is retained as NS-10
-in the separate numerical follow-up.
+and analytical scores are reported separately from backend differences. The user
+accepted this native row on 5 November: keep the implementation. Sloshing has a
+lower experimental pressure-trace error and visually reduced late oscillations;
+detailed impact attribution is retained as non-blocking NS-10 in the separate
+numerical follow-up. This does not complete other methods' fluid rows or establish
+that native is universally more accurate.
 
 ## Qualified CRK force/work increment
 
