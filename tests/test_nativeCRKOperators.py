@@ -283,12 +283,12 @@ def test_coincident_and_half_periodic_pair_geometry(separation):
 
 
 @pytest.mark.parametrize('dim', [1, 2, 3])
-def test_periodic_reverse_kernel_uses_its_own_distance(dim):
-    """Wrapping can round the forward displacement to zero but not its reverse.
+def test_periodic_close_pair_preserves_force_and_compatible_work(dim):
+    """A sub-half-box-ulp pair retains both opposite displacements.
 
-    Pin that geometry analytically and differentiate Wendland C2 independently.
-    The reverse kernel must use its own radius, including the normalization
-    floor, in force, raw heating and recomputed compatible work.
+    Differentiate Wendland C2 independently, retaining the normalization floor
+    in force, raw heating and recomputed compatible work. Legacy wrapping erased
+    the forward displacement and halved this pair's pressure force.
     """
     dtype = get_torch_precision()
     ctx, e = fixture(dim, dtype, equal=True)
@@ -318,13 +318,13 @@ def test_periodic_reverse_kernel_uses_its_own_distance(dim):
     offsets[:2] = offsets.new_tensor([0, 1])
     ctx = replace(ctx, adjacency=AdjacencyList(None, ids, counts, offsets, n, n, numEdges=2))
 
-    # Rounded forward/reverse displacements are 0/-delta, so only the reverse
-    # gradient contributes. q=1/2 and x/max(|x|, eps)=-delta/eps there.
+    # Both directional gradients contribute: q=1/2 and the normalization
+    # x/max(|x|, eps) is +/-delta/eps.
     C = (1.25, 7/math.pi, 21/(2*math.pi))[dim-1]
     power = 3 if dim == 1 else 4
     epsilon = 1e-7 if dtype == torch.float32 else 1e-15
     volume = float(ctx.corrections.volumes[0][0])
-    magnitude = C*power*(power+1)*.5**power/h**(dim+1)*delta/epsilon*volume**2
+    magnitude = 2*C*power*(power+1)*.5**power/h**(dim+1)*delta/epsilon*volume**2
     expected = torch.zeros_like(e['queryVelocities'])
     expected[:2, 0] = expected.new_tensor([magnitude, -magnitude])
     heating = torch.zeros_like(q.masses)

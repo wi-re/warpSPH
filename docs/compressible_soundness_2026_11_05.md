@@ -1,0 +1,56 @@
+# Compressible numerical soundness continuation
+
+The user authorized this investigation after the clean frontend `890904b` /
+core `942c751` checkpoint. The window is 5 November, 00:11–08:11 UTC.
+Native implementation qualification remains separate from method improvements.
+Historical particle equality is diagnostic, not the acceptance target.
+
+## Qualified increments
+
+- Frontend `c87fd92`: Monaghan's integrated total-energy derivative now includes
+  the viscous heating already present in its internal-energy derivative. The
+  active-heating regression checks the per-particle derivative identity.
+- Paired core `08e3d86`: Warp and native/frontend geometry wrap relative
+  displacements without add-half/subtract cancellation. The half-box convention
+  is preserved. The frontend CRK close-pair oracle now expects both directional
+  gradients; the old arithmetic erased one and halved this pressure force.
+  No operator tolerance was relaxed.
+
+On identical stored FP32 Sod inputs and CSR, the independent long-double
+pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp
+on the same CPU. Native CPU is **0.0000369455** with either version on this state.
+Tests additionally cover the half-box predecessor, translated images, tiny
+separations and piecewise derivatives in FP32/FP64 on CPU/CUDA. HIP runtime is
+not qualified by these NVIDIA runs.
+
+## Monaghan: shared cold-Noh failure
+
+The original full-resolution row completes 14 admissible cases, including
+274,625-particle 3D Sedov. Periodic Noh reaches its endpoint with negative
+internal energy. Fresh all-Warp reproduces its first violation at
+`t=0.000121` and final statistics to roundoff: this is a shared method issue.
+The expanding periodic seam develops negative conjugate viscous heating when
+the default `Limited` reconstruction reverses the sampled normal velocity jump.
+
+The existing opt-in `MonotoneLimited` normal-jump bound completes full Noh on
+CPU Warp, CUDA Warp and CUDA native, with matching statistics:
+
+| Noh quantity | Default Limited | MonotoneLimited |
+| --- | ---: | ---: |
+| Minimum specific internal energy | -2.5850e-5 | +7.2357e-9 |
+| Post-shock density error | 0.0644094% | 0.0642521% |
+| Relative physical-energy change | +0.0043787% | +0.0043855% |
+
+This uses no thermal floor or conservation correction. The policy remains
+explicit while its complete matrix row and shear/vortex costs are investigated;
+it is not yet a default change or a blanket accuracy claim.
+
+## Evidence and scope
+
+Raw states, per-step histories, source archives, library hashes, failure receipts
+and figures: external `core/experiments/compressible-soundness-20261105/`.
+Reproduction sources: external research repository,
+`experiments/frontend-operators/compressible-soundness-20261105/`.
+Every matrix case starts from fresh seeded initial conditions. Failed states
+never feed another case. These diagnostic calls are numerical qualification;
+their recorded wall times are not matched, uninstrumented performance evidence.

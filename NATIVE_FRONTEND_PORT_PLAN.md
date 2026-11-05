@@ -10,10 +10,12 @@ The two implementation defects found in the compressible screen are repaired
 (`229e7b0`, `869c615`); all 30 screened native scenes now complete. No blanket
 full-matrix, native-AD or fully-native-whole-solver qualification is implied.
 
-Current priority: close supported native primal implementation failures and
-investigate material discrepancies, then leave a scoped merge candidate.
-Detailed numerical stability research follows that implementation checkpoint. Numerical sensitivity and shared
-formulation research are recorded separately in
+Current priority, resumed 5 November: the user authorized eight hours of
+compressible numerical investigation after the committed merge-candidate
+checkpoint. Work method by method and case by case, fix actual failures first,
+and prefer independently sound arithmetic over historical agreement. See
+[the concise compressible continuation](docs/compressible_soundness_2026_11_05.md).
+Numerical sensitivity and shared formulation research remain recorded separately in
 [the numerical sensitivity follow-up](docs/numerical_sensitivity_followup.md).
 They do not replace native qualification or waive unexplained native failures.
 Historical ACSPH trajectories are contextual evidence, not a main parity target.
