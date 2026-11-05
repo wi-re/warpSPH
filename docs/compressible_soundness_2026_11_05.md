@@ -30,6 +30,15 @@ Historical particle equality is diagnostic, not the acceptance target.
   shared native/Warp implementations pass CPU/CUDA FP32/FP64 controls, existing
   conservation checks and Warp finite-difference derivatives. The optional
   time-centred energy velocity is represented as its acceleration increment.
+- Inutsuka Gaussian volume moments use an orthogonal Hermite expansion:
+  `E[V²] = a0² + a1² + 2 a2² + 6 a3²`. This is the same polynomial
+  interpolation and Gaussian integral, with a nonnegative sum of squares and
+  dimensionless coefficients. It removes avoidable `s^-3`/`h^6` range loss.
+  Force and work apply mass and displacement/support ratios before forming a
+  second inverse length. Independent quadrature, extreme length-unit controls,
+  full CPU/CUDA FP32/FP64 pair families and Warp derivative checks pass.
+  Cubic interpolation is explicitly enabled in the native regression suite;
+  its bare parameter struct otherwise selects the linear fallback.
 
 On identical stored FP32 Sod inputs and CSR, the independent long-double
 pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp

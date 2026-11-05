@@ -14,7 +14,7 @@ def prepare(dim,dtype=DTYPE,widths=None):
 
 def calls(ctx,e,solver=0,limiter=1,order=2):
     q=ctx.query;dim=ctx.domain.dim
-    p=DiffusionParameters();p.riemannSolver=solver;p.stateLimiter=limiter;p.riemannReconstruction=True
+    p=DiffusionParameters();p.riemannSolver=solver;p.stateLimiter=limiter;p.riemannReconstruction=True;p.cubicVolume=True
     p.reconstructionEtaCrit=.2;p.reconstructionEtaFold=.1;p.shockSwitchC=.5;p.timeCentredEnergy=True
     h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
     common=dict(queryParticles=q,operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency)
@@ -83,7 +83,7 @@ def test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame(monkeypatc
     ctx,e=prepare(2);q=ctx.query
     q.kinds.zero_();q.densities.fill_(1)
     p=DiffusionParameters();p.riemannSolver=solver;p.stateLimiter=1
-    p.riemannReconstruction=True;p.reconstructionEtaCrit=.2;p.reconstructionEtaFold=.1
+    p.riemannReconstruction=True;p.cubicVolume=True;p.reconstructionEtaCrit=.2;p.reconstructionEtaFold=.1
     h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
     base=dict(queryParticles=q,operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency)
     # All sampled velocities are identical in both frames, so the boost adds
@@ -106,3 +106,33 @@ def test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame(monkeypatc
         tolerance=3e-5 if DTYPE==torch.float32 else 3e-11
         for a,b in zip(*outputs):
             torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)
+
+
+def test_inutsuka_pair_moments_remain_finite_in_small_length_units(monkeypatch):
+    ctx,e=prepare(1);q=ctx.query
+    p=DiffusionParameters();p.riemannSolver=0;p.stateLimiter=1
+    p.riemannReconstruction=True;p.cubicVolume=True
+    scale=2.**(-250 if DTYPE==torch.float64 else -35)
+    h=q.supports/3.;G=torch.stack((q.positions*.07,q.positions*.13),1).contiguous()
+    results=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
+        pair=[]
+        for length in (1.,scale):
+            state=replace(q,positions=q.positions*length,supports=q.supports*length,masses=q.masses*length)
+            domain=replace(ctx.domain,min=ctx.domain.min*length,max=ctx.domain.max*length)
+            common=dict(queryParticles=state,operationProperties=ctx.properties,domain=domain,adjacency=ctx.adjacency)
+            # Prescribed same-sign axis derivatives keep the cubic branch
+            # active; a Gaussian sum can legitimately choose its linear fallback.
+            grad=torch.full_like(q.positions,.1)/length
+            out=computeInutsukaWarp(**common,
+                params=p,gamma=1.4,order=2,queryVelocities=e['queryVelocities'],queryPressures=e['queryPressures'],
+                queryVelocityTensor=e['queryVelocityTensor']/length,queryStateGradients=G/length,
+                gradRho=grad,gaussianH=h*length,cubic=True)
+            pair.append(tuple(v*length for v in out))
+        tolerance=6e-5 if DTYPE==torch.float32 else 3e-11
+        for a,b in zip(*pair):
+            assert torch.isfinite(b).all()
+            torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)
+        results.append(pair[1])
+    for a,b in zip(*results):torch.testing.assert_close(a,b,rtol=tolerance,atol=tolerance)

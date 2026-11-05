@@ -186,23 +186,25 @@ def inutsukaVolumes(
     """`(V_ij^2(h), s*(h))` of the specific-volume interpolant along the pair axis (`s = |x_ij|`, `dVi = V'_i`, `dVj = V'_j` the axis derivatives at the two
     ends). Cubic Hermite unless `cubic` is off or the two end derivatives disagree in sign (Inutsuka 2002 §3.1.2, which falls back to the linear
     interpolant there to avoid over- and undershoot)."""
-    A = scalar_t(0.0)
-    B = scalar_t(0.0)
-    dV = Vi - Vj
-    C = dV / s
-    D = scalar_t(0.5) * (Vi + Vj)
-    if cubic and dVi * dVj >= scalar_t(0.0):
-        A = -scalar_t(2.0) * dV / (s * s * s) + (dVi + dVj) / (s * s)
-        B = scalar_t(0.5) * (dVi - dVj) / s
-        C = scalar_t(1.5) * dV / s - scalar_t(0.25) * (dVi + dVj)
-        D = scalar_t(0.5) * (Vi + Vj) - scalar_t(0.125) * (dVi - dVj) * s
-    h2 = h * h
-    h4 = h2 * h2
-    h6 = h4 * h2
-    V2 = (scalar_t(15.0 / 64.0) * h6 * A * A + scalar_t(3.0 / 16.0) * h4 * (scalar_t(2.0) * A * C + B * B)
-          + scalar_t(0.25) * h2 * (scalar_t(2.0) * B * D + C * C) + D * D)
-    sNum = scalar_t(15.0 / 32.0) * h6 * A * B + scalar_t(3.0 / 8.0) * h4 * (A * D + B * C) + scalar_t(0.5) * h2 * C * D
-    return V2, sNum / V2
+    # Expand V((h/2) z) in probabilists' Hermite polynomials, z~N(0,1).
+    # Their orthogonality makes E[V^2] a sum of squares and avoids dimensional
+    # 1/s^3 coefficients and h^6 products with avoidable range loss.
+    ratio = scalar_t(0.5) * (h / s)
+    difference = Vi - Vj
+    a3 = scalar_t(0.0)
+    a2 = scalar_t(0.0)
+    a1 = difference * ratio
+    a0 = scalar_t(0.5) * Vi + scalar_t(0.5) * Vj
+    if cubic and ((dVi >= scalar_t(0.0) and dVj >= scalar_t(0.0)) or (dVi <= scalar_t(0.0) and dVj <= scalar_t(0.0))):
+        slopeSum = dVi * s + dVj * s
+        slopeDifference = dVi * s - dVj * s
+        a3 = (-scalar_t(2.0) * difference + slopeSum) * ratio * ratio * ratio
+        a2 = scalar_t(0.5) * slopeDifference * ratio * ratio
+        a1 = (scalar_t(1.5) * difference - scalar_t(0.25) * slopeSum) * ratio + scalar_t(3.0) * a3
+        a0 = a0 - scalar_t(0.125) * slopeDifference + a2
+    V2 = scalar_t(6.0) * a3 * a3 + scalar_t(2.0) * a2 * a2 + a1 * a1 + a0 * a0
+    mixed = a0 * a1 + scalar_t(2.0) * a1 * a2 + scalar_t(6.0) * a2 * a3
+    return V2, h * (mixed / V2)
 
 
 @wp.func
@@ -323,9 +325,13 @@ def inutsuka_Func_Adjacency(
             pStar, uStar = riemannStarState(params.riemannSolver, rhoL, uL, PL, rhoR, uR, PR, gamma)
 
             # sum over the two halves of the integration volume: grad_x W(x, sqrt2 h) = -x/h^2 W
-            K = V2i * wi / (hGi * hGi) + V2j * wj / (hGj * hGj)
-            acc += mj * pStar * K * x_ij
-            work += mj * pStar * (uStar - wp.dot(vEnergy_i, n)) * K * r
+            # Apply the mass and one displacement/support ratio before the
+            # second inverse length: the dimensional K alone may overflow
+            # although its force and conjugate work are representable.
+            leftKernel = (mj * wi) * (V2i / hGi)
+            rightKernel = (mj * wj) * (V2j / hGj)
+            acc += pStar * (leftKernel * (x_ij / hGi) + rightKernel * (x_ij / hGj))
+            work += pStar * (uStar - wp.dot(vEnergy_i, n)) * (leftKernel * (r / hGi) + rightKernel * (r / hGj))
     return acc, work
 
 

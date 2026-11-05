@@ -98,3 +98,18 @@ def test_uniformVolumeAndTheSignFallback():
     # end derivatives of opposite sign: the cubic would over- and undershoot, the linear interpolant is used (Inutsuka 2002 §3.1.2)
     row = (1.0, 1.4, 0.8, -1.1, 0.12, 0.09)
     np.testing.assert_allclose(volumes([row], cubic=True), volumes([row], cubic=False), rtol=TOL)
+
+
+@pytest.mark.parametrize('cubic',[False,True])
+@pytest.mark.parametrize('large',[False,True])
+def test_moments_do_not_overflow_when_length_units_change(cubic,large):
+    # Scaling lengths and inverse-scaling their derivatives leaves the volume
+    # distribution invariant. Dimensional cubic coefficients need not fit in
+    # scalar_t even when both requested moments are readily representable.
+    scale=2.**((600 if FLOAT64 else 80)if large else(-250 if FLOAT64 else -35))
+    base=np.asarray(CASES+[(1.0,1.4,.8,-1.1,.12,.09)],dtype=NP)
+    scaled=base.copy();scaled[:,2:4]/=scale;scaled[:,4:6]*=scale
+    expected=volumes(base,cubic=cubic);got=volumes(scaled,cubic=cubic)
+    assert np.isfinite(got).all()
+    np.testing.assert_allclose(got[:,0],expected[:,0],rtol=TOL*10)
+    np.testing.assert_allclose(got[:,1]/scale,expected[:,1],rtol=TOL*10,atol=TOL)

@@ -11,11 +11,20 @@ struct Parameters{double gamma,normalization,width,half_dt,eta_crit,eta_fold,sho
 struct Buffers{Tensors fields,outputs;Parameters p;int64_t row_start;};
 template<class T,int D>SPH_HD T gaussian(T r2,T h){return std::pow(T(3.141592653589793)*h*h,-T(.5)*T(D))*std::exp(-r2/(h*h));}
 template<class T>SPH_HD void volumes(T vi,T vj,T di,T dj,T s,T h,bool cubic,T& v2,T& star){
- T A=T(0),B=T(0),diff=vi-vj,C=diff/s,E=T(.5)*(vi+vj);
- if(cubic&&di*dj>=T(0)){A=-T(2)*diff/(s*s*s)+(di+dj)/(s*s);B=T(.5)*(di-dj)/s;C=T(1.5)*diff/s-T(.25)*(di+dj);E=T(.5)*(vi+vj)-T(.125)*(di-dj)*s;}
- const T h2=h*h,h4=h2*h2,h6=h4*h2;
- v2=T(15.0/64.0)*h6*A*A+T(3.0/16.0)*h4*(T(2)*A*C+B*B)+T(.25)*h2*(T(2)*B*E+C*C)+E*E;
- star=(T(15.0/32.0)*h6*A*B+T(3.0/8.0)*h4*(A*E+B*C)+T(.5)*h2*C*E)/v2;
+ // Orthogonal Gaussian moments: no dimensional cubic powers or signed
+ // cross-term cancellation in the nonnegative mean-square volume.
+ const T ratio=T(.5)*(h/s),difference=vi-vj;
+ T a3=T(0),a2=T(0),a1=difference*ratio,a0=T(.5)*vi+T(.5)*vj;
+ if(cubic&&((di>=T(0)&&dj>=T(0))||(di<=T(0)&&dj<=T(0)))){
+  const T slope_sum=di*s+dj*s,slope_difference=di*s-dj*s;
+  a3=(-T(2)*difference+slope_sum)*ratio*ratio*ratio;
+  a2=T(.5)*slope_difference*ratio*ratio;
+  a1=(T(1.5)*difference-T(.25)*slope_sum)*ratio+T(3)*a3;
+  a0=a0-T(.125)*slope_difference+a2;
+ }
+ v2=T(6)*a3*a3+T(2)*a2*a2+a1*a1+a0*a0;
+ const T mixed=a0*a1+T(2)*a1*a2+T(6)*a2*a3;
+ star=h*(mixed/v2);
 }
 template<class T,int D,int Mode>struct Operator{
  RowArgs<T,D> a;const T* f[FIELDS];T *vector,*scalar;Parameters p;int64_t row_start;
@@ -31,9 +40,9 @@ template<class T,int D,int Mode>struct Operator{
    const T rhoi=f[QRHO][i],rhoj=f[RRHO][j],Pi=f[QP][i],Pj=f[RP][j],gamma=T(p.gamma);
    // Keep reconstruction and star work in particle i's sampled rest frame.
    T ui=T(0),uj=T(0),energy=T(0);for(int d=0;d<D;++d){n[d]=dx[d]/(r+T(1e-14)*a.qh[i]);uj+=(f[RVEL][j*D+d]-f[QVEL][i*D+d])*n[d];if(p.centred&&p.half_dt>0)energy+=T(p.half_dt)*f[QACC][i*D+d]*n[d];}
-   T right=ui,left=uj,rhoR=rhoi,rhoL=rhoj,PR=Pi,PL=Pj,interface=T(0),K=T(0);
+   T right=ui,left=uj,rhoR=rhoi,rhoL=rhoj,PR=Pi,PL=Pj,interface=T(0),kernel_i=T(0),kernel_j=T(0);
    if constexpr(Mode==2){const T hi=f[QH][i],hj=f[RH][j],wi=r2<T(18)*hi*hi?gaussian<T,D>(r2,T(1.4142135623730951)*hi):T(0),wj=r2<T(18)*hj*hj?gaussian<T,D>(r2,T(1.4142135623730951)*hj):T(0);if(wi+wj<=T(0))return;
-    const T vi=T(1)/rhoi,vj=T(1)/rhoj;T di=T(0),dj=T(0);for(int d=0;d<D;++d){di-=n[d]*f[QGRHO][i*D+d]*vi*vi;dj-=n[d]*f[RGRHO][j*D+d]*vj*vj;}T vi2,vj2,si,sj;volumes(vi,vj,di,dj,r,hi,p.cubic,vi2,si);volumes(vi,vj,di,dj,r,hj,p.cubic,vj2,sj);T star=T(.5)*(si+sj);if(p.clamp)star=riemann::max(riemann::min(star,T(.5)*r),-T(.5)*r);interface=star/r;K=vi2*wi/(hi*hi)+vj2*wj/(hj*hj);
+    const T vi=T(1)/rhoi,vj=T(1)/rhoj;T di=T(0),dj=T(0);for(int d=0;d<D;++d){di-=n[d]*f[QGRHO][i*D+d]*vi*vi;dj-=n[d]*f[RGRHO][j*D+d]*vj*vj;}T vi2,vj2,si,sj;volumes(vi,vj,di,dj,r,hi,p.cubic,vi2,si);volumes(vi,vj,di,dj,r,hj,p.cubic,vj2,sj);T star=T(.5)*(si+sj);if(p.clamp)star=riemann::max(riemann::min(star,T(.5)*r),-T(.5)*r);interface=star/r;kernel_i=(a.mass[j]*wi)*(vi2/hi);kernel_j=(a.mass[j]*wj)*(vj2/hj);
    }
    if(p.order>=2){
     if constexpr(Mode==1){if(p.state_limiter==0){     const T phi=dissipation::pair_phi<T,D>(f[QJ]+i*D*D,f[RJ]+j*D*D,dx,a.qh[i],a.rh[j],T(p.eta_crit),T(p.eta_fold),p.ratio_limiter);right=left=T(0);
@@ -47,7 +56,7 @@ template<class T,int D,int Mode>struct Operator{
    }
    const auto star=riemann::star(p.solver,rhoL,left,PL,rhoR,right,PR,gamma);
    if constexpr(Mode==1){T w,gi,gj;kernel_pair_value<T,D>(r,a.qh[i],a.kernel,w,gi);kernel_pair_value<T,D>(r,a.rh[j],a.kernel,w,gj);const T radial=T(p.normalization)*warp_compat::gradient_scale(r);T dot=T(0);for(int d=0;d<D;++d){const T force=(gi*radial*dx[d])/(rhoi*rhoi)+(gj*radial*dx[d])/(rhoj*rhoj);sum.values[d]-=a.mass[j]*star.pressure*force;dot+=n[d]*force;}sum.values[D]-=a.mass[j]*star.pressure*(star.velocity-energy)*dot;
-   }else{for(int d=0;d<D;++d)sum.values[d]+=a.mass[j]*star.pressure*K*dx[d];sum.values[D]+=a.mass[j]*star.pressure*(star.velocity-energy)*K*r;}
+   }else{const T hi=f[QH][i],hj=f[RH][j];for(int d=0;d<D;++d)sum.values[d]+=star.pressure*(kernel_i*(dx[d]/hi)+kernel_j*(dx[d]/hj));sum.values[D]+=star.pressure*(star.velocity-energy)*(kernel_i*(r/hi)+kernel_j*(r/hj));}
   }
  }
  SPH_HD void finish(int64_t i,const neighborhood::Sums<T,D+1>& sum)const{for(int d=0;d<D;++d)vector[i*D+d]=sum.values[d];scalar[i]=sum.values[D];}
