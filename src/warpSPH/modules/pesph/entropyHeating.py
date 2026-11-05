@@ -30,7 +30,21 @@ def entropyEnergyGradient(state, pressure, config, gamma, adjacency=None):
         return derivative
 
 
-def entropyHeatingRate(state, pressure, heating, config, scheme, adjacency=None):
-    if scheme.entropyHeating=='NonlocalPower':
-        return state.masses*heating/entropyEnergyGradient(state,pressure,config,scheme.gamma,adjacency)
+def entropyTemperature(state, energyGradient):
+    """Energy-conjugate temperature theta=A*dU/dA/m (in specific-energy units).
+
+    Euler's homogeneous-function identity gives sum(m*theta)=U. Symmetric
+    positive conduction of theta conserves energy and increases the discrete
+    entropy sum(m*log(A)/(gamma-1)); conduction of derived u need not do both.
+    """
+    theta=state.entropies*energyGradient/state.masses
+    requirePositive(theta,'energy-conjugate entropy temperature')
+    return theta
+
+
+def entropyHeatingRate(state, pressure, heating, config, scheme, adjacency=None, *, energyGradient=None):
+    if scheme.entropyHeating in ('NonlocalPower','NonlocalThermal'):
+        derivative=(entropyEnergyGradient(state,pressure,config,scheme.gamma,adjacency)
+                    if energyGradient is None else energyGradient)
+        return state.masses*heating/derivative
     return (scheme.gamma-1)*pressure.thermodynamicDensity.pow(1-scheme.gamma)*heating

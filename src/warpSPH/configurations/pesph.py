@@ -27,8 +27,8 @@ class PESPHConfig(CompressibleSPHConfig):
         super().validate(config)
         if not isinstance(self.variant, PESPHVariant):
             raise ValueError('PESPH variant must be a PESPHVariant')
-        if self.entropyHeating not in ('Guarded', 'SwiftLocal', 'NonlocalPower'):
-            raise ValueError('PESPH entropyHeating must be Guarded, SwiftLocal or NonlocalPower')
+        if self.entropyHeating not in ('Guarded', 'SwiftLocal', 'NonlocalPower', 'NonlocalThermal'):
+            raise ValueError('PESPH entropyHeating must be Guarded, SwiftLocal, NonlocalPower or NonlocalThermal')
         if self.variant is PESPHVariant.PressureEntropy and self.dissipation and self.entropyHeating == 'Guarded':
             raise ValueError('PESPH pressure-entropy dissipation is not validated; set dissipation=False for adiabatic A')
 
@@ -37,6 +37,17 @@ class PESPHConfig(CompressibleSPHConfig):
                 raise ValueError('PESPH NonlocalPower is an experimental entropy source only')
             if self.diffusionParams.thermalConductivity != 0:
                 raise ValueError('PESPH NonlocalPower requires conductivity off; heat transport is not validated')
+        if self.entropyHeating == 'NonlocalThermal':
+            from .moduleConfigurations.diffusionParameters import ViscosityTerms, VelocityPairPolicy
+            if self.variant is not PESPHVariant.PressureEntropy:
+                raise ValueError('PESPH NonlocalThermal requires the entropy variant')
+            if (self.diffusionParams.thermalConductivity != 0 and
+                self.diffusionParams.thermalConductivityTerm != ViscosityTerms.Price2008.value):
+                raise ValueError('PESPH NonlocalThermal requires symmetric positive Price2008 conductivity')
+            if self.diffusionParams.velocityPairPolicy not in (VelocityPairPolicy.Raw.value, VelocityPairPolicy.MonotoneLimited.value):
+                raise ValueError('PESPH NonlocalThermal requires Raw or MonotoneLimited dissipative pair work')
+            if self.viscositySwitchParams.scheme not in (ViscositySwitch.NoneSwitch, ViscositySwitch.CullenDehnen2010):
+                raise ValueError('PESPH NonlocalThermal requires a switch without an additional thermal source')
         if self.entropyInitialization not in ('PressureVolume', 'ThermalEnergy'):
             raise ValueError('PESPH entropyInitialization must be PressureVolume or ThermalEnergy')
         if self.entropyInitialization == 'ThermalEnergy':

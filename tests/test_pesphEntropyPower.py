@@ -94,7 +94,8 @@ def test_typed_runner_resolves_both_explicit_entropy_policies():
     assert ctx.schemeConfig.entropyInitialization=='ThermalEnergy'
 
 
-def test_nonlocal_power_checkpoint_restores_active_state_and_source_policy(tmp_path):
+@pytest.mark.parametrize('policy',['NonlocalPower','NonlocalThermal'])
+def test_nonlocal_power_checkpoint_restores_active_state_and_source_policy(tmp_path,policy):
     from pathlib import Path
     import copy
     from test_pesphIntegration import runOptions,assertSameState
@@ -103,16 +104,17 @@ def test_nonlocal_power_checkpoint_restores_active_state_and_source_policy(tmp_p
     from warpSPH.io import importSimulationSystem
     from warpSPH.schemes.compressible.pesph import pesphStep
     options=runOptions(tmp_path,PESPHVariant.PressureEntropy)
-    options['schemeOverrides'].update(dissipation=True,entropyHeating='NonlocalPower',
-        entropyInitialization='ThermalEnergy',diffusionParams={'thermalConductivity':0.,'velocityPairPolicy':'Raw'})
+    conductivity=0. if policy=='NonlocalPower' else .5
+    options['schemeOverrides'].update(dissipation=True,entropyHeating=policy,
+        entropyInitialization='ThermalEnergy',diffusionParams={'thermalConductivity':conductivity,'velocityPairPolicy':'Raw'})
     result=run(sodCase,**options,store=True,storeMode='states',storeInterval=1,exportInterval=1e-4)
     paths=sorted((Path(result.exportPath)/'trajectory').glob('*.h5'))
     restored,_,_,_=importSimulationSystem(str(paths[-1]),result.ctx.config.device,result.ctx.config.dtype)
     from warpSPH.io.importIO import importConfigs
     loadedConfig,loadedScheme=importConfigs(str(Path(result.exportPath)/'config.json'),dictToPESPHConfig)
-    assert loadedScheme.entropyHeating=='NonlocalPower'
+    assert loadedScheme.entropyHeating==policy
     assert loadedScheme.entropyInitialization=='ThermalEnergy'
-    assert loadedScheme.diffusionParams.thermalConductivity==0.
+    assert loadedScheme.diffusionParams.thermalConductivity==conductivity
     assertSameState(result.state.state,restored.state,exact=True)
     rebuilt=copy.deepcopy(result.state);rebuilt.adjacency=None
     for _ in range(2):

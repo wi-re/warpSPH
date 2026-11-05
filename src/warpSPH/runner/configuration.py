@@ -192,8 +192,8 @@ def solverParameters(scheme):
         out.update({
             'variant': choice(PESPHVariant, 'Integrated thermodynamic variable.', 'fluid'),
             'dissipation': P('boolean', 'Enable AV, conductivity and viscous heating; entropy requires an explicit source policy.', 'diffusion'),
-            'entropyHeating': P('string', 'Entropy heat conversion: Guarded default, approximate SwiftLocal, or experimental continuous NonlocalPower (conductivity must be off).',
-                                'diffusion', choices=('Guarded', 'SwiftLocal', 'NonlocalPower')),
+            'entropyHeating': P('string', 'Entropy heat conversion: Guarded default, approximate SwiftLocal, NonlocalPower without conductivity, or experimental energy-conjugate NonlocalThermal.',
+                                'diffusion', choices=('Guarded', 'SwiftLocal', 'NonlocalPower', 'NonlocalThermal')),
             'entropyInitialization': P('string', 'Entropy initialization: historical PressureVolume or experimental ThermalEnergy inversion (entropy only, 1 < gamma < 2).',
                                 'diffusion', choices=('PressureVolume', 'ThermalEnergy')),
             'adaptiveSupportScheme': P('string', 'Number-density h constraint, or fixed supports.', 'geometry',

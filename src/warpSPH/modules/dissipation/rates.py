@@ -30,7 +30,7 @@ class DissipationRates:
         return self.viscousHeating + self.conduction + self.switchHeating
 
 
-def computeDissipationRates(state, dt, config, schemeConfig, adjacency, pressureAcceleration):
+def computeDissipationRates(state, dt, config, schemeConfig, adjacency, pressureAcceleration, *, conductivityEnergies=None):
     state.alphas, switch = computeViscositySwitchTerms(
         dt, state, config, schemeConfig, SupportScheme.SuperSymmetric, adjacency)
     params, jacobian, balsara = reconstructionInputs(state, config, schemeConfig.diffusionParams, adjacency)
@@ -43,7 +43,8 @@ def computeDissipationRates(state, dt, config, schemeConfig, adjacency, pressure
     pair = dict(queryVelocityTensor=jacobian, queryBalsara=balsara, queryStateGradients=gradients)
     acceleration = computeViscosityWarp(state, viscosityParams=params, **common, **pair)
     viscous = computeThermalDissipationWarp(state, conductivityParams=params, **common, **pair)
-    conduction = computeConductivityWarp(state, conductivityParams=params, **common)
+    conduction = computeConductivityWarp(state, conductivityParams=params, **common,
+        queryEnergies=conductivityEnergies, referenceEnergies=conductivityEnergies)
     state.alpha0s, switch = updateViscositySwitch(
         switch, dt, pressureAcceleration+acceleration, state, config, schemeConfig,
         SupportScheme.SuperSymmetric, adjacency)

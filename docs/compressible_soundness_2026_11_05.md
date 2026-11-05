@@ -76,6 +76,18 @@ analytical error. The full final-source matrix remains a separate qualification.
 
 ## Evidence and scope
 
+`PESPH entropyHeating=NonlocalThermal` is a separate, explicit experimental
+alternative to the matrix's historical `SwiftLocal` entropy conversion. With
+`G=dU/dA`, it conducts `theta=A*G/m` using symmetric positive Price2008 pairs
+and allocates specific heating as `dA=m*q/G`. Thus the continuous thermal
+power is `G·dA=sum(m*q)`; each conduction pair produces nonnegative entropy
+`sum(m*log(A)/(gamma-1))`. Viscosity uses Raw or MonotoneLimited pair work.
+The existing Guarded default, SwiftLocal and conductivity-free NonlocalPower
+contracts remain explicit. Independent dense energy gradients, active heat
+transport, adaptive total-power/entropy and restart checks pass CPU and CUDA;
+trajectory qualification is recorded separately. This adds one bounded
+transpose-neighbour pass and reuses existing Warp/native operators.
+
 CRK has the same reconstruction reversal in periodic cold Noh, while compatible
 work conserves total energy to roundoff. New CRK configurations now bound the
 reconstructed normal jump between zero and its sampled value. The shared native
