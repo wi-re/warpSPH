@@ -1684,3 +1684,20 @@ All 90 active dissipation tests pass on CPU, CUDA FP32 and CUDA FP64 with their
 existing tolerances. The changed GPU unit compiles for HIP gfx942; no AMD
 runtime qualification is inferred. The original scene subset is being rerun
 with this repair; the short screen's differences remain retained evidence.
+
+### Current merge-candidate checkpoint, 5 November 2026
+
+Both main-track implementation defects above are repaired and committed. The
+repaired subset completes all 30 native scenes, with five fresh Warp PESPH
+controls; actual dispatch, positive/finite states, stable sources and zero
+alarms are verified. Matched-input conductivity discrepancy falls from 2x to
+3.79e-7 scaled. Monaghan Sod density-error changes fall from +5.98% / +8.72%
+to -0.63% / +0.90% (1D / 2D). PESPH-E/A complete with +0.00028% / -0.044%
+changes. The remaining maximum non-wave error-metric change is CRKSPH Sedov
+2D at +1.28%, kept on the follow-up track rather than classified by the old
+trajectory maximum-field gate.
+
+See [the concise merge-candidate scope](native_frontend_merge_candidate_2026_11_05.md)
+and [acceptance/triage criteria](native_backend_acceptance.md). The documented
+primal implementation is a merge candidate; the full scene matrix and declared
+unsupported APIs/devices remain incomplete coverage, not implicit qualifications.

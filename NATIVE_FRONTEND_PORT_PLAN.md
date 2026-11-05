@@ -1,16 +1,28 @@
 # Native frontend operators: session handoff
 
-Status, 4 November 2026: implemented on `codex/native-frontend-operators` from
+Status, 5 November 2026: implemented on `codex/native-frontend-operators` from
 frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
 native primal routes. See [the coverage and qualification ledger](docs/native_frontend_operators.md)
 for current contracts, source pins, measurements and retained failures.
 
-Current priority: establish correctness and usability of the native routes on
-identical states and complete supported calls. Numerical sensitivity and shared
+Current checkpoint: [documented primal routes are a merge candidate](docs/native_frontend_merge_candidate_2026_11_05.md).
+The two implementation defects found in the compressible screen are repaired
+(`229e7b0`, `869c615`); all 30 screened native scenes now complete. No blanket
+full-matrix, native-AD or fully-native-whole-solver qualification is implied.
+
+Current priority: close supported native primal implementation failures and
+investigate material discrepancies, then leave a scoped merge candidate.
+Detailed numerical stability research follows that implementation checkpoint. Numerical sensitivity and shared
 formulation research are recorded separately in
 [the numerical sensitivity follow-up](docs/numerical_sensitivity_followup.md).
 They do not replace native qualification or waive unexplained native failures.
 Historical ACSPH trajectories are contextual evidence, not a main parity target.
+
+Current acceptance follows [the native triage criteria](docs/native_backend_acceptance.md):
+fix execution failures first, investigate material discrepancies for implementation
+bugs second, then assess merge readiness. Historical particle-field gates remain
+diagnostics, not exact-match release requirements. Small derived-metric drift and
+detailed numerical stability remain a separate follow-up.
 
 Latest main-track increments: CRK reverse-radius repair `61969fb`, current-stage
 launch/recovery test repairs `ef9d46f`, bounded fixed-grid/Liu graph repair

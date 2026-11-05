@@ -212,3 +212,32 @@ Keep probes/reproduction code in the external research repository and raw
 evidence in the external experiment workspace. Feed any discovered native
 implementation defect back into the primary ledger immediately. Numerical
 method changes need their own qualification and performance measurements.
+
+## NS-07: periodic pressure rounding after the main implementation repairs
+
+The native frontend's actual PESPH startup failure and missing conductivity
+multiplier are repaired on the main track (`229e7b0`, `869c615`). Small historical
+particle-field differences are diagnostics rather than release verdicts.
+
+A captured Monaghan Sod RHS pressure call, with identical FP32 inputs, CSR and
+grad-h factors, was checked against an independent long-double B7 pair-force
+calculation. Warp/native mean absolute errors are 1.27914e-2 / 4.15665e-5;
+max errors are 1.91188e-2 / 3.19767e-4. Mass-weighted net force is -1.42950e-2 /
+4.29122e-8, versus a -3.31e-18 oracle balance. Core canonical minimum-image
+arithmetic avoids the legacy add-half/subtract cancellation. Do not force
+native to reproduce that reference bias. This is one-state evidence, not a
+complete attribution of every remaining trajectory difference.
+
+Evidence: external `native-monaghan-discrepancy-20261104/common-pressure-r3/`
+and `pressure-oracle.json`. Research sources are retained under
+`experiments/frontend-operators/compressible-main-fixes-20261104/`.
+The initial pressure observer used a nonexistent adjacency field; its next
+version attempted to switch core via an environment variable after import,
+which does not select a different core backend. Both failed/superseded probes
+are retained; only r3 uses explicit native dispatch and supports these numbers.
+
+Follow-up: quantify the reference periodic-rounding bias across scales/kernels
+and investigate remaining medium case-level differences after the repaired
+conductivity. Keep this detailed formulation work separate from native primal
+implementation acceptance. It does not justify changing current methods,
+operator tolerances or backend defaults as part of the port.

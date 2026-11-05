@@ -1,5 +1,9 @@
 # Compressible native screen — 4 November 2026
 
+Historical pre-repair screen. The [5 November implementation checkpoint](native_frontend_merge_candidate_2026_11_05.md)
+repairs both discovered defects and completes all 30 native rows. The field-gate
+counts below are retained diagnostics, not the current acceptance verdict.
+
 Finished 30 fresh CUDA backend pairs (60 runs) in 26.8 minutes,
 plus the optional synchronous-error recheck recorded separately.
 Baseline source: frontend `cc6e0a2`, paired core `942c751`, both clean and
