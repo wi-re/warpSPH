@@ -272,3 +272,30 @@ admissibility tradeoffs belong here, with independent work/positivity checks
 and explicitly recorded policies. They are not evidence for bitwise historical
 backend acceptance. The full same-source outlier and performance controls are
 retained under `core/experiments/compressible-soundness-20261105/`.
+
+## NS-09: shared meshless reconstruction under uniform velocity boosts
+
+An unmodified core `ec98cc0` spatial-reconstruction control isolates two shared
+targets in Warp and the actual templated native pair header. With timestep zero,
+stored side velocities `B` and `B+16`, face velocity `B+8`, and a unit limited
+gradient correction, the stored-input long-double oracle gives relative face
+velocity -7. Both CPU implementations give -7 at B=0 and -8 at B=1e8 in FP32;
+FP64 repeats the loss at B=2^55. Adding the small correction before subtracting
+the face velocity loses a representable relative correction. This is a range
+stress control, not an attribution of the completed matrix's errors.
+
+Separately, the component pair limiter's sign-dependent scalar bound is not
+translation invariant even in FP64: `(i,j,face)=(.01,.11,-.5)`, fraction .5,
+psi1 .5 and psi2 .25 gives .00166667; boosting all three by 10 and subtracting
+10 afterwards gives -.04. This policy effect is distinct from rounding loss.
+
+No source fix is promoted and no native-only failure is inferred. A follow-up
+should separate positive density/pressure restrictions from velocity limiting,
+form small relative reconstruction increments without cancellation, preserve
+canonical-pair antisymmetry, and retain the existing lab-frame MUSCL-Hancock
+prediction contract. Simply substituting a face-frame PDE changes the method.
+Require independent flux/work oracles, active smooth/shock convergence and
+matched boosted trajectories before changing either backend. CPU helper/Warp
+FP32/FP64 evidence and compiler/source hashes are retained in external
+`compressible-soundness-20261105/meshless-reconstruction-boost-followup/`;
+the research sources are `probe_meshless_reconstruction_boost.{cpp,py}`.
