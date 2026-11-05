@@ -10,8 +10,12 @@ adds explicit per-call core search dispatch, bounded native chunk collection,
 capturable native fixed-grid keys and search-producer checkpoint metadata.
 Periodic delta/delta+/DFSPH lifecycle controls pass on CPU/CUDA with no Warp RHS
 launches. Existing search defaults are preserved; the default IISPH relaxation
-stress remains an explicit shared-numerics limit. Matched performance is tracked
-separately before further full fluid rows.
+stress remains an explicit shared-numerics limit. Matched CSR/1/2/4-chunk
+performance is complete: native GPU CSR builds are 2.28–2.34× faster, while
+steady CUDA step gains are modest (0–4% CSR); CPU CSR steps improve 6–10%
+with up to a 1.7% rebuild regression retained. In-place graph snapshot ownership
+is repaired. These neighborhood-only ratios fix native numerical operators on
+both sides and do not replace the earlier whole-backend comparisons.
 
 Current checkpoint: [documented primal routes are a merge candidate](docs/native_frontend_merge_candidate_2026_11_05.md).
 The two implementation defects found in the compressible screen are repaired

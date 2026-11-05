@@ -16,7 +16,11 @@ flat/chunk search, validity/filtering, fixed-grid keys and restart provenance
 are integrated without changing existing module defaults. CPU/CUDA periodic
 delta/delta+/DFSPH controls have no Warp RHS launches; external boundaries and
 other execution modes retain their separate scopes. The default IISPH relaxation
-stress is not qualified by this new selection.
+stress is not qualified by this new selection. The matched neighborhood-only
+CSR/1/2/4-chunk measurements are complete: GPU CSR builds improve 2.28–2.34×;
+steady CSR steps improve 6–10% on CPU and roughly 0–4% on CUDA. The retained
+CPU CSR rebuild regression is up to 1.7%. Compatible in-place snapshots now
+retain graph addresses; existing 120-step CompSPH/CRK eager/graph controls pass.
 
 The [full Sun delta+ fluid row](delta_plus_fluid_matrix_2026_11_05.md) now
 completes all eight supported original-resolution CUDA cases on native-both
