@@ -1,5 +1,29 @@
 # Native frontend operators: session handoff
 
+## Progress tracker
+
+Updated 5 November 2026. Move rows from **To do** to **Just worked on**, then
+**Previously done**, as each increment is qualified. Deferred work is not scheduled.
+
+| Status | Item | What the work entails | Result / remaining gate |
+| --- | --- | --- | --- |
+| To do — next | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Pointwise fusion is complete; global reductions and continuation control still use Torch/Python. |
+| To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the numerical-operator selector; preserve Warp inline helpers and derivative contracts. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
+| To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases; check completion, physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. |
+| Deferred | Broader execution coverage | Assess remaining derivative/device/distributed contracts; qualify AMD runtime and index-width tuning separately. | Native AD has declared limits; HIP coverage is compile-only. |
+| Just worked on | Fused Owen lookup/update/clamp | Share CPU/CUDA/HIP pointwise code, retain FP64 lookup and cast order, and cache table columns safely. | GPU integrator/layout medians fall 11.8% / 13.3% / 1.5% at 4K / 64K / 256K. CPU changes are within variation. Implementation: `844be8b`. |
+| Just worked on | Owen qualification and profiling | Separate support/search colors; compare fields, clocks, dispatch, streams, graph replay, rebuilds and restart. | All 16 matched pairs, 106 focused CUDA checks and four full graph/recovery checks pass; FP64 CPU checks pass. HIP compilation passes. Handoff: `c533105`; core plot: `d1a44e8`. |
+| Previously done | Frontend numerical operator port | Port CRK, delta/pressure, meshless, support, shifting, dissipation, EOS, boundary and projection families; package native builds. | All 100 audited kernel definitions have native primal routes. Whole-solver execution and derivatives retain documented limits. |
+| Previously done | Native neighborhood lifecycle | Integrate CSR/chunk search, validity/filtering, fixed grids, graph snapshots and search-producer restart metadata. | GPU CSR builds improve 2.28–2.34×; steady steps improve about 0–4% on GPU and 6–10% on CPU. CPU rebuild regression up to 1.7% is retained. |
+| Previously done | Compressible and selected fluid validation | Run supported physical endpoints and matched reference controls; retain conservation and numerical-sensitivity findings. | 142 compressible cells plus 13 NonlocalThermal cells complete; eight Sun delta+ and 13 plain DFSPH supported cases complete on both backends. Shared numerical issues remain recorded. |
+| Previously done | Size/performance baseline | Profile 16 method/policy selections at 4K, 64K and 256K with separate ordinary controls and exclusive attribution. | All 48 cells complete; identified Owen controller overhead, scheme-specific dominant stages and the residual PESPH helper. |
+| Previously done | Addressing and graph ownership | Exercise wide supplied-CSR addresses, flattened fields/work, caller streams, graph output ownership and continuation. | Supported CPU/CUDA high-address and graph/restart routes qualified; search limits and unqualified combinations remain explicit. |
+
+Results above belong to their individual studies: the Owen percentages measure
+integrator/layout time, while neighborhood ratios isolate search changes.
+Detailed evidence and retained failures follow below and in
+`docs/native_frontend_operators.md` on the port branch.
+
 ## Owen controller continuation — 5 November 2026
 
 The next pointwise increment now fuses ordinary lattice/shell Owen lookup,
