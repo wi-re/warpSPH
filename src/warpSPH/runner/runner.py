@@ -148,6 +148,7 @@ def buildContext(case: Case, spec: CaseSpec) -> RunContext:
         samplingScheme=resolveEnum(SamplingScheme, spec.samplingScheme),
         compute={k: v for k, v in dict(execution=spec.execution, graphMaxParticles=spec.graphMaxParticles, iterationChecks=spec.iterationChecks,
                                       krylovCheckEvery=spec.krylovCheckEvery, pipelineOutputs=spec.pipelineOutputs,
+                                      neighborBackend=spec.neighborBackend,
                                       neighborOmitI=(isinstance(scheme, CompressibleSPHScheme) if spec.neighborOmitI is None else spec.neighborOmitI)).items() if v is not None},
         verletScale=spec.verletScale,
         device=device,

@@ -67,7 +67,7 @@ def simulationParameters():
                            'densityCorrection', 'calibrateNormalization'},
         'time': {'dt', 'tLimit', 'adaptiveDt', 'cflFactor', 'minDt', 'maxDt', 'nSteps'},
         'runtime': {'precision', 'device', 'execution', 'cudaGraph', 'pipelineOutputs',
-                    'graphMaxParticles', 'iterationChecks', 'krylovCheckEvery', 'neighborOmitI', 'particleOrder', 'coverageRetries'},
+                    'graphMaxParticles', 'iterationChecks', 'krylovCheckEvery', 'neighborOmitI', 'neighborBackend', 'particleOrder', 'coverageRetries'},
     }
     positive = {'nx', 'L', 'n_h', 'tLimit', 'dt', 'cflFactor', 'minDt', 'maxDt',
                 'exportInterval', 'plotInterval', 'storeInterval', 'verletScale',
@@ -95,6 +95,8 @@ def simulationParameters():
         if f.name == 'iterationChecks':
             from ..configurations.compute import CHECK_SCHEDULES
             allowed = tuple(CHECK_SCHEDULES)
+        if f.name == 'neighborBackend':
+            allowed = ('warp', 'native', 'auto')
         if f.name == 'storeMode':
             allowed = ('states', 'trajectory')
         if f.name == 'plotBackend':

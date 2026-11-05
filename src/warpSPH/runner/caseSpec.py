@@ -118,6 +118,7 @@ class CaseSpec:
     pipelineOutputs: Optional[bool] = None
     #: Omit COO row indices; None enables this for compressible runs only.
     neighborOmitI: Optional[bool] = None
+    neighborBackend: Optional[str] = None
     #: Storage order between accepted steps. Morton is opt-in and fixed-count;
     #: hooks must associate persistent rows by UID. Native maps retain graphs.
     particleOrder: str = 'input'
@@ -310,6 +311,7 @@ _FIELD_HELP = {
     'coverageRetries': 'Morton mode: maximum complete implicit-step retries after coverage loss (0 disables retries)',
     'particleOrder': 'input (default) or morton: fixed-count accepted layouts for audited CompSPH/CRK and native WCSPH/ACSPH/IISPH/DFSPH routes',
     'neighborOmitI': 'omit redundant COO row indices; default on for compressible schemes, off for other families pending qualification',
+    'neighborBackend': 'neighborhood implementation: auto follows core operators; warp/native selects search independently',
     'pipelineOutputs': 'with a whole-step graph, compute step n\'s diagnostics while step n+1 replays (default on)',
     # -- output --
     'plot': 'draw frames while the run proceeds',

@@ -5,6 +5,14 @@ frontend `00061ed` / core `2f9fc64`. All 100 audited kernel definitions now have
 native primal routes. See [the coverage and qualification ledger](docs/native_frontend_operators.md)
 for current contracts, source pins, measurements and retained failures.
 
+The subsequent [native neighborhood integration](docs/native_neighborhood_2026_11_05.md)
+adds explicit per-call core search dispatch, bounded native chunk collection,
+capturable native fixed-grid keys and search-producer checkpoint metadata.
+Periodic delta/delta+/DFSPH lifecycle controls pass on CPU/CUDA with no Warp RHS
+launches. Existing search defaults are preserved; the default IISPH relaxation
+stress remains an explicit shared-numerics limit. Matched performance is tracked
+separately before further full fluid rows.
+
 Current checkpoint: [documented primal routes are a merge candidate](docs/native_frontend_merge_candidate_2026_11_05.md).
 The two implementation defects found in the compressible screen are repaired
 (`229e7b0`, `869c615`); all 30 screened native scenes now complete. No blanket

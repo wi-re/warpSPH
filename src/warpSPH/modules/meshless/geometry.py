@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import torch
 from warpSPHCore.mfm import MeshlessWarp
 from ...native import backend as frontend_backend
-from ...configurations.compute import neighborSearchOptions
+from ...configurations.compute import neighborSearchOptions, neighborSearchBackend
 
 
 @dataclass
@@ -28,6 +28,8 @@ def cachedAdjacency(positions, supports, domain, schemeConfig, *, owner=None, st
     filters pairs at the current supports. Baseline search remains the default.
     """
     skin = schemeConfig.neighborSkin
+    requested = getattr(getattr(config, 'compute', None), 'neighborBackend', None)
+    search = neighborSearchBackend(config) if requested is not None else geometry_backend() or 'warp'
     factory = getattr(owner, '_meshlessNeighborhoodFactory', None)
     if factory is not None:
         from dataclasses import replace
@@ -40,24 +42,26 @@ def cachedAdjacency(positions, supports, domain, schemeConfig, *, owner=None, st
         adjacency = factory(particles, replace(config, supportMode=SupportScheme.SuperSymmetric, verletScale=skin))
         return adjacency if skin == 1. else filterVerletList(particles, domain, adjacency,
             supportMode=SupportScheme.SuperSymmetric)
-    if skin == 1. or owner is None:
-        return None
     from warpSPHCore.dataTypes import ParticleState
     from warpSPHCore.enumTypes import SupportScheme
-    if geometry_backend() == 'native':
-        from warpSPHCore.radiusSearch.native import buildVerletList, filterVerletList
-    else:
-        from warpSPHCore.radiusSearch.verlet import buildVerletList, filterVerletList
+    from warpSPHCore.radiusSearch import buildVerletList, filterVerletList
+    if skin == 1. or owner is None:
+        if requested is None or search == (geometry_backend() or 'warp'):
+            return None
+        particles = ParticleState(positions=positions, supports=supports,
+            masses=torch.ones_like(supports), kinds=torch.zeros_like(supports, dtype=torch.int32))
+        return buildVerletList(particles, domain, supportMode=SupportScheme.SuperSymmetric,
+            storeI=storeI, backend=search)
     cache = getattr(owner, '_meshlessNeighbors', None)
     if cache is None:
         cache = owner._meshlessNeighbors = NeighborCache()
-    signature = (frontend_backend(), id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic),
+    signature = (frontend_backend(), search, id(domain), domain.dim, _versions(domain.min, domain.max, domain.periodic),
                  positions.shape, positions.device, positions.dtype, skin, storeI)
     prior = cache.adjacency if cache.signature == signature else None
     particles = ParticleState(positions=positions, supports=supports,
         masses=torch.ones_like(supports), kinds=torch.zeros_like(supports, dtype=torch.int32))
     padded = buildVerletList(particles, domain, verletScale=skin,
-        supportMode=SupportScheme.SuperSymmetric, priorNeighborhood=prior, storeI=storeI)
+        supportMode=SupportScheme.SuperSymmetric, priorNeighborhood=prior, storeI=storeI, backend=search)
     if padded is not prior:
         # A baseline must survive later in-place changes to the public state.
         padded.queryPositions = padded.referencePositions = positions.clone()

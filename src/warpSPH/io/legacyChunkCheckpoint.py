@@ -86,7 +86,7 @@ def readLegacyCheckpoint(file,ctx,system,signature,device):
     prior=system.adjacency
     recipe=rowChunkCheckpointRecipe(**snapshots,counts=counts,domain=ctx.config.domain,
         policy=prior.plan.policy,mode=ctx.config.supportMode,storeI=prior.storeI,
-        verletScale=ctx.config.verletScale)
+        verletScale=ctx.config.verletScale, backend=saved.attrs.get('searchBackend', 'warp'))
     forcing=file['dict_forcingCheckpoint']
     source=FourierOU.from_state_dict(dict(parameters=system.sourceTerms.acceleration.parameters,
         knots=torch.from_numpy(forcing['knots'][:]),generator=torch.from_numpy(forcing['generator'][:])))

@@ -153,7 +153,7 @@ def runDistributed(configuration,communication,*,outputDirectory,edgeBudget,maxR
         def build(ctx):
             ctx.scratch.setdefault('completedSteps',ctx.spec.resumeStepOffset)
             def factory(state,config):
-                from .configurations.compute import neighborSearchOptions
+                from .configurations.compute import neighborSearchOptions, neighborSearchBackend
                 compatible=ctx.spec.scheme in ('CRKSPH','CompSPH')
                 meshless=ctx.spec.scheme in ('MFM','MFV')
                 dim=state.positions.shape[1] if compatible else 1
@@ -161,6 +161,7 @@ def runDistributed(configuration,communication,*,outputDirectory,edgeBudget,maxR
                     bytesPerEdge=(8 if configured.case in ('tgv-wc','tgv') else 4)+(dim*state.positions.element_size() if compatible else state.positions.element_size() if meshless else 0),maxElementsPerEdge=dim)
                 return buildChunkedVerletList(state,config.domain,policy=policy,communication=communication,
                     supportMode=config.supportMode,verletScale=config.verletScale,
+                    backend=neighborSearchBackend(config),
                     storeI=neighborSearchOptions(config)['storeI'] if configured.case in ('tgv-wc','tgv') else False)
             return base.buildSystem(ctx,neighborhoodFactory=factory)
         def accepted(ctx,system,completed):

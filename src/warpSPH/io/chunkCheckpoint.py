@@ -304,10 +304,12 @@ def restoreChunkedCheckpoint(path,ctx,system):
             from warpSPHCore.radiusSearch import buildChunkedVerletList
             from warpSPHCore.mfm import MeshlessWarp
             from ..modules.meshless.geometry import stashGeometry, geometry_backend
+            from ..configurations.compute import neighborSearchBackend
             # Restore the explicit execution hook, not a serialized communicator.
             state._meshlessNeighborhoodFactory = lambda particles, config: buildChunkedVerletList(
                 particles, config.domain, policy=prior.plan.policy, communication=communication,
-                supportMode=config.supportMode, verletScale=config.verletScale, storeI=prior.storeI)
+                supportMode=config.supportMode, verletScale=config.verletScale, storeI=prior.storeI,
+                backend=neighborSearchBackend(config))
             # A timestep ticket only needs moments. startOfStepGeometry performs
             # the usual closure from the saved state.lam, exactly once as before.
             geometry = MeshlessWarp.build(state.positions, state.supports, system.domain, ctx.config.kernel,

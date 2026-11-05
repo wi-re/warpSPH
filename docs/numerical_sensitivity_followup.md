@@ -197,6 +197,19 @@ target; no floor, iteration budget or tolerance is changed. The FP32 timing
 window is excluded from performance claims. Exact variants and failures are in
 external `compressible-soundness-20261105/pressure-range/iisph-window-controls/`.
 
+The [native neighborhood integration](native_neighborhood_2026_11_05.md) exposes
+the same class of problem in the tiny nx8/default-IISPH relaxation stress. On
+identical first-solve fields, Warp-order, native-order and sorted-Warp lists have
+the same 4,070 edges and identical divergent residual history: the measured
+Jacobi iteration spectral radius is about 1.79, and the 100-iteration residual
+is about 1.93e22. Subsequent relaxation positions reach about 1e22. Native search
+then encounters nonfinite pressure; original Warp search lets that stress finish,
+which does not establish a valid initialization. This is not a qualified native
+search control or a reason to loosen a pressure target. Default module search
+choices remain unchanged; explicit native neighborhood selection and its stable
+delta/delta+/DFSPH lifecycle controls are recorded separately. Inputs, spectrum
+probes and failures are retained under external `native-neighborhood-20261105/`.
+
 ## Evidence and resumption
 
 The completed periodic study has 53 target runs, 23 maintained fluid-table

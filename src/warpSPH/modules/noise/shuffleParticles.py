@@ -39,7 +39,8 @@ def shuffleParticles(state, config, schemeConfig, shiftIters, jitterAmount = 0.0
         # the explicit execution policy/group, not the pre-jitter neighbour order.
         adjacency = buildChunkedVerletList(state, config.domain, policy=adjacency.plan.policy,
             communication=communication, supportMode=SupportScheme.SuperSymmetric,
-            verletScale=config.verletScale, storeI=neighborSearchOptions(config)['storeI'])
+            verletScale=config.verletScale, storeI=neighborSearchOptions(config)['storeI'],
+            backend=neighborSearchOptions(config)['backend'])
     initialDensities = state.densities.clone()
 
     for i in range(shiftIters):

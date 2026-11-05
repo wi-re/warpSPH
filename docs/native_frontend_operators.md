@@ -10,6 +10,14 @@ setup and unsupported execution modes retain separate contracts. Report actual
 dispatch and remaining Warp launches for each measured route. A native core
 selection alone does not convert custom frontend kernels.
 
+The [native neighborhood integration](native_neighborhood_2026_11_05.md) adds
+`neighborBackend='native'` independently of numerical-operator selection. Native
+flat/chunk search, validity/filtering, fixed-grid keys and restart provenance
+are integrated without changing existing module defaults. CPU/CUDA periodic
+delta/delta+/DFSPH controls have no Warp RHS launches; external boundaries and
+other execution modes retain their separate scopes. The default IISPH relaxation
+stress is not qualified by this new selection.
+
 The [full Sun delta+ fluid row](delta_plus_fluid_matrix_2026_11_05.md) now
 completes all eight supported original-resolution CUDA cases on native-both
 and fresh all-Warp, with seven unsupported slots retained. All 16 calls pass

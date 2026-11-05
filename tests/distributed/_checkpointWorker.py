@@ -32,7 +32,11 @@ def rowHashes(adjacency,communication,field=None):
         value=adjacency.paddedJ if field is None else field
         for row in range(adjacency.numRows):
             start,n=int(adjacency.edgeOffsets[row]),int(adjacency.numNeighbors[row])
-            raw=value[start:start+n].detach().cpu().contiguous().numpy().tobytes()
+            values=value[start:start+n].detach().cpu()
+            # Native flat search has wide IDs; bounded chunks may use the
+            # configured narrow IDs. Compare logical ordered IDs across widths.
+            if field is None:values=values.long()
+            raw=values.contiguous().numpy().tobytes()
             out[row]=torch.tensor(list(sha256(raw).digest()),dtype=torch.uint8,device=out.device)
         return out.cpu()
     for index,chunk in enumerate(adjacency):
@@ -40,7 +44,9 @@ def rowHashes(adjacency,communication,field=None):
         value=a.paddedJ if field is None else field.buffers[index]
         for local in range(m.rowCount):
             start,n=int(a.edgeOffsets[local]),int(a.numNeighbors[local])
-            raw=value[start:start+n].detach().cpu().contiguous().numpy().tobytes()
+            values=value[start:start+n].detach().cpu()
+            if field is None:values=values.long()
+            raw=values.contiguous().numpy().tobytes()
             out[m.rowStart+local]=torch.tensor(list(sha256(raw).digest()),dtype=torch.uint8,device=out.device)
     communication.exchangeRows(out,adjacency.plan.ownerRanges,tag='test:row-hashes',signature=adjacency.plan.signature)
     return out.cpu()
@@ -138,7 +144,7 @@ def run(args,communication):
                     # PESPH's stage module imports the callable directly.
                     patch(importlib.import_module('warpSPH.modules.pesph.stage'), 'solveStageSupport', rebuildSupport)
                 elif args.scheme not in ('MFM','MFV'):
-                    stage=importlib.import_module('warpSPH.schemes.compressible.'+('crkSPH' if args.scheme=='CRKSPH' else 'compSPH'))
+                    stage=importlib.import_module('warpSPH.modules.compressibleStage')
                     nativePairs=stage.stagePairList
                     def rebuild(s,state,cfg,sc,**kw):
                         adj=nativePairs(s,state,cfg,sc,**kw)

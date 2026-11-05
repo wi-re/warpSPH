@@ -64,7 +64,8 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
         adjacency = buildChunkedVerletList(state.state, ctx.config.domain,
             policy=system.adjacency.plan.policy, communication=system.adjacency.communication,
             verletScale=1.4, supportMode=SupportScheme.SuperSymmetric,
-            storeI=neighborSearchOptions(ctx.config)['storeI'])
+            storeI=neighborSearchOptions(ctx.config)['storeI'],
+            backend=neighborSearchOptions(ctx.config)['backend'])
     else:
         adjacency = buildVerletList(state.state, ctx.config.domain, verletScale=1.4,
             supportMode=SupportScheme.SuperSymmetric, priorNeighborhood=None,
@@ -125,4 +126,5 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
         system.adjacency = buildChunkedVerletList(system.state, ctx.config.domain,
             policy=system.adjacency.plan.policy, communication=system.adjacency.communication,
             verletScale=ctx.config.verletScale, supportMode=SupportScheme.SuperSymmetric,
-            storeI=neighborSearchOptions(ctx.config)['storeI'])
+            storeI=neighborSearchOptions(ctx.config)['storeI'],
+            backend=neighborSearchOptions(ctx.config)['backend'])

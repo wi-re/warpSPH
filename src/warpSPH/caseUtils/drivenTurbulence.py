@@ -56,6 +56,7 @@ def adjacencyCheckpoint(system):
                  'referencePositions', 'querySupports', 'referenceSupports')
         data['sourceAdjacency'] = {name: getattr(a, name).detach().cpu() for name in names if getattr(a, name) is not None}
         data['sourceAdjacency'].update(numRows=a.numRows, numCols=a.numCols,
+            searchBackend=a.searchBackend,
             numEdges=a.numEdges if a.numEdges is not None else a.paddedJ.numel(),
             samePositions=a.queryPositions is a.referencePositions,
             sameSupports=a.querySupports is a.referenceSupports)
@@ -84,7 +85,11 @@ def restoreAdjacency(system, checkpoint, config=None):
     if saved.attrs['sameSupports']:
         args['referenceSupports'] = args['querySupports']
     args.setdefault('paddedI', None)  # CSR-only checkpoints omit the redundant array; old COO files remain valid.
+    args['searchBackend'] = saved.attrs.get('searchBackend', 'warp')
     system.adjacency = AdjacencyList(**args)
+    if args['searchBackend'] == 'native' and config is not None:
+        from warpSPHCore.radiusSearch.native.nt_verlet import _context
+        system.adjacency.searchContext = _context(config.domain, config.supportMode)
     omitI = getattr(getattr(config, 'compute', None), 'neighborOmitI', False)
     if omitI:
         system.adjacency.paddedI = None

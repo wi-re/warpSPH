@@ -94,13 +94,16 @@ def sampleOptimal(nx, domain, targetNeighbors, kernel, jitter = 0.1, shiftIters 
     )
 
     for i in range(shiftIters):
-        adjacency = radiusSearchCompactHashMap(
-            particles,
-            domain,
-            mode=SupportScheme.SuperSymmetric,
-            hashMapLengthMode=HashMapLengthMode.Fixed,
-            fixedHashMapLength=4096,
-            **neighborSearchOptions(config))
+        options = neighborSearchOptions(config)
+        if options['backend'] == 'native':
+            adjacency = buildVerletList(particles, domain,
+                supportMode=SupportScheme.SuperSymmetric, **options)
+        else:
+            options.pop('backend')
+            adjacency = radiusSearchCompactHashMap(
+                particles, domain, mode=SupportScheme.SuperSymmetric,
+                hashMapLengthMode=HashMapLengthMode.Fixed,
+                fixedHashMapLength=4096, **options)
 
         # density first: the shift's mean-density weight uses rho_i/rho_j
         particles = particles._replace(densities = warpOperation(

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any, List, Optional
 
 import torch
+from ...configurations.compute import neighborSearchBackend
 
 from warpSPHCore import CapacityPolicy, SupportScheme
 from warpSPHCore.dataTypes.adjacency_t import DEFAULT_CAPACITY
@@ -51,6 +52,7 @@ class SupportGrid:
     #: device flags 'the solve's limit to the radius was binding', read every `CHECK_EVERY` steps (not per stage)
     pending: Optional[List[torch.Tensor]] = None
     age: int = 0
+    backend: Optional[str] = None
     #: the pair list's Verlet-buffer usage at the last step end, and the usage a step adds (host floats, estimated)
     lastUsage: float = 0.0
     perStep: float = 0.3
@@ -62,12 +64,14 @@ def ensureSupportGrid(holder: SupportGrid, state, config, scale: float = 1.0,
     make one). `mode` is the support mode of the searches the grid serves: the search takes it from the grid (the
     support solve gathers; the pair list is SuperSymmetric)."""
     n = state.positions.shape[0]
-    if holder.build is not None and holder.particles == n and holder.radius >= holder.minRadius:
+    backend = neighborSearchBackend(config)
+    if holder.build is not None and holder.particles == n and holder.radius >= holder.minRadius and holder.backend == backend:
         return holder
     radius = max(RADIUS_HEADROOM * scale * float(state.supports.max()), holder.minRadius)
     slots = makeHashMapSlots(n, config.domain, radius, device=state.positions.device, dtype=state.positions.dtype,
                              mode=mode, hashMapLength=n + 1)
-    holder.build, holder.radius, holder.particles = GraphedBuild(slots), radius, n
+    holder.build, holder.radius, holder.particles = GraphedBuild(slots, backend=backend), radius, n
+    holder.backend = backend
     return holder
 
 

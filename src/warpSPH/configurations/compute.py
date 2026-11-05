@@ -15,6 +15,7 @@ so existing cases and tests keep working (`stepMode`, `CaseSpec.cudaGraph` and a
   The crossover is where the step stops being limited by the host: below it the replay is faster, above it the eager path is, because the
   graphed variants (fixed-shape grid support solve, deferred checks) cost kernel time.
 * `neighborOmitI`: None resolves to true for compressible runner contexts, false for other families; bare low-level configs keep COO unless explicitly enabled. CSR-only searches do not allocate the redundant row array. Other families need a consumer audit before changing their default.
+* `neighborBackend`: None preserves each module's existing search choice; `warp`/`native` select search independently, and `auto` follows core numerical operators. Native search owns its index and bypasses Warp pair-grid factories.
 * `neighborCollection`: `auto` selects split I/J collection on CUDA and fused collection on CPU; explicit `fused` or `split` overrides.
 * `neighborQueryOrder`: `auto` reuses the grid permutation for aliased self queries; `input` forces original execution order, `spatial` requires aliases.
   This schedules work only: particle state, original CSR rows and per-row neighbor order stay unchanged.
@@ -34,7 +35,7 @@ from typing import Any, Dict, Optional, Tuple
 from ..enumTypes import CompressibleSPHScheme, WeaklyCompressibleSPHScheme
 
 __all__ = ['ComputeConfig', 'EXECUTION_MODES', 'CHECK_SCHEDULES', 'DEFAULT_KRYLOV_CHECK_EVERY', 'GRAPH_MAX_PARTICLES', 'graphParticleLimit',
-           'requestedExecution', 'resolveExecution', 'resolveCheckSchedule', 'resolveKrylovCheckEvery', 'neighborSearchOptions']
+           'requestedExecution', 'resolveExecution', 'resolveCheckSchedule', 'resolveKrylovCheckEvery', 'neighborSearchOptions', 'neighborSearchBackend']
 
 EXECUTION_MODES = ('eager', 'graph', 'auto')
 CHECK_SCHEDULES = ('every', 'adaptive')
@@ -66,6 +67,7 @@ class ComputeConfig:
     iterationChecks: str = field(default='adaptive', metadata={'description': "relaxed-Jacobi style loops read their convergence test back after every iteration ('every') or at checkpoints learned from the previous solve ('adaptive')"})
     krylovCheckEvery: Optional[int] = field(default=None, metadata={'description': 'Krylov solvers read their still-running flag every this many iterations (None = DEFAULT_KRYLOV_CHECK_EVERY)'})
 
+    neighborBackend: Optional[str] = field(default=None, metadata={'description': "neighborhood implementation: None preserves each module's existing choice; 'warp'/'native' select independently; 'auto' follows core operators"})
     neighborOmitI: Optional[bool] = field(default=None, metadata={'description': 'omit the redundant COO row array at neighbour allocation; None defaults to on for compressible runs, off for other families pending consumer qualification'})
     neighborCollection: str = field(default='auto', metadata={'description': "neighbor pair collection: 'auto' uses split I/J on CUDA and fused on CPU; 'split' and 'fused' explicitly select either path"})
     neighborQueryOrder: str = field(default='auto', metadata={'description': "query traversal: 'auto' reuses the grid permutation for self searches; 'input' preserves execution order; 'spatial' requires aliased query/reference positions. Particle/CSR row order is always preserved"})
@@ -78,6 +80,7 @@ class ComputeConfig:
         if self.neighborOmitI is not None and type(self.neighborOmitI) is not bool:
             raise ValueError('compute.neighborOmitI must be bool or None')
         _validateNeighborChoices(self.neighborCollection, self.neighborQueryOrder, self.neighborGridBuild)
+        neighborSearchBackend(self)
         if self.execution not in EXECUTION_MODES:
             raise ValueError(f"compute.execution must be one of {EXECUTION_MODES}, not {self.execution!r}")
         if self.iterationChecks not in CHECK_SCHEDULES:
@@ -149,10 +152,25 @@ def neighborSearchOptions(config, *, gridFactory=None) -> dict:
     omitI = getattr(compute, 'neighborOmitI', None)
     if omitI is not None and type(omitI) is not bool:
         raise ValueError('compute.neighborOmitI must be bool or None')
-    options = dict(collection=collection, queryOrder=order, storeI=not bool(omitI))
+    backend = neighborSearchBackend(config)
+    options = dict(collection=collection, queryOrder=order, storeI=not bool(omitI), backend=backend)
     if gridFactory is not None:
-        options['gridFactory'] = None if build == 'eager' else gridFactory
+        options['gridFactory'] = None if build == 'eager' or backend == 'native' else gridFactory
     return options
+
+
+def neighborSearchBackend(config) -> str:
+    """Resolve search independently of runtime types, without initializing a device."""
+    compute = config if isinstance(config, ComputeConfig) else getattr(config, 'compute', None)
+    selected = getattr(compute, 'neighborBackend', None)
+    if selected is None:
+        return 'warp'
+    if selected not in ('auto', 'warp', 'native'):
+        raise ValueError("compute.neighborBackend must be 'auto', 'warp' or 'native'")
+    if selected == 'auto':
+        from warpSPHCore._backend import OPERATORS
+        selected = OPERATORS
+    return selected
 
 
 def _validateNeighborChoices(collection, order, build):
