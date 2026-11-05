@@ -8,7 +8,16 @@ for current contracts, source pins, measurements and retained failures.
 Current checkpoint: [documented primal routes are a merge candidate](docs/native_frontend_merge_candidate_2026_11_05.md).
 The two implementation defects found in the compressible screen are repaired
 (`229e7b0`, `869c615`); all 30 screened native scenes now complete. No blanket
-full-matrix, native-AD or fully-native-whole-solver qualification is implied.
+native-AD or fully-native-whole-solver qualification is implied.
+
+The subsequent numerical continuation completes all 142 supported compressible
+matrix cells and the separate 13-cell NonlocalThermal entropy row. All affected
+PESPH rows use the final `8c878ac` / core `ec98cc0` numerical pair; unchanged
+operator rows retain their qualified pins. Matched CPU/CUDA CSR/1/2/4-chunk
+performance is complete, with one-core meshless regressions retained. Shared
+entropy defects and the excluded unstable IISPH timing window stay explicit.
+The full fluid scene matrix remains incomplete. The chronological checkpoints
+below describe earlier evidence, not the current compressible coverage count.
 
 Current priority, resumed 5 November: the user authorized eight hours of
 compressible numerical investigation after the committed merge-candidate

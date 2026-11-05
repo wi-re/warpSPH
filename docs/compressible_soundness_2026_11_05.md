@@ -3,6 +3,8 @@
 ## Completed matrix and matched performance
 
 The selected numerical pair is frontend `8c878ac` / core `ec98cc0`.
+Unchanged operator rows retain their earlier qualified source pins; all affected
+PESPH rows are rerun on this final pair. Curation records each cell's exact source.
 All **142 supported cells across ten methods** reach their original physical
 endpoints with finite positive states; eight declared mixed-gas exclusions remain.
 The separate NonlocalThermal entropy alternative completes all 13 supported cells.

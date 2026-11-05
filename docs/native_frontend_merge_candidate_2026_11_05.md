@@ -3,7 +3,28 @@
 Implementation checkpoint: **merge candidate for the documented native primal
 routes** on `codex/native-frontend-operators`. This is not a claim that every
 fluid/compressible scene or unsupported derivative/device combination is
-qualified. The full scene matrix remains a separate incomplete coverage ledger.
+qualified. The full fluid matrix remains a separate incomplete coverage ledger.
+
+The subsequent numerical continuation now completes **142 supported compressible
+cells across ten methods**, plus 13 cells for the explicit NonlocalThermal entropy
+alternative. Unchanged operator rows retain their qualified source pins; all
+affected PESPH rows and full CUDA FP64 Kidder controls use frontend `8c878ac` /
+core `ec98cc0`. See [the completed matrix and matched performance](compressible_soundness_2026_11_05.md).
+No operator tolerance was relaxed. Shared method repairs use independent
+conservation, boost, range, quadrature and derivative controls rather than
+historical trajectory equality. New reconstruction/default-policy changes are
+deliberate and separately committed; saved explicit policies remain available.
+
+SwiftLocal entropy remains experimental with a shared 9.55% closed Sedov energy
+defect; the explicit alternative reduces it to 0.24345% and converges with smaller
+timesteps. CPU meshless flux has a one-core regression despite strong gains in
+the larger 18-core configuration. The added unrelaxed IISPH TGV timing window
+is excluded because both backends become unstable and accepted clocks differ.
+These limitations are explicit, not waived by finite outputs or small field
+differences. HIP qualification is compile-only for all 62 paired GPU/execution
+translation units; AMD execution and ROCm host/wheel linkage remain untested.
+
+The following screen results preserve the earlier implementation checkpoint.
 
 Acceptance follows [case-level triage](native_backend_acceptance.md). Historical
 maximum particle-field comparison flags remain diagnostics, not release verdicts.
