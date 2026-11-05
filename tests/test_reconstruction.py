@@ -33,6 +33,7 @@ from warpSPHCore.util import castTorchToWarp, castTorchToWarpAsBuiltins
 from warpSPH.configurations.moduleConfigurations.diffusionParameters import VelocityPairPolicy
 from warpSPH.modules.reconstruction import (computeVelocityJacobian, crkLimiter, limitedPairPhi,
                                             reconstructPairVelocity)
+from warpSPH.modules.reconstruction.pairVelocity import linearPairVelocity
 from warpSPH.runner import run
 
 REPO = Path(__file__).resolve().parents[1]
@@ -40,6 +41,41 @@ sys.path.insert(0, str(REPO / 'scripts'))
 FLOAT64 = scalar_t is wp.float64
 vec2 = vector(length=2, dtype=scalar_t)
 mat2 = matrix(shape=(2, 2), dtype=scalar_t)
+
+
+@wp.kernel
+def _linearPairDerivativeKernel(vi: wp.array(dtype=vec2), vj: wp.array(dtype=vec2),
+                                ji: wp.array(dtype=mat2), jj: wp.array(dtype=mat2),
+                                dx: wp.array(dtype=vec2), phi: wp.array(dtype=scalar_t),
+                                out: wp.array(dtype=vec2)):
+    out[0] = linearPairVelocity(vi[0], vj[0], ji[0], jj[0], dx[0], phi[0])
+
+
+def test_midpoint_jump_piecewise_derivatives_match_analytic_equations():
+    dtype = torch.float64 if FLOAT64 else torch.float32
+    vi = torch.tensor([[1000.0625, .3]], dtype=dtype)
+    vj = torch.tensor([[1000., -.2]], dtype=dtype)
+    ji = torch.tensor([[[-.24, .2], [.1, -.3]]], dtype=dtype)
+    jj = torch.tensor([[[.4, -.1], [.2, .1]]], dtype=dtype)
+    dx = torch.tensor([[-.25, .1]], dtype=dtype)
+    phi = torch.tensor([.7], dtype=dtype)
+    tensors = [vi, vj, ji, jj, dx, phi]
+    types = [vec2, vec2, mat2, mat2, vec2, scalar_t]
+    inputs = [wp.from_torch(t, dtype=k, requires_grad=True) for t,k in zip(tensors,types)]
+    out = wp.zeros(1, dtype=vec2, device='cpu', requires_grad=True)
+    seed = torch.tensor([[.3, -.2]], dtype=dtype)
+    with wp.Tape() as tape:
+        wp.launch(_linearPairDerivativeKernel, 1, inputs=[*inputs, out], device='cpu')
+    tape.backward(grads={out: wp.from_torch(seed, dtype=vec2)})
+    j = ji[0].double()+jj[0].double(); x=dx[0].double(); s=seed[0].double(); p=float(phi[0])
+    matrixGradient = (-.5*p*torch.outer(s,x)).unsqueeze(0).to(dtype)
+    expected = [seed, -seed, matrixGradient, matrixGradient,
+                (-.5*p*(j.T@s)).unsqueeze(0).to(dtype),
+                (-.5*torch.dot(s,j@x)).reshape(1).to(dtype)]
+    tolerance = 3e-6 if not FLOAT64 else 3e-12
+    for value, reference in zip(inputs, expected):
+        torch.testing.assert_close(wp.to_torch(value.grad), reference,
+                                   rtol=tolerance, atol=tolerance)
 
 
 @wp.kernel

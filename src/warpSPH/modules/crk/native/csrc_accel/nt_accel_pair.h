@@ -1,4 +1,5 @@
 #pragma once
+#include "modules/reconstruction/native/csrc_pair/nt_velocity.h"
 #include "kernels/regularization.h"
 #include "nt_accel_types.h"
 #include <cmath>
@@ -70,10 +71,10 @@ SPH_HD Pair<T,D> pair(const Fields<T,D>& f,const Particle<T,D>& q,const Particle
     phi=maximum(minimum(phi,T(1)),T(0));
     T ux=T(0);
     for(int d=0;d<D;++d) {
-        // Re-evaluate full J*x to preserve the reference operation order.
+        // Use the same sampled-jump arithmetic in force and compatible work.
         T qi=T(0),rj=T(0);
         for(int c=0;c<D;++c){qi+=q.jacobian[d*D+c]*dx[c];rj+=r.jacobian[d*D+c]*dx[c];}
-        ux+=((q.velocity[d]-phi/T(2)*qi)-(r.velocity[d]+phi/T(2)*rj))*dx[d];
+        ux+=reconstruction::midpoint_velocity_jump(q.velocity[d],r.velocity[d],qi,rj,phi)*dx[d];
     }
     T wi,ki,wj,kj,gradient_i[D],gradient_j[D];
     kernel_pair_value<T,D>(radius,r.h,a.kernel,wi,ki); // intentionally opposite support

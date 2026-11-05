@@ -6,6 +6,7 @@
 #include "util/directionality.h"
 #include "../csrc_pi/nt_pi.h"
 #include "modules/crk/native/csrc_accel/nt_accel_pair.h"
+#include "modules/reconstruction/native/csrc_pair/nt_velocity.h"
 namespace sph_native::frontend::dissipation {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QVEL,RVEL,QCS,RCS,QALPHA,RALPHA,QP,RP,QENERGY,RENERGY,QJAC,RJAC,QBALS,RBALS,QSTATE,RSTATE,FIELDS};
 struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization,conductivity_scale;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
@@ -27,7 +28,7 @@ template<class T,int D>SPH_HD void pair_velocity(const T* vi,const T* vj,const T
   phi=pair_phi<T,D>(ji,jj,dx,hi,hj,T(p.eta_crit),T(p.eta_fold),p.limiter);
  }
  if(p.velocity_policy==3){const T b=T(.5)*(bi+bj);if(b>T(0))phi*=T(1)-std::pow(b,T(p.balsara_power));}
- for(int d=0;d<D;++d){T ci=T(0),cj=T(0);for(int c=0;c<D;++c){ci+=ji[d*D+c]*dx[c];cj+=jj[d*D+c]*dx[c];}out[d]=(vi[d]-phi/T(2)*ci)-(vj[d]+phi/T(2)*cj);}
+ for(int d=0;d<D;++d){T ci=T(0),cj=T(0);for(int c=0;c<D;++c){ci+=ji[d*D+c]*dx[c];cj+=jj[d*D+c]*dx[c];}out[d]=reconstruction::midpoint_velocity_jump(vi[d],vj[d],ci,cj,phi);}
  if(p.velocity_policy==4){T r2=T(0);for(int d=0;d<D;++d)r2+=dx[d]*dx[d];if(r2>T(0)){
   const T r=std::sqrt(r2);T raw=T(0),rec=T(0);for(int d=0;d<D;++d){const T normal=dx[d]/r;raw+=(vi[d]-vj[d])*normal;rec+=out[d]*normal;}
   const T limited=riemann::min(riemann::max(rec,riemann::min(raw,T(0))),riemann::max(raw,T(0)));for(int d=0;d<D;++d)out[d]+=(limited-rec)*(dx[d]/r);

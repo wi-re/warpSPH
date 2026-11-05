@@ -15,6 +15,12 @@ Historical particle equality is diagnostic, not the acceptance target.
   is preserved. The frontend CRK close-pair oracle now expects both directional
   gradients; the old arithmetic erased one and halved this pressure force.
   No operator tolerance was relaxed.
+- Midpoint reconstruction now forms `(vi-vj) - phi/2*(Ji*xij+Jj*xij)` in
+  Warp and a shared native CRK/dissipation helper. Reconstructing two absolute
+  velocities separately introduced bulk-frame rounding into the small jump.
+  Independent stored-input force/heating oracles fail all six old controls;
+  the repaired CPU/CUDA FP32/FP64 families pass their existing tolerances.
+  Analytic Warp derivatives and compatible force/work checks also pass.
 
 On identical stored FP32 Sod inputs and CSR, the independent long-double
 pressure-force oracle gives mean errors **0.0127883 → 0.0000394020** for Warp

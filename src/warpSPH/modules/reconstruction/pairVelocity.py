@@ -40,12 +40,12 @@ def linearPairVelocity(
     phi: scalar_t,
 ):
     """v'_i - v'_j with both velocities extrapolated phi/2 of the way to the pair midpoint (Garcia-Senz Eqs. 11-12).
-    The operation order is CRKSPH's (`modules/crk/accel.py` before the extraction)."""
-    v_corr_i = phi / scalar_t(2.0) * matmul(J_i, x_ij)
-    v_corr_j = phi / scalar_t(2.0) * matmul(J_j, x_ij)
-    v_dot_i = v_i - v_corr_i
-    v_dot_j = v_j + v_corr_j
-    return v_dot_i - v_dot_j
+    Form the sampled jump first: subtracting two separately reconstructed
+    absolute velocities can round away the small midpoint correction in a
+    moving frame. The equations and pair symmetry are unchanged."""
+    sampled = v_i - v_j
+    gradientJump = matmul(J_i, x_ij) + matmul(J_j, x_ij)
+    return sampled - phi / scalar_t(2.0) * gradientJump
 
 
 @wp.func

@@ -142,3 +142,45 @@ def test_conduction_scale_matches_pair_oracle_and_conserves_heat(monkeypatch, sc
         torch.testing.assert_close((q.masses*actual).sum(),actual.new_zeros(()),rtol=0,atol=tolerance)
         if scale:
             assert actual.abs().sum()>0, 'The conduction oracle must exercise active heat exchange'
+
+
+@pytest.mark.parametrize('backend', ['warp', 'native'])
+@pytest.mark.parametrize('bulk', [1., 1000., 1e6])
+def test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle(monkeypatch, backend, bulk):
+    """Use the exact stored jump, without subtracting reconstructed bulk speeds."""
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', backend)
+    ctx,e=prepare(2);q=ctx.query
+    q.positions=q.positions.new_tensor([[.125,0.],[.375,0.]])
+    q.supports=q.supports.new_ones(2);q.masses=q.masses.new_ones(2)
+    q.densities=q.densities.new_ones(2);q.kinds=q.kinds.new_zeros(2)
+    ctx=replace(ctx,reference=q,corrections=sph.Corrections(),
+        domain=replace(ctx.domain,periodic=ctx.domain.periodic.new_zeros(2)))
+    ctx.adjacency=sph.AdjacencyList(None,torch.tensor([1,0],device=DEVICE,dtype=sph.get_torch_index_dtype()),
+        torch.ones(2,device=DEVICE,dtype=torch.int32),
+        torch.arange(2,device=DEVICE,dtype=sph.get_torch_offset_dtype()),2,2,numEdges=2)
+    velocity=q.positions.new_tensor([[bulk+.0625,0.],[bulk,0.]])
+    jacobian=q.positions.new_zeros((2,2,2));jacobian[:,0,0]=-.24
+    for prefix in ('query','reference'):
+        e[prefix+'Velocities']=velocity;e[prefix+'VelocityTensor']=jacobian
+        e[prefix+'Cs']=q.supports.new_full((2,),2.)
+        e[prefix+'Alphas']=q.supports.new_ones(2)
+        e[prefix+'Pressures']=q.supports.new_ones(2)
+        e[prefix+'Energies']=q.supports.new_ones(2)
+    p=e['conductivityParams'];p.velocityPairPolicy=1;p.viscosityTerm=7
+    p.C_l=1.;p.C_q=0.;p.monaghanSwitch=True
+    # Wendland2 2D and exact arithmetic on the stored velocity/Jacobian values.
+    raw=float(velocity[0,0])-float(velocity[1,0])
+    reconstructed=raw+.25*float(jacobian[0,0,0])
+    gradient=20*(7/math.pi)*.25*(1-.25)**3
+    acceleration=call(ctx,e,0);heat=call(ctx,e,1)
+    expected=q.positions.new_tensor([[-2*gradient*reconstructed,0.],
+                                     [2*gradient*reconstructed,0.]])
+    tolerance=3e-6 if DTYPE==torch.float32 else 3e-12
+    torch.testing.assert_close(acceleration,expected,rtol=tolerance,atol=0)
+    torch.testing.assert_close(heat,heat.new_full((2,),gradient*reconstructed*raw),
+                               rtol=tolerance,atol=0)
+    torch.testing.assert_close(acceleration.sum(0),expected.new_zeros(2),rtol=0,atol=tolerance)
+    # Evaluate kinetic power in the relative frame, avoiding cancellation of
+    # two huge bulk-frame powers in the independent conservation calculation.
+    torch.testing.assert_close(raw*acceleration[0,0]+heat.sum(),heat.new_zeros(()),
+                               rtol=0,atol=tolerance)
