@@ -27,6 +27,10 @@ def buildDefaultDiffusionParamsGSPH() -> DiffusionParameters:
     p.riemannReconstruction = True
     p.limiterType = LimiterType.VanLeerFrontiere.value
     p.stateLimiter = StateLimiter.VanLeerHarmonic.value
+    # Revert strongly compressing pairs to their sampled states. Without the
+    # existing shock switch, cold Noh and Sedov develop negative thermal energy;
+    # the C=3 policy completes the full supported compressible row.
+    p.shockSwitchC = 3.0
     return p
 
 

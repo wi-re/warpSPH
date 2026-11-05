@@ -137,10 +137,19 @@ def test_float64():
 
 
 def test_schemeDefaultsAreTheDecidedOnes():
-    """User decision 2026-10-08: harmonic state limiter for the Godunov SPH schemes, first-order shock switch (C = 3) for Inutsuka's."""
+    """Harmonic reconstruction with the qualified C=3 cold-shock fallback."""
     from warpSPH.configurations import InutsukaGSPHConfig, GSPHConfig
     from warpSPH.configurations.moduleConfigurations.diffusionParameters import StateLimiter
     g, i = GSPHConfig().diffusionParams, InutsukaGSPHConfig().diffusionParams
-    assert g.stateLimiter == StateLimiter.VanLeerHarmonic.value and float(g.shockSwitchC) == 0.0
+    assert g.stateLimiter == StateLimiter.VanLeerHarmonic.value and float(g.shockSwitchC) == 3.0
     assert i.stateLimiter == StateLimiter.VanLeerHarmonic.value and float(i.shockSwitchC) == 3.0
     assert float(i.gaussianEta) == 1.0 and bool(i.cubicVolume)
+
+
+def test_new_configuration_uses_shock_switch_and_saved_zero_stays_explicit():
+    from warpSPH.configurations.gsph import gsphConfigToDict,dictToGSPHConfig
+    scheme=GSPHConfig()
+    assert scheme.diffusionParams.shockSwitchC==3.
+    scheme.diffusionParams.shockSwitchC=0.
+    restored=dictToGSPHConfig(gsphConfigToDict(scheme))
+    assert restored.diffusionParams.shockSwitchC==0.

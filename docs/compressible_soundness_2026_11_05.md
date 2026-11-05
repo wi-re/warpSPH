@@ -39,6 +39,11 @@ Historical particle equality is diagnostic, not the acceptance target.
   full CPU/CUDA FP32/FP64 pair families and Warp derivative checks pass.
   Cubic interpolation is explicitly enabled in the native regression suite;
   its bare parameter struct otherwise selects the linear fallback.
+- New GSPH configurations use the existing `shockSwitchC=3` strong-compression
+  fallback. Its complete supported row (13 cases, two mixed-gas exclusions)
+  reaches finite positive endpoints, fixing the default cold-Noh/Sedov negative
+  thermal states. Smooth pairs retain harmonic second-order reconstruction;
+  saved and explicit zero-switch configurations retain their original policy.
 - Inutsuka force/work skip a zero-separation pair before evaluating its
   undefined interpolation axis. Distinct FP32 particles were exactly coincident
   in the last regular state before the linear-volume KH failure. Their Gaussian
