@@ -27,6 +27,7 @@ from ...configurations.crkSPH import CRKViscosity
 from ..dissipation import DiffusionParameters, computeFrontiereQ
 
 from ..reconstruction import limitedPairPhi, linearPairVelocity
+from ..reconstruction.pairVelocity import monotoneNormalJump
 
 __all__ = ['computeCrkSPHAccelWarp']
 
@@ -74,6 +75,8 @@ def computeCrkSPHPair(
         phi_ij = scalar_t(1.0)
     phi_ij = wp.max(wp.min(phi_ij, scalar_t(1.0)), scalar_t(0.0)) # Ensure phi is between 0 and 1
     vij_dot = linearPairVelocity(vel_i, vel_j, gradV_i, gradV_j, x_ij, phi_ij)
+    if crkViscosityParams.monotonePairVelocity:
+        vij_dot = monotoneNormalJump(vel_i-vel_j, vij_dot, x_ij)
 
     gradw_i = computeKernelGradientCRK(
         xi, xj,

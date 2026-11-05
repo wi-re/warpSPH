@@ -8,7 +8,7 @@ Tensors forward(const OptionalTensors& geometry,const OptionalTensors& fields,
         int64_t kernel,int64_t direction,int64_t mode,int64_t row_start,
         bool heating,bool retain,bool add,bool reduce) {
     STD_TORCH_CHECK(geometry.size()==OUTPUT && fields.size()==FIELDS,"invalid CRK tensor layout");
-    STD_TORCH_CHECK(parameters.size()==8 && flags.size()==9,"invalid CRK parameters");
+    STD_TORCH_CHECK(parameters.size()==8 && flags.size()==10,"invalid CRK parameters");
     STD_TORCH_CHECK(valid_kernel(kernel),"invalid kernel");
     STD_TORCH_CHECK(mode==0 || mode==1,"invalid CRK execution mode");
     Tensors input;for(const auto& t:geometry)input.push_back(t?*t:Tensor{});
@@ -38,7 +38,7 @@ Tensors forward(const OptionalTensors& geometry,const OptionalTensors& fields,
     }
     Parameters p{parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5],parameters[6],parameters[7],
         bool(flags[0]),bool(flags[1]),bool(flags[2]),bool(flags[3]),bool(flags[4]),bool(flags[5]),bool(flags[6]),bool(flags[7]),int(flags[8]),
-        int(mode),row_start,heating,retain,add,reduce};
+        int(mode),row_start,heating,retain,add,reduce,bool(flags[9])};
     const auto pairs=retain&&mode==0?t[NEIGHBORS].numel():1;
     Tensors out{stable::new_empty(x,{n,D}),stable::new_empty(x,{pairs,D}),stable::new_empty(x,{pairs,D}),stable::new_empty(x,{n})};
     Buffers b{v,out,p};

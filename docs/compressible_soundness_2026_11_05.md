@@ -60,6 +60,29 @@ analytical error. The full final-source matrix remains a separate qualification.
 
 ## Evidence and scope
 
+CRK has the same reconstruction reversal in periodic cold Noh, while compatible
+work conserves total energy to roundoff. New CRK configurations now bound the
+reconstructed normal jump between zero and its sampled value. The shared native
+pair implements the bound for both acceleration and compatible work; Warp's
+standalone thermal derivative applies it too. Saved configurations without the
+new flag preserve their original policy.
+
+Full-resolution FP64 Noh controls, with unchanged endpoints and guards:
+
+| CRK policy | Minimum specific internal energy | Relative energy change |
+| --- | ---: | ---: |
+| Original reconstruction, CPU Warp | -2.36605e-4 | +3.22e-14 |
+| Bounded reconstruction, CPU Warp | +5.15194e-9 | -4.26e-14 |
+| Bounded reconstruction, CPU native | +5.15194e-9 | -4.29e-14 |
+| Bounded reconstruction, CUDA Warp | +5.15194e-9 | -4.29e-14 |
+| Bounded reconstruction, CUDA native | +5.15194e-9 | -4.24e-14 |
+
+Independent expanding/compressing pair controls verify removal of negative
+viscous heating without disabling compressive heating. Full native CRK families
+pass on CPU and CUDA FP32/FP64, including CUDA stream/graph replay. Existing
+Warp force and thermal finite-difference derivative checks pass. This is a
+method robustness change, not evidence that historical trajectories are exact.
+
 Raw states, per-step histories, source archives, library hashes, failure receipts
 and figures: external `core/experiments/compressible-soundness-20261105/`.
 Reproduction sources: external research repository,

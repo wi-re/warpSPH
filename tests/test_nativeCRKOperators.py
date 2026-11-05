@@ -352,6 +352,8 @@ def test_native_force_nondefault_stream_and_graph_replay():
     stream=torch.cuda.Stream()
     with torch.cuda.stream(stream):
         ctx,e=fixture(3,torch.float64)
+        e['crkViscosityParams'].forceVanLeerOff=False
+        e['crkViscosityParams'].monotonePairVelocity=True
         expected=force(ctx,e,'native')
     torch.cuda.current_stream().wait_stream(stream)
     for value in expected:assert torch.isfinite(value).all()
@@ -365,3 +367,39 @@ def test_native_force_nondefault_stream_and_graph_replay():
     graph.replay()
     fresh=force(ctx,e,'native')
     for a,b in zip(captured,fresh):torch.testing.assert_close(a,b,rtol=0,atol=0)
+
+
+@pytest.mark.parametrize('expanding',[True,False])
+def test_bounded_crk_viscosity_keeps_sampled_pair_work_dissipative(expanding):
+    ctx,e=fixture(2,get_torch_precision(),equal=True);q=ctx.query
+    q.positions.zero_();q.positions[:2,0]=q.positions.new_tensor([.125,.375])
+    q.supports.fill_(1);q.masses.fill_(1);q.densities.fill_(1);q.kinds.zero_()
+    ctx.corrections.volumes[0].fill_(1)
+    correction=ctx.corrections.crk[0];correction.A.fill_(1)
+    for value in (correction.B,correction.gradA,correction.gradB):value.zero_()
+    e['queryPressures'].zero_();e['queryCs'].fill_(2);e['queryAlphas'].fill_(1)
+    e['queryVelocities'].zero_();e['queryVelocityTensor'].zero_()
+    e['queryVelocities'][:2,0]=q.positions.new_tensor([-1.,1.]if expanding else[1.,-1.])
+    e['queryVelocityTensor'][:2,0,0]=16. if expanding else -4.
+    av=e['conductivityParams'];av.C_l=1.;av.C_q=0.
+    p=e['crkViscosityParams'];p.forceVanLeerOff=False;p.forceVanLeerOn=False
+    p.enableVanLeerLimiter=True;p.enableCRKLimiter=False
+    n=len(q.supports);counts=torch.zeros(n,device=DEVICE,dtype=torch.int32);counts[:2]=1
+    offsets=torch.full((n,),2,device=DEVICE,dtype=get_torch_offset_dtype());offsets[:2]=offsets.new_tensor([0,1])
+    ctx=replace(ctx,adjacency=AdjacencyList(None,torch.tensor([1,0],device=DEVICE,dtype=get_torch_index_dtype()),
+        counts,offsets,n,n,numEdges=2))
+    tolerance=3e-5 if q.positions.dtype==torch.float32 else 3e-12
+    for backend in ('warp','native'):
+        p.monotonePairVelocity=False;old=force(ctx,e,backend)
+        p.monotonePairVelocity=True;bounded=force(ctx,e,backend)
+        acceleration,_,_,heating=bounded
+        if expanding:
+            assert old[0].abs().sum()>0 and old[3][:2].max()<0,'control must expose anti-dissipative reconstruction'
+            torch.testing.assert_close(acceleration,torch.zeros_like(acceleration),rtol=0,atol=0)
+            torch.testing.assert_close(heating,torch.zeros_like(heating),rtol=0,atol=0)
+        else:
+            assert heating.sum()>0,'the compressing control must retain active viscous heating'
+            for a,b in zip(old,bounded):torch.testing.assert_close(a,b,rtol=0,atol=0)
+        torch.testing.assert_close((q.masses[:,None]*acceleration).sum(0),acceleration.new_zeros(2),rtol=0,atol=tolerance)
+        power=(q.masses[:,None]*e['queryVelocities']*acceleration).sum()+(q.masses*heating).sum()
+        torch.testing.assert_close(power,power.new_zeros(()),rtol=0,atol=tolerance)

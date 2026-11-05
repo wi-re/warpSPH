@@ -16,6 +16,7 @@ def test_default_derived_from_n_h(n_h):
     assert p.eta_crit == pytest.approx(1 / n_h, rel=1e-6)
     assert p.eta_fold == pytest.approx(0.2 / n_h, rel=1e-6)
     assert p.enableCRKLimiter and p.enableVanLeerLimiter
+    assert p.monotonePairVelocity
 
 
 def test_explicit_values_win():
@@ -25,3 +26,11 @@ def test_explicit_values_win():
     p.eta_fold = -1.0                       # only one explicit: the other is still derived
     q = resolveCRKLimiter(p, 4.0)
     assert q.eta_crit == pytest.approx(1 / 3, rel=1e-6) and q.eta_fold == pytest.approx(0.05, rel=1e-6)
+
+
+def test_saved_crk_pair_policy_is_explicit_and_legacy_records_keep_the_old_method():
+    from warpSPH.configurations.crkSPH import CRKSPHConfig,crkSPHConfigToDict,dictToCRKSPHConfig
+    saved=crkSPHConfigToDict(CRKSPHConfig())
+    assert dictToCRKSPHConfig(saved).crkViscosityParams.monotonePairVelocity
+    del saved['crkViscosityParams']['monotonePairVelocity']
+    assert not dictToCRKSPHConfig(saved).crkViscosityParams.monotonePairVelocity

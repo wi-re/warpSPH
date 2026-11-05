@@ -69,12 +69,21 @@ SPH_HD Pair<T,D> pair(const Fields<T,D>& f,const Particle<T,D>& q,const Particle
     if(p.force_off)phi=T(0);
     if(p.force_on)phi=T(1);
     phi=maximum(minimum(phi,T(1)),T(0));
-    T ux=T(0);
+    T ux=T(0),raw_ux=T(0);
     for(int d=0;d<D;++d) {
         // Use the same sampled-jump arithmetic in force and compatible work.
         T qi=T(0),rj=T(0);
         for(int c=0;c<D;++c){qi+=q.jacobian[d*D+c]*dx[c];rj+=r.jacobian[d*D+c]*dx[c];}
         ux+=reconstruction::midpoint_velocity_jump(q.velocity[d],r.velocity[d],qi,rj,phi)*dx[d];
+        raw_ux+=(q.velocity[d]-r.velocity[d])*dx[d];
+    }
+    if(p.monotone_velocity) {
+        // Clamp the dot product directly: equivalent to the normal-jump
+        // projection, without introducing another normalization round trip.
+        // Non-finite inputs must remain visible to the caller's guards.
+        if(std::isfinite(ux)&&std::isfinite(raw_ux))
+            ux=minimum(maximum(ux,minimum(raw_ux,T(0))),maximum(raw_ux,T(0)));
+        else ux+=raw_ux;
     }
     T wi,ki,wj,kj,gradient_i[D],gradient_j[D];
     kernel_pair_value<T,D>(radius,r.h,a.kernel,wi,ki); // intentionally opposite support

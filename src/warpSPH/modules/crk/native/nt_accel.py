@@ -54,7 +54,8 @@ def _launch(ctx, e, *, work=False):
     parameters = [av.c_s, av.C_l, av.C_q, crk.eta_crit, crk.eta_fold, crk.viscosityKernelScale,
                   float(e.get('gamma', 5/3)), float(e.get('weight', 1))]
     flags = [av.betaMode == 1, av.scaleBeta, crk.enableVanLeerLimiter, crk.enableCRKLimiter,
-             crk.forceVanLeerOff, crk.forceVanLeerOn, crk.meanVolumeWeights, crk.oneSidedWork, crk.limiterType]
+             crk.forceVanLeerOff, crk.forceVanLeerOn, crk.meanVolumeWeights, crk.oneSidedWork, crk.limiterType,
+             crk.monotonePairVelocity]
     result = build().crk_force(inputs, fields, list(map(float, parameters)), list(map(int, flags)),
         properties.kernel.value, properties.operationMode.value, int(work), e.get('rowStart', 0),
         e['calculateDudt'], e['retainPairs'], e.get('add', False), e.get('reduce', False))

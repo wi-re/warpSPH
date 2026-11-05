@@ -252,6 +252,8 @@ def solverParameters(scheme):
         out['crkViscosityParams.viscosityKernelScale'] = P('number', 'Experimental Frontiere Q compact-radius/viscous-length ratio; zero keeps native kernel scale.',
             'diffusion', minimum=0)
         out['crkViscosityParams.oneSidedWork'] = P('boolean', 'Experimental one-sided Spheral raw viscous heating.', 'fluid')
+        out['crkViscosityParams.monotonePairVelocity'] = P('boolean',
+            'Bound the reconstructed normal jump by the sampled jump; prevents reversed artificial-viscosity work.', 'reconstruction')
         out['crkViscosityParams.meanVolumeWeights'] = P('boolean', 'Experimental arithmetic-mean squared pair volumes instead of product.', 'fluid')
         out['crkEnergyPartition'] = P('string', 'Experimental midpoint compatible-work weights.', 'fluid', choices=('native', 'entropy', 'spheral'))
         out['crkEnergyPredictor'] = P('string', 'Experimental midpoint energy predictor.', 'fluid', choices=('raw', 'compatible'))

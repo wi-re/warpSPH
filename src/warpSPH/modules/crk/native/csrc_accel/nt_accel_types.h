@@ -15,6 +15,7 @@ struct Parameters {
     int mode = 0;
     int64_t row_start = 0;
     bool heating = false, retain = false, add = false, reduce = false;
+    bool monotone_velocity = false;
 };
 template <class T, int D> struct Particle {
     int64_t index;

@@ -54,6 +54,9 @@ class CRKViscosity:
     # positive uses h=compact support/this value in Frontiere Q only.
     viscosityKernelScale: scalar_t = field(default=scalar_t(0.0))
     oneSidedWork: bool = field(default=False)
+    # Bound the reconstructed normal jump by the sampled jump. This prevents
+    # a separating pair from acquiring a compressive artificial viscosity.
+    monotonePairVelocity: bool = field(default=False)
 
 def resolveCRKLimiter(params, n_h):
     """`params` with any non-positive `eta_crit` / `eta_fold` replaced by the n_h-derived value
@@ -61,7 +64,7 @@ def resolveCRKLimiter(params, n_h):
     if params.eta_crit > 0 and params.eta_fold > 0:
         return params
     out = CRKViscosity()
-    for name in ('enableCRKLimiter', 'enableVanLeerLimiter', 'limiterType', 'forceVanLeerOff', 'forceVanLeerOn', 'meanVolumeWeights', 'viscosityKernelScale', 'oneSidedWork'):
+    for name in ('enableCRKLimiter', 'enableVanLeerLimiter', 'limiterType', 'forceVanLeerOff', 'forceVanLeerOn', 'meanVolumeWeights', 'viscosityKernelScale', 'oneSidedWork', 'monotonePairVelocity'):
         setattr(out, name, getattr(params, name))
     out.eta_crit = float(params.eta_crit) if params.eta_crit > 0 else 1.0 / float(n_h)
     out.eta_fold = float(params.eta_fold) if params.eta_fold > 0 else 0.2 / float(n_h)
@@ -77,6 +80,7 @@ def buildDefaultCRKViscosityParams():
     crkViscosityParams.forceVanLeerOff = False
     crkViscosityParams.forceVanLeerOn = False
     crkViscosityParams.meanVolumeWeights = False
+    crkViscosityParams.monotonePairVelocity = True
     
     return crkViscosityParams
 
@@ -190,7 +194,8 @@ def crkSPHConfigToDict(config: CRKSPHConfig) -> Dict[str, Any]:
             'forceVanLeerOn': config.crkViscosityParams.forceVanLeerOn,
             'meanVolumeWeights': config.crkViscosityParams.meanVolumeWeights,
             'viscosityKernelScale': float(config.crkViscosityParams.viscosityKernelScale),
-            'oneSidedWork': bool(config.crkViscosityParams.oneSidedWork)
+            'oneSidedWork': bool(config.crkViscosityParams.oneSidedWork),
+            'monotonePairVelocity': bool(config.crkViscosityParams.monotonePairVelocity)
         }
     })
     return baseDict
@@ -219,5 +224,7 @@ def dictToCRKSPHConfig(configDict: Dict[str, Any]) -> CRKSPHConfig:
     crkSPHConfig.crkViscosityParams.meanVolumeWeights = crkViscosityParamsDict.get('meanVolumeWeights', False)
     crkSPHConfig.crkViscosityParams.viscosityKernelScale = crkViscosityParamsDict.get('viscosityKernelScale', 0.)
     crkSPHConfig.crkViscosityParams.oneSidedWork = crkViscosityParamsDict.get('oneSidedWork', False)
+    # Replay older saved methods explicitly; only new configurations opt in.
+    crkSPHConfig.crkViscosityParams.monotonePairVelocity = crkViscosityParamsDict.get('monotonePairVelocity', False)
     
     return crkSPHConfig
