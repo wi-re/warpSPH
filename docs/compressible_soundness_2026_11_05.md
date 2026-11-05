@@ -97,6 +97,9 @@ contracts remain explicit. Independent dense energy gradients, active heat
 transport, adaptive total-power/entropy and restart checks pass CPU and CUDA;
 trajectory qualification is recorded separately. This adds one bounded
 transpose-neighbour pass and reuses existing Warp/native operators.
+The separate ThermalEnergy IC contraction requires `1 < gamma < 2`;
+Kidder's `gamma=3` uses PressureVolume initialization. The new heat allocation
+itself passes independent dense energy/entropy controls at `gamma=3` too.
 
 CRK has the same reconstruction reversal in periodic cold Noh, while compatible
 work conserves total energy to roundoff. New CRK configurations now bound the

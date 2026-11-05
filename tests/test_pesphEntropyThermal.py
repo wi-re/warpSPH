@@ -27,8 +27,9 @@ def dense_energy_gradient(state,cfg,gamma):
 
 
 @pytest.mark.parametrize('dim,nx',[(1,20),(2,6),(3,4)])
-def test_conjugate_temperature_and_heat_match_dense_energy_and_entropy(dim,nx):
-    state,cfg,scheme=configured(dim,nx);adj=adjacency(state,cfg)
+@pytest.mark.parametrize('gamma',[1.4,3.])
+def test_conjugate_temperature_and_heat_match_dense_energy_and_entropy(dim,nx,gamma):
+    state,cfg,scheme=configured(dim,nx);scheme.gamma=gamma;adj=adjacency(state,cfg)
     p=computePressureState(state,cfg,scheme,adj)
     state.pressures=p.pressures;state.internalEnergies=p.internalEnergies
     state.soundspeeds=p.soundspeeds
