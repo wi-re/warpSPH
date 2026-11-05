@@ -13,6 +13,15 @@ evaluation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evaluation)
 
 
+@pytest.mark.parametrize('case,scheme,boundary,closed',[
+    ('noh','MFM','open',False),('noh','MFV','open',False),
+    ('noh','MFM','native',True),('noh','CompSPH','open',True),
+    ('gresho','MFV','native',True),('kidder','CRKSPH','native',False),
+])
+def test_energy_budget_distinguishes_inflow_reservoirs(case,scheme,boundary,closed):
+    assert evaluation.isClosedSystem(case,scheme,boundary) is closed
+
+
 @pytest.mark.parametrize('case', evaluation.cases(), ids=lambda c: c['name'])
 @pytest.mark.parametrize('scheme', evaluation.SCHEMES)
 def test_matrix_configuration_is_accepted(case, scheme):

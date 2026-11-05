@@ -83,6 +83,13 @@ analytical error. The full final-source matrix remains a separate qualification.
 
 ## Evidence and scope
 
+The meshless reservoir wrapper now exposes its physical adjacency contract
+(`None`), keeping exterior quadrature rows in `full.adjacency`. This fixes the
+AttributeError introduced by row-layout checks in stage preparation, RHS return
+and finalization. Existing completed open-Noh and chunk lifecycle tests pass
+CPU Warp/native and CUDA native. Evaluation excludes reservoir-fed meshless Noh
+from closed-particle-energy drift; the finite SPH cloud retains its closed budget.
+
 The meshless core's retry chain previously replaced a physical vacuum-opening
 pair by a zero velocity jump and nonzero pressure. The corrected shared core
 samples exact vacuum/rarefaction fans and accepts their zero star pressure.

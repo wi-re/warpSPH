@@ -275,6 +275,13 @@ def diagnostics(base, ctx, system):
     return row
 
 
+def isClosedSystem(case, scheme, outerBoundary='native'):
+    """Whether the reported particle energy excludes prescribed exchanges."""
+    if case in ('kidder', 'rayleighTaylor', 'yee'):
+        return False
+    return not (case == 'noh' and scheme in ('MFM', 'MFV') and outerBoundary == 'open')
+
+
 def metrics(ctx, result, initial):
     a = arrays(ctx, result.state)
     first, last = result.trajectory[0], result.trajectory[-1]
@@ -294,7 +301,8 @@ def metrics(ctx, result, initial):
              maxDensity=float(a['densities'].max()), maxPressure=float(a['pressures'].max()),
              maxVelocity=max(r['maxVelocity'] for r in result.trajectory),
              velocityAlarmEvents=len(result.velocityAlarms),
-             closedSystem=ctx.case.name not in ('kidder', 'rayleighTaylor', 'yee'))
+             closedSystem=isClosedSystem(ctx.case.name, ctx.spec.scheme,
+                 ctx.param('outerBoundary') if ctx.case.name == 'noh' else 'native'))
     m['initialMass'] = float(initial['masses'].sum())
     for key in ('positions', 'masses', 'velocities'):
         m['initial'+key.title()+'SHA256'] = hashlib.sha256(initial[key].tobytes()).hexdigest()
@@ -695,7 +703,8 @@ def collect(root, manifest):
                     minPressure=float(last['pressures'].min()), minEnergy=float(last['internalEnergies'].min()),
                     minDensity=float(last['densities'].min()), maxDensity=float(last['densities'].max()),
                     maxPressure=float(last['pressures'].max()),
-                    closedSystem=record['case'] not in ('kidder', 'rayleighTaylor', 'yee'),
+                    closedSystem=isClosedSystem(record['case'], declared[record['id']]['configuration']['solver']['scheme'],
+                        declared[record['id']]['configuration'].get('params', {}).get('outerBoundary', 'native')),
                     targetTime=context.spec.tLimit if context is not None else None,
                     wallSeconds=record.get('wallSeconds', 1800. if record['status']=='timeout' else None))
                 historyPath = root/record['id']/'history.json'

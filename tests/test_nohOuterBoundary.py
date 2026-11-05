@@ -39,6 +39,9 @@ def test_meshless_open_edges_keep_physical_particles_and_use_exterior_inflow(sch
     assert opened.inflowReservoir is not None
     assert not contexts[1].spec.periodic and not bool(opened.domain.periodic.any())
     assert opened.state.Q.shape[0] == 32
+    geometry = opened.inflowReservoir.build(opened.state, contexts[1].config, contexts[1].schemeConfig, opened.t)
+    assert geometry.adjacency is None
+    assert geometry.full.adjacency is not None
     r = run(nohCase, contexts[1].spec, nSteps=20, quiet=True, progress=False)
     assert r.nSteps == 20 and not r.diverged
     assert r.state.state.Q.shape[0] == 32

@@ -18,6 +18,11 @@ class ReservoirGeometry:
     count: int
 
     @property
+    def adjacency(self):
+        """No physical-row layout: full.adjacency also owns exterior rows."""
+        return None
+
+    @property
     def volume(self):
         return self.full.volume[:self.count]
 
