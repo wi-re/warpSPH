@@ -1,5 +1,11 @@
 # Matched native frontend performance, 5 November 2026
 
+A subsequent [native scheme size profile](native_scheme_size_profile_2026_11_05.md)
+measures 4K/64K/256K single-GPU CSR costs for 16 method/policy selections with
+native neighborhoods. It is a separate current-backend cost breakdown, not a
+replacement for the matched Warp/native speedup tables below. All 48 cells
+complete; PESPH's small residual Warp pseudoinverse helper is explicitly marked.
+
 Ratios are Warp/native-selection **completed accepted-step intervals**; >1 favors
 native. Numerical source is frontend `8c878ac` / core `ec98cc0`, followed by
 core `f8b0f51`'s exact-output GPU integer-sort optimization. Unchanged routes
