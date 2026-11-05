@@ -156,3 +156,34 @@ including both 65,536-particle Kelvin–Helmholtz cases and 3D Sedov. New factor
 select this linear interpolant; explicit/saved cubic interpolation remains
 available through `diffusionParams.cubicVolume`. The configuration round-trip
 and existing Godunov CPU tests pass with this deliberate default change.
+
+## Final-source controls and remaining accuracy work
+
+The final paired GPU source inventory passes all 62 HIP gfx942 translation-unit
+compilations. This is compile-only coverage: AMD execution, ROCm-Torch host
+linkage and packaged-wheel qualification remain untested. CPU FP64 continuation,
+compatible-work and entropy checks pass 62 cases; two reference-only
+differentiable-force controls pass separately on Warp. Both explicit nonlocal
+entropy policies retain active state and source policy through CPU/CUDA restart.
+Native primal-only declarations remain explicit.
+
+The original nx256 Sedov entropy alternative converges under timestep refinement:
+
+| CFL | Relative physical-energy change | Volume-weighted density L1 |
+| --- | ---: | ---: |
+| 0.15 | -0.243420% | 0.118489 |
+| 0.075 | -0.0747803% | 0.112508 |
+| 0.0375 | -0.0223578% | 0.106478 |
+
+Every run uses the prescribed-energy IC and reaches the same physical endpoint;
+there is no floor or post-step energy correction. Continuous energy and entropy
+oracles pass independently; the remaining finite-step error is not an exact-match
+backend acceptance gate. SwiftLocal's larger shared energy defect remains an
+explicit experimental limitation.
+
+Fresh same-formulation CRK Gresho controls have identical primary IC hashes and
+zero native calls in the all-Warp dispatch trace. Native versus fresh Warp differs
+by 0.503% in the tangential-velocity *error metric*, 0.00425% in retained kinetic
+energy, and 0.01994% in maximum speed. The historical error-metric change is about
+47%; it mainly measures the changed formulation, not native-only field error.
+Near-zero momentum changes are assessed absolutely, not by unstable percentages.
