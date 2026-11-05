@@ -1,5 +1,49 @@
 # Compressible numerical soundness continuation
 
+## Completed matrix and matched performance
+
+The selected numerical pair is frontend `8c878ac` / core `ec98cc0`.
+All **142 supported cells across ten methods** reach their original physical
+endpoints with finite positive states; eight declared mixed-gas exclusions remain.
+The separate NonlocalThermal entropy alternative completes all 13 supported cells.
+Full CUDA FP64 Kidder reruns replace the small CPU diagnostic cells in final curation.
+This is endpoint qualification, not a claim that every discretization conserves energy.
+
+| Method | Worst closed endpoint energy change | CPU completed interval | CUDA completed interval |
+| --- | ---: | ---: | ---: |
+| Monaghan | -0.028225% | 2.01× | 1.95× |
+| Monaghan-CD | -0.0298136% | 2.02× | 1.98× |
+| CompSPH | +2.48182e-05% | 2.67× | 1.78× |
+| CRKSPH | -0.000161112% | 2.92× | 2.24× |
+| PESPH-E | -8.94976e-06% | 2.45× | 1.81× |
+| PESPH-A | -9.55268% | 2.48× | 1.87× |
+| GSPH | -0.0359222% | 2.11× | 1.88× |
+| InutsukaGSPH | -0.0273755% | 2.00× | 1.78× |
+| MFM | +0.000168593% | 1.05× | 2.15× |
+| MFV | -7.10022e-05% | 0.92× | 1.95× |
+
+Energy uses Float64 products/sums of saved physical fields, comparing endpoint
+with initial energy; driven Kidder and reservoir/open systems are excluded.
+SwiftLocal remains experimental with a shared 9.55% Sedov energy defect.
+The explicit NonlocalThermal alternative reduces this to 0.24345% at original CFL;
+its timestep-convergence evidence appears below. Neither policy is silently replaced.
+
+Ratios are Warp/native-selection time for matched, uninstrumented completed
+accepted-step intervals: Gresho FP32, CPU 4,096 particles on one pinned thread,
+CUDA 65,536 particles with four pinned host threads. Five warmup steps precede
+20 timed steps, excluding compilation. All initial primary particle fields,
+physical arguments, resolved solver configurations and accepted clocks match.
+CSR values appear above; full CSR/1/2/4-chunk evidence includes complete public
+operator calls, separate exclusive stage attribution, observed dispatch and GPU
+kernel policies. CPU MFM/MFV isolated flux calls are 0.82×/0.70×: a retained
+native CPU regression. SPH remains mixed execution; native meshless numerical
+kernels still use the Torch/Python controller. No whole-solver C++ claim is made.
+
+Core `416b213` repairs only the benchmark CompSPH vector-field chunk budget.
+Fresh corrected chunk measurements supersede retained setup-guard failures;
+the numerical source pair and library hashes remain unchanged.
+
+
 The user authorized this investigation after the clean frontend `890904b` /
 core `942c751` checkpoint. The window is 5 November, 00:11–08:11 UTC.
 Native implementation qualification remains separate from method improvements.
@@ -196,11 +240,18 @@ unit-covariance controls despite representable inputs and expected forces,
 including NaNs and a roughly 18% low-scale entropy-force error. The repaired
 controls pass CPU/CUDA FP32/FP64, together with the existing independent pressure,
 conservation, Warp derivative, entropy-power and native restart checks. No
-thermal floor, tolerance or physical discretization was changed. The affected
-matrix rows are rerun on a separate frozen increment before final timing.
+thermal floor, tolerance or physical discretization was changed. All three affected
+matrix rows and their CUDA FP64 Kidder controls completed on the separate frozen
+increment before final timing.
 
-The same-formulation pressure-energy wave remains precision-sensitive: FP32
-native/Warp normalized velocity L1 errors are 0.0135565 / 0.0110924, a difference
-of 0.0024641 of imposed amplitude. FP64 controls instead give
+The same-formulation pressure-energy wave remains precision-sensitive: Current FP32
+native/Warp normalized velocity L1 errors are 0.0120312 / 0.0109449, a difference
+of 0.00108636 of imposed amplitude (0.1086%). The earlier arithmetic gave
+0.0135565 / 0.0110924; that superseded comparison is retained. FP64 controls instead give
 0.00518743791270 / 0.00518743791350. This is evidence of precision sensitivity,
 not by itself an attribution of the complete FP32 error to one operator.
+
+On the identical current FP32 wave state and real CSR, a separate long-double
+force oracle shows the range repair reduces full-chain RMS force error on both
+backends: CPU Warp/native improve by 5.34%/6.69%, CUDA by 3.73%/11.42%.
+This one-state result does not attribute the complete trajectory difference.
