@@ -3,6 +3,8 @@
 ## Completed matrix and matched performance
 
 The selected numerical pair is frontend `8c878ac` / core `ec98cc0`.
+Core `f8b0f51` subsequently improves GPU integer sorting with exact CSR and
+saved-field equality; see [final CPU/CUDA performance](native_frontend_performance_2026_11_05.md).
 Unchanged operator rows retain their earlier qualified source pins; all affected
 PESPH rows are rerun on this final pair. Curation records each cell's exact source.
 All **142 supported cells across ten methods** reach their original physical
@@ -18,11 +20,12 @@ This is endpoint qualification, not a claim that every discretization conserves 
 | CompSPH | +2.48182e-05% | 2.67× | 1.78× |
 | CRKSPH | -0.000161112% | 2.92× | 2.24× |
 | PESPH-E | -8.94976e-06% | 2.45× | 1.81× |
-| PESPH-A | -9.55268% | 2.48× | 1.87× |
+| PESPH-A · SwiftLocal | -9.55268% | not timed | not timed |
+| PESPH-A · NonlocalThermal | -0.243453% | 2.48× | 1.87× |
 | GSPH | -0.0359222% | 2.11× | 1.88× |
 | InutsukaGSPH | -0.0273755% | 2.00× | 1.78× |
-| MFM | +0.000168593% | 1.05× | 2.15× |
-| MFV | -7.10022e-05% | 0.92× | 1.95× |
+| MFM | +0.000168593% | 1.05× | 2.08× |
+| MFV | -7.10022e-05% | 0.92× | 2.00× |
 
 Energy uses Float64 products/sums of saved physical fields, comparing endpoint
 with initial energy; driven Kidder and reservoir/open systems are excluded.

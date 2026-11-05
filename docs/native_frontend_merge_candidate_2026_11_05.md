@@ -24,6 +24,12 @@ These limitations are explicit, not waived by finite outputs or small field
 differences. HIP qualification is compile-only for all 62 paired GPU/execution
 translation units; AMD execution and ROCm host/wheel linkage remain untested.
 
+Core `f8b0f51` removes the measured 3D meshless CSR search regression without
+changing any saved field. Final matched CPU/CUDA tables, all measured layouts
+and execution scopes are in [the performance summary](native_frontend_performance_2026_11_05.md).
+Fresh Mono/CD two-material spurious-flow differences remain an explicit NS-08
+follow-up; their full endpoint attribution is not declared resolved.
+
 The following screen results preserve the earlier implementation checkpoint.
 
 Acceptance follows [case-level triage](native_backend_acceptance.md). Historical

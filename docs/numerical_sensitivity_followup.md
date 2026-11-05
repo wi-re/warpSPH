@@ -184,6 +184,19 @@ Raw evidence roots under `core/experiments/`: `native-projection-matrix-qualific
 and `native-projection-iisph-density-causal-20261104`. Retained research sources
 and report: `experiments/frontend-operators/projection-matrix-qualification-20261104/`.
 
+The 5 November unrelaxed nx64/nx256 TGV performance extension gives an actual
+shared FP32 instability in both backends, not merely a field-gate mismatch.
+Twenty-five nx64 steps at requested dt=1e-4 reach only t≈.001003 while kinetic
+energy grows roughly 1.8e10-fold. The larger dt=1e-3 still grows energy ~1.3e8-fold;
+the existing periodicMeanFree source variant does not cure it. Fresh FP64
+controls instead reach the full t=.0025 with energy ratios .999894454204 Warp /
+.999894454249 native and maximum speeds .99771101 / .99771358. Enabling the
+case's 32-step relaxation with seeded 1% jitter fails inside the initial IISPH
+pressure iteration in both backends. This remains a shared formulation/precision
+target; no floor, iteration budget or tolerance is changed. The FP32 timing
+window is excluded from performance claims. Exact variants and failures are in
+external `compressible-soundness-20261105/pressure-range/iisph-window-controls/`.
+
 ## Evidence and resumption
 
 The completed periodic study has 53 target runs, 23 maintained fluid-table
@@ -272,6 +285,26 @@ admissibility tradeoffs belong here, with independent work/positivity checks
 and explicitly recorded policies. They are not evidence for bitwise historical
 backend acceptance. The full same-source outlier and performance controls are
 retained under `core/experiments/compressible-soundness-20261105/`.
+
+Fresh original nx100, t=7 two-material equilibrium controls retain a larger
+contact-flow sensitivity for Mono/CD. Monaghan pressure-error values are
+.38757408 native / .38437212 Warp (gap .32020% of P0); peculiar kinetic energies
+are .0002392705 / .0002251793 (+6.26%). CD pressure errors are .28036821 /
+.30214643 (gap -2.17782% of P0), with peculiar kinetic energies .0001674870 /
+.0001774903 (-5.64%). These spurious-flow quantities should vanish in the
+analytical equilibrium; their relative changes are not total-energy changes.
+Both implementations have substantial shared contact error. CRK's P0-scaled
+backend error gap is .0004470%, MFM/MFV about 1e-5%. All primary IC hashes match,
+and Warp traces contain zero native calls. All particles have fluid kind;
+this is a two-gamma material check, not a boundary-mask test.
+
+The full Mono/CD endpoint attribution remains open. Resume with identical saved
+initial/late closures and real CSR, compare pressure/work/switch calls against
+independent higher-precision equations, then locate the first differing accepted
+stage. Do not change core selectors after import or infer an implementation bug
+from relative changes in small spurious-flow metrics alone. Original missing-
+protocol launcher failures and corrected fresh results are retained in external
+`pressure-range/final-two-gas-controls{,-r3}/`.
 
 ## NS-09: shared meshless reconstruction under uniform velocity boosts
 
