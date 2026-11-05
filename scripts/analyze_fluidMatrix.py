@@ -148,6 +148,20 @@ def analyze(root):
                 if prefix+'Cap' in a:
                     m[prefix+'_cap_count']=int(np.nansum(a[prefix+'Cap']))
                     m[prefix+'_cap_fraction']=float(np.nansum(a[prefix+'Cap'])/max(1,len(t)-1))
+                if prefix+'Iterations' in a:
+                    # The initial diagnostic precedes any pressure solve.
+                    # Budget terminations alone do not describe solver work:
+                    # a trajectory can alternate short and capped solves.
+                    iterations = a[prefix+'Iterations'][1:]
+                    iterations = iterations[np.isfinite(iterations)]
+                    m[prefix+'_iterations_samples'] = int(iterations.size)
+                    for name, value in (
+                        ('mean', np.mean(iterations) if iterations.size else None),
+                        ('median', np.median(iterations) if iterations.size else None),
+                        ('p95', np.percentile(iterations, 95) if iterations.size else None),
+                        ('max', np.max(iterations) if iterations.size else None),
+                    ):
+                        m[prefix+'_iterations_'+name] = finite(value) if value is not None else None
             for key in ('fluidRmsSpeed','fluidDensityMean','fluidDensityStd','pressureMean','fluidHeight','fluidCenterY','tgvVelocityRelativeL2'):
                 if key in a:m[key+'_tail_median']=tail(a[key])
             if 'fluidHeight' in a:m['fluidHeightRelativeChange']=finite(a['fluidHeight'][-1]/a['fluidHeight'][0]-1)

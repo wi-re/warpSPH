@@ -413,16 +413,33 @@ ratios are 1.00443249 native / 1.00717059 Warp, and tail maximum speeds are
 .443249% / .717059%. More cap events therefore do not by themselves establish
 a worse final physical state, but they remain an explicit solver-budget limit.
 
-Optional attribution should replay a common accepted state during the extended
-native cap interval, retaining physical pressure histories and wall geometry.
-Compare the assembled source, pressure-operator application, residual reduction,
-clamping and warm start before assigning a cause to summation or conditioning.
-No implementation defect or chaotic cause has been established by these runs.
-Keep this attribution separate from the full-row execution/derived-metric record;
-do not loosen the declared solver target to remove cap events.
+The subsequent [iteration investigation](dfsph_iteration_investigation_2026_11_05.md)
+finds no general native iteration increase across the full row. Analytic
+hydrostatics cycles between short and capped CD solves; its mean iteration count
+is actually lower on native. Twelve common-state public integrator replays have
+identical iteration counts within every Warp/native pair. At t=.004, source
+differences around 2.4e-7 change the `source < 0` warm-start mask at one or two
+particles, creating .17–.31 pressure-guess gaps. Replacing only those differing
+guesses reduces the same-state final pressure gap by 18–44× with the remaining
+native equations unchanged. This identifies a shared discontinuous warm-start
+amplifier; no native algebra or particle-kind defect was identified by these tests.
+
+Two full t=4 diagnostic runs raise only the CD ceiling to 512, retain the original
+1e-4 tolerance and half-history warm start, and require at most 158 iterations.
+Both finish with zero CD caps and mean CD work of 75.22925 Warp / 75.22825 native.
+The original 100-iteration ceiling therefore truncates solves and sustains
+different history feedback. This is diagnostic evidence, not an adopted default.
+Simply doubling pressure history raises pressure excursions; simply removing
+the sign gate worsens maximum capped residuals. Neither shortcut is qualified.
+Production numerical settings remain unchanged. Any robust warm-start/stopping
+reformulation needs its own physical and convergence qualification; keep it
+separate from native execution coverage and do not loosen the solver target.
 
 Evidence: `core/experiments/dfsph-fluid-matrix-20261105/` in the development
 workspace; reproduction scripts are in the matching external research directory.
+The new common-state, causal and ceiling controls are retained separately under
+`core/experiments/dfsph-iteration-investigation-20261105/`, with matching research
+sources. The original full-row data remain unchanged.
 
 ## NS-12: plain DFSPH impact-derived differences
 

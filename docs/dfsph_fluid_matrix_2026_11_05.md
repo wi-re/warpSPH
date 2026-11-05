@@ -27,6 +27,10 @@ The main solver-budget outlier is analytic hydrostatics: 1,777 native versus
 60 Warp CD caps out of 4,000 steps, despite a lower native rest-state score.
 Maximum CD residuals are 1.5125e-4 / 1.4875e-4 against the unchanged 1e-4 target.
 NS-11 retains this separate numerical follow-up. There are no DF caps in any cell.
+The subsequent [iteration investigation](dfsph_iteration_investigation_2026_11_05.md)
+attributes the different cycling to a source-sign warm-start amplifier and the
+finite solve budget. Common-input iteration counts match; unchanged-tolerance
+ceiling controls remove all caps. The original results below remain unchanged.
 
 ## Established final-table criteria
 

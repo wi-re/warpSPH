@@ -37,6 +37,13 @@ Impact-derived differences remain explicit. Analytic hydrostatics has 1,777 nati
 versus 60 Warp CD-budget steps despite a lower native rest-state score; NS-11/12
 retain budget and impact attribution separately. Other fluid rows remain incomplete.
 
+The [DFSPH iteration investigation](docs/dfsph_iteration_investigation_2026_11_05.md)
+identifies a shared source-sign warm-start amplifier and truncated-solve feedback,
+with no general native iteration increase. Common-input pairs have identical
+iteration counts; full t=4 unchanged-tolerance ceiling controls remove all caps
+and align mean work (75.22925 / 75.22825). Production solver settings stay unchanged;
+rejected warm-start shortcuts and further formulation work remain in NS-11.
+
 The completed eight-hour compressible numerical investigation is recorded in
 [the concise compressible continuation](docs/compressible_soundness_2026_11_05.md).
 Numerical sensitivity and shared formulation research remain recorded separately in
