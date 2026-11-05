@@ -390,3 +390,36 @@ and a trajectory already changed by preceding native operations.
 Evidence: external `core/experiments/delta-plus-fluid-matrix-20261105/`;
 reproduction and analysis sources in the matching research experiment directory.
 The main report contains the complete matrix and the established case scores.
+
+## NS-11: plain DFSPH analytic-wall projection budgets
+
+The 5 November plain DFSPH (`df_np_cd`, excluding VD+PS) hydrostatic analytic-wall
+pair reaches t=4 in 4,000 steps on both backends, using frontend `c37471f` and
+core `3277efd`. Both consume the same retained prepared fixture; summation
+density is recomputed by the selected backend. Native records 1,777 CD-budget
+steps versus 60 for fresh all-Warp. Neither has a DF-budget step or mass drift.
+Completion does not establish convergence on the capped steps.
+
+The reported CD statistic is an averaged density-constraint residual. Its
+declared threshold is 1e-4 for rho0=1 (0.01%); capped-step median/max values are
+1.1742e-4 / 1.5125e-4 native and 1.1874e-4 / 1.4875e-4 Warp. Native caps extend
+from t=.005 to 2.735; Warp caps extend from .005 to .106. The maximum residual
+sizes are similar, while their duration differs substantially. Tolerances and
+iteration budgets are unchanged.
+
+Independent rest-state diagnostics favor native in this pair: tail pressure-slope
+ratios are 1.00443249 native / 1.00717059 Warp, and tail maximum speeds are
+.00966789 / .01215317. The established worst normalized rest-state scores are
+.443249% / .717059%. More cap events therefore do not by themselves establish
+a worse final physical state, but they remain an explicit solver-budget limit.
+
+Optional attribution should replay a common accepted state during the extended
+native cap interval, retaining physical pressure histories and wall geometry.
+Compare the assembled source, pressure-operator application, residual reduction,
+clamping and warm start before assigning a cause to summation or conditioning.
+No implementation defect or chaotic cause has been established by these runs.
+Keep this attribution separate from the full-row execution/derived-metric record;
+do not loosen the declared solver target to remove cap events.
+
+Evidence: `core/experiments/dfsph-fluid-matrix-20261105/` in the development
+workspace; reproduction scripts are in the matching external research directory.
