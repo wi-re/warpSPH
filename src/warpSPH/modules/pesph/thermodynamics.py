@@ -85,5 +85,8 @@ def closePressure(state, sums, weights, variant, gamma, *, adaptive=True):
         gradH = hFactor * sums.weightedSupportDerivative / omega
     else:
         gradH = torch.zeros_like(y)
-    return PressureState(weights, sums, pressure, pressure / y.square(), gradH,
+    # P/y**2 is exactly 1/y (energy) or y**(gamma-2) (entropy).
+    # Avoid squaring a representable y into overflow/underflow first.
+    factor = y.reciprocal() if variant is PESPHVariant.PressureEnergy else y.pow(gamma-2.0)
+    return PressureState(weights, sums, pressure, factor, gradH,
                          rho, u, sound)

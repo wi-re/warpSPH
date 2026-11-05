@@ -124,8 +124,10 @@ def _pressureForce(
             gradWi = sphKernelGradient(xi, xj, hi, hi, kernelProperties, domainState)
             gradWj = sphKernelGradient(xi, xj, hj, hj, kernelProperties, domainState)
             # w_i*w_j*fH_ij = w_i*(w_j-b_i): avoid a division by w_j.
-            left = queryWeights[i] * (referenceWeights[j] - queryGradH[i]) * queryFactors[i] / mi
-            right = referenceWeights[j] * (queryWeights[i] - referenceGradH[j]) * referenceFactors[j] / mi
+            # Scale each weight before multiplying the second weight. The
+            # raw product can overflow/underflow in otherwise valid units.
+            left = (queryWeights[i] * queryFactors[i] / mi) * (referenceWeights[j] - queryGradH[i])
+            right = (referenceWeights[j] * referenceFactors[j] / mi) * (queryWeights[i] - referenceGradH[j])
             acc -= left * gradWi + right * gradWj
             work += left * wp.dot(queryVelocities[i] - referenceVelocities[j], gradWi)
     acceleration[i] = acc

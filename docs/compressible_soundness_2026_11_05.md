@@ -187,3 +187,20 @@ by 0.503% in the tangential-velocity *error metric*, 0.00425% in retained kineti
 energy, and 0.01994% in maximum speed. The historical error-metric change is about
 47%; it mainly measures the changed formulation, not native-only field error.
 Near-zero momentum changes are assessed absolutely, not by unstable percentages.
+
+PESPH now avoids two unnecessary dynamic-range losses in both implementations:
+`P/y²` is evaluated as `1/y` for energy or `y^(gamma-2)` for entropy, and each
+pair weight is scaled by its pressure factor and inverse query mass before
+multiplying the second weight. The old code fails all 16 physical thermal/mass
+unit-covariance controls despite representable inputs and expected forces,
+including NaNs and a roughly 18% low-scale entropy-force error. The repaired
+controls pass CPU/CUDA FP32/FP64, together with the existing independent pressure,
+conservation, Warp derivative, entropy-power and native restart checks. No
+thermal floor, tolerance or physical discretization was changed. The affected
+matrix rows are rerun on a separate frozen increment before final timing.
+
+The same-formulation pressure-energy wave remains precision-sensitive: FP32
+native/Warp normalized velocity L1 errors are 0.0135565 / 0.0110924, a difference
+of 0.0024641 of imposed amplitude. FP64 controls instead give
+0.00518743791270 / 0.00518743791350. This is evidence of precision sensitivity,
+not by itself an attribution of the complete FP32 error to one operator.

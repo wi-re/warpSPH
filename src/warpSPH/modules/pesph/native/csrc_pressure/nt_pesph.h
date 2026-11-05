@@ -16,8 +16,8 @@ template<class T,int D,int Mode>struct Operator{
   T dx[D],wi,gi;const T r=warp_compat::displacement(a,i,j,dx);kernel_pair_value<T,D>(r,a.qh[i],a.kernel,wi,gi);wi*=normalization;
   if constexpr(Mode==0){support::Operator<T,D> shape{};shape.a=a;shape.normalization=normalization;const T derivative=shape.derivative(r,a.qh[i]);sum.values[0]+=wi;sum.values[1]+=f[RWEIGHT][j]*wi;sum.values[2]+=derivative;sum.values[3]+=f[RWEIGHT][j]*derivative;sum.values[4]+=a.mass[j]*wi;}
   else{T wj,gj;kernel_pair_value<T,D>(r,a.rh[j],a.kernel,wj,gj);const T scale=normalization*warp_compat::gradient_scale(r);gi*=scale;gj*=scale;
-   const T left=f[QWEIGHT][i]*(f[RWEIGHT][j]-f[QGRADH][i])*f[QFACTOR][i]/f[MASS][i];
-   const T right=f[RWEIGHT][j]*(f[QWEIGHT][i]-f[RGRADH][j])*f[RFACTOR][j]/f[MASS][i];
+   const T left=(f[QWEIGHT][i]*f[QFACTOR][i]/f[MASS][i])*(f[RWEIGHT][j]-f[QGRADH][i]);
+   const T right=(f[RWEIGHT][j]*f[RFACTOR][j]/f[MASS][i])*(f[QWEIGHT][i]-f[RGRADH][j]);
    T dot=T(0);for(int d=0;d<D;++d){const T gradient_i=gi*dx[d],gradient_j=gj*dx[d];sum.values[d]-=left*gradient_i+right*gradient_j;dot+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*gradient_i;}sum.values[D]+=left*dot;
   }
  }
