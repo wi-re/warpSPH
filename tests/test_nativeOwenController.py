@@ -60,19 +60,12 @@ def test_cache_tracks_mutation_replacement_and_empty_updates():
     assert lut.updateSupports(psi[:0], h[:0], 4., lo, hi).shape == (0,)
 
 
-def test_native_update_rejects_derivatives_and_invalid_metadata():
+def test_native_update_rejects_invalid_metadata():
     psi = torch.ones(3, device=DEVICE)
     h = torch.ones_like(psi)
     knots = torch.tensor([0., 2.], device=DEVICE, dtype=torch.float64)
     values = knots + 2.
     lo, hi = h.min(), h.max()
-    with pytest.raises(NotImplementedError, match='forward-only'):
-        update(psi.requires_grad_(), h, knots, values, 4., lo, hi)
-    psi = psi.detach()
-    with torch.autograd.forward_ad.dual_level():
-        dual = torch.autograd.forward_ad.make_dual(h, torch.ones_like(h))
-        with pytest.raises(NotImplementedError, match='forward-mode'):
-            update(psi, dual, knots, values, 4., lo, hi)
     with pytest.raises(RuntimeError, match='psiH'):
         update(psi[:2], h, knots, values, 4., lo, hi)
     with pytest.raises(RuntimeError, match='at least two'):

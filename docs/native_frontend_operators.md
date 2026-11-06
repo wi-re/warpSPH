@@ -2,8 +2,9 @@
 
 **Status, 6 November 2026: the native frontend operator port is INCOMPLETE.**
 The 100-definition count below establishes primal coverage. Native backward/VJP
-and JVP are missing for multiple converted operators, including the fused Owen
-update, support moments and CRK force/work. The user requires completing and
+and JVP remain missing for support moments, CRK force/work and other converted
+operators. The fused Owen lookup/update/clamp now has qualified CPU/CUDA VJP,
+JVP and higher-order composition; see the current closure record in the tracker. The user requires completing and
 testing an individual operator's reference-supported contracts before advancing.
 New native AD restrictions are required port work; existing reference limits
 must be identified separately. See the capability rows at the top of
@@ -1757,7 +1758,11 @@ arithmetic is FP64, rounded through the moment dtype and then support dtype.
 Cached FP64 columns track public table identity and mutation versions; inference
 tables are not cached. Global min/max, convergence freezing, peak-support
 coverage, grid-outgrown flags and retry/history policy remain in Python.
-Native reverse/JVP requests reject explicitly.
+At this historical checkpoint native reverse/JVP requests rejected explicitly.
+The [6 November local derivative closure](../NATIVE_FRONTEND_PORT_PLAN.md#fused-owen-derivative-closure--6-november-2026)
+supersedes this restriction for the fused lookup/update/clamp, with native
+first-order row products, Torch shared-input reductions and explicit analytic
+higher-order/legacy batched rules. Support moments still require AD closure.
 
 Focused FP32 CUDA qualification passes 106 cases, covering the new controller,
 support operators, clamps, CRK energy/work and checkpoint continuation. The

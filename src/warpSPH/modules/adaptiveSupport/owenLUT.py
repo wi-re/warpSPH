@@ -81,11 +81,13 @@ class computeOwen:
         cannot leave stale device columns. Inference tensors are not cached.
         """
         from .native.nt_update import update
-        from warpSPHCore.native._checks import check_execution
         column = self.dim - 1 if len(self.LUT[2]) == 3 else 0
         values, knots = self.LUT[0], self.LUT[2][column]
-        check_execution(values, knots)
-        cacheable = not (values.is_inference() or knots.is_inference())
+        # Cached casts must never retain an old autograd graph or dual tangent.
+        cacheable = not torch._C._are_functorch_transforms_active() and not any(
+            t.is_inference() or t.requires_grad or
+            torch.autograd.forward_ad.unpack_dual(t).tangent is not None
+            for t in (values, knots))
         entry = self._nativeSupportTables.get(psiH.device) if cacheable else None
         if (entry is None or entry[0] is not values or entry[1] is not knots or
                 entry[2:4] != (values._version, knots._version)):

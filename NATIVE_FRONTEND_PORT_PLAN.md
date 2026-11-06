@@ -13,7 +13,7 @@ path; a note or rejection test does not satisfy derivative completion.
 
 | Operator to close | Primal | Backward / VJP | JVP | Overall |
 | --- | --- | --- | --- | --- |
-| Owen fused lookup/update/clamp | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — next** |
+| Owen fused lookup/update/clamp | Qualified | Qualified, all seven tensor inputs | Qualified; higher-order composition qualified | **COMPLETE — CPU/CUDA; HIP compile-only** |
 | Owen support moments | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — close its contract next** |
 | CRK force / compatible work | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — queued for contract closure** |
 
@@ -23,14 +23,14 @@ coverage and is not a count of completed operator ports.
 
 | Status | Item | What the work entails | Result / remaining gate |
 | --- | --- | --- | --- |
-| Next — required | Owen fused operator derivative closure | Implement reference-compatible backward/VJP and JVP; check interpolation/cast/clamp branches, table and bound inputs, CPU/CUDA, gradients/tangents and applicable graph/stream behavior. Reuse existing native/core derivative APIs where equivalent and verify actual dispatch. | Primal qualified; **backward/VJP and JVP missing. Operator incomplete.** Preserve the supported higher-order contract too. |
-| Then — required | Support moments and earlier operator contracts | Close the next operator's primal, derivative and integration tests before advancing. Audit each earlier operator's reference/native contracts; distinguish implemented, missing and inherited unsupported paths. | Support moments and CRK force/work currently reject native AD. Other families require individual capability entries; aggregate completion is withdrawn. |
+| Just completed | Owen fused operator derivative closure | Native first-order VJP/JVP; moments, supports, table knots/values, bounds and tensor target; explicit analytic higher-order/legacy batched rules and Torch shared-input reductions. | **Complete locally:** CPU 112 passed / 3 expected skips; CUDA 115 passed; four full CRK graph/recovery checks; gradcheck/gradgradcheck, Hessians/third derivatives, streams/capture and recurrence parity. HIP gfx942 compiles. |
+| Next — required | Support moments and earlier operator contracts | Close the next operator's primal, derivative and integration tests before advancing. Audit each earlier operator's reference/native contracts; distinguish implemented, missing and inherited unsupported paths. | Support moments and CRK force/work currently reject native AD. Other families require individual capability entries; aggregate completion is withdrawn. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
 | Deferred | Hardware, distributed coverage and index tuning | Qualify additional device/distributed combinations and tune index widths as separate measured work. | HIP is compile-only. Derivative completion belongs to each operator's required work above. |
-| Just worked on — primal only | Fused Owen lookup/update/clamp | Shared CPU/CUDA/HIP pointwise code retains FP64 lookup/cast order and caches table columns. | GPU integrator/layout cuts: 11.8% / 13.3% / 1.5% at 4K / 64K / 256K; CPU within variation. **AD missing; overall incomplete.** Implementation: `844be8b`. |
-| Previously completed checks — primal only | Owen validation and profiling | Separate support/search colors and check fields, clocks, dispatch, streams, graph replay, rebuilds and restart. | 16 matched pairs, 106 focused CUDA checks and four graph/recovery checks pass; FP64 CPU and HIP compilation pass. **Backward/JVP qualification has not been done.** |
+| Previously done — primal | Fused Owen lookup/update/clamp | Shared CPU/CUDA/HIP pointwise code retains FP64 lookup/cast order and caches table columns. | GPU integrator/layout cuts: 11.8% / 13.3% / 1.5% at 4K / 64K / 256K; CPU within variation. Historical primal implementation: `844be8b`; local AD closure qualified on 6 November below. |
+| Previously completed checks — primal only | Owen validation and profiling | Separate support/search colors and check fields, clocks, dispatch, streams, graph replay, rebuilds and restart. | 16 matched pairs, 106 focused CUDA checks and four graph/recovery checks pass; FP64 CPU and HIP compilation pass. Local backward/JVP qualification is now complete; the full support solve still needs support-moment AD. |
 | Partial — operator contracts open | Frontend numerical port | Close each converted family's full reference-supported operator contract, including derivatives, tests and package/build coverage. | All 100 audited definitions have native primal routes. **The frontend operator port is incomplete.** |
 | Previously completed checks — primal only | Native neighborhood lifecycle | CSR/chunk search, validity/filtering, fixed grids, graph snapshots and restart producer metadata. | GPU CSR builds improve 2.28–2.34×; steady steps improve about 0–4% GPU and 6–10% CPU. CPU rebuild regression up to 1.7% retained. Derivative/topology semantics need explicit operator contracts. |
 | Previously completed checks — primal only | Compressible and selected fluid validation | Supported physical endpoints and reference controls with conservation and sensitivity findings retained. | 142 compressible plus 13 NonlocalThermal cells complete; eight Sun delta+ and 13 plain DFSPH supported cases complete on both backends. **No end-to-end AD qualification.** |
@@ -38,9 +38,49 @@ coverage and is not a count of completed operator ports.
 | Previously completed checks | Addressing and graph ownership | Wide supplied-CSR addresses, flattened fields/work, caller streams, output ownership and continuation. | Supported CPU/CUDA primal high-address and graph/restart checks pass. These checks do not establish derivative parity. |
 
 An operator can move to **complete** only when its capability row and applicable
-derivative/integration tests pass. Next work is Owen derivative closure, followed
-by the next dependency/operator; the support-reduction optimization stays queued.
+derivative/integration tests pass. The fused Owen operator now meets that gate.
+Next work is support-moment derivative closure; the support-reduction optimization
+stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
+
+## Fused Owen derivative closure — 6 November 2026
+
+The local lookup/update/clamp operator is complete for its reference-supported
+CPU/CUDA contracts. First-order row VJP/JVP calculations run in the shared native
+CPU/CUDA/HIP implementation. Table-knot/value accumulation and shared bound/target
+reductions use Torch. Higher derivatives and legacy autograd batched products use
+explicit differentiable analytic product rules; modern `torch.func` batching
+slices batches before native calls. These are derivative rules, not a replay of
+the Torch primal. Search indices remain discrete. All seven floating inputs
+retain gradients, including table casts and a tensor target. AD table columns
+bypass the inference cache, preventing retained graphs and stale dual tangents.
+
+CPU: 112 passed / 3 expected device skips. CUDA: all 115 focused Owen/controller/
+support tests pass. This includes gradcheck, gradgradcheck, classic and functional
+forward/reverse composition, mixed FP32/FP64, finite differences, adjoint identity,
+Hessians/third derivatives, noncontiguous/empty inputs, deterministic reductions,
+exceptional arithmetic, knot ties, clamp-boundary conventions, saved-tensor
+mutation checks, repeated table backward and three-update derivative recurrence.
+Native product dispatch is asserted. CUDA derivative caller-stream capture/replay
+passes with Warp launches forbidden. Four full CRK eager/graph/list-recovery
+checks also pass after the shared primal refactor. All three adaptive-support
+units compile for HIP gfx942; AMD runtime remains unqualified.
+
+The primal refactor also preserves Torch propagation of NaN clamp bounds and
+removes the old native-only scalar-target rejection: zero, negative and nonfinite
+scalar targets follow the reference arithmetic. No
+new speed claim or timing measurement accompanies this AD change; the earlier
+clean-device timings below remain pinned to their original implementation.
+CUDA functional checks ran alongside an unrelated ACSPH simulation.
+Evidence and exact source/library hashes:
+`$WARPSPH_DEVELOPMENT_ROOT/core/experiments/native-owen-ad-20261106-r2/`.
+Reproduce with `tests/test_nativeOwenAD.py`, `tests/test_nativeOwenController.py`,
+`tests/test_nativeSupportOperators.py`, then the graph/recovery selections in
+`tests/test_crkGraph.py`, using the recorded host warp environment.
+
+**Next: support moments.** Its reverse/JVP paths remain missing, so neither the
+whole adaptive-support solve nor CRK force/work has end-to-end AD qualification.
+Do not advance to another optimization before closing that operator's contract.
 
 ## Operator completion decision — 6 November 2026
 
@@ -65,7 +105,8 @@ arithmetic is FP64, rounded through the moment dtype and then support dtype.
 Cached FP64 columns track public table identity and mutation versions; inference
 tables are not cached. Global min/max, convergence freezing, peak-support
 coverage, grid-outgrown flags and retry/history policy remain in Python.
-Native reverse/JVP requests reject explicitly.
+At this historical checkpoint native reverse/JVP requests rejected explicitly;
+the 6 November derivative closure above supersedes that local restriction.
 
 Focused FP32 CUDA qualification passes 106 cases, covering the new controller,
 support operators, clamps, CRK energy/work and checkpoint continuation. The
