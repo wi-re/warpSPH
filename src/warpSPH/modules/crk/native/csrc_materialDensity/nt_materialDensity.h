@@ -14,14 +14,19 @@ template<class T,int D>struct Operator {
     SPH_HD bool allowed(int64_t)const{return true;}
     SPH_HD Query prepare(int64_t i)const{return {i,crk::prepare<T,D,false>({A,B,nullptr,nullptr},i)};}
     SPH_HD neighborhood::Sums<T,2> identity(const Query&)const{return {};}
+    struct Pair{T dx[D],radius,base,w,mass,volume,polynomial;bool same;};
+    SPH_HD Pair pair(const Query& q,int64_t j)const {
+        Pair p{};p.same=qids[q.index]==rids[j];
+        p.radius=warp_compat::displacement(a,q.index,j,p.dx);
+        p.base=pair_kernel_value(a,q.index,j,p.radius);p.w=p.base;
+        p.mass=a.mass[j];p.volume=volumes[j];p.polynomial=T(1);
+        if(policy==2){p.polynomial=crk::polynomial(q.correction,p.dx);p.w=crk::value(q.correction,p.dx,p.base);if(!p.same)p.mass=masses[q.index];}
+        return p;
+    }
     SPH_HD void interact(const Query& q,int64_t j,neighborhood::Neighbor,neighborhood::Sums<T,2>& out)const {
-        const bool same=qids[q.index]==rids[j];
-        if(policy==1&&!same)return;
-        T dx[D];const T radius=warp_compat::displacement(a,q.index,j,dx);
-        T w=pair_kernel_value(a,q.index,j,radius);
-        T mass=a.mass[j];
-        if(policy==2){w=crk::value(q.correction,dx,w);if(!same)mass=masses[q.index];}
-        out.values[0]+=mass*volumes[j]*w;out.values[1]+=volumes[j]*volumes[j]*w;
+        if(policy==1&&qids[q.index]!=rids[j])return;
+        const auto p=pair(q,j);
+        out.values[0]+=p.mass*p.volume*p.w;out.values[1]+=p.volume*p.volume*p.w;
     }
     SPH_HD void finish(const Query& q,const neighborhood::Sums<T,2>& out)const {
         a.output[q.index]=out.values[1]!=T(0)?out.values[0]/out.values[1]:T(0);

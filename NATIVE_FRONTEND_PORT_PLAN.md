@@ -20,7 +20,7 @@ path; a note or rejection test does not satisfy derivative completion.
 | Expanded compatible-energy partition | Qualified, all six schemes | Qualified, native first-order VJP | Qualified, native first-order JVP | **COMPLETE within inherited first-order contract** |
 | Retained-work reduction | Qualified, ordinary and entropy-weighted | Qualified; higher derivatives retained | Qualified; higher-order composition retained | **COMPLETE, including supported higher derivatives** |
 | CRK coefficient solve | Qualified, including Schur/identity fallback | Qualified, native VJP; higher derivatives retained | Qualified, native JVP; higher-order composition retained | **COMPLETE, including supported higher derivatives** |
-| CRK material-density ratios | Previously qualified primal | **Native path missing**; reference reverse exists | **Native path missing**; qualify reference transform contract | **INCOMPLETE — next operator to close** |
+| CRK material-density ratios | Qualified, both policies and complete two-material steps | Qualified, native first-order backward/VJP | Qualified, native first-order JVP | **COMPLETE within inherited first-order contract** |
 
 The remaining families need an operator-level capability audit: some pointwise
 paths already retain Torch derivatives. The 100-definition count measures primal
@@ -33,7 +33,8 @@ coverage and is not a count of completed operator ports.
 | Just completed | Grad-h omega derivative closure | Native VJP/JVP for positions, supports, reference masses, query density and periodic bounds; preserve max-support ties and each support convention. | Full Monaghan Newton solve VJP parity and JVP adjoint checks pass. Omega checkpoint suites: CPU 256 passed / 8 skips, CUDA 264 passed; FP64 support suites: CPU 121 passed / 4 skips, CUDA 125 passed. Shared moment max-tie and unused-field zero-gradient gaps are also closed. |
 | Just completed | CRK force, direct work and expanded energy closure | Native VJP/JVP for force, direct compatible rate, all six expanded partitions and retained-work reduction; retain the reducer's higher derivatives. | **Complete within each reference contract.** Combined FP32: CPU 449 passed / 11 skips, CUDA 460 passed. FP64: CPU 314 passed / 7 skips, CUDA 321 passed. Shared-work/restart/routing: 20 passed per device; four full graph/recovery controls pass. |
 | Just completed | CRK coefficient solve closure | Remove the native gradient bypass; align Schur/identity limiters; close the native small inverse, VJP/JVP and supported higher derivatives. | **Complete:** affected suites pass in FP32 and FP64, each CPU 250 passed / 12 device skips, CUDA 262 passed; coefficient-to-force VJP/JVP composition and four full graph/recovery controls pass. Shared core product-rule controls: 12 passed per device. |
-| Next — required | CRK material-density ratios | Close both material policies: establish reference reverse/higher/transform contracts, implement native VJP/JVP, and qualify geometry, volumes, masses, corrections and execution modes. | Native adapter still rejects AD. This is missing required work, not an inherited reference restriction. |
+| Just completed | CRK material-density ratios | Close both policies, all used geometry/field products, fixed/search topology, transforms, streams and simulation controls. | **Complete within inherited first-order contract:** FP32 affected suites CPU 314 passed / 6 skips, CUDA 306 passed; FP64 CPU 300 passed / 6 skips, CUDA 306 passed. Both-policy native reverse/forward gradcheck and two-material simulation controls pass. |
+| In progress — user requested | Operator/backend capability matrix | Inventory frontend and core Warp operations by category; show primal, backward, VJP and JVP support separately from gradcheck, toy and simulation evidence. | Build from current source definitions and explicit test records; do not transfer primal simulation evidence to derivative cells. |
 | Next — required | Remaining operator capability audit | Identify the next family's primal, reverse, JVP, higher-order and execution contracts, then close that individual operator before moving on. | Reconstruction, dissipation, other stage families and PESPH still need explicit operator-level audit. Whole-frontend completion remains withdrawn. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
@@ -49,9 +50,49 @@ coverage and is not a count of completed operator ports.
 
 An operator can move to **complete** only when its capability row and applicable
 derivative/integration tests pass. The operators listed as complete above now
-meet that gate. Next work is CRK material-density derivative closure, followed by
-the remaining-family capability audit. The support-reduction optimization stays queued.
+meet that gate. Current work is the frontend/core capability matrix and
+remaining-family capability audit. The support-reduction optimization stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
+
+## CRK material-density derivative closure — 6 November 2026
+
+Both `sameMaterial` and `massReplacement` now have native first-order backward,
+weighted VJP and joint JVP products. Products cover query/reference positions,
+scatter supports, reference masses/volumes, cross-material query masses,
+periodic bounds and query A/B coefficients. Unused particle/correction fields
+retain zero gradients. Native CPU and GPU share the ratio/pair equations;
+reverse products use ordinary atomic accumulation or ordered traversal in
+deterministic mode. Scratch storage does not scale with the number of edges.
+
+The reference reverse products are detached even with `create_graph=True`;
+functional JVP/VJP and legacy batched reverse calls fail in the probe. Native
+matches its first-order reverse contract, adds a JVP and modern batching, and
+rejects unsupported higher products explicitly. Supplied CSR, independently
+wide index/offset types, unused prefixes, empty rows/populations, zero
+denominators, aliased/noncontiguous inputs and per-linearization auto-search
+are qualified. A supplied Warp grid is rebuilt in original population order.
+Caller-stream capture/replay covers primal, VJP and JVP with changed inputs.
+
+Reverse and forward `gradcheck` pass for both policies in 1D–3D. Existing sharp
+contact and full factor-pipeline finite-difference checks pass. Three accepted
+steps of the real two-material Sod case match the reference for both policies
+on CPU/GPU in FP32/FP64, with native density dispatch counted. These are primal
+simulation checks; simulation gradients are not claimed. The two-gas initial
+state now uses the positions' dtype for its density/pressure constants, fixing
+an FP64 bootstrap mismatch in the existing case without changing FP32 values.
+
+Affected FP32 selection: **CPU 314 passed / 6 device skips; CUDA 306 passed**
+(the CPU selection additionally runs 14 existing material-density physics
+checks). FP64: **CPU 300 passed / 6 skips; CUDA 306 passed**. The new density
+suite contains 50 CPU passes / 2 device skips and 52 CUDA passes. The changed
+CRK units compile for gfx942. No performance claim is added. Source/library
+hashes, exact commands, reference capability probe, runtime and intermediate
+failures are retained under
+`/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-crk-density-ad-20261106-r1/receipt.json`.
+
+The CRK material-density gap is closed. Other frontend families still have
+primal-only adapters; the requested cross-repository capability matrix makes
+those remaining paths explicit before choosing another operator.
 
 ## CRK coefficient derivative closure — 6 November 2026
 

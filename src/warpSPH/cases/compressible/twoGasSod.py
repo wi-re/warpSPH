@@ -48,8 +48,8 @@ def buildSystem(ctx):
         vols.append(torch.full((n,), dx, device=ctx.device, dtype=ctx.dtype))
     x = torch.cat(parts)
     ids = (x >= 0).to(torch.int32)
-    rho = torch.where(ids == 0, left[0], right[0])
-    pressure = torch.where(ids == 0, left[2], right[2])
+    rho = torch.where(ids == 0, torch.full_like(x, left[0]), torch.full_like(x, right[0]))
+    pressure = torch.where(ids == 0, torch.full_like(x, left[2]), torch.full_like(x, right[2]))
     ctx.scratch['sodStates'] = (left, right)
     ctx.scratch['sodWaves'] = waves
     return buildMaterialSystem(ctx, x[:, None], torch.cat(vols), rho, pressure, ids)
