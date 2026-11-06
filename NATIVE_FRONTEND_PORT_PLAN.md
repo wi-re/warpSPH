@@ -29,6 +29,38 @@ AD paths.** Shared Torch paths, bounded support and unchecked reference paths
 are explicit. The frontend port remains incomplete; the 100-definition frontend
 count measures primal coverage, not completed operator contracts.
 
+**Work order agreed with the user — 6 November 2026:** complete each individual
+operator before advancing within or between these stages. The second PESPH
+mention is treated as a duplicate; PESPH stays at its first position, after
+pressure projection. Riemann means shared local star-state/flux solvers;
+Godunov later means their reconstructed pair-force and energy assembly.
+
+| Order | Family | What the work entails | State |
+| --- | --- | --- | --- |
+| 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **Next** |
+| 2 | Sum | Close general neighbor/field summation products, shapes, empty rows and shared-input reductions. | Queued |
+| 3 | Liu | Close Liu boundary interpolation/moment products; include the remaining MDBC boundary companion so it has an explicit owner. | Queued |
+| 4 | CompSPH | Close acceleration/heating and direct-work products; retain the completed compatible-energy partition and check composition with EOS/reconstruction. | Queued |
+| 5 | Delta diffusion | Close density/viscosity diffusion products and pointwise assembly/mask contracts. | Queued |
+| 6 | Dissipation | Close conductivity, diffusion and dissipation products, including switches and selected Riemann-based policies. Any required shared solver fix is completed here and credited to stage 7. | Queued |
+| 7 | Riemann | Qualify shared star-state/flux solvers, input products, floors, wave branches and reconstruction/limiter dependencies. Inlined helpers are exercised through maintained public consumers. | Queued |
+| 8 | Shock capturing | Close signal-speed, shock sensor and Read–Hayfield products, including branch/tie behavior. | Queued |
+| 9 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions. | Queued |
+| 10 | Shifting | Close shift velocities, implicit/raw shift products and their reconstruction/limiter dependencies. | Queued |
+| 11 | Pressure | Close per-side and surface-aware pressure force products. | Queued |
+| 12 | Pressure projection | Close pressure acceleration, diagonals, density rates, gradient sums, wall gradients and sampled gravity within each reference contract. | Queued |
+| 13 | PESPH | Close pressure-volume sums and conservative force products plus the remaining pseudoinverse dispatch; qualify the full composition. | Queued |
+| 14 | Godunov | Close GSPH/Inutsuka reconstructed pair-force and energy products using the qualified Riemann components, including outstanding primal-policy restrictions. | Queued |
+| 15 | Incompressible | Close alpha/wall moments and remaining incompressible operators; include artificial-compressibility operators/shifting/switches/residuals explicitly. | Queued |
+
+MDBC, reconstruction/limiters and artificial compressibility are included in
+the related stages above so those existing matrix gaps do not fall outside the
+queue. Dependency fixes belong to the current operator's completion gate and
+are reused at their scheduled stage. A partial label is removed only after the
+missing reference-supported behavior and its numerical tests are closed;
+renaming the scope does not close it. Update the matrix and this tracker after
+each operator, with separate gradcheck, toy and simulation evidence.
+
 | Status | Item | What the work entails | Result / remaining gate |
 | --- | --- | --- | --- |
 | Just completed | Owen fused operator derivative closure | Native first-order VJP/JVP; moments, supports, table knots/values, bounds and tensor target; explicit analytic higher-order/legacy batched rules and Torch shared-input reductions. | **Complete locally:** CPU 112 passed / 3 expected skips; CUDA 115 passed; four full CRK graph/recovery checks; gradcheck/gradgradcheck, Hessians/third derivatives, streams/capture and recurrence parity. HIP gfx942 compiles. |
@@ -38,7 +70,7 @@ count measures primal coverage, not completed operator contracts.
 | Just completed | CRK coefficient solve closure | Remove the native gradient bypass; align Schur/identity limiters; close the native small inverse, VJP/JVP and supported higher derivatives. | **Complete:** affected suites pass in FP32 and FP64, each CPU 250 passed / 12 device skips, CUDA 262 passed; coefficient-to-force VJP/JVP composition and four full graph/recovery controls pass. Shared core product-rule controls: 12 passed per device. |
 | Just completed | CRK material-density ratios | Close both policies, all used geometry/field products, fixed/search topology, transforms, streams and simulation controls. | **Complete within inherited first-order contract:** FP32 affected suites CPU 314 passed / 6 skips, CUDA 306 passed; FP64 CPU 300 passed / 6 skips, CUDA 306 passed. Both-policy native reverse/forward gradcheck and two-material simulation controls pass. |
 | Just completed | [Operator/backend capability matrix](docs/operator_capabilities/index.html) | Group frontend and core operations by category; separate Warp, C++ CPU and CUDA primal/backward/VJP/JVP support and their gradcheck/toy/simulation evidence. | **Delivered:** 95 rows, 183 launch definitions and 602 helpers/adjoints. Clickable per-cell sources, tested scope and receipts; CSV/JSON exports. Fresh inventory campaign: 3,612 passes; generator checks: 8 passes. No derivative cell inherits primal simulation evidence. |
-| Next — required | Close the next native AD gap | Use the matrix to select one red operator row; probe its reference primal, reverse, JVP, higher-order and execution contracts, then implement and qualify its whole supported contract before moving on. | 43 logical rows have missing native AD paths, including CompSPH force/work, diffusion/dissipation, reconstruction and PESPH. Declared-but-unchecked Warp reverse paths need numerical probes; they are not treated as qualified. |
+| Next — required | Core partials, then the ordered queue above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | Core partials are first; sum → Liu → CompSPH → delta diffusion → dissipation → Riemann → shock capturing → surfaces → shifting → pressure → pressure projection → PESPH → Godunov → incompressible follows. The 43 missing-native-AD rows remain open until qualified. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
