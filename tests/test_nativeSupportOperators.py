@@ -91,17 +91,17 @@ def test_lattice_and_shell_calibration_keep_reference_precision(monkeypatch,kern
         torch.testing.assert_close(actual,expected,rtol=2e-5 if DTYPE==torch.float32 else 2e-12,atol=2e-5 if DTYPE==torch.float32 else 2e-12)
 
 
-def test_native_omega_rejects_neighborhood_derivatives(monkeypatch):
+def test_native_omega_geometry_backward_and_forward(monkeypatch):
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
     q,r,domain,adj=fixture(2)
     props=sph.OperationProperties(kernel=sph.KernelFunctions.Wendland2)
     q.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):
-        computeOmegaWarp(q,props,domain,adjacency=adj,referenceParticles=r)
+    value=computeOmegaWarp(q,props,domain,adjacency=adj,referenceParticles=r)
+    assert torch.isfinite(torch.autograd.grad(value,q.positions,torch.ones_like(value))[0]).all()
     with torch.autograd.forward_ad.dual_level():
         dual=torch.autograd.forward_ad.make_dual(q.supports,torch.ones_like(q.supports))
-        with pytest.raises(NotImplementedError,match='forward-mode'):
-            computeOmegaWarp(replace(q,positions=q.positions.detach(),supports=dual),props,domain,adjacency=adj,referenceParticles=r)
+        result=computeOmegaWarp(replace(q,positions=q.positions.detach(),supports=dual),props,domain,adjacency=adj,referenceParticles=r)
+        assert torch.isfinite(torch.autograd.forward_ad.unpack_dual(result).tangent).all()
 
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA stream and graph execution')

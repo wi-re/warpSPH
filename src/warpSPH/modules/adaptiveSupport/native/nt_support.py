@@ -1,13 +1,39 @@
-"""Adaptive support on native CSR/grid traversal; Owen moments include AD."""
-from dataclasses import replace
+"""Adaptive support on native CSR/grid traversal with first-order products."""
+from dataclasses import replace,is_dataclass,fields as data_fields
 import torch
 from warpSPHCore import CompactHashMap
 from warpSPHCore.native._inputs import prepare_geometry,prepare_adjacency
-from warpSPHCore.native._checks import check_execution
 from warpSPHCore.native._row_dispatch import Kernel,output,spec
 from warpSPHCore.autograd import RowRole,launchOperator
 from ....native._build import build
 from ....native._grid import borrow_grid
+
+
+def _tensors(value):
+    if isinstance(value,torch.Tensor):yield value
+    elif isinstance(value,(tuple,list)):
+        for item in value:yield from _tensors(item)
+    elif is_dataclass(value):
+        for field in data_fields(value):yield from _tensors(getattr(value,field.name))
+
+
+def _unused_gradients(result,ignored):
+    # Warp's struct wrapper returns zero gradients even for unused floating
+    # fields. Preserve that API without reading their values (0*NaN is unsafe).
+    seen=set();zero=None
+    transformed=torch._C._are_functorch_transforms_active()
+    for tensor in _tensors(ignored):
+        if id(tensor) in seen or not tensor.is_floating_point():continue
+        seen.add(id(tensor))
+        active=transformed or (torch.is_grad_enabled() and tensor.requires_grad) or torch.autograd.forward_ad.unpack_dual(tensor).tangent is not None
+        if not active:continue
+        first=result[0] if isinstance(result,tuple) else result
+        term=tensor.unsqueeze(0)[:0].sum().to(device=first.device,dtype=first.dtype)
+        zero=term if zero is None else zero+term
+    if zero is None:return result
+    outputs=result if isinstance(result,tuple) else (result,)
+    outputs=tuple(value+zero.to(device=value.device,dtype=value.dtype) for value in outputs)
+    return outputs if isinstance(result,tuple) else outputs[0]
 
 
 def _launch(ctx,e,mode):
@@ -15,24 +41,26 @@ def _launch(ctx,e,mode):
     weighted=bool(e.get('weighted',False));tabulated=bool(e.get('tabulated',False))
     fields=[q.masses if weighted else None,q.densities if mode==0 or weighted else None,
         r.densities if weighted else None,e.get('queryIds'),e.get('referenceIds'),e.get('gradientCoefficients')]
-    if mode==0:check_execution(*fields,r.masses)
     fields=[x.contiguous() if x is not None else None for x in fields]
-    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode==1,allow_forward=mode==1)
-    grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=mode==1,allow_forward=mode==1)
-    a=None if grid or (mode==1 and ctx.adjacency is None) else prepare_adjacency(q,r,ctx.domain,ctx.properties,ctx.adjacency)
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True)
+    grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=True,allow_forward=True)
+    a=None if grid or ctx.adjacency is None else prepare_adjacency(q,r,ctx.domain,ctx.properties,ctx.adjacency)
     inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     normalization=1.
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    if mode==1:
-        from .nt_support_ad import Options,moments
-        options=Options(weighted,tabulated,float(e.get('gradientStep',1.)),normalization,
-            ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,
-            width,radius,len(grid))
-        return moments(options,inputs,fields,grid)
-    result=build().support_moments(inputs,fields,mode,weighted,tabulated,float(e.get('gradientStep',1.)),normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,grid,width,radius)
-    return result[0] if mode==0 else tuple(result)
+    from .nt_support_ad import Options,moments,omega
+    options=Options(weighted,tabulated,float(e.get('gradientStep',1.)),normalization,
+        ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,
+        width,radius,len(grid),mode)
+    result=(omega if mode==0 else moments)(options,inputs,fields,grid)
+    ignored=(q.masses if not weighted else None,
+             r.masses if mode==1 and not weighted else None,
+             q.densities if mode==1 and not weighted else None,
+             r.densities if not weighted else None,
+             e.get('gradientCoefficients') if not tabulated else None,ctx.corrections)
+    return _unused_gradients(result,ignored)
 
 
 def _omega(ctx,e):return _launch(ctx,e,0)

@@ -46,13 +46,16 @@ OptionalTensors product(const OptionalTensors& geometry,const OptionalTensors& f
     const Tensors& cache,const OptionalTensors& bars,const OptionalTensors& directions,
     int64_t mask,bool jvp,bool deterministic,bool weighted,bool tabulated,double step,
     double normalization,int64_t kernel,int64_t support,int64_t direction,
-    const Tensors& grid,double width,int64_t radius) {
-    ProductBuffers b{};const auto t=prepare(geometry,fields,1,weighted,tabulated,step,normalization,kernel,support,direction,grid,width,radius,b.primal);
+    const Tensors& grid,double width,int64_t radius,int64_t mode) {
+    ProductBuffers b{};const auto t=prepare(geometry,fields,mode,weighted,tabulated,step,normalization,kernel,support,direction,grid,width,radius,b.primal);
     const auto& x=t[QX];const auto n=x.size(0);
     STD_TORCH_CHECK(cache.size()==2&&bars.size()==2&&directions.size()==ProductSlots,"invalid Owen product layout");
-    const int64_t legal=(int64_t(1)<<QX)|(int64_t(1)<<RX)|(int64_t(1)<<QH)|(int64_t(1)<<RH)
-        |(int64_t(1)<<LO)|(int64_t(1)<<HI)|(weighted?((int64_t(1)<<MASS)|(int64_t(7)<<OUTPUT)):0)
-        |(tabulated?(int64_t(1)<<(OUTPUT+5)):0);
+    STD_TORCH_CHECK(mode==1||(!weighted&&!tabulated),"omega does not use material/table options");
+    const int64_t base=(int64_t(1)<<QX)|(int64_t(1)<<RX)|(int64_t(1)<<QH)|(int64_t(1)<<RH)
+        |(int64_t(1)<<LO)|(int64_t(1)<<HI);
+    const int64_t legal=base|(mode==0?((int64_t(1)<<MASS)|(int64_t(1)<<(OUTPUT+1))):
+        ((weighted?((int64_t(1)<<MASS)|(int64_t(7)<<OUTPUT)):0)
+         |(tabulated?(int64_t(1)<<(OUTPUT+5)):0)));
     STD_TORCH_CHECK((mask&~legal)==0,"invalid Owen gradient mask");
     b.mask=mask;b.jvp=jvp;b.deterministic=deterministic;b.cache=cache;
     for(int k=0;k<2;++k){vector(cache[k],x,x.scalar_type(),n,"moment sum cache");
@@ -84,7 +87,7 @@ OptionalTensors product(const OptionalTensors& geometry,const OptionalTensors& f
 STABLE_TORCH_LIBRARY_FRAGMENT(warpsph_frontend,m) {
     m.def("support_moments(Tensor?[] geometry, Tensor?[] fields, int mode, bool weighted, bool tabulated, float step, float normalization, int kernel, int support, int direction, Tensor[] grid, float width, int radius, bool cache=False) -> Tensor[]");
     m.impl("support_moments",TORCH_BOX(&forward));
-    m.def("support_moment_product(Tensor?[] geometry, Tensor?[] fields, Tensor[] cache, Tensor?[] bars, Tensor?[] directions, int mask, bool jvp, bool deterministic, bool weighted, bool tabulated, float step, float normalization, int kernel, int support, int direction, Tensor[] grid, float width, int radius) -> Tensor?[]");
+    m.def("support_moment_product(Tensor?[] geometry, Tensor?[] fields, Tensor[] cache, Tensor?[] bars, Tensor?[] directions, int mask, bool jvp, bool deterministic, bool weighted, bool tabulated, float step, float normalization, int kernel, int support, int direction, Tensor[] grid, float width, int radius, int mode=1) -> Tensor?[]");
     m.impl("support_moment_product",TORCH_BOX(&product));
 }
 }

@@ -34,8 +34,43 @@ SPH_HD void kernel_derivatives(const T (&dx)[D],T r,T h,int kernel,
         }
     }
 }
+// Derivatives of the omega pair sum: (-h_i/(D*rho_i))*m_j*dW/dh.
+// Unlike the Owen gradient moment, KernelMeanSymmetric omega uses the maximum
+// pair support; only SuperSymmetric averages the two dW/dh evaluations.
+template<class T,int D>
+SPH_HD void omega_kernel(T r,T h,int kernel,T normalization,T& value,T& dr,T& dh) {
+    if(h<=T(0)||r>h)return;
+    const auto f=radial_shape<T,D>(r/h,kernel);const T q=r/h;
+    const T C=normalization*sph_native::normalization<T,D>(kernel),hd=power<T,D>(h,D);
+    value=-C*(T(D)*f.v+q*f.d1)/(hd*h);
+    dr=-C*(T(D+1)*f.d1+q*f.d2)/(hd*h*h);
+    dh=C*(T(D*(D+1))*f.v+T(2*(D+1))*q*f.d1+q*q*f.d2)/(hd*h*h);
+}
+template<class T,int D>
+SPH_HD PairDerivative<T,D> omega_pair_derivative(const Operator<T,D>& op,int64_t i,int64_t j,T (&dx)[D],T& r) {
+    const auto& a=op.a;r=warp_compat::displacement(a,i,j,dx);
+    PairDerivative<T,D> p{};auto& d=p.d[0];p.cross=true;
+    T value=0,dr=0,dh=0,vj=0,drj=0,dhj=0;
+    const bool split=a.support==15;
+    omega_kernel<T,D>(r,split?a.qh[i]:a.radius(i,j),a.kernel,op.normalization,value,dr,dh);
+    if(split){omega_kernel<T,D>(r,a.rh[j],a.kernel,op.normalization,vj,drj,dhj);value=(value+vj)/T(2);dr=(dr+drj)/T(2);}
+    const T rhoi=op.qrho[i],mass=a.mass[j],dh_drho=-a.qh[i]/(rhoi*T(D)),scale=dh_drho*mass;
+    p.value[0]=scale*value;d.qh=-mass*value/(rhoi*T(D));d.qr=-p.value[0]/rhoi;d.rm=dh_drho*value;
+    const T eps=sizeof(T)==4?T(1e-7):T(1e-15),den=r>eps?r:eps;
+    for(int c=0;c<D;++c)d.x[c]=scale*dr*dx[c]/den;
+    p.x_active[0]=true;p.rh_active[0]=true;
+    if(split){d.qh+=scale*dh/T(2);d.rh=scale*dhj/T(2);}
+    else if(a.support==11)d.qh+=scale*dh;
+    else if(a.support==12)d.rh=scale*dh;
+    else if(a.support==13){d.qh+=scale*dh/T(2);d.rh=scale*dh/T(2);}
+    else if(a.qh[i]>a.rh[j])d.qh+=scale*dh;
+    else d.rh=scale*dh;
+    return p;
+}
+
 template<class T,int D>
 SPH_HD PairDerivative<T,D> pair_derivative(const Operator<T,D>& op,int64_t i,int64_t j,T (&dx)[D],T& r) {
+    if(op.mode==0)return omega_pair_derivative(op,i,j,dx,r);
     const auto& a=op.a;r=warp_compat::displacement(a,i,j,dx);
     PairDerivative<T,D> p{};T w=0,g[D]={},wx[D]={},wh=0,gx[D*D]={},gh[D]={};
     T wj=0,gj[D]={},wxj[D]={},whj=0,gxj[D*D]={},ghj[D]={};
@@ -49,7 +84,7 @@ SPH_HD PairDerivative<T,D> pair_derivative(const Operator<T,D>& op,int64_t i,int
     }
     const bool active_q=a.qh[i]>T(0)&&r<=a.qh[i],active_r=a.rh[j]>T(0)&&r<=a.rh[j];
     const bool selected_r=a.support==12||a.support==13||split||
-        (a.support!=11&&a.qh[i]<a.rh[j]);
+        (a.support!=11&&a.qh[i]<=a.rh[j]);
     const bool kernel_active=split?(active_q||active_r):(a.radius(i,j)>T(0)&&r<=a.radius(i,j));
     p.x_active[0]=kernel_active;p.rh_active[0]=selected_r&&(split?active_r:kernel_active);
     const T scale=T(1)/pow(a.qh[i],-T(D)),gs=T(1)/pow(a.qh[i],-T(D+1));
@@ -78,7 +113,7 @@ SPH_HD PairDerivative<T,D> pair_derivative(const Operator<T,D>& op,int64_t i,int
         if(a.support==11){v.qh+=value_h;z.qh+=bh;}
         else if(a.support==12){v.rh=value_h;z.rh=bh;}
         else if(a.support==13){v.qh+=value_h/T(2);v.rh=value_h/T(2);z.qh+=bh/T(2);z.rh=bh/T(2);}
-        else if(a.qh[i]>=a.rh[j]){v.qh+=value_h;z.qh+=bh;}
+        else if(a.qh[i]>a.rh[j]){v.qh+=value_h;z.qh+=bh;}
         else {v.rh=value_h;z.rh=bh;}
     }
     if(op.tabulated) {
@@ -123,11 +158,12 @@ template<class T,int D,class Sources>struct ProductRow {
     SPH_HD void row(int64_t i)const {
         if(!op.allowed(i))return;
         T factors[2]={},sums[2]={};bool visited=false;
-        for(int k=0;k<2;++k)factors[k]=pow(cache[k][i],T(1)/T(D)-T(1))/T(D);
+        const int outputs=op.mode==0?1:2;
+        for(int k=0;k<outputs;++k)factors[k]=op.mode==0?T(-1):pow(cache[k][i],T(1)/T(D)-T(1))/T(D);
         sources.each(i,0,1,[&](neighborhood::Neighbor edge){
             const int64_t j=edge.reference;if(!reference_allowed(op.a.rkind[j],op.a.direction))return;
             visited=true;T dx[D],r;const auto p=pair_derivative(op,i,j,dx,r);
-            for(int k=0;k<2;++k) {
+            for(int k=0;k<outputs;++k) {
                 const auto& d=p.d[k];
                 if(jvp) {
                     T dot=d.qh*tangent(QH,i)+d.rh*tangent(RH,j)+d.rm*tangent(MASS,j)
@@ -159,7 +195,7 @@ template<class T,int D,class Sources>struct ProductRow {
                 }
             }
         });
-        if(jvp)for(int k=0;k<2;++k)out[k][i]=visited?sums[k]*factors[k]:T(0);
+        if(jvp)for(int k=0;k<outputs;++k)out[k][i]=visited?sums[k]*factors[k]:T(0);
     }
     SPH_HD void operator()(int64_t i)const {
         if(deterministic&&!jvp){for(int64_t q=0;q<rows;++q)row(q);}
@@ -175,7 +211,7 @@ struct ProductRows {
         op.qids=ptr<int32_t>(b.primal.fields[3]);op.rids=ptr<int32_t>(b.primal.fields[4]);op.coeff=ptr<T>(b.primal.fields[5]);
         op.segments=b.primal.fields[5].defined()?b.primal.fields[5].numel()/3:0;
         op.step=T(b.primal.step);op.normalization=T(b.primal.normalization);
-        op.weighted=b.primal.weighted;op.tabulated=b.primal.tabulated;
+        op.mode=b.primal.mode;op.weighted=b.primal.weighted;op.tabulated=b.primal.tabulated;
         row.sources=source;row.mask=b.mask;row.rows=n;row.jvp=b.jvp;row.deterministic=b.deterministic;
         for(int k=0;k<2;++k){row.cache[k]=ptr<T>(b.cache[k]);row.bar[k]=ptr<T>(b.bars[k]);
             row.out[k]=b.jvp?b.primal.outputs[k].mutable_data_ptr<T>():nullptr;}

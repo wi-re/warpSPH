@@ -15,7 +15,7 @@ path; a note or rejection test does not satisfy derivative completion.
 | --- | --- | --- | --- | --- |
 | Owen fused lookup/update/clamp | Qualified | Qualified, all seven tensor inputs | Qualified; higher-order composition qualified | **COMPLETE — CPU/CUDA; HIP compile-only** |
 | Owen support moments: ordinary/material/tabulated | Qualified | Qualified, native first-order VJP | Qualified, native first-order JVP | **COMPLETE within inherited first-order contract** |
-| Grad-h omega | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — next** |
+| Grad-h omega | Qualified | Qualified, native first-order VJP | Qualified, native first-order JVP | **COMPLETE within inherited first-order contract** |
 | CRK force / compatible work | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — queued for contract closure** |
 
 The remaining families need an operator-level capability audit: some pointwise
@@ -26,7 +26,8 @@ coverage and is not a count of completed operator ports.
 | --- | --- | --- | --- |
 | Just completed | Owen fused operator derivative closure | Native first-order VJP/JVP; moments, supports, table knots/values, bounds and tensor target; explicit analytic higher-order/legacy batched rules and Torch shared-input reductions. | **Complete locally:** CPU 112 passed / 3 expected skips; CUDA 115 passed; four full CRK graph/recovery checks; gradcheck/gradgradcheck, Hessians/third derivatives, streams/capture and recurrence parity. HIP gfx942 compiles. |
 | Just completed | Owen support-moment derivative closure | Shared native pair VJP/JVP for positions, supports, domain bounds, material mass/density weights and quadratic-gradient coefficients, with per-forward discrete topology. | CPU 202 passed / 6 expected skips; CUDA 208 passed. FP64 moment suite: CPU 67 passed / 2 skips, CUDA 69 passed. Full weighted/unweighted three-iteration Owen solve VJP parity and JVP adjoint checks pass. Higher derivatives remain an inherited unsupported reference contract. |
-| Next — required | Grad-h omega, then CRK force/work | Close omega's primal, backward/VJP and JVP as one operator before advancing. Audit earlier operators individually rather than infer AD from primal counts. | Omega and CRK force/work still reject native AD. The two-output Owen moment operator is now complete; the separate omega/Newton correction remains open. |
+| Just completed | Grad-h omega derivative closure | Native VJP/JVP for positions, supports, reference masses, query density and periodic bounds; preserve max-support ties and each support convention. | Full Monaghan Newton solve VJP parity and JVP adjoint checks pass. Latest affected suites: CPU 256 passed / 8 skips, CUDA 264 passed; FP64 support suites: CPU 121 passed / 4 skips, CUDA 125 passed. Shared moment max-tie and unused-field zero-gradient gaps are also closed. |
+| Next — required | CRK force / compatible work | Close primal, backward/VJP and JVP together, preserving the actual reference derivative scope and integration tests; then audit the earlier families individually. | **Native derivatives are still missing.** Whole-frontend completion remains withdrawn. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
@@ -41,8 +42,8 @@ coverage and is not a count of completed operator ports.
 
 An operator can move to **complete** only when its capability row and applicable
 derivative/integration tests pass. The fused Owen operator now meets that gate.
-Next work is grad-h omega derivative closure, followed by CRK force/work. The
-support-reduction optimization stays queued.
+Next work is CRK force/work derivative closure. The support-reduction
+optimization stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
 
 ## Fused Owen derivative closure — 6 November 2026
@@ -81,8 +82,8 @@ Reproduce with `tests/test_nativeOwenAD.py`, `tests/test_nativeOwenController.py
 `tests/test_crkGraph.py`, using the recorded host warp environment.
 
 **Continuation:** support-moment first-order closure now passes below, including
-the full Owen grid solve. The distinct omega and CRK force/work contracts remain
-open; do not advance to another optimization before closing those operators.
+the full Owen grid solve. The distinct omega contract is now closed too. CRK force/work remains open;
+do not advance to another optimization before closing it.
 
 ## Owen support-moment derivative closure — 6 November 2026
 
@@ -131,8 +132,50 @@ Evidence, commands, runtime and exact source/library hashes are retained under
 No new timing claim accompanies this AD change; functional CUDA validation ran
 alongside the existing unrelated simulation.
 
-**Next: grad-h omega.** It shares source infrastructure but computes a separate
-operator, and its derivative paths are still missing. CRK force/work follows.
+**Continuation:** the separate omega operator is now closed below. Its tests
+also repair the moment max-support tie branch and retain the reference wrapper
+zero gradients for unused inputs. CRK force/work remains next.
+
+## Grad-h omega derivative closure — 6 November 2026
+
+Omega now has native first-order VJP/JVP for query/reference positions and
+supports, reference mass, query density and periodic domain bounds. It reuses
+the qualified CSR/grid traversal, per-forward discrete topology and deterministic
+accumulation policy. Native pair products differentiate dW/dh with core radial
+values and derivatives. KernelMeanSymmetric omega uses maximum pair support;
+only SuperSymmetric averages the two dW/dh evaluations, matching the reference.
+
+Exact support ties revealed that Warp's max adjoint chooses the right argument.
+The native omega and ordinary moment max branches now preserve that convention,
+with explicit regression checks. Unused particle/correction fields retain the
+reference wrapper's zero gradients and tangents, including calls where only
+unused inputs require gradients. Those zero links use empty Torch sums, never
+input values, so they cannot introduce `0*NaN` contamination or copy unused data.
+Physical first-order products remain native. The reference omega VJP is verified
+to return detached tensors with `create_graph=True`; it has no registered JVP.
+Native adds first-order JVP and modern batched transforms. Higher derivatives,
+legacy batched autograd and row-chunk AD retain their inherited limits.
+
+The affected FP32 suites pass **256 CPU checks / 8 expected device skips** and
+**264 CUDA checks**. Final FP64 moment/omega suites pass **121 CPU checks / 4
+skips** and **125 CUDA checks**, including numerical forward/reverse gradcheck.
+Tests cover all kernels, dimensions and support modes, masking, calibration,
+exact max ties, independent Wendland equations, finite differences, adjoint
+identities, empty rows/populations, both address widths, noncontiguous fields,
+mutation guards, deterministic accumulation, automatic topology and modern
+batching. Native-only caller-stream graph replay passes for CSR and borrowed
+grids. The real two-iteration Monaghan Newton solve, including summation density
+and omega, passes VJP parity against the Warp omega control and a native JVP
+adjoint check. The weighted/unweighted full Owen solve checks and all four CRK
+eager/graph/recovery controls also pass at this checkpoint.
+
+Evidence, runtime, exact sources/libraries and commands:
+`$WARPSPH_DEVELOPMENT_ROOT/core/experiments/native-omega-ad-20261106-r1/`.
+These are functional checks; no new timing claim is made.
+
+**Next: CRK force/work.** Its native derivative paths are still missing. Finish
+that operator's existing reference-supported paths and tests before advancing
+to another operator or optimization.
 
 ## Operator completion decision — 6 November 2026
 
