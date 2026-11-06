@@ -2500,8 +2500,14 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_interpolate.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_interpolate_backward.py",
+        "coreOperations/native/nt_corrected.py",
+        "coreOperations/native/nt_jvp.py",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp"
       ],
       "support": {
         "warp": {
@@ -2512,50 +2518,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order contract. Warp taped reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD are not reference-supported. Warp explicit JVP restricts CRK/support/unused roles; native additionally supports classic duals, periodic-bound tangents and CRK-coefficient JVPs. Separate reference reverse/analytic conventions at rounded origin clamps, max-support ties and singular nonfinites are retained; gradcheck uses differentiable fixtures.",
+      "notes": "All 15 kernels, six support enums and every direction; plain mass/density or explicit-volume weighting, query CRK A/B, geometry, fields and periodic bounds. Arbitrary nonempty packed field axes are normalized into supported native launch blocks. Torch reverse uses deterministic CSR/CSC ownership without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, calibration, Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter/accumulation ABI, with all-kernel adjoints and no JVP/correction API. C++/CUDA JVP cells describe compiled products exposed through Torch. Simulation qualification is primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_interpolate_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -2566,49 +2557,96 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_interpolate_contract.py::test_all_kernel_reverse_and_forward_gradcheck"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck for every kernel, both plain and CRK/volume interpolation, rotating 1D\u20133D, all support enums and packed widths."
         },
         {
-          "tier": "gradcheck",
+          "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_interpolate_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_interpolate_contract.py::test_three_step_interpolation_feedback_products"
+          ],
+          "scope": "Independent equations, scalar-backward, weighted cotangents, explicit/dual products and three-step geometry feedback. Toy AD, not physical simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_interpolate_native.py]"
-          ]
+            "core:tests/parity/test_interpolate_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_interpolate_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_interpolate_contract.py::test_origin_cutoff_and_support_ties",
+            "core:tests/parity/test_interpolate_contract.py::test_calibration_grid_and_ignored_crk_outputs",
+            "core:tests/parity/test_interpolate_contract.py::test_packed_field_shape_and_reverse_parity"
+          ],
+          "scope": "CPU/GPU FP32/FP64 parity for all kernels in plain/CRK 1D\u20133D scalar fixtures, six support enums, every direction and dedicated packed-vector/matrix/higher-field controls. Singular values and reverse tie conventions match Warp."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_interpolate_native.py]"
-          ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
-        },
-        {
-          "tier": "toy",
-          "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_interpolate.py"
+            "core:tests/parity/test_interpolate_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_interpolate_contract.py::test_origin_cutoff_and_support_ties"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "Explicit Warp geometry/field JVP parity; direct helper covers maximum-support boundary conventions. Warp public PartialSymmetric/CRK/unused-role restrictions remain explicit."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_interpolation_all_kernel_products",
+            "core:tests/parity/test_interpolate_contract.py::test_registered_interpolate_adjoint_matches_owned_bridge"
+          ],
+          "scope": "Framework-free ABI and registered raw uncorrected adjoint: all 15 kernels. No standalone JVP/correction API or deterministic-scatter claim."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps"
+          ],
+          "scope": "Three accepted pressure-entropy PESPH Sod steps using NonlocalThermal and ThermalEnergy initialization. Interpolation calls counted inside steps and isolated Warp controls match CPU/GPU FP32/FP64. Other frontend components remain native; no simulation AD claim."
         }
       ]
     },
