@@ -3225,8 +3225,21 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_laplacian.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_laplacian_backward.py",
+        "coreOperations/native/nt_corrected.py",
+        "coreOperations/native/nt_jvp.py",
+        "coreOperations/native/csrc_laplacian/nt_laplacian_forward.h",
+        "coreOperations/native/csrc_laplacian/nt_laplacian_adjoint.h",
+        "coreOperations/native/csrc_laplacian/nt_laplacian_operator.h",
+        "coreOperations/native/csrc_laplacian/nt_laplacian_kernel.h",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/evaluation.h",
+        "native/csrc/kernels/adjoint.h",
+        "native/csrc/kernels/gradient_shape.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp"
       ],
       "support": {
         "warp": {
@@ -3237,50 +3250,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order scope. Naive retains raw spline cancellation and distinct taped quotient/power reverse versus analytic JVP, including singular overflow and the normalization clamp. Gradient estimators retain zero self contributions and canonical vector-gradient cutoff arithmetic. Warp positiveDotProduct reverse was repaired with static spatial loops and checked by finite differences; its obsolete Dot warning was removed because the existing extracted projection helper passes checks. General higher/functional/batched/row-chunk AD remains unsupported. Warp explicit JVP has narrower positive-filter, grad-h and query-volume scope; direct helpers cover the supported geometry/correction products. Native classic duals additionally carry omega/bound directions; its explicit API has no omega-tangent argument. Smooth gradcheck claims apply to differentiable fixtures, not singular branch points.",
+      "notes": "All 15 kernels and four Laplacian estimators, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, both fields, mass/density or volumes, query CRK spatial coefficients, both omega roles and renormalization products. Naive ignores CRK/renormalization; nonsymmetric schemes use field differences. Arbitrary nonempty query/reference axes with equal flattened widths; Dot needs width divisible by D. Positive filter writes first D components only and has discrete branch derivatives. Native reverse is deterministic CSR/CSC, including uncorrected paths. Packed blocks, sparse/empty populations, aliases, strided tensors, unread zero roles, native search/grid rebuilding, calibration, topology guards and graph replay are qualified. Standalone retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_laplacian_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -3291,10 +3289,12 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_laplacian_contract.py::test_all_kernel_variant_reverse_and_forward_gradcheck",
+            "core:tests/native/torch/test_laplacian_contract.py::test_positive_divergence_reverse_forward_gradcheck",
+            "core:tests/native/torch/test_laplacian_contract.py::test_independent_query_reference_field_axes",
+            "core:tests/native/torch/test_laplacian_contract.py::test_shared_population_aliases_and_ignored_roles"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck for all 15 kernels and four estimators plain/corrected; rotating dimensional/support/scheme layouts, positive-filter products, independent flattened axes and aliases."
         },
         {
           "tier": "gradcheck",
@@ -3306,35 +3306,102 @@
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_laplacian_native.py]"
-          ]
+            "core:tests/parity/test_laplacian_contract.py::test_packed_fields_positive_filter_and_dot_reverse"
+          ],
+          "scope": "Actual FP64 Warp reverse gradcheck for all four estimators, 1D\u20133D packed fields and positive filtering plain/corrected. Regresses the repaired generated filter adjoint."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
-            "primal"
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_laplacian_native.py]"
+            "core:tests/native/torch/test_laplacian_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_laplacian_contract.py::test_explicit_joint_corrected_jvp",
+            "core:tests/native/torch/test_laplacian_contract.py::test_three_step_laplacian_feedback_products",
+            "core:tests/native/torch/test_laplacian_contract.py::test_naive_ignored_roles_have_zero_reverse_and_dual_products",
+            "core:tests/native/torch/test_laplacian_contract.py::test_fixed_geometry_products_do_not_read_singular_hessian"
           ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
+          "scope": "Independent full coefficient/correction equations, scalar backward and weighted VJP, classic-dual and explicit JVP, all schemes/estimators and positive filter. Three-step feedback AD is a toy, not a physical simulation."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/parity/test_laplacian_contract.py::test_all_kernel_variant_values_and_reverse",
+            "core:tests/parity/test_laplacian_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_laplacian_contract.py::test_boundary_reverse_products",
+            "core:tests/parity/test_laplacian_contract.py::test_packed_fields_positive_filter_and_dot_reverse",
+            "core:tests/parity/test_laplacian_contract.py::test_independent_query_reference_field_axes",
+            "core:tests/parity/test_laplacian_contract.py::test_calibration_grid_and_first_order_scope",
+            "core:tests/parity/test_laplacian_contract.py::test_query_volume_fallback_and_unread_volume"
+          ],
+          "scope": "CPU/GPU FP32/FP64 reference parity for all kernels and four estimators, plain/corrected and packed fields, supports/directions, seven boundary separations in 1D\u20133D, registered adjoints, independent flattened axes, positive filtering, calibration and volume fallback. Finite cotangent seeds distinguish singular adjoints from NaN primal outputs."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_laplacian_default.py",
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_laplacian_dot.py"
+            "core:tests/parity/test_laplacian_contract.py::test_boundary_reverse_products",
+            "core:tests/parity/test_laplacian_contract.py::test_corrected_explicit_jvp_products",
+            "core:tests/parity/test_laplacian_contract.py::test_query_volume_fallback_and_unread_volume",
+            "core:tests/parity/test_laplacian_contract.py::test_field_only_jvp_does_not_read_geometry_hessian"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "All four supported analytic Warp geometry JVPs, CRK/renormalization where consumed, all kernels and seven boundary separations. Direct helpers retain narrower public-dispatch scope; supplied-volume aliases normalize to reference-volume roles. No Warp grad-h/positive-filter extension claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_laplacian_all_kernel_variant_products"
+          ],
+          "scope": "Framework-free all-kernel/all-estimator scalar/vector/matrix primal and explicit scatter-adjoint ABI. No standalone correction/JVP API."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps"
+          ],
+          "scope": "Three accepted wave-equation steps count nonzero Laplacian calls and match an isolated direct Warp-Laplacian control on CPU/GPU FP32/FP64. Legacy runner; damping disabled and legacy fields normalized to selected precision in the fixture. No simulation AD claim."
         }
       ]
     },
