@@ -3888,7 +3888,14 @@
         "coreOperations/wp_densityHVP.py"
       ],
       "native_sources": [
-        "coreOperations/native/nt_density_hvp.py"
+        "coreOperations/native/nt_density_hvp.py",
+        "coreOperations/native/nt_density_hvp_ad.py",
+        "coreOperations/native/csrc_density_hvp/nt_density_hvp.cpp",
+        "coreOperations/native/csrc_density_hvp/nt_density_hvp.cu",
+        "coreOperations/native/csrc_density_hvp/nt_density_hvp.h",
+        "native/_topology.py",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/kernels/gradient_shape.h"
       ],
       "support": {
         "warp": {
@@ -3899,50 +3906,22 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "This is an explicit regularized position block, not general double backward.",
-      "notes": "Native supports first-order products in reference mass and supplied vectors only; geometry/support/domain stay fixed. Warp assembles the block and uses Torch for those field products.",
+      "higher": "Complete mass/vector AD over fixed geometry: reverse/forward gradcheck, gradgradcheck, nonlinear third derivatives, vectorized Hessians, mixed forward/reverse products, legacy batched VJPs and forward-Jacobian seeds. Ordinary products use compiled owned kernels; higher/batched products compose fixed native pair Hessians with Torch, matching Warp. GPU current-stream capture/replay covers ordinary, higher, batched and dual products. General torch.func transforms and direct vmap remain reference unsupported; eager row chunks retain their inherited AD/capture limits while preserving global self IDs and discarding frozen metadata. This helper does not differentiate its geometric Hessians or provide general density double backward. Its compiled CPU/GPU implementations use the existing Torch extension; there is no framework-free standalone HVP interface.",
+      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. The explicit position block excludes equal global IDs even for separate populations. An omitted reference vector means zero, including self populations. Reference mass and supplied query/reference vectors are differentiable; geometry/support/domain are fixed constants whose reverse/forward metadata is ignored. KernelMeanSymmetric retains the reference maximum-support Hessian policy; SuperSymmetric averages. Canonical Hessians retain raw near-origin spline cancellation and singular nonfinites. Sparse prefixes/gaps, duplicate edges, empty rows/populations, floating/integer strided views, four index/offset codecs, aliases and native search qualify. Ordinary native reverse owns deterministic CSR/CSC rows; shared CSC construction normalizes strided integer views. Accepted automatic-shifting simulation qualifies primal only.",
       "evidence": [
         {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
-          ]
-        },
-        {
           "tier": "gradcheck",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "backward",
-            "vjp"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
-          ],
-          "scope": ""
-        },
-        {
-          "tier": "toy",
           "backends": [
             "cpp",
             "cuda"
@@ -3953,9 +3932,137 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
+            "core:tests/native/torch/test_density_block_contract.py::test_all_kernel_reverse_forward_and_gradgradcheck",
+            "core:tests/native/torch/test_density_block_contract.py::test_shared_population_aliases_and_translation_nullspace"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck and gradgradcheck for all 15 kernels with present/omitted reference vectors, rotating dimensions/supports, and self-population aliases."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_density_block_contract.py::test_reference_reverse_forward_and_gradgradcheck"
+          ],
+          "scope": "Actual FP64 Warp reverse/forward gradcheck and gradgradcheck for all 15 kernels. Dedicated tests skip FP32, so FP32 oracle runs do not qualify the G badge."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_density_block_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_density_block_contract.py::test_hessians_third_derivatives_and_batched_vjps",
+            "core:tests/native/torch/test_density_block_contract.py::test_forward_reverse_compositions",
+            "core:tests/native/torch/test_density_block_contract.py::test_self_population_omitted_reference_vector_is_zero"
+          ],
+          "scope": "Independent smooth radial-Hessian equations, scalar backward/weighted VJP, classic JVP, nonlinear third derivatives, vectorized Hessians, batched reverse/forward seeds and mixed forward/reverse products. Self-population omission and alias semantics are explicit."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_density_block_contract.py::test_sparse_strided_empty_row_and_deterministic_products",
+            "core:tests/native/torch/test_density_block_contract.py::test_empty_populations_and_products",
+            "core:tests/native/torch/test_density_block_contract.py::test_native_search_no_warp_and_functional_scope",
+            "core:tests/native/torch/test_density_block_contract.py::test_geometry_autograd_metadata_is_frozen",
+            "core:tests/native/torch/test_density_block_contract.py::test_geometry_forward_duals_are_frozen",
+            "core:tests/native/torch/test_density_block_contract.py::test_row_chunks_preserve_global_self_ids_and_frozen_metadata"
+          ],
+          "scope": "Sparse/duplicate/empty data, floating and integer strides, four codecs, strict deterministic ordinary/batched products, native search, frozen metadata and global row-chunk self IDs. Row-chunk numerical qualification is eager primal only; rejection checks do not qualify AD paths."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_density_block_contract.py::test_current_stream_capture_first_higher_batched_and_dual_products"
+          ],
+          "scope": "Nondefault-stream fixed-CSR capture/replay for primal, ordinary reverse, higher reverse, batched reverse and dual products after mass/vector/geometry data changes."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_density_block_contract.py::test_all_kernel_support_matrix_and_products",
+            "core:tests/parity/test_density_block_contract.py::test_support_direction_and_self_id_contracts",
+            "core:tests/parity/test_density_block_contract.py::test_boundary_matrix_and_field_products",
+            "core:tests/parity/test_density_block_contract.py::test_higher_and_legacy_batched_products",
+            "core:tests/parity/test_density_block_contract.py::test_fixed_geometry_ad_metadata_matches_reference",
+            "core:tests/parity/test_density_block_contract.py::test_frozen_geometry_forward_dual_contract",
+            "core:tests/parity/test_density_block_contract.py::test_sparse_strided_csr_metadata_and_batched_jvp_seeds"
+          ],
+          "scope": "CPU/GPU FP32/FP64 reference parity: all kernels/supports/dimensions and directions; nine boundary separations under three distinct support policies; scalar/weighted reverse and classic/seeded JVP; third derivatives and batched VJPs; frozen geometry metadata and sparse strided CSR. Singular checks retain reference arithmetic, not smooth differentiability claims."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_implicitShiftingHessianJVP.py::test_densityPositionHVP_matches_implicitShiftings_ownHessianMatvec",
+            "frontend:tests/test_implicitShiftingHessianJVP.py::test_automaticHessianMatvec_isSymmetric"
+          ],
+          "scope": "Maintained manual Warp implicit-shifting Hessian matvec and uniform-fixture symmetry controls agree with native core on CPU/GPU FP32."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreDensityBlock.py::test_native_density_block_accepted_automatic_shifting_steps"
+          ],
+          "scope": "Three accepted TGV steps use the maintained automatic implicit shifter as a drop-in replacement, exact-Hessian GMRES capped at four iterations, and small deterministic jitter. Nonzero block calls occur in every solve; isolated direct Warp block controls match native on CPU/GPU FP32/FP64. Simulation AD is not claimed."
         }
       ]
     },
