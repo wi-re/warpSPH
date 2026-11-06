@@ -1,6 +1,7 @@
 #pragma once
 #include "nt_support.h"
 #include "execution/atomic.h"
+#include "kernels/warp_derivatives.h"
 
 namespace sph_native::frontend::support {
 constexpr int ProductSlots=OUTPUT+6;
@@ -11,29 +12,8 @@ template<class T,int D>struct PairDerivative {
     T value[2]={};Partial<T,D> d[2];int64_t coefficient=0;
     bool x_active[2]={},rh_active[2]={},qh_active[2]={true,true},coefficient_active=false,cross=false;
 };
-// Use the reference's custom gradient adjoint, including its near-origin
-// Hessian regularization, while sharing core radial values and derivatives.
-template<class T,int D>
-SPH_HD void kernel_derivatives(const T (&dx)[D],T r,T h,int kernel,
-    T& w,T (&g)[D],T (&wx)[D],T& wh,T (&gx)[D*D],T (&gh)[D]) {
-    if(h<=T(0)||r>h)return;
-    const auto f=radial_shape<T,D>(r/h,kernel);
-    const T C=normalization<T,D>(kernel),hd=power<T,D>(h,D);
-    const T k1=C*f.d1/(hd*h),k2=C*f.d2/(hd*h*h);
-    const T eps=sizeof(T)==4?T(1e-7):T(1e-15),den=r>eps?r:eps;
-    w=C*f.v/hd;wh=-C*(T(D)*f.v+(r/h)*f.d1)/(hd*h);
-    for(int a=0;a<D;++a) {
-        g[a]=wx[a]=dx[a]/den*k1;
-        gh[a]=-dx[a]/den*C*((r/h)*f.d2+T(D+1)*f.d1)/(hd*h*h);
-        for(int b=0;b<D;++b) {
-            T A=dx[a]*dx[b]/(r*r+eps*eps*h*h);
-            if(r/h<eps&&a==b)A=T(1);
-            const T B=-dx[a]*dx[b]/(r*r*r+eps*eps*eps*h*h*h)
-                       +(a==b?T(1)/(r+eps*eps*h):T(0));
-            gx[a*D+b]=A*k2+B*k1;
-        }
-    }
-}
+// The core owns the Warp-compatible kernel Jacobian shared with CRK force.
+using warp_compat::kernel_derivatives;
 // Derivatives of the omega pair sum: (-h_i/(D*rho_i))*m_j*dW/dh.
 // Unlike the Owen gradient moment, KernelMeanSymmetric omega uses the maximum
 // pair support; only SuperSymmetric averages the two dW/dh evaluations.

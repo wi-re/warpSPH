@@ -38,7 +38,7 @@ template<class T,int D> struct Operator {
             estimated=q.mass*estimated*fields.values[DT][0];
             const T gi=fields.values[QGAMMA]?fields.values[QGAMMA][q.index]:T(p.gamma);
             const T gj=fields.values[RGAMMA]?fields.values[RGAMMA][j]:T(p.gamma);
-            T fraction=entropy_fraction(q.pressure,q.rho,gi,r.pressure,r.rho,gj,estimated);
+            T fraction=entropy_fraction(q.pressure,q.rho,gi,fields.values[RP][j],r.rho,gj,estimated);
             // Invalid material IDs are mapped to NaN gamma in the adapter.
             if(gi!=gi || gj!=gj)fraction=T(NAN);
             for(int d=0;d<D;++d) {

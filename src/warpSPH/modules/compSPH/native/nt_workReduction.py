@@ -1,11 +1,10 @@
 """Native reduction of retained pair work, including entropy controls."""
 import torch
 from warpSPHCore.native._checks import check_execution
-from ....native._build import build
 
 
 def reduce_rows(adjacency, velocity, work, row_start=0, entropy=None):
-    check_execution(velocity, work, entropy)
+    check_execution(velocity, work, entropy,allow_reverse=True,allow_forward=True)
     rows = getattr(adjacency, 'numRows', len(adjacency.numNeighbors))
     columns = getattr(adjacency, 'numCols', len(velocity))
     if rows + row_start > len(velocity) or columns != len(velocity):
@@ -22,4 +21,5 @@ def reduce_rows(adjacency, velocity, work, row_start=0, entropy=None):
         counts = counts.to(torch.int32)
     inputs = [velocity.contiguous(), work.contiguous(), counts, offsets,
               adjacency.paddedJ, None if entropy is None else entropy.contiguous()]
-    return build().compatible_work_reduce(inputs, row_start)
+    from .nt_workReduction_ad import apply
+    return apply(inputs,row_start)

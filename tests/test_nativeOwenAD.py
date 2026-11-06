@@ -172,7 +172,7 @@ def test_repeated_local_controller_derivatives():
 
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'), reason='CUDA graph and caller stream')
-def test_derivative_current_stream_capture_replay_without_warp(monkeypatch):
+def test_derivative_current_stream_capture_replay_without_warp(monkeypatch, capture_without_device_gc):
     import warp as wp
     monkeypatch.setattr(wp, 'launch', lambda *a, **k: pytest.fail('Warp launch'))
     args = tuple(a.requires_grad_() for a in fields())

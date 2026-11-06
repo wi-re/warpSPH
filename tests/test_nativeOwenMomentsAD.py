@@ -338,7 +338,7 @@ def test_batched_first_order_transforms(monkeypatch):
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA caller stream and graph')
 @pytest.mark.parametrize('borrowed',[False,True])
-def test_vjp_jvp_stream_capture_replay_and_actual_dispatch(monkeypatch,borrowed):
+def test_vjp_jvp_stream_capture_replay_and_actual_dispatch(monkeypatch,borrowed, capture_without_device_gc):
     import warp as wp
     import importlib
     from warpSPHCore.radiusSearch.compactHash.slots import makeHashMapSlots,buildFixed

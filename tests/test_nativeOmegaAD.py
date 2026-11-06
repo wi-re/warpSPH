@@ -206,7 +206,7 @@ def test_omega_address_widths_and_noncontiguous_fields(monkeypatch,offset_dtype,
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA caller stream and graph')
 @pytest.mark.parametrize('borrowed',[False,True])
-def test_omega_native_dispatch_stream_and_graph_replay(monkeypatch,borrowed):
+def test_omega_native_dispatch_stream_and_graph_replay(monkeypatch,borrowed, capture_without_device_gc):
     import warp as wp
     import importlib
     from warpSPHCore.radiusSearch.compactHash.slots import makeHashMapSlots,buildFixed

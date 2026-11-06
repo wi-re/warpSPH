@@ -73,7 +73,7 @@ def test_native_update_rejects_invalid_metadata():
 
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'), reason='CUDA graph and caller stream')
-def test_caller_stream_graph_replays_changed_inputs_without_warp():
+def test_caller_stream_graph_replays_changed_inputs_without_warp(capture_without_device_gc):
     import warp as wp
     lut = table()
     psi = torch.tensor([-.2, .5, 2.], device=DEVICE)

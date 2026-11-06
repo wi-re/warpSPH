@@ -111,7 +111,7 @@ def test_observation_population_can_exceed_reference_population(monkeypatch):
 
 
 @pytest.mark.skipif(DEVICE != 'cuda', reason='requires CUDA graph capture')
-def test_grid_capture_rebuilds_and_replays_changed_geometry(monkeypatch):
+def test_grid_capture_rebuilds_and_replays_changed_geometry(monkeypatch, capture_without_device_gc):
     q, r, domain, props, slots, grid, full = fixture(2, .43)
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', 'native')
     def body():

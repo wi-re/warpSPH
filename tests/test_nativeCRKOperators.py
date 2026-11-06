@@ -190,20 +190,6 @@ def test_shared_work_storage_replay_and_conservation():
         -.7*(half*acceleration*ctx.query.masses[:,None]).sum(),rtol=3e-14,atol=3e-12)
 
 
-def test_native_derivatives_reject_instead_of_falling_back():
-    ctx,e=fixture(2,torch.float64)
-    ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):
-        force(ctx,e,'native')
-    with torch.no_grad():
-        force(ctx,e,'native')
-    ctx.query.positions=ctx.query.positions.detach()
-    with torch.autograd.forward_ad.dual_level():
-        ctx.query.positions=torch.autograd.forward_ad.make_dual(ctx.query.positions,torch.ones_like(ctx.query.positions))
-        with pytest.raises(NotImplementedError,match='forward-mode'):
-            force(ctx,e,'native')
-
-
 @pytest.mark.parametrize('dim',[1,2,3])
 @pytest.mark.parametrize('dtype',[torch.float32,torch.float64])
 def test_fused_terms_against_shared_torch_equations(dim,dtype):
@@ -347,7 +333,7 @@ def test_periodic_close_pair_preserves_force_and_compatible_work(dim):
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(),reason='CUDA device unavailable')
-def test_native_force_nondefault_stream_and_graph_replay():
+def test_native_force_nondefault_stream_and_graph_replay(capture_without_device_gc):
     if DEVICE!='cuda':pytest.skip('Select WARPSPH_TEST_DEVICE=cuda')
     stream=torch.cuda.Stream()
     with torch.cuda.stream(stream):

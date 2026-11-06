@@ -17,22 +17,20 @@ def _tensors(value):
         for field in data_fields(value):yield from _tensors(getattr(value,field.name))
 
 
-def _unused_gradients(result,ignored):
+def _unused_gradients(result,ignored,*,used=()):
     # Warp's struct wrapper returns zero gradients even for unused floating
     # fields. Preserve that API without reading their values (0*NaN is unsafe).
-    seen=set();zero=None
+    seen={id(t) for t in used if t is not None};outputs=result if isinstance(result,tuple) else (result,)
     transformed=torch._C._are_functorch_transforms_active()
     for tensor in _tensors(ignored):
         if id(tensor) in seen or not tensor.is_floating_point():continue
         seen.add(id(tensor))
         active=transformed or (torch.is_grad_enabled() and tensor.requires_grad) or torch.autograd.forward_ad.unpack_dual(tensor).tangent is not None
         if not active:continue
-        first=result[0] if isinstance(result,tuple) else result
-        term=tensor.unsqueeze(0)[:0].sum().to(device=first.device,dtype=first.dtype)
-        zero=term if zero is None else zero+term
-    if zero is None:return result
-    outputs=result if isinstance(result,tuple) else (result,)
-    outputs=tuple(value+zero.to(device=value.device,dtype=value.dtype) for value in outputs)
+        term=tensor.unsqueeze(0)[:0].sum().to(device=outputs[0].device,dtype=outputs[0].dtype)
+        # Expand the zero view before adding: Torch's scalar batched/unbatched
+        # broadcasting can attempt select(0) when the vmap batch is empty.
+        outputs=tuple(value+term.to(device=value.device,dtype=value.dtype).expand_as(value) for value in outputs)
     return outputs if isinstance(result,tuple) else outputs[0]
 
 

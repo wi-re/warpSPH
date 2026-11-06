@@ -23,3 +23,21 @@ def runtime():
 def exportRoot(tmp_path_factory):
     """Keep any test that stores output out of the repo's `export/` tree."""
     return str(tmp_path_factory.mktemp('export'))
+
+
+@pytest.fixture
+def capture_without_device_gc():
+    """Finalize prior reference allocations before entering native CUDA capture.
+
+    Warp's cyclic array finalizers may call cudaFree on its default stream.
+    Running those unrelated finalizers during a Torch capture invalidates it.
+    Keep cleanup outside capture without changing the tested kernel execution.
+    """
+    import gc
+    gc.collect()
+    enabled=gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if enabled:gc.enable()
