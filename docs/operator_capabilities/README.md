@@ -28,7 +28,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Boundary / MDBC | frontend / nopenshift | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | CRK | core / Density preparation | yes 🟧T / yes 🟦G / unsupported | yes 🟧T / partial 🟧T / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T |
 | CRK | core / Moments preparation | yes 🟧T / yes 🟦G / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T |
-| CRK | core / Volume preparation | yes 🟧T / yes 🟦G / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T |
+| CRK | core / Volume preparation | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | frontend / CRK acceleration and raw heating | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | frontend / CRK raw heating | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
 | CRK | frontend / Coefficient solve A / B / gradA / gradB | yes 🟧T / Torch 🟧T / Torch | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟧T |
@@ -39,14 +39,14 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Compressible SPH | frontend / Compressible direct work | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Compressible SPH | frontend / Compressible raw heating | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Compressible SPH | frontend / Expanded compatible-energy partition | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
-| Core SPH primitives | core / Covariance | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Curl | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Density | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Divergence | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
+| Core SPH primitives | core / Covariance | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Curl | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Density | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Divergence | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
 | Core SPH primitives | core / Explicit density position-HVP block | yes 🟧T🟩S / Torch 🟦G🟧T / Torch 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Gradient | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Interpolate | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Core SPH primitives | core / Laplacian | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
+| Core SPH primitives | core / Gradient | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Interpolate | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Laplacian | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
 | Diagnostics / layout | frontend / Morton particle ordering | yes 🟧T / n/a / n/a | Torch 🟧T / n/a / n/a | Torch 🟧T / n/a / n/a |
 | Diagnostics / layout | frontend / Nearest-neighbor distribution | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Diffusion / delta SPH | frontend / Pointwise assembly / fluid mask | partial / Torch / Torch | partial / Torch / Torch | partial / Torch / Torch |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `fd1d20ec37567546f13d08765ac30c99e5694ad8` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `93ab0af1a07e627e9dd6220232115a6c4c504a88` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `a301a0f6beab94e80ace5cbce9054ccb0ae8c9bd` at `/tmp/warpsph-native-frontend-core`.
+- core: `9a0095b89792b6d5087cfc99370e0fd1fe9433de` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

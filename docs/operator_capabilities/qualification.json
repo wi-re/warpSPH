@@ -2360,17 +2360,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order contract: Warp reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD remain unsupported reference contracts. Native preserves the reference singular/nonfinite values and separate reverse/JVP conventions at rounded origin clamps and max-support ties; numerical gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums, all direction enums and used geometry/mass/bound products. Torch-facing reverse uses deterministic CSR/CSC ownership; noncontiguous inputs, alias roles, sparse/empty CSR, calibration, native search/Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ uses the same value pullback through its existing scatter/accumulation API. Warp JVP is the explicit API (public dispatcher restricts PartialSymmetric/unused tangent roles); native also supports classic duals and bound tangents. Simulation evidence is primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Warp reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD remain unsupported reference contracts. Native preserves the reference singular/nonfinite values and separate reverse/JVP conventions at rounded origin clamps and max-support ties; numerical gradcheck uses differentiable fixtures.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums, all direction enums and used geometry/mass/bound products. Torch-facing reverse uses deterministic CSR/CSC ownership; noncontiguous inputs, alias roles, sparse/empty CSR, calibration, native search/Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ uses the same value pullback through its existing scatter/accumulation API. Warp JVP is the explicit API (public dispatcher restricts PartialSymmetric/unused tangent roles); native also supports classic duals and bound tangents. Simulation evidence is primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2520,17 +2520,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order contract. Warp taped reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD are not reference-supported. Warp explicit JVP restricts CRK/support/unused roles; native additionally supports classic duals, periodic-bound tangents and CRK-coefficient JVPs. Separate reference reverse/analytic conventions at rounded origin clamps, max-support ties and singular nonfinites are retained; gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums and every direction; plain mass/density or explicit-volume weighting, query CRK A/B, geometry, fields and periodic bounds. Arbitrary nonempty packed field axes are normalized into supported native launch blocks. Torch reverse uses deterministic CSR/CSC ownership without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, calibration, Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter/accumulation ABI, with all-kernel adjoints and no JVP/correction API. C++/CUDA JVP cells describe compiled products exposed through Torch. Simulation qualification is primal only. Shared volume-boundary regression also checks unequal-population query-volume fallback and unread query-volume zero products.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Warp taped reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD are not reference-supported. Warp explicit JVP restricts CRK/support/unused roles; native additionally supports classic duals, periodic-bound tangents and CRK-coefficient JVPs. Separate reference reverse/analytic conventions at rounded origin clamps, max-support ties and singular nonfinites are retained; gradcheck uses differentiable fixtures.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums and every direction; plain mass/density or explicit-volume weighting, query CRK A/B, geometry, fields and periodic bounds. Arbitrary nonempty packed field axes are normalized into supported native launch blocks. Torch reverse uses deterministic CSR/CSC ownership without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, calibration, Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter/accumulation ABI, with all-kernel adjoints and no JVP/correction API. C++/CUDA JVP cells describe compiled products exposed through Torch. Simulation qualification is primal only. Shared volume-boundary regression also checks unequal-population query-volume fallback and unread query-volume zero products.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2701,17 +2701,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order scope. Warp custom gradient adjoints use their regularized Hessian at self/tiny pairs; native preserves raw spline cancellation, singular nonfinites and separate max-support reverse/JVP ties. Taped reverse is detached with create_graph=True; functional/legacy batched transforms and row-chunk AD remain unsupported reference contracts. Warp explicit JVP supports CRK/renormalization but restricts grad-h, query-volume and support roles; native additionally supports classic duals, omega/bound products and query-volume aliases. Explicit native API has no omega-tangent argument. Gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums, every direction and all four gradient schemes. Products include geometry/bounds, fields, mass/density or explicit volumes, symmetric query density, query CRK A/B/gradA/gradB, reference omega and renormalization. Arbitrary packed fields use bounded native blocks. Torch reverse is deterministic CSR/CSC without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, grid rebuilding, calibration and fixed-CSR capture/replay are checked. Unequal-population query-volume fallback and unused query-volume zero products are preserved. Standalone C++ exposes uncorrected scalar/vector/matrix adjoints for all kernels through its scatter API; matrix JVP cells describe compiled products orchestrated through Torch. Simulation evidence is primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Warp custom gradient adjoints use their regularized Hessian at self/tiny pairs; native preserves raw spline cancellation, singular nonfinites and separate max-support reverse/JVP ties. Taped reverse is detached with create_graph=True; functional/legacy batched transforms and row-chunk AD remain unsupported reference contracts. Warp explicit JVP supports CRK/renormalization but restricts grad-h, query-volume and support roles; native additionally supports classic duals, omega/bound products and query-volume aliases. Explicit native API has no omega-tangent argument. Gradcheck uses differentiable fixtures.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums, every direction and all four gradient schemes. Products include geometry/bounds, fields, mass/density or explicit volumes, symmetric query density, query CRK A/B/gradA/gradB, reference omega and renormalization. Arbitrary packed fields use bounded native blocks. Torch reverse is deterministic CSR/CSC without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, grid rebuilding, calibration and fixed-CSR capture/replay are checked. Unequal-population query-volume fallback and unused query-volume zero products are preserved. Standalone C++ exposes uncorrected scalar/vector/matrix adjoints for all kernels through its scatter API; matrix JVP cells describe compiled products orchestrated through Torch. Simulation evidence is primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2886,17 +2886,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order scope. Warp custom gradient adjoints use the regularized force Hessian at self/tiny pairs; native preserves raw spline cancellation, singular nonfinites and separate reverse/JVP max-support ties. Taped reverse remains detached with create_graph=True; functional/batched transforms and row-chunk AD remain unsupported reference contracts. Warp explicit geometry JVP supports ordinary vector contraction with CRK/renormalization but rejects dot mode, consistency, grad-h and query-volume roles. Native classic duals and explicit JVP additionally cover packed contractions and consistency; classic duals carry omega/bound tangents. Explicit API has no omega-tangent argument. Gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums, directions, four coefficient schemes, both contraction axes and consistency. Arbitrary nonempty packed field axes use bounded compiled blocks. Complete geometry/bounds, fields, mass/density or supplied volumes, query CRK A/B/gradA/gradB, both grad-h omega roles and renormalization products. Consistency without volumes uses mass_j/rho_i directly, preserving unread zero reference density; explicit volumes use V_j*rho_j/rho_i. Symmetric weighting is unchanged. Deterministic Torch CSR/CSC reverse without floating atomics; noncontiguous tensors, aliases, sparse/empty CSR, sole omega dependencies, native search/grid rebuilding, calibration and fixed-CSR capture/replay checked. Query-volume fallback and unread zero products are preserved. Standalone C++ retains uncorrected scalar/vector/matrix scatter adjoints for all kernels; no standalone correction/JVP API. Simulation evidence is primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Warp custom gradient adjoints use the regularized force Hessian at self/tiny pairs; native preserves raw spline cancellation, singular nonfinites and separate reverse/JVP max-support ties. Taped reverse remains detached with create_graph=True; functional/batched transforms and row-chunk AD remain unsupported reference contracts. Warp explicit geometry JVP supports ordinary vector contraction with CRK/renormalization but rejects dot mode, consistency, grad-h and query-volume roles. Native classic duals and explicit JVP additionally cover packed contractions and consistency; classic duals carry omega/bound tangents. Explicit API has no omega-tangent argument. Gradcheck uses differentiable fixtures.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums, directions, four coefficient schemes, both contraction axes and consistency. Arbitrary nonempty packed field axes use bounded compiled blocks. Complete geometry/bounds, fields, mass/density or supplied volumes, query CRK A/B/gradA/gradB, both grad-h omega roles and renormalization products. Consistency without volumes uses mass_j/rho_i directly, preserving unread zero reference density; explicit volumes use V_j*rho_j/rho_i. Symmetric weighting is unchanged. Deterministic Torch CSR/CSC reverse without floating atomics; noncontiguous tensors, aliases, sparse/empty CSR, sole omega dependencies, native search/grid rebuilding, calibration and fixed-CSR capture/replay checked. Query-volume fallback and unread zero products are preserved. Standalone C++ retains uncorrected scalar/vector/matrix scatter adjoints for all kernels; no standalone correction/JVP API. Simulation evidence is primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -3079,17 +3079,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order scope. 1D primal/JVP are zero; taped reverse retains singular geometry nonfinites, including viscosity self-pairs. Warp custom force adjoints use regularized Hessians with raw spline cancellation and separate reverse/JVP max-support ties. Reverse remains detached with create_graph=True; functional/batched transforms and row-chunk AD remain inherited unsupported paths. Warp explicit curl geometry JVP is 2D-vector only, with CRK/renormalization but no grad-h/query-volume roles. Native additionally supports classic duals and explicit 1D/3D/packed JVPs; classic duals carry omega/bound tangents. Explicit API has no omega-tangent argument. Native 3D boundary JVPs also compare with composed supported scalar Warp-gradient products; no public Warp 3D-curl geometry JVP claim. Gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, fields, mass/density or supplied volumes, query CRK A/B/gradA/gradB, both omega roles and renormalization products. Defined packed layouts preserve the reference: 2D output drops the last field axis and fills floor(output_elements/2)+1 lanes; 3D crosses floor(field_elements/3) lanes and leaves remainders zero, including scalar/short zero fields. Out-of-bounds reference layouts reject before launch. Native blocks bound storage. Raw cross products retain component-wise singular arithmetic; reverse retains assignment order, explicitly rounded device products and CPU scalar-product reductions. Deterministic Torch CSR/CSC reverse; noncontiguous tensors, aliases, sparse/empty CSR, sole omega dependencies, native search/grid rebuilding, calibration, volume fallback and fixed-CSR capture/replay checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: 1D primal/JVP are zero; taped reverse retains singular geometry nonfinites, including viscosity self-pairs. Warp custom force adjoints use regularized Hessians with raw spline cancellation and separate reverse/JVP max-support ties. Reverse remains detached with create_graph=True; functional/batched transforms and row-chunk AD remain inherited unsupported paths. Warp explicit curl geometry JVP is 2D-vector only, with CRK/renormalization but no grad-h/query-volume roles. Native additionally supports classic duals and explicit 1D/3D/packed JVPs; classic duals carry omega/bound tangents. Explicit API has no omega-tangent argument. Native 3D boundary JVPs also compare with composed supported scalar Warp-gradient products; no public Warp 3D-curl geometry JVP claim. Gradcheck uses differentiable fixtures.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, fields, mass/density or supplied volumes, query CRK A/B/gradA/gradB, both omega roles and renormalization products. Defined packed layouts preserve the reference: 2D output drops the last field axis and fills floor(output_elements/2)+1 lanes; 3D crosses floor(field_elements/3) lanes and leaves remainders zero, including scalar/short zero fields. Out-of-bounds reference layouts reject before launch. Native blocks bound storage. Raw cross products retain component-wise singular arithmetic; reverse retains assignment order, explicitly rounded device products and CPU scalar-product reductions. Deterministic Torch CSR/CSC reverse; noncontiguous tensors, aliases, sparse/empty CSR, sole omega dependencies, native search/grid rebuilding, calibration, volume fallback and fixed-CSR capture/replay checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -3252,17 +3252,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order scope. Naive retains raw spline cancellation and distinct taped quotient/power reverse versus analytic JVP, including singular overflow and the normalization clamp. Gradient estimators retain zero self contributions and canonical vector-gradient cutoff arithmetic. Warp positiveDotProduct reverse was repaired with static spatial loops and checked by finite differences; its obsolete Dot warning was removed because the existing extracted projection helper passes checks. General higher/functional/batched/row-chunk AD remains unsupported. Warp explicit JVP has narrower positive-filter, grad-h and query-volume scope; direct helpers cover the supported geometry/correction products. Native classic duals additionally carry omega/bound directions; its explicit API has no omega-tangent argument. Smooth gradcheck claims apply to differentiable fixtures, not singular branch points.",
-      "notes": "All 15 kernels and four Laplacian estimators, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, both fields, mass/density or volumes, query CRK spatial coefficients, both omega roles and renormalization products. Naive ignores CRK/renormalization; nonsymmetric schemes use field differences. Arbitrary nonempty query/reference axes with equal flattened widths; Dot needs width divisible by D. Positive filter writes first D components only and has discrete branch derivatives. Native reverse is deterministic CSR/CSC, including uncorrected paths. Packed blocks, sparse/empty populations, aliases, strided tensors, unread zero roles, native search/grid rebuilding, calibration, topology guards and graph replay are qualified. Standalone retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Naive retains raw spline cancellation and distinct taped quotient/power reverse versus analytic JVP, including singular overflow and the normalization clamp. Gradient estimators retain zero self contributions and canonical vector-gradient cutoff arithmetic. Warp positiveDotProduct reverse was repaired with static spatial loops and checked by finite differences; its obsolete Dot warning was removed because the existing extracted projection helper passes checks. General higher/functional/batched/row-chunk AD remains unsupported. Warp explicit JVP has narrower positive-filter, grad-h and query-volume scope; direct helpers cover the supported geometry/correction products. Native classic duals additionally carry omega/bound directions; its explicit API has no omega-tangent argument. Smooth gradcheck claims apply to differentiable fixtures, not singular branch points.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels and four Laplacian estimators, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, both fields, mass/density or volumes, query CRK spatial coefficients, both omega roles and renormalization products. Naive ignores CRK/renormalization; nonsymmetric schemes use field differences. Arbitrary nonempty query/reference axes with equal flattened widths; Dot needs width divisible by D. Positive filter writes first D components only and has discrete branch derivatives. Native reverse is deterministic CSR/CSC, including uncorrected paths. Packed blocks, sparse/empty populations, aliases, strided tensors, unread zero roles, native search/grid rebuilding, calibration, topology guards and graph replay are qualified. Standalone retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -3441,17 +3441,17 @@
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
           "backward": "native",
           "vjp": "native",
-          "jvp": "native"
+          "jvp": "partial"
         }
       },
-      "higher": "Complete within inherited first-order scope. Canonical clamped vector-gradient arithmetic, raw spline cancellation and singular viscosity overflow are retained; mixed-partial scalar terms round separately to match reference cancellation. Smooth gradcheck claims apply to differentiable fixtures, not singular points. General higher/functional/batched/row-chunk AD remains unsupported. Classic duals carry domain-bound directions; explicit API has no bound-tangent arguments. Warp public covariance JVP remains partial: corrected geometry products are checked by composing its supported scalar Gradient JVP with the covariance outer-product equation, without extending the public covariance JVP interface.",
-      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only.",
+      "higher": "OPEN: reverse-over-explicit-JVP is supported by the Warp reference but rejected by native. This step is REOPENED and must implement and qualify that path before completion. Ordinary primal, first-order backward/VJP, classic dual JVP and explicit product values retain their existing evidence. The ordinary reference reverse being detached does not imply its separately exposed JVP cannot be differentiated. Scope audit: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-crk-volume-ad-20261106-r1/raw/core-explicit-reverse-scope-r1.json. Previous qualified first-order details: Canonical clamped vector-gradient arithmetic, raw spline cancellation and singular viscosity overflow are retained; mixed-partial scalar terms round separately to match reference cancellation. Smooth gradcheck claims apply to differentiable fixtures, not singular points. General higher/functional/batched/row-chunk AD remains unsupported. Classic duals carry domain-bound directions; explicit API has no bound-tangent arguments. Warp public covariance JVP remains partial: corrected geometry products are checked by composing its supported scalar Gradient JVP with the covariance outer-product equation, without extending the public covariance JVP interface.",
+      "notes": "REOPENED: native reverse-over-explicit-JVP is missing; density is next in the core work order. All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -3587,6 +3587,14 @@
       ],
       "native_sources": [
         "crk/native/nt_volume.py",
+        "crk/native/nt_volume_backward.py",
+        "crk/native/nt_volume_jvp.py",
+        "crk/native/nt_jvp.py",
+        "crk/native/csrc_volume/nt_volume_forward.cpp",
+        "crk/native/csrc_volume/nt_volume_forward.cu",
+        "crk/native/csrc_volume/nt_volume_jvp.h",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
         "native/_differential.py"
       ],
       "support": {
@@ -3598,35 +3606,22 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Native preparation products are first-order; coefficient solve is a separate shared Torch stage in the core factor API.",
-      "notes": "Supported smooth-kernel geometry and fixed CSR/CSC topology; no row-chunk AD.",
+      "higher": "Ordinary Warp volume reverse is first-order and detached with create_graph=True; its primal has no classic-dual JVPSpec. Native adds classic dual JVP. The separate Warp explicit geometry JVP does support a first taped reverse; native now implements that reverse with owned compiled kernels. Explicit domain bounds are frozen, matching the reference launcher. No general higher derivative through either reverse, functional/vmap transform or row-chunk AD claim; eager row-chunk primal qualifies. Coefficient solving and other CRK preparation owners remain separate. Reverse-over-explicit-JVP is required for completion and is not classified as inherited unsupported behavior.",
+      "notes": "All 15 kernels, 1D\u20133D, six support modes and all directions. Reciprocal kernel sum, with zero for empty/masked rows. Geometry/support/bounds ordinary products, calibration, native search/grid rebuilding, aliases, sparse duplicate/empty/strided storage and four CSR codecs qualify. Unread masses/densities retain state-aware zero gradients, including sole trainable inputs. Deterministic native CSR/CSC reverse and fixed-CSR current-stream capture/replay qualify. The explicit Gather JVP consumes supplied apparent volumes and supports its own native reverse through positions/supports, their directions and supplied volumes. Query masks bypass nonfinite supplied values. Gaussian reciprocal-adjoint overflow and singular viscosity support cancellation preserve reference arithmetic. Accepted two-material CRKSPH simulation qualifies primal only.",
       "evidence": [
         {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_crk_preparation.py"
-          ]
-        },
-        {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -3637,9 +3632,11 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products"
+            "core:tests/native/torch/test_crk_volume_contract.py::test_all_kernel_reverse_forward_gradcheck",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_reverse_gradcheck",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sparse_strided_deterministic_reverse"
           ],
-          "scope": ""
+          "scope": "Actual FP64 ordinary reverse/forward gradcheck for all 15 kernels, plus reverse gradcheck of the explicit JVP itself through its geometry, directions and supplied volumes. Sparse four-codec explicit products also pass finite differences."
         },
         {
           "tier": "gradcheck",
@@ -3648,36 +3645,105 @@
           ],
           "modes": [
             "backward",
-            "vjp"
+            "vjp",
+            "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+            "core:tests/parity/test_crk_volume_contract.py::test_reference_fp64_gradcheck"
           ],
-          "scope": "Complete small CRK factor pipeline canary; individual input roles remain in the row scope."
+          "scope": "Actual FP64 Warp gradchecks of ordinary volume and the explicit volume JVP itself for all 15 kernels. Bounds are frozen for the explicit API. The dedicated test skips FP32; FP32 oracle runs do not qualify G."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_volume_contract.py::test_joint_products_independent_equation",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_sole_unread_mass_density_zero_products",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_sparse_strided_alias_determinism_and_mutation",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_empty_populations",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_native_search_and_first_order_guards",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_uses_supplied_volumes",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sole_unused_state_and_frozen_bounds",
+            "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sparse_strided_deterministic_reverse"
+          ],
+          "scope": "Independent reciprocal-sum equation; scalar backward, weighted VJP, classic dual JVP and bilinear identity; complete explicit JVP reverse; ignored state zero gradients, frozen explicit bounds, sparse/strided/duplicate/empty data, aliases, deterministic reductions, search and topology lifetime checks."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "primal"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
-          ]
+            "core:tests/native/torch/test_crk_volume_contract.py::test_owned_rows_primal_and_inherited_ad_guard"
+          ],
+          "scope": "Eager owned-row primal matches flat CSR in all six support modes. Inherited row-chunk AD rejection is documented, not an AD qualification."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_crk_reference_roles.py"
-          ]
+            "core:tests/native/torch/test_crk_volume_contract.py::test_current_stream_capture_reverse_and_products"
+          ],
+          "scope": "Nondefault-stream fixed-CSR capture/replay of ordinary primal/reverse/dual products and explicit JVP with its reverse, after geometry/support/supplied-volume data updates."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_crk_volume_contract.py::test_all_kernel_values_reverse_and_explicit_products",
+            "core:tests/parity/test_crk_volume_contract.py::test_supports_directions_and_masked_supplied_volume",
+            "core:tests/parity/test_crk_volume_contract.py::test_cusp_singular_cutoff_and_support_ties",
+            "core:tests/parity/test_crk_volume_contract.py::test_calibration_grid_unused_fields_and_scope",
+            "core:tests/parity/test_crk_volume_contract.py::test_reference_zero_gradient_for_sole_unused_state",
+            "core:tests/parity/test_crk_volume_contract.py::test_explicit_support_only_product"
+          ],
+          "scope": "CPU/GPU FP32/FP64 parity across all kernels/dimensions/supports/directions, boundaries, calibration, grid traversal, singular nonfinites, support-only directions, given-volume JVP and reverse-over-explicit-JVP. Singular reference arithmetic is separate from smooth gradcheck."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps"
+          ],
+          "scope": "Three accepted two-material CRKSPH Sod steps call nonzero volume preparation inside every integration evaluation. Isolated direct Warp volume controls match native on CPU/GPU FP32/FP64. Simulation AD and timings are not claimed."
         }
       ]
     },
