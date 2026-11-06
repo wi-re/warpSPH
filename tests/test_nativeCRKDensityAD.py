@@ -173,10 +173,14 @@ def test_modern_batches_and_public_native_dispatch(policy,size,monkeypatch):
 
 
 @pytest.mark.parametrize('policy',[1,2])
-def test_autosearch_and_compact_grid_input_order(policy):
+def test_autosearch_and_compact_grid_input_order(policy,monkeypatch):
     from warpSPHCore.radiusSearch.compactHash import buildCompactHashMap
     ctx,ids,values=fixture()
     fixed=call(ctx,ids,policy,'native',*values)
+    grid=buildCompactHashMap(ctx.query.positions,ctx.reference.positions,ctx.query.supports,ctx.reference.supports,ctx.domain.periodic,ctx.domain,SupportScheme.SuperSymmetric,len(ids)+1)
+    import warp as wp
+    def forbidden(*args,**kwargs):raise AssertionError('native density auto-search launched Warp')
+    monkeypatch.setattr(wp,'launch',forbidden)
     auto=replace(ctx,adjacency=None)
     close(call(auto,ids,policy,'native',*values),fixed)
     values=tuple(v.detach().requires_grad_() for v in values)
@@ -184,7 +188,6 @@ def test_autosearch_and_compact_grid_input_order(policy):
     tangent=torch.func.jvp(fn,values,tuple(torch.ones_like(v)*.01 for v in values))[1]
     _,pullback=torch.func.vjp(fn,*values)
     assert all(torch.isfinite(g).all() for g in pullback(torch.ones_like(tangent)))
-    grid=buildCompactHashMap(ctx.query.positions,ctx.reference.positions,ctx.query.supports,ctx.reference.supports,ctx.domain.periodic,ctx.domain,SupportScheme.SuperSymmetric,len(ids)+1)
     close(call(replace(ctx,adjacency=grid),ids,policy,'native',*values),fixed)
 
 

@@ -70,7 +70,9 @@ matches its first-order reverse contract, adds a JVP and modern batching, and
 rejects unsupported higher products explicitly. Supplied CSR, independently
 wide index/offset types, unused prefixes, empty rows/populations, zero
 denominators, aliased/noncontiguous inputs and per-linearization auto-search
-are qualified. A supplied Warp grid is rebuilt in original population order.
+are qualified. A supplied Warp grid is rebuilt in original population order. Auto-search
+explicitly selects the native core even in a mixed-backend process; the
+regression forbids Warp launches through primal, reverse and JVP search calls.
 Caller-stream capture/replay covers primal, VJP and JVP with changed inputs.
 
 Reverse and forward `gradcheck` pass for both policies in 1D–3D. Existing sharp
@@ -88,7 +90,7 @@ suite contains 50 CPU passes / 2 device skips and 52 CUDA passes. The changed
 CRK units compile for gfx942. No performance claim is added. Source/library
 hashes, exact commands, reference capability probe, runtime and intermediate
 failures are retained under
-`/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-crk-density-ad-20261106-r1/receipt.json`.
+`/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-crk-density-ad-20261106-r2/receipt.json`.
 
 The CRK material-density gap is closed. Other frontend families still have
 primal-only adapters; the requested cross-repository capability matrix makes

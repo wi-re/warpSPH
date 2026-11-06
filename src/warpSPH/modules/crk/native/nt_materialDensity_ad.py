@@ -32,7 +32,7 @@ def with_topology(flat):
         q=SimpleNamespace(positions=flat[0].detach(),supports=flat[2].detach())
         r=SimpleNamespace(positions=flat[1].detach(),supports=flat[3].detach())
         domain=SimpleNamespace(min=flat[7].detach(),max=flat[8].detach(),periodic=flat[9],dim=flat[0].shape[1])
-        a=radiusSearch(q,domain,r,SupportScheme.Scatter)
+        a=radiusSearch(q,domain,r,SupportScheme.Scatter,backend='native')
     result=list(flat);result[10:13]=(a.edgeOffsets,a.numNeighbors,a.paddedJ)
     return tuple(result)
 
