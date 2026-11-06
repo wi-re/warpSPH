@@ -40,7 +40,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Compressible SPH | frontend / Compressible raw heating | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Compressible SPH | frontend / Expanded compatible-energy partition | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
 | Core SPH primitives | core / Covariance | yes 🟧T / yes 🟦G / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T |
-| Core SPH primitives | core / Curl | yes 🟧T / yes 🟦G / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T |
+| Core SPH primitives | core / Curl | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Core SPH primitives | core / Density | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Core SPH primitives | core / Divergence | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Core SPH primitives | core / Explicit density position-HVP block | yes / Torch / Torch | yes 🟧T / partial 🟦G🟧T / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `9501e78e2b3c48512c778d12aaa2ab968e666dc4` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `e66b032b05e897ea012c93b8301a753a45579bf9` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `93fbe73477c2ae865837577a378e93ba183bc78c` at `/tmp/warpsph-native-frontend-core`.
+- core: `16bb38b8cc610be482deb7d02f09a5b941d3425b` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

@@ -3051,8 +3051,22 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_curl.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_curl_backward.py",
+        "coreOperations/native/nt_corrected.py",
+        "coreOperations/native/nt_jvp.py",
+        "coreOperations/native/csrc_curl/nt_curl_forward.h",
+        "coreOperations/native/csrc_curl/nt_curl_adjoint.h",
+        "coreOperations/native/csrc_curl/nt_curl_contract.h",
+        "coreOperations/native/csrc_curl/nt_curl_kernel.h",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/gradient_shape.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/fieldTraversal.h",
+        "native/csrc/execution/fieldTraversal.cuh",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp",
+        "native/csrc/torch/validation.cpp"
       ],
       "support": {
         "warp": {
@@ -3063,50 +3077,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order scope. 1D primal/JVP are zero; taped reverse retains singular geometry nonfinites, including viscosity self-pairs. Warp custom force adjoints use regularized Hessians with raw spline cancellation and separate reverse/JVP max-support ties. Reverse remains detached with create_graph=True; functional/batched transforms and row-chunk AD remain inherited unsupported paths. Warp explicit curl geometry JVP is 2D-vector only, with CRK/renormalization but no grad-h/query-volume roles. Native additionally supports classic duals and explicit 1D/3D/packed JVPs; classic duals carry omega/bound tangents. Explicit API has no omega-tangent argument. Native 3D boundary JVPs also compare with composed supported scalar Warp-gradient products; no public Warp 3D-curl geometry JVP claim. Gradcheck uses differentiable fixtures.",
+      "notes": "All 15 kernels, six support enums, directions and four coefficient schemes in 1D\u20133D. Complete geometry/bounds, fields, mass/density or supplied volumes, query CRK A/B/gradA/gradB, both omega roles and renormalization products. Defined packed layouts preserve the reference: 2D output drops the last field axis and fills floor(output_elements/2)+1 lanes; 3D crosses floor(field_elements/3) lanes and leaves remainders zero, including scalar/short zero fields. Out-of-bounds reference layouts reject before launch. Native blocks bound storage. Raw cross products retain component-wise singular arithmetic; reverse retains assignment order, explicitly rounded device products and CPU scalar-product reductions. Deterministic Torch CSR/CSC reverse; noncontiguous tensors, aliases, sparse/empty CSR, sole omega dependencies, native search/grid rebuilding, calibration, volume fallback and fixed-CSR capture/replay checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter-adjoint ABI; no correction/JVP interface. Simulation qualification is primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_curl_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -3117,49 +3116,101 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_curl_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+            "core:tests/native/torch/test_curl_contract.py::test_shared_population_aliases_and_ignored_roles"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck for every kernel plain/corrected, rotating dimensions, supports, schemes and packed layouts; shared-population field/volume aliases."
         },
         {
-          "tier": "gradcheck",
+          "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_curl_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_curl_contract.py::test_vector_scalar_matrix_and_packed_layouts",
+            "core:tests/native/torch/test_curl_contract.py::test_explicit_joint_corrected_jvp",
+            "core:tests/native/torch/test_curl_contract.py::test_three_step_curl_feedback_products"
+          ],
+          "scope": "Independent dimensional/packed equations, scalar backward and weighted VJP, classic-dual and explicit JVP, all scheme/correction combinations and three-step feedback AD. Toy AD, not physical simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_curl_native.py]"
-          ]
+            "core:tests/parity/test_curl_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_curl_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_curl_contract.py::test_boundary_products_and_registered_adjoint",
+            "core:tests/parity/test_curl_contract.py::test_packed_field_shape_and_reverse_parity",
+            "core:tests/parity/test_curl_contract.py::test_calibration_grid_and_first_order_scope",
+            "core:tests/parity/test_curl_contract.py::test_query_volume_fallback_and_unread_volume"
+          ],
+          "scope": "CPU/GPU FP32/FP64 Warp parity for all kernels, plain/corrected 1D\u20133D fields, support/direction rules, six boundaries in each dimension, raw adjoints, packed/zero/short layouts, volume fallback, calibration and grid execution. Singular cutoff and tiny-pair cancellation regressions included."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_curl_native.py]"
-          ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
-        },
-        {
-          "tier": "toy",
-          "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_curl.py"
+            "core:tests/parity/test_curl_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_curl_contract.py::test_boundary_products_and_registered_adjoint",
+            "core:tests/parity/test_curl_contract.py::test_corrected_explicit_jvp_products",
+            "core:tests/parity/test_curl_contract.py::test_query_volume_fallback_and_unread_volume"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "Supported 2D Warp curl analytic JVP with CRK/renormalization. 3D boundary extension composes supported scalar Warp-gradient helpers; 1D checks zero products. Direct helpers cover support boundaries beyond public dispatch. Volume aliases normalize to the supported reference-volume role. No unsupported Warp curl 1D/3D/packed geometry-JVP claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_curl_all_kernel_products"
+          ],
+          "scope": "Framework-free all-kernel uncorrected vector/matrix primal and explicit adjoint ABI; ordinary scatter/accumulation, with no correction/JVP API."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps"
+          ],
+          "scope": "Three accepted Monaghan/Balsara Gresho steps count nonzero 2D curl inside actual steps, including its viscosity limiter use, and match an isolated direct Warp-curl control on CPU/GPU FP32/FP64. Other frontend operators stay native; no simulation AD claim."
         }
       ]
     },
