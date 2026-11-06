@@ -3416,8 +3416,19 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_covariance.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_covariance_backward.py",
+        "coreOperations/native/nt_corrected.py",
+        "coreOperations/native/nt_jvp.py",
+        "coreOperations/native/wrapper.py",
+        "coreOperations/native/csrc_covariance/nt_covariance_forward.h",
+        "coreOperations/native/csrc_covariance/nt_covariance_adjoint.h",
+        "coreOperations/native/csrc_covariance/nt_covariance_operator.h",
+        "coreOperations/native/csrc_covariance/nt_covariance_kernel.h",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp"
       ],
       "support": {
         "warp": {
@@ -3428,50 +3439,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order scope. Canonical clamped vector-gradient arithmetic, raw spline cancellation and singular viscosity overflow are retained; mixed-partial scalar terms round separately to match reference cancellation. Smooth gradcheck claims apply to differentiable fixtures, not singular points. General higher/functional/batched/row-chunk AD remains unsupported. Classic duals carry domain-bound directions; explicit API has no bound-tangent arguments. Warp public covariance JVP remains partial: corrected geometry products are checked by composing its supported scalar Gradient JVP with the covariance outer-product equation, without extending the public covariance JVP interface.",
+      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_covariance_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -3482,49 +3478,101 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_covariance_contract.py::test_all_kernel_reverse_forward_gradcheck",
+            "core:tests/native/torch/test_covariance_contract.py::test_shared_population_mass_volume_aliases"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck for all 15 kernels plain/corrected, rotating dimensions/supports, and self-population aliases."
         },
         {
-          "tier": "gradcheck",
+          "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_covariance_contract.py::test_joint_products_and_discrete_counts",
+            "core:tests/native/torch/test_covariance_contract.py::test_explicit_joint_corrected_jvp",
+            "core:tests/native/torch/test_covariance_contract.py::test_three_step_covariance_feedback_products",
+            "core:tests/native/torch/test_covariance_contract.py::test_fixed_geometry_singular_coefficient_jvp",
+            "core:tests/native/torch/test_covariance_contract.py::test_sole_unused_grad_h_zero_products"
+          ],
+          "scope": "Independent matrix/count equations, scalar backward and weighted VJP, classic dual/explicit JVP and adjoint identities. Three-step differentiable feedback is toy AD, not a physical simulation. Fixed-geometry coefficients avoid a singular Hessian read."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_covariance_native.py]"
-          ]
+            "core:tests/parity/test_covariance_contract.py::test_all_kernel_matrix_counts_and_reverse_products",
+            "core:tests/parity/test_covariance_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_covariance_contract.py::test_boundary_reverse_and_jvp_products",
+            "core:tests/parity/test_covariance_contract.py::test_calibration_grid_and_first_order_scope",
+            "core:tests/parity/test_covariance_contract.py::test_query_volume_fallback_and_unread_volume",
+            "core:tests/parity/test_covariance_contract.py::test_sole_unused_grad_h_zero_products"
+          ],
+          "scope": "CPU/GPU FP32/FP64 reference parity for all kernels, six supports/directions, plain/corrected counts, eight separations in 1D\u20133D, raw registered adjoints, calibration and query-volume fallback."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_covariance_native.py]"
-          ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
-        },
-        {
-          "tier": "toy",
-          "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_covariance.py"
+            "core:tests/parity/test_covariance_contract.py::test_all_kernel_matrix_counts_and_reverse_products",
+            "core:tests/parity/test_covariance_contract.py::test_boundary_reverse_and_jvp_products",
+            "core:tests/parity/test_covariance_contract.py::test_query_volume_fallback_and_unread_volume"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "Supported direct Warp covariance geometry JVPs; corrected products compose Warp scalar Gradient JVP with the outer-product identity. Public Warp covariance JVP correction/query-volume restrictions remain explicit."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_covariance_all_kernel_products"
+          ],
+          "scope": "Framework-free all-kernel primal and explicit scatter-adjoint ABI; no standalone correction/JVP API."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps"
+          ],
+          "scope": "Three accepted eager Sun2017 delta-SPH dam-break steps with nonzero covariance calls in every accepted step match isolated direct Warp control on CPU/GPU FP32/FP64. Legacy runner, graph/pipeline outputs disabled. No simulation AD claim."
         }
       ]
     },
