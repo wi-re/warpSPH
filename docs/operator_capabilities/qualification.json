@@ -2342,8 +2342,12 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_density.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_density_backward.py",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp"
       ],
       "support": {
         "warp": {
@@ -2354,50 +2358,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order contract: Warp reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD remain unsupported reference contracts. Native preserves the reference singular/nonfinite values and separate reverse/JVP conventions at rounded origin clamps and max-support ties; numerical gradcheck uses differentiable fixtures.",
+      "notes": "All 15 kernels, six support enums, all direction enums and used geometry/mass/bound products. Torch-facing reverse uses deterministic CSR/CSC ownership; noncontiguous inputs, alias roles, sparse/empty CSR, calibration, native search/Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ uses the same value pullback through its existing scatter/accumulation API. Warp JVP is the explicit API (public dispatcher restricts PartialSymmetric/unused tangent roles); native also supports classic duals and bound tangents. Simulation evidence is primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_density_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -2408,49 +2397,95 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse and forward gradcheck for every kernel with rotating 1D\u20133D/support cases on CPU and GPU."
         },
         {
-          "tier": "gradcheck",
+          "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp"
+          ],
+          "scope": "Independent equations, weighted cotangents, backward accumulation and three-step density-feedback AD; not a physical simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_density_native.py]"
-          ]
+            "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_density_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties",
+            "core:tests/parity/test_density_contract.py::test_calibrated_density_and_warp_grid_rebuild"
+          ],
+          "scope": "CPU/GPU FP32/FP64 parity across all kernels, six support enums and every direction. Singular viscosity self/adhesion cutoff nonfinites and max-support reverse ties match Warp."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_density_native.py]"
-          ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
-        },
-        {
-          "tier": "toy",
-          "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_density.py"
+            "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "Explicit reference JVP with used position/support/reference-mass tangent roles. Direct density JVP covers PartialSymmetric boundaries; the broader Warp public dispatcher rejects that enum. Native extends domain-bound/classic-dual products."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_density_all_kernel_products",
+            "core:tests/parity/test_density_contract.py::test_registered_density_adjoint_matches_owned_bridge"
+          ],
+          "scope": "Framework-free C++/CUDA ABI and registered raw adjoint: all 15 kernels. These do not claim a standalone C++ JVP API or deterministic scatter."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps"
+          ],
+          "scope": "Three accepted Inutsuka Sod steps with native density calls counted inside the step, compared with an isolated Warp-density control on CPU/GPU FP32/FP64. Other frontend components remain native; no simulation AD claim."
         }
       ]
     },

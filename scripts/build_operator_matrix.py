@@ -12,6 +12,7 @@ from pathlib import Path
 
 KINDS={'wp.kernel','wp.func','wp.func_grad','wp.func_replay'}
 MODES=('primal','backward','vjp','jvp')
+DISPLAY_MODES=('primal','backward_vjp','jvp')
 BACKENDS=('warp','cpp','cuda')
 STATES={'native','torch','partial','missing','unsupported','na','declared','unverified'}
 
@@ -68,6 +69,21 @@ def qualify(claim,backend,evidence):
         if found:matches_.append(dict(run=run['id'],tests=found,scope=claim.get('scope','')))
     return matches_
 
+def combine_reverse(support):
+    """One reverse implementation, with both validation views retained.
+
+    A merged cell's background tier must be checked by both scalar backward
+    and weighted VJP. Its details keep every individual validation record.
+    """
+    backward,vjp=support['backward'],support['vjp']
+    common={c['tier'] for c in backward['checks']} & {c['tier'] for c in vjp['checks']}
+    if any(cell['state'] not in ('native','torch','partial') for cell in (backward,vjp)):
+        common=set()
+    checks=[dict(tier=tier) for tier in sorted(common)]
+    return dict(state=backward['state'] if backward['state']==vjp['state'] else 'partial',
+                checks=checks,components=dict(backward=backward,vjp=vjp))
+
+
 def build(frontend,core,curation,evidence):
     repositories={'frontend':frontend,'core':core}
     roots={'frontend':frontend/'src/warpSPH','core':core/'src/warpSPHCore'}
@@ -117,6 +133,10 @@ def build(frontend,core,curation,evidence):
                             runs=qualify(claim,backend,evidence)
                             if runs:checks.append(dict(tier=claim['tier'],scope=claim.get('scope',''),runs=runs))
                 record['support'][backend][mode]=dict(state=state,checks=checks)
+        for backend in BACKENDS:
+            support=record['support'][backend]
+            reverse=combine_reverse(support)
+            record['support'][backend]={'primal':support['primal'],'backward_vjp':reverse,'jvp':support['jvp']}
         record.pop('evidence');record.pop('patterns');record.pop('expand_files',None)
     for definition in definitions:
         owners=[r for r in records if definition['id'] in r['definitions']]
@@ -133,10 +153,11 @@ def build(frontend,core,curation,evidence):
     kernels={d['id'] for d in definitions if d['kind']=='wp.kernel'}
     if assigned!=kernels:raise ValueError('Kernel coverage is incomplete')
     records.sort(key=lambda r:(r['category'],r['repository'],r['name']))
-    return dict(schema_version=1,date='2026-11-06',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
+    return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-06',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
         definitions=definitions,records=records,evidence=evidence,
         counts={k:dict(Counter(d['kind'] for d in definitions if d['repository']==k)) for k in repositories},
         methodology=dict(unit='Logical operator/launch family; all serial/tiled/factory kernel definitions are enumerated below each row.',
+            backward_vjp='One reverse implementation; scalar backward and weighted VJP checks are retained separately under components. A colored merged tier requires both checks.',
             backward='Autograd backward to a scalar loss.',vjp='Weighted reverse cotangent product (torch.autograd.grad); not a blanket claim of torch.func.vjp support.',
             jvp='Registered forward dual and/or explicit JVP API, subject to row notes.',
             colors='G=actual gradcheck; T=operator toy/oracle/finite-difference check; S=actual accepted simulation steps. Badges retain all tiers; background uses highest tier S>G>T.',
@@ -156,16 +177,16 @@ def render_markdown(data):
       'Open [the colored matrix](index.html). Machine-readable [matrix data](matrix.json) and [flat CSV](matrix.csv) accompany it.','',
       'As of 6 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.','',
       '**Color key:** 🟦 G = actual gradcheck, 🟧 T = toy/oracle/finite-difference check, 🟩 S = accepted simulation steps. Each mode keeps all applicable badges. Unchecked/declared paths remain gray; missing native paths are red. Simulation evidence in a primal cell never applies to its derivative cells.','',
-      'Backward and VJP are shown separately as requested, but share the reverse implementation. VJP means a weighted cotangent product via autograd, not universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row\'s scope. `Torch` means a shared Torch route, not a native product kernel.','',
+      'Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward and weighted-VJP checks separately; the background tier requires both. Weighted VJP via autograd does not imply universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row\'s scope. `Torch` means a shared Torch route, not a native product kernel.','',
       f"Inventory: {len(data['records'])} logical rows; "+'; '.join(f"{repo}: {counts.get('wp.kernel',0)} kernels / {sum(v for k,v in counts.items() if k!='wp.kernel')} helper/adjoint definitions" for repo,counts in data['counts'].items())+'.','',
       'All decorated definitions and source hashes are included in `matrix.json`. Inlined helpers are listed in the matrix source inventory; they are qualified through their owning operators rather than assigned fictitious standalone derivative APIs.','',
-      '| Category | Repository / operator | Warp P / B / V / J | C++ CPU P / B / V / J | CUDA P / B / V / J |','| --- | --- | --- | --- | --- |']
+      '| Category | Repository / operator | Warp P / B+V / J | C++ CPU P / B+V / J | CUDA P / B+V / J |','| --- | --- | --- | --- | --- |']
     labels={'native':'yes','torch':'Torch','partial':'partial','missing':'MISSING','unsupported':'unsupported','na':'n/a','declared':'declared?','unverified':'unchecked'}
     for r in data['records']:
         cells=[]
         for backend in BACKENDS:
             parts=[]
-            for mode in MODES:
+            for mode in DISPLAY_MODES:
                 cell=r['support'][backend][mode];tiers={c['tier'] for c in cell['checks']}
                 marks=''.join(mark for tier,mark in [('gradcheck','🟦G'),('toy','🟧T'),('simulation','🟩S')] if tier in tiers)
                 parts.append(labels[cell['state']]+(' '+marks if marks else ''))
@@ -195,7 +216,7 @@ def main():
     buffer=io.StringIO();writer=csv.writer(buffer,lineterminator='\n');writer.writerow(['repository','category','operator','backend','mode','support','gradcheck','toy','simulation','scope'])
     for r in data['records']:
         for b in BACKENDS:
-            for m in MODES:
+            for m in DISPLAY_MODES:
                 cell=r['support'][b][m];tiers={x['tier'] for x in cell['checks']}
                 writer.writerow([r['repository'],r['category'],r['name'],b,m,cell['state'],*('yes' if t in tiers else '' for t in ('gradcheck','toy','simulation')),r['notes']])
     content['matrix.csv']=buffer.getvalue()

@@ -36,6 +36,19 @@ class QualificationTests(unittest.TestCase):
         self.run['repository'] = 'core'
         self.assertFalse(self.qualified())
 
+    def test_combined_reverse_requires_both_validation_views(self):
+        support=dict(backward=dict(state='native',checks=[dict(tier='gradcheck')]),
+                     vjp=dict(state='native',checks=[]))
+        merged=matrix.combine_reverse(support)
+        self.assertEqual(merged['checks'], [])
+        self.assertEqual(merged['components']['backward']['checks'][0]['tier'], 'gradcheck')
+        support['vjp']['checks']=[dict(tier='gradcheck')]
+        self.assertEqual(matrix.combine_reverse(support)['checks'], [dict(tier='gradcheck')])
+        self.assertEqual(set(matrix.combine_reverse(support)['components']), {'backward','vjp'})
+        support['vjp']['state']='missing'
+        self.assertEqual(matrix.combine_reverse(support)['state'], 'partial')
+        self.assertEqual(matrix.combine_reverse(support)['checks'], [])
+
     def test_skips_errors_and_mixed_failures_do_not_qualify(self):
         for outcome in (dict(passed=0, skipped=3), dict(passed=2, failed=1),
                         dict(passed=2, errors=1)):
@@ -94,7 +107,7 @@ def factory():
         support = self.build()['records'][0]['support']
         self.assertEqual(support['cpp']['primal']['checks'][0]['tier'], 'simulation')
         for backend in matrix.BACKENDS:
-            for mode in matrix.MODES:
+            for mode in matrix.DISPLAY_MODES:
                 if (backend, mode) != ('cpp', 'primal'):
                     self.assertEqual(support[backend][mode]['checks'], [])
 

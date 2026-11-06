@@ -10115,6 +10115,1673 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "core-density-native-cpu-final-r2",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "mixed: FP64 gradcheck; FP32/FP64 toy",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "a101cf55606640053673346dc34838d0b01d8e869239ffdcd8150dd355bf0f18",
+      "totals": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-native-cuda-final-r2",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "mixed: FP64 gradcheck; FP32/FP64 toy",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "73b59ab21dd2a62fbeea48e9b329298830ea8511330006520957276babf6dbda",
+      "totals": {
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-parity-cpu-final-r2",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "e9d18fa61a61354b11e1f8f3ab6d416e90c5cf04b66ebb2f7efac8ae20f65386",
+      "totals": {
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_calibrated_density_and_warp_grid_rebuild",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_reference_higher_transform_and_determinism_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_registered_density_adjoint_matches_owned_bridge",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_support_and_direction_contracts",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-parity-cpu-f64-final-r2",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "64d65a177bb4020ee20f78f78d88aa180074333326a807df7879a5ea54625ce1",
+      "totals": {
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_calibrated_density_and_warp_grid_rebuild",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_reference_higher_transform_and_determinism_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_registered_density_adjoint_matches_owned_bridge",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_support_and_direction_contracts",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-parity-cuda-final-r2",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "19a488e20cccbf65f73176c21a82495adba7cdb87b4ee9f01dff893bf1ee0446",
+      "totals": {
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_calibrated_density_and_warp_grid_rebuild",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_reference_higher_transform_and_determinism_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_registered_density_adjoint_matches_owned_bridge",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_support_and_direction_contracts",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-parity-cuda-f64-final-r2",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "9730ac1cd063fdf76414834ba5bd50b530539ecb4bcb1cfcd2b9f0fe7fcd35e7",
+      "totals": {
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_all_kernel_values_and_reverse_products",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_calibrated_density_and_warp_grid_rebuild",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_origin_cutoff_and_support_ties",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_reference_higher_transform_and_determinism_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_registered_density_adjoint_matches_owned_bridge",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_density_contract.py::test_support_and_direction_contracts",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-regression-cpu-final-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "mixed: FP32/FP64",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "5381c689af1397c9ce78700c38b38da80a18bc337affc21040e7463794980332",
+      "totals": {
+        "passed": 1286,
+        "failed": 0,
+        "skipped": 20,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_aliasing_chained_density_and_input_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_empty_population_adjoints",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_explicit_ad_capability_limits",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_float32_zero_mass_adjoints",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_laplacian_geometry_adjoints",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_native_vjp_matches_independent_ad",
+          "passed": 232,
+          "failed": 0,
+          "skipped": 20,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_reverse_kernel_family",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_smooth_self_pair_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_support_policies_and_periodic_domain_adjoints",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_tensor_dot_axis_adjoint",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_unused_density_grad_has_reference_zero_product",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_affine_crk_derivative_cancellation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_coefficient_products",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_auto_search_and_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_products",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_empty_derivative_populations",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_fixed_origin_force_coefficients_and_geometry_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_geometry_float32",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_owned_corrected_determinism_and_mutation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_float32_chain",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_limiter_empty_and_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_reverse_over_preparation_jvp_is_rejected",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_complete_linear_reproduction",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_degenerate_systems",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_empty_queries_and_unused_fields",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_gaussian_volume_underflow",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_permutation_and_supplied_topology",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_ad_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_kernels",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_layouts",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_reference_roles_and_compatibility",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_crk_chain_and_public_module_imports",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_jvp_roles_and_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_public_combined_jvp_implicit_duals_and_reverse_identity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_all_directions",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_automatic_topology_accepts_particle_and_domain_protocols",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_imports_with_warp_blocked",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_metadata_failures_are_explicit",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_native_against_tensor_oracle",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_parallel_cpu_rows_match_serial_and_oracle",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_superset_csr_padding_self_pairs_and_constant_gradient",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_zero_support_and_inference_with_grad_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_calibrated_field_map_transpose_and_backwards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_normalization_calibration_all_ops_and_covariance_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_positive_divergence_primals_pullbacks_and_jvps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-regression-cuda-final-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "mixed: FP32/FP64",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "d144967672b2a52817ed23ca4b3c57d16dd42d5d76fe2d99e0f3015d768c2d4b",
+      "totals": {
+        "passed": 1287,
+        "failed": 0,
+        "skipped": 20,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_adjoint_uses_current_cuda_stream",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_aliasing_chained_density_and_input_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_empty_population_adjoints",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_explicit_ad_capability_limits",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_float32_zero_mass_adjoints",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_laplacian_geometry_adjoints",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_native_vjp_matches_independent_ad",
+          "passed": 232,
+          "failed": 0,
+          "skipped": 20,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_reverse_kernel_family",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_smooth_self_pair_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_support_policies_and_periodic_domain_adjoints",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_tensor_dot_axis_adjoint",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_unused_density_grad_has_reference_zero_product",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_affine_crk_derivative_cancellation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_coefficient_products",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_auto_search_and_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_products",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_empty_derivative_populations",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_fixed_origin_force_coefficients_and_geometry_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_geometry_float32",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_owned_corrected_determinism_and_mutation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_float32_chain",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_limiter_empty_and_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_reverse_over_preparation_jvp_is_rejected",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_complete_linear_reproduction",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_degenerate_systems",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_empty_queries_and_unused_fields",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_gaussian_volume_underflow",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_permutation_and_supplied_topology",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_ad_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_kernels",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_layouts",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_reference_roles_and_compatibility",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_crk_chain_and_public_module_imports",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_jvp_roles_and_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_public_combined_jvp_implicit_duals_and_reverse_identity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_all_directions",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_automatic_topology_accepts_particle_and_domain_protocols",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_current_gpu_stream_and_cpu_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_metadata_failures_are_explicit",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_native_against_tensor_oracle",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_superset_csr_padding_self_pairs_and_constant_gradient",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_zero_support_and_inference_with_grad_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_calibrated_field_map_transpose_and_backwards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_normalization_calibration_all_ops_and_covariance_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_positive_divergence_primals_pullbacks_and_jvps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-standalone-cpu-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "mixed: FP32/FP64",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "5cacb552b3f335c5c777866a904143be36a88db17b9530b704cdae36c2b3301b",
+      "totals": {
+        "passed": 771,
+        "failed": 0,
+        "skipped": 40,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_csr_widths_and_stream",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_float32_adjoints_and_zero_mass",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_parallel_rows_and_scattered_adjoints",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_adjoints",
+          "passed": 140,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_density_all_kernel_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_empty_sets",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_errors_and_collection_bounds",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_kernel_families",
+          "passed": 105,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_primals",
+          "passed": 464,
+          "failed": 0,
+          "skipped": 40,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-standalone-cuda-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "mixed: FP32/FP64",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3c5856e227c795f3b8276b24a68fab7aeceea4fc",
+      "junit_sha256": "cf519cac0e7b71c3ecdeb57890fde1aaca4018b2cc74d90a2cf3bc0ba5fe1ce6",
+      "totals": {
+        "passed": 757,
+        "failed": 0,
+        "skipped": 40,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_csr_widths_and_stream",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_float32_adjoints_and_zero_mass",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_adjoints",
+          "passed": 140,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_density_all_kernel_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_empty_sets",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_errors_and_collection_bounds",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_kernel_families",
+          "passed": 105,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/standalone/test_standalone.py::test_standalone_primals",
+          "passed": 464,
+          "failed": 0,
+          "skipped": 40,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-frontend-cpu-final-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3ac325590f1efcec0b1b13054732ee3901cc4850",
+      "junit_sha256": "1642adb7a635a4afc14fdd2aed2b62deed70dbb6fec4b6b6153549fce62fc1ab",
+      "totals": {
+        "passed": 51,
+        "failed": 0,
+        "skipped": 2,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_all_inputs_backward_vjp_and_joint_jvp",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_autosearch_and_compact_grid_input_order",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_current_stream_capture_replay",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_deterministic_products",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_empty_populations_and_self_aliasing",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_gradcheck_backward_and_forward",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_modern_batches_and_public_native_dispatch",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_origin_periodic_cut_and_sub_ulp_value_gradient",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_reference_first_order_contract_and_transform_limits",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_two_material_crk_simulation_matches_reference",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_unused_fields_and_material_mask",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_wide_csr_prefixes_masks_noncontiguous_and_zero_denominator",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-frontend-cuda-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3ac325590f1efcec0b1b13054732ee3901cc4850",
+      "junit_sha256": "f6b0106d63376b2f5a1574d0a605d90ffb6ce9dfad63b772e1c1249067e6b287",
+      "totals": {
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_all_inputs_backward_vjp_and_joint_jvp",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_autosearch_and_compact_grid_input_order",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_current_stream_capture_replay",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_deterministic_products",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_empty_populations_and_self_aliasing",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_gradcheck_backward_and_forward",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_modern_batches_and_public_native_dispatch",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_origin_periodic_cut_and_sub_ulp_value_gradient",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_reference_first_order_contract_and_transform_limits",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_two_material_crk_simulation_matches_reference",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_unused_fields_and_material_mask",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCRKDensityAD.py::test_wide_csr_prefixes_masks_noncontiguous_and_zero_denominator",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-simulation-cpu-f64-final-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3ac325590f1efcec0b1b13054732ee3901cc4850",
+      "junit_sha256": "f497c723f45519c8b91e943221567d59fa9fc1e4978dfa38055efa94faf42d8f",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "core-density-simulation-cuda-f64-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-density-ad-20261106-r1/receipt.json",
+      "source_commit": "3ac325590f1efcec0b1b13054732ee3901cc4850",
+      "junit_sha256": "b6d2c42be07523ed9ec985404da0ef8890a78115d115276023f13a013b9b9be4",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
