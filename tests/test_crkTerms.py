@@ -1,5 +1,5 @@
 """`modules/crk/terms.py`: the CRK correction terms from one warp kernel against `warpSPHCore.crk.computeCRKTermsWarp` (the torch version the
-forward-mode path differentiates through), in 1-3D, with the degenerate-particle fallback, the tape fallback, and no host read."""
+forward-mode path differentiates through), in 1-3D, with the degenerate-particle fallback, the selected AD route, and no host read."""
 
 import pytest
 import torch
@@ -48,7 +48,7 @@ def test_degenerateParticlesGetTheIdentityCorrection(dim):
     assert torch.isfinite(A).all() and torch.isfinite(gradB).all()
 
 
-def test_tapeInputsUseTheTorchVersion():
+def test_tapeInputsRetainGradients():
     args = list(_moments(2, n=64))
     args[0] = args[0].requires_grad_(True)
     A, *_ = computeCRKTerms(*args)

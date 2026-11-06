@@ -1,11 +1,9 @@
-"""Fused primal coefficient solve reusing core's symmetric pseudoinverse."""
+"""Fused CRK coefficient solve with native first-order derivative products."""
 import torch
 from warpSPHCore.native._checks import check_execution
-from ....native._build import build
+from .nt_terms_ad import apply
 
 
 def compute_terms(*moments):
-    check_execution(*moments)
-    values = [v.contiguous() for v in moments[:6]]
-    values.append(moments[6].to(torch.int32).contiguous())
-    return tuple(build().crk_terms(values))
+    check_execution(*moments[:6],allow_reverse=True,allow_forward=True)
+    return apply((*moments[:6],moments[6].to(torch.int32).contiguous()))

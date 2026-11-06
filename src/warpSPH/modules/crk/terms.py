@@ -1,11 +1,11 @@
 """The CRK correction terms A, B, grad A, grad B (Frontiere et al. 2017, Eqs. 12-13 and their derivatives) from the kernel moments, as one warp
 kernel, and the factors pipeline around it (`crkFactors`).
 
-`warpSPHCore.crk.computeCRKTermsWarp` is the same algebra written in torch (~290 ops per call and two host reads: `torch.linalg.pinv` and an
-`if mask.any(): print(...)` warning). That version is kept for what needs a tape -- `computeCRKFactorsJVP` differentiates through it with
-`torch.autograd.functional.jvp` -- and `computeCRKTerms` falls back to it whenever an input requires grad. The kernel is one thread per
-particle on small dense matrices (d <= 3), the pseudo-inverse of the symmetric moment `m_2` from `warpSPH.linalg` (torch's `d * eps`
-cut-off), no host read:
+The native backend fuses the coefficient solve and its first-order VJP/JVP.
+Higher derivatives compose explicit analytic product rules around a native
+small-matrix pseudoinverse. The Warp backend uses the shared Torch algebra
+when AD is active and its fused kernel for inference. The reference's neighbor,
+determinant and scale-relative Schur limiters return the identity correction.
 
     M = pinv(m_2),  mv = M m_1
     A      = 1 / (m_0 - m_1 . mv)                                          (Eq. 12)
@@ -13,9 +13,12 @@ cut-off), no host read:
     gradA_k = -A^2 (dm_0_k - 2 sum_i dm_1_ki mv_i + sum_lm mv_l dm_2_klm mv_m)
     gradB_ki = -sum_j M_ij dm_1_kj + sum_lm M_il dm_2_klm mv_m
 
-with `k` the differentiation axis (the layout `crk/kernel.py` documents). A particle with fewer than two neighbours or an (absolute)
-`det m_2` below 1e-14 gets the identity correction (A = 1, the rest 0), as before. The torch version prints a warning when that happens; the
-kernel does not (it would be a host read per call).
+with `k` the differentiation axis (the layout `crk/kernel.py` documents).
+The gradient equations above use the symmetry of the physical moment matrix.
+Native AD also preserves the reference's general matrix perturbations. A particle
+with fewer than two neighbours, an absolute determinant below 1e-14, or a
+nonfinite/nonpositive scale-degenerate Schur complement gets the identity
+correction (A = 1, the rest 0).
 """
 
 import torch
@@ -55,12 +58,13 @@ def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t)
             for b in range(3):
                 if b < dim:
                     mv[a] = mv[a] + Minv[a, b] * m1[i, b]
-    denom = m0[i]
+    projection = scalar_t(0.0)
     for a in range(3):
         if a < dim:
-            denom = denom - m1[i, a] * mv[a]
-    Ai = scalar_t(1.0) / denom
-    singular = wp.abs(_det(M2, dim)) < scalar_t(1.0e-14)
+            projection = projection + m1[i, a] * mv[a]
+    denom = m0[i] - projection
+    tolerance = scalar_t(32.0) * (rtol / scalar_t(dim)) * (wp.abs(m0[i]) + wp.abs(projection))
+    singular = wp.abs(_det(M2, dim)) < scalar_t(1.0e-14) or not wp.isfinite(denom) or denom <= tolerance
     if singular or numNeighbors[i] < 2:
         A[i] = scalar_t(1.0)
         for k in range(3):
@@ -71,6 +75,7 @@ def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t)
                     if a < dim:
                         gradB[i, k * dim + a] = scalar_t(0.0)
         return
+    Ai = scalar_t(1.0) / denom
     A[i] = Ai
     for a in range(3):
         if a < dim:
@@ -99,13 +104,15 @@ def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t)
 
 
 def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports):
-    """`computeCRKTermsWarp`'s `(A, B, gradA, gradB)`; the kernel unless an input needs a tape (then the torch version)."""
-    if any(t.requires_grad for t in (m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma)) or m_0.shape[0] == 0:
-        return computeCRKTermsTorch(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports)
+    """Return `(A, B, gradA, gradB)` with the selected backend's AD path."""
     from ...native import backend
     if backend() == 'native':
         from .native.nt_terms import compute_terms
         return compute_terms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs)
+    fields=(m_0,m_1,m_2,dm_0dgamma,dm_1dgamma,dm_2dgamma)
+    if m_0.shape[0] == 0 or torch._C._are_functorch_transforms_active() or any(
+        t.requires_grad or torch.autograd.forward_ad.unpack_dual(t).tangent is not None for t in fields):
+        return computeCRKTermsTorch(*fields,num_nbrs,supports)
     n, dim = m_1.shape
     A = torch.empty_like(m_0)
     B, gradA = torch.empty_like(m_1), torch.empty_like(m_1)
