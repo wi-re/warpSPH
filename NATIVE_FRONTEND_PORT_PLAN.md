@@ -22,9 +22,12 @@ path; a note or rejection test does not satisfy derivative completion.
 | CRK coefficient solve | Qualified, including Schur/identity fallback | Qualified, native VJP; higher derivatives retained | Qualified, native JVP; higher-order composition retained | **COMPLETE, including supported higher derivatives** |
 | CRK material-density ratios | Qualified, both policies and complete two-material steps | Qualified, native first-order backward/VJP | Qualified, native first-order JVP | **COMPLETE within inherited first-order contract** |
 
-The remaining families need an operator-level capability audit: some pointwise
-paths already retain Torch derivatives. The 100-definition count measures primal
-coverage and is not a count of completed operator ports.
+The [colored frontend/core capability matrix](docs/operator_capabilities/index.html)
+now inventories all 183 Warp launch definitions in 95 grouped rows, with 602
+helper/adjoint definitions listed separately. **43 rows still have missing native
+AD paths.** Shared Torch paths, bounded support and unchecked reference paths
+are explicit. The frontend port remains incomplete; the 100-definition frontend
+count measures primal coverage, not completed operator contracts.
 
 | Status | Item | What the work entails | Result / remaining gate |
 | --- | --- | --- | --- |
@@ -34,8 +37,8 @@ coverage and is not a count of completed operator ports.
 | Just completed | CRK force, direct work and expanded energy closure | Native VJP/JVP for force, direct compatible rate, all six expanded partitions and retained-work reduction; retain the reducer's higher derivatives. | **Complete within each reference contract.** Combined FP32: CPU 449 passed / 11 skips, CUDA 460 passed. FP64: CPU 314 passed / 7 skips, CUDA 321 passed. Shared-work/restart/routing: 20 passed per device; four full graph/recovery controls pass. |
 | Just completed | CRK coefficient solve closure | Remove the native gradient bypass; align Schur/identity limiters; close the native small inverse, VJP/JVP and supported higher derivatives. | **Complete:** affected suites pass in FP32 and FP64, each CPU 250 passed / 12 device skips, CUDA 262 passed; coefficient-to-force VJP/JVP composition and four full graph/recovery controls pass. Shared core product-rule controls: 12 passed per device. |
 | Just completed | CRK material-density ratios | Close both policies, all used geometry/field products, fixed/search topology, transforms, streams and simulation controls. | **Complete within inherited first-order contract:** FP32 affected suites CPU 314 passed / 6 skips, CUDA 306 passed; FP64 CPU 300 passed / 6 skips, CUDA 306 passed. Both-policy native reverse/forward gradcheck and two-material simulation controls pass. |
-| In progress — user requested | Operator/backend capability matrix | Inventory frontend and core Warp operations by category; show primal, backward, VJP and JVP support separately from gradcheck, toy and simulation evidence. | Build from current source definitions and explicit test records; do not transfer primal simulation evidence to derivative cells. |
-| Next — required | Remaining operator capability audit | Identify the next family's primal, reverse, JVP, higher-order and execution contracts, then close that individual operator before moving on. | Reconstruction, dissipation, other stage families and PESPH still need explicit operator-level audit. Whole-frontend completion remains withdrawn. |
+| Just completed | [Operator/backend capability matrix](docs/operator_capabilities/index.html) | Group frontend and core operations by category; separate Warp, C++ CPU and CUDA primal/backward/VJP/JVP support and their gradcheck/toy/simulation evidence. | **Delivered:** 95 rows, 183 launch definitions and 602 helpers/adjoints. Clickable per-cell sources, tested scope and receipts; CSV/JSON exports. Fresh inventory campaign: 3,612 passes; generator checks: 8 passes. No derivative cell inherits primal simulation evidence. |
+| Next — required | Close the next native AD gap | Use the matrix to select one red operator row; probe its reference primal, reverse, JVP, higher-order and execution contracts, then implement and qualify its whole supported contract before moving on. | 43 logical rows have missing native AD paths, including CompSPH force/work, diffusion/dissipation, reconstruction and PESPH. Declared-but-unchecked Warp reverse paths need numerical probes; they are not treated as qualified. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
@@ -50,9 +53,60 @@ coverage and is not a count of completed operator ports.
 
 An operator can move to **complete** only when its capability row and applicable
 derivative/integration tests pass. The operators listed as complete above now
-meet that gate. Current work is the frontend/core capability matrix and
-remaining-family capability audit. The support-reduction optimization stays queued.
+meet that gate. The requested frontend/core matrix is delivered. Remaining work
+is operator-by-operator native AD closure using the visible gaps in that matrix.
+The support-reduction optimization stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
+
+## Frontend/core capability matrix — 6 November 2026
+
+Open the [colored matrix](docs/operator_capabilities/index.html),
+[Markdown table](docs/operator_capabilities/README.md),
+[CSV](docs/operator_capabilities/matrix.csv) or
+[complete source/evidence data](docs/operator_capabilities/matrix.json).
+Categories include core SPH, CRK, adaptive support, diffusion, pressure,
+boundaries, reconstruction, linear algebra, search/topology and PESPH.
+
+Current numerical source pins: frontend `6917176` (density implementation
+`dc0ff42` plus native auto-search closure), core `0b81eae`. Implementation and
+the maintained matrix generator live in
+`/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`, paired with
+`/tmp/warpsph-native-frontend-core`, on `codex/native-frontend-operators`.
+The main checkout receives a documentation snapshot only.
+
+Each backend has separate primal, backward, weighted VJP and JVP cells.
+**Blue G** means actual gradcheck, **amber T** means toy/oracle/finite-difference
+checks and **green S** means accepted simulation steps. Badges retain all tiers;
+colors are per backend/mode, and primal simulation checks do not qualify AD.
+Backward and VJP share reverse implementation, but weighted autograd VJP does
+not imply universal `torch.func.vjp` support. Click cells for exact tested scope,
+higher-order limits, selectors, outcomes and source routes. Red is missing
+native port work; gray distinguishes unsupported reference behavior,
+discrete/not-applicable AD and declared-but-unchecked paths. Shared Torch
+rules and partial input/kernel/policy coverage have explicit labels.
+
+The AST inventory covers frontend **100 kernels / 184 helpers** and core
+**83 kernels / 418 helpers or custom adjoints**. Nested/factory and serial/tiled
+launch variants are enumerated under their operator row. All 785 decorated
+source definitions have hashes. New unmapped kernels fail generation rather
+than disappearing from the table. The maintained generator and compact
+reviewed qualification/evidence files are committed; documentation generation
+does not import numerical packages or depend on external run directories.
+
+Fresh evidence: frontend CPU **540 passed / 3 skips**, CUDA **543 passed**;
+core CPU **1,153 passed / 21 skips / 1 deselected**, CUDA **1,155 passed / 20 skips**;
+Warp gradcheck canaries **18 passed** and JVP/reference-role checks **177 passed**;
+PESPH baseline CPU/CUDA **8 each**, Warp FP64 CPU **10 passed**. These are
+qualification checks, not performance timings. Eight generator checks guard
+backend/mode/precision separation, source ownership, evidence selectors and
+source-change detection. Generated artifact consistency and browser filtering,
+cell details and helper inventory checks pass. Raw campaign receipts remain at
+`/home/lu26029/dev/warpSPHDevelopment/core/experiments/operator-capability-matrix-20261106-r1/receipt.json`.
+
+The 43 red native AD rows are remaining port work. A passing primal suite or a
+passing unsupported-path rejection test does not close them. Existing partial
+core contracts and shared Torch rules remain visible rather than being counted
+as unrestricted compiled derivative support.
 
 ## CRK material-density derivative closure — 6 November 2026
 

@@ -1,0 +1,4455 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "frontend.adaptive.wp_psi",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Owen lattice lookup-table construction",
+      "patterns": [
+        "modules/adaptiveSupport/wp_psi.py"
+      ],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_support.py",
+        "modules/adaptiveSupport/native/nt_support_ad.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "Not a differentiable particle operator.",
+      "notes": "Construction takes kernel/dimension/table-bound metadata; no public tensor AD contract. Separate fused lookup/update has its own row.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSupportOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.adaptive.wp_psi0",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Owen support moments",
+      "patterns": [
+        "modules/adaptiveSupport/wp_psi0.py"
+      ],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_support.py",
+        "modules/adaptiveSupport/native/nt_support_ad.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. No general higher products; row-chunk AD unsupported.",
+      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSupportOperators.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenMomentsAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenMomentsAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenMomentsAD.py::test_independent_finite_difference_jvp_and_vjp"
+          ],
+          "scope": "FP64 smooth fixed-topology cases; does not qualify all kernels at branch switches.",
+          "require_precision": "float64"
+        }
+      ]
+    },
+    {
+      "id": "frontend.adaptive.wp_materialPsi",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Material/tabulated support moments",
+      "patterns": [
+        "modules/adaptiveSupport/wp_materialPsi.py"
+      ],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_support.py",
+        "modules/adaptiveSupport/native/nt_support_ad.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. No general higher products; row-chunk AD unsupported.",
+      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSupportOperators.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenMomentsAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenMomentsAD.py"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.adaptive.wp_omega",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Grad-h omega",
+      "patterns": [
+        "modules/adaptiveSupport/wp_omega.py"
+      ],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_support.py",
+        "modules/adaptiveSupport/native/nt_support_ad.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. No general higher products; row-chunk AD unsupported.",
+      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSupportOperators.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOmegaAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOmegaAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOmegaAD.py::test_omega_independent_equations_finite_difference_and_gradcheck"
+          ],
+          "scope": "FP64 smooth fixed-topology cases; does not qualify all kernels at branch switches.",
+          "require_precision": "float64"
+        }
+      ]
+    },
+    {
+      "id": "frontend.adaptive.samples",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Hermite sample/table coefficient construction",
+      "patterns": [
+        "modules/adaptiveSupport/owenHermite.py"
+      ],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_support.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "Not a differentiable particle operator.",
+      "notes": "Construction takes kernel/dimension/table-bound metadata; no public tensor AD contract. Separate fused lookup/update has its own row.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSupportOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.adaptive.update",
+      "repository": "frontend",
+      "category": "Adaptive support",
+      "name": "Fused Owen lookup / update / clamp",
+      "patterns": [],
+      "native_sources": [
+        "modules/adaptiveSupport/native/nt_update.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "torch",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Analytic product composition retains Hessians/third derivatives and legacy/modern batching.",
+      "notes": "Additional public operation: reference is Torch, so it has no decorated Warp kernel definition.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenAD.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenAD.py::test_gradcheck_gradgradcheck_and_finite_difference"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeOwenAD.py::test_gradcheck_gradgradcheck_and_finite_difference"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.crk.accel",
+      "repository": "frontend",
+      "category": "CRK",
+      "name": "CRK acceleration and raw heating",
+      "patterns": [
+        "modules/crk/accel.py"
+      ],
+      "native_sources": [
+        "modules/crk/native/nt_accel.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
+      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py::test_gradcheck_reverse_and_forward_for_geometry_support_and_pressure"
+          ],
+          "scope": "Gradcheck inputs: query positions/supports and query pressure only. Other input products have toy VJP/adjoint evidence."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKOperators.py::test_native_accepted_steps_and_chunk_work_match_warp"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.crk.dudt",
+      "repository": "frontend",
+      "category": "CRK",
+      "name": "CRK raw heating",
+      "patterns": [
+        "modules/crk/dudt.py"
+      ],
+      "native_sources": [
+        "modules/crk/native/nt_accel.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
+      "notes": "Native standalone wrapper reuses the qualified force/raw-heating implementation. Toy derivative evidence is for the combined force return; compatible-energy partition has a separate row.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.crk.work",
+      "repository": "frontend",
+      "category": "CRK",
+      "name": "Direct compatible work / rate",
+      "patterns": [
+        "modules/crk/work.py"
+      ],
+      "native_sources": [
+        "modules/crk/native/nt_accel.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
+      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_crkSharedWork.py::test_default_uses_shared_path"
+          ],
+          "scope": "Native recomputation route; does not qualify Warp direct-work simulation execution."
+        }
+      ]
+    },
+    {
+      "id": "frontend.crk.materialDensity",
+      "repository": "frontend",
+      "category": "CRK",
+      "name": "Material-density ratios",
+      "patterns": [
+        "modules/crk/materialDensity.py"
+      ],
+      "native_sources": [
+        "modules/crk/native/nt_materialDensity.py",
+        "modules/crk/native/nt_materialDensity_ad.py",
+        "modules/crk/native/csrc_materialDensity/nt_materialDensity_products.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Reference reverse is detached even with create_graph=True; native preserves first-order reverse and adds first-order JVP and modern batching. Higher products and inherited legacy transform limitations are explicit.",
+      "notes": "Both sameMaterial and massReplacement ratios. Products include used positions, scatter supports, masses/volumes, periodic bounds and query A/B coefficients; unused fields retain zero gradients. Fixed CSR or native auto-search; no row-chunk AD. Accepted two-material Sod steps qualify primal only.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKDensityAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKDensityAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKDensityAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKDensityAD.py::test_gradcheck_backward_and_forward"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKDensityAD.py::test_two_material_crk_simulation_matches_reference"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.crk.terms",
+      "repository": "frontend",
+      "category": "CRK",
+      "name": "Coefficient solve A / B / gradA / gradB",
+      "patterns": [
+        "modules/crk/terms.py"
+      ],
+      "native_sources": [
+        "modules/crk/native/nt_terms.py",
+        "modules/crk/native/nt_terms_ad.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Reference-supported higher products retained.",
+      "notes": "A/B and gradA/gradB coefficient solve, including Schur/identity limiters and singular fallback. Native pair assembly and shared general small inverse retain supported higher products. Coefficient-to-force compositions and graph/recovery controls are separately checked.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKTermsAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKTermsAD.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKTermsAD.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKTermsAD.py::test_gradcheck_gradgradcheck_and_third_derivative"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKOperators.py::test_native_accepted_steps_and_chunk_work_match_warp"
+          ],
+          "scope": "Native frontend coefficients execute in accepted steps; Warp counterpart uses a different fused/Torch route."
+        }
+      ]
+    },
+    {
+      "id": "frontend.comp.accel",
+      "repository": "frontend",
+      "category": "Compressible SPH",
+      "name": "Compressible SPH acceleration / heating",
+      "patterns": [
+        "modules/compSPH/accel.py"
+      ],
+      "native_sources": [
+        "modules/compSPH/native/nt_comp.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "CompSPH force/direct-work adapter still rejects AD.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompOperators.py"
+          ]
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.comp.dudt",
+      "repository": "frontend",
+      "category": "Compressible SPH",
+      "name": "Compressible raw heating",
+      "patterns": [
+        "modules/compSPH/dudt.py"
+      ],
+      "native_sources": [
+        "modules/compSPH/native/nt_comp.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Native raw-heating adapter remains forward only; compatible-energy partition is a different operator.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.comp.work",
+      "repository": "frontend",
+      "category": "Compressible SPH",
+      "name": "Compressible direct work",
+      "patterns": [
+        "modules/compSPH/work.py"
+      ],
+      "native_sources": [
+        "modules/compSPH/native/nt_comp.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "CompSPH force/direct-work adapter still rejects AD.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.comp.reduce",
+      "repository": "frontend",
+      "category": "Compatible work",
+      "name": "Retained pair-work reduction",
+      "patterns": [
+        "modules/compSPH/workReduction.py"
+      ],
+      "native_sources": [
+        "modules/compSPH/native/nt_workReduction.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Higher analytic products, Hessians, third derivatives and legacy batches retained.",
+      "notes": "Retained pair-work reduction with ordinary and entropy-weighted paths; unused geometry keeps zero products. Supported higher derivatives are retained.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py::test_reduction_preserves_higher_order_reference_contract"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py::test_retained_work_products_match_independent_equations"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py::test_reduction_preserves_higher_order_reference_contract"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "frontend.family.artificialCompressible",
+      "repository": "frontend",
+      "category": "Artificial compressibility",
+      "name": "artificialCompressible",
+      "patterns": [
+        "modules/artificialCompressible/**/*.py",
+        "modules/artificialCompressible/*.py"
+      ],
+      "native_sources": [
+        "modules/artificialCompressible/native/nt_ac.py",
+        "modules/artificialCompressible/native/nt_reference.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeArtificialCompressibleOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.deltaSPH",
+      "repository": "frontend",
+      "category": "Diffusion / delta SPH",
+      "name": "deltaSPH",
+      "patterns": [
+        "modules/deltaSPH/**/*.py",
+        "modules/deltaSPH/*.py"
+      ],
+      "native_sources": [
+        "modules/deltaSPH/native/nt_diffusion.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.dissipation",
+      "repository": "frontend",
+      "category": "Diffusion / dissipation",
+      "name": "dissipation",
+      "patterns": [
+        "modules/dissipation/**/*.py",
+        "modules/dissipation/*.py"
+      ],
+      "native_sources": [
+        "modules/dissipation/native/nt_rates.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDissipationOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.godunov",
+      "repository": "frontend",
+      "category": "Godunov / Riemann",
+      "name": "godunov",
+      "patterns": [
+        "modules/godunov/**/*.py",
+        "modules/godunov/*.py"
+      ],
+      "native_sources": [
+        "modules/godunov/native/nt_godunov.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "partial",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "partial",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows. Explicit CSR/owned-row routes are supported; the legacy grid policy has an explicit native restriction.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeGodunovOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.iisph",
+      "repository": "frontend",
+      "category": "Pressure projection",
+      "name": "iisph",
+      "patterns": [
+        "modules/iisph/**/*.py",
+        "modules/iisph/*.py"
+      ],
+      "native_sources": [
+        "modules/iisph/native/nt_projection.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeProjectionOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.incompressible",
+      "repository": "frontend",
+      "category": "Incompressible moments",
+      "name": "incompressible",
+      "patterns": [
+        "modules/incompressible/**/*.py",
+        "modules/incompressible/*.py"
+      ],
+      "native_sources": [
+        "modules/incompressible/native/nt_moments.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "partial",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "partial",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows. Explicit CSR/owned-row routes are supported; the legacy grid policy has an explicit native restriction.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeIncompressibleOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.liu",
+      "repository": "frontend",
+      "category": "Boundary / Liu",
+      "name": "liu",
+      "patterns": [
+        "modules/liu/**/*.py",
+        "modules/liu/*.py"
+      ],
+      "native_sources": [
+        "modules/liu/native/nt_liu.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBoundaryOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.mdbc",
+      "repository": "frontend",
+      "category": "Boundary / MDBC",
+      "name": "mdbc",
+      "patterns": [
+        "modules/mdbc/**/*.py",
+        "modules/mdbc/*.py"
+      ],
+      "native_sources": [
+        "modules/mdbc/native/nt_mdbc.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBoundaryOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.shifting",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "shifting",
+      "patterns": [
+        "modules/shifting/**/*.py",
+        "modules/shifting/*.py"
+      ],
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.shockCapturing",
+      "repository": "frontend",
+      "category": "Shock capturing",
+      "name": "shockCapturing",
+      "patterns": [
+        "modules/shockCapturing/**/*.py",
+        "modules/shockCapturing/*.py"
+      ],
+      "native_sources": [
+        "modules/shockCapturing/native/nt_shock.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShockOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.surfaceDetection",
+      "repository": "frontend",
+      "category": "Surface detection",
+      "name": "surfaceDetection",
+      "patterns": [
+        "modules/surfaceDetection/**/*.py",
+        "modules/surfaceDetection/*.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.family.util",
+      "repository": "frontend",
+      "category": "Utilities / reductions",
+      "name": "util",
+      "patterns": [
+        "modules/util/**/*.py",
+        "modules/util/*.py"
+      ],
+      "native_sources": [
+        "modules/util/native/nt_util.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeUtilityOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.delta.updates",
+      "repository": "frontend",
+      "category": "Diffusion / delta SPH",
+      "name": "Pointwise assembly / fluid mask",
+      "patterns": [
+        "modules/deltaSPH/updates.py"
+      ],
+      "native_sources": [
+        "modules/deltaSPH/native/nt_updates.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "partial",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "partial",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "partial",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "Shared Torch pointwise algebra; higher-order/functional coverage not independently qualified.",
+      "notes": "Eager/AD calls use shared Torch arithmetic; fused pointwise kernels are capture routes. The current diffusion operator evidence does not independently qualify these pointwise updates.",
+      "evidence": []
+    },
+    {
+      "id": "frontend.eos",
+      "repository": "frontend",
+      "category": "Equation of state",
+      "name": "Material EOS / conserved primitives",
+      "patterns": [
+        "modules/eos/conserved.py",
+        "modules/eos/materials.py"
+      ],
+      "native_sources": [
+        "modules/eos/native/csrc_material/nt_material.h",
+        "modules/meshless/native/nt_primitives.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Public AD calls use Torch; raw fused Warp/C++ kernels are inference routes. Tensor gamma is handled by the shared algebra.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePointwiseOperators.py",
+            "frontend:tests/test_nativeMeshlessOperators.py::test_conserved_primitives_and_diagnostics_keep_floors"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMeshlessOperators.py::test_shared_ideal_gas_keeps_gamma_derivatives"
+          ],
+          "scope": "Ideal-gas conserved primitive gamma path only; material EOS tensor tables remain constant."
+        }
+      ]
+    },
+    {
+      "id": "frontend.meshless",
+      "repository": "frontend",
+      "category": "Meshless / reconstruction",
+      "name": "Material flux, limiting and diagnostics",
+      "patterns": [
+        "modules/meshless/*.py",
+        "modules/reconstruction/meshless.py"
+      ],
+      "native_sources": [
+        "modules/meshless/native/nt_primitives.py",
+        "warpSPHCore:mfm/native/nt_mfm.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Warp and native meshless implementations explicitly reject AD; a separate pure Torch geometry/rates API exists.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMeshlessOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.reconstruction.phi",
+      "repository": "frontend",
+      "category": "Reconstruction",
+      "name": "Mean pair limiter diagnostic",
+      "patterns": [
+        "modules/reconstruction/diagnostics.py"
+      ],
+      "native_sources": [
+        "modules/util/native/nt_util.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Warp diagnostic launches and converts arrays without an autograd wrapper; native adapter is forward only.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.pesph",
+      "repository": "frontend",
+      "category": "PESPH",
+      "name": "Pressure-volume sums / conservative force",
+      "patterns": [
+        "modules/pesph/operators.py"
+      ],
+      "native_sources": [
+        "modules/pesph/native/nt_pesph.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Native pressure passes reject AD. Historical simulation endpoint/initialization issues are not promoted to checked simulation cells.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda",
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_pesphOperators.py::test_sums_match_independent_reference_including_self",
+            "frontend:tests/test_pesphOperators.py::test_force_matches_published_variant_coefficients"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_pesphOperators.py::test_operator_autograd"
+          ],
+          "require_precision": "float64"
+        }
+      ]
+    },
+    {
+      "id": "frontend.pressure",
+      "repository": "frontend",
+      "category": "Pressure forces",
+      "name": "Per-side / surface-aware pressure",
+      "patterns": [
+        "modules/pressure/*.py"
+      ],
+      "native_sources": [
+        "modules/pressure/native/nt_perSide.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Pressure-projection pass. Native primal is available; native reverse and forward numerical adapters remain required port work. Warp reverse is declared but not numerically qualified in this inventory.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaOperators.py",
+            "frontend:tests/test_nativeIncompressibleOperators.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.distribution",
+      "repository": "frontend",
+      "category": "Diagnostics / layout",
+      "name": "Nearest-neighbor distribution",
+      "patterns": [
+        "modules/diagnostics/distribution.py"
+      ],
+      "native_sources": [
+        "modules/util/native/nt_util.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Reference kernel disables backward; native endpoint is forward only.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.layout",
+      "repository": "frontend",
+      "category": "Diagnostics / layout",
+      "name": "Morton particle ordering",
+      "patterns": [
+        "evaluation/layout.py"
+      ],
+      "native_sources": [
+        "evaluation/layout.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "torch",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "torch",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer/discrete ordering; native-selected path uses Torch integer operations. No C++ Morton kernel is claimed.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePointwiseOperators.py::test_morton_independent_bit_interleaving_and_no_warp_launch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.sample",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "Sample delta-shift wrapper",
+      "patterns": [
+        "sample/wp_deltaShift.py"
+      ],
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "missing",
+          "vjp": "missing",
+          "jvp": "missing"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Template/sample wrapper has a native dispatch; its numerical AD remains missing.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.sph.density",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Density",
+      "patterns": [
+        "coreOperations/native/wp_density.py",
+        "coreOperations/wp_densityJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_density.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_density_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_density_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_density.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.interpolate",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Interpolate",
+      "patterns": [
+        "coreOperations/native/wp_interpolate.py",
+        "coreOperations/wp_interpolateJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_interpolate.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_interpolate_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_interpolate_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_interpolate.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.gradient",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Gradient",
+      "patterns": [
+        "coreOperations/native/wp_gradient.py",
+        "coreOperations/wp_gradientJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_gradient.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_gradient_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_gradient_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_gradient.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.divergence",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Divergence",
+      "patterns": [
+        "coreOperations/native/wp_divergence.py",
+        "coreOperations/wp_divergenceJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_divergence.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_divergence_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_divergence_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_divergence.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.curl",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Curl",
+      "patterns": [
+        "coreOperations/native/wp_curl.py",
+        "coreOperations/wp_curlJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_curl.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_curl_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_curl_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_curl.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.laplacian",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Laplacian",
+      "patterns": [
+        "coreOperations/native/wp_laplacian.py",
+        "coreOperations/wp_laplacianJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_laplacian.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_laplacian_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_laplacian_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_laplacian_default.py",
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_laplacian_dot.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.sph.covariance",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Covariance",
+      "patterns": [
+        "coreOperations/native/wp_covariance.py",
+        "coreOperations/wp_covarianceJVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_covariance.py",
+        "native/_autograd.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
+      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_autograd.py",
+            "core:tests/native/torch/test_derivative_api.py"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_covariance_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_covariance_native.py]"
+          ],
+          "scope": "Small FP64 canary fixtures, not a simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_forward_mode_geometry_jvp_covariance.py"
+          ],
+          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+        }
+      ]
+    },
+    {
+      "id": "core.crk.volume",
+      "repository": "core",
+      "category": "CRK",
+      "name": "Volume preparation",
+      "patterns": [
+        "crk/crk_volume.py",
+        "crk/crk_volume_jvp.py"
+      ],
+      "native_sources": [
+        "crk/native/nt_volume.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Native preparation products are first-order; coefficient solve is a separate shared Torch stage in the core factor API.",
+      "notes": "Supported smooth-kernel geometry and fixed CSR/CSC topology; no row-chunk AD.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_preparation.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ],
+          "scope": "Complete small CRK factor pipeline canary; individual input roles remain in the row scope."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_crk_reference_roles.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.crk.moments",
+      "repository": "core",
+      "category": "CRK",
+      "name": "Moments preparation",
+      "patterns": [
+        "crk/crk_moments.py",
+        "crk/crk_moments_jvp.py"
+      ],
+      "native_sources": [
+        "crk/native/nt_moments.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Native preparation products are first-order; coefficient solve is a separate shared Torch stage in the core factor API.",
+      "notes": "Supported smooth-kernel geometry and fixed CSR/CSC topology; no row-chunk AD.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_preparation.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ],
+          "scope": "Complete small CRK factor pipeline canary; individual input roles remain in the row scope."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_crk_reference_roles.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.crk.density",
+      "repository": "core",
+      "category": "CRK",
+      "name": "Density preparation",
+      "patterns": [
+        "crk/crk_density.py",
+        "crk/crk_density_jvp.py"
+      ],
+      "native_sources": [
+        "crk/native/nt_density.py",
+        "native/_differential.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Native preparation products are first-order; coefficient solve is a separate shared Torch stage in the core factor API.",
+      "notes": "Supported smooth-kernel geometry and fixed CSR/CSC topology; no row-chunk AD.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_preparation.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ],
+          "scope": "Complete small CRK factor pipeline canary; individual input roles remain in the row scope."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_crk_native.py]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.density.position-block",
+      "repository": "core",
+      "category": "Core SPH primitives",
+      "name": "Explicit density position-HVP block",
+      "patterns": [
+        "coreOperations/wp_densityHVP.py"
+      ],
+      "native_sources": [
+        "coreOperations/native/nt_density_hvp.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "This is an explicit regularized position block, not general double backward.",
+      "notes": "Native supports first-order products in reference mass and supplied vectors only; geometry/support/domain stay fixed. Warp assembles the block and uses Torch for those field products.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "core.pinv.symmetric",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "Symmetric pseudoinverse / fused application",
+      "patterns": [
+        "linalg/wp_pinv.py"
+      ],
+      "native_sources": [
+        "pinv/native/nt_pinv.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "Shared differentiable selected-spectral-inverse rule retains supported higher orders.",
+      "notes": "C++/CUDA primal; AD is shared Torch product composition, including nonzero rejected spectral directions.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy"
+          ],
+          "scope": ""
+        }
+      ]
+    },
+    {
+      "id": "core.pinv.legacy1",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "1D renormalization inverse",
+      "patterns": [
+        "pinv/wp_pinv1x1.py"
+      ],
+      "native_sources": [
+        "pinv/native/nt_pinv.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "torch",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "torch",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "Legacy policy differs by dimension; native 2D wrapper is once-differentiable.",
+      "notes": "The native-selected 1D API is a shared Torch scalar reciprocal/cutoff. No compiled 1D legacy product is claimed; current direct gradcheck evidence below is Warp only.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_pinv_native.py]"
+          ],
+          "scope": "Legacy selected-rank canary; selected branches only."
+        }
+      ]
+    },
+    {
+      "id": "core.pinv.legacy2",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "2D renormalization inverse",
+      "patterns": [
+        "pinv/wp_pinv2x2.py"
+      ],
+      "native_sources": [
+        "pinv/native/nt_pinv.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "Legacy policy differs by dimension; native 2D wrapper is once-differentiable.",
+      "notes": "Native primal preserves low-neighbor/rank rules. Product implementation uses shared Torch math, not a native dense product kernel.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_pinv_native.py]"
+          ],
+          "scope": "Legacy selected-rank canary; selected branches only."
+        }
+      ]
+    },
+    {
+      "id": "core.krylov.wp_cg",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "CG workspace recurrences",
+      "patterns": [
+        "linalg/krylov/wp_cg.py"
+      ],
+      "native_sources": [
+        "linalg/krylov/cgWorkspace.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "These fused inference workspace kernels explicitly disable AD. A separate pure Torch/default solver or implicit-differentiation API is not a derivative of these workspace passes.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_native_workspace_reuse_block_adjoint_and_verified_residual"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.krylov.wp_bicgstab",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "BiCGSTAB workspace recurrences",
+      "patterns": [
+        "linalg/krylov/wp_bicgstab.py"
+      ],
+      "native_sources": [
+        "linalg/krylov/bicgstabWorkspace.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "These fused inference workspace kernels explicitly disable AD. A separate pure Torch/default solver or implicit-differentiation API is not a derivative of these workspace passes.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_native_workspace_reuse_block_adjoint_and_verified_residual"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.linalg.block",
+      "repository": "core",
+      "category": "Linear algebra",
+      "name": "Block preconditioner application",
+      "patterns": [
+        "linalg/wp_preconditioner.py"
+      ],
+      "native_sources": [
+        "linalg/preconditioner.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "torch",
+          "vjp": "torch",
+          "jvp": "torch"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Only vector-input AD uses Torch. Setup/update explicitly reject coefficient derivatives. Compiled block application supports 1x1\u20133x3 blocks.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_dense_renorm_solvers.py::test_native_workspace_reuse_block_adjoint_and_verified_residual"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.polyfit",
+      "repository": "core",
+      "category": "Polynomial reconstruction",
+      "name": "Polynomial moments / RHS",
+      "patterns": [
+        "polyfit/wp_polyfit.py",
+        "polyfit/wp_polyfitJVP.py"
+      ],
+      "native_sources": [
+        "polyfit/native/nt_polyfit.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "partial"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Native assembly reverse is first-order; fitting/solve layers have separate shared Torch rules.",
+      "notes": "Gather support; qualified smooth geometry kernels; row-chunk geometry JVP unsupported.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit.py"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives"
+          ],
+          "scope": ""
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_polyfit_native.py]"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_polyfit_native.py]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.mfm",
+      "repository": "core",
+      "category": "Meshless / reconstruction",
+      "name": "MFM geometry / closure / reconstruction / flux",
+      "patterns": [
+        "mfm/wp_*.py"
+      ],
+      "native_sources": [
+        "mfm/native/nt_mfm.py",
+        "mfm/native/nt_closure.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Warp/native geometry and rates are forward only. The differentiable pure Torch MeshlessGeometry API is separate.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_mfm.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "core.search",
+      "repository": "core",
+      "category": "Neighbor search / topology",
+      "name": "Search / CSR / validity pass",
+      "patterns": [
+        "radiusSearch/**/*.py",
+        "radiusSearch/*.py"
+      ],
+      "native_sources": [
+        "radiusSearch/native/nt_radius.py",
+        "radiusSearch/native/nt_index.py",
+        "radiusSearch/native/nt_verlet.py",
+        "radiusSearch/native/csrc_index/nt_index.cpp"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer topology, row identities and validity decisions are discrete. Operator AD differentiates fixed topology, not neighbor membership. Search family source routing is inventoried; fresh Verlet tests qualify only the explicitly mapped lifecycle rows, not every search/hash/chunk variant.",
+      "evidence": [],
+      "expand_files": true
+    },
+    {
+      "id": "frontend.util.count",
+      "repository": "frontend",
+      "category": "Utilities / reductions",
+      "name": "Neighbor count",
+      "patterns": [
+        "modules/util/wp_numNeighbors.py"
+      ],
+      "native_sources": [
+        "modules/util/native/nt_util.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer output and discrete membership; no particle AD through neighbor count.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeUtilityOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.shock.wadsley",
+      "repository": "frontend",
+      "category": "Shock capturing",
+      "name": "Wadsley point / neighbor diagnostics",
+      "patterns": [
+        "modules/shockCapturing/Wadsley2017/kernels.py"
+      ],
+      "native_sources": [
+        "modules/shockCapturing/native/nt_shock.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Direct Warp launches return detached Torch arrays; native wrapper is explicitly forward only. No public reference AD is implied by generated raw kernel adjoints.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShockOperators.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend.comp.balance",
+      "repository": "frontend",
+      "category": "Compressible SPH",
+      "name": "Expanded compatible-energy partition",
+      "patterns": [
+        "modules/compSPH/balance.py"
+      ],
+      "native_sources": [
+        "modules/compSPH/native/nt_balance.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "All six partition schemes; first-order reverse contract. Geometry is unused by the partition equations and keeps zero products.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py::test_expanded_partition_all_inputs_native_vjp_and_jvp"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCRKEnergyAD.py::test_expanded_partition_all_inputs_native_vjp_and_jvp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.search",
+      "repository": "core",
+      "category": "Neighbor search / topology",
+      "name": "Search / CSR / validity pass",
+      "patterns": [
+        "radiusSearch/verlet/wp_validity.py"
+      ],
+      "native_sources": [
+        "radiusSearch/native/nt_radius.py",
+        "radiusSearch/native/nt_index.py",
+        "radiusSearch/native/nt_verlet.py",
+        "radiusSearch/native/csrc_index/nt_index.cpp"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer topology, validity metrics and rebuild/filter membership are discrete. Fresh native lifecycle oracle controls cover these rows; they do not differentiate neighbor membership.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_verlet.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "core.search",
+      "repository": "core",
+      "category": "Neighbor search / topology",
+      "name": "Search / CSR / validity pass",
+      "patterns": [
+        "radiusSearch/verlet/wp_countVerlet.py"
+      ],
+      "native_sources": [
+        "radiusSearch/native/nt_radius.py",
+        "radiusSearch/native/nt_index.py",
+        "radiusSearch/native/nt_verlet.py",
+        "radiusSearch/native/csrc_index/nt_index.cpp"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer topology, validity metrics and rebuild/filter membership are discrete. Fresh native lifecycle oracle controls cover these rows; they do not differentiate neighbor membership.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_verlet.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    },
+    {
+      "id": "core.search",
+      "repository": "core",
+      "category": "Neighbor search / topology",
+      "name": "Search / CSR / validity pass",
+      "patterns": [
+        "radiusSearch/verlet/wp_updateVerlet.py"
+      ],
+      "native_sources": [
+        "radiusSearch/native/nt_radius.py",
+        "radiusSearch/native/nt_index.py",
+        "radiusSearch/native/nt_verlet.py",
+        "radiusSearch/native/csrc_index/nt_index.cpp"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "na",
+          "vjp": "na",
+          "jvp": "na"
+        }
+      },
+      "higher": "First-order scope must be read with the operator notes.",
+      "notes": "Integer topology, validity metrics and rebuild/filter membership are discrete. Fresh native lifecycle oracle controls cover these rows; they do not differentiate neighbor membership.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_verlet.py"
+          ]
+        }
+      ],
+      "expand_files": true
+    }
+  ]
+}
