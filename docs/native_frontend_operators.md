@@ -1,5 +1,14 @@
 # Native frontend operators
 
+**Status, 6 November 2026: the native frontend operator port is INCOMPLETE.**
+The 100-definition count below establishes primal coverage. Native backward/VJP
+and JVP are missing for multiple converted operators, including the fused Owen
+update, support moments and CRK force/work. The user requires completing and
+testing an individual operator's reference-supported contracts before advancing.
+New native AD restrictions are required port work; existing reference limits
+must be identified separately. See the capability rows at the top of
+[the progress tracker](../NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
+
 This branch starts at frontend `00061ed` and core `2f9fc64`. Warp remains the
 default. Set `WARPSPH_FRONTEND_OPERATORS=native` to select converted frontend
 families independently of `WARPSPHCORE_OPERATORS=native`. These selectors still

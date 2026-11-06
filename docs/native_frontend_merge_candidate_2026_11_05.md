@@ -1,5 +1,12 @@
 # Native frontend primal port: merge candidate, 5 November 2026
 
+**Completion reassessment, 6 November 2026:** full operator-contract completion
+is outstanding. The user requires each operator's reference-supported primal,
+backward/VJP and JVP paths and tests before advancing. The historical candidate
+assessment below covers native primals; it does not satisfy this completion gate.
+Owen and other native derivative gaps remain required work, visible in
+[the progress tracker](../NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
+
 Implementation checkpoint: **merge candidate for the documented native primal
 routes** on `codex/native-frontend-operators`. This is not a claim that every
 fluid/compressible scene or unsupported derivative/device combination is

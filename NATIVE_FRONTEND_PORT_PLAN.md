@@ -2,27 +2,55 @@
 
 ## Progress tracker
 
-Updated 5 November 2026. Move rows from **To do** to **Just worked on**, then
-**Previously done**, as each increment is qualified. Deferred work is not scheduled.
+Updated 6 November 2026. **User completion rule: finish one operator's primal,
+backward/VJP and JVP contracts and their tests before moving to another
+operator or optimization. A primal-only conversion is INCOMPLETE.**
+
+Match the existing reference contracts, including supported higher derivatives
+and execution modes. Record inherited unsupported behavior separately from
+restrictions introduced by the port. A new native rejection is a missing port
+path; a note or rejection test does not satisfy derivative completion.
+
+| Operator to close | Primal | Backward / VJP | JVP | Overall |
+| --- | --- | --- | --- | --- |
+| Owen fused lookup/update/clamp | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — next** |
+| Owen support moments | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — close its contract next** |
+| CRK force / compatible work | Qualified | **MISSING — currently rejected** | **MISSING — currently rejected** | **INCOMPLETE — queued for contract closure** |
+
+The remaining families need an operator-level capability audit: some pointwise
+paths already retain Torch derivatives. The 100-definition count measures primal
+coverage and is not a count of completed operator ports.
 
 | Status | Item | What the work entails | Result / remaining gate |
 | --- | --- | --- | --- |
-| To do — next | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Pointwise fusion is complete; global reductions and continuation control still use Torch/Python. |
-| To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the numerical-operator selector; preserve Warp inline helpers and derivative contracts. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
-| To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases; check completion, physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. |
-| Deferred | Broader execution coverage | Assess remaining derivative/device/distributed contracts; qualify AMD runtime and index-width tuning separately. | Native AD has declared limits; HIP coverage is compile-only. |
-| Just worked on | Fused Owen lookup/update/clamp | Share CPU/CUDA/HIP pointwise code, retain FP64 lookup and cast order, and cache table columns safely. | GPU integrator/layout medians fall 11.8% / 13.3% / 1.5% at 4K / 64K / 256K. CPU changes are within variation. Implementation: `844be8b`. |
-| Just worked on | Owen qualification and profiling | Separate support/search colors; compare fields, clocks, dispatch, streams, graph replay, rebuilds and restart. | All 16 matched pairs, 106 focused CUDA checks and four full graph/recovery checks pass; FP64 CPU checks pass. HIP compilation passes. Handoff: `c533105`; core plot: `d1a44e8`. |
-| Previously done | Frontend numerical operator port | Port CRK, delta/pressure, meshless, support, shifting, dissipation, EOS, boundary and projection families; package native builds. | All 100 audited kernel definitions have native primal routes. Whole-solver execution and derivatives retain documented limits. |
-| Previously done | Native neighborhood lifecycle | Integrate CSR/chunk search, validity/filtering, fixed grids, graph snapshots and search-producer restart metadata. | GPU CSR builds improve 2.28–2.34×; steady steps improve about 0–4% on GPU and 6–10% on CPU. CPU rebuild regression up to 1.7% is retained. |
-| Previously done | Compressible and selected fluid validation | Run supported physical endpoints and matched reference controls; retain conservation and numerical-sensitivity findings. | 142 compressible cells plus 13 NonlocalThermal cells complete; eight Sun delta+ and 13 plain DFSPH supported cases complete on both backends. Shared numerical issues remain recorded. |
-| Previously done | Size/performance baseline | Profile 16 method/policy selections at 4K, 64K and 256K with separate ordinary controls and exclusive attribution. | All 48 cells complete; identified Owen controller overhead, scheme-specific dominant stages and the residual PESPH helper. |
-| Previously done | Addressing and graph ownership | Exercise wide supplied-CSR addresses, flattened fields/work, caller streams, graph output ownership and continuation. | Supported CPU/CUDA high-address and graph/restart routes qualified; search limits and unqualified combinations remain explicit. |
+| Next — required | Owen fused operator derivative closure | Implement reference-compatible backward/VJP and JVP; check interpolation/cast/clamp branches, table and bound inputs, CPU/CUDA, gradients/tangents and applicable graph/stream behavior. Reuse existing native/core derivative APIs where equivalent and verify actual dispatch. | Primal qualified; **backward/VJP and JVP missing. Operator incomplete.** Preserve the supported higher-order contract too. |
+| Then — required | Support moments and earlier operator contracts | Close the next operator's primal, derivative and integration tests before advancing. Audit each earlier operator's reference/native contracts; distinguish implemented, missing and inherited unsupported paths. | Support moments and CRK force/work currently reject native AD. Other families require individual capability entries; aggregate completion is withdrawn. |
+| Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
+| To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
+| To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
+| Deferred | Hardware, distributed coverage and index tuning | Qualify additional device/distributed combinations and tune index widths as separate measured work. | HIP is compile-only. Derivative completion belongs to each operator's required work above. |
+| Just worked on — primal only | Fused Owen lookup/update/clamp | Shared CPU/CUDA/HIP pointwise code retains FP64 lookup/cast order and caches table columns. | GPU integrator/layout cuts: 11.8% / 13.3% / 1.5% at 4K / 64K / 256K; CPU within variation. **AD missing; overall incomplete.** Implementation: `844be8b`. |
+| Previously completed checks — primal only | Owen validation and profiling | Separate support/search colors and check fields, clocks, dispatch, streams, graph replay, rebuilds and restart. | 16 matched pairs, 106 focused CUDA checks and four graph/recovery checks pass; FP64 CPU and HIP compilation pass. **Backward/JVP qualification has not been done.** |
+| Partial — operator contracts open | Frontend numerical port | Close each converted family's full reference-supported operator contract, including derivatives, tests and package/build coverage. | All 100 audited definitions have native primal routes. **The frontend operator port is incomplete.** |
+| Previously completed checks — primal only | Native neighborhood lifecycle | CSR/chunk search, validity/filtering, fixed grids, graph snapshots and restart producer metadata. | GPU CSR builds improve 2.28–2.34×; steady steps improve about 0–4% GPU and 6–10% CPU. CPU rebuild regression up to 1.7% retained. Derivative/topology semantics need explicit operator contracts. |
+| Previously completed checks — primal only | Compressible and selected fluid validation | Supported physical endpoints and reference controls with conservation and sensitivity findings retained. | 142 compressible plus 13 NonlocalThermal cells complete; eight Sun delta+ and 13 plain DFSPH supported cases complete on both backends. **No end-to-end AD qualification.** |
+| Previously done — measurement | Size/performance baseline | Profile 16 method/policy selections at 4K, 64K and 256K with ordinary controls and exclusive attribution. | All 48 cells complete; performance evidence remains valid within its primal scope. |
+| Previously completed checks | Addressing and graph ownership | Wide supplied-CSR addresses, flattened fields/work, caller streams, output ownership and continuation. | Supported CPU/CUDA primal high-address and graph/restart checks pass. These checks do not establish derivative parity. |
 
-Results above belong to their individual studies: the Owen percentages measure
-integrator/layout time, while neighborhood ratios isolate search changes.
-Detailed evidence and retained failures follow below and in
-`docs/native_frontend_operators.md` on the port branch.
+An operator can move to **complete** only when its capability row and applicable
+derivative/integration tests pass. Next work is Owen derivative closure, followed
+by the next dependency/operator; the support-reduction optimization stays queued.
+Earlier performance and scene results remain evidence for their measured scope.
+
+## Operator completion decision — 6 November 2026
+
+The user requires finishing and testing each operator's existing primal and
+derivative contracts before proceeding. Earlier primal-only completion and
+blanket AD deferral labels are superseded. Preserve inherited reference limits;
+implement and test new native gaps. Backward/VJP, JVP and supported higher-order
+checks belong to the operator's completion gate, with CPU/CUDA precision,
+applicable graph/chunk/stream behavior and a meaningful integration check.
+No numerical implementation or AD support is changed by this tracking correction.
 
 ## Owen controller continuation — 5 November 2026
 
