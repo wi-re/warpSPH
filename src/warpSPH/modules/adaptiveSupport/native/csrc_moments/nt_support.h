@@ -11,7 +11,7 @@ template<class T>SPH_HD T pow(T x,T y) {if constexpr(sizeof(T)==4)return ::powf(
 struct Buffers{Tensors fields,outputs;int mode;bool weighted,tabulated;double step,normalization;Tensors grid;double width;int radius;};
 template<class T,int D>struct Operator {
     RowArgs<T,D> a;const T *qm,*qrho,*rrho,*coeff;const int32_t *qids,*rids;
-    T *out[2];int mode;bool weighted,tabulated;int64_t segments;T step,normalization;
+    T *out[4];bool cached=false;int mode;bool weighted,tabulated;int64_t segments;T step,normalization;
     using Accumulator=neighborhood::Sums<T,2>;
     struct Query {int64_t index;T dh,scale,grad_scale;};
     SPH_HD bool allowed(int64_t i)const{return query_allowed(a.qkind[i],a.direction);}
@@ -53,9 +53,10 @@ template<class T,int D>struct Operator {
         sum.values[1]+=weight*moment;
     }
     SPH_HD void finish(const Query& q,const Accumulator& sum)const {
-        if(!allowed(q.index)){out[0][q.index]=T(0);if(mode!=0)out[1][q.index]=T(0);return;}
+        if(!allowed(q.index)){out[0][q.index]=T(0);if(mode!=0)out[1][q.index]=T(0);if(cached){out[2][q.index]=T(0);out[3][q.index]=T(0);}return;}
         if(mode==0)out[0][q.index]=T(1)-sum.values[0];
-        else {out[0][q.index]=pow(sum.values[0],T(1)/T(D));out[1][q.index]=pow(sum.values[1],T(1)/T(D));}
+        else {out[0][q.index]=pow(sum.values[0],T(1)/T(D));out[1][q.index]=pow(sum.values[1],T(1)/T(D));
+            if(cached){out[2][q.index]=sum.values[0];out[3][q.index]=sum.values[1];}}
     }
 };
 struct Loader{const int32_t* kinds;int direction;
@@ -68,7 +69,7 @@ template<class Executor>struct Rows {
         Operator<T,D> op{};op.a=a;op.qm=ptr<T>(b.fields[0]);op.qrho=ptr<T>(b.fields[1]);op.rrho=ptr<T>(b.fields[2]);
         op.qids=ptr<int32_t>(b.fields[3]);op.rids=ptr<int32_t>(b.fields[4]);op.coeff=ptr<T>(b.fields[5]);
         op.segments=b.fields[5].defined()?b.fields[5].numel()/3:0;op.step=T(b.step);op.normalization=T(b.normalization);
-        op.mode=b.mode;op.weighted=b.weighted;op.tabulated=b.tabulated;
+        op.cached=b.outputs.size()==4;op.mode=b.mode;op.weighted=b.weighted;op.tabulated=b.tabulated;
         for(int k=0;k<int(b.outputs.size());++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();
         Executor{}(n,op,Loader{a.rkind,a.direction},a,launch,b.grid,b.width,b.radius);
     }

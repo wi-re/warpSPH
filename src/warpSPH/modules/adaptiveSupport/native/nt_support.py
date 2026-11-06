@@ -1,4 +1,4 @@
-"""Adaptive-support primals on native CSR/owned-row traversal."""
+"""Adaptive support on native CSR/grid traversal; Owen moments include AD."""
 from dataclasses import replace
 import torch
 from warpSPHCore import CompactHashMap
@@ -15,16 +15,22 @@ def _launch(ctx,e,mode):
     weighted=bool(e.get('weighted',False));tabulated=bool(e.get('tabulated',False))
     fields=[q.masses if weighted else None,q.densities if mode==0 or weighted else None,
         r.densities if weighted else None,e.get('queryIds'),e.get('referenceIds'),e.get('gradientCoefficients')]
-    check_execution(*fields, r.masses if mode==0 or weighted else None)
+    if mode==0:check_execution(*fields,r.masses)
     fields=[x.contiguous() if x is not None else None for x in fields]
-    g=prepare_geometry(q,r,ctx.domain)
-    grid,width,radius=borrow_grid(ctx.adjacency)
-    a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,ctx.adjacency)
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode==1,allow_forward=mode==1)
+    grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=mode==1,allow_forward=mode==1)
+    a=None if grid or (mode==1 and ctx.adjacency is None) else prepare_adjacency(q,r,ctx.domain,ctx.properties,ctx.adjacency)
     inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     normalization=1.
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
+    if mode==1:
+        from .nt_support_ad import Options,moments
+        options=Options(weighted,tabulated,float(e.get('gradientStep',1.)),normalization,
+            ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,
+            width,radius,len(grid))
+        return moments(options,inputs,fields,grid)
     result=build().support_moments(inputs,fields,mode,weighted,tabulated,float(e.get('gradientStep',1.)),normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,grid,width,radius)
     return result[0] if mode==0 else tuple(result)
 

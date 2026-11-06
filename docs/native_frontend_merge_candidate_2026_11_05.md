@@ -5,7 +5,8 @@ is outstanding. The user requires each operator's reference-supported primal,
 backward/VJP and JVP paths and tests before advancing. The historical candidate
 assessment below covers native primals; it does not satisfy this completion gate.
 The fused Owen lookup/update/clamp now passes its local derivative contracts;
-support moments and other native derivative gaps remain required work, visible in
+Owen moments also pass their inherited first-order contract and add native JVP.
+Grad-h omega and other native derivative gaps remain required work, visible in
 [the progress tracker](../NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
 
 Implementation checkpoint: **merge candidate for the documented native primal
