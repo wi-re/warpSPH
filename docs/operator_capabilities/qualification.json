@@ -2530,7 +2530,7 @@
         }
       },
       "higher": "Complete within inherited first-order contract. Warp taped reverse is detached with create_graph=True; functional and legacy batched transforms and row-chunk AD are not reference-supported. Warp explicit JVP restricts CRK/support/unused roles; native additionally supports classic duals, periodic-bound tangents and CRK-coefficient JVPs. Separate reference reverse/analytic conventions at rounded origin clamps, max-support ties and singular nonfinites are retained; gradcheck uses differentiable fixtures.",
-      "notes": "All 15 kernels, six support enums and every direction; plain mass/density or explicit-volume weighting, query CRK A/B, geometry, fields and periodic bounds. Arbitrary nonempty packed field axes are normalized into supported native launch blocks. Torch reverse uses deterministic CSR/CSC ownership without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, calibration, Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter/accumulation ABI, with all-kernel adjoints and no JVP/correction API. C++/CUDA JVP cells describe compiled products exposed through Torch. Simulation qualification is primal only.",
+      "notes": "All 15 kernels, six support enums and every direction; plain mass/density or explicit-volume weighting, query CRK A/B, geometry, fields and periodic bounds. Arbitrary nonempty packed field axes are normalized into supported native launch blocks. Torch reverse uses deterministic CSR/CSC ownership without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, calibration, Warp-grid rebuilding and fixed-CSR capture/replay are checked. Standalone C++ retains its uncorrected scalar/vector/matrix scatter/accumulation ABI, with all-kernel adjoints and no JVP/correction API. C++/CUDA JVP cells describe compiled products exposed through Torch. Simulation qualification is primal only. Shared volume-boundary regression also checks unequal-population query-volume fallback and unread query-volume zero products.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2647,6 +2647,24 @@
             "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps"
           ],
           "scope": "Three accepted pressure-entropy PESPH Sod steps using NonlocalThermal and ThermalEnergy initialization. Interpolation calls counted inside steps and isolated Warp controls match CPU/GPU FP32/FP64. Other frontend components remain native; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_gradient_contract.py::test_query_volume_fallback_and_unread_volume"
+          ],
+          "scope": "Gradient and interpolation with unequal query/reference populations: primal/reverse query-volume fallback and unread-volume zero products. Native explicit JVP aliases are checked against linearity and the equivalent supported Warp reference-volume role; Warp public query-volume JVP is unsupported."
         }
       ]
     },
@@ -2661,8 +2679,16 @@
       ],
       "native_sources": [
         "coreOperations/native/nt_gradient.py",
-        "native/_autograd.py",
-        "native/_differential.py"
+        "coreOperations/native/nt_gradient_backward.py",
+        "coreOperations/native/nt_corrected.py",
+        "coreOperations/native/nt_jvp.py",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/csrc/kernels/gradient_shape.h",
+        "native/csrc/kernels/warp_derivatives.h",
+        "native/csrc/execution/sphFields.h",
+        "native/csrc/execution/adjointTraversal.h",
+        "native/csrc/runtime/api.cpp"
       ],
       "support": {
         "warp": {
@@ -2673,50 +2699,35 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Ordinary reverse is first-order. Explicit JVP APIs have their own geometry/field contracts; functional transforms are not blanket supported.",
-      "notes": "Native moving geometry requires qualified smooth kernels. Uncorrected reverse scatter rejects strict deterministic mode; corrected paths have their own topology policy.",
+      "higher": "Complete within inherited first-order scope. Warp custom gradient adjoints use their regularized Hessian at self/tiny pairs; native preserves raw spline cancellation, singular nonfinites and separate max-support reverse/JVP ties. Taped reverse is detached with create_graph=True; functional/legacy batched transforms and row-chunk AD remain unsupported reference contracts. Warp explicit JVP supports CRK/renormalization but restricts grad-h, query-volume and support roles; native additionally supports classic duals, omega/bound products and query-volume aliases. Explicit native API has no omega-tangent argument. Gradcheck uses differentiable fixtures.",
+      "notes": "All 15 kernels, six support enums, every direction and all four gradient schemes. Products include geometry/bounds, fields, mass/density or explicit volumes, symmetric query density, query CRK A/B/gradA/gradB, reference omega and renormalization. Arbitrary packed fields use bounded native blocks. Torch reverse is deterministic CSR/CSC without floating atomics. Noncontiguous inputs/search, aliases, sparse/empty CSR, grid rebuilding, calibration and fixed-CSR capture/replay are checked. Unequal-population query-volume fallback and unused query-volume zero products are preserved. Standalone C++ exposes uncorrected scalar/vector/matrix adjoints for all kernels through its scatter API; matrix JVP cells describe compiled products orchestrated through Torch. Simulation evidence is primal only.",
       "evidence": [
-        {
-          "tier": "toy",
-          "backends": [
-            "cpp",
-            "cuda"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
-          ]
-        },
         {
           "tier": "gradcheck",
           "backends": [
-            "cpp",
-            "cuda"
+            "warp"
           ],
           "modes": [
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck"
+            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_gradient_native.py]"
           ]
         },
         {
-          "tier": "toy",
+          "tier": "gradcheck",
           "backends": [
             "cpp",
             "cuda"
@@ -2727,49 +2738,116 @@
             "jvp"
           ],
           "tests": [
-            "core:tests/native/torch/test_autograd.py",
-            "core:tests/native/torch/test_derivative_api.py"
+            "core:tests/native/torch/test_gradient_contract.py::test_all_kernel_reverse_and_forward_gradcheck"
           ],
-          "scope": ""
+          "scope": "Actual FP64 reverse/forward gradcheck for every kernel in plain and fully corrected gradient maps, rotating dimensions, supports, schemes and packed widths."
         },
         {
-          "tier": "gradcheck",
+          "tier": "toy",
           "backends": [
-            "warp"
+            "cpp",
+            "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_gradient_contract.py::test_joint_products_match_independent_equation",
+            "core:tests/native/torch/test_gradient_contract.py::test_three_step_gradient_feedback_products",
+            "core:tests/native/torch/test_gradient_contract.py::test_explicit_joint_corrected_jvp"
+          ],
+          "scope": "Independent equations, scalar backward, weighted VJP, complete correction products, explicit/classic-dual JVPs and three-step geometry feedback. Toy AD, not physical simulation."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
             "backward",
             "vjp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_gradient_native.py]"
-          ]
+            "core:tests/parity/test_gradient_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_gradient_contract.py::test_support_and_direction_contracts",
+            "core:tests/parity/test_gradient_contract.py::test_boundary_products_and_registered_adjoint",
+            "core:tests/parity/test_gradient_contract.py::test_calibration_grid_and_first_order_scope",
+            "core:tests/parity/test_gradient_contract.py::test_packed_field_shape_and_reverse_parity"
+          ],
+          "scope": "CPU/GPU FP32/FP64 parity for every kernel, plain/corrected 1D\u20133D scalar fields, supports, direction masks, packed axes, calibration/grid execution and six origin/cutoff/tie controls. The B8 near-origin GPU contraction residual is explicitly checked."
         },
         {
           "tier": "toy",
           "backends": [
-            "warp"
-          ],
-          "modes": [
-            "primal"
-          ],
-          "tests": [
-            "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_gradient_native.py]"
-          ],
-          "scope": "Small FP64 canary fixtures, not a simulation."
-        },
-        {
-          "tier": "toy",
-          "backends": [
-            "warp"
+            "warp",
+            "cpp",
+            "cuda"
           ],
           "modes": [
             "jvp"
           ],
           "tests": [
-            "core:tests/warp/operations/test_forward_mode_geometry_jvp_gradient.py"
+            "core:tests/parity/test_gradient_contract.py::test_all_kernel_values_and_reverse_products",
+            "core:tests/parity/test_gradient_contract.py::test_boundary_products_and_registered_adjoint",
+            "core:tests/parity/test_gradient_contract.py::test_corrected_explicit_jvp_products"
           ],
-          "scope": "Standing explicit geometry/combined JVP identities on CPU; not a torch.func compatibility claim."
+          "scope": "Reference analytic gradient JVP including CRK/renormalization, volume and geometry roles; direct helper covers support boundaries beyond the public dispatcher. No unsupported grad-h/functional-transform claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "core:tests/native/standalone/test_standalone.py::test_standalone_gradient_all_kernel_products",
+            "core:tests/parity/test_gradient_contract.py::test_boundary_products_and_registered_adjoint"
+          ],
+          "scope": "All-kernel framework-free ABI and raw registered adjoint controls. No standalone correction/JVP API or deterministic-scatter claim."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps"
+          ],
+          "scope": "Three accepted Inutsuka Sod steps count gradient dispatch inside the step and match an isolated Warp-gradient control on CPU/GPU FP32/FP64. Other frontend operators remain native; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_gradient_contract.py::test_query_volume_fallback_and_unread_volume"
+          ],
+          "scope": "Gradient and interpolation with unequal query/reference populations: primal/reverse query-volume fallback and unread-volume zero products. Native explicit JVP aliases are checked against linearity and the equivalent supported Warp reference-volume role; Warp public query-volume JVP is unsupported."
         }
       ]
     },
