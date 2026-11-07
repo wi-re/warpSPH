@@ -62,7 +62,7 @@ def _products(ctx,e,mode):
         e.get('queryGradRhoL') if mode==0 and scheme in (0,3,5) else None,e.get('referenceGradRhoL') if mode==0 and scheme in (0,3,5) else None,
         e.get('queryField') if mode==0 and e['useField'] else None,e.get('referenceField') if mode==0 and e['useField'] else None,e.get('queryVelocities') if mode==1 else None,e.get('referenceVelocities') if mode==1 else None,
         e.get('queryGravity') if mode==0 and scheme==7 else None,None,None]
-    check_execution(*fields,allow_reverse=True,allow_forward=True)
+    check_execution(r.masses,*fields,allow_reverse=True,allow_forward=True)
     geometry=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True);adjacency=ctx.adjacency
     if adjacency is None:
         from warpSPHCore.radiusSearch import buildCompactHashMap

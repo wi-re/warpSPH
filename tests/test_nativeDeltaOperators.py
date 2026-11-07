@@ -78,3 +78,13 @@ def test_explicit_native_density_accepts_derivatives(monkeypatch):
     y=computeDensityDiffusionDeltaSPH(**common,densityScheme=DensityDiffusionScheme.densityOnly)
     g,=torch.autograd.grad(y.sum(),ctx.query.densities)
     assert g.isfinite().all() and g.count_nonzero()
+
+
+@pytest.mark.parametrize('mode',[0,1])
+def test_reference_mass_metadata(monkeypatch,mode):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e,common=inputs(2,2)
+    for bad in (ctx.reference.masses[:-1],ctx.reference.masses.to(torch.int32)):
+        ref=replace(ctx.reference,masses=bad);args={**common,'referenceParticles':ref}
+        with pytest.raises(RuntimeError,match='reference masses'):
+            if mode==0:computeDensityDiffusionDeltaSPH(**args,densityScheme=DensityDiffusionScheme.densityOnly)
+            else:computeVelocityDiffusionDeltaSPH(**args,queryVelocities=e['queryVelocities'],referenceVelocities=e['referenceVelocities'])

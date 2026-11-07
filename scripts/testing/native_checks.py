@@ -10,11 +10,16 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'conductivity': ['tests/test_nativeConductivityAD.py','tests/test_nativeConductivitySimulation.py',
+        'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',
+        'tests/test_nativeDissipationOperators.py::test_conduction_scale_matches_pair_oracle_and_conserves_heat'],
     'delta_viscosity': ['tests/test_nativeDeltaViscosityAD.py','tests/test_nativeDeltaViscositySimulation.py',
-        'tests/test_nativeDeltaOperators.py::test_velocity_branches_and_corrections'],
+        'tests/test_nativeDeltaOperators.py::test_velocity_branches_and_corrections',
+        'tests/test_nativeDeltaOperators.py::test_reference_mass_metadata[1]'],
     'delta_density': ['tests/test_nativeDeltaDensityAD.py','tests/test_nativeDeltaDensitySimulation.py',
         'tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields',
-        'tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives'],
+        'tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives',
+        'tests/test_nativeDeltaOperators.py::test_reference_mass_metadata[0]'],
     'rhentropy': ['tests/test_nativeReadHayfieldEntropy.py','tests/test_nativeReadHayfieldEntropySimulation.py',
         'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
         'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum'],
@@ -60,7 +65,8 @@ ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
                        'test_contact_boundaries_and_zero_gate_derivatives',
                        'test_first_found_and_fallback_branches',
                        'test_early_continues_and_zero_factor_derivatives',
-                       'test_clamps_zero_factors_and_morris_override'}
+                       'test_clamps_zero_factors_and_morris_override',
+                       'test_branch_boundaries_and_live_zero_factors'}
 
 
 def coverage_rows(rows, tier):

@@ -13,6 +13,7 @@ Tensors prepare(const OptionalTensors& geometry,const OptionalTensors& fields,co
     auto t=grid::prepare(input,support,direction,grid,width,radius);
     Tensors f;for(const auto& v:fields)f.push_back(v?*v:Tensor{});
     const auto& x=t[QX];const auto n=x.size(0),nr=t[RX].size(0),D=x.size(1);
+    vector(t[MASS],x,x.scalar_type(),nr,"reference masses");
     vector(f[QRHO],x,x.scalar_type(),n,"query densities");vector(f[RRHO],x,x.scalar_type(),nr,"reference densities");
     auto scalar=[&](int k,int64_t count,bool optional=false,bool broadcast=false) {
         if(optional&&!f[k].defined())return;

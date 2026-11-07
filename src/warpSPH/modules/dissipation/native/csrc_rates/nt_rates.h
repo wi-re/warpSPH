@@ -12,6 +12,7 @@ namespace sph_native::frontend::dissipation {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QVEL,RVEL,QCS,RCS,QALPHA,RALPHA,QP,RP,QENERGY,RENERGY,QJAC,RJAC,QBALS,RBALS,QSTATE,RSTATE,FIELDS};
 struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization,conductivity_scale;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
 struct Buffers{Tensors fields;Tensor output;RateParameters p;};
+template<class S>SPH_HD S conduction_pair(S volume,S signal,S ui,S uj,S laplacian){return -S(.5)*volume*signal*(uj-ui)*laplacian;}
 template<class T,int D>SPH_HD T taper(const T (&dx)[D],T hi,T hj,T crit,T fold){return reconstruction::close_pair_taper(dx,hi,hj,crit,fold);}
 template<class T,int D>SPH_HD T pair_phi(const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T crit,T fold,int limiter){return reconstruction::pair_phi<T,D>(ji,jj,dx,hi,hj,crit,fold,limiter);}
 template<class T,int D>SPH_HD void pair_velocity(const T* vi,const T* vj,const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T bi,T bj,const RateParameters& p,T (&out)[D]){
@@ -57,7 +58,7 @@ template<class T,int D>struct Operator{
   const T den=radius+T(1e-14)*q.h;
   if(p.mode==0)for(int d=0;d<D;++d)out.values[d]+=volume*value*gradient[d]*(ux/den);
   else{T laplacian=T(0);for(int d=0;d<D;++d)laplacian+=gradient[d]*(dx[d]/den);
-   if(p.mode==2)out.values[0]+=-T(.5)*volume*value*(f[RENERGY][j]-f[QENERGY][i])*laplacian;
+   if(p.mode==2)out.values[0]+=conduction_pair(volume,value,f[QP]?f[QENERGY][i]:T(0),f[RENERGY][j],laplacian);
    else{const T raw=rawux/den;const T product=p.velocity_policy?-ux/den*raw:raw*raw;out.values[0]+=-T(.5)*volume*value*product*laplacian;}
   }
  }
