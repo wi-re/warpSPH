@@ -2339,7 +2339,10 @@
         "modules/reconstruction/diagnostics.py"
       ],
       "native_sources": [
-        "modules/util/native/nt_util.py"
+        "modules/util/native/nt_util.py",
+        "modules/util/native/nt_phi_ad.py",
+        "modules/util/native/csrc_rows/nt_phi_products.h",
+        "modules/reconstruction/native/csrc_pair/nt_limiter.h"
       ],
       "support": {
         "warp": {
@@ -2350,19 +2353,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Warp diagnostic launches and converts arrays without an autograd wrapper; native adapter is forward only.",
+      "higher": "Native first-order reverse and classic-forward extensions on fixed CSR topology. Public Warp diagnostic remains unwrapped and has no AD registration. Corrected public gradient composition retains shared Torch spectral inverse AD; raw zero dependency is shared Torch. General functional transforms, higher products and shared row-chunk AD/capture are not claimed.",
+      "notes": "Pair-local native trace and dual products reuse the shared limiter/taper algebra. Scalar and weighted VJPs match a separately taped actual Warp pair kernel; independent Torch equations, six actual FP64 reverse/forward gradchecks per device, guarded slopes/ties/Balsara power, periodic bounds, aliases, empty/duplicate/strided CSR, deterministic repeats, version guards, implicit CSR/hashmap compatibility and three captures pass. Public gradient/Balsara composition is qualified. Linear and Raw return zero derivatives without reading unused values. Existing owned-row and directly affected dissipation primal controls pass. Helper evidence does not close downstream dissipation or Godunov AD.",
       "evidence": [
         {
           "tier": "toy",
@@ -2376,6 +2379,59 @@
           ],
           "tests": [
             "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows"
+          ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+            "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp"
           ]
         }
       ]

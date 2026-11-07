@@ -93,7 +93,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Pressure projection | frontend / sampledGravity | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / wallGradient | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Reconstruction | frontend / Gradient correction moment M | yes 🟧T / declared? / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
-| Reconstruction | frontend / Mean pair limiter diagnostic | yes 🟧T / unsupported / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Reconstruction | frontend / Mean pair limiter diagnostic | yes 🟧T / unsupported / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Shifting | frontend / Sample delta-shift wrapper | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / deltaShiftRaw | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / implicitShifting | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `2e107320d3ebf846029efee3b77c9c3eb7dd66b7` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `2361c9b3b95dc270af8114761eb3a6258f15335d` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

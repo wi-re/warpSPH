@@ -1,3 +1,23 @@
+## Active operator checkpoint — mean pair limiter complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations, Liu, MDBC and correction moment M | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Mean pair limiter diagnostic | Complete | Native first-order reverse/JVP extensions. FP64 CPU 117 + 3 CUDA skips / GPU 120; FP32 routine CPU 26 + 5 skips / GPU 28 + 3 FP64 skips. Six actual gradchecks/device, taped Warp helper control, independent equations, public gradient/Balsara composition and three captures pass. |
+| Focused mean-limiter selection | Complete | 31 routine / 120 owner / 176 opt-in exhaustive collected; exhaustive campaign not executed. |
+| Remaining shared reconstruction / Riemann | **NEXT** | Qualify pair-state/velocity and star-state helper products through maintained consumers; do not infer consumer AD from helper evidence. |
+| Shock capturing and later families | Queued | Continue individual operators in the dependency order below. |
+
+Implementation **2361c9b**, immutable evidence
+`native-frontend-reconstruction-phi-ad-20261107-r1`. Public Warp diagnostic
+remains primal-only: a separate tape around its actual pair kernel supplies the
+helper reverse control. Native deterministic reductions, sparse/duplicate/empty
+and strided inputs, topology/version guards, periodic bounds and legacy implicit
+CSR/hashmap preparation qualify. Corrected gradients retain shared Torch
+spectral AD; Raw's zero dependency is shared Torch. No higher-product, general
+functional-transform, row-chunk AD/capture or downstream consumer AD claim.
+**38 wider frontend rows still miss native AD.**
+
 ## Active operator checkpoint — reconstruction moment complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -12,7 +32,7 @@ Evidence `native-frontend-reconstruction-matrix-ad-20261107-r1` retains exact
 selections, source pins and reproduction commands. No new numerical kernel or
 core change was needed. Corrected-gradient composition retains the shared Torch
 selected spectral-inverse AD route, which is explicit rather than called native.
-**39 wider frontend rows still miss native AD.** The broad shock family remains
+**39 wider frontend rows still miss native AD at that checkpoint.** The broad shock family remains
 open; only the exact correction-moment row is qualified by this checkpoint.
 
 ## Active operator checkpoint — MDBC complete, 7 November 2026

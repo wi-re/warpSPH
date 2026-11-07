@@ -9,8 +9,8 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "2e107320d3ebf846029efee3b77c9c3eb7dd66b7",
-      "implementation_tree_sha256": "be83552196b81ae2437dd5127b4df06e5cac506e616f76d789d8b6e394138d1c"
+      "commit": "2361c9b3b95dc270af8114761eb3a6258f15335d",
+      "implementation_tree_sha256": "ab8b5c1e0e3299fd822489074a1f35ad25fabadff2943c54483af69fa0fb00c6"
     },
     "core": {
       "root": "/tmp/warpsph-native-frontend-core",
@@ -2676,7 +2676,7 @@
       "kind": "wp.kernel",
       "line": 32,
       "end_line": 54,
-      "source_sha256": "9946d2cf9ba483e50889658214022acc7f85b73b7de7cc0a6da62a9578b6b68f",
+      "source_sha256": "0e0cfa2cc743b7ac8c81464b6d5df87adf5bcf22a567ab4aeb2f27a184371bbb",
       "backward_disabled": false,
       "owners": [
         "frontend.reconstruction.phi"
@@ -174871,6 +174871,46 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -174912,6 +174952,26 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -174950,6 +175010,26 @@
                       {
                         "test": "frontend:tests/test_nativeDissipationOperators.py",
                         "passed": 98
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
                       }
                     ],
                     "scope": ""
@@ -175025,6 +175105,46 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -175066,6 +175186,26 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -175104,6 +175244,26 @@
                       {
                         "test": "frontend:tests/test_nativeDissipationOperators.py",
                         "passed": 98
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
                       }
                     ],
                     "scope": ""
@@ -175179,6 +175339,46 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -175220,6 +175420,26 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -175258,6 +175478,26 @@
                       {
                         "test": "frontend:tests/test_nativeDissipationOperators.py",
                         "passed": 98
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 43
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeDissipationOperators.py",
+                        "passed": 8
                       }
                     ],
                     "scope": ""
@@ -185187,7 +185427,10 @@
       "category": "Reconstruction",
       "name": "Mean pair limiter diagnostic",
       "native_sources": [
-        "modules/util/native/nt_util.py"
+        "modules/util/native/nt_util.py",
+        "modules/util/native/nt_phi_ad.py",
+        "modules/util/native/csrc_rows/nt_phi_products.h",
+        "modules/reconstruction/native/csrc_pair/nt_limiter.h"
       ],
       "support": {
         "warp": {
@@ -185257,6 +185500,46 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -185318,28 +185601,402 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 28
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 24
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
             ]
           },
           "backward_vjp": {
-            "state": "missing",
-            "checks": [],
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck"
+              },
+              {
+                "tier": "toy"
+              }
+            ],
             "components": {
               "backward": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cpu-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cpu-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 28
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 24
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cpu32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               },
               "vjp": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cpu-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cpu-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 28
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 24
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cpu32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
           "jvp": {
-            "state": "missing",
-            "checks": []
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                        "passed": 6
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 28
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 24
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              }
+            ]
           }
         },
         "cuda": {
@@ -185379,33 +186036,511 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 28
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 24
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                        "passed": 3
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
             ]
           },
           "backward_vjp": {
-            "state": "missing",
-            "checks": [],
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck"
+              },
+              {
+                "tier": "toy"
+              }
+            ],
             "components": {
               "backward": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 28
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 24
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cuda32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                            "passed": 3
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cuda32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                            "passed": 2
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               },
               "vjp": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 28
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 24
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cuda32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "reconstruction-phi-owner-cuda-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                            "passed": 3
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "reconstruction-phi-routine-cuda32-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                            "passed": 2
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
           "jvp": {
-            "state": "missing",
-            "checks": []
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck",
+                        "passed": 6
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 28
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 24
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                        "passed": 3
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              }
+            ]
           }
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Warp diagnostic launches and converts arrays without an autograd wrapper; native adapter is forward only.",
+      "higher": "Native first-order reverse and classic-forward extensions on fixed CSR topology. Public Warp diagnostic remains unwrapped and has no AD registration. Corrected public gradient composition retains shared Torch spectral inverse AD; raw zero dependency is shared Torch. General functional transforms, higher products and shared row-chunk AD/capture are not claimed.",
+      "notes": "Pair-local native trace and dual products reuse the shared limiter/taper algebra. Scalar and weighted VJPs match a separately taped actual Warp pair kernel; independent Torch equations, six actual FP64 reverse/forward gradchecks per device, guarded slopes/ties/Balsara power, periodic bounds, aliases, empty/duplicate/strided CSR, deterministic repeats, version guards, implicit CSR/hashmap compatibility and three captures pass. Public gradient/Balsara composition is qualified. Linear and Raw return zero derivatives without reading unused values. Existing owned-row and directly affected dissipation primal controls pass. Helper evidence does not close downstream dissipation or Godunov AD.",
       "sources": [
         "modules/reconstruction/diagnostics.py"
       ],
@@ -189886,6 +191021,46 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -189947,6 +191122,26 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cpu-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cpu32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -190005,6 +191200,26 @@
                       {
                         "test": "frontend:tests/test_nativeUtilityOperators.py",
                         "passed": 25
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-owner-cuda-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "reconstruction-phi-routine-cuda32-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeUtilityOperators.py",
+                        "passed": 2
                       }
                     ],
                     "scope": ""
@@ -278466,6 +279681,2204 @@
           },
           {
             "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "reconstruction-phi-owner-cpu-r2",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-phi-ad-20261107-r1/receipt.json",
+        "source_commit": "2361c9b3b95dc270af8114761eb3a6258f15335d",
+        "junit_sha256": "343add9dbf22bc37b546fbc4f499251c4d2a558cab5e3face05fdff71b9b6fd7",
+        "totals": {
+          "passed": 117,
+          "failed": 0,
+          "skipped": 3,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-4-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-4-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[2]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[2-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[2-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "reconstruction-phi-owner-cuda-r2",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-phi-ad-20261107-r1/receipt.json",
+        "source_commit": "2361c9b3b95dc270af8114761eb3a6258f15335d",
+        "junit_sha256": "ef3567ecfcddd89c49c18e22a9cf54e0a0898020144a48ad15b2ada95f045e66",
+        "totals": {
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[1-4-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[2-4-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[3-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[4-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[5-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[1-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-tiny]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-opposed]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-tie]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-bzero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-coincident]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-threshold]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[2-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[2-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "reconstruction-phi-routine-cpu32-r2",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-phi-ad-20261107-r1/receipt.json",
+        "source_commit": "2361c9b3b95dc270af8114761eb3a6258f15335d",
+        "junit_sha256": "8932d2245a07704c61b69a5fba527ef2334405cbaf2da55208621c6bfb4a2e3c",
+        "totals": {
+          "passed": 26,
+          "failed": 0,
+          "skipped": 5,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "reconstruction-phi-routine-cuda32-r2",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-phi-ad-20261107-r1/receipt.json",
+        "source_commit": "2361c9b3b95dc270af8114761eb3a6258f15335d",
+        "junit_sha256": "1dc02dc2663c4b94e9f4f0c1ea5ee0d3e17c79904717bd7d4a559c6dfa2971dc",
+        "totals": {
+          "passed": 28,
+          "failed": 0,
+          "skipped": 3,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-1-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[0-4-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_policies_limiters_scalar_weighted_reverse_and_jvp[6-1-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[0-3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_actual_reverse_forward_gradcheck[2-1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[0-outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_branch_guards_and_ties[5-zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_sparse_strided_determinism_and_topology[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_raw_zero_and_linear_shortcuts",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[1-True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_public_gradient_balsara_composition[3-False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[False]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_empty_rows_and_input_version_guard[True]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeReconstructionPhi.py::test_implicit_csr_and_existing_hashmap_input",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1.0-native]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle[1000000.0-warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[warp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum[native]",
             "passed": 1,
             "failed": 0,
             "skipped": 0,

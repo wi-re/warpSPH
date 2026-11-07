@@ -29,6 +29,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Liu assembly + directly affected boundary/solve/grid checks | 43 | 80 | 116 |
 | MDBC contact + directly affected boundary/impulse checks | 41 | 78 | 78 |
 | Reconstruction correction moment + gradient composition | 26 | 59 | 65 |
+| Mean pair limiter + public composition + affected dissipation primals | 31 | 120 | 176 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -113,3 +114,11 @@ Evidence: `native-frontend-test-selection-20261107-r1` under the external core
 experiments root, containing the raw validation, node manifests, audit summaries,
 source pins/hashes and selector snapshot. Earlier archives were read, preserved
 and not rewritten. The core source checkpoint remains 1ee8d54.
+
+Mean-limiter owner (`--owner reconstruction_phi`) qualifies native first-order
+extensions; the public Warp diagnostic is unwrapped, and only a separate tape
+around its actual pair kernel is a reverse control. Final FP64 CPU 117 + 3 CUDA
+skips / GPU 120, FP32 routine CPU 26 + 5 skips / GPU 28 + 3 FP64-only skips.
+Its 176-case exhaustive campaign was collected, not executed; the initial
+isolated 120-case diagnostic smoke was retained. Evidence
+`native-frontend-reconstruction-phi-ad-20261107-r1` includes all runs and pins.

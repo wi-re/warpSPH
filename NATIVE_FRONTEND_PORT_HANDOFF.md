@@ -53,16 +53,20 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Liu | Complete | FP64 CPU 77 + 3 CUDA skips / GPU 80; latest FP32 routine CPU 41 + 2 skips / GPU 43. Independent equations, actual gradchecks, public MLS solve, grids and three captures pass. |
 | MDBC | Just completed | FP64 CPU 75 + 3 CUDA skips / GPU 78; FP32 routine CPU 39 + 2 skips / GPU 41. Six actual gradchecks/device, scalar/weighted reverse, native JVP, public impulse composition, metadata/alias/empty and three captures pass. |
 | Reconstruction correction moment M | Complete | Covariance reuse; FP64 CPU 56 + 3 CUDA skips / GPU 59; FP32 routine CPU 24 + 2 skips / GPU 26. Corrected-gradient composition and three captures pass. |
-| Reconstruction mean pair limiter | **NEXT** | Native diagnostic VJP/JVP extensions, then remaining reconstruction helpers and their public consumers. |
+| Reconstruction mean pair limiter | Complete | FP64 CPU 117 + 3 CUDA skips / GPU 120; FP32 routine CPU 26 + 5 skips / GPU 28 + 3 FP64-only skips. Six actual gradchecks/device, public gradient/Balsara composition, topology/empty/determinism and three captures pass. |
+| Remaining reconstruction / Riemann | **NEXT** | Qualify pair-state/velocity and star-state helper products through maintained public consumers; helper checks do not close whole consumer AD. |
 
-**Foundations 13/13; zero native core partial rows; 39 wider frontend rows still
+**Foundations 13/13; zero native core partial rows; 38 wider frontend rows still
 missing native AD.** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
-Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**. Completed evidence
+Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
+**2e10732**, mean pair limiter **2361c9b**. Mean-limiter evidence is
+`native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
+31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
 failed checks and probes. No earlier archive was overwritten. The active phase
 table and recommended later dependency order are in the detailed plan. Send the
