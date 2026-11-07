@@ -59,7 +59,12 @@ def computePairPhiMean(system, simulationConfig, diffusionParams) -> torch.Tenso
     st, adj = system.state, system.adjacency
     n = st.positions.shape[0]
     if diffusionParams.velocityPairPolicy == VelocityPairPolicy.Raw.value:
-        return torch.zeros(n, dtype=st.positions.dtype, device=st.positions.device)
+        result=torch.zeros(n, dtype=st.positions.dtype, device=st.positions.device)
+        from ...native import backend
+        if backend()=='native':
+            from ..adaptiveSupport.native.nt_support import _unused_gradients
+            result=_unused_gradients(result,(st.positions,st.supports,st.masses,st.densities,getattr(st,'velocities',None),simulationConfig.domain))
+        return result
     params, grad, B = reconstructionInputs(st, simulationConfig, diffusionParams, adj)
     if B is None:
         B = torch.zeros_like(st.supports)

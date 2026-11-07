@@ -29,7 +29,19 @@ def _sum(ctx,e):
     from .nt_sum import launch
     return launch(ctx,e)
 def _distribution(ctx,e):return _launch(ctx,e,2)
-def _phi(ctx,e):return _launch(ctx,e,3)
+def _phi(ctx,e):
+    from .nt_phi_ad import Options,apply
+    from warpSPHCore.native._topology import CSRTopology
+    from ...adaptiveSupport.native.nt_support import _unused_gradients
+    q=ctx.query;r=q if ctx.reference is None else ctx.reference
+    geometry=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True)
+    adjacency=prepare_adjacency(q,r,ctx.domain,ctx.properties,None if isinstance(ctx.adjacency,CompactHashMap) else ctx.adjacency)
+    fields=[None,None,None,e['jacobian'],e['balsara']]
+    check_execution(*fields,allow_reverse=True,allow_forward=True)
+    inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],adjacency.edgeOffsets,adjacency.numNeighbors,adjacency.paddedJ,None,None,None,None]
+    options=Options((1.,e['crit'],e['fold'],e['power']),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,e['policy'],e['limiter'],e['rowStart'],CSRTopology(adjacency))
+    result=apply(options,inputs,fields)
+    return _unused_gradients(result,(q,r,getattr(q,'velocities',None),getattr(r,'velocities',None)),used=(*inputs,*fields))
 
 
 def _sum_output(ctx,e):

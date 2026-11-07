@@ -10,6 +10,11 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'reconstruction_phi': ['tests/test_nativeReconstructionPhi.py',
+        'tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows',
+        'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
+        'tests/test_nativeDissipationOperators.py::test_moving_frame_reconstruction_matches_pair_force_and_heat_oracle',
+        'tests/test_nativeDissipationOperators.py::test_large_finite_midpoint_corrections_do_not_overflow_the_pair_sum'],
     'reconstruction_matrix': ['tests/test_nativeReconstructionMatrix.py',
         'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
         'tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree',

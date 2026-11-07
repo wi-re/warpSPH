@@ -7,20 +7,13 @@
 #include "../csrc_pi/nt_pi.h"
 #include "modules/crk/native/csrc_accel/nt_accel_pair.h"
 #include "modules/reconstruction/native/csrc_pair/nt_velocity.h"
+#include "modules/reconstruction/native/csrc_pair/nt_limiter.h"
 namespace sph_native::frontend::dissipation {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QVEL,RVEL,QCS,RCS,QALPHA,RALPHA,QP,RP,QENERGY,RENERGY,QJAC,RJAC,QBALS,RBALS,QSTATE,RSTATE,FIELDS};
 struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization,conductivity_scale;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
 struct Buffers{Tensors fields;Tensor output;RateParameters p;};
-template<class T,int D>SPH_HD T taper(const T (&dx)[D],T hi,T hj,T crit,T fold){
- T ei=T(0),ej=T(0);for(int d=0;d<D;++d){ei+=(dx[d]/hi)*(dx[d]/hi);ej+=(dx[d]/hj)*(dx[d]/hj);}
- const T eta=riemann::min(std::sqrt(ei),std::sqrt(ej));if(eta<crit){const T z=(eta-crit)/fold;return std::exp(-z*z);}return T(1);
-}
-template<class T,int D>SPH_HD T pair_phi(const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T crit,T fold,int limiter){
-  T gi=T(0),gj=T(0);for(int d=0;d<D;++d){T ci=T(0),cj=T(0);for(int c=0;c<D;++c){ci+=ji[d*D+c]*(T(.5)*dx[c]);cj+=jj[d*D+c]*(T(.5)*dx[c]);}gi+=ci*(T(.5)*dx[d]);gj+=cj*(T(.5)*dx[d]);}
-  const T ri=std::abs(gj)>T(1e-30)?gi/gj:T(1),rj=std::abs(gi)>T(1e-30)?gj/gi:T(1);
-  T phi=crk_force::limiter(riemann::min(ri,rj),limiter)*taper(dx,hi,hj,crit,fold);phi=riemann::max(riemann::min(phi,T(1)),T(0));
- return phi;
-}
+template<class T,int D>SPH_HD T taper(const T (&dx)[D],T hi,T hj,T crit,T fold){return reconstruction::close_pair_taper(dx,hi,hj,crit,fold);}
+template<class T,int D>SPH_HD T pair_phi(const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T crit,T fold,int limiter){return reconstruction::pair_phi<T,D>(ji,jj,dx,hi,hj,crit,fold,limiter);}
 template<class T,int D>SPH_HD void pair_velocity(const T* vi,const T* vj,const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T bi,T bj,const RateParameters& p,T (&out)[D]){
  for(int d=0;d<D;++d)out[d]=vi[d]-vj[d];if(p.velocity_policy==0)return;
  T phi=T(1);
