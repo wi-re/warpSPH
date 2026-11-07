@@ -1806,6 +1806,173 @@
       "expand_files": true
     },
     {
+      "id": "frontend.util.sum",
+      "repository": "frontend",
+      "category": "Utilities / reductions",
+      "name": "General neighbor sum",
+      "patterns": [
+        "modules/util/wp_sum.py"
+      ],
+      "native_sources": [
+        "modules/util/native/nt_sum.py",
+        "modules/util/native/nt_util.py",
+        "modules/util/native/csrc_sum/nt_sum.h",
+        "modules/util/native/csrc_sum/nt_sum.cpp",
+        "modules/util/native/csrc_sum/nt_sum.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim.",
+      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Foundations are complete; Liu/MDBC is NEXT.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+            "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck"
+          ],
+          "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_sumReferenceContract.py::test_reference_actual_field_gradcheck_and_scope"
+          ],
+          "scope": "45 actual FP64 Warp field reverse gradchecks/device across all kernels and scalar/vector/matrix fields. CUDA atomic reentrancy tolerance is 1e-12 only; numerical accuracy is unchanged. There is no Warp JVP registration.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+            "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+            "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+            "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+            "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+            "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+            "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension"
+          ],
+          "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+            "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+            "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+            "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+            "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+            "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights"
+          ],
+          "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda",
+            "warp"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeUtilityOperators.py::test_utility_warp_parity_and_rank",
+            "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation"
+          ],
+          "scope": "Existing utility primal and owned-row role controls remain qualified. Shared owned-row AD restrictions are unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse"
+          ],
+          "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps"
+          ],
+          "scope": "Positive sum calls inside every accepted color-field dam-break stage, isolated direct Warp/native dispatch and matching final fields, both devices/precisions. Primal only; no trajectories, simulation AD or timings."
+        }
+      ]
+    },
+    {
       "id": "frontend.family.util",
       "repository": "frontend",
       "category": "Utilities / reductions",
@@ -4742,7 +4909,7 @@
         }
       },
       "higher": "Complete native covariance contract. Both the explicit JVP and the tangent from ordinary forward AD support a detached first reverse. The earlier native first-order classic wrapper was a missing path and is replaced; ordinary primal reverse itself remains detached. 91 actual native FP64 product-reverse gradchecks and 30 actual public Warp helper gradchecks per device qualify; 45 additional gradchecks validate the test-only corrected Warp oracle, without claiming a public corrected Warp helper. Strict raw/corrected singular categories, expanded gamma(256) path bounds with absolute subnormal-denominator rounding, and separate 90-digit Spiky/viscosity oracles qualify. Four explicit-product capture/replay cases, sparse determinism, aliases, feedback and discrete ordinary counts pass. Full geometry products freeze bounds and reject second forward as in Warp. No general functional/batched or row-chunk AD claim. Ordinary classic-forward tangents now retain their reference-supported first reverse, including correction and direction dependencies. Packed ordinary tangents are a native extension checked by actual finite differences and Warp explicit field-only references; Warp ordinary packed bridge limitations remain explicit. Exactly-zero native directions retain the linear derivative, checked independently because Warp ordinary drops zero directions. Nonzero bound/omega-direction extensions retain their inherited native first-order route; no unsupported extension is relabeled as reference support.",
-      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are complete; CRK density is complete; polynomial moments/RHS is complete; general sum is NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
+      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are complete; CRK density is complete; polynomial moments/RHS is complete; general sum is complete; Liu/MDBC is NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -5284,7 +5451,7 @@
         }
       },
       "higher": "Ordinary moment reverse is detached, as in Warp. Ordinary Warp moments have no JVPSpec; native retains its existing first-order classic-dual extension, without claiming a reference ordinary-tangent reverse. The separate public Warp explicit moment JVP supports first reverse and native now implements it with compiled owned CSR/CSC reductions. Explicit bounds are frozen; second forward and higher reverse boundaries match Warp. The factor chain now retains create_graph=True through the shared Torch solve, with 45 full-rank native pipeline gradchecks and 15 reference pipeline gradchecks. Six moment capture/replay cases pass; full factor capture is limited by the same shared Torch pseudoinverse, independently reproduced in the primitive and pipeline. Pure-volume products use the linear moment map on dV at singular cutoffs; a literal full-geometry helper with inserted zero directions has extra unused 0*Inf paths and is not that oracle. No general functional/vmap or chunk AD claim.",
-      "notes": "Complete all-six-output moment contract and discrete admitted-edge counts: all 15 kernels, six ordinary support modes, ordinary backward/VJP and native classic JVP extension, explicit Scatter geometry/volume/direction JVP and its first reverse. Reference/query/absent-volume roles, calibration, ignored fields, sparse deterministic CSR/CSC, aliases, feedback and eager chunks qualify. Full-rank factor products retain their supported eager reverse. Six moment capture/replay cases pass. Full factor capture inherits the shared Torch pseudoinverse runtime failure, directly tested; no native capture guard was added. CRK density is complete; polynomial moments/RHS is complete; general sum is NEXT.",
+      "notes": "Complete all-six-output moment contract and discrete admitted-edge counts: all 15 kernels, six ordinary support modes, ordinary backward/VJP and native classic JVP extension, explicit Scatter geometry/volume/direction JVP and its first reverse. Reference/query/absent-volume roles, calibration, ignored fields, sparse deterministic CSR/CSC, aliases, feedback and eager chunks qualify. Full-rank factor products retain their supported eager reverse. Six moment capture/replay cases pass. Full factor capture inherits the shared Torch pseudoinverse runtime failure, directly tested; no native capture guard was added. CRK density is complete; polynomial moments/RHS is complete; general sum is complete; Liu/MDBC is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -5510,7 +5677,7 @@
         }
       },
       "higher": "Warp ordinary density reverse detaches with create_graph=True and has no JVPSpec or explicit density JVP helper. Native preserves its existing first-order classic-dual extension, now across all kernels; no native reverse-over-classic-JVP claim is invented. Supplied-coefficient density primal/reverse/native duals have three passing fixed-CSR capture cases. The complete volume/moments/coefficient/density chain has actual native reverse and forward gradchecks for every kernel and scalar/weighted Warp parity; full factor capture retains the shared Torch pseudoinverse limitation documented at the moment checkpoint. Query-only coefficients, volume fallbacks, ignored flags and absent unused-state native extensions qualify. The generic Warp bridge may reject absent arrays before the kernel; native extensions use independent non-absent zero-dependency controls. No general functional/vmap or row-chunk AD claim.",
-      "notes": "Complete all-15-kernel consistency ratio: geometry/reference support, mass, volume and query A/B reverse; native first-order classic forward extension; forced Scatter and ignored calibration/filter flags. Reference/query/absent volumes, missing/paired coefficients, zero/NaN/absent unused roles and native A/B-only extensions qualify. Value-only owned reverse avoids unused force-gradient paths. Full preparation-chain products, sparse determinism, aliases, feedback, eager owned rows, three captures and accepted CRKSPH legacy controls pass. Polynomial moments/RHS is complete; general sum is NEXT.",
+      "notes": "Complete all-15-kernel consistency ratio: geometry/reference support, mass, volume and query A/B reverse; native first-order classic forward extension; forced Scatter and ignored calibration/filter flags. Reference/query/absent volumes, missing/paired coefficients, zero/NaN/absent unused roles and native A/B-only extensions qualify. Value-only owned reverse avoids unused force-gradient paths. Full preparation-chain products, sparse determinism, aliases, feedback, eager owned rows, three captures and accepted CRKSPH legacy controls pass. Polynomial moments/RHS is complete; general sum is complete; Liu/MDBC is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -6258,7 +6425,7 @@
         }
       },
       "higher": "Ordinary Warp assembly has no JVPSpec; separate explicit geometry helpers support first reverse. Native ordinary duals and their first reverse are qualified extensions. Assembly reverse is first-order, while the shared eager full-rank solve and its geometry tangent have actual reverse gradchecks. All 18 leaf assembly/product reverse captures pass; the identical full-fit constructor fails host-constant copying with direct Warp and native assembly, and direct Torch pinv also fails capture in this runtime. No native capture guard was added. Shared separate-reference/explicit-volume geometry-dual and 3D-sector restrictions remain unchanged. No generic functional/vmap, nested forward or row-chunk AD claim.",
-      "notes": "All 15 kernels and six weight support schemes; query-normalized monomials, moments/counts and arbitrary-component RHS with shared center subtraction. Ordinary reverse, explicit-product reverse and native classic-tangent reverse qualify over geometry, weights, fields, bounds and directions. Volume priority, unit/calibrated weighting, categorical/sector rules, zero/negative support extrapolation, sparse deterministic ownership, metadata guards, grid/owned rows and feedback pass. Native assembly follows the operator selector. No frontend simulation consumer exists for this owner: evidence is G/T. General sum is NEXT.",
+      "notes": "All 15 kernels and six weight support schemes; query-normalized monomials, moments/counts and arbitrary-component RHS with shared center subtraction. Ordinary reverse, explicit-product reverse and native classic-tangent reverse qualify over geometry, weights, fields, bounds and directions. Volume priority, unit/calibrated weighting, categorical/sector rules, zero/negative support extrapolation, sparse deterministic ownership, metadata guards, grid/owned rows and feedback pass. Native assembly follows the operator selector. No frontend simulation consumer exists for this owner: evidence is G/T. General sum is complete; Liu/MDBC is NEXT.",
       "evidence": [
         {
           "tier": "toy",

@@ -107,12 +107,12 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Surface detection | frontend / dilate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / maronne | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / nearestSurfaceNormal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Utilities / reductions | frontend / General neighbor sum | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Utilities / reductions | frontend / Neighbor count | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
-| Utilities / reductions | frontend / sum | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 
 Source pins:
 
-- frontend: `4ade0443b8d8ea25edc6ed1a20c8104974bb2197` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

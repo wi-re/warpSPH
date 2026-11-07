@@ -82548,6 +82548,1150 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "sum-owner-cpu-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "1c38496207ad346da91dafaa5dd51a0e6a6c9b9930a7afd8fd0a8aa18c390114",
+      "totals": {
+        "passed": 153,
+        "failed": 0,
+        "skipped": 7,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 6,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-parity-cpu-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "832f1e7c6d4bbef7d82c24e3e4231752fcfd34e29933e7f93d58e322f3d2278b",
+      "totals": {
+        "passed": 1127,
+        "failed": 0,
+        "skipped": 45,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+          "passed": 135,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+          "passed": 720,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_reference_actual_field_gradcheck_and_scope",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 45,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-frontend-cpu-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "b5c7e0c34ce8be3775b778de0b16e5b0ca1fdec716b44ad39b01f6655d326eec",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_utility_warp_parity_and_rank",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-owner-cpu64-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "c52bf2fe55db9fd1664b6826d1317091d029830c871b7d83f0d29da09327d45d",
+      "totals": {
+        "passed": 154,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 6,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-parity-cpu64-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "6c0913818e95433823dadbb050e675c92652237b3adfbb1823be3ae625ebb7fa",
+      "totals": {
+        "passed": 1172,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+          "passed": 135,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+          "passed": 720,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_reference_actual_field_gradcheck_and_scope",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-frontend-cpu64-final-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "457d54456c2c61adb519e921ac6ba11be5949f894c2784ba6c7f3fede7007768",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_utility_warp_parity_and_rank",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-owner-cuda-final-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "9f1f97aac0eea9fa97ab769476f665ee8b624efd7b83f6cd9246aa2361e8d482",
+      "totals": {
+        "passed": 159,
+        "failed": 0,
+        "skipped": 1,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-parity-cuda-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "2b1c6a3180c5452bb28ccd0d75f17af2a601357d1f3a6ae711fd7395e2972213",
+      "totals": {
+        "passed": 1127,
+        "failed": 0,
+        "skipped": 45,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+          "passed": 135,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+          "passed": 720,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_reference_actual_field_gradcheck_and_scope",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 45,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-frontend-cuda-final-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "9c572654bbec1c2a9ce66f0e19ac3fec2d627b24244b2bb13ef280d022e18f74",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_utility_warp_parity_and_rank",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-owner-cuda64-final-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "730160d6b1bc8a60cf4f58a86adb6e99be8a853480d560cf99a49a50a4fbeb00",
+      "totals": {
+        "passed": 160,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-parity-cuda64-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "53f1765e4a592c2389706e2092729e241dbf44b929af869bc5f22e6acabf1a53",
+      "totals": {
+        "passed": 1172,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+          "passed": 135,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+          "passed": 720,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_sumReferenceContract.py::test_reference_actual_field_gradcheck_and_scope",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "sum-frontend-cuda64-final-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-ad-20261107-r1/receipt.json",
+      "source_commit": "f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1",
+      "junit_sha256": "97109744d87a69d3f9e96ec26ef4742bf0c530650b30e96c31f97f9cf558a434",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_owned_roles_and_distribution_equation",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_utility_warp_parity_and_rank",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
