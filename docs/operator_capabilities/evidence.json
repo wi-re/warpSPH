@@ -99680,6 +99680,3498 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "rhentropy-owner-cpu-r8-final",
+      "device": "cpu",
+      "precision": "float64",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "efe3cde6a3b0fd843c922fcac922125fce0a45cad0efc3f8458cfeb3b1905383",
+      "totals": {
+        "passed": 128,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[pressure_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[alpha_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[entropy_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_below]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_above]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_zero_cotangent_unused_mass_and_saved_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[16]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[18]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[19]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_state_field_fallback",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_density_gamma_two]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[nan_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[pressure_pole]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhentropy-owner-gpu-r8-final",
+      "device": "cuda",
+      "precision": "float64",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "6427beaf107bc3ceec144f2bdb28fadf562b468b459312e727c5c7157de4d6f2",
+      "totals": {
+        "passed": 134,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Scatter-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[pressure_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[alpha_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[entropy_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_below]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_above]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_zero_cotangent_unused_mass_and_saved_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[16]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[18]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[19]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_state_field_fallback",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_density_gamma_two]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[nan_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[pressure_pole]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhentropy-routine-cpu-fp32-r7",
+      "device": "cpu",
+      "precision": "float32",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "bde38107d61645f1ee7ee7911ac6f320744726e24a9b4bac3ba97e23018b9003",
+      "totals": {
+        "passed": 47,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[pressure_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[alpha_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[entropy_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_below]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_above]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_zero_cotangent_unused_mass_and_saved_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[19]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_state_field_fallback",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[pressure_pole]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhentropy-routine-gpu-fp32-r7",
+      "device": "cuda",
+      "precision": "float32",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "b72f1b30afedf6fc31c785dd77269449f39bd7a7fbf834ccb026ad0f13fb3db8",
+      "totals": {
+        "passed": 50,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[signal_negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[pressure_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[alpha_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[entropy_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_below]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives[density_above]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_zero_cotangent_unused_mass_and_saved_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products[19]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_state_field_fallback",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction[pressure_pole]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhentropy-gsph-cpu-r7",
+      "device": "cpu",
+      "precision": "float64",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "ea72f36195bc28467f054408001ad4372a0d9f08bc06052c5cf86e808f698e30",
+      "totals": {
+        "passed": 47,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhentropy-gsph-gpu-r7",
+      "device": "cuda",
+      "precision": "float64",
+      "scope": "Entropy owner/routine or directly affected shared-gradient regression selection.",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhentropy-ad-20261107-r2/receipt.json",
+      "source_commit": "fef88a97c0dee046bb468588c9051c775f936fdd",
+      "junit_sha256": "d25561cd149568d142eec0995c5802d53fe5d77b6101b789cff0163843428b3a",
+      "totals": {
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

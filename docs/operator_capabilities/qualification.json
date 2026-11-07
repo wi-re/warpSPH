@@ -7644,7 +7644,10 @@
         "modules/shockCapturing/native/nt_vsig_ad.py",
         "modules/shockCapturing/native/csrc_rows/nt_vsig.h",
         "native/csrc/grid.h",
-        "modules/shockCapturing/native/csrc_rows/nt_shock.h"
+        "modules/shockCapturing/native/csrc_rows/nt_shock.h",
+        "modules/shockCapturing/native/nt_entropy_ad.py",
+        "modules/shockCapturing/native/csrc_rows/nt_entropy.h",
+        "native/csrc/warp_gradient.h"
       ],
       "support": {
         "warp": {
@@ -7655,19 +7658,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Read-Hayfield maximum is complete within detached reference reverse plus native first-order classic-forward extension. Entropy remains native forward-only and its AD is missing; this grouped source row is deliberately partial. Shared row-chunk execution remains eager without AD/capture; higher products/general functional transforms are not claimed.",
-      "notes": "Maximum accepts the first found value even if negative or NaN, retains strict first ties and a winner per grid cell before the global maximum, and returns differentiable query sound for empty/masked rows. Fixed CSR/prebuilt/implicit grid primal, scalar/weighted Warp reverse, native JVP, six actual FP64 gradchecks/device, support policies, aliases, deterministic mixed-width/strided sparse reductions, metadata, six captures and accepted Read-Hayfield-Sod stages qualify. Eligible zero-adjoint replay and first-NaN categories match Warp. A grouped-grid NaN regression rejects flattening cell-local winners. Independent 90-digit gamma(32) controls cover 1D FP32 alias cancellation without changing general tolerances. Existing Monaghan signal routines and 15 directly affected grid/capture checks pass. Entropy reverse/JVP and full Read-Hayfield switch AD are NEXT, not qualified by the maximum evidence.",
+      "higher": "Detached first-order reverse matches the public Warp scope; native classic-forward products are extensions. Entropy JVP projects the bounded pair-local native Jacobian. Higher/functional products and shared row-chunk AD/capture are not claimed.",
+      "notes": "Read-Hayfield maximum qualification is retained: strict first-found/fallback, cell-group winners and eligible zero-adjoint replay. Entropy now has native scalar/weighted reverse and first-order classic-forward products through shared pair equations and a bounded local trace. Actual Warp and independent smooth equations, six actual FP64 gradchecks/device, all kernels/support policies, self/kind/radius/nonpositive-signal continues, zero pressure/alpha/entropy factors with live derivatives, density floors and singular reverse categories qualify. Mixed-width duplicate/strided CSR, topology and floating version guards, unused query mass, empty populations, deterministic products, fixed prebuilt/implicit grids, six captures, full Read target/relaxation/dissipation AD composition and accepted Read-Sod stages pass. The public Warp Wadsley diagnostics remain explicitly primal only; no missing Wadsley diagnostic AD is inferred. Shared reference-gradient extraction retains Godunov boundary/singular/capture controls.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -7683,7 +7686,7 @@
           "tests": [
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck"
           ],
-          "scope": "Read-Hayfield maximum only; entropy AD remains missing.",
+          "scope": "Read-Hayfield maximum only; entropy is qualified separately below.",
           "require_precision": "float64"
         },
         {
@@ -7706,7 +7709,7 @@
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_nan_first_winner_matches_reference_categories",
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner"
           ],
-          "scope": "Read-Hayfield maximum only; entropy AD remains missing."
+          "scope": "Read-Hayfield maximum only; entropy is qualified separately below."
         },
         {
           "tier": "toy",
@@ -7724,7 +7727,7 @@
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner",
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_fallback_sound_identity_and_zero_seed"
           ],
-          "scope": "Read-Hayfield maximum only; entropy AD remains missing."
+          "scope": "Read-Hayfield maximum only; entropy is qualified separately below."
         },
         {
           "tier": "toy",
@@ -7742,7 +7745,7 @@
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata",
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products"
           ],
-          "scope": "Read-Hayfield maximum only; entropy AD remains missing."
+          "scope": "Read-Hayfield maximum only; entropy is qualified separately below."
         },
         {
           "tier": "toy",
@@ -7758,7 +7761,7 @@
           "tests": [
             "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp"
           ],
-          "scope": "Read-Hayfield maximum only; entropy AD remains missing."
+          "scope": "Read-Hayfield maximum only; entropy is qualified separately below."
         },
         {
           "tier": "simulation",
@@ -7774,6 +7777,95 @@
             "frontend:tests/test_nativeReadHayfieldVmaxSimulation.py::test_native_rhvmax_accepted_read_sod_stages"
           ],
           "scope": "Maximum dispatch isolated against Warp during accepted stages; no full switch AD claim."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual FP64 entropy reverse/forward gradchecks per device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_all_kernel_public_products",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_support_policies_independent_equation",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_early_continues_and_zero_factor_derivatives",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_singular_reverse_categories_and_formal_entropy_direction",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_kind_masks_and_calibrated_gradient"
+          ],
+          "scope": "Entropy first-order Warp controls and independent smooth equations; singular categories are explicit."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_one_input_forward_products",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_fixed_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition"
+          ],
+          "scope": "Native entropy classic-forward extension and full Read target/relaxation/entropy coupling. Six CSR/grid captures; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReadHayfieldEntropy.py::test_public_read_terms_reverse_and_jvp_composition"
+          ],
+          "scope": "Full Read switch first-order composition with qualified native core operators and shared Torch pointwise terms."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages"
+          ],
+          "scope": "Three accepted Read-Hayfield Sod stages isolate the entropy dispatcher; no simulation AD claim."
         }
       ]
     }

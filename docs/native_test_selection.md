@@ -33,6 +33,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Godunov force/work + reconstruction/star helpers + affected primals/stages | 63 | 265 | 337 |
 | Shock signal speed + Cullen composition/stages + affected primals | 36 | 87 | 93 |
 | Read–Hayfield maximum + related primals / accepted stages | 40 | 81 | 81 |
+| Read–Hayfield entropy + full switch AD / related primals and stages | 53 | 134 | 134 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -147,8 +148,8 @@ related grid/capture checks pass separately; fixed grid construction is frozen
 before capture, with an unrelated retained-graph Torch failure probe archived.
 Evidence `native-frontend-vsig-ad-20261107-r1`; exhaustive 93 collected only.
 
-Read–Hayfield maximum (`--owner rhvmax`) is complete as an operator, while the
-shared source row remains partial until entropy AD closes. FP64 CPU 75 + 6 CUDA
+Read–Hayfield maximum (`--owner rhvmax`) is complete as an operator; the
+shared source row is now complete after the entropy checkpoint below. FP64 CPU 75 + 6 CUDA
 skips / GPU 81; FP32 routine CPU 34 + 6 skips / GPU 37 + 3 FP64-only skips.
 Routine keeps all 12 first-found/fallback cases. Owner equals the collected
 exhaustive set here because each test has at most two axes; no separate repeat
@@ -156,3 +157,18 @@ of that tier was performed. Shared-grid exposure adds one cell-group callback;
 15 related captures/grid controls and the affected signal routine (CPU FP64 /
 GPU FP32) pass. Evidence `native-frontend-rhvmax-ad-20261107-r1` retains the initial
 alias-fixture failure and independent 90-digit cancellation controls.
+
+
+Read–Hayfield entropy (`--owner rhentropy`) has final FP64 CPU 128 + 6 CUDA
+skips / GPU 134; FP32 routine CPU 47 + 6 skips / GPU 50 + 3 FP64-only skips.
+Routine retains all 16 early-continue/zero-factor controls. Owner covers all
+current collected cases (at most two axes), with no separate exhaustive repeat.
+Six actual gradchecks/device, individual forward directions and six captures
+qualify the local trace-projected native JVP. Full Read target/relaxation/entropy
+AD is a toy composition; accepted Read-Sod stages qualify primal integration.
+The extracted reference-gradient helper retains 53 Godunov controls/device
+(CPU skips six CUDA captures). Evidence `native-frontend-rhentropy-ad-20261107-r2`
+retains rejected scalar-forward probes and initial setup/observer failures.
+Use `/tmp/warpsph-rhentropy-python-r7.sh` for both CPU and CUDA: the accepted-stage
+setup initializes CUDA support tables even for CPU simulations. No broad core or
+previous owner campaigns were rerun.

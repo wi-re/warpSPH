@@ -1,3 +1,30 @@
+## Active operator checkpoint — Read–Hayfield entropy complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations, boundaries, reconstruction, Godunov and signal/max operators | Complete | Earlier qualification retained; core unchanged at 1ee8d54. |
+| Read–Hayfield entropy dissipation | Complete | FP64 CPU 128 + 6 CUDA skips / GPU 134; FP32 routine CPU 47 + 6 skips / GPU 50 + 3 FP64-only skips. Six actual gradchecks/device and captures, independent equations, all kernel/support policies, zero-factor and early-continue contracts, density floors and singular categories pass. |
+| Read switch composition / accepted stages | Complete | Scalar/weighted reverse and classic JVP through target, relaxation and entropy; three accepted Sod stages isolate the entropy dispatcher. Simulation AD is not claimed. |
+| Shared gradient extraction | Complete | Godunov boundary/singular/capture controls CPU 47 + 6 skips / GPU 53. |
+| Delta density diffusion | **NEXT** | Close density-diffusion pair products, then delta viscosity, before the dissipation family. |
+
+Implementation **fef88a9**, evidence `native-frontend-rhentropy-ad-20261107-r2`.
+Selection **53 routine / 134 owner / 134 exhaustive**: owner already covers all
+current cases; no separate exhaustive repeat. Entropy JVP projects its bounded
+pair-local native trace onto directed inputs. A CPU scalar-forward prototype
+returned zero and changed behavior under diagnostics; its cause is not claimed,
+the prototype was rejected, and raw probes are retained. Final actual forward
+gradchecks and individual-input controls pass on both devices. Initial CPU-only
+simulation setup and observer-wiring failures are retained. Archive r1 is
+preserved; r2 corrects missing evidence backend metadata without numerical reruns.
+
+**35 grouped frontend rows still have incomplete native AD: 35 missing, zero
+partial.** The shared Read maximum/entropy row is complete within detached
+first-order reverse plus native classic-forward extension. Wadsley direct Warp
+and native diagnostics remain explicitly primal only; they are already classified
+unsupported and do not require an invented AD port. No higher/functional or
+shared row-chunk AD/capture scope is claimed.
+
 ## Active operator checkpoint — Read–Hayfield maximum complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

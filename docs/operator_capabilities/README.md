@@ -99,7 +99,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Shifting | frontend / implicitShifting | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / michelUChar | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shock capturing | frontend / Monaghan signal-speed maximum | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Shock capturing | frontend / Read-Hayfield maximum / entropy pair operators | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T |
+| Shock capturing | frontend / Read-Hayfield maximum / entropy pair operators | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Shock capturing | frontend / Wadsley point / neighbor diagnostics | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Surface detection | frontend / barecasco | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / barecascoCone | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `590bed6feaa7fc49b999553f1f3ba11aeaa71cf6` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `fef88a97c0dee046bb468588c9051c775f936fdd` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 
