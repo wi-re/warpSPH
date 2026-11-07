@@ -35,7 +35,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | CRK | frontend / Direct compatible work / rate | yes 🟧T / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟧T / yes 🟧T | yes 🟧T🟩S / yes 🟧T / yes 🟧T |
 | CRK | frontend / Material-density ratios | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Compatible work | frontend / Retained pair-work reduction | yes 🟧T / Torch 🟧T / Torch 🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
-| Compressible SPH | frontend / Compressible SPH acceleration / heating | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / MISSING / MISSING | yes 🟧T🟩S / MISSING / MISSING |
+| Compressible SPH | frontend / Compressible SPH acceleration / heating | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Compressible SPH | frontend / Compressible direct work | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Compressible SPH | frontend / Compressible raw heating | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Compressible SPH | frontend / Expanded compatible-energy partition | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `fedd4c016d9143d57c88eb44b9c5be5166e37aad` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `f11e43c6208d17b0cbd8a6cda50ee4f740b0e204` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

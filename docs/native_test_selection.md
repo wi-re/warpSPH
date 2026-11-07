@@ -267,3 +267,19 @@ energy feedback, three accepted Sod stages and the retained conjugate-energy
 oracle pass. Twelve FP32 CUDA viscosity/conductivity AD alias checks pass in the
 new shared library. Use `/tmp/warpsph-heating-python-r2.sh` for both devices.
 Evidence: `native-frontend-heating-ad-20261107-r1`.
+
+
+CompSPH force (`--owner comp_force`) collects83 routine /299 owner /315
+exhaustive cases; exhaustive collected only. FP64 unique CPU293+6 CUDA skips/
+GPU299; actual311 executions/device include12 repeats of strengthened singular
+checks. FP32 routine unique CPU75+8 skips/GPU78+5 FP64 skips; actualCPU91
+includes8 repeats. Exact unions are audited by archived `compforce-coverage.py`.
+Twelve actual gradchecks/device, six retained/unretained captures, public feedback
+and three accepted Sod stages pass. The inherited public API requires CSR.
+Use `/tmp/warpsph-compforce-python-r1.sh`. Heavy GPU checks must run serially;
+for FP32 run the routine with `-k 'not AdhesionKernel'`, then run the Adhesion
+kernel test alone in a fresh process. Its conditioned support VJP evaluates an
+independent90-digit arithmetic interval and a signed FP64 control. Mixed FP32/
+FP64 Trace4096 allocations in a large process can exhaust CUDA memory. Failed
+runs are retained, never counted as passes. Evidence:
+`native-frontend-comp-force-ad-20261107-r1`. Standalone raw heating is NEXT.

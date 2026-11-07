@@ -981,7 +981,15 @@
         "modules/compSPH/accel.py"
       ],
       "native_sources": [
-        "modules/compSPH/native/nt_comp.py"
+        "modules/compSPH/native/csrc_accel/nt_comp.h",
+        "modules/compSPH/native/csrc_accel/nt_comp_forward.cpp",
+        "modules/compSPH/native/csrc_accel/nt_comp_pair.h",
+        "modules/compSPH/native/csrc_accel/nt_comp_products.cpp",
+        "modules/compSPH/native/csrc_accel/nt_comp_products.cu",
+        "modules/compSPH/native/csrc_accel/nt_comp_products.h",
+        "modules/compSPH/native/nt_comp.py",
+        "modules/compSPH/native/nt_comp_ad.py",
+        "modules/compSPH/native/sources.json"
       ],
       "support": {
         "warp": {
@@ -992,20 +1000,38 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "CompSPH force/direct-work adapter still rejects AD.",
+      "higher": "Detached first-order reverse matches Warp; classic-forward selected-map extension. General higher/functional products, shared row-chunk AD/capture and simulation AD are not claimed. Supplied CSR adjacency is inherited.",
+      "notes": "Native force, retained pressure/viscous pairs and optional gather predictor qualify scalar/weighted reverse and classic-forward products. Mean force gradients and gather predictor, both Pi density corrections and unused volume fallback preserve reference arithmetic. All fifteen Pi laws, kernels/supports/corrections, six singular Riemann solvers, grad-h, optional fields, zero/Monaghan branches, aliases, deterministic sparse/strided CSR, lifecycle guards, masked/padded pair outputs and empty populations qualify. Twelve actual FP64 gradchecks/device and six retained/unretained captures pass. Validated energies and reference CRK are unread. Public force/predictor feedback and three accepted Sod stages pass. One conditioned FP32 Adhesion reference-support VJP uses an independent 90-digit arithmetic interval, FP64 signed check and dropped-gradient negative control; ordinary tolerances remain elsewhere. Direct work and standalone raw heating are separate unqualified AD consumers.",
       "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompForceAD.py::test_actual_all_output_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeCompForceAD.py::test_actual_alias_unretained_reverse_forward_gradcheck"
+          ],
+          "scope": "Twelve actual FP64 reverse/forward finite-difference checks/device.",
+          "require_precision": "float64"
+        },
         {
           "tier": "toy",
           "backends": [
@@ -1014,11 +1040,76 @@
             "cuda"
           ],
           "modes": [
-            "primal"
+            "primal",
+            "backward",
+            "vjp"
           ],
           "tests": [
-            "frontend:tests/test_nativeCompOperators.py"
-          ]
+            "frontend:tests/test_nativeCompForceAD.py::test_scalar_weighted_all_outputs_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeCompForceAD.py::test_all_pi_models_and_corrections",
+            "frontend:tests/test_nativeCompForceAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativeCompForceAD.py::test_support_policies_preserve_mean_force_and_gather_predictor",
+            "frontend:tests/test_nativeCompForceAD.py::test_kind_masks_and_normalization",
+            "frontend:tests/test_nativeCompForceAD.py::test_each_output_has_its_own_cotangent",
+            "frontend:tests/test_nativeCompForceAD.py::test_zero_factors_monaghan_and_live_pressure_branches",
+            "frontend:tests/test_nativeCompForceAD.py::test_singular_vector_and_unused_fallback_categories",
+            "frontend:tests/test_nativeCompForceAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeCompForceAD.py::test_riemann_density_correction_singular_and_zero_branches",
+            "frontend:tests/test_nativeCompForceAD.py::test_optional_fields_and_synthesized_pressure",
+            "frontend:tests/test_nativeCompForceAD.py::test_unused_roles_nan_energies_zero_seed_and_float_version_guard",
+            "frontend:tests/test_nativeCompForceAD.py::test_retained_padding_and_masked_edge_cotangents_are_ignored"
+          ],
+          "scope": "Reference reverse, independent equations, singular isolated output seeds and conditioned FP32 Adhesion interval."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompForceAD.py::test_scalar_weighted_all_outputs_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeCompForceAD.py::test_all_pi_models_and_corrections",
+            "frontend:tests/test_nativeCompForceAD.py::test_sparse_strided_deterministic_and_metadata",
+            "frontend:tests/test_nativeCompForceAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeCompForceAD.py::test_unretained_scratch_does_not_contribute_to_products",
+            "frontend:tests/test_nativeCompForceAD.py::test_empty_populations_have_zero_products"
+          ],
+          "scope": "Classic-forward selected-map extension and six retained/unretained CSR captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompForceAD.py::test_force_predictor_feedback_composition"
+          ],
+          "scope": "Public force/predictor velocity and pressure feedback."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompForceAD.py::test_force_predictor_feedback_composition"
+          ],
+          "scope": "Classic-forward public feedback."
         },
         {
           "tier": "simulation",
@@ -1031,9 +1122,9 @@
             "primal"
           ],
           "tests": [
-            "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order"
+            "frontend:tests/test_nativeCompForceSimulation.py::test_native_comp_force_accepted_sod_stages"
           ],
-          "scope": ""
+          "scope": "Three force/predictor-isolated accepted Sod stages; no simulation AD."
         }
       ]
     },

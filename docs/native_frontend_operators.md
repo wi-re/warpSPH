@@ -1920,3 +1920,38 @@ stages and the existing two-particle conjugate-energy oracle pass. Twelve FP32
 CUDA viscosity/conductivity AD alias controls pass in the shared library. No
 higher/functional, shared row-chunk AD/capture or simulation AD claim is inferred.
 Evidence: `native-frontend-heating-ad-20261107-r1`.
+
+
+## Native CompSPH products — CompSPH force/predictor complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through conjugate heating | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| CompSPH force / gather predictor | Complete | FP64 unique CPU293+6 CUDA skips/GPU299; FP32 routine CPU75+8 skips/GPU78+5 FP64 skips. Twelve actual gradchecks/device and six retained/unretained captures pass. |
+| Physical / singular contracts | Complete | Mean force and gather predictor, both Pi density corrections, unused volume fallback and mandatory unused energies preserve reference behavior. Fifteen laws, six singular Riemann solvers, all kernels/supports and correction roles qualify. |
+| Composition / affected consumers | Complete | Public force/predictor feedback, three accepted Sod stages, direct-work replay and owned-chunk primal controls pass. |
+| CompSPH standalone raw heating | **NEXT** | Close its configured-support gradient, reverse and JVP; direct compatible work follows. |
+
+Implementation **f11e43c**, evidence `native-frontend-comp-force-ad-20261107-r1`.
+Selection **83 routine /299 owner /315 exhaustive**; exhaustive collected only.
+Successful run unions exactly match the final manifests. FP64 actually executes
+311 cases/device including12 repeated strengthened singular checks. FP32 CPU
+executes91 cases including8 repeats; GPU executes83 unique cases.
+
+One cancelling FP32 Adhesion reference-support VJP needs an independent90-digit
+arithmetic interval, checked against the signed FP64 result and a dropped-gradient
+negative control. Global ordinary tolerances are unchanged. The archive retains
+the frozen failing fixture and probes. CUDA Trace4096 allocations exhausted
+memory in concurrent probes and a mixed-precision process; serial isolated
+Adhesion and remaining routine pass. Run heavy GPU checks serially and keep
+that conditioned test in a fresh process. No unrelated GPU process was stopped.
+
+Supplied CSR adjacency is inherited; no implicit-grid route is claimed. Energies
+and reference CRK are validated/saved but unread. Retained unwritten pair slots
+and unretained scratch remain uninitialized primal with zero derivative products.
+Native reverse is detached first-order, and classic-forward differentiates the
+selected map. General higher/functional products, shared row-chunk AD/capture,
+standalone raw-heating/direct-work AD and simulation AD are not inferred.
+
+**29 grouped frontend rows still have incomplete native AD:29 missing, zero
+partial.** Continue remaining CompSPH consumers one operator at a time.
