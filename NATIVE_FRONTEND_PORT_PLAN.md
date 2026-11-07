@@ -1,5 +1,11 @@
 # Native frontend operators: session handoff
 
+**Fresh-session entry:** read [the concise handoff](NATIVE_FRONTEND_PORT_HANDOFF.md).
+**FIRST reduce repeated test scope** (user, 7 November 2026): more than 26,000
+tests per checkpoint is excessive. Establish focused routine/owner selections
+and opt-in exhaustive sweeps before starting Liu/MDBC. Existing Foundations
+qualification remains complete; no numerical rerun is needed for this handoff.
+
 ## Progress tracker
 
 Updated 7 November 2026. **User completion rule: finish one operator's primal,
