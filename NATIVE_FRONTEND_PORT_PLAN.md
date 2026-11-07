@@ -1,3 +1,35 @@
+## Active operator checkpoint — conjugate viscous heating complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through artificial viscosity | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Conjugate viscous heating | Complete | FP64 CPU 368 + 6 CUDA skips / GPU 374; FP32 routine CPU 84 + 8 skips / GPU 87 + 5 FP64-only skips. Twelve actual gradchecks/device and six captures qualify. |
+| Reference factors / unused fields | Complete | One reconstructed and one raw velocity factor; literal raw square and overwrite replay preserved. Validated energy inputs have zero products even when NaN. Overflowing unused square retains finite selected primal and velocity-only reverse/JVP. |
+| Public composition / affected rates | Complete | Heating/sound-speed/energy feedback, three accepted heating-isolated Sod stages, two-particle conjugate-energy oracle and twelve FP32 CUDA viscosity/conductivity AD alias controls pass. |
+| Compressible SPH acceleration / heating | **NEXT** | Continue the remaining CompSPH consumers and compatible-work paths one operator at a time. |
+
+Implementation **fedd4c0**, evidence `native-frontend-heating-ad-20261107-r1`.
+Selection **92 routine / 374 owner / 419 exhaustive**: exhaustive collected only.
+The exact unions of main, overflow and accepted-stage runs equal the maintained
+owner/routine manifests. Routine keeps all 24 Monaghan/zero-factor and five
+kernel-boundary regressions. All fifteen Pi laws, five velocity policies, seven
+limiters, Balsara factors, six Riemann solvers and reconstructed states qualify
+through the heating consumer.
+
+Native reverse preserves the overwritten raw square and unused inverse-distance
+arithmetic. The reconstructed overflow fixture checks velocity-only products;
+geometry derivatives at its extreme scales are not claimed finite. Independent
+raw/linear equations, sparse/strided deterministic products, all kernels/supports,
+masks/calibration, aliases, lifecycle guards and empty populations qualify.
+The first build caught a scalar/displacement name collision; the failed build
+and all probes remain in the immutable archive. No numerical formula or tolerance
+changed. General higher/functional products, shared row-chunk AD/capture and
+simulation AD are not inferred.
+
+**30 grouped frontend rows still have incomplete native AD: 30 missing, zero
+partial.** General dissipation is closed in its qualified first-order scope;
+CompSPH, remaining Godunov/PESPH, surface, shifting and projection work remains.
+
 ## Active operator checkpoint — artificial-viscosity acceleration complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

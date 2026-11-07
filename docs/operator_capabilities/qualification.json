@@ -8500,6 +8500,170 @@
           "scope": "Three accepted artificial-viscosity-isolated Sod stages; no simulation AD claim."
         }
       ]
+    },
+    {
+      "id": "frontend.dissipation.heating",
+      "repository": "frontend",
+      "category": "Diffusion / dissipation",
+      "name": "Conjugate viscous heating",
+      "patterns": [
+        "modules/dissipation/wp_dissipation.py"
+      ],
+      "native_sources": [
+        "modules/dissipation/native/nt_rates.py",
+        "modules/dissipation/native/nt_heating_ad.py",
+        "modules/dissipation/native/sources.json",
+        "modules/dissipation/native/csrc_pi/nt_pi.h",
+        "modules/dissipation/native/csrc_rates/nt_rates.h",
+        "modules/dissipation/native/csrc_rates/nt_conduction_products.h",
+        "modules/dissipation/native/csrc_rates/nt_heating_products.h",
+        "modules/dissipation/native/csrc_rates/nt_heating_forward.cpp",
+        "modules/dissipation/native/csrc_rates/nt_heating_forward.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order reverse matches Warp; native classic-forward is a selected-map extension. General functional/higher products and shared row-chunk AD/capture are not claimed. Simulation AD is not inferred.",
+      "notes": "Native scalar/weighted reverse and classic-forward products preserve the conjugate raw/reconstructed normal-speed factors through all fifteen Pi laws, five velocity policies, seven limiters, Balsara factors and six Riemann solvers with reconstructed states. Twelve actual FP64 reverse/forward gradchecks/device include three reconstructed-state checks. Independent raw/linear equations and the retained two-particle conjugate-energy oracle, all kernels/supports, direction/calibration, aliases, sparse/strided deterministic products, lifecycle guards, empty populations, zero/Monaghan guards, singular categories and six CSR/grid captures qualify. The overwritten raw square and unused inverse distance remain in reverse replay; an overflowing unused square preserves finite selected primal and velocity-only reverse/JVP. Validated energy fields remain unused even when NaN. Public heating/sound-speed feedback, accepted heating-isolated Sod stages and twelve affected viscosity/conductivity FP32 CUDA alias samples pass. Higher/functional, shared row-chunk AD/capture and simulation AD are not inferred.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeHeatingAD.py::test_actual_reconstructed_state_reverse_forward_gradcheck"
+          ],
+          "scope": "Twelve actual FP64 reverse/forward gradchecks per device, including three reconstructed-state checks.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeHeatingAD.py::test_all_viscosity_laws_and_corrections",
+            "frontend:tests/test_nativeHeatingAD.py::test_reconstruction_policies_limiters_and_pair_factors",
+            "frontend:tests/test_nativeHeatingAD.py::test_riemann_reconstructed_states",
+            "frontend:tests/test_nativeHeatingAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativeHeatingAD.py::test_support_policies_independent_equation",
+            "frontend:tests/test_nativeHeatingAD.py::test_kind_masks_and_normalization",
+            "frontend:tests/test_nativeHeatingAD.py::test_monaghan_gates_and_live_zero_factors",
+            "frontend:tests/test_nativeHeatingAD.py::test_singular_and_masked_arithmetic_categories",
+            "frontend:tests/test_nativeHeatingAD.py::test_riemann_zero_jump_and_singular_reverse",
+            "frontend:tests/test_nativeHeatingAD.py::test_linear_reconstruction_independent_equation",
+            "frontend:tests/test_nativeHeatingAD.py::test_optional_fields_and_synthesized_pressure",
+            "frontend:tests/test_nativeHeatingAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeHeatingAD.py::test_reconstruction_guarded_zero_and_tie",
+            "frontend:tests/test_nativeHeatingAD.py::test_energy_fields_are_validated_but_have_zero_products",
+            "frontend:tests/test_nativeHeatingAD.py::test_reconstructed_branch_does_not_use_overflowed_raw_square"
+          ],
+          "scope": "Warp reverse, independent raw/linear equations and explicit unused-energy, guarded/singular and raw-square-overwrite controls; ordinary tolerances unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeHeatingAD.py::test_all_viscosity_laws_and_corrections",
+            "frontend:tests/test_nativeHeatingAD.py::test_reconstruction_policies_limiters_and_pair_factors",
+            "frontend:tests/test_nativeHeatingAD.py::test_riemann_reconstructed_states",
+            "frontend:tests/test_nativeHeatingAD.py::test_sparse_strided_deterministic_and_metadata",
+            "frontend:tests/test_nativeHeatingAD.py::test_fixed_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeHeatingAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeHeatingAD.py::test_monaghan_poisoned_reverse_and_selected_forward_map",
+            "frontend:tests/test_nativeHeatingAD.py::test_empty_populations_have_zero_products",
+            "frontend:tests/test_nativeHeatingAD.py::test_energy_fields_are_validated_but_have_zero_products",
+            "frontend:tests/test_nativeHeatingAD.py::test_reconstructed_branch_does_not_use_overflowed_raw_square"
+          ],
+          "scope": "Classic-forward selected-map extension, finite velocity-only overflow fixture and six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingAD.py::test_heating_sound_speed_feedback_composition"
+          ],
+          "scope": "Public heating and explicit sound-speed/energy feedback AD composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingAD.py::test_heating_sound_speed_feedback_composition"
+          ],
+          "scope": "Classic-forward sound-speed/energy feedback composition."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeHeatingSimulation.py::test_native_heating_accepted_sod_stages"
+          ],
+          "scope": "Three accepted heating-isolated Sod stages; no simulation AD claim."
+        }
+      ]
     }
   ]
 }

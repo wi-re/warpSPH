@@ -38,6 +38,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Delta viscosity + public feedback / accepted stages | 77 | 178 | 208 |
 | Thermal conductivity + energy feedback / accepted stages and shared primals | 115 | 321 | 361 |
 | Artificial-viscosity acceleration + reconstruction / accepted stages | 89 | 371 | 416 |
+| Conjugate heating + reconstruction / accepted stages and energy oracle | 92 | 374 | 419 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -250,3 +251,19 @@ Affected conductivity routine numerics pass FP64 CPU111+3 CUDA skips and FP32
 GPU112+3 FP64 skips. Use `/tmp/warpsph-dissviscosity-python-r1.sh` for CPU/GPU
 accepted-stage setup. Evidence:
 `native-frontend-dissipation-viscosity-ad-20261107-r1`.
+
+
+Conjugate heating (`--owner heating`) collects 92 routine /374 owner /419
+exhaustive cases; exhaustive was collected only. FP64 CPU368+6 CUDA skips/GPU374;
+FP32 routine CPU84+8 skips/GPU87+5 FP64-only skips. Exact unions of main, overflow
+and accepted-stage runs equal the maintained manifests. Twelve actual gradchecks/
+device include three reconstructed-state checks; six CSR/grid captures qualify.
+Routine retains all24 Monaghan/zero-factor and five kernel-boundary regressions.
+Fifteen laws, five velocity policies, seven limiters, Balsara factors and six
+Riemann solvers qualify through the raw/reconstructed heating factors. Validated
+energies have zero products even when NaN; an overflowing unused raw square
+retains finite selected primal and velocity-only reverse/JVP. Public sound-speed/
+energy feedback, three accepted Sod stages and the retained conjugate-energy
+oracle pass. Twelve FP32 CUDA viscosity/conductivity AD alias checks pass in the
+new shared library. Use `/tmp/warpsph-heating-python-r2.sh` for both devices.
+Evidence: `native-frontend-heating-ad-20261107-r1`.

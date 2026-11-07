@@ -1897,3 +1897,26 @@ accepted viscosity-isolated Sod stages pass, as do affected conductivity
 routines. Conjugate heating AD remains open. General functional/higher products,
 shared row-chunk AD/capture and simulation AD are not inferred. Evidence:
 `native-frontend-dissipation-viscosity-ad-20261107-r1`.
+
+
+## Conjugate viscous heating native products, 7 November 2026
+
+Conjugate heating now has native first-order scalar/weighted reverse and
+classic-forward products through all fifteen Pi laws, five velocity policies,
+seven limiters, Balsara factors and reconstructed Riemann states. It preserves
+one raw and one reconstructed normal-speed factor. The literal raw square is
+evaluated before the reconstructed branch overwrites it; unused inverse distance
+also retains its reverse replay. The overflow fixture qualifies finite selected
+primal and velocity-only products, without claiming finite extreme-scale
+geometry derivatives. Energy inputs are validated/version-tracked but remain
+unused, including NaN energies with zero energy products.
+
+Independent raw/linear equations, twelve actual gradchecks/device, six captures,
+all kernels/supports, aliases, sparse/strided deterministic products, lifecycle/
+metadata guards, empty populations and guarded/singular branches qualify. FP64
+CPU368+6 CUDA skips/GPU374; FP32 routine CPU84+8 skips/GPU87+5 FP64-only skips.
+Public heating/sound-speed/energy feedback, three accepted heating-isolated Sod
+stages and the existing two-particle conjugate-energy oracle pass. Twelve FP32
+CUDA viscosity/conductivity AD alias controls pass in the shared library. No
+higher/functional, shared row-chunk AD/capture or simulation AD claim is inferred.
+Evidence: `native-frontend-heating-ad-20261107-r1`.
