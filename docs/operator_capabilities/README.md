@@ -41,7 +41,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Compressible SPH | frontend / Expanded compatible-energy partition | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
 | Core SPH primitives | core / Covariance | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
 | Core SPH primitives | core / Curl | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
-| Core SPH primitives | core / Density | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
+| Core SPH primitives | core / Density | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Core SPH primitives | core / Divergence | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
 | Core SPH primitives | core / Explicit density position-HVP block | yes 🟧T🟩S / Torch 🟦G🟧T / Torch 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Core SPH primitives | core / Gradient | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `93ab0af1a07e627e9dd6220232115a6c4c504a88` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `7d30b600ac246dccf7d215721daa825178306944` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `9a0095b89792b6d5087cfc99370e0fd1fe9433de` at `/tmp/warpsph-native-frontend-core`.
+- core: `eaf9c8c32c1a1340183ce56c2e7835a3481d84fc` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

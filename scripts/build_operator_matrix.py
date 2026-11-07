@@ -153,7 +153,7 @@ def build(frontend,core,curation,evidence):
     kernels={d['id'] for d in definitions if d['kind']=='wp.kernel'}
     if assigned!=kernels:raise ValueError('Kernel coverage is incomplete')
     records.sort(key=lambda r:(r['category'],r['repository'],r['name']))
-    return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-06',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
+    return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-07',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
         definitions=definitions,records=records,evidence=evidence,
         counts={k:dict(Counter(d['kind'] for d in definitions if d['repository']==k)) for k in repositories},
         methodology=dict(unit='Logical operator/launch family; all serial/tiled/factory kernel definitions are enumerated below each row.',
