@@ -22,8 +22,8 @@ scalar-backward and weighted-cotangent checks in its details.
 | --- | --- | --- |
 | Core density | **COMPLETE — step 1** | Ordinary products plus compiled reverse-over-explicit-JVP for all kernels; scalar/weighted reverse, mass/direction couplings, sparse determinism, aliases and graph capture qualify. Accepted Inutsuka controls pass. |
 | Core interpolation | **COMPLETE — step 2** | Compiled explicit-product reverse over geometry, fields, derived/supplied volumes and directions, including native CRK geometry extensions. Field-only bound/CRK reverse preserved. Gradchecks, scalar/weighted products, sparse determinism, aliases, capture and PESPH controls pass. |
-| Core gradient | **NEXT — REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels, corrections and packed fields; primal, backward/VJP and JVP; deterministic Torch reverse, standalone adjoints and fixed-CSR capture. Gradcheck, toy AD and accepted Inutsuka primal controls pass. |
-| Core divergence | **REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels, both packed contractions and consistency; complete first-order products, deterministic Torch reverse, standalone adjoints and graph replay. Gradcheck, toy AD and accepted Monaghan primal controls pass. |
+| Core gradient | **COMPLETE — step 3** | Full explicit-product reverse over geometry, fields, weights, CRK/renormalization and directions; native packed/grad-h/coefficient-only paths qualify. Smooth gradchecks, 90-digit/roundoff-aware boundary checks, capture and Inutsuka controls pass. |
+| Core divergence | **NEXT — REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels, both packed contractions and consistency; complete first-order products, deterministic Torch reverse, standalone adjoints and graph replay. Gradcheck, toy AD and accepted Monaghan primal controls pass. |
 | Core curl | **REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels, dimensional/packed layouts and corrected products; deterministic reverse, standalone adjoints and graph replay. Singular cutoff/cancellation controls, gradcheck, toy AD and accepted Balsara Gresho primal checks pass. |
 | Core Laplacian | **REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels and four estimators; packed/corrected products, positive filter, deterministic reverse, standalone adjoints and graph replay. Gradcheck, toy AD and accepted wave primal checks pass; Warp filter reverse repaired. |
 | Core covariance | **REOPENED** | **Missing: reverse-over-explicit-JVP, supported by Warp and rejected by native.** Existing qualified first-order result: All 15 kernels; corrected matrix/counts, complete geometry/correction products, deterministic reverse, standalone adjoints and graph replay. Gradcheck, toy AD and accepted dam-break primal controls pass. |
@@ -34,7 +34,7 @@ scalar-backward and weighted-cotangent checks in its details.
 | Polynomial moments / RHS | Queued | Close supported reconstruction policies, geometry and product contracts. |
 | General sum | Queued after core closure | Close neighbor/field summation, empty/aliased shapes and shared-input reductions. |
 
-Foundations progress: **4 of 13 substeps fully complete** (density, interpolation, position-HVP and CRK volume). **Five earlier steps remain reopened** for reverse-over-explicit-JVP. Their first-order results remain valid. **NEXT: core gradient**, then divergence, curl, Laplacian and covariance before the remaining preparation rows. Later phases remain queued:
+Foundations progress: **5 of 13 substeps fully complete** (density, interpolation, gradient, position-HVP and CRK volume). **Four earlier steps remain reopened** for reverse-over-explicit-JVP. Their first-order results remain valid. **NEXT: core divergence**, then curl, Laplacian and covariance before the remaining preparation rows. Later phases remain queued:
 shared reconstruction → stabilization → compressible operators → free-surface
 operators → projection methods. Each family below is still executed one
 operator at a time.
@@ -43,7 +43,7 @@ operator at a time.
 | --- | --- | --- | --- | --- |
 | Core density | Qualified, all kernels and accepted Inutsuka stages | Qualified, ordinary reverse and explicit-JVP reverse; deterministic CSR/CSC | Qualified, classic dual and complete explicit product reverse | **COMPLETE within the full reference contract** |
 | Core interpolation | Qualified, all kernels, packed fields, CRK/volumes and accepted PESPH stages | Qualified, ordinary reverse and explicit-product reverse; deterministic CSR/CSC | Qualified, classic dual, field-only bound/CRK reverse and full geometry/correction products | **COMPLETE within the full reference contract** |
-| Core gradient | Qualified, all kernels, packed fields, corrections and accepted Inutsuka stages | Qualified, deterministic Torch reverse and standalone C++ adjoints | Qualified, classic dual and explicit API including CRK | **REOPENED — explicit JVP reverse missing** |
+| Core gradient | Qualified, all kernels, packed fields, corrections and accepted Inutsuka stages | Qualified, ordinary and explicit-product reverse; deterministic CSR/CSC | Qualified, classic dual and full explicit products; field-only and coefficient-only contracts retained | **COMPLETE within the full reference contract** |
 | Core divergence | Qualified, all kernels, packed contractions/consistency and accepted Monaghan stages | Qualified, deterministic Torch reverse and standalone C++ adjoints | Qualified, classic dual and explicit API including corrections and consistency | **REOPENED — explicit JVP reverse missing** |
 | Core curl | Qualified, all kernels, reference packed layouts and accepted Balsara Gresho stages | Qualified, deterministic Torch reverse and standalone C++ adjoints | Qualified, classic dual and explicit API including 1D/3D/packed extensions | **REOPENED — explicit JVP reverse missing** |
 | Core Laplacian | Qualified, all kernels/four estimators, corrections/packed fields and accepted wave stages | Qualified, deterministic Torch reverse and standalone C++ adjoints | Qualified, classic dual and explicit API; positive filter and Naive ignored roles | **REOPENED — explicit JVP reverse missing** |
@@ -64,7 +64,7 @@ now inventories all 183 Warp launch definitions in 95 grouped rows, with 602
 helper/adjoint definitions listed separately. **43 rows still have missing native
 AD paths.** Shared Torch paths, bounded support and unchecked reference paths
 are explicit. The frontend port remains incomplete; the 100-definition frontend
-count measures primal coverage, not completed operator contracts. Density, interpolation, position-HVP and CRK volume are fully closed. **8 native core partial rows remain**: five reopened SPH operators, CRK moments, CRK density and polynomial moments/RHS. **Core gradient is NEXT.**
+count measures primal coverage, not completed operator contracts. Density, interpolation, gradient, position-HVP and CRK volume are fully closed. **7 native core partial rows remain**: four reopened SPH operators, CRK moments, CRK density and polynomial moments/RHS. **Core divergence is NEXT.**
 
 **Recommended dependency order — 6 November 2026:** the user authorized
 reordering the initial queue to reduce revisiting shared components. Finish
@@ -74,7 +74,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 
 | Order | Family | What the work entails | State |
 | --- | --- | --- | --- |
-| 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **In progress — density/interpolation/position-HVP/CRK volume complete; five SPH operators REOPENED for explicit JVP reverse; core gradient NEXT** |
+| 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **In progress — density/interpolation/gradient/position-HVP/CRK volume complete; four SPH operators REOPENED for explicit JVP reverse; core divergence NEXT** |
 | 2 | Sum | Close general neighbor/field summation products, shapes, empty rows and shared-input reductions. | Queued |
 | 3 | Liu / MDBC | Close Liu boundary interpolation/moment products, then the dependent MDBC boundary operators. | Queued |
 | 4 | Reconstruction / limiters | Close shared gradients/Jacobians, pair-state and pair-velocity reconstruction, limiters and their diagnostic products before dissipation/Godunov consumers. | Queued |
@@ -128,11 +128,12 @@ new evidence exposes a gap.
 | Previously completed | Core curl derivative closure | Close dimensional/packed layouts, all corrected products, singular arithmetic and cancellation ordering, deterministic reverse and execution contracts. | **Complete:** broad core CPU 4,701 / CUDA 4,706 passes; 494 parity checks per CPU/GPU FP32/FP64 selection; standalone CPU 831 / CUDA 817 plus 5/7 CTests. Four accepted Monaghan/Balsara Gresho controls count nonzero 2D curl. Simulation qualification is primal only. |
 | Previously completed | Core Laplacian derivative closure | Close four estimators, packed/corrected fields, positive filtering, singular/clamped arithmetic, deterministic reverse and execution contracts. | **Complete:** broad CPU 8,094 / CUDA 8,100 passes; 2,111 parity checks per CPU/GPU FP32/FP64 selection; standalone CPU 891 / CUDA 877 plus 5/7 CTests. Four accepted wave controls pass. Warp positive-filter reverse repaired; simulation qualification is primal only. |
 | Previously completed | Core covariance derivative closure | Close all kernels, corrected matrices/counts, deterministic reverse, geometry/correction products and execution contracts. | **Complete:** broad CPU 8,158 / CUDA 8,165 passes; 906 parity checks per device/precision; 2,004 shared boundary checks per selection; standalone CPU 906 / CUDA 892 plus 5/7 CTests. Four accepted dam-break controls pass; simulation qualifies primal only. |
-| Just completed | Interpolation reverse-over-explicit-JVP | Close raw and supplied-volume products, all direction roles, field-only bound/CRK semantics and native CRK geometry extensions. | **Complete:** broad CPU 8,445 / GPU 8,457 passes; interpolation+density+volume parity FP32 4,619 / FP64 4,665 per device; all three accepted simulation controls pass. Gradient NEXT; five reopened SPH operators remain. |
+| Just completed | Gradient reverse-over-explicit-JVP | Close full kernel/correction/field/weight products, native packed/grad-h/coefficient-only paths and supported execution contracts. | **Complete:** broad CPU 8,778 / GPU 8,792 passes; combined parity FP32 7,255 / FP64 7,376 per device; four accepted simulation controls pass. Smooth G and 90-digit/expanded-path roundoff checks are distinct; nonfinite matching remains strict. Divergence NEXT; four reopened SPH operators remain. |
+| Previously completed | Interpolation reverse-over-explicit-JVP | Close raw and supplied-volume products, all direction roles, field-only bound/CRK semantics and native CRK geometry extensions. | **Complete:** broad CPU 8,445 / GPU 8,457 passes; interpolation+density+volume parity FP32 4,619 / FP64 4,665 per device; all three accepted simulation controls pass. Gradient NEXT; five reopened SPH operators remain. |
 | Previously completed | Density reverse-over-explicit-JVP | Finish the missing reference-supported reverse of the full density JVP, including mass and direction roles. | **Complete:** broad CPU 8,339 / GPU 8,349 passes; density+volume parity FP32 1,946 / FP64 1,962 per device; all density and CRK simulation controls pass. Interpolation NEXT; six reopened SPH operators remain. |
 | Previously completed | CRK volume full reference closure | Finish ordinary products and the supplied-volume explicit JVP with its own reverse, then qualify execution and simulations. | **Complete:** CPU 8,298 / GPU 8,307 broad passes; parity FP32 606 / FP64 607 per device; all four accepted CRKSPH controls pass. Seven earlier SPH steps reopened after a direct scope audit; density NEXT. |
 | Previously completed | Density position-HVP block closure | Complete frozen-geometry mass/vector higher AD, batched seeds, aliases, sparse/strided storage and execution contracts. | **Complete:** broad CPU 8,223 / CUDA 8,231 passes; parity FP32 1,605 / FP64 1,620 per device (15 FP64-only skips in FP32). Two manual-shifter consumer checks per device and four accepted automatic-shifting controls pass. Ordinary products stay compiled; higher/batched products compose fixed native Hessians with Torch. |
-| Next — required | Core partials, then the dependency order above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | **Core gradient reverse-over-explicit-JVP NEXT**, then divergence → curl → Laplacian → covariance → CRK moments/density → polynomial moments/RHS → sum → Liu/MDBC → reconstruction → Riemann → shock capturing → delta diffusion → dissipation → CompSPH → Godunov → PESPH → surfaces → shifting → pressure → incompressible moments → pressure projection → artificial compressibility. The 43 missing-native-AD rows remain open until qualified. |
+| Next — required | Core partials, then the dependency order above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | **Core divergence reverse-over-explicit-JVP NEXT**, then curl → Laplacian → covariance → CRK moments/density → polynomial moments/RHS → sum → Liu/MDBC → reconstruction → Riemann → shock capturing → delta diffusion → dissipation → CompSPH → Godunov → PESPH → surfaces → shifting → pressure → incompressible moments → pressure projection → artificial compressibility. The 43 missing-native-AD rows remain open until qualified. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
@@ -151,6 +152,64 @@ meet that gate. The requested frontend/core matrix is delivered. Remaining work
 is operator-by-operator native AD closure using the visible gaps in that matrix.
 The support-reduction optimization stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
+
+## Gradient explicit-product reverse closure — 7 November 2026
+
+Core checkpoint: **`91e65eb`**. Gradient is fully closed again. Its compiled
+explicit-JVP reverse covers geometry/support, scalar or packed fields,
+mass/density or supplied volumes, CRK A/B/gradA/gradB, renormalization and all
+supplied directions. Native reference-grad-h weights, packed 2D/3D fields,
+coefficient-only products and shared-role aliases qualify too. Bounded traces
+within each pair differentiate coefficient/correction algebra and the explicit
+Hessian/support-gradient product; owned CSR/CSC rows retain deterministic
+reductions without floating atomics.
+
+Pure field-only products retain ordinary bound/correction reverse. Geometry
+products freeze bounds and preserve unread state dependencies. Empty correction-
+tangent bundles retain the field-only route, and supplied density directions
+retain zero gradients when an unused density primal is absent. Shared
+interpolation regressions close those cases too. Coefficient-only products
+continue to avoid an unneeded overflowing Hessian and retain their first reverse.
+
+Near the origin the reference reverse replays the Hessian pre-overwrite
+diagonal and retains its input dependency through the in-place assignment;
+its normalized-vector custom adjoint also applies. Those conventions are
+matched separately from smooth finite differences. Kernel-gradient
+normalization order is preserved for corrected coefficient products.
+
+**Finite cancellation check:** B/gradB bars can subtract contributions around
+`1e13` to leave results around `1e-3`. Their boundary comparisons use expanded
+positive path sums with a conservative `gamma(256)` roundoff allowance. Native
+and Warp bars are separately checked against a **90-digit oracle**. This is
+finite roundoff qualification, not bitwise identity: smooth gradchecks and
+NaN/Inf category matching remain strict. Every supported derivative path is
+implemented; none is deferred or rejected to obtain completion.
+
+**Qualification:** broad CPU **8,778** / GPU **8,792** passes; combined gradient,
+interpolation, density and CRK volume parity per device **FP32 7,255 passes /
+121 FP64-only skips**, **FP64 7,376 passes**. Native explicit-product checks
+include **108 actual FP64 gradcheck cases per device**; Warp contributes **75**
+for its five correction configurations. Independent scalar-loss/weighted tests
+cover all dimensions, four schemes and arbitrary field axes. Sparse/duplicate/
+empty rows and populations, four codecs, strided views, exact deterministic
+repeats, native no-Warp search, aliases, topology lifetime, nondefault-stream
+capture/replay and three-step product-feedback toys pass.
+
+Accepted Inutsuka gradient/density, PESPH interpolation and two-material CRKSPH
+volume controls pass in both precisions on both devices; simulation qualifies
+primal only. No timing claim. The affected GPU unit compiles with the alternate
+toolchain, without a hardware-execution claim. The inherited field object's
+empty Ninja header record remains explicit and is covered by a fresh compiler
+dependency snapshot plus object hash; all other active records are valid.
+
+Exact commands, source/runtime/library hashes, final receipts and ancillary
+probes: `/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-gradient-explicit-reverse-ad-20261107-r1/receipt.json`. Ordinary reverse/classic dual boundaries and
+the explicit reverse's detached output remain as documented; no second forward,
+general functional/batched transform or row-chunk AD is claimed.
+
+**NEXT: core divergence explicit-JVP reverse**, then curl, Laplacian and
+covariance before CRK moments/density and polynomial moments/RHS.
+Foundations: **5/13 fully complete; 7 native core partial rows remain.**
 
 ## Interpolation explicit-product reverse closure — 7 November 2026
 
@@ -689,7 +748,7 @@ Categories include core SPH, CRK, adaptive support, diffusion, pressure,
 boundaries, reconstruction, linear algebra, search/topology and PESPH.
 
 Current numerical source pins: frontend `6917176` (density implementation
-`dc0ff42` plus native auto-search closure), core `76ac882` (interpolation explicit-product reverse closure, following density `eaf9c8c`, following CRK volume `9a0095b` and position-HVP `a301a0f` and covariance `10c0d8b`, Laplacian `b37d463`, curl `16bb38b`, divergence `93fbe73`, gradient `5e87def`, interpolation `67a7c62` and density `3c5856e`). Implementation and
+`dc0ff42` plus native auto-search closure), core `91e65eb` (gradient explicit-product reverse closure, following interpolation `76ac882` and density `eaf9c8c`, following CRK volume `9a0095b` and position-HVP `a301a0f` and covariance `10c0d8b`, Laplacian `b37d463`, curl `16bb38b`, divergence `93fbe73`, gradient `5e87def`, interpolation `67a7c62` and density `3c5856e`). Implementation and
 the maintained matrix generator live in
 `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`, paired with
 `/tmp/warpsph-native-frontend-core`, on `codex/native-frontend-operators`.
