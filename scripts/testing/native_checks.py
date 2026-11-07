@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'pesph_sums': ['tests/test_nativePesphSumsAD.py','tests/test_nativePesphSumsSimulation.py'],
     'inutsuka': ['tests/test_nativeInutsukaAD.py','tests/test_nativeInutsukaSimulation.py',
         'tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields',
         'tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products',
@@ -130,6 +131,12 @@ def coverage_rows(rows, tier):
         return {token for token in wanted if all(v[name] == value for name, value in token)}
     if tier == 'routine':
         selected = {0}
+        # Preserve the pressure-sum pole and fractional cutoff regressions
+        # without multiplying the routine by all kernel/boundary pairs.
+        if rows[0].originalname == 'test_kernel_boundary_and_zero_adjoint_reverse':
+            selected.update(i for i,p in enumerate(params)
+                if (getattr(p.params.get('kernel'),'value',None),p.params.get('separation'))
+                in ((40,1e-16),(42,1.0)))
         for token in sorted(wanted):
             name, value = token[0]
             candidates = [i for i, v in enumerate(values) if v[name] == value]
