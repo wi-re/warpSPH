@@ -175,7 +175,7 @@ def render_html(data):
 def render_markdown(data):
     lines=['# Operator backend capability matrix','',
       'Open [the colored matrix](index.html). Machine-readable [matrix data](matrix.json) and [flat CSV](matrix.csv) accompany it.','',
-      'As of 6 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.','',
+      'As of 7 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.','',
       '**Color key:** 🟦 G = actual gradcheck, 🟧 T = toy/oracle/finite-difference check, 🟩 S = accepted simulation steps. Each mode keeps all applicable badges. Unchecked/declared paths remain gray; missing native paths are red. Simulation evidence in a primal cell never applies to its derivative cells.','',
       'Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward and weighted-VJP checks separately; the background tier requires both. Weighted VJP via autograd does not imply universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row\'s scope. `Torch` means a shared Torch route, not a native product kernel.','',
       f"Inventory: {len(data['records'])} logical rows; "+'; '.join(f"{repo}: {counts.get('wp.kernel',0)} kernels / {sum(v for k,v in counts.items() if k!='wp.kernel')} helper/adjoint definitions" for repo,counts in data['counts'].items())+'.','',
