@@ -169101,6 +169101,3392 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "surfacenearest-owner-cpu64-r2",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "064a739b02a7f678962252d14c9d33d50b4f696911b85c4b15432a96563c857a",
+      "totals": {
+        "passed": 121,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_unused_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_order_version_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-supplement-cpu64-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "cf9a9b6b279e1f1e765358c75846c7a55e1a036bf166f177d23769de6933dceb",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_default_reference_mask_and_normals",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-stage-cpu64-r5",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "918fcfe2eb97ac2e19b684f87fbcbb901bcd96e30b002ef5e7d089f858161390",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-routine-cpu32-r2",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "35b10ceb8309da65e39eee2b68cc43ef0421836c834929a93d09f28bbd942843",
+      "totals": {
+        "passed": 68,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_unused_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_order_version_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-supplement-cpu32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "3ef7ee1fe3b66f2538fc87804f4ee595c6e89fa68db54d1785c2dc2977e94f08",
+      "totals": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_default_reference_mask_and_normals",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-stage-cpu32-r5",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "f53a923910250992ad6eb02b7879096bab4eb608194397bd56e09946fcac2e04",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-owner-gpu64-r2",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "1baa35ac4beec0f346de7b61a8e67cff91d9e3c4f844e09af006490846ccd520",
+      "totals": {
+        "passed": 127,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_unused_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_order_version_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-supplement-gpu64-r3",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "bbe8cab4ba925e3aebfe7266cb982c28aad5640a1b708c9129e940828738e0d7",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_default_reference_mask_and_normals",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-stage-gpu64-r5",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "1d97c843f00332bf44b526d421da477a39d23bbdb9d92c53fbfa256312136c0c",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-routine-gpu32-r2",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "a1a0fed902a2bca52f1804edfdee5736c2cae8e55d4941a9666f7de14a7bc25f",
+      "totals": {
+        "passed": 71,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[1-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[2-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-own]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-mask_tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-no_surface]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-nan_first]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-inf_normal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse[3-sentinel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_unused_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_order_version_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-supplement-gpu32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "62b8f3c2cc1bcd131095a4708578c3f9d054c8087ef34f6a60882450a81d00cc",
+      "totals": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestAD.py::test_default_reference_mask_and_normals",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacenearest-stage-gpu32-r5",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacenearest-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-nearest-ad-20261107-r1/receipt.json",
+      "source_commit": "5c6b89810aeda6a8a8c9f1cdb057e96af45127b1",
+      "junit_sha256": "fe16a2cdcdafe6fb13277d546e9cf2c9e454b6c785ce02df6006f2a8ecc0826d",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

@@ -438,3 +438,19 @@ Native reverse matches Warp floating arithmetic; native forward is the stable
 selected normalization extension. Tiny radial forward checks use a closed-form
 projection/floor oracle rather than a cancellation-dominated reverse transpose.
 No tolerance relaxation. Nearest-surface inherited normal/distance is NEXT.
+
+
+Nearest-surface inheritance (`--owner surface_nearest`) collects83 routine /138
+owner /144 exhaustive cases; exhaustive is collected only. FP64 CPU132+6 CUDA
+skips/GPU138; FP32 routine plus two directed dim2 composition controls CPU76+9
+skips/GPU79+6 skips (85 unique/device). The extras are one dim2 projection comparison
+and a skipped FP64 gradcheck. FP64 unions match owner; FP32 unions contain routine
+plus exactly those two explicit cases, no repeats. Nine actual FP64 gradchecks/device
+and six captures pass. All winner/mask/sentinel boundary regressions stay in routine.
+CPU AD uses r2 CPU-only wrapper; accepted CPU finalization uses GPU-enabled r2.
+Observer wraps WeaklyCompressibleSystem.finalize because Michel shifting executes
+there, after RHS stages. Three accepted finalizations on both devices/precisions
+require actual neighboring-surface inheritance. Reverse preserves NaN losing-candidate
+zero-adjoint replay; native forward uses only the frozen winner. Ordinary tolerances
+unchanged. Archive native-frontend-surface-nearest-ad-20261107-r1 pins counts/hashes.
+Two-pass Barecasco normal is NEXT.

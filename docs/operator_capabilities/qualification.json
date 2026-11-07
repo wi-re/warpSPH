@@ -9680,6 +9680,157 @@
           "scope": "Three accepted analytic-wall delta-SPH dam-break steps observe the cover pass in every accepted step, CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
         }
       ]
+    },
+    {
+      "id": "frontend.surface.nearest",
+      "repository": "frontend",
+      "category": "Surface detection",
+      "name": "Nearest-surface inherited normal / distance",
+      "patterns": [
+        "modules/surfaceDetection/wp_nearestSurfaceNormal.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_nearest_ad.py",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_cover.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_nearest.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_nearest.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_nearest.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached native first-order reverse matches Warp, including zero-adjoint replay of eligible search candidates. Classic-forward is a native frozen-winner extension; NaN losing candidates can contaminate reverse while selected forward stays finite. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
+      "notes": "Strict first candidate below 1e30 wins, with support/self exception and kind/reference-mask gates. A surface query uses its own normal before kind filtering; no winner uses query normal and finite 1e30 sentinel. Mask/support/kernel decisions have no selected-map derivatives. Reverse preserves reference search replay, including NaN losing candidates, while actual distance and gathered normal products use the selected winner. Sparse widths/strides, defaults/aliases, unused corrections, direct global row IDs, lifecycle/efficient-zero checks, supplied/implicit grids and frozen omissions qualify. Nine actual gradchecks/device, six captures and Michel decay/projection composition pass. Three accepted Michel-shifting dam-break finalizations on both devices/precisions observe native/Warp selection and genuine neighboring-surface inheritance.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_support_modes_and_independent_equation",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_directionality_and_surface_override",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_kernel_law_is_ignored",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse"
+          ],
+          "scope": "Independent nearest/gather equation and strict native/Warp reverse including ties, surface override, sentinel and NaN losing-candidate replay."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_actual_decay_projection_gradcheck"
+          ],
+          "scope": "Nine actual FP64 reverse/forward gradchecks/device; frozen-winner native forward extension.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_winner_masks_sentinel_and_boundary_reverse",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Selected distance/normal JVP, support-decay/projection composition and six captures. Forward does not differentiate search decisions."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_frozen_grid_candidate_omissions",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_supplied_and_implicit_grid_products",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_unused_metadata_and_efficient_zero_seed",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_first_order_version_and_float_guards",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_default_reference_mask_and_normals",
+            "frontend:tests/test_nativeSurfaceNearestAD.py::test_michel_decay_projection_composition"
+          ],
+          "scope": "Fixed candidate pools, lifecycle, explicit owned global addressing, reference defaults, efficient zeros and consumer composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras"
+          ],
+          "scope": "1/2/4-owned-row family primal; no shared chunk AD/capture."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps"
+          ],
+          "scope": "Three accepted Michel-shifting dam-break finalizations, actual neighboring-surface inheritance and nonzero normals. CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
+        }
+      ]
     }
   ]
 }
