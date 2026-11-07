@@ -10,6 +10,8 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'comp_heating': ['tests/test_nativeCompHeatingAD.py','tests/test_nativeCompHeatingSimulation.py',
+        'tests/test_nativeCompOperators.py::test_all_pi_models_force_pair_and_predictor_parity'],
     'comp_force': ['tests/test_nativeCompForceAD.py','tests/test_nativeCompForceSimulation.py',
         'tests/test_nativeCompOperators.py::test_all_pi_models_force_pair_and_predictor_parity',
         'tests/test_nativeCompOperators.py::test_riemann_viscosity_solver_selection',

@@ -40,11 +40,13 @@ def _launch(ctx,e,mode=0):
     return result[3] if mode else tuple(result)
 
 
-def _force(ctx,e):
-    from .nt_comp_ad import Options,apply
+def _products(ctx,e,raw_heating=False):
+    if raw_heating:
+        from .nt_raw_heating_ad import Options,apply
+    else:
+        from .nt_comp_ad import Options,apply
     from warpSPHCore.native._topology import CSRTopology
     from ...adaptiveSupport.native.nt_support import _unused_gradients
-    mode=0
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
     crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
     volume=c.volumes[1] if c.volumes[1] is not None else c.volumes[0]
@@ -72,12 +74,20 @@ def _force(ctx,e):
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
     params=tuple(float(v) for v in (p.c_s,p.C_l,p.C_q,p.Cu_l,p.Cu_q,5/3,1,normalization))
     flags=tuple(int(v) for v in (p.viscosityTerm,p.betaMode,p.riemannSolver,p.scaleBeta,p.monaghanSwitch,p.correctXi,0))
-    result=apply(Options(params,flags,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,bool(e.get('calculateDudt',False)),bool(e.get('retainPairs',False)),CSRTopology(a)),inputs,fields)
+    if raw_heating:
+        from warpSPHCore.autograd.lanes import neighborLanes
+        from ..dudt import _COMPSPH_DUDT
+        lanes=neighborLanes(default=_COMPSPH_DUDT.defaultNeighborLanes) if q.positions.is_cuda else 1
+        tail=(lanes,CSRTopology(a))
+    else:
+        tail=(bool(e.get('calculateDudt',False)),bool(e.get('retainPairs',False)),CSRTopology(a))
+    result=apply(Options(params,flags,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,*tail),inputs,fields)
     return _unused_gradients(result,(q,r,c,e['queryEnergies'],e['referenceEnergies']),used=(*inputs,*fields))
 
 
+def _force(ctx,e):return _products(ctx,e)
 def _work(ctx,e):return _launch(ctx,e,1)
-def _heating(ctx,e):return _launch(ctx,e,2)
+def _heating(ctx,e):return _products(ctx,e,True)
 
 
 def native_spec(original,mode=0):
