@@ -46,7 +46,7 @@ def _launch(ctx,e,mode):
                                    ctx.properties.supportMode.value,ctx.properties.operationMode.value)
 
 
-def _density(ctx,e):
+def _products(ctx,e,mode):
     from .nt_density_ad import Options,apply
     from ....native._grid import borrow_grid
     from warpSPHCore.native._topology import CSRTopology
@@ -56,12 +56,12 @@ def _density(ctx,e):
     qv,rv=c.volumes;rv=qv if rv is None else rv
     renorm=c.renorm
     if renorm is not None and hasattr(renorm,'renormalizationMatrices'):renorm=renorm.renormalizationMatrices
-    scheme=int(e['densityScheme'])
+    scheme=int(e['densityScheme']) if mode==0 else 0
     fields=[q.densities,r.densities,rv,*(getattr(state,k) if state is not None else None for k in ('A','B','gradA','gradB')),renorm,
-        e.get('queryGradRho') if scheme in (1,4) else None,e.get('referenceGradRho') if scheme in (1,4) else None,
-        e.get('queryGradRhoL') if scheme in (0,3,5) else None,e.get('referenceGradRhoL') if scheme in (0,3,5) else None,
-        e.get('queryField') if e['useField'] else None,e.get('referenceField') if e['useField'] else None,None,None,
-        e.get('queryGravity') if scheme==7 else None,None,None]
+        e.get('queryGradRho') if mode==0 and scheme in (1,4) else None,e.get('referenceGradRho') if mode==0 and scheme in (1,4) else None,
+        e.get('queryGradRhoL') if mode==0 and scheme in (0,3,5) else None,e.get('referenceGradRhoL') if mode==0 and scheme in (0,3,5) else None,
+        e.get('queryField') if mode==0 and e['useField'] else None,e.get('referenceField') if mode==0 and e['useField'] else None,e.get('queryVelocities') if mode==1 else None,e.get('referenceVelocities') if mode==1 else None,
+        e.get('queryGravity') if mode==0 and scheme==7 else None,None,None]
     check_execution(*fields,allow_reverse=True,allow_forward=True)
     geometry=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True);adjacency=ctx.adjacency
     if adjacency is None:
@@ -74,10 +74,13 @@ def _density(ctx,e):
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    options=Options((float(e['rho0']),float(e['c0']),0.,0.,0.),(0,scheme,0,0,0,0,0),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,width,radius,normalization,len(grid),CSRTopology(a) if a is not None else None)
+    parameters=tuple(float(e.get(k,default)) for k,default in (('rho0',1),('c0',1),('alpha',.01),('c_s',1),('nu',.001)))
+    flags=(mode,scheme,int(e.get('inviscid',False)),int(e.get('approachOnly',False)),int(e.get('morris',False)),0,0)
+    options=Options(parameters,flags,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,width,radius,normalization,len(grid),CSRTopology(a) if a is not None else None)
     result=apply(options,inputs,fields,grid)
-    return _unused_gradients(result,(q,r,c,*(e.get(k) for k in ('queryGradRho','referenceGradRho','queryGradRhoL','referenceGradRhoL','queryField','referenceField','queryGravity'))),used=(*inputs,*fields))
-def _velocity(ctx,e):return _launch(ctx,e,1)
+    return _unused_gradients(result,(q,r,c,*(e.get(k) for k in ('queryGradRho','referenceGradRho','queryGradRhoL','referenceGradRhoL','queryField','referenceField','queryGravity','queryVelocities','referenceVelocities'))),used=(*inputs,*fields))
+def _density(ctx,e):return _products(ctx,e,0)
+def _velocity(ctx,e):return _products(ctx,e,1)
 def _pressure(ctx,e):return _launch(ctx,e,2)
 
 

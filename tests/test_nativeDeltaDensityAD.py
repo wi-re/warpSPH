@@ -68,7 +68,7 @@ class DeclaredGradient(torch.autograd.Function):
         return gx,gh,None,None
 
 
-def equation(v,ctx,alias=False,correction='all',use_field=False,scheme=DensityDiffusionScheme.deltaSPH,rho0=1.3,c0=2.1):
+def geometry(v,ctx,alias=False,correction='all'):
     D=ctx.domain.dim;x,y,h,jh,mi,m,rho,rrho,qG,rG,qGL,rGL,lo,hi,F,rF,qV,rV,A,B,GA,GB,L,gravity=v
     if alias:y=x;jh=h;m=mi;rrho=rho;rG=qG;rGL=qGL;rF=F;rV=qV
     dx=x[:,None]-y[None];length=hi-lo;dx=torch.where(ctx.domain.periodic,dx-torch.floor(dx/length+.5).detach()*length,dx);radius=dx.norm(dim=-1)
@@ -89,6 +89,12 @@ def equation(v,ctx,alias=False,correction='all',use_field=False,scheme=DensityDi
         g=Aw[...,None]*B[:,None]+(A[:,None]*polynomial)[...,None]*g+(polynomial*W)[...,None]*GA[:,None]+Aw[...,None]*torch.einsum('ncd,njd->njc',GB,dx)
     if correction in ('renorm','all'):g=torch.einsum('ncd,njd->njc',L,g)
     volume=rV[None] if correction in ('volume','all') else m[None]/rrho[None]
+    return dx,radius,g,volume,rho,rrho
+
+
+def equation(v,ctx,alias=False,correction='all',use_field=False,scheme=DensityDiffusionScheme.deltaSPH,rho0=1.3,c0=2.1):
+    dx,radius,g,volume,rho,rrho=geometry(v,ctx,alias,correction)
+    h=v[2];qG=v[8];rG=v[8] if alias else v[9];qGL=v[10];rGL=v[10] if alias else v[11];F=v[14];rF=v[14] if alias else v[15];gravity=v[23];x=v[0];y=x if alias else v[1]
     fi=F[:,None] if use_field else rho[:,None];fj=rF[None] if use_field else rrho[None];s=scheme.value
     if s in (0,3,5):grad=qGL[:,None]+rGL[None]
     elif s in (1,4):grad=qG[:,None]+rG[None]

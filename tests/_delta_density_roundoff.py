@@ -38,10 +38,10 @@ class Jet:
         return result
 
 
-def decimal_products(v,ctx,seed,alias,correction,use_field,scheme):
+def decimal_products(v,ctx,seed,alias,correction,use_field,scheme,velocity=None):
     assert ctx.domain.dim==1 and ctx.properties.kernel.value in (0,20) and not ctx.properties.calibrateNormalization
     assert not ctx.query.kinds.count_nonzero() and not ctx.reference.kinds.count_nonzero()
-    data=[x.detach().cpu().flatten() for x in v];weights=seed.detach().cpu()
+    data=[x.detach().cpu().flatten() for x in v];weights=seed.detach().cpu().flatten()
     exact=[[Decimal(0)]*len(x) for x in data];positive=[[Decimal(0)]*len(x) for x in data]
     periodic=bool(ctx.domain.periodic[0]);mode=ctx.properties.supportMode.value;largest=0;edges=0
     with localcontext() as dec:
@@ -87,18 +87,29 @@ def decimal_products(v,ctx,seed,alias,correction,use_field,scheme):
                     A=field(18,i);B=field(19,i);GA=field(20,i);GB=field(21,i);poly=1+B*dx
                     g=(A*W)*B+(A*poly)*g+(poly*W)*GA+(A*W)*(GB*dx)
                 if correction in ('renorm','all'):g=field(22,i)*g
-                fi=field(14 if use_field else 6,i);fj=field((14 if use_field else 6) if alias else (15 if use_field else 7),j)
                 volume=field(16 if alias else 17,j) if correction in ('volume','all') else field(4 if alias else 5,j)/field(6 if alias else 7,j)
-                s=scheme.value
-                gradients=field(10,i)+field(10 if alias else 11,j) if s in (0,3,5) else field(8,i)+field(8 if alias else 9,j) if s in (1,4) else Jet(0)
-                if s in (3,4):psi=-gradients
-                elif s==6:psi=-2*rho0*((fj-fi)/fi)*dx/(r*r+scalar(.01)*h*h)
+                if velocity is not None:
+                    import warpSPHCore as sph
+                    inviscid,approach,morris,alpha,c_s,nu=velocity
+                    rhoi=field(6,i);rhoj=field(6 if alias else 7,j);dv=field(8,i)-field(8 if alias else 9,j)
+                    mu=dv*dx/(dx*dx+epsilon*h*h)
+                    if approach and mu.v>0:mu=Jet(0)
+                    factor=scalar(alpha)*scalar(c_s)*h/scalar(float(sph.sphKernel_xi(ctx.properties.kernel.value,1))) if inviscid else 6*scalar(nu)
+                    value=volume*mu*factor*g/((rhoi+rhoj)/2)
+                    if morris and not inviscid:value=(volume*scalar(nu)*(rhoi+rhoj)/rhoi)*(dx*g)/(dx*dx+scalar(.0025)*h*h)*dv
                 else:
-                    difference=fj-fi
-                    if s==7:difference=difference+rho0*field(23,0)*dx/(c0*c0)
-                    flux=2*difference*(dx/(r+epsilon*h))/(r+epsilon*h)
-                    psi=-gradients-flux if s in (0,1) else gradients-flux if s==5 else -flux
-                value=volume*psi*g;largest=max(largest,Jet.operations);weight=number(weights[i])
+                    fi=field(14 if use_field else 6,i);fj=field((14 if use_field else 6) if alias else (15 if use_field else 7),j)
+                    s=scheme.value
+                    gradients=field(10,i)+field(10 if alias else 11,j) if s in (0,3,5) else field(8,i)+field(8 if alias else 9,j) if s in (1,4) else Jet(0)
+                    if s in (3,4):psi=-gradients
+                    elif s==6:psi=-2*rho0*((fj-fi)/fi)*dx/(r*r+scalar(.01)*h*h)
+                    else:
+                        difference=fj-fi
+                        if s==7:difference=difference+rho0*field(23,0)*dx/(c0*c0)
+                        flux=2*difference*(dx/(r+epsilon*h))/(r+epsilon*h)
+                        psi=-gradients-flux if s in (0,1) else gradients-flux if s==5 else -flux
+                    value=volume*psi*g
+                largest=max(largest,Jet.operations);weight=number(weights[i])
                 for (k,at),d in value.d.items():exact[k][at]+=weight*d;positive[k][at]+=abs(weight)*value.p[(k,at)]
     # Each scalar graph operation costs at most one primal and four pullback
     # operations. The 64-operation kernel budget above bounds its closed-form
@@ -108,8 +119,8 @@ def decimal_products(v,ctx,seed,alias,correction,use_field,scheme):
     return tuple(tensor(x,t) for x,t in zip(exact,v)),tuple(tensor(x,t)*gamma for x,t in zip(positive,v)),operations
 
 
-def assert_products(v,ctx,seed,alias,correction,use_field,scheme,*products):
-    exact,bounds,operations=decimal_products(v,ctx,seed,alias,correction,use_field,scheme)
+def assert_products(v,ctx,seed,alias,correction,use_field,scheme,*products,velocity=None):
+    exact,bounds,operations=decimal_products(v,ctx,seed,alias,correction,use_field,scheme,velocity)
     for product in products:
         for actual,target,bound in zip(product,exact,bounds):
             assert actual.isfinite().all()

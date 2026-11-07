@@ -10,14 +10,15 @@ constexpr int DensitySlots=OUTPUT+FIELDS;
 struct DensityBuffers{Buffers primal;Tensors grid;double width,normalization;int radius,product;Tensor bar;Tensors directions,gradients;int64_t mask;bool deterministic;};
 template<class Source,class Visit>SPH_HD void density_groups(const Source& source,int64_t i,Visit visit){source.each(i,0,1,[&](neighborhood::Neighbor edge){visit(edge,int64_t(0));});}
 template<class T,int D,class Visit>SPH_HD void density_groups(const grid::Sources<T,D>& source,int64_t i,Visit visit){source.each_group(i,0,1,visit);}
-template<class T,int D,class Source,int Product>struct DensityRow{
+template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
  RowArgs<T,D> a;const T* f[FIELDS];Source source;Parameters p;T normalization;int64_t rows,mask;bool deterministic;
  const T *bar,*directions[DensitySlots];T *gradients[DensitySlots],*out;
  SPH_HD void add(int k,int64_t at,T value)const{if(deterministic)gradients[k][at]+=value;else add_atomic(gradients[k]+at,value);}
- SPH_HD T pair(int64_t i,int64_t j)const{
-  using Trace=pair_ad::Trace<T,768>;using Storage=std::conditional_t<Product!=0,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Product!=0)trace=&storage;
-  using S=std::conditional_t<Product==0,T,pair_ad::Number<T,true,768>>;
-  auto leaf=[&](T value,int k,int64_t at)->S{if constexpr(Product==0)return value;else return S::leaf(value,T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
+ SPH_HD void pair(int64_t i,int64_t j,T (&products)[D])const{
+  constexpr bool Reverse=Product==1||(Product==2&&Mode==0);
+  using Trace=pair_ad::Trace<T,768>;using Storage=std::conditional_t<Reverse,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Reverse)trace=&storage;
+  using S=std::conditional_t<Product==0,T,pair_ad::Number<T,Reverse,768>>;
+  auto leaf=[&](T value,int k,int64_t at)->S{if constexpr(Product==0)return value;else return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at)->S{return f[k]?leaf(f[k][at],OUTPUT+k,at):S(0);};
   T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],squared(0);
   for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];squared+=dx[d]*dx[d];}
@@ -45,33 +46,45 @@ template<class T,int D,class Source,int Product>struct DensityRow{
    for(int c=0;c<D;++c){S product(0);for(int e=0;e<D;++e)product+=gradB[c*D+e]*dx[e];g[c]=Aw*Bv[c]+(coefficient*polynomial)*g[c]+(polynomial*w)*gradA[c]+Aw*product;}
   }
   if(f[L]){S corrected[D];for(int c=0;c<D;++c){corrected[c]=S(0);for(int e=0;e<D;++e)corrected[c]+=field(L,i*D*D+c*D+e)*g[e];}for(int c=0;c<D;++c)g[c]=corrected[c];}
-  const S fi=f[QFIELD]?field(QFIELD,i):field(QRHO,i),fj=f[RFIELD]?field(RFIELD,j):field(RRHO,j);
-  const S volume=f[VOLUME]?field(VOLUME,j):leaf(a.mass[j],MASS,j)/field(RRHO,j);
-  S sums[D],gravity[D];for(int c=0;c<D;++c){sums[c]=S(0);gravity[c]=S(0);
-   if(p.scheme==0||p.scheme==3||p.scheme==5)sums[c]=field(QGRL,i*D+c)+field(RGRL,j*D+c);
-   else if(p.scheme==1||p.scheme==4)sums[c]=field(QGR,i*D+c)+field(RGR,j*D+c);
-   if(p.scheme==7)gravity[c]=field(GRAVITY,i*D+c);
+  const S volume=f[VOLUME]?field(VOLUME,j):leaf(a.mass[j],MASS,j)/field(RRHO,j);S value[D];for(int c=0;c<D;++c){value[c]=S(0);products[c]=T(0);}
+  if constexpr(Mode==0){
+   const S fi=f[QFIELD]?field(QFIELD,i):field(QRHO,i),fj=f[RFIELD]?field(RFIELD,j):field(RRHO,j);
+   S sums[D],gravity[D];for(int c=0;c<D;++c){sums[c]=S(0);gravity[c]=S(0);
+    if(p.scheme==0||p.scheme==3||p.scheme==5)sums[c]=field(QGRL,i*D+c)+field(RGRL,j*D+c);
+    else if(p.scheme==1||p.scheme==4)sums[c]=field(QGR,i*D+c)+field(RGR,j*D+c);
+    if(p.scheme==7)gravity[c]=field(GRAVITY,i*D+c);
+   }
+   value[0]=density_flux(fi,fj,volume,dx,radius,hi,g,sums,gravity,p.scheme,S(p.rho0),S(p.c0));
+  }else{
+   S dv[D];for(int c=0;c<D;++c)dv[c]=field(QVEL,i*D+c)-field(RVEL,j*D+c);
+   velocity_flux(volume,field(QRHO,i),field(RRHO,j),dx,hi,g,dv,p,S(packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel)),value);
   }
-  const S value=density_flux(fi,fj,volume,dx,radius,hi,g,sums,gravity,p.scheme,S(p.rho0),S(p.c0));
-  if constexpr(Product==0)return value;
-  else{value.seed(Product==1?(bar?bar[i]:T(0)):T(1));trace->reverse();T tangent(0);
-   for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];if constexpr(Product==1)add(l.slot,l.at,trace->nodes[l.node].bar);else tangent+=trace->nodes[l.node].bar*directions[l.slot][l.at];}return tangent;
-  }
+  constexpr int Outputs=Mode==0?1:D;
+  if constexpr(Product==0){for(int c=0;c<Outputs;++c)products[c]=value[c];}
+  else if constexpr(Product==1){for(int c=0;c<Outputs;++c)value[c].seed(bar?bar[i*Outputs+c]:T(0));trace->reverse();
+   for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}
+  }else if constexpr(Mode==1){for(int c=0;c<D;++c)products[c]=value[c].d;}
+  else{value[0].seed(T(1));trace->reverse();for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];products[0]+=trace->nodes[l.node].bar*directions[l.slot][l.at];}}
+
  }
  SPH_HD void row(int64_t i)const{
-  if(!query_allowed(a.qkind[i],a.direction))return;double total=0,local=0;int64_t group=-1;
-  density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){total+=local;local=0;group=current;}const auto j=edge.reference;if(reference_allowed(a.rkind[j],a.direction))local+=double(pair(i,j));});
-  if constexpr(Product!=1)out[i]=T(total+local);
+  if(!query_allowed(a.qkind[i],a.direction))return;double total[D]={},local[D]={};int64_t group=-1;
+  density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){for(int c=0;c<D;++c){total[c]+=local[c];local[c]=0;}group=current;}const auto j=edge.reference;
+   if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);for(int c=0;c<D;++c)local[c]+=double(values[c]);}
+  });
+  if constexpr(Product!=1){constexpr int Outputs=Mode==0?1:D;for(int c=0;c<Outputs;++c)out[i*Outputs+c]=T(total[c]+local[c]);}
+
  }
  SPH_HD void operator()(int64_t i)const{if(Product==1&&deterministic)for(int64_t q=0;q<rows;++q)row(q);else row(i);}
 };
-struct DensityRows{
+template<int Mode>struct DiffusionRows{
  const DensityBuffers& b;
  template<class T,int D,class Launch,class Source,int Product>void run(int64_t n,RowArgs<T,D>a,const Launch& launch,Source source)const{
-  DensityRow<T,D,Source,Product> row{};row.a=a;row.source=source;row.p=b.primal.parameters;row.normalization=T(b.normalization);row.mask=b.mask;row.rows=n;row.deterministic=b.deterministic;row.bar=ptr<T>(b.bar);row.out=Product!=1?b.primal.output.mutable_data_ptr<T>():nullptr;
+  DensityRow<T,D,Source,Product,Mode> row{};row.a=a;row.source=source;row.p=b.primal.parameters;row.normalization=T(b.normalization);row.mask=b.mask;row.rows=n;row.deterministic=b.deterministic;row.bar=ptr<T>(b.bar);row.out=Product!=1?b.primal.output.mutable_data_ptr<T>():nullptr;
   for(int k=0;k<FIELDS;++k)row.f[k]=ptr<T>(b.primal.fields[k]);if constexpr(Product!=0)for(int k=0;k<DensitySlots;++k){row.directions[k]=ptr<T>(b.directions[k]);row.gradients[k]=b.gradients[k].defined()?b.gradients[k].mutable_data_ptr<T>():nullptr;}launch(Product==1&&b.deterministic?1:n,row);
  }
  template<class T,int D,class Launch,class Source>void source(int64_t n,RowArgs<T,D>a,const Launch& launch,Source src)const{switch(b.product){case 0:run<T,D,Launch,Source,0>(n,a,launch,src);break;case 1:run<T,D,Launch,Source,1>(n,a,launch,src);break;case 2:run<T,D,Launch,Source,2>(n,a,launch,src);break;}}
  template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D>a,const Launch& launch)const{if(!b.grid.empty())source(n,a,launch,grid::sources(a,b.grid,b.width,b.radius));else if(a.neighbors.wide)source(n,a,launch,neighborhood::csr_view<int64_t>(a));else source(n,a,launch,neighborhood::csr_view<int32_t>(a));}
 };
+using DensityRows=DiffusionRows<0>;using VelocityRows=DiffusionRows<1>;
 }

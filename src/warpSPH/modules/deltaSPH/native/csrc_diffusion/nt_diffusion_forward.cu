@@ -15,5 +15,5 @@ void gpu(const Tensors& t,const Buffers& b,int kernel,int support,int direction)
 }
 
 namespace sph_native::frontend::delta {
-void density_gpu(const Tensors& t,const DensityBuffers& b,int kernel,int support,int direction){const stable::accelerator::DeviceGuard guard(t[QX].get_device_index());execute(DensityRows{b},t,support,direction,6,GpuLauncher{current_stream(t[QX])},kernel);}
+void density_gpu(const Tensors& t,const DensityBuffers& b,int kernel,int support,int direction){const stable::accelerator::DeviceGuard guard(t[QX].get_device_index());if(b.primal.parameters.mode==0)execute(DensityRows{b},t,support,direction,6,GpuLauncher{current_stream(t[QX])},kernel);else execute(VelocityRows{b},t,support,direction,6,GpuLauncher{current_stream(t[QX])},kernel);}
 }

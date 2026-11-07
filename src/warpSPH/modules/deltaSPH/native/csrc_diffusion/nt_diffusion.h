@@ -4,6 +4,7 @@
 #include "execution/dispatch.h"
 #include "crk/native/csrc_correction/nt_correction.h"
 #include "util/directionality.h"
+#include "math/pair_ad.h"
 namespace sph_native::frontend::delta {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QGR,RGR,QGRL,RGRL,QFIELD,RFIELD,QVEL,RVEL,GRAVITY,QP,RP,FIELDS};
 struct Parameters{double rho0,c0,alpha,cs,nu;int mode,scheme;bool inviscid,approach,morris,mask_field;};
@@ -23,6 +24,24 @@ template<class T,int D>SPH_HD T density_flux(T fi,T fj,T volume,const T (&dx)[D]
   dot+=psi*gradient[d];
  }
  return volume*dot;
+}
+template<class T,int D>SPH_HD void velocity_divide(const T (&numerator)[D],T denominator,T (&value)[D]){for(int c=0;c<D;++c)value[c]=numerator[c]/denominator;}
+template<class T,bool Reverse,int Capacity,int D>SPH_HD void velocity_divide(const pair_ad::Number<T,Reverse,Capacity> (&numerator)[D],pair_ad::Number<T,Reverse,Capacity> denominator,pair_ad::Number<T,Reverse,Capacity> (&value)[D]){
+ using S=pair_ad::Number<T,Reverse,Capacity>;const S inverse=S(1)/denominator;
+ // One shared reciprocal contracts the vector numerator's adjoint before
+ // dividing by the squared denominator, matching Warp's vector division.
+ for(int c=0;c<D;++c){value[c]=numerator[c]*inverse;value[c].v=numerator[c].v/denominator.v;}
+}
+template<class T,int D>SPH_HD void velocity_flux(T volume,T rhoi,T rhoj,const T (&dx)[D],T hi,const T (&gradient)[D],const T (&dv)[D],const Parameters& p,T xi,T (&value)[D]){
+ T squared(0),ux(0),xg(0);for(int d=0;d<D;++d){squared+=dx[d]*dx[d];ux+=dv[d]*dx[d];xg+=dx[d]*gradient[d];}
+ T mu=ux/(squared+T(1e-14)*hi*hi);if(p.approach&&mu>T(0))mu=T(0);
+ const T factor=p.inviscid?T(p.alpha)*T(p.cs)*hi/xi:T(2*(D+2))*T(p.nu);
+ const T coefficient=volume*mu*factor;T numerator[D];for(int d=0;d<D;++d)numerator[d]=coefficient*gradient[d];velocity_divide(numerator,(rhoj+rhoi)/T(2),value);
+ // Keep the overwritten contribution in the reverse trace. The reference
+ // replays its zero adjoints; the ordinary JVP follows the selected map.
+ if(p.morris&&!p.inviscid){const T coefficient=volume*T(p.nu)*(rhoi+rhoj)/rhoi,scale=coefficient*xg/(squared+T(.0025)*hi*hi);
+  for(int d=0;d<D;++d)value[d]=scale*dv[d];
+ }
 }
 template<class T,int D>struct Query{int64_t index;T rho,support;crk::Coefficients<T,D,true> correction;};
 template<class T,int D>struct Operator {
@@ -53,18 +72,9 @@ template<class T,int D>struct Operator {
             for(int d=0;d<D;++d){if(p.scheme==0||p.scheme==3||p.scheme==5)sums[d]=f[QGRL][i*D+d]+f[RGRL][j*D+d];else if(p.scheme==1||p.scheme==4)sums[d]=f[QGR][i*D+d]+f[RGR][j*D+d];if(p.scheme==7)gravity[d]=f[GRAVITY][i*D+d];}
             out.values[0]+=density_flux(fi,fj,volume,dx,radius,q.support,gradient,sums,gravity,p.scheme,T(p.rho0),T(p.c0));
         } else if(p.mode==1) {
-            T ux=T(0),xg=T(0);
-            for(int d=0;d<D;++d){ux+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*dx[d];xg+=dx[d]*gradient[d];}
-            T mu=ux/(r2+T(1e-14)*q.support*q.support);
-            if(p.approach&&mu>T(0))mu=T(0);
-            const T xi=packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel);
-            const T factor=p.inviscid?T(p.alpha)*T(p.cs)*q.support/xi:T(2*(D+2))*T(p.nu);
-            for(int d=0;d<D;++d) {
-                T value=volume*mu*factor*gradient[d]/((rhoj+q.rho)/T(2));
-                if(p.morris&&!p.inviscid)value=(volume*T(p.nu)*(q.rho+rhoj)/q.rho)*xg/
-                    (r2+T(.0025)*q.support*q.support)*(f[QVEL][i*D+d]-f[RVEL][j*D+d]);
-                out.values[d]+=value;
-            }
+            T dv[D],value[D];for(int d=0;d<D;++d)dv[d]=f[QVEL][i*D+d]-f[RVEL][j*D+d];
+            velocity_flux(volume,q.rho,rhoj,dx,q.support,gradient,dv,p,T(packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel)),value);
+            for(int d=0;d<D;++d)out.values[d]+=value[d];
         } else {
             const T Pi=f[QP][broadcast_q?0:i],Pj=f[RP][broadcast_r?0:j];
             T pressure=T(0);

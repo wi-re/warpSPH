@@ -10,6 +10,8 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'delta_viscosity': ['tests/test_nativeDeltaViscosityAD.py','tests/test_nativeDeltaViscositySimulation.py',
+        'tests/test_nativeDeltaOperators.py::test_velocity_branches_and_corrections'],
     'delta_density': ['tests/test_nativeDeltaDensityAD.py','tests/test_nativeDeltaDensitySimulation.py',
         'tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields',
         'tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives'],
@@ -57,7 +59,8 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
                        'test_contact_boundaries_and_zero_gate_derivatives',
                        'test_first_found_and_fallback_branches',
-                       'test_early_continues_and_zero_factor_derivatives'}
+                       'test_early_continues_and_zero_factor_derivatives',
+                       'test_clamps_zero_factors_and_morris_override'}
 
 
 def coverage_rows(rows, tier):

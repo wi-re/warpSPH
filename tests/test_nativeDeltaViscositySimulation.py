@@ -1,0 +1,46 @@
+"""Delta-viscosity dispatch inside accepted dam-break stages."""
+from dataclasses import replace
+from functools import wraps
+import os
+import pytest,torch
+from warpSPH.runner import run as run_case
+from warpSPH.cases.freeSurface.dambreak import dambreakCase
+from warpSPHCore._backend import OPERATORS
+
+pytestmark=pytest.mark.skipif(OPERATORS!='native',reason='native operator selection required')
+
+
+def test_native_delta_viscosity_accepted_dambreak_steps(monkeypatch):
+    from warpSPH.modules.deltaSPH.native import nt_diffusion
+    from warpSPH.modules.deltaSPH.wp_viscosityDelta import _VELOCITY_DIFFUSION_DELTA_SPH
+    from warpSPHCore.autograd.operator_spec import launchOperator
+    original=nt_diffusion._velocity;backend=['native'];in_step=[False]
+    calls={'native':0,'warp':0};step_calls={'native':[],'warp':[]};peaks={'native':0.,'warp':0.}
+    def selected(ctx,extras):
+        result=original(ctx,extras) if backend[0]=='native' else launchOperator(_VELOCITY_DIFFUSION_DELTA_SPH,ctx,**extras)
+        if in_step[0]:
+            calls[backend[0]]+=1;peaks[backend[0]]=max(peaks[backend[0]],float(result.detach().abs().max()))
+        return result
+    monkeypatch.setattr(nt_diffusion,'_velocity',selected);monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
+    def build(ctx):
+        system=dambreakCase.buildSystem(ctx);step=ctx.stepFunction
+        @wraps(step)
+        def observed(*a,**k):
+            in_step[0]=True;before=calls[backend[0]]
+            try:return step(*a,**k)
+            finally:in_step[0]=False;step_calls[backend[0]].append(calls[backend[0]]-before)
+        ctx.bundle=replace(ctx.bundle,stepFunction=observed);return system
+    fixture=replace(dambreakCase,buildSystem=build)
+    def run(name):
+        backend[0]=name
+        return run_case(fixture,device=os.environ.get('WARPSPH_TEST_DEVICE','cpu'),scheme='sun2017DeltaSPH',dim=2,nx=12,nSteps=3,maxDt=.0001,tLimit=.002,
+            plot=False,video=False,store=False,progress=False,show=False,quiet=True,cudaGraph=False,pipelineOutputs=False)
+    control=run('warp');native=run('native')
+    assert control.nSteps==native.nSteps==3 and not control.diverged and not native.diverged
+    assert calls['native']>0 and calls['native']==calls['warp'] and min(peaks.values())>0
+    assert len(step_calls['native'])>=3 and step_calls['native']==step_calls['warp']
+    assert all(n>0 for n in step_calls['native']+step_calls['warp'])
+    for field in ('positions','velocities','pressures','densities','supports'):
+        a,b=getattr(native.state.state,field),getattr(control.state.state,field)
+        assert a.isfinite().all()
+        torch.testing.assert_close(a,b,rtol=4e-5 if a.dtype==torch.float32 else 3e-9,atol=4e-6 if a.dtype==torch.float32 else 3e-10)

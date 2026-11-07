@@ -1,4 +1,4 @@
-"""Native density diffusion pair reverse and classic-forward extension."""
+"""Native delta diffusion pair reverse and classic-forward extension."""
 from dataclasses import dataclass
 import torch
 from torch.autograd import forward_ad
@@ -28,7 +28,7 @@ def contiguous(values):return [None if v is None else materialize_cotangent(v) f
 
 def product(options,flat,bar,directions,mask,mode):
     f=contiguous(flat)
-    return tuple(build().delta_density(f[:17],f[17:SLOTS],*options.args(),f[SLOTS:],options.width,options.radius,options.normalization,None if bar is None else materialize_cotangent(bar),contiguous(directions[:SLOTS]),mask,mode,torch.are_deterministic_algorithms_enabled()))
+    return tuple(build().delta_products(f[:17],f[17:SLOTS],*options.args(),f[SLOTS:],options.width,options.radius,options.normalization,None if bar is None else materialize_cotangent(bar),contiguous(directions[:SLOTS]),mask,mode,torch.are_deterministic_algorithms_enabled()))
 
 
 def primal(options,flat):return product(options,flat,None,(None,)*SLOTS,0,0)[0]
@@ -40,9 +40,9 @@ class _Jvp(torch.autograd.Function):
         size=SLOTS+options.grids
         return product(options,args[:size],None,args[size:],0,2)[0]
     @staticmethod
-    def backward(ctx,*bars):raise NotImplementedError('Density products support first-order AD only')
+    def backward(ctx,*bars):raise NotImplementedError('Delta diffusion products support first-order AD only')
     @staticmethod
-    def jvp(ctx,*directions):raise NotImplementedError('Density products support first-order AD only')
+    def jvp(ctx,*directions):raise NotImplementedError('Delta diffusion products support first-order AD only')
 
 
 class _Density(torch.autograd.Function):
@@ -55,12 +55,12 @@ class _Density(torch.autograd.Function):
     @staticmethod
     @once_differentiable
     def backward(ctx,bar):
-        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before density diffusion reverse')
-        if any(v is not None and forward_ad.unpack_dual(v).tangent is not None for v in (*ctx.saved_tensors,bar)):raise NotImplementedError('Density reverse is first-order, matching Warp')
+        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before delta diffusion reverse')
+        if any(v is not None and forward_ad.unpack_dual(v).tangent is not None for v in (*ctx.saved_tensors,bar)):raise NotImplementedError('Delta diffusion reverse is first-order, matching Warp')
         return None,*product(ctx.options,ctx.saved_tensors,bar,(None,)*SLOTS,ctx.mask,1),*((None,)*ctx.options.grids)
     @staticmethod
     def jvp(ctx,_options,*directions):
-        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before density diffusion JVP')
+        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before delta diffusion JVP')
         return _Jvp.apply(ctx.options,*ctx.saved_tensors,*directions)
 
 
