@@ -1,3 +1,35 @@
+## Active operator checkpoint — thermal conductivity complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through delta viscosity | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Thermal conductivity | Complete | FP64 CPU 315 + 6 CUDA skips / GPU 321; FP32 routine CPU 109 + 6 skips / GPU 112 + 3 FP64-only skips. Nine actual gradchecks/device, all fifteen thermal laws, six Riemann solvers and six captures qualify. |
+| Public composition / accepted stages | Complete | Explicit energy-feedback reverse/JVP and three accepted conductivity-isolated Sod stages. Disabled conductivity retains its inherited detached zero return. |
+| Shared/dependent checks | Complete | Reconstructed Pi 35 primals/device; delta density routine CPU 52 + 3 CUDA skips (FP64), viscosity routine GPU 72 + 5 FP64 skips, and restored mass-metadata guards pass. |
+| Dissipation velocity diffusion | **NEXT** | Close artificial-viscosity acceleration, then conjugate heating. |
+
+Implementation **6009626**, evidence `native-frontend-conductivity-ad-20261107-r2`.
+Selection **115 routine / 321 owner / 361 exhaustive**: exhaustive collected only.
+CPU owner numerics and the accepted-stage test are separate runs; their exact
+union equals the owner manifest. Routine keeps all 48 branch/zero-factor and ten
+kernel-boundary checks. Existing delta selections add one metadata case each:
+density 55/207/207; viscosity 77/178/208. Historical archives remain unchanged.
+
+The native trace preserves query-energy gating by explicit query pressure,
+the unused mass/density fallback even with supplied volumes, and the unused
+auxiliary mu's zero-adjoint reverse replay. Native selected-map JVP remains
+finite/nonzero where the unused fallback poisons reverse. At finite positive
+zero-jump Riemann states, star-pressure Jacobians cancel before the tiny thermal
+denominator magnifies roundoff. Other states retain full reverse replay; all six
+singular solver controls qualify. A broader Jacobian collapse was rejected after
+changing an Inf/NaN category. Ordinary tolerances remain unchanged, and all
+failed prototypes/builds are retained. No higher/functional, shared row-chunk
+AD/capture, or simulation AD claim is inferred.
+
+**32 grouped frontend rows still have incomplete native AD: 32 missing, zero
+partial.** Artificial viscosity and conjugate heating are next, followed by the
+remaining compressible/surface/projection families.
+
 ## Active operator checkpoint — delta viscosity diffusion complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

@@ -1851,3 +1851,27 @@ reproduction sources are in the research repository under
 `analysis-final.json`, `profile-and-rebuild-checks.json`, `checkpoint-receipt.json`
 and the protocol for results, exact sources/libraries and scope. No full
 trajectory collection was added by this timing campaign.
+
+
+## Thermal-conductivity native products, 7 November 2026
+
+Thermal conductivity now has native first-order scalar/weighted reverse and
+classic-forward products through geometry, energies, velocities, density/volume,
+optional sound/alpha/pressure and query CRK/renormalization. The inherited query
+energy gate follows explicit query pressure. Unused volume fallback and auxiliary
+mu arithmetic retain their reference zero-adjoint reverse replay; selected-map
+native forward products remain finite where appropriate. Disabled conductivity
+retains its detached early zero return.
+
+At finite positive zero-jump Riemann states, bounded native star-pressure
+Jacobians cancel before the tiny thermal denominator amplifies roundoff. Other
+states keep full reverse replay. Six singular and zero-jump solver controls
+pass ordinary tolerances. All fifteen laws, kernels/supports, policy interactions,
+normalization/direction, aliases, sparse/strided deterministic products, metadata/
+version guards, empty populations, nine actual gradchecks/device and six captures
+qualify. FP64 CPU315+6 CUDA skips/GPU321; FP32 routine CPU109+6 skips/GPU112+3
+FP64-only skips. Public energy-feedback AD and three accepted conductivity-isolated
+Sod stages pass. Reconstructed Pi primals and affected delta metadata/routes pass.
+General functional/higher products, shared row-chunk AD/capture and simulation AD
+are not inferred. Artificial-viscosity acceleration and conjugate heating remain
+open. See `native-frontend-conductivity-ad-20261107-r2` and the active port tracker.

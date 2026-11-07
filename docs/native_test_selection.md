@@ -34,8 +34,9 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Shock signal speed + Cullen composition/stages + affected primals | 36 | 87 | 93 |
 | Read–Hayfield maximum + related primals / accepted stages | 40 | 81 | 81 |
 | Read–Hayfield entropy + full switch AD / related primals and stages | 53 | 134 | 134 |
-| Delta density/scalar diffusion + composition / accepted stages | 54 | 206 | 206 |
-| Delta viscosity + public feedback / accepted stages | 76 | 177 | 207 |
+| Delta density/scalar diffusion + composition / accepted stages | 55 | 207 | 207 |
+| Delta viscosity + public feedback / accepted stages | 77 | 178 | 208 |
+| Thermal conductivity + energy feedback / accepted stages and shared primals | 115 | 321 | 361 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -209,3 +210,23 @@ dam-break stages are primal evidence. Density routines CPU51 +3 skips / FP32
 GPU50 +4 skips and 18 pressure primals/device validate shared code without full
 previous-owner reruns. Runtime `/tmp/warpsph-deltaviscosity-python-r2.sh`; evidence
 `native-frontend-delta-viscosity-ad-20261107-r1` retains failures and exact coverage.
+
+
+Conductivity (`--owner conductivity`) has final FP64 CPU 315 + 6 CUDA skips /
+GPU 321; FP32 routine CPU 109 + 6 skips / GPU 112 + 3 FP64-only skips. CPU owner
+numerics and accepted-stage checks run separately; their exact union equals the
+321-case owner manifest. Nine actual gradchecks/device and six captures qualify.
+Routine retains all 48 branch/zero-factor and ten kernel-boundary regressions;
+361 exhaustive cases were collected only. Fifteen thermal laws, coefficient
+policies, six Riemann solvers, optional/resident fields, pressure-gated query
+energy, sparse/grid traversal and public energy feedback qualify. Finite positive
+zero-jump star Jacobians cancel before thermal denominator scaling; other states
+retain singular reverse replay. Ordinary tolerances remain unchanged.
+
+Shared reconstructed Pi controls pass 35 primals/device. Delta density routine
+CPU52+3 skips (FP64) and viscosity routine GPU72+5 FP64-only skips pass. Restoring
+reference-mass metadata checks adds one maintained case to each delta owner;
+the counts above are current, while previous archive results remain historical.
+Use `/tmp/warpsph-conductivity-python-r4.sh` for both devices: accepted-stage
+setup initializes existing CUDA LUTs even when the simulation device is CPU.
+Evidence: `native-frontend-conductivity-ad-20261107-r2`.

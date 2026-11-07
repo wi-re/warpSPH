@@ -8184,6 +8184,163 @@
           "scope": "Three accepted delta-SPH dam-break stages isolate viscosity; no simulation AD claim."
         }
       ]
+    },
+    {
+      "id": "frontend.dissipation.conductivity",
+      "repository": "frontend",
+      "category": "Diffusion / dissipation",
+      "name": "Thermal conductivity",
+      "patterns": [
+        "modules/dissipation/wp_conductivity.py"
+      ],
+      "native_sources": [
+        "modules/dissipation/native/nt_rates.py",
+        "modules/dissipation/native/nt_conduction_ad.py",
+        "modules/dissipation/native/csrc_pi/nt_pi.h",
+        "modules/dissipation/native/csrc_rates/nt_rates.h",
+        "modules/dissipation/native/csrc_rates/nt_rates_forward.cpp",
+        "modules/dissipation/native/csrc_rates/nt_rates_forward.cu",
+        "modules/dissipation/native/csrc_rates/nt_conduction_products.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order reverse matches Warp; native classic-forward differentiates the selected map. General functional/higher products and shared row-chunk AD/capture are not claimed. Zero conductivity preserves the inherited detached early zero return.",
+      "notes": "Native scalar/weighted reverse and classic-forward products use shared thermal Pi laws, custom kernel-gradient Jacobians, query CRK/renormalization and fixed CSR/grid traversal. Fifteen laws, six Riemann solvers, coefficient policies, optional/resident fields, explicit-pressure energy gating, zero and singular branches, aliases, all kernels/supports, calibration/direction, nine actual FP64 gradchecks/device, six captures, sparse/strided deterministic products, topology/float guards and empty populations qualify. At finite positive zero-jump states, native star-pressure Jacobians cancel before the thermal denominator magnifies roundoff; other states retain full reverse replay, including six singular solver controls. The reference unused volume fallback and auxiliary mu remain in reverse replay; the selected native forward map remains finite where appropriate. Public energy-feedback AD and accepted conductivity-isolated Sod stages qualify. Disabled conductivity retains its detached zero return. Shared Pi primal controls and delta metadata/dependent controls pass; their other AD paths and simulation AD are not inferred.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivityAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Nine actual FP64 reverse/forward gradchecks per device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivityAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeConductivityAD.py::test_all_thermal_laws_and_corrections",
+            "frontend:tests/test_nativeConductivityAD.py::test_riemann_thermal_signal_solvers",
+            "frontend:tests/test_nativeConductivityAD.py::test_optional_fields_and_synthesized_pressure",
+            "frontend:tests/test_nativeConductivityAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativeConductivityAD.py::test_support_policies_independent_equation",
+            "frontend:tests/test_nativeConductivityAD.py::test_branch_boundaries_and_live_zero_factors",
+            "frontend:tests/test_nativeConductivityAD.py::test_singular_and_unused_arithmetic_categories",
+            "frontend:tests/test_nativeConductivityAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeConductivityAD.py::test_kind_masks_and_normalization",
+            "frontend:tests/test_nativeConductivityAD.py::test_riemann_zero_velocity_jump",
+            "frontend:tests/test_nativeConductivityAD.py::test_coefficient_policies",
+            "frontend:tests/test_nativeConductivityAD.py::test_query_energy_pressure_gate_and_reference_pressure_only",
+            "frontend:tests/test_nativeConductivityAD.py::test_resident_optional_state_matches_explicit_fields",
+            "frontend:tests/test_nativeConductivityAD.py::test_riemann_singular_reverse_categories"
+          ],
+          "scope": "Warp reverse, independent smooth equations and explicit zero/singular reference replay; ordinary tolerances unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivityAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeConductivityAD.py::test_all_thermal_laws_and_corrections",
+            "frontend:tests/test_nativeConductivityAD.py::test_sparse_strided_deterministic_and_metadata",
+            "frontend:tests/test_nativeConductivityAD.py::test_fixed_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeConductivityAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeConductivityAD.py::test_supplied_volume_fallback_reverse_and_selected_jvp",
+            "frontend:tests/test_nativeConductivityAD.py::test_empty_populations_have_zero_products",
+            "frontend:tests/test_nativeConductivityAD.py::test_riemann_zero_velocity_jump"
+          ],
+          "scope": "Classic-forward selected-map extension, including finite/nonzero density tangent despite poisoned unused fallback; six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivityAD.py::test_energy_feedback_composition"
+          ],
+          "scope": "Public conductivity and explicit energy feedback AD composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivityAD.py::test_energy_feedback_composition"
+          ],
+          "scope": "Classic-forward energy feedback composition."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeConductivitySimulation.py::test_native_conductivity_accepted_sod_stages"
+          ],
+          "scope": "Three accepted conductivity-isolated Sod stages; no simulation AD claim."
+        }
+      ]
     }
   ]
 }
