@@ -1,3 +1,30 @@
+## Active operator checkpoint — Inutsuka Gaussian density complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through CompSPH direct work | Complete | Prior archives retained; core unchanged at 1ee8d54. |
+| Inutsuka Gaussian density and gradient | Complete | FP64 CPU120+6 CUDA skips/GPU126; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
+| Gaussian policies and composition | Complete | Default/provided widths, strict cutoffs, singular replay, fixed/implicit grid candidates, public width feedback and reverse through reference Inutsuka force qualify. Three actual Inutsuka Sod steps and two affected GSPH checks/device pass. |
+| Inutsuka reconstructed force / thermal work | **NEXT** | Close native reverse and JVP and review the remaining explicit-CSR primal restriction. |
+
+Implementation **5cd0924**, evidence `native-frontend-gaussian-density-ad-20261107-r2`.
+Selection **54 routine /126 owner /132 exhaustive**; exhaustive collected only.
+Each final owner/routine run equals its manifest, with no repeated cases. Earlier
+fixture failures and the matching singular contraction probe remain separate raw
+evidence. Archive r1 is an incomplete packaging attempt (wrong source filename),
+retained unchanged; r2 is the complete receipt. No numerical rerun was needed.
+
+The Gaussian helper supports detached first-order reverse and native classic
+forward. Fixed supplied/implicit grids preserve the reference candidate pool:
+particles beyond physical support may contribute, while Gaussian tails outside
+the candidate pool remain omitted. Native code does not widen the search.
+No general higher/functional, shared chunk AD/capture or simulation AD claim.
+Ordinary tolerances are unchanged. The Inutsuka source-file capability row is
+partial because its reconstructed force/work still requires native AD.
+
+**27 grouped frontend rows still have incomplete native AD:26 missing, one
+partial.** Continue Inutsuka force/work, then PESPH and the later dependency order.
+
 ## Active operator checkpoint — CompSPH direct work complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -554,7 +581,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 | 7 | Delta diffusion | Close density/viscosity diffusion products and pointwise assembly/mask contracts. Keep the diffusion families adjacent. | Queued |
 | 8 | Dissipation | Close conductivity, diffusion and dissipation products and their stage composition using qualified reconstruction, Riemann and shock-switch components. | Queued |
 | 9 | CompSPH | Acceleration, standalone heating and direct returned-work rate plus completed compatible-energy partition. Ancillary storage and production fallback boundaries remain explicit. | **Complete in qualified first-order scope** |
-| 10 | Godunov | GSPH is complete. Close Inutsuka Gaussian density before its reconstructed force/work, preserving outstanding primal-policy restrictions. | **Inutsuka Gaussian density NEXT** |
+| 10 | Godunov | GSPH and Inutsuka Gaussian density are complete. Close Inutsuka reconstructed force/work and outstanding primal-policy restrictions. | **Inutsuka force/work NEXT** |
 | 11 | PESPH | Close pressure-volume sums and conservative force products plus the remaining pseudoinverse dispatch; qualify the full compressible composition. Keep this beside the other compressible families rather than after pressure projection. | Queued |
 | 12 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions before surface-aware consumers. | Queued |
 | 13 | Shifting | Close shift velocities, implicit/raw shift products and their surface/reconstruction/limiter composition. Shared linear algebra is owned by the earlier core work. | Queued |

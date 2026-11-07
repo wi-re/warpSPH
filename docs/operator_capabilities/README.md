@@ -56,8 +56,8 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Diffusion / dissipation | frontend / Conjugate viscous heating | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Diffusion / dissipation | frontend / Thermal conductivity | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Equation of state | frontend / Material EOS / conserved primitives | yes 🟧T / Torch / Torch | yes 🟧T / Torch 🟧T / Torch 🟧T | yes 🟧T / Torch 🟧T / Torch 🟧T |
+| Godunov / Riemann | frontend / Inutsuka Gaussian density / reconstructed force | yes 🟧T🟩S / partial 🟧T / unsupported | partial 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T | partial 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T |
 | Godunov / Riemann | frontend / Simplified Godunov force / thermal work | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Godunov / Riemann | frontend / inutsuka | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
 | Incompressible moments | frontend / alpha | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
 | Incompressible moments | frontend / wallMoment | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
 | Linear algebra | core / 1D renormalization inverse | yes / yes 🟦G / partial | Torch / Torch / Torch | Torch / Torch / Torch |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `8cc1f32a807e6e26aefc83288bc05b812f06056f` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `5cd09240a58a2e07f8b803b9977545b9fc8bfa46` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

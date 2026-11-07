@@ -329,3 +329,20 @@ single legacy case in a fresh process. Capture overwrite checks can also run in
 a fresh process. Evidence: `native-frontend-comp-work-ad-20261107-r1`.
 Production AD/graph/material routing and shared row-chunk AD/capture guards
 remain unchanged. Inutsuka Gaussian density is NEXT.
+
+
+Inutsuka Gaussian density (`--owner gaussian_density`) collects54 routine /126
+owner /132 exhaustive cases. Exhaustive collected only. FP64 final CPU120+6
+CUDA skips/GPU126; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. All final
+selections exactly match the manifest with no repeats. Nine actual FP64
+reverse/forward gradchecks/device, six CSR/grid captures, public width feedback,
+reference Inutsuka-force reverse composition and three accepted Inutsuka Sod
+steps pass. Two affected GSPH checks/device pass separately. Fixed/implicit grid
+candidate policy matches Warp, including Gaussian-tail omissions.
+
+Use `/tmp/warpsph-gaussdensity-python-r1.sh` with
+`python scripts/testing/native_checks.py --owner gaussian_density --tier owner`
+(add `--collect-only` for manifests/exhaustive). Serialize GPU processes. Evidence
+`native-frontend-gaussian-density-ad-20261107-r2` retains earlier fixture failures
+and probes; incomplete archive r1 remains unchanged after a packaging filename
+error. The combined Inutsuka file row stays partial until force/work AD closes.

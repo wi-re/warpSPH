@@ -9006,6 +9006,125 @@
           "scope": "Three accepted heating-isolated Sod stages; no simulation AD claim."
         }
       ]
+    },
+    {
+      "id": "frontend.godunov.inutsuka",
+      "repository": "frontend",
+      "category": "Godunov / Riemann",
+      "name": "Inutsuka Gaussian density / reconstructed force",
+      "patterns": [
+        "modules/godunov/wp_inutsuka.py"
+      ],
+      "native_sources": [
+        "modules/godunov/native/nt_godunov.py",
+        "modules/godunov/native/nt_gauss_density_ad.py",
+        "modules/godunov/native/sources.json",
+        "modules/godunov/native/csrc_pair/nt_godunov.h",
+        "modules/godunov/native/csrc_pair/nt_godunov_forward.cpp",
+        "modules/godunov/native/csrc_pair/nt_gauss_density_products.h",
+        "modules/godunov/native/csrc_pair/nt_gauss_density_products.cpp",
+        "modules/godunov/native/csrc_pair/nt_gauss_density_products.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "partial",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        },
+        "cuda": {
+          "primal": "partial",
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
+        }
+      },
+      "higher": "Gaussian density/gradient: detached first-order reverse matches Warp; native classic-forward extension. Inutsuka reconstructed force/work remains forward-only on native and requires explicit CSR. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
+      "notes": "Gaussian density and gradient qualify independent equations, nine actual FP64 reverse/forward gradchecks per device, six CSR/grid captures, width feedback and reverse through the reference Inutsuka force. Fixed supplied/implicit grid preserves reference candidate pool and Gaussian-tail omissions. No support/kernel/calibration dependence for fixed CSR. Strict cutoff, coincident/self pairs, aliases, default/provided widths, sparse topology and NaN/Inf/zero reverse categories pass. Three actual Inutsuka Sod steps pass. File row remains partial until reconstructed force/work is qualified.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_actual_alias_reverse_forward_gradcheck"
+          ],
+          "scope": "Gaussian helper only: nine actual FP64 numerical checks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_scalar_weighted_reverse_jvp_and_independent_equation",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_public_default_or_supplied_gaussian_widths",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_width_and_compact_support_policies",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_reference_grid_candidate_products",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_grid_keeps_reference_candidates_and_its_tail_omission",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_boundaries_zero_and_singular_arithmetic",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_unused_fields_and_corrections_have_zero_products_even_when_nan",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_public_density_width_feedback_composition",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_density_and_gradient_reverse_through_reference_inutsuka_consumer"
+          ],
+          "scope": "Gaussian helper reference reverse, independent equations, frozen candidate pool and reference-force composition. Reconstructed force native AD remains open."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_scalar_weighted_reverse_jvp_and_independent_equation",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_public_density_width_feedback_composition",
+            "frontend:tests/test_nativeGaussianDensityAD.py::test_empty_population_and_inference_primal"
+          ],
+          "scope": "Gaussian native classic-forward selected-map extension, including six captures."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeGaussianDensitySimulation.py::test_native_gaussian_density_accepted_inutsuka_sod_stages"
+          ],
+          "scope": "Gaussian dispatch within three actual accepted Inutsuka Sod steps; no simulation AD claim."
+        }
+      ]
     }
   ]
 }
