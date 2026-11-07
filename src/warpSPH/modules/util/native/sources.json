@@ -1,8 +1,10 @@
 {
   "cpu": [
-    "csrc_rows/nt_util_forward.cpp"
+    "csrc_rows/nt_util_forward.cpp",
+    "csrc_sum/nt_sum.cpp"
   ],
   "gpu": [
-    "csrc_rows/nt_util_forward.cu"
+    "csrc_rows/nt_util_forward.cu",
+    "csrc_sum/nt_sum.cu"
   ]
 }

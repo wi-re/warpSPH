@@ -25,14 +25,21 @@ def _launch(ctx,e,mode=0):
     return out if mode==2 else out[0]
 
 
-def _sum(ctx,e):return _launch(ctx,e,1)
+def _sum(ctx,e):
+    from .nt_sum import launch
+    return launch(ctx,e)
 def _distribution(ctx,e):return _launch(ctx,e,2)
 def _phi(ctx,e):return _launch(ctx,e,3)
 
 
+def _sum_output(ctx,e):
+    from .nt_sum import trailing
+    return e['queryValues'].dtype,trailing(e['queryValues'])
+
+
 def native_spec(original,mode=0):
     extras=tuple(replace(e,rowRole=RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
-    outputs=(output(dtype=torch.int32),) if mode==0 else ((output(lambda ctx,e:tuple(e['queryValues'].shape[1:])),) if mode==1 else (output(),output()))
+    outputs=(output(dtype=torch.int32),) if mode==0 else ((replace(original.outputs[0],dtype=_sum_output),) if mode==1 else (output(),output()))
     return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_sum,_distribution)[mode]),tiledKernel=None,outputs=outputs,extras=extras,rowChunked=True,queryOnlyCRK=True)
 
 

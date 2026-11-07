@@ -4,6 +4,15 @@
 `sumOverNeighbors` is a convenience wrapper that builds the operation
 properties (`SupportScheme.SuperSymmetric`, all-to-all, via
 `WarpOperation.Divergence`) from a `SimulationConfig`.
+
+The native route preserves the field dtype and supplies deterministic field
+backward/VJP plus a classic-dual JVP and its first reverse. Admission is a
+discrete predicate: geometry/correction derivatives are zero at ordinary
+finite inputs. Singular zero-seeded reference replay is retained separately
+from the admitted field transpose. The Warp declaration has no JVP rule and
+its reverse is detached. Row-chunk execution retains its shared eager/no-AD
+contract. Native packed/dtype extensions have independent equation tests where
+the reference's generic zero-value bridge cannot construct that field type.
 """
 
 from warpSPHCore.type_config import index_t, offset_t
