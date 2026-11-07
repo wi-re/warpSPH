@@ -9,17 +9,17 @@ from ....native._build import build
 
 def _launch(ctx,e,mode=0):
     q=ctx.query;r=q if ctx.reference is None else ctx.reference
-    if mode!=1 and (ctx.adjacency is None or isinstance(ctx.adjacency,CompactHashMap)):
+    if mode==2 and (ctx.adjacency is None or isinstance(ctx.adjacency,CompactHashMap)):
         raise NotImplementedError('Native Godunov requires explicit CSR/owned rows; legacy grid candidate ranges are not qualified for Gaussian tails')
     p=e.get('params');order=int(e.get('order',1));reconstruct=mode==2 or bool(p and p.riemannReconstruction)
     names=('queryVelocities','referenceVelocities','queryPressures','referencePressures','queryVelocityTensor','referenceVelocityTensor','queryStateGradients','referenceStateGradients','queryAccelerations')
     fields=[q.densities,r.densities,*[e.get(name) for name in names],e.get('queryH',e.get('queryGaussianH')),e.get('referenceH',e.get('referenceGaussianH')),e.get('queryGradRho'),e.get('referenceGradRho')]
-    check_execution(*fields,allow_reverse=mode==1,allow_forward=mode==1)
-    if mode!=1:fields=[f.contiguous() if f is not None else None for f in fields]
-    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode==1,allow_forward=mode==1)
+    check_execution(*fields,allow_reverse=mode in (0,1),allow_forward=mode in (0,1))
+    if mode==2:fields=[f.contiguous() if f is not None else None for f in fields]
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode in (0,1),allow_forward=mode in (0,1))
     from ....native._grid import borrow_grid
-    grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=mode==1,allow_forward=mode==1) if mode==1 else ([],0.,0)
-    if mode==1 and ctx.adjacency is None:
+    grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=mode in (0,1),allow_forward=mode in (0,1)) if mode in (0,1) else ([],0.,0)
+    if mode in (0,1) and ctx.adjacency is None:
         from warpSPHCore.radiusSearch import buildCompactHashMap
         import torch
         with torch.no_grad():
@@ -33,8 +33,12 @@ def _launch(ctx,e,mode=0):
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
     params=[float(e.get('gamma',5/3)),normalization,float(e.get('widthFactor',1.)),float(e.get('halfDt',0.)),float(p.reconstructionEtaCrit) if p else 0.,float(p.reconstructionEtaFold) if p else 1.,float(p.shockSwitchC) if p else 0.]
     flags=[mode,order,p.stateLimiter if p else 0,p.limiterType if p else 0,p.riemannSolver if p else 0,reconstruct,bool(p and p.cubicVolume and e.get('cubic',True)),bool(p and p.interfaceClamp),bool(p and p.timeCentredEnergy)]
-    if mode==1:
-        from .nt_gsph_ad import Options,apply
+    if mode in (0,1):
+        if mode==0:
+            from .nt_gauss_density_ad import Options,apply
+            check_execution(r.masses,allow_reverse=True,allow_forward=True)
+        else:
+            from .nt_gsph_ad import Options,apply
         from warpSPHCore.native._topology import CSRTopology
         from ...adaptiveSupport.native.nt_support import _unused_gradients
         options=Options(tuple(params),tuple(map(int,flags)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
