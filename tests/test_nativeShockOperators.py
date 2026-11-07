@@ -89,4 +89,6 @@ def test_default_sound_and_explicit_derivative_contract(monkeypatch):
     ones=computeVsigWarp(**common,queryCs=torch.ones_like(ctx.query.supports),referenceCs=torch.ones_like(ctx.reference.supports))
     torch.testing.assert_close(no_sound,ones,rtol=0,atol=0)
     ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):computeVsigWarp(**common)
+    signal=computeVsigWarp(**common)
+    gradient,=torch.autograd.grad(signal.sum(),ctx.query.positions)
+    assert torch.isfinite(gradient).all()

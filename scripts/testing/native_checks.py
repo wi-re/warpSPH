@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'vsig': ['tests/test_nativeVsigContract.py','tests/test_nativeVsigSimulation.py',
+        'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
+        'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum',
+        'tests/test_nativeShockOperators.py::test_default_sound_and_explicit_derivative_contract'],
     'godunov': ['tests/test_nativeGodunovAD.py','tests/test_nativeGodunovSimulation.py','tests/test_nativeGodunovOperators.py',
         'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
         'tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows'],

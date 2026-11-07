@@ -135,7 +135,7 @@ def test_capture_force_work_reverse_jvp(dim,grid,capture_without_device_gc):
     ctx,p,v,run=case(dim)
     if grid:
         from warpSPHCore.radiusSearch import buildCompactHashMap
-        fixed_grid=buildCompactHashMap(v[0].detach(),v[0].detach(),v[1].detach(),v[1].detach(),ctx.domain.periodic,ctx.domain,mode=ctx.properties.supportMode)
+        with torch.no_grad():fixed_grid=buildCompactHashMap(v[0].detach(),v[0].detach(),v[1].detach(),v[1].detach(),ctx.domain.periodic,replace(ctx.domain,min=v[9],max=v[10]),mode=ctx.properties.supportMode)
         original=run
         run=lambda values:original(values,adjacency=fixed_grid)
     direction=tuple(x.detach().cos()*.01 for x in v)
