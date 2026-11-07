@@ -4742,7 +4742,7 @@
         }
       },
       "higher": "Complete native covariance contract. Both the explicit JVP and the tangent from ordinary forward AD support a detached first reverse. The earlier native first-order classic wrapper was a missing path and is replaced; ordinary primal reverse itself remains detached. 91 actual native FP64 product-reverse gradchecks and 30 actual public Warp helper gradchecks per device qualify; 45 additional gradchecks validate the test-only corrected Warp oracle, without claiming a public corrected Warp helper. Strict raw/corrected singular categories, expanded gamma(256) path bounds with absolute subnormal-denominator rounding, and separate 90-digit Spiky/viscosity oracles qualify. Four explicit-product capture/replay cases, sparse determinism, aliases, feedback and discrete ordinary counts pass. Full geometry products freeze bounds and reject second forward as in Warp. No general functional/batched or row-chunk AD claim. Ordinary classic-forward tangents now retain their reference-supported first reverse, including correction and direction dependencies. Packed ordinary tangents are a native extension checked by actual finite differences and Warp explicit field-only references; Warp ordinary packed bridge limitations remain explicit. Exactly-zero native directions retain the linear derivative, checked independently because Warp ordinary drops zero directions. Nonzero bound/omega-direction extensions retain their inherited native first-order route; no unsupported extension is relabeled as reference support.",
-      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
+      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are complete; CRK density is NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -5251,7 +5251,17 @@
       ],
       "native_sources": [
         "crk/native/nt_moments.py",
-        "native/_differential.py"
+        "native/_differential.py",
+        "crk/native/nt_moments_backward.py",
+        "crk/native/nt_moments_jvp.py",
+        "crk/native/nt_jvp.py",
+        "crk/native/csrc_moments/nt_moments_forward.cpp",
+        "crk/native/csrc_moments/nt_moments_forward.cu",
+        "crk/native/csrc_moments/nt_moments_operator.h",
+        "crk/native/csrc_moments/nt_moments_jvp.h",
+        "coreOperations/native/csrc_differential/nt_differential_pair.h",
+        "coreOperations/native/csrc_differential/nt_differential_backward.h",
+        "native/api.py"
       ],
       "support": {
         "warp": {
@@ -5262,19 +5272,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Native preparation products are first-order; coefficient solve is a separate shared Torch stage in the core factor API.",
-      "notes": "Supported smooth-kernel geometry and fixed CSR/CSC topology; no row-chunk AD.",
+      "higher": "Ordinary moment reverse is detached, as in Warp. Ordinary Warp moments have no JVPSpec; native retains its existing first-order classic-dual extension, without claiming a reference ordinary-tangent reverse. The separate public Warp explicit moment JVP supports first reverse and native now implements it with compiled owned CSR/CSC reductions. Explicit bounds are frozen; second forward and higher reverse boundaries match Warp. The factor chain now retains create_graph=True through the shared Torch solve, with 45 full-rank native pipeline gradchecks and 15 reference pipeline gradchecks. Six moment capture/replay cases pass; full factor capture is limited by the same shared Torch pseudoinverse, independently reproduced in the primitive and pipeline. Pure-volume products use the linear moment map on dV at singular cutoffs; a literal full-geometry helper with inserted zero directions has extra unused 0*Inf paths and is not that oracle. No general functional/vmap or chunk AD claim.",
+      "notes": "Complete all-six-output moment contract and discrete admitted-edge counts: all 15 kernels, six ordinary support modes, ordinary backward/VJP and native classic JVP extension, explicit Scatter geometry/volume/direction JVP and its first reverse. Reference/query/absent-volume roles, calibration, ignored fields, sparse deterministic CSR/CSC, aliases, feedback and eager chunks qualify. Full-rank factor products retain their supported eager reverse. Six moment capture/replay cases pass. Full factor capture inherits the shared Torch pseudoinverse runtime failure, directly tested; no native capture guard was added. CRK density is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -5342,6 +5352,123 @@
           "tests": [
             "core:tests/warp/operations/test_crk_reference_roles.py"
           ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_moments_contract.py::test_all_kernel_actual_gradcheck",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_volume_only_product_actual_reverse_gradcheck",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_full_rank_factor_pipeline_actual_reverse_gradcheck",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_native_search_without_warp_and_shared_role_gradcheck",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_volume_fallbacks_keep_counts_and_actual_forward_reverse_gradcheck"
+          ],
+          "scope": "124 actual FP64 native gradchecks per device: 30 ordinary/explicit maps (ordinary also forward AD), 45 pure-volume maps, 45 active full-rank factor pipelines, two shared-role aliases and two volume-fallback maps."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_crk_moments_contract.py::test_warp_all_kernel_actual_gradcheck",
+            "core:tests/parity/test_crk_moments_contract.py::test_reference_factor_pipeline_actual_gradcheck"
+          ],
+          "scope": "45 actual FP64 reference gradchecks per device: 30 ordinary/explicit maps and 15 active full-rank factor pipelines. CUDA atomic reverse permits only 1e-12 reentrancy noise; finite-difference tolerances are unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_moments_contract.py::test_scalar_and_weighted_products_independent_displacement_equation",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_sole_unread_input_retains_zero_reverse_dependency",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_sparse_strided_deterministic_reverse_and_topology_guard",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_empty_populations_and_reverse",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_three_step_feedback_reverse",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_efficient_zero_cotangents_are_materialized"
+          ],
+          "scope": "Independent displacement-derived six-output equations, scalar-loss and weighted cotangents, counts, ignored roles, four sparse codecs, strides, exact deterministic repeats, topology guards, empty populations and three-step feedback."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_crk_moments_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+            "core:tests/parity/test_crk_moments_contract.py::test_ordinary_support_and_direction_contracts",
+            "core:tests/parity/test_crk_moments_contract.py::test_raw_boundary_values_and_reverse",
+            "core:tests/parity/test_crk_moments_contract.py::test_query_volume_fallback_and_absent_volume_counts",
+            "core:tests/parity/test_crk_moments_contract.py::test_calibration_and_unused_filter_flag",
+            "core:tests/parity/test_crk_moments_contract.py::test_full_rank_factor_products_scalar_and_weighted_reverse",
+            "core:tests/parity/test_crk_moments_contract.py::test_grid_and_ordinary_reference_ad_scope",
+            "core:tests/parity/test_crk_moments_contract.py::test_explicit_reference_second_forward_boundary",
+            "core:tests/parity/test_crk_moments_contract.py::test_explicit_frozen_bounds_and_first_reverse_boundary",
+            "core:tests/parity/test_crk_moments_contract.py::test_volume_only_cutoff_matches_reference_linear_moment_map"
+          ],
+          "scope": "Both precisions: all kernels/dimensions, ordinary supports/directions, strict raw singular categories, scalar/weighted reverse, volume fallbacks, grid/calibration and explicit higher-AD scope. Twelve ordinary/explicit 90-digit value fixtures at viscosity epsilon/near separations independently qualify cancellation; positive expanded gamma(256) bounds are limited to those fixtures. Explicit reverse and smooth tolerances remain strict."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_crk_moments_contract.py::test_nondefault_stream_capture_replay_with_reverse",
+            "core:tests/native/torch/test_crk_moments_contract.py::test_factor_capture_matches_shared_torch_pseudoinverse_limit"
+          ],
+          "scope": "Six passing nondefault-stream fixed-CSR moment capture/replay cases: ordinary and explicit-product reverse in 1D-3D. Three separate negative contracts directly reproduce the inherited shared Torch pseudoinverse limitation for full factor capture."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps"
+          ],
+          "scope": "Positive moment dispatch in every accepted CRKSPH stage and native/reference final-state parity, each device/precision. Primal evidence only; no trajectory storage or timing claim."
         }
       ]
     },
