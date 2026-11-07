@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'reconstruction_matrix': ['tests/test_nativeReconstructionMatrix.py',
+        'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
+        'tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree',
+        'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum'],
     'sum': ['tests/test_nativeSumContract.py', 'tests/test_sumReferenceContract.py',
             'tests/test_nativeSumSimulation.py'],
     'liu': ['tests/test_nativeLiuContract.py', 'tests/test_nativeBoundaryOperators.py'],

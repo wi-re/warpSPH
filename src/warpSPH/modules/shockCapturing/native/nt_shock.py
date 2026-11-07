@@ -31,6 +31,18 @@ def _launch(ctx,e,mode=0):
     return build().shock_rows(inputs,fields,params,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,mode,int(e.get('rowStart',0)))
 
 
+def _matrix(ctx,e):
+    # The frontend moment is exactly -Covariance, including volume fallback,
+    # query-side CRK, renormalization and unused grad-h dependencies.
+    from warpSPHCore import WarpOperation
+    from warpSPHCore.coreOperations.native.wrapper import sphOperation
+    c=ctx.corrections
+    return -sphOperation(ctx.query,replace(ctx.properties,operation=WarpOperation.Covariance),
+        ctx.domain,queryVolumes=c.volumes[0],referenceVolumes=c.volumes[1],
+        adjacency=ctx.adjacency,referenceParticles=ctx.reference,crkState=c.crk,
+        gradHState=c.gradH,renormalizationState=c.renorm,backend='native')
+
+
 def _vsig(ctx,e):return _launch(ctx,e,1)
 def _vmax(ctx,e):return _launch(ctx,e,2)
 def _entropy(ctx,e):return _launch(ctx,e,3)
@@ -41,7 +53,7 @@ def native_spec(original,mode=0):
     extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name.startswith('query') else RowRole.REFERENCE)
         if e.kind is ExtraKind.TENSOR and e.rowRole is None else e for e in original.extras)
     if not any(e.name=='rowStart' for e in extras):extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
-    return replace(original,kernel=Kernel('frontend.native.shock.'+str(mode),(_launch,_vsig,_vmax,_entropy)[mode]),tiledKernel=None,
+    return replace(original,kernel=Kernel('frontend.native.shock.'+str(mode),(_matrix,_vsig,_vmax,_entropy)[mode]),tiledKernel=None,
         outputs=(output(lambda ctx,e:(ctx.domain.dim,ctx.domain.dim)) if mode==0 else output(),),extras=extras,rowChunked=True,queryOnlyCRK=True)
 
 
