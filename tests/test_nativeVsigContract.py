@@ -9,9 +9,9 @@ from _liu_contract import close
 from warpSPH.modules.shockCapturing.wp_vsig import computeVsigWarp
 
 
-def case(dim=2,sound=True,alias=False):
+def case(dim=2,sound=True,alias=False,maximum=False):
     ctx,e=fixture(dim,sph.get_torch_precision(),equal=alias);q,r=ctx.query,ctx.reference
-    v=tuple(x.detach().requires_grad_() for x in (q.positions,r.positions,q.supports,r.supports,q.masses,r.masses,q.densities,r.densities,e['queryVelocities'],e['referenceVelocities'],e['queryCs'],e['referenceCs'],ctx.domain.min,ctx.domain.max))
+    v=tuple(x.detach().clone().requires_grad_() for x in (q.positions,r.positions,q.supports,r.supports,q.masses,r.masses,q.densities,r.densities,e['queryVelocities'],e['referenceVelocities'],e['queryCs'],e['referenceCs'],ctx.domain.min,ctx.domain.max))
     def states(values):
         q=replace(ctx.query,positions=values[0],supports=values[2],masses=values[4],densities=values[6]);r=q if alias else replace(ctx.reference,positions=values[1],supports=values[3],masses=values[5],densities=values[7])
         return q,r,replace(ctx.domain,min=values[12],max=values[13])
@@ -19,25 +19,27 @@ def case(dim=2,sound=True,alias=False):
         q,r,domain=states(values);a=ctx.adjacency if isinstance(adjacency,str) else adjacency
         if backend=='warp' and isinstance(a,sph.AdjacencyList):a=replace(a,paddedJ=a.paddedJ.to(sph.get_torch_index_dtype()),edgeOffsets=a.edgeOffsets.to(sph.get_torch_offset_dtype()))
         old=os.environ.get('WARPSPH_FRONTEND_OPERATORS');os.environ['WARPSPH_FRONTEND_OPERATORS']=backend
-        try:return computeVsigWarp(q,ctx.properties if properties is None else properties,domain,adjacency=a,referenceParticles=r,queryVelocities=values[8],referenceVelocities=values[8] if alias else values[9],queryCs=values[10] if sound else None,referenceCs=(values[10] if alias else values[11]) if sound else None)
+        from warpSPH.modules.shockCapturing.ReadHayfield2012.kernels import computeReadHayfieldVmaxWarp
+        operation=computeReadHayfieldVmaxWarp if maximum else computeVsigWarp
+        try:return operation(q,ctx.properties if properties is None else properties,domain,adjacency=a,referenceParticles=r,queryVelocities=values[8],referenceVelocities=values[8] if alias else values[9],queryCs=values[10] if sound else None,referenceCs=(values[10] if alias else values[11]) if sound else None)
         finally:
             if old is None:os.environ.pop('WARPSPH_FRONTEND_OPERATORS',None)
             else:os.environ['WARPSPH_FRONTEND_OPERATORS']=old
     return ctx,v,states,run
 
 
-def equation(v,ctx,sound=True):
+def equation(v,ctx,sound=True,maximum=False):
     x,y,h,g,_,_,_,_,u,w,ci,cj,lo,hi=v;result=[];length=hi-lo
     for i in range(len(x)):
-        best=x.reshape(-1)[:0].sum();value=0.
+        best=ci[i] if maximum else x.reshape(-1)[:0].sum();value=0.;found=False
         start=int(ctx.adjacency.edgeOffsets[i]);count=int(ctx.adjacency.numNeighbors[i])
         for j in ctx.adjacency.paddedJ[start:start+count].tolist():
             dx=x[i]-y[j];dx=torch.where(ctx.domain.periodic,dx-torch.floor(dx/length+.5).detach()*length,dx);r=dx.norm()
             mode=ctx.properties.supportMode
             support=h[i] if mode==sph.SupportScheme.Gather else g[j] if mode==sph.SupportScheme.Scatter else .5*(h[i]+g[j]) if mode==sph.SupportScheme.MeanSymmetric else torch.maximum(h[i],g[j])
             if i!=j and bool(r>=support):continue
-            mu=((u[i]-w[j])*dx).sum()/(r+1e-14*h[i]);z=torch.where(mu>0,torch.zeros_like(mu),(.5*(ci[i]+cj[j]) if sound else 1)-mu)
-            if bool(z.detach()>value):best=z;value=float(z.detach())
+            mu=((u[i]-w[j])*dx).sum()/(r+1e-14*h[i]);z=ci[i]+cj[j]-3*mu if maximum else torch.where(mu>0,torch.zeros_like(mu),(.5*(ci[i]+cj[j]) if sound else 1)-mu)
+            if (maximum and not found) or bool(z.detach()>value):best=z;value=float(z.detach());found=True
         result.append(best)
     return torch.stack(result)
 

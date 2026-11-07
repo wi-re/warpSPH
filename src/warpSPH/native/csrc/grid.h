@@ -51,7 +51,7 @@ template<class T,int D>struct Sources {
         }
         return true;
     }
-    template<class Visit>SPH_HD void each(int64_t i,int lane,int lanes,Visit visit)const {
+    template<class Visit>SPH_HD void each_group(int64_t i,int lane,int lanes,Visit visit)const {
         int64_t center[D];bool duplicates=false;
         compact::Grid description{};description.buckets=buckets;
         for(int d=0;d<D;++d){
@@ -87,10 +87,13 @@ template<class T,int D>struct Sources {
                 if(cells[entry]!=key)continue;
                 const int64_t start=cells[entry+1],end=start+cells[entry+2];
                 for(int64_t sorted=start+lane;sorted<end;sorted+=lanes)
-                    visit(neighborhood::Neighbor{order[sorted],-1});
+                    visit(neighborhood::Neighbor{order[sorted],-1},o);
                 break;
             }
         }
+    }
+    template<class Visit>SPH_HD void each(int64_t i,int lane,int lanes,Visit visit)const {
+        each_group(i,lane,lanes,[&](neighborhood::Neighbor edge,int64_t){visit(edge);});
     }
 };
 template<class T,int D>Sources<T,D> sources(const RowArgs<T,D>& a,const Tensors& g,double width,int radius){

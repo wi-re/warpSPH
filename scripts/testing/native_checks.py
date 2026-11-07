@@ -10,6 +10,9 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'rhvmax': ['tests/test_nativeReadHayfieldVmax.py','tests/test_nativeReadHayfieldVmaxSimulation.py',
+        'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
+        'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum'],
     'vsig': ['tests/test_nativeVsigContract.py','tests/test_nativeVsigSimulation.py',
         'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
         'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum',
@@ -46,7 +49,8 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
 ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
-                       'test_contact_boundaries_and_zero_gate_derivatives'}
+                       'test_contact_boundaries_and_zero_gate_derivatives',
+                       'test_first_found_and_fallback_branches'}
 
 
 def coverage_rows(rows, tier):

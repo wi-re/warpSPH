@@ -13,12 +13,13 @@ class Options:
     kernel: int
     support: int
     direction: int
+    mode: int
     row_start: int
     width: float
     radius: int
     grids: int
     topology: object=None
-    def args(self):return self.kernel,self.support,self.direction,self.row_start
+    def args(self):return self.kernel,self.support,self.direction,self.mode,self.row_start
 
 
 def contiguous(values):return [None if v is None else materialize_cotangent(v) for v in values]
