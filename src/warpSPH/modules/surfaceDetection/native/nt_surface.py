@@ -10,6 +10,7 @@ from ....native._build import build
 
 def _launch(ctx,e,mode=0):
     if mode==0:return _cover(ctx,e)
+    if mode==5:return _inherit(ctx,e)
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
     crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
     fields=[getattr(crk,'A',None),getattr(crk,'B',None),e.get('coverAxes'),
@@ -45,6 +46,29 @@ def _cover(ctx,e):
     options=Options(ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
     result=apply(options,inputs,grid)
     return _unused_gradients(result,(q,r,ctx.corrections),used=inputs)
+
+
+def _inherit(ctx,e):
+    from .nt_nearest_ad import Options,apply
+    from ....native._grid import borrow_grid
+    from warpSPHCore.native._topology import CSRTopology
+    from ...adaptiveSupport.native.nt_support import _unused_gradients
+    import torch
+    q=ctx.query;r=q if ctx.reference is None else ctx.reference
+    fields=[e[name] for name in ('queryFreeSurfaceMask','referenceFreeSurfaceMask','queryNormals','referenceNormals')]
+    check_execution(*fields,allow_reverse=True,allow_forward=True)
+    geometry=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True)
+    adjacency=ctx.adjacency
+    if adjacency is None:
+        from warpSPHCore.radiusSearch import buildCompactHashMap
+        with torch.no_grad():adjacency=buildCompactHashMap(q.positions.detach(),r.positions.detach(),q.supports.detach(),r.supports.detach(),ctx.domain.periodic,ctx.domain,mode=ctx.properties.supportMode)
+    grid,width,radius=borrow_grid(adjacency,allow_reverse=True,allow_forward=True)
+    a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
+    inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
+    check_execution(r.masses,allow_reverse=True,allow_forward=True)
+    options=Options(ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
+    result=apply(options,inputs,fields,grid)
+    return _unused_gradients(result,(q,r,ctx.corrections),used=(*inputs,*fields))
 
 
 def _cone(ctx,e):return _launch(ctx,e,1)

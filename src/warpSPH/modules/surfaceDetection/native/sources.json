@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_rows/nt_surface_forward.cpp",
-    "csrc_rows/nt_surface_cover.cpp"
+    "csrc_rows/nt_surface_cover.cpp",
+    "csrc_rows/nt_surface_nearest.cpp"
   ],
   "gpu": [
     "csrc_rows/nt_surface_forward.cu",
-    "csrc_rows/nt_surface_cover.cu"
+    "csrc_rows/nt_surface_cover.cu",
+    "csrc_rows/nt_surface_nearest.cu"
   ]
 }
