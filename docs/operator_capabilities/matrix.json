@@ -9,13 +9,13 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "commit": "cda83015b4ae3b92a53ec5e2558357db6b0f26cc",
       "implementation_tree_sha256": "b4c21fde45665c9b325d8e33e5e8cd322db663d23578df9dd5ed5ac3458d6888"
     },
     "core": {
       "root": "/tmp/warpsph-native-frontend-core",
-      "commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
-      "implementation_tree_sha256": "31b2245a25c691a39665a6b638696f76e1d897d0e2bb6e56d74d79efc7fef32c"
+      "commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+      "implementation_tree_sha256": "336af213ea291f8f34258eb03ddf906e6476ebefae6d95bc2e5ad83637e486c9"
     }
   },
   "definitions": [
@@ -198359,6 +198359,16 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -198388,6 +198398,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   }
@@ -198402,6 +198422,16 @@
                     "runs": [
                       {
                         "run": "matrix-core-cpu",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
                         "tests": [
                           {
                             "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
@@ -198432,6 +198462,16 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
                   }
                 ]
               }
@@ -198452,6 +198492,16 @@
                       {
                         "test": "core:tests/native/torch/test_dense_renorm_solvers.py",
                         "passed": 17
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py",
+                        "passed": 2
                       }
                     ],
                     "scope": ""
@@ -198484,6 +198534,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   }
@@ -198498,6 +198558,16 @@
                     "runs": [
                       {
                         "run": "matrix-core-cuda",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
                         "tests": [
                           {
                             "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
@@ -198521,6 +198591,16 @@
                 "runs": [
                   {
                     "run": "matrix-core-cuda",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-gpu64-r1",
                     "tests": [
                       {
                         "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
@@ -198942,7 +199022,8 @@
       "category": "Linear algebra",
       "name": "Symmetric pseudoinverse / fused application",
       "native_sources": [
-        "pinv/native/nt_pinv.py"
+        "pinv/native/nt_pinv.py",
+        "linalg/pinv.py"
       ],
       "support": {
         "warp": {
@@ -198986,6 +199067,94 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-cpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides",
+                        "passed": 3
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable",
+                        "passed": 3
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  },
+                  {
+                    "run": "pinvdispatch-native-cpu32-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides",
+                        "passed": 2
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-keywords-cpu64-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_pinv_dispatch.py::test_native_only_retains_tensor_signatures_and_helpers",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  }
+                ]
+              },
+              {
+                "tier": "simulation",
+                "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-stage-cpu64-final-r3",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions."
+                  },
+                  {
+                    "run": "pinvdispatch-stage-cpu32-final-r3",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions."
                   }
                 ]
               }
@@ -199018,6 +199187,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   },
@@ -199034,6 +199213,58 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                            "passed": 4
+                          }
+                        ],
+                        "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                      },
+                      {
+                        "run": "pinvdispatch-native-cpu32-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                       }
                     ]
                   }
@@ -199055,6 +199286,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   },
@@ -199071,6 +199312,58 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                            "passed": 4
+                          }
+                        ],
+                        "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                      },
+                      {
+                        "run": "pinvdispatch-native-cpu32-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                       }
                     ]
                   }
@@ -199094,6 +199387,58 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "gradcheck",
+                "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-cpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-cpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                  },
+                  {
+                    "run": "pinvdispatch-native-cpu32-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                   }
                 ]
               }
@@ -199117,6 +199462,110 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-gpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides",
+                        "passed": 3
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable",
+                        "passed": 3
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  },
+                  {
+                    "run": "pinvdispatch-native-gpu32-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides",
+                        "passed": 2
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable",
+                        "passed": 2
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+                        "passed": 1
+                      },
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-keywords-gpu64-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_pinv_dispatch.py::test_native_only_retains_tensor_signatures_and_helpers",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+                  }
+                ]
+              },
+              {
+                "tier": "simulation",
+                "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-stage-gpu64-final-r3",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions."
+                  },
+                  {
+                    "run": "pinvdispatch-stage-gpu32-final-r3",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions."
                   }
                 ]
               }
@@ -199149,6 +199598,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   },
@@ -199165,6 +199624,58 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-gpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                            "passed": 4
+                          }
+                        ],
+                        "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-gpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                      },
+                      {
+                        "run": "pinvdispatch-native-gpu32-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                       }
                     ]
                   }
@@ -199186,6 +199697,16 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
                       }
                     ]
                   },
@@ -199202,6 +199723,58 @@
                           }
                         ],
                         "scope": ""
+                      },
+                      {
+                        "run": "pinvdispatch-nativeonly-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-gpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                            "passed": 4
+                          }
+                        ],
+                        "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                    "runs": [
+                      {
+                        "run": "pinvdispatch-native-gpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                      },
+                      {
+                        "run": "pinvdispatch-native-gpu32-final-r2",
+                        "tests": [
+                          {
+                            "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                       }
                     ]
                   }
@@ -199225,6 +199798,58 @@
                       }
                     ],
                     "scope": ""
+                  },
+                  {
+                    "run": "pinvdispatch-nativeonly-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "gradcheck",
+                "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-gpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions.",
+                "runs": [
+                  {
+                    "run": "pinvdispatch-native-gpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+                  },
+                  {
+                    "run": "pinvdispatch-native-gpu32-final-r2",
+                    "tests": [
+                      {
+                        "test": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
                   }
                 ]
               }
@@ -199233,7 +199858,7 @@
         }
       },
       "higher": "Shared differentiable selected-spectral-inverse rule retains supported higher orders.",
-      "notes": "C++/CUDA primal; AD is shared Torch product composition, including nonzero rejected spectral directions.",
+      "notes": "C++/CUDA tensor primals now follow OPERATORS even in Warp runtime; inline kernel helpers follow BACKEND. Hybrid M/V keyword names and native-only matrix/values signatures preserved. Native primal dtype follows input; Warp primal dtype follows process precision. Active AD/higher orders retain the shared Torch selected-spectral rule. Dispatch is observed inside three accepted corrected PESPH steps; no simulation AD claim.",
       "sources": [
         "linalg/wp_pinv.py"
       ],
@@ -386939,6 +387564,1218 @@
             "errors": 0
           }
         ]
+      },
+      {
+        "id": "pinvdispatch-native-cpu64-final-r2",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "66417f69be7f2a8ba8c59ffd4167c30438ae99e63598f350ce440528a35ef7b6",
+        "totals": {
+          "passed": 19,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-3-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-3-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "pinv_dispatch owner"
+      },
+      {
+        "id": "pinvdispatch-stage-cpu64-final-r3",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "cda83015b4ae3b92a53ec5e2558357db6b0f26cc",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "e873afc802d11f2cd7bab092b47cd5abb9c35cafc547f3a699447d90828f32a7",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "frontend",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "test_nativePinvDispatchSimulation.py; three accepted corrected entropy PESPH steps"
+      },
+      {
+        "id": "pinvdispatch-native-cpu32-final-r2",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "4fa94c83a7b9df4037777f5997034c5f6c07913d6f12c3a59794f80e811fda04",
+        "totals": {
+          "passed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 3
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-False]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-True]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-3-False]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "pinv_dispatch routine"
+      },
+      {
+        "id": "pinvdispatch-stage-cpu32-final-r3",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "cda83015b4ae3b92a53ec5e2558357db6b0f26cc",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "446d568417d4551e635ff3483cea6fc01c486ea07563c5567f278a89603f0a5d",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "frontend",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "test_nativePinvDispatchSimulation.py; three accepted corrected entropy PESPH steps"
+      },
+      {
+        "id": "pinvdispatch-warp-cpu64-r1",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-warp-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "350cdaa734b6091e09c6ef543d7cbe8f98c40a6562145edf9ad5033679545999",
+        "totals": {
+          "passed": 15,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-2-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cpu-3-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cpu-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "warp",
+        "selection": "pinv_dispatch routine"
+      },
+      {
+        "id": "pinvdispatch-warp-keywords-cpu64-r2",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-warp-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "c1ca3ef203bf7c2e6b4974f22a03022386a14e3c987b958610e8ce676f764b34",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cpu-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "warp",
+        "selection": "dim2 keyword-call case not in routine"
+      },
+      {
+        "id": "pinvdispatch-nativeonly-cpu64-r1",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "34f219f00c924f8e22f4d748c320bd3519307c22fe89bdc3551e7ef547c89207",
+        "totals": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_inverse_rank_cutoffs_and_fused_application[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "torch",
+        "runtime_backend": "native",
+        "operators": "native",
+        "selection": "two existing dense inverse/AD controls"
+      },
+      {
+        "id": "pinvdispatch-nativeonly-keywords-cpu64-r2",
+        "repository": "core",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1-cpu.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "515938114372f75d512c536af6e3f09dbe2771729f13fe5661d7a8c3b8040280",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/native/torch/test_pinv_dispatch.py::test_native_only_retains_tensor_signatures_and_helpers[cpu]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "torch",
+        "runtime_backend": "native",
+        "operators": "native",
+        "selection": "new native-only signature/helper case"
+      },
+      {
+        "id": "pinvdispatch-native-gpu64-final-r2",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "f48e5ea77ff9b1188cf27ea8f116673d7d2f8de13ebf7699dd9b93a9df54edeb",
+        "totals": {
+          "passed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-3-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-3-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "pinv_dispatch owner"
+      },
+      {
+        "id": "pinvdispatch-stage-gpu64-final-r3",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "cda83015b4ae3b92a53ec5e2558357db6b0f26cc",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "f21c1c13dcd83e38ce1bd67fcf2ed0a6d908e22e80fc00dd53e360a68023c12e",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "frontend",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "test_nativePinvDispatchSimulation.py; three accepted corrected entropy PESPH steps"
+      },
+      {
+        "id": "pinvdispatch-native-gpu32-final-r2",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "caebfdbc5322d575d965e4d5996b8ec41a6895eba85717ec04e46090b7da4256",
+        "totals": {
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 3
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-False]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-True]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-3-False]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "pinv_dispatch routine"
+      },
+      {
+        "id": "pinvdispatch-stage-gpu32-final-r3",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "cda83015b4ae3b92a53ec5e2558357db6b0f26cc",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "9f927d8049a9a51aa46f24d68813eaef019e05405b5b2c86eea4269fb4c78b61",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "frontend",
+        "runtime_backend": "warp",
+        "operators": "native",
+        "selection": "test_nativePinvDispatchSimulation.py; three accepted corrected entropy PESPH steps"
+      },
+      {
+        "id": "pinvdispatch-warp-gpu64-final-r1",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-warp-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "a0d0ea191d5475190a67edc42d122ee6b4bf73149e4d637ea7a39f4010b98ffe",
+        "totals": {
+          "passed": 17,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-2-True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher[cuda-3-False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-1]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference[cuda-3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "warp",
+        "selection": "pinv_dispatch routine"
+      },
+      {
+        "id": "pinvdispatch-warp-keywords-gpu64-r2",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-warp-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "99a7f1be808fc93e7406dfb935a064c196f4b550dc74c23a4b153b290701e047",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides[cuda-2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "warp",
+        "runtime_backend": "warp",
+        "operators": "warp",
+        "selection": "dim2 keyword-call case not in routine"
+      },
+      {
+        "id": "pinvdispatch-nativeonly-gpu64-r1",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "95b75ce76da719172ced9c484fe8d2859eeeaffc8e38576c6eed7681b900497a",
+        "totals": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_inverse_rank_cutoffs_and_fused_application[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "torch",
+        "runtime_backend": "native",
+        "operators": "native",
+        "selection": "two existing dense inverse/AD controls"
+      },
+      {
+        "id": "pinvdispatch-nativeonly-keywords-gpu64-r2",
+        "repository": "core",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-pinvdispatch-python-r1.sh",
+        "source_commit": "062b0098f8626eaf281a99abec1a0cf440d11743",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pinv-dispatch-20261107-r1/receipt.json",
+        "junit_sha256": "0cac0843e85156259ee0dccb5c133aa9b6e9fdd3e9ee2b569282ee91fb50c4a0",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "tests": [
+          {
+            "id": "core:tests/native/torch/test_pinv_dispatch.py::test_native_only_retains_tensor_signatures_and_helpers[cuda]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "suite": "torch",
+        "runtime_backend": "native",
+        "operators": "native",
+        "selection": "new native-only signature/helper case"
       }
     ],
     "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

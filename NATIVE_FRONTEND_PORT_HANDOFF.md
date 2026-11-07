@@ -70,7 +70,8 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Inutsuka reconstructed force / thermal work | Complete | FP64 CPU168+6 skips/GPU174; FP32 routine CPU50+8 skips/GPU53+5 skips. Nine gradchecks/device, six captures, reference grid policy and public composition pass. |
 | PESPH pressure sums | Complete | FP64 CPU159+6 skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 skips. Nine gradchecks/device, six captures, both closures and accepted stages pass. |
 | PESPH conservative force / thermal work | Complete | FP64 CPU187+6 skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 skips. Nine gradchecks/device, six captures, both closures, conservation and accepted stages pass. |
-| PESPH shared pseudoinverse selector | **NEXT** | Core linalg/pinv.py uses BACKEND only; route qualified native dense primitives under OPERATORS=native, then surfaces. Wadsley diagnostics retain inherited primal-only scope. |
+| PESPH shared pseudoinverse selector | Complete | Core062b009 routes tensor calls using OPERATORS; shared Torch AD/higher retained. |
+| Surface measures / normals | **NEXT** | Qualify continuous products and classify discrete detection/coverage/dilation. Wadsley diagnostics retain inherited primal-only scope. |
 
 **Foundations 13/13; zero native core partial rows; 25 grouped frontend rows still have incomplete native AD (25 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
@@ -91,8 +92,8 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `bf99fd4` (PESPH-force implementation); subsequent tracker commit in `git log -2` |
-| Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `cda8301` (pseudoinverse-dispatch qualification); subsequent tracker commit in `git log -2` |
+| Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `062b009` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
 
@@ -165,41 +166,30 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — PESPH force/work complete, 7 November 2026
+## Active operator checkpoint — pseudoinverse selector complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Earlier operators through PESPH pressure sums | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
-| PESPH conservative force / thermal work | Complete | FP64 CPU187+6 CUDA skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device and six captures pass. |
-| Geometry / coefficients / conservation | Complete | Reference custom Hessian/support products, grouped vector pullbacks, scalar quotient trace, kernel boundaries, singular/zero replay, conservation derivatives and exact bulk-frame invariance qualify. |
-| Grids / closure / trajectories | Complete | Supplied/implicit candidate pools, both authoritative pressure closures, global self IDs, 1/2/4-owned-row primal and three accepted entropy Sod steps pass. Two affected sum controls/device pass. |
-| PESPH shared pseudoinverse selector | **NEXT** | The frontend re-exports core linalg; core linalg/pinv.py still selects using BACKEND only. Route the existing qualified native dense API under OPERATORS=native before surfaces. |
+| Foundations through PESPH neighbor passes | Complete | Prior operator evidence retained. |
+| Shared pseudoinverse tensor selector | Complete | Core062b009, frontendcda8301: native tensor primals follow OPERATORS; inline helpers follow BACKEND. Hybrid M/V and native-only matrix/values keywords retained. |
+| Primal / reverse / JVP / higher | Complete | FP64 native CPU19/GPU21; FP32 routine CPU12+3 skips/GPU14+3 skips. Four actual reverse/forward gradchecks and gradgradchecks/device retain the shared Torch rule. No compiled AD claim. |
+| Compatibility / execution / accepted stages | Complete | Warp routine15/17 plus distinct keyword case/device; native-only three controls/device. Current-stream/capture and no-host-sync pass. Three corrected PESPH steps pass on CPU/CUDA in both precisions with observed compiled dispatch. |
+| Surface measures / normals | **NEXT** | Qualify differentiable measures and normals; classify discrete detection, coverage and dilation before surface-aware consumers. |
 
-Implementation **bf99fd4**, evidence `native-frontend-pesph-force-ad-20261107-r1`.
-Selection **54 routine /193 owner /193 exhaustive-manifest** cases. Owner and
-exhaustive manifests coincide for these bounded axes: all193 ran under owner;
-no separate exhaustive run or additional coverage is claimed. Final per-device
-unions exactly match manifests without repeats. CPU AD uses the isolated CPU-only
-r3 cache; accepted CPU stages use GPU-enabled r3 for initialization LUTs. Both
-library sets, reference shape provenance and sources are hashed.
+Evidence `native-frontend-pinv-dispatch-20261107-r1` pins both repositories,
+source/library hashes, isolated wrappers, exact filtered manifests and all raw
+failures. Owner/exhaustive manifests coincide (CPU19/GPU21); all cases ran under
+owner, with no separate exhaustive repeat. Warp/native-only control contexts are
+reported separately. Frontend accepted-stage checks use MonotoneLimited corrected
+reconstruction and require compiled inverse calls in every accepted step. They
+qualify primal dispatch only; tiny A/B fixtures omit video.
 
-Vector reverse preserves reference dot/matrix-vector ordering; a small private
-coefficient trace preserves saved-quotient division. Primal gradients and custom
-products retain reference near-origin spline residuals and rounded support terms.
-All75 boundary pairs pass, including coincident/near-origin singular replay.
-Ordinary tolerances remain unchanged, with no exceptions. Earlier build, fixture
-and rounding failures are retained as raw evidence.
+Tensor dtype follows native float32/64 input; Warp primal retains process dtype.
+Active reverse/JVP and supported higher derivatives retain the shared Torch
+selected-spectral rule, including nonzero discarded eigenvalues. This selector
+repair changes execution wiring, not matrix AD capability states. No tolerances
+were changed. Superseded fixtures and stage invocations with an ignored precision
+environment variable are retained; final stage receipts use warpSPHCore_PRECISION.
 
-Both pressure-energy and pressure-entropy closures, adaptive and nonadaptive,
-include the qualified pressure-sum pass. Conservation derivatives, exact boosts,
-fixed-grid omissions and three actual accepted Sod steps pass. The tiny numerical
-A/B fixtures omit video. Eager owned rows qualify primal only; shared chunk
-AD/capture, general higher/functional and simulation AD remain unclaimed. The
-private legacy pesph_rows entry remains a primal interface.
-
-**25 grouped frontend rows still have incomplete native AD:25 missing, zero
-partial.** Both PESPH neighbor passes are closed in qualified first-order scope.
-The older shared pseudoinverse-dispatch queue item remains real: reconstruction
-imports frontend linalg, which re-exports core linalg/pinv.py, and that module
-currently ignores OPERATORS=native when BACKEND=warp. Close this selector next,
-retaining its existing Torch AD/higher contract, then continue surfaces.
+**25 grouped frontend AD gaps remain:25 missing, zero partial; core zero partial.**
+Continue surfaces, shifting, pressure, incompressible moments, projection and AC.

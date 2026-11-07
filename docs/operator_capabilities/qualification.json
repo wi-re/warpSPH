@@ -6823,7 +6823,8 @@
         "linalg/wp_pinv.py"
       ],
       "native_sources": [
-        "pinv/native/nt_pinv.py"
+        "pinv/native/nt_pinv.py",
+        "linalg/pinv.py"
       ],
       "support": {
         "warp": {
@@ -6846,7 +6847,7 @@
         }
       },
       "higher": "Shared differentiable selected-spectral-inverse rule retains supported higher orders.",
-      "notes": "C++/CUDA primal; AD is shared Torch product composition, including nonzero rejected spectral directions.",
+      "notes": "C++/CUDA tensor primals now follow OPERATORS even in Warp runtime; inline kernel helpers follow BACKEND. Hybrid M/V keyword names and native-only matrix/values signatures preserved. Native primal dtype follows input; Warp primal dtype follows process precision. Active AD/higher orders retain the shared Torch selected-spectral rule. Dispatch is observed inside three accepted corrected PESPH steps; no simulation AD claim.",
       "evidence": [
         {
           "tier": "toy",
@@ -6890,6 +6891,72 @@
             "core:tests/native/torch/test_dense_renorm_solvers.py::test_dense_selected_branch_derivatives_and_legacy_policy"
           ],
           "scope": ""
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_exports_follow_operators_but_helpers_stay_warp",
+            "core:tests/warp/linalg/test_pinv_dispatch.py::test_tensor_primal_reaches_selected_launcher_and_handles_strides",
+            "core:tests/warp/linalg/test_pinv_dispatch.py::test_kernel_helpers_remain_callable",
+            "core:tests/native/torch/test_pinv_dispatch.py::test_native_only_retains_tensor_signatures_and_helpers",
+            "core:tests/warp/linalg/test_pinv.py::test_noHostSync",
+            "core:tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay"
+          ],
+          "scope": "Observed hybrid/native-only dispatch, preserved keywords, inline Warp helpers, strided/cutoff inputs, no host sync, current-stream graph replay."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/linalg/test_pinv_dispatch.py::test_selected_nonzero_discarded_branch_reverse_forward_and_higher"
+          ],
+          "scope": "Four actual FP64 reverse/forward gradchecks and gradgradchecks per device; shared Torch rule.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/warp/linalg/test_pinv_dispatch.py::test_active_ad_retains_shared_torch_reverse_and_forward"
+          ],
+          "scope": "Active AD rejects native/Warp launcher use and retains selected Torch products in both precisions."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePinvDispatchSimulation.py::test_native_pinv_dispatch_in_accepted_pesph_stages"
+          ],
+          "scope": "Three accepted corrected entropy PESPH steps, compiled dispatch observed against Warp control; CPU/CUDA both precisions."
         }
       ]
     },

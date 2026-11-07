@@ -1,3 +1,31 @@
+## Active operator checkpoint — pseudoinverse selector complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through PESPH neighbor passes | Complete | Prior operator evidence retained. |
+| Shared pseudoinverse tensor selector | Complete | Core062b009, frontendcda8301: native tensor primals follow OPERATORS; inline helpers follow BACKEND. Hybrid M/V and native-only matrix/values keywords retained. |
+| Primal / reverse / JVP / higher | Complete | FP64 native CPU19/GPU21; FP32 routine CPU12+3 skips/GPU14+3 skips. Four actual reverse/forward gradchecks and gradgradchecks/device retain the shared Torch rule. No compiled AD claim. |
+| Compatibility / execution / accepted stages | Complete | Warp routine15/17 plus distinct keyword case/device; native-only three controls/device. Current-stream/capture and no-host-sync pass. Three corrected PESPH steps pass on CPU/CUDA in both precisions with observed compiled dispatch. |
+| Surface measures / normals | **NEXT** | Qualify differentiable measures and normals; classify discrete detection, coverage and dilation before surface-aware consumers. |
+
+Evidence `native-frontend-pinv-dispatch-20261107-r1` pins both repositories,
+source/library hashes, isolated wrappers, exact filtered manifests and all raw
+failures. Owner/exhaustive manifests coincide (CPU19/GPU21); all cases ran under
+owner, with no separate exhaustive repeat. Warp/native-only control contexts are
+reported separately. Frontend accepted-stage checks use MonotoneLimited corrected
+reconstruction and require compiled inverse calls in every accepted step. They
+qualify primal dispatch only; tiny A/B fixtures omit video.
+
+Tensor dtype follows native float32/64 input; Warp primal retains process dtype.
+Active reverse/JVP and supported higher derivatives retain the shared Torch
+selected-spectral rule, including nonzero discarded eigenvalues. This selector
+repair changes execution wiring, not matrix AD capability states. No tolerances
+were changed. Superseded fixtures and stage invocations with an ignored precision
+environment variable are retained; final stage receipts use warpSPHCore_PRECISION.
+
+**25 grouped frontend AD gaps remain:25 missing, zero partial; core zero partial.**
+Continue surfaces, shifting, pressure, incompressible moments, projection and AC.
+
 ## Active operator checkpoint — PESPH force/work complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -693,8 +721,8 @@ Godunov covers reconstructed pair-force and energy assembly.
 | 8 | Dissipation | Close conductivity, diffusion and dissipation products and their stage composition using qualified reconstruction, Riemann and shock-switch components. | Queued |
 | 9 | CompSPH | Acceleration, standalone heating and direct returned-work rate plus completed compatible-energy partition. Ancillary storage and production fallback boundaries remain explicit. | **Complete in qualified first-order scope** |
 | 10 | Godunov | GSPH and Inutsuka Gaussian density plus reconstructed force/work are complete in qualified first-order scope; inherited chunk boundaries remain explicit. | **Complete** |
-| 11 | PESPH | Pressure sums and conservative force/work are complete. Close the remaining shared pseudoinverse selector without changing its qualified AD contract. | **Pseudoinverse dispatch NEXT** |
-| 12 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions before surface-aware consumers. | Queued |
+| 11 | PESPH | Pressure sums, force/work and shared pseudoinverse dispatch complete in their qualified scopes. | Complete |
+| 12 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions before surface-aware consumers. | **NEXT** |
 | 13 | Shifting | Close shift velocities, implicit/raw shift products and their surface/reconstruction/limiter composition. Shared linear algebra is owned by the earlier core work. | Queued |
 | 14 | Pressure | Close per-side and surface-aware pressure force products using qualified surface and boundary components. | Queued |
 | 15 | Incompressible moments | Close alpha/wall moments and their wall-pressure composition before composed pressure-projection qualification. | Queued |
@@ -752,7 +780,7 @@ new evidence exposes a gap.
 | Just worked on | General neighbor-sum closure | Close corrected admission, typed field reduction, ordinary reverse, native dual extension and execution/lifecycle contracts. | **Complete:** final FP64 owner CPU 154 / GPU 160; FP32 CPU 153 / GPU 159. Parity FP32 1,127 / FP64 1,172 per device; 137 native and 45 Warp actual FP64 gradchecks/device. Six captures and 36 frontend/utility checks/device/precision pass, including eleven accepted primal controls. **Foundations 13/13; Liu/MDBC NEXT.** |
 | Next — required | Core partials, then the dependency order above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | **Liu / MDBC NEXT**, then Liu/MDBC → reconstruction → Riemann → shock capturing → delta diffusion → dissipation → CompSPH → Godunov → PESPH → surfaces → shifting → pressure → incompressible moments → pressure projection → artificial compressibility. The 42 missing-native-AD rows remain open until qualified. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
-| To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
+| Complete | PESPH pseudoinverse dispatch | Native tensor selector repaired at core062b009; shared Torch AD/higher contract retained. | Observed compiled dispatch inside corrected accepted PESPH steps; archive native-frontend-pinv-dispatch-20261107-r1. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
 | Deferred | Hardware, distributed coverage and index tuning | Qualify additional device/distributed combinations and tune index widths as separate measured work. | HIP is compile-only. Derivative completion belongs to each operator's required work above. |
 | Previously done — primal | Fused Owen lookup/update/clamp | Shared CPU/CUDA/HIP pointwise code retains FP64 lookup/cast order and caches table columns. | GPU integrator/layout cuts: 11.8% / 13.3% / 1.5% at 4K / 64K / 256K; CPU within variation. Historical primal implementation: `844be8b`; local AD closure qualified on 6 November below. |

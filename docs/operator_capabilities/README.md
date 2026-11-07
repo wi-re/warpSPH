@@ -65,7 +65,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Linear algebra | core / BiCGSTAB workspace recurrences | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Linear algebra | core / Block preconditioner application | yes / Torch / Torch | yes 🟧T / Torch / Torch | yes 🟧T / Torch / Torch |
 | Linear algebra | core / CG workspace recurrences | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
-| Linear algebra | core / Symmetric pseudoinverse / fused application | yes / Torch / Torch | yes 🟧T / Torch 🟦G🟧T / Torch 🟧T | yes 🟧T / Torch 🟦G🟧T / Torch 🟧T |
+| Linear algebra | core / Symmetric pseudoinverse / fused application | yes / Torch / Torch | yes 🟧T🟩S / Torch 🟦G🟧T / Torch 🟦G🟧T | yes 🟧T🟩S / Torch 🟦G🟧T / Torch 🟦G🟧T |
 | Meshless / reconstruction | core / closure | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Meshless / reconstruction | core / mfm | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Meshless / reconstruction | core / multigrid | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `bf99fd401363ef30a000529724fa92e55363e956` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `cda83015b4ae3b92a53ec5e2558357db6b0f26cc` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
+- core: `062b0098f8626eaf281a99abec1a0cf440d11743` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

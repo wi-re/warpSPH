@@ -2177,3 +2177,32 @@ The older shared pseudoinverse-dispatch queue item remains real: reconstruction
 imports frontend linalg, which re-exports core linalg/pinv.py, and that module
 currently ignores OPERATORS=native when BACKEND=warp. Close this selector next,
 retaining its existing Torch AD/higher contract, then continue surfaces.
+
+
+## Native shared pseudoinverse selector — pseudoinverse selector complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through PESPH neighbor passes | Complete | Prior operator evidence retained. |
+| Shared pseudoinverse tensor selector | Complete | Core062b009, frontendcda8301: native tensor primals follow OPERATORS; inline helpers follow BACKEND. Hybrid M/V and native-only matrix/values keywords retained. |
+| Primal / reverse / JVP / higher | Complete | FP64 native CPU19/GPU21; FP32 routine CPU12+3 skips/GPU14+3 skips. Four actual reverse/forward gradchecks and gradgradchecks/device retain the shared Torch rule. No compiled AD claim. |
+| Compatibility / execution / accepted stages | Complete | Warp routine15/17 plus distinct keyword case/device; native-only three controls/device. Current-stream/capture and no-host-sync pass. Three corrected PESPH steps pass on CPU/CUDA in both precisions with observed compiled dispatch. |
+| Surface measures / normals | **NEXT** | Qualify differentiable measures and normals; classify discrete detection, coverage and dilation before surface-aware consumers. |
+
+Evidence `native-frontend-pinv-dispatch-20261107-r1` pins both repositories,
+source/library hashes, isolated wrappers, exact filtered manifests and all raw
+failures. Owner/exhaustive manifests coincide (CPU19/GPU21); all cases ran under
+owner, with no separate exhaustive repeat. Warp/native-only control contexts are
+reported separately. Frontend accepted-stage checks use MonotoneLimited corrected
+reconstruction and require compiled inverse calls in every accepted step. They
+qualify primal dispatch only; tiny A/B fixtures omit video.
+
+Tensor dtype follows native float32/64 input; Warp primal retains process dtype.
+Active reverse/JVP and supported higher derivatives retain the shared Torch
+selected-spectral rule, including nonzero discarded eigenvalues. This selector
+repair changes execution wiring, not matrix AD capability states. No tolerances
+were changed. Superseded fixtures and stage invocations with an ignored precision
+environment variable are retained; final stage receipts use warpSPHCore_PRECISION.
+
+**25 grouped frontend AD gaps remain:25 missing, zero partial; core zero partial.**
+Continue surfaces, shifting, pressure, incompressible moments, projection and AC.

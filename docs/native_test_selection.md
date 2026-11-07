@@ -407,3 +407,18 @@ sources are unchanged. Archive `native-frontend-pesph-force-ad-20261107-r1`
 retains source/library/reference hashes, failures and caches. Shared pseudoinverse
 selector is NEXT, then surfaces; general higher/functional and shared chunk
 AD/capture remain unclaimed for the neighbor passes.
+
+
+Pseudoinverse dispatch (`--layer core --owner pinv_dispatch`) collects CPU15 /GPU17
+routine and CPU19 /GPU21 owner/exhaustive-manifest cases. Owner/exhaustive coincide;
+all ran under owner without an extra exhaustive run. Native FP64 CPU19/GPU21 pass;
+FP32 routine CPU12+3 skips/GPU14+3 skips. Four actual reverse/forward gradchecks and
+gradgradchecks/device retain the shared Torch rule. Legacy Warp FP64 routine15/17
+plus one distinct dim2 keyword case/device and native-only three controls/device
+pass separately. Frontend `--owner pinv_dispatch` selects one accepted-stage test,
+run on both devices/precisions with observed compiled inverse dispatch. Exact
+filtered node IDs are now written in pytest_collection_finish after device/-k
+filters, correcting the older pre-filter manifest behavior without changing test
+selection. Archive native-frontend-pinv-dispatch-20261107-r1 pins both repositories.
+Set warpSPHCore_PRECISION (not WARPSPH_TEST_PRECISION) for frontend precision.
+Surface measures/normals are NEXT.
