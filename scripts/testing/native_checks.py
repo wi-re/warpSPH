@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'heating': ['tests/test_nativeHeatingAD.py','tests/test_nativeHeatingSimulation.py',
+        'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',
+        'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
+        'tests/test_nativeDissipationOperators.py::test_two_particle_signal_viscosity_and_conjugate_heat_oracle'],
     'dissipation_viscosity': ['tests/test_nativeDissipationViscosityAD.py',
         'tests/test_nativeDissipationViscositySimulation.py',
         'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',

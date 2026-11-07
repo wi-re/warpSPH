@@ -1,8 +1,10 @@
 {
   "cpu": [
-    "csrc_rates/nt_rates_forward.cpp"
+    "csrc_rates/nt_rates_forward.cpp",
+    "csrc_rates/nt_heating_forward.cpp"
   ],
   "gpu": [
-    "csrc_rates/nt_rates_forward.cu"
+    "csrc_rates/nt_rates_forward.cu",
+    "csrc_rates/nt_heating_forward.cu"
   ]
 }

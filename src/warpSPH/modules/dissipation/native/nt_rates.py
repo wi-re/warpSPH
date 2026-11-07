@@ -23,7 +23,7 @@ def _launch(ctx,e,mode=0):
         e['queryVelocities'],e['referenceVelocities'],optional('queryCs','individualCs'),optional('referenceCs','individualCs'),
         optional('queryAlphas','viscositySwitch'),optional('referenceAlphas','viscositySwitch'),
         optional('queryPressures','explicitPressure'),optional('referencePressures','explicitPressure'),
-        e.get('queryEnergies') if mode==2 else None,e.get('referenceEnergies') if mode==2 else None,
+        e.get('queryEnergies') if mode!=0 else None,e.get('referenceEnergies') if mode!=0 else None,
         e.get('queryVelocityTensor') if velocity else None,e.get('referenceVelocityTensor') if velocity else None,
         e.get('queryBalsara') if balsara else None,e.get('referenceBalsara') if balsara else None,
         e.get('queryStateGradients') if state else None,e.get('referenceStateGradients') if state else None]
@@ -39,10 +39,11 @@ def _launch(ctx,e,mode=0):
     return build().dissipation_rates(inputs,fields,list(map(float,params)),list(map(int,flags)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
 
 
-def _heating(ctx,e):return _launch(ctx,e,1)
+def _heating(ctx,e):return _products(ctx,e,1)
 def _products(ctx,e,mode):
     if mode==2:from .nt_conduction_ad import Options,apply
-    else:from .nt_viscosity_ad import Options,apply
+    elif mode==0:from .nt_viscosity_ad import Options,apply
+    else:from .nt_heating_ad import Options,apply
     from ....native._grid import borrow_grid
     from warpSPHCore.native._topology import CSRTopology
     from ...adaptiveSupport.native.nt_support import _unused_gradients
@@ -60,7 +61,7 @@ def _products(ctx,e,mode):
         e['queryVelocities'],e['referenceVelocities'],optional('queryCs','individualCs'),optional('referenceCs','individualCs'),
         optional('queryAlphas','viscositySwitch'),optional('referenceAlphas','viscositySwitch'),
         optional('queryPressures','explicitPressure'),optional('referencePressures','explicitPressure'),
-        e.get('queryEnergies') if mode==2 else None,e.get('referenceEnergies') if mode==2 else None,
+        e.get('queryEnergies') if mode!=0 else None,e.get('referenceEnergies') if mode!=0 else None,
         e.get('queryVelocityTensor') if velocity else None,e.get('referenceVelocityTensor') if velocity else None,
         e.get('queryBalsara') if balsara else None,e.get('referenceBalsara') if balsara else None,
         e.get('queryStateGradients') if state else None,e.get('referenceStateGradients') if state else None]
