@@ -56,7 +56,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Diffusion / dissipation | frontend / diffusion | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Diffusion / dissipation | frontend / dissipation | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Equation of state | frontend / Material EOS / conserved primitives | yes 🟧T / Torch / Torch | yes 🟧T / Torch 🟧T / Torch 🟧T | yes 🟧T / Torch 🟧T / Torch 🟧T |
-| Godunov / Riemann | frontend / gsph | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
+| Godunov / Riemann | frontend / Simplified Godunov force / thermal work | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Godunov / Riemann | frontend / inutsuka | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
 | Incompressible moments | frontend / alpha | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
 | Incompressible moments | frontend / wallMoment | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `2361c9b3b95dc270af8114761eb3a6258f15335d` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `cfa54ffd0cc9a60eed1dc5d44728d2360e1172fb` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

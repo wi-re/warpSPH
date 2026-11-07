@@ -90622,6 +90622,4682 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "gsph-owner-cpu-r4",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-gsph-ad-20261107-r1/receipt.json",
+      "source_commit": "cfa54ffd0cc9a60eed1dc5d44728d2360e1172fb",
+      "junit_sha256": "4fcdd4decf461b7e036f89b0861d614c2c3c7ac0cb023611170c6dcccbd56376",
+      "totals": {
+        "passed": 259,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_first_pass_acceleration_feeds_time_centred_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovSimulation.py::test_native_godunov_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "gsph-owner-cuda-r2",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-gsph-ad-20261107-r1/receipt.json",
+      "source_commit": "cfa54ffd0cc9a60eed1dc5d44728d2360e1172fb",
+      "junit_sha256": "3522c24bcca0fe819aa16e88116153f12b13624d90b0009c76c9dcc3184b413a",
+      "totals": {
+        "passed": 265,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-True-1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[4-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-opposed]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_first_pass_acceleration_feeds_time_centred_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovSimulation.py::test_native_godunov_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[4-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[5-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "gsph-routine-cpu32-r1",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-gsph-ad-20261107-r1/receipt.json",
+      "source_commit": "cfa54ffd0cc9a60eed1dc5d44728d2360e1172fb",
+      "junit_sha256": "30f2e5253f98b5ea97a27264cddbf3bffd32be5560f1035d294dd1fd39e82b00",
+      "totals": {
+        "passed": 57,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_first_pass_acceleration_feeds_time_centred_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovSimulation.py::test_native_godunov_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "gsph-routine-cuda32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-gsph-ad-20261107-r1/receipt.json",
+      "source_commit": "cfa54ffd0cc9a60eed1dc5d44728d2360e1172fb",
+      "junit_sha256": "20b2e3ce265840d7aa1f69256b8b765519bbc2af2729c139b8e95e082c91daf8",
+      "totals": {
+        "passed": 60,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-False-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[1-True-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_shared_state_limiter_and_star_solver_products[2-False-0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_kernel_geometry_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[0-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_actual_reverse_forward_gradcheck[1-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_sparse_strided_determinism_zero_seeds_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_borrowed_grid_and_implicit_grid_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_state_guards_floors_and_wave_branches[5-zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kernel_contact_boundary_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_kind_masks_and_ignored_fields[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_first_pass_acceleration_feeds_time_centred_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_distinct_geometry_and_input_version_guard[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_reference_singular_kernel_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_near_origin_spline_gradient_value_feeds_star_work",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_force_derivative_outside_support_is_zero[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_all_pair_ratio_state_reconstruction_products[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovSimulation.py::test_native_godunov_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[0-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_solvers_and_reconstruction_warp_parity[3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_dimensions_and_order[2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_force_and_thermal_work_do_not_lose_pair_signal_in_bulk_frame[2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[0-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters[6-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

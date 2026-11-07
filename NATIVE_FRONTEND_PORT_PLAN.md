@@ -1,3 +1,26 @@
+## Active operator checkpoint — Godunov consumer complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations, Liu, MDBC, correction moment and mean limiter | Complete | Earlier evidence retained; core unchanged at 1ee8d54. |
+| Simplified Godunov force / thermal work | Complete | Native first-order reverse/JVP. FP64 CPU 259 + 6 CUDA skips / GPU 265; FP32 routine CPU 57 + 6 skips / GPU 60 + 3 FP64 skips. Six actual gradchecks/device, all six star solvers, all state/ratio limiters, six CSR/grid captures and accepted Sod stages pass. |
+| Shared reconstruction / Riemann star-state helpers | Qualified through Godunov | No fictitious helper tensor APIs. Meshless/material-face flux retains its existing explicit Warp/native forward-only contract and prior primal qualification; no AD extension or new rejection is introduced there. |
+| Signal-speed shock operator | **NEXT** | Close `computeVsigWarp` primal, first reverse and native JVP, including winner/tie rules and dependent switch composition. |
+| Remaining shock capturing and later families | Queued | One supported operator at a time. Gaussian/Inutsuka force remains a later separate Godunov owner. |
+
+Implementation **cfa54ff**, evidence `native-frontend-gsph-ad-20261107-r1`.
+Focused selection: **63 routine / 265 owner / 337 exhaustive collected**;
+exhaustive campaign was not executed. The owner count includes all kernel ×
+contact and solver × wave-branch pairs plus directly affected legacy primals,
+not a repeated core campaign. Preserve Warp's near-origin spline gradient value
+where normal/work derivatives amplify cancellation. Zero derivative buffers
+outside support; explicitly match viscosity-origin and adhesion-cutoff NaN/Inf
+categories without changing smooth tolerances. The native CSR/grid restriction
+is removed for this simplified force consumer. Ordinary reverse remains detached;
+classic-forward is an extension; shared row-chunk AD/capture and general higher
+or functional transforms remain unsupported. Simulation badges cover accepted
+primal stages, not simulation AD. **37 wider frontend rows still miss native AD.**
+
 ## Active operator checkpoint — mean pair limiter complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

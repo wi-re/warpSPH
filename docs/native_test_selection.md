@@ -30,6 +30,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | MDBC contact + directly affected boundary/impulse checks | 41 | 78 | 78 |
 | Reconstruction correction moment + gradient composition | 26 | 59 | 65 |
 | Mean pair limiter + public composition + affected dissipation primals | 31 | 120 | 176 |
+| Godunov force/work + reconstruction/star helpers + affected primals/stages | 63 | 265 | 337 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -122,3 +123,13 @@ skips / GPU 120, FP32 routine CPU 26 + 5 skips / GPU 28 + 3 FP64-only skips.
 Its 176-case exhaustive campaign was collected, not executed; the initial
 isolated 120-case diagnostic smoke was retained. Evidence
 `native-frontend-reconstruction-phi-ad-20261107-r1` includes all runs and pins.
+
+Godunov (`--owner godunov`) qualifies the existing public force/work consumer,
+not standalone fictitious reconstruction/Riemann APIs. The larger owner cover
+includes all kernel × contact and solver × wave-branch pairs, explicit singular
+categories, six true gradchecks, six CSR/grid captures and directly affected
+legacy primals/stages. Smooth checks retain strict tolerances. Routine retains
+named regressions for near-origin spline work coupling, zero outside-support
+derivatives and inherited singular categories. FP64 owner CPU 259 + 6 CUDA skips /
+GPU 265; FP32 routine CPU 57 + 6 skips / GPU 60 + 3 FP64-only skips. Evidence
+`native-frontend-gsph-ad-20261107-r1`; 337-case exhaustive campaign collected only.
