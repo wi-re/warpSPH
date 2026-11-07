@@ -61,16 +61,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Delta density / scalar diffusion | Complete | FP64 CPU 200 + 6 CUDA skips / GPU 206; FP32 routine CPU 47 + 7 skips / GPU 50 + 4 FP64 skips. Eleven gradchecks/device, six captures, corrected-gradient composition and accepted dam-break stages qualify. |
 | Delta viscosity / velocity diffusion | Complete | FP64 CPU 171 + 6 CUDA skips / GPU 177; FP32 routine CPU 68 + 8 skips / GPU 71 + 5 FP64 skips. Nine actual gradchecks/device, six captures, public feedback and accepted dam-break stages pass. |
 | Thermal conductivity | Complete | FP64 CPU 315 + 6 CUDA skips / GPU 321; FP32 routine CPU 109 + 6 skips / GPU 112 + 3 FP64 skips. Nine actual gradchecks/device, six captures, fifteen laws, singular Riemann replay, energy feedback and accepted Sod stages qualify. |
-| Dissipation velocity diffusion | **NEXT** | Close artificial-viscosity acceleration, then conjugate heating. Wadsley diagnostics retain inherited primal-only scope. |
+| Artificial-viscosity acceleration | Complete | FP64 owner CPU365+6 CUDA skips/GPU371 plus ten extra CPU branch checks. FP32 routine CPU81+8 skips/GPU84+5 FP64 skips. Twelve gradchecks/device, six captures, velocity feedback and accepted Sod stages qualify. |
+| Conjugate viscous heating | **NEXT** | Preserve reconstructed/raw velocity coupling; Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 32 grouped frontend rows still have incomplete native AD (32 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 31 grouped frontend rows still have incomplete native AD (31 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -82,7 +83,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `6009626` (conductivity implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `b8595f2` (artificial-viscosity implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -105,10 +106,10 @@ approved escalated command for GPU numerical work. Do not diagnose sandbox GPU
 visibility as a system failure. Disk was freed after thousands of saved
 trajectories were removed; check actual space before a substantial campaign.
 
-Latest qualified runtime wrapper: `/tmp/warpsph-conductivity-python-r4.sh`.
+Latest qualified runtime wrapper: `/tmp/warpsph-dissviscosity-python-r1.sh`.
 It selects the frontend/core worktree sources, native operators, GPU native
-build, the `warp` Python and `/tmp/warpsph-conductivity-r4-build` extension cache.
-Its retained copy is in the conductivity evidence archive. Frontend imports require the
+build, the `warp` Python and `/tmp/warpsph-dissviscosity-r1-build` extension cache.
+Its retained copy is in the artificial-viscosity evidence archive. Frontend imports require the
 supported Warp core backend plus native OPERATORS and
 `warpSPHBootstrap.bootstrap(precision=...)`; setting the entire core BACKEND to
 native before frontend import fails existing shared Warp helper declarations.

@@ -1,3 +1,39 @@
+## Active operator checkpoint — artificial-viscosity acceleration complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through conductivity | Complete | Prior archives retained; core unchanged at 1ee8d54. |
+| Artificial-viscosity acceleration | Complete | FP64 owner CPU 365 + 6 CUDA skips / GPU 371; ten extra CPU optional-field checks also pass. FP32 routine CPU 81 + 8 skips / GPU 84 + 5 FP64-only skips. Twelve actual gradchecks/device and six captures qualify. |
+| Reconstruction / physical branches | Complete | Fifteen Pi laws, five velocity policies, seven limiters, Balsara factors, reconstructed Riemann states, singular/Monaghan replay and selected-map JVP qualify through acceleration. |
+| Public composition / shared checks | Complete | Velocity-feedback AD, three accepted viscosity-isolated Sod stages and affected conductivity routines pass. No simulation AD claim. |
+| Conjugate viscous heating | **NEXT** | Close the heating products, preserving reconstructed and raw velocity factors. |
+
+Implementation **b8595f2**, evidence `native-frontend-dissipation-viscosity-ad-20261107-r1`.
+Selection **89 routine / 371 owner / 416 exhaustive**: exhaustive collected only.
+FP64 CPU actually executes 381 cases (375 passes, six skips), comprising the
+371-case owner manifest plus ten extra optional-field branch checks. CUDA main
+and final additional runs cover exactly the 371-case owner manifest. Routine
+keeps all 24 Monaghan/zero-factor and five kernel-boundary regressions.
+
+The pair trace reuses corrected geometry and shared Pi/reconstruction algebra.
+Volume/Pi and the normal velocity are shared scalars across vector components,
+retaining the reference contraction and singular reverse categories. The unused
+supplied-volume fallback and overwritten Monaghan arithmetic replay zero
+adjoints; the inactive selected-map forward product remains finite zero where
+reference reverse is poisoned. Raw/linear dense equations, optional inputs,
+all kernels/supports, masks/calibration, aliases, sparse/strided deterministic
+traversal, topology/float guards and empty populations qualify. Three additional
+actual reconstructed-state gradchecks bring the total to twelve/device.
+
+Affected conductivity routine numerics pass FP64 CPU111+3 CUDA skips and FP32
+GPU112+3 FP64-only skips. Legacy shared dissipation and reconstructed-Pi primal
+controls are included in the owner selection. General functional/higher products,
+shared row-chunk AD/capture and heating/simulation AD are not inferred.
+
+**31 grouped frontend rows still have incomplete native AD: 31 missing, zero
+partial.** Conjugate heating is next, followed by the remaining compressible,
+surface and projection families.
+
 ## Active operator checkpoint — thermal conductivity complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

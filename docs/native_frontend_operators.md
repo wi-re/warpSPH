@@ -1875,3 +1875,25 @@ Sod stages pass. Reconstructed Pi primals and affected delta metadata/routes pas
 General functional/higher products, shared row-chunk AD/capture and simulation AD
 are not inferred. Artificial-viscosity acceleration and conjugate heating remain
 open. See `native-frontend-conductivity-ad-20261107-r2` and the active port tracker.
+
+
+## Artificial-viscosity acceleration native products, 7 November 2026
+
+Artificial-viscosity acceleration now has native first-order scalar/weighted
+reverse and classic-forward products through corrected geometry, all fifteen Pi
+laws, five pair-velocity policies, seven limiters, Balsara factors and reconstructed
+Riemann states. Shared volume/Pi and normal-speed scalars preserve vector
+pullback contraction. Unused volume fallback and overwritten Monaghan arithmetic
+retain reference zero-adjoint reverse replay; inactive native selected-map JVP
+remains finite zero where reverse is poisoned.
+
+Independent raw/linear equations, twelve actual gradchecks/device (including
+three reconstructed-state checks), six captures, all kernels/supports, optional
+fields, guarded/singular branches, sparse/strided deterministic products, masks/
+calibration, aliases, lifecycle guards and empty populations qualify. FP64 owner
+CPU365+6 CUDA skips/GPU371; ten additional CPU optional-field checks pass. FP32
+routine CPU81+8 skips/GPU84+5 FP64 skips. Public velocity feedback and three
+accepted viscosity-isolated Sod stages pass, as do affected conductivity
+routines. Conjugate heating AD remains open. General functional/higher products,
+shared row-chunk AD/capture and simulation AD are not inferred. Evidence:
+`native-frontend-dissipation-viscosity-ad-20261107-r1`.

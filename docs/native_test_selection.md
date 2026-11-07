@@ -37,6 +37,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Delta density/scalar diffusion + composition / accepted stages | 55 | 207 | 207 |
 | Delta viscosity + public feedback / accepted stages | 77 | 178 | 208 |
 | Thermal conductivity + energy feedback / accepted stages and shared primals | 115 | 321 | 361 |
+| Artificial-viscosity acceleration + reconstruction / accepted stages | 89 | 371 | 416 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -230,3 +231,22 @@ the counts above are current, while previous archive results remain historical.
 Use `/tmp/warpsph-conductivity-python-r4.sh` for both devices: accepted-stage
 setup initializes existing CUDA LUTs even when the simulation device is CPU.
 Evidence: `native-frontend-conductivity-ad-20261107-r2`.
+
+
+Artificial-viscosity acceleration (`--owner dissipation_viscosity`) collects
+89 routine /371 owner /416 exhaustive cases. The exhaustive suite was collected
+only. FP64 owner coverage is CPU365+6 CUDA skips/GPU371; CPU runs also include ten
+extra optional-field cases (375 actual passes+6 skips total). CUDA main and final
+additional runs cover exactly the 371-case owner manifest. FP32 routine CPU81+8
+skips/GPU84+5 FP64-only skips. Routine retains all24 Monaghan/zero-factor and five
+kernel-boundary checks. Twelve actual gradchecks/device include three through
+reconstructed thermodynamic states; six CSR/grid captures qualify. Fifteen Pi
+laws, five velocity policies, seven limiters, Balsara factors, six Riemann solvers,
+guarded/singular branches, public velocity feedback and accepted Sod stages
+qualify. Shared scalar/vector contraction preserves reference reverse; inactive
+Monaghan native JVP stays finite zero despite poisoned reverse.
+
+Affected conductivity routine numerics pass FP64 CPU111+3 CUDA skips and FP32
+GPU112+3 FP64 skips. Use `/tmp/warpsph-dissviscosity-python-r1.sh` for CPU/GPU
+accepted-stage setup. Evidence:
+`native-frontend-dissipation-viscosity-ad-20261107-r1`.
