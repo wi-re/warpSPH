@@ -67,13 +67,18 @@ def test_owned_gaussian_and_energy_fields(monkeypatch,chunks):
     for a,b in zip(calls(replace(ctx,adjacency=adj),e),expected):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
 
 @pytest.mark.parametrize('widths',[(torch.int32,torch.int64),(torch.int64,torch.int32)])
-def test_csr_prefix_and_derivative_guards(monkeypatch,widths):
-    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e=prepare(2,torch.float64,widths)
+def test_csr_prefix_and_derivative_products(monkeypatch,widths):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');ctx,e=prepare(2,DTYPE,widths)
     expected=calls(ctx,e);adj=ctx.adjacency;adj.paddedJ=torch.cat((adj.paddedJ.new_full((5,),-1),adj.paddedJ));adj.edgeOffsets+=5
     for a,b in zip(calls(ctx,e),expected):torch.testing.assert_close(a,b,rtol=0,atol=0)
-    with pytest.raises(NotImplementedError,match='Gaussian tails'):calls(replace(ctx,adjacency=None),e)
-    ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx,e)
+    output=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend);output.append(calls(replace(ctx,adjacency=None),e))
+    for a,b in zip(*output):torch.testing.assert_close(a,b,rtol=4e-5 if DTYPE==torch.float32 else 5e-10,atol=4e-5 if DTYPE==torch.float32 else 5e-10)
+    ctx.query.positions.requires_grad_();grad=[]
+    for backend in ('warp','native'):
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend);control=replace(ctx,adjacency=replace(adj,paddedJ=adj.paddedJ.to(sph.get_torch_index_dtype()),edgeOffsets=adj.edgeOffsets.to(sph.get_torch_offset_dtype()))) if backend=='warp' else ctx;y=calls(control,e);grad.append(torch.autograd.grad(tuple(y),ctx.query.positions,tuple(torch.ones_like(x) for x in y))[0])
+    torch.testing.assert_close(*grad,rtol=4e-5 if DTYPE==torch.float32 else 5e-10,atol=4e-5 if DTYPE==torch.float32 else 5e-10)
 
 
 @pytest.mark.parametrize('solver',range(6))

@@ -10,6 +10,11 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'inutsuka': ['tests/test_nativeInutsukaAD.py','tests/test_nativeInutsukaSimulation.py',
+        'tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields',
+        'tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products',
+        'tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units',
+        'tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient'],
     'gaussian_density': ['tests/test_nativeGaussianDensityAD.py','tests/test_nativeGaussianDensitySimulation.py',
         'tests/test_nativeGodunovOperators.py::test_independent_truncated_gaussian_equation',
         'tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields'],

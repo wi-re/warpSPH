@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_pair/nt_godunov_forward.cpp",
-    "csrc_pair/nt_gauss_density_products.cpp"
+    "csrc_pair/nt_gauss_density_products.cpp",
+    "csrc_pair/nt_inutsuka_products.cpp"
   ],
   "gpu": [
     "csrc_pair/nt_godunov_forward.cu",
-    "csrc_pair/nt_gauss_density_products.cu"
+    "csrc_pair/nt_gauss_density_products.cu",
+    "csrc_pair/nt_inutsuka_products.cu"
   ]
 }
