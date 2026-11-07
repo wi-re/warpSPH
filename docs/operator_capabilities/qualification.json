@@ -2796,7 +2796,13 @@
         "modules/pesph/native/csrc_pressure/nt_pressure_sums_products.cpp",
         "modules/pesph/native/csrc_pressure/nt_pressure_sums_products.cu",
         "modules/pesph/native/csrc_pressure/nt_pesph.h",
-        "modules/pesph/native/csrc_pressure/nt_pesph_forward.cpp"
+        "modules/pesph/native/csrc_pressure/nt_pesph_forward.cpp",
+        "modules/pesph/native/nt_pressure_force_ad.py",
+        "modules/pesph/native/csrc_pressure/nt_pressure_force_shape.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_force_gradient.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_force_products.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_force_products.cpp",
+        "modules/pesph/native/csrc_pressure/nt_pressure_force_products.cu"
       ],
       "support": {
         "warp": {
@@ -2807,19 +2813,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Pressure sums: detached first-order reverse matches Warp; native classic-forward extension. Conservative force/work still rejects native AD and its supplied-grid conversion awaits the next operator audit. No general higher/functional, shared row-chunk AD/capture or simulation AD claim.",
-      "notes": "PESPH pressure sums qualify all five outputs: number/weighted sums, their support derivatives and independent mass density. Nine actual FP64 reverse/forward gradchecks/device, six CSR/grid captures, all kernel laws and critical boundaries, aliases, sparse/strided determinism, lifecycle guards, ignored kind/correction fields, signed/nonfinite inputs and exact symmetric-wrapper overflow paths pass. A private saved-quotient trace preserves Warp adj_div arithmetic, and reference normalization/output-accumulator order resolves near-origin viscosity support-bar cancellation without tolerance exceptions. Supplied/implicit grids preserve frozen reference candidates. Both authoritative weight/pressure closures, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass. Combined source row remains partial until conservative force/work AD closes.",
+      "higher": "Both PESPH neighbor passes support detached first-order reverse matching Warp and a native classic-forward extension. Supplied/implicit grid candidate pools are preserved. Eager owned-row primal qualifies; inherited shared chunk differentiation/capture guards remain. No general higher/functional or simulation AD claim; private legacy pesph_rows remains a primal interface.",
+      "notes": "Pressure-sum evidence is retained. Conservative force and conjugate work qualify all kernel laws, same-support wrappers, kind-mask independence, calibration, sparse/strided deterministic products, aliases/global self IDs and lifecycle guards. Grouped vector pullbacks preserve dot ordering and use exact reference Hessian/support partials; the small coefficient trace preserves saved-quotient division. Nine actual FP64 gradchecks/device and six captures pass. Kernel-boundary, coincident/near-origin, signed/zero/nonfinite and zero-adjoint categories pass without tolerance exceptions. Supplied/implicit grids retain reference omissions instead of rebuilding a supplied grid as CSR. Both authoritative pressure variants with adaptive/nonadaptive corrections, momentum/energy conservation derivatives, exact bulk-frame invariance, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass.",
       "evidence": [
         {
           "tier": "toy",
@@ -2958,6 +2964,117 @@
             "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages"
           ],
           "scope": "Three actual pressure-entropy Sod accepted steps with NonlocalThermal and ThermalEnergy initialization; no simulation AD."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck"
+          ],
+          "scope": "Force/work: nine actual FP64 numerical checks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation",
+            "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors",
+            "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation",
+            "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse"
+          ],
+          "scope": "Independent force/work equations, custom kernel products, singular replay, conservation derivatives and exact uniform-boost controls. Ordinary tolerances unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products",
+            "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition"
+          ],
+          "scope": "Native selected-map classic forward, both full closures and six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp",
+            "frontend:tests/test_nativePesphForceAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+            "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp",
+            "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards",
+            "frontend:tests/test_nativePesphForceAD.py::test_unused_density_reference_mass_and_corrections_nan",
+            "frontend:tests/test_nativePesphForceAD.py::test_efficient_zero_cotangents",
+            "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition"
+          ],
+          "scope": "Grid ownership/global self identity, lifecycle, unused-field sentinels, efficient zeros and public pressure feedback."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal"
+          ],
+          "scope": "1/2/4-owned-row force/work primal; no shared chunk AD/capture."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages"
+          ],
+          "scope": "Force dispatch inside three actual accepted pressure-entropy Sod steps, inherited NonlocalThermal/ThermalEnergy policies; no simulation AD."
         }
       ]
     },

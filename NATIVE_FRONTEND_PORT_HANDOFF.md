@@ -69,16 +69,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Inutsuka Gaussian density and gradient | Complete | FP64 CPU120+6 skips/GPU126; FP32 routine CPU46+8 skips/GPU49+5 skips. Nine gradchecks/device, six captures and accepted Inutsuka stages pass. |
 | Inutsuka reconstructed force / thermal work | Complete | FP64 CPU168+6 skips/GPU174; FP32 routine CPU50+8 skips/GPU53+5 skips. Nine gradchecks/device, six captures, reference grid policy and public composition pass. |
 | PESPH pressure sums | Complete | FP64 CPU159+6 skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 skips. Nine gradchecks/device, six captures, both closures and accepted stages pass. |
-| PESPH conservative force / thermal work | **NEXT** | Close reverse/JVP and audit supplied-grid ownership. Wadsley diagnostics retain inherited primal-only scope. |
+| PESPH conservative force / thermal work | Complete | FP64 CPU187+6 skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 skips. Nine gradchecks/device, six captures, both closures, conservation and accepted stages pass. |
+| PESPH shared pseudoinverse selector | **NEXT** | Core linalg/pinv.py uses BACKEND only; route qualified native dense primitives under OPERATORS=native, then surfaces. Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 26 grouped frontend rows still have incomplete native AD (25 missing, one partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 25 grouped frontend rows still have incomplete native AD (25 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**, direct work **8cc1f32**, Gaussian density **5cd0924**, Inutsuka force/work **a6518b8**, PESPH sums **36a5388**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**, direct work **8cc1f32**, Gaussian density **5cd0924**, Inutsuka force/work **a6518b8**, PESPH sums **36a5388**, PESPH force **bf99fd4**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -90,7 +91,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `36a5388` (PESPH-sums implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `bf99fd4` (PESPH-force implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -164,37 +165,41 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — PESPH pressure sums complete, 7 November 2026
+## Active operator checkpoint — PESPH force/work complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Earlier operators through Godunov/Inutsuka | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
-| PESPH pressure sums | Complete | FP64 CPU159+6 CUDA skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
-| Support derivatives / scalar arithmetic | Complete | All five outputs, kernel laws/boundaries, signed/singular replay and symmetric-wrapper overflow qualify. Private quotient and accumulator ordering reproduce the near-origin viscosity bar with unchanged tolerances. |
-| Closure / grids / trajectories | Complete | Both authoritative weight/pressure variants, fixed/implicit candidate pools, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass. |
-| PESPH conservative force / thermal work | **NEXT** | Close reverse/JVP and audit supplied-grid ownership; pressure-sum evidence is retained. |
+| Earlier operators through PESPH pressure sums | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| PESPH conservative force / thermal work | Complete | FP64 CPU187+6 CUDA skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device and six captures pass. |
+| Geometry / coefficients / conservation | Complete | Reference custom Hessian/support products, grouped vector pullbacks, scalar quotient trace, kernel boundaries, singular/zero replay, conservation derivatives and exact bulk-frame invariance qualify. |
+| Grids / closure / trajectories | Complete | Supplied/implicit candidate pools, both authoritative pressure closures, global self IDs, 1/2/4-owned-row primal and three accepted entropy Sod steps pass. Two affected sum controls/device pass. |
+| PESPH shared pseudoinverse selector | **NEXT** | The frontend re-exports core linalg; core linalg/pinv.py still selects using BACKEND only. Route the existing qualified native dense API under OPERATORS=native before surfaces. |
 
-Implementation **36a5388**, evidence `native-frontend-pesph-sums-ad-20261107-r1`.
-Selection **45 routine /165 owner /165 exhaustive-manifest** cases. For these
-bounded axes owner and exhaustive manifests coincide: all165 cases were run
-under owner. There was no separate exhaustive run or additional coverage.
-Final per-device unions exactly match their manifests without repeated cases.
-CPU AD uses the CPU-only r5 cache; accepted CPU stages use the GPU-enabled r5
-wrapper for initialization LUTs. Both library sets and sources are hashed.
+Implementation **bf99fd4**, evidence `native-frontend-pesph-force-ad-20261107-r1`.
+Selection **54 routine /193 owner /193 exhaustive-manifest** cases. Owner and
+exhaustive manifests coincide for these bounded axes: all193 ran under owner;
+no separate exhaustive run or additional coverage is claimed. Final per-device
+unions exactly match manifests without repeats. CPU AD uses the isolated CPU-only
+r3 cache; accepted CPU stages use GPU-enabled r3 for initialization LUTs. Both
+library sets, reference shape provenance and sources are hashed.
 
-The support derivative is differentiated as written, including clamp/pow paths.
-Warp's saved-quotient division pullback and its normalization/output-accumulator
-order matter at the viscosity pole. A private trace preserves them, leaving
-qualified shared pair AD unchanged. Near-origin, zero-adjoint and isolated-output
-checks pass in both precisions/devices. Symmetric support modes retain observable
-h+h and W+W overflow. No tolerance change or numerical exception was introduced.
-Earlier build failures, partial runs and exact shape provenance are retained.
+Vector reverse preserves reference dot/matrix-vector ordering; a small private
+coefficient trace preserves saved-quotient division. Primal gradients and custom
+products retain reference near-origin spline residuals and rounded support terms.
+All75 boundary pairs pass, including coincident/near-origin singular replay.
+Ordinary tolerances remain unchanged, with no exceptions. Earlier build, fixture
+and rounding failures are retained as raw evidence.
 
-Pressure-sum native reverse is detached first-order; classic forward is a native
-extension. Both thermodynamic closures and actual accepted Sod stages qualify;
-the tiny three-step A/B fixtures omit video. Owned rows qualify primal only.
-No general higher/functional, shared chunk AD/capture or simulation AD claim.
-Conservative force/work remains native forward-only and is the next operator.
+Both pressure-energy and pressure-entropy closures, adaptive and nonadaptive,
+include the qualified pressure-sum pass. Conservation derivatives, exact boosts,
+fixed-grid omissions and three actual accepted Sod steps pass. The tiny numerical
+A/B fixtures omit video. Eager owned rows qualify primal only; shared chunk
+AD/capture, general higher/functional and simulation AD remain unclaimed. The
+private legacy pesph_rows entry remains a primal interface.
 
-**26 grouped frontend rows still have incomplete native AD:25 missing, one
-partial.** The combined PESPH source row remains partial until force/work closes.
+**25 grouped frontend rows still have incomplete native AD:25 missing, zero
+partial.** Both PESPH neighbor passes are closed in qualified first-order scope.
+The older shared pseudoinverse-dispatch queue item remains real: reconstruction
+imports frontend linalg, which re-exports core linalg/pinv.py, and that module
+currently ignores OPERATORS=native when BACKEND=warp. Close this selector next,
+retaining its existing Torch AD/higher contract, then continue surfaces.

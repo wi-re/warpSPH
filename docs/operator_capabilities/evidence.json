@@ -160897,6 +160897,3668 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "pesphforce-ad-owner-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "98e330a97ae053a9df2b4203717ff5cc5ad08bee75ec366d8252bf88252ac4cb",
+      "totals": {
+        "passed": 186,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.BoundaryToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.BoundaryToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_unused_density_reference_mass_and_corrections_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_efficient_zero_cotangents",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-stages-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "60aa680b015e97b270008d9f15fbfa27d66feae406d57275c3ce9aaac6ef9563",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-owner-gpu-r3",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "18b6be1153c901e73e089efa396151a4d72a3ebde20d78a28fd8c657d838712a",
+      "totals": {
+        "passed": 193,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-inf_factor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-unused_inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.BoundaryToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.BoundaryToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_unused_density_reference_mass_and_corrections_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_efficient_zero_cotangents",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-ad-routine-cpu-fp32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "c093b4b6df208994a91ed0f669db2b9f3e22f455fcc2b8148de63412845cc061",
+      "totals": {
+        "passed": 45,
+        "failed": 0,
+        "skipped": 8,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_unused_density_reference_mass_and_corrections_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_efficient_zero_cotangents",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-stages-cpu-fp32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "6c1ed24a45683a597f79f668a7629f863f53474270c7a3c44c88ec4a6552196b",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-routine-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "ac5584ba1d243b264b8778f247834ed2975674abb611bc83479a85a6943e66bc",
+      "totals": {
+        "passed": 49,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_independent_cubic_pair_force_work_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_same_support_wrapper_products[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_force_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_zero_signed_and_singular_factors[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_ignored_kind_masks_and_applied_calibration[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_global_self_identity_reverse_and_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_public_authoritative_pressure_and_force_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_pair_momentum_and_conjugate_work_conservation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_unused_density_reference_mass_and_corrections_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_owned_row_public_force_preserves_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_exact_uniform_bulk_frame_keeps_force_work_and_reverse[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceAD.py::test_efficient_zero_cotangents",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-sums-dependency-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "94a1d0787e3cdd4115dec8cbf1578ef996f02c79b2e38cc3b77bd7cfd3cff6e8",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphforce-sums-dependency-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-pesphforce-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-force-ad-20261107-r1/receipt.json",
+      "source_commit": "bf99fd401363ef30a000529724fa92e55363e956",
+      "junit_sha256": "d1867106b5b67e57c38928712f5e9644488fba2fdf9ef381cac1c30a0a6bdd84",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

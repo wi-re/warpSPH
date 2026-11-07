@@ -386,3 +386,24 @@ checking the executed union. Evidence: `native-frontend-pesph-sums-ad-20261107-r
 A private saved-quotient trace and reference normalization/accumulator ordering
 preserve near-origin support bars; global tolerances are unchanged. Force/work
 remains forward-only and is NEXT.
+
+
+PESPH force/work (`--owner pesph_force`) collect54 routine /193 owner /193
+exhaustive-manifest cases. These owner/exhaustive manifests coincide; owner ran
+all193 without a separate exhaustive run. FP64 CPU187+6 CUDA skips/GPU193;
+FP32 CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device, six captures,
+all75 boundary pairs, both pressure closures, conservation derivatives, exact
+boosts, fixed-grid omissions, owned-row primal and three accepted entropy Sod
+steps pass. Two directly affected pressure-sum controls/device pass separately.
+Routine includes coincident quartic, near-origin viscosity and adhesion cutoff
+regressions without the entire boundary Cartesian sweep.
+
+Use `/tmp/warpsph-pesphforce-python-r3-cpu.sh` for CPU AD with
+`-k 'not accepted'`, then use `/tmp/warpsph-pesphforce-python-r3.sh` for stage-only
+CPU checks and all GPU checks. CPU manifests precede pytest's -k filter; use the
+executed JUnit IDs plus stage receipts for exact unions. Final unions have no
+repeats. All comparisons retain ordinary tolerances. Shared sum C++/quotient
+sources are unchanged. Archive `native-frontend-pesph-force-ad-20261107-r1`
+retains source/library/reference hashes, failures and caches. Shared pseudoinverse
+selector is NEXT, then surfaces; general higher/functional and shared chunk
+AD/capture remain unclaimed for the neighbor passes.

@@ -1,3 +1,42 @@
+## Active operator checkpoint — PESPH force/work complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through PESPH pressure sums | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| PESPH conservative force / thermal work | Complete | FP64 CPU187+6 CUDA skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device and six captures pass. |
+| Geometry / coefficients / conservation | Complete | Reference custom Hessian/support products, grouped vector pullbacks, scalar quotient trace, kernel boundaries, singular/zero replay, conservation derivatives and exact bulk-frame invariance qualify. |
+| Grids / closure / trajectories | Complete | Supplied/implicit candidate pools, both authoritative pressure closures, global self IDs, 1/2/4-owned-row primal and three accepted entropy Sod steps pass. Two affected sum controls/device pass. |
+| PESPH shared pseudoinverse selector | **NEXT** | The frontend re-exports core linalg; core linalg/pinv.py still selects using BACKEND only. Route the existing qualified native dense API under OPERATORS=native before surfaces. |
+
+Implementation **bf99fd4**, evidence `native-frontend-pesph-force-ad-20261107-r1`.
+Selection **54 routine /193 owner /193 exhaustive-manifest** cases. Owner and
+exhaustive manifests coincide for these bounded axes: all193 ran under owner;
+no separate exhaustive run or additional coverage is claimed. Final per-device
+unions exactly match manifests without repeats. CPU AD uses the isolated CPU-only
+r3 cache; accepted CPU stages use GPU-enabled r3 for initialization LUTs. Both
+library sets, reference shape provenance and sources are hashed.
+
+Vector reverse preserves reference dot/matrix-vector ordering; a small private
+coefficient trace preserves saved-quotient division. Primal gradients and custom
+products retain reference near-origin spline residuals and rounded support terms.
+All75 boundary pairs pass, including coincident/near-origin singular replay.
+Ordinary tolerances remain unchanged, with no exceptions. Earlier build, fixture
+and rounding failures are retained as raw evidence.
+
+Both pressure-energy and pressure-entropy closures, adaptive and nonadaptive,
+include the qualified pressure-sum pass. Conservation derivatives, exact boosts,
+fixed-grid omissions and three actual accepted Sod steps pass. The tiny numerical
+A/B fixtures omit video. Eager owned rows qualify primal only; shared chunk
+AD/capture, general higher/functional and simulation AD remain unclaimed. The
+private legacy pesph_rows entry remains a primal interface.
+
+**25 grouped frontend rows still have incomplete native AD:25 missing, zero
+partial.** Both PESPH neighbor passes are closed in qualified first-order scope.
+The older shared pseudoinverse-dispatch queue item remains real: reconstruction
+imports frontend linalg, which re-exports core linalg/pinv.py, and that module
+currently ignores OPERATORS=native when BACKEND=warp. Close this selector next,
+retaining its existing Torch AD/higher contract, then continue surfaces.
+
 ## Active operator checkpoint — PESPH pressure sums complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -654,7 +693,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 | 8 | Dissipation | Close conductivity, diffusion and dissipation products and their stage composition using qualified reconstruction, Riemann and shock-switch components. | Queued |
 | 9 | CompSPH | Acceleration, standalone heating and direct returned-work rate plus completed compatible-energy partition. Ancillary storage and production fallback boundaries remain explicit. | **Complete in qualified first-order scope** |
 | 10 | Godunov | GSPH and Inutsuka Gaussian density plus reconstructed force/work are complete in qualified first-order scope; inherited chunk boundaries remain explicit. | **Complete** |
-| 11 | PESPH | Close pressure-volume sums and conservative force products plus the remaining pseudoinverse dispatch; qualify the full compressible composition. Keep this beside the other compressible families rather than after pressure projection. | Queued |
+| 11 | PESPH | Pressure sums and conservative force/work are complete. Close the remaining shared pseudoinverse selector without changing its qualified AD contract. | **Pseudoinverse dispatch NEXT** |
 | 12 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions before surface-aware consumers. | Queued |
 | 13 | Shifting | Close shift velocities, implicit/raw shift products and their surface/reconstruction/limiter composition. Shared linear algebra is owned by the earlier core work. | Queued |
 | 14 | Pressure | Close per-side and surface-aware pressure force products using qualified surface and boundary components. | Queued |
