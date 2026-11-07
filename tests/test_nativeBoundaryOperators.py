@@ -29,12 +29,13 @@ def test_ghost_interpolation_borrows_noncontiguous_physical_rows(monkeypatch):
     torch.testing.assert_close(result[-1],count,rtol=0,atol=0)
 
 
-def test_liu_observation_queries_reject_reference_mass_derivatives(monkeypatch):
+def test_liu_observation_queries_retain_reference_mass_derivatives(monkeypatch):
     ctx,e=fixture(2,DTYPE,equal=True);r=ctx.query
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
     r.masses.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):
-        computeLiuMatricesWarp(r.positions,r,r.densities,ctx.properties,ctx.domain,adjacency=ctx.adjacency)
+    result=computeLiuMatricesWarp(r.positions,r,r.densities,ctx.properties,ctx.domain,adjacency=ctx.adjacency)
+    bar=torch.autograd.grad(sum(x.sum() for x in result[:3]),r.masses)[0]
+    assert bar.isfinite().all()
 
 def calls(ctx,e):
     q=ctx.query;r=ctx.reference;c=ctx.corrections
