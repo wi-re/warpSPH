@@ -1,3 +1,26 @@
+## Active operator checkpoint — shock signal speed complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations, boundaries, reconstruction and Godunov consumer | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Monaghan shock signal-speed maximum | Complete | Native first-order reverse/JVP. FP64 CPU 81 + 6 CUDA skips / GPU 87; FP32 routine CPU 30 + 6 skips / GPU 33 + 3 FP64 skips. Six gradchecks/device, strict first-winner and zero-adjoint replay, independent equations, Cullen composition, six captures and accepted Cullen-Sod stages pass. |
+| Focused selection / dependent captures | Complete | 36 routine / 87 owner / 93 opt-in exhaustive collected. Fifteen directly related grid/capture checks pass; exhaustive campaign not executed. |
+| Read–Hayfield maximum signal speed | **NEXT** | Close its distinct first-found/empty-row policy, scalar/weighted reverse and native JVP before entropy dissipation. |
+| Remaining shock capturing / later families | Queued | One supported operator at a time. |
+
+Implementation **12e650b**, evidence `native-frontend-vsig-ad-20261107-r1`.
+Eligible argmax losers retain the reference's zero-adjoint NaN replay; support-
+rejected infinite geometry contributes zero. Native JVP differentiates the
+selected piecewise value and remains finite for the losing-NaN control. A
+90-digit independent 1D alias VJP and positive path gamma(32) bounds validate
+FP32 cancellation; general smooth tolerances remain strict. Fixed grid
+construction is performed without AD before capture: the retained pure-Torch
+probe reproduces stale default-stream accumulators from an unrelated retained
+constructor graph. No shared runtime workaround was introduced. Ordinary reverse
+remains detached; no general higher/functional or shared row-chunk AD/capture
+claim. Cullen composition is an AD toy; accepted stages are primal evidence.
+**36 wider frontend rows still miss native AD.**
+
 ## Active operator checkpoint — Godunov consumer complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

@@ -7477,6 +7477,159 @@
           ]
         }
       ]
+    },
+    {
+      "id": "frontend.shock.vsig",
+      "repository": "frontend",
+      "category": "Shock capturing",
+      "name": "Monaghan signal-speed maximum",
+      "patterns": [
+        "modules/shockCapturing/wp_vsig.py"
+      ],
+      "native_sources": [
+        "modules/shockCapturing/native/nt_shock.py",
+        "modules/shockCapturing/native/nt_vsig_ad.py",
+        "modules/shockCapturing/native/csrc_rows/nt_vsig.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Ordinary reverse is detached, matching Warp. Native classic-forward is a first-order selected-value extension; Warp has no JVP registration. General functional transforms, higher products and shared row-chunk AD/capture remain unsupported. Geometry/topology and grid construction are fixed for graph capture.",
+      "notes": "Strict first positive winner, global self identity, support/kind gates, default unit sound and selected-pair scalar/weighted reverse match the public Warp operator. Eligible argmax losers replay reference zero-adjoint arithmetic, including NaNs from a losing candidate; support-rejected infinite geometry contributes zero. Native JVP differentiates the selected piecewise value and stays finite for that losing-NaN probe. Independent equations, six actual FP64 reverse/forward gradchecks per device, deterministic mixed-width/strided/duplicate CSR, aliases, metadata guards, optional fields/ignored corrections, empty populations, fixed prebuilt/implicit grids and six captures qualify. An independent 90-digit 1D alias VJP with positive path gamma(32) bounds validates FP32 cancellation; general smooth tolerances are unchanged. Public Cullen target/update reverse/JVP and accepted Cullen-Sod stages pass. Retained pure Torch probe explains stale default-stream accumulator capture failure when fixed-grid construction retains an unrelated AD graph; capture setup freezes construction. Other shock operators remain open.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation",
+            "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula",
+            "frontend:tests/test_nativeVsigContract.py::test_winner_ties_guards_and_zero_seed",
+            "frontend:tests/test_nativeVsigContract.py::test_kind_masks_and_ignored_nonfinite_fields",
+            "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation",
+            "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_sparse_strided_deterministic_and_metadata_guards",
+            "frontend:tests/test_nativeVsigContract.py::test_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeVsigContract.py::test_nan_loser_reference_zero_adjoint_replay"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_state_field_fallback_and_unused_correction_zeros",
+            "frontend:tests/test_nativeVsigContract.py::test_empty_populations_have_zero_products"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp"
+          ]
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeVsigSimulation.py::test_native_vsig_accepted_cullen_sod_stages"
+          ]
+        }
+      ]
     }
   ]
 }

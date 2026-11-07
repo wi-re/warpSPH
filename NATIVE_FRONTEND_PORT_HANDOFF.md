@@ -55,9 +55,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Reconstruction correction moment M | Complete | Covariance reuse; FP64 CPU 56 + 3 CUDA skips / GPU 59; FP32 routine CPU 24 + 2 skips / GPU 26. Corrected-gradient composition and three captures pass. |
 | Reconstruction mean pair limiter | Complete | FP64 CPU 117 + 3 CUDA skips / GPU 120; FP32 routine CPU 26 + 5 skips / GPU 28 + 3 FP64-only skips. Six actual gradchecks/device, public gradient/Balsara composition, topology/empty/determinism and three captures pass. |
 | Simplified Godunov consumer / reconstruction and Riemann star helpers | Complete | FP64 CPU 259 + 6 CUDA skips / GPU 265; FP32 routine CPU 57 + 6 skips / GPU 60 + 3 FP64 skips. Six gradchecks/device, six captures, grid route and accepted Sod stages qualify. |
-| Shock signal speed | **NEXT** | Close `computeVsigWarp` winner/tie products, then individual shock/switch operators. Meshless flux retains its existing reference/native forward-only contract and prior primal qualification. |
+| Shock signal speed | Complete | FP64 CPU 81 + 6 CUDA skips / GPU 87; FP32 routine CPU 30 + 6 skips / GPU 33 + 3 FP64 skips. Six gradchecks/device and captures, exact winner/replay scope, Cullen composition and accepted stages qualify. |
+| Read–Hayfield maximum signal speed | **NEXT** | Preserve its distinct first-found and empty-row policies, then close entropy dissipation and remaining individual switches. |
 
-**Foundations 13/13; zero native core partial rows; 37 wider frontend rows still
+**Foundations 13/13; zero native core partial rows; 36 wider frontend rows still
 missing native AD.** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
@@ -65,7 +66,7 @@ retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -100,9 +101,9 @@ approved escalated command for GPU numerical work. Do not diagnose sandbox GPU
 visibility as a system failure. Disk was freed after thousands of saved
 trajectories were removed; check actual space before a substantial campaign.
 
-Latest qualified runtime wrapper: `/tmp/warpsph-gsph-python-r4.sh` (fresh-cache successor to mean-limiter/MDBC wrappers).
+Latest qualified runtime wrapper: `/tmp/warpsph-vsig-python-r3.sh` (fresh-cache successor to Godunov/mean-limiter/MDBC wrappers).
 It selects the frontend/core worktree sources, native operators, GPU native
-build, the `warp` Python and `/tmp/warpsph-gsph-r4-build` extension cache.
+build, the `warp` Python and `/tmp/warpsph-vsig-r3-build` extension cache.
 Its retained copy is in the sum evidence archive. Frontend imports require the
 supported Warp core backend plus native OPERATORS and
 `warpSPHBootstrap.bootstrap(precision=...)`; setting the entire core BACKEND to
@@ -116,6 +117,7 @@ exclusive GPU access for timing measurements; the user requested clean timings.
 Evidence root:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`
 
+- `native-frontend-vsig-ad-20261107-r1`: COMPLETE; source/library pins, exact finite/nonfinite reverse/JVP scope, 90-digit alias bound, final runs, failures and capture-control probe.
 - `native-frontend-gsph-ad-20261107-r1`: COMPLETE; Godunov force/work source/library pins, exact focused runs, failed probes and public accepted-stage control.
 - `native-frontend-reconstruction-phi-ad-20261107-r1`: COMPLETE; native mean-limiter extension and public composition qualification.
 - `native-frontend-reconstruction-matrix-ad-20261107-r1`: COMPLETE; qualified correction-moment dependency, focused final results and source pins.

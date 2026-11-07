@@ -31,6 +31,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Reconstruction correction moment + gradient composition | 26 | 59 | 65 |
 | Mean pair limiter + public composition + affected dissipation primals | 31 | 120 | 176 |
 | Godunov force/work + reconstruction/star helpers + affected primals/stages | 63 | 265 | 337 |
+| Shock signal speed + Cullen composition/stages + affected primals | 36 | 87 | 93 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -133,3 +134,14 @@ named regressions for near-origin spline work coupling, zero outside-support
 derivatives and inherited singular categories. FP64 owner CPU 259 + 6 CUDA skips /
 GPU 265; FP32 routine CPU 57 + 6 skips / GPU 60 + 3 FP64-only skips. Evidence
 `native-frontend-gsph-ad-20261107-r1`; 337-case exhaustive campaign collected only.
+
+Signal speed (`--owner vsig`) has final FP64 CPU 81 + 6 CUDA skips / GPU 87,
+FP32 routine CPU 30 + 6 skips / GPU 33 + 3 FP64-only skips. It retains a named
+routine regression for eligible losing-NaN zero-adjoint replay and rejected
+infinite geometry, explicitly separating native JVP selected-value calculus.
+The 1D FP32 alias case also checks both backends against an independent 90-digit
+VJP and component-wise gamma(32) positive path bounds; smooth tolerances stay
+unchanged. Six captures and public Cullen AD/stage composition qualify. Fifteen
+related grid/capture checks pass separately; fixed grid construction is frozen
+before capture, with an unrelated retained-graph Torch failure probe archived.
+Evidence `native-frontend-vsig-ad-20261107-r1`; exhaustive 93 collected only.
