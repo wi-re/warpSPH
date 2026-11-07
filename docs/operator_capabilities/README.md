@@ -26,7 +26,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Artificial compressibility | frontend / residual | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Boundary / Liu | frontend / mat | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Boundary / MDBC | frontend / nopenshift | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| CRK | core / Density preparation | yes 🟧T / yes 🟦G / unsupported | yes 🟧T / partial 🟧T / partial 🟧T | yes 🟧T / partial 🟧T / partial 🟧T |
+| CRK | core / Density preparation | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | core / Moments preparation | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | core / Volume preparation | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | frontend / CRK acceleration and raw heating | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `092c3031db3a1b98956580400c2457d7c83e8e78` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `9b683ad9f35f31b0e2e863910f3b935b26099e88` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `0f4ddbb961cf0f41c60128237f958f9b0610842b` at `/tmp/warpsph-native-frontend-core`.
+- core: `8c1eddc11d6831dc248538957be45e1298d0221c` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 
