@@ -12,11 +12,10 @@ def _launch(ctx,e,mode=0):
     names=('queryVelocities','referenceVelocities','queryWeights','referenceWeights','queryFactors','referenceFactors','queryGradH','referenceGradH')
     fields=[q.masses,*[e.get(name) for name in names]]
     if mode==0:fields[4]=e['weights']
-    check_execution(*fields,allow_reverse=mode==0,allow_forward=mode==0)
-    if mode!=0:fields=[f.contiguous() if f is not None else None for f in fields]
-    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode==0,allow_forward=mode==0)
+    check_execution(*fields,allow_reverse=mode in (0,1),allow_forward=mode in (0,1))
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode in (0,1),allow_forward=mode in (0,1))
     grid=[];width=0.;radius=0
-    if mode==0:
+    if mode in (0,1):
         from ....native._grid import borrow_grid
         grid,width,radius=borrow_grid(ctx.adjacency,allow_reverse=True,allow_forward=True)
         if ctx.adjacency is None:
@@ -30,12 +29,15 @@ def _launch(ctx,e,mode=0):
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    if mode==0:
-        from .nt_pressure_sums_ad import Options,apply
+    if mode in (0,1):
+        if mode==0:from .nt_pressure_sums_ad import Options,apply
+        else:from .nt_pressure_force_ad import Options,apply
         from warpSPHCore.native._topology import CSRTopology
         from ...adaptiveSupport.native.nt_support import _unused_gradients
         check_execution(r.masses,allow_reverse=True,allow_forward=True)
-        options=Options(normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
+        args=(normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
+        if mode==1:args=(*args,int(e.get('rowStart',0)))
+        options=Options(*args,width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
         result=apply(options,inputs,fields,grid)
         return _unused_gradients(result,(q,r,ctx.corrections),used=(*inputs,*fields))
     return tuple(build().pesph_rows(inputs,fields,normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,mode,int(e.get('rowStart',0))))

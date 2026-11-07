@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'pesph_force': ['tests/test_nativePesphForceAD.py','tests/test_nativePesphForceSimulation.py'],
     'pesph_sums': ['tests/test_nativePesphSumsAD.py','tests/test_nativePesphSumsSimulation.py'],
     'inutsuka': ['tests/test_nativeInutsukaAD.py','tests/test_nativeInutsukaSimulation.py',
         'tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields',
@@ -133,6 +134,10 @@ def coverage_rows(rows, tier):
         selected = {0}
         # Preserve the pressure-sum pole and fractional cutoff regressions
         # without multiplying the routine by all kernel/boundary pairs.
+        if rows[0].originalname == 'test_force_kernel_boundary_and_zero_adjoint_reverse':
+            selected.update(i for i,p in enumerate(params)
+                if (getattr(p.params.get('kernel'),'value',None),p.params.get('separation'))
+                in ((31,0.0),(40,1e-16),(42,1.0)))
         if rows[0].originalname == 'test_kernel_boundary_and_zero_adjoint_reverse':
             selected.update(i for i,p in enumerate(params)
                 if (getattr(p.params.get('kernel'),'value',None),p.params.get('separation'))

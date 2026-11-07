@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_pressure/nt_pesph_forward.cpp",
-    "csrc_pressure/nt_pressure_sums_products.cpp"
+    "csrc_pressure/nt_pressure_sums_products.cpp",
+    "csrc_pressure/nt_pressure_force_products.cpp"
   ],
   "gpu": [
     "csrc_pressure/nt_pesph_forward.cu",
-    "csrc_pressure/nt_pressure_sums_products.cu"
+    "csrc_pressure/nt_pressure_sums_products.cu",
+    "csrc_pressure/nt_pressure_force_products.cu"
   ]
 }
