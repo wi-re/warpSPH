@@ -40,8 +40,10 @@ def _launch(ctx,e,mode=0):
     return result[3] if mode else tuple(result)
 
 
-def _products(ctx,e,raw_heating=False):
-    if raw_heating:
+def _products(ctx,e,mode=0):
+    if mode==1:
+        from .nt_work_ad import Options,apply
+    elif mode==2:
         from .nt_raw_heating_ad import Options,apply
     else:
         from .nt_comp_ad import Options,apply
@@ -56,7 +58,7 @@ def _products(ctx,e,raw_heating=False):
     if hasattr(omegas,'queryOmegas'):
         qo=omegas.queryOmegas;ro=omegas.referenceOmegas if omegas.referenceOmegas is not None else qo
     else:qo,ro=omegas if isinstance(omegas,tuple) else (omegas,omegas)
-    def optional(name,switch):return e[name] if e[switch] else None
+    def optional(name,switch):return e[name] if e[switch] or (mode==1 and name in ('queryPressures','referencePressures')) else None
     fields=[q.masses,q.densities,r.densities,volume,
         *(getattr(crk,k) if crk is not None else None for k in ('A','B','gradA','gradB')),
         L,qo,ro,e['queryVelocities'],e['referenceVelocities'],
@@ -72,9 +74,11 @@ def _products(ctx,e,raw_heating=False):
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    params=tuple(float(v) for v in (p.c_s,p.C_l,p.C_q,p.Cu_l,p.Cu_q,5/3,1,normalization))
-    flags=tuple(int(v) for v in (p.viscosityTerm,p.betaMode,p.riemannSolver,p.scaleBeta,p.monaghanSwitch,p.correctXi,0))
-    if raw_heating:
+    params=tuple(float(v) for v in (p.c_s,p.C_l,p.C_q,p.Cu_l,p.Cu_q,e.get('gamma',5/3),e.get('weight',1),normalization))
+    flags=tuple(int(v) for v in (p.viscosityTerm,p.betaMode,p.riemannSolver,p.scaleBeta,p.monaghanSwitch,p.correctXi,int(e['explicitPressure']) if mode==1 else 0))
+    if mode==1:
+        tail=(int(e.get('rowStart',0)),bool(e.get('add',False)),bool(e.get('reduce',False)),CSRTopology(a))
+    elif mode==2:
         from warpSPHCore.autograd.lanes import neighborLanes
         from ..dudt import _COMPSPH_DUDT
         lanes=neighborLanes(default=_COMPSPH_DUDT.defaultNeighborLanes) if q.positions.is_cuda else 1
@@ -86,8 +90,8 @@ def _products(ctx,e,raw_heating=False):
 
 
 def _force(ctx,e):return _products(ctx,e)
-def _work(ctx,e):return _launch(ctx,e,1)
-def _heating(ctx,e):return _products(ctx,e,True)
+def _work(ctx,e):return _products(ctx,e,1)
+def _heating(ctx,e):return _products(ctx,e,2)
 
 
 def native_spec(original,mode=0):
