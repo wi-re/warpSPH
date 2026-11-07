@@ -66,7 +66,29 @@ def _signal(ctx,e,mode=1):
     return _unused_gradients(result,(q,r,ctx.corrections,e.get('queryCs'),e.get('referenceCs')),used=(*inputs,*fields))
 def _vsig(ctx,e):return _signal(ctx,e,1)
 def _vmax(ctx,e):return _signal(ctx,e,2)
-def _entropy(ctx,e):return _launch(ctx,e,3)
+def _entropy(ctx,e):
+    from .nt_entropy_ad import Options,apply
+    from ....native._grid import borrow_grid
+    from warpSPHCore.native._topology import CSRTopology
+    from ...adaptiveSupport.native.nt_support import _unused_gradients
+    q=ctx.query;r=q if ctx.reference is None else ctx.reference
+    fields=[q.densities,r.densities,None,None,None,None,None,None,
+        *(e[name] for name in ('queryVelocities','referenceVelocities','queryCs','referenceCs','queryAlphas','referenceAlphas','queryPressures','referencePressures','queryEntropies','referenceEntropies')),None]
+    check_execution(*fields,allow_reverse=True,allow_forward=True)
+    geometry=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True);adjacency=ctx.adjacency
+    if adjacency is None:
+        from warpSPHCore.radiusSearch import buildCompactHashMap
+        with torch.no_grad():adjacency=buildCompactHashMap(q.positions.detach(),r.positions.detach(),q.supports.detach(),r.supports.detach(),ctx.domain.periodic,ctx.domain,mode=ctx.properties.supportMode)
+    grid,width,radius=borrow_grid(adjacency,allow_reverse=True,allow_forward=True)
+    a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
+    inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
+    normalization=1.
+    if ctx.properties.calibrateNormalization:
+        from warpSPHCore.util.latticeDensity import latticeDensityFactor
+        normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
+    options=Options((float(e['gamma']),normalization,torch.finfo(q.positions.dtype).tiny),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
+    result=apply(options,inputs,fields,grid)
+    return _unused_gradients(result,(q,r,ctx.corrections),used=(*inputs,*fields))
 def _mean(ctx,e):return _launch(ctx,e,4)
 
 

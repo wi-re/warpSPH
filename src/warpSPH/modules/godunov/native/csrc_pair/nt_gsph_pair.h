@@ -2,17 +2,9 @@
 #include "modules/reconstruction/native/csrc_pair/nt_limiter.h"
 #include "modules/reconstruction/native/csrc_pair/nt_states.h"
 #include "modules/riemann/native/csrc_star/nt_star.h"
-#include "kernels/warp_derivatives.h"
+#include "native/csrc/warp_gradient.h"
 namespace sph_native::frontend::godunov {
-// Preserve the reference gradient value as well as its custom derivative.
-// A near-origin spline's subtracted powers can round differently from the
-// smooth native radial expansion; star-work normal derivatives observe it.
-template<class T,int D>SPH_HD void gsph_gradient(const T (&dx)[D],T radius,T h,int kernel,T norm,T (&out)[D]){
- for(int d=0;d<D;++d)out[d]=T(0);if(h<=T(0)||radius>h)return;
- const auto f=radial_shape<T,D>(radius/h,kernel);const T first=warp_compat::gradient_shape_derivative<T,D>(radius/h,kernel,f.d1);
- const T weight=first*(normalization<T,D>(kernel)/power<T,D>(h,D+1));const T eps=sizeof(T)==4?T(1e-7):T(1e-15),den=radius>eps?radius:eps;
- for(int d=0;d<D;++d)out[d]=norm*(dx[d]/den*weight);
-}
+template<class T,int D>SPH_HD void gsph_gradient(const T (&dx)[D],T radius,T h,int kernel,T norm,T (&out)[D]){reference_gradient<T,D>(dx,radius,h,kernel,norm,out);}
 template<class T,int D>struct GsphParticle {T h,mass,rho,pressure,velocity[D],jacobian[D*D],grad[2*D],acceleration[D];};
 template<class T,int D>struct GsphPair {T acceleration[D]={},work=T(0);};
 template<class T,int D>SPH_HD void scalar_states(T si,T sj,const T* gi,const T* gj,const T (&dx)[D],T taper,int limiter,T& right,T& left){

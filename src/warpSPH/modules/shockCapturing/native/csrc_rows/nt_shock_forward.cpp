@@ -1,4 +1,4 @@
-#include "nt_vsig.h"
+#include "nt_entropy.h"
 #include "execution/cpu.h"
 #include "torch/validation.h"
 namespace sph_native::frontend::shock {
@@ -46,5 +46,26 @@ OptionalTensors signal(const OptionalTensors& geometry,const OptionalTensors& fi
  }else execute(SignalRows{b},t,support,direction,6,CpuLauncher{},kernel);
  if(product!=1)return {b.primal.output};return result;
 }
-STABLE_TORCH_LIBRARY_FRAGMENT(warpsph_frontend,m){m.def("shock_rows(Tensor?[] geometry, Tensor?[] fields, float[] params, int kernel, int support, int direction, int mode, int row_start) -> Tensor");m.impl("shock_rows",TORCH_BOX(&forward));m.def("shock_signal(Tensor?[] geometry, Tensor?[] fields, int kernel, int support, int direction, int mode, int row_start, Tensor[] grid, float width, int radius, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("shock_signal",TORCH_BOX(&signal));}
+void entropy_gpu(const Tensors&,const EntropyBuffers&,int,int,int);
+OptionalTensors entropy(const OptionalTensors& geometry,const OptionalTensors& fields,const std::vector<double>& params,int64_t kernel,int64_t support,int64_t direction,int64_t row_start,const Tensors& grid,double width,int64_t radius,const std::optional<Tensor>& bar,const OptionalTensors& directions,int64_t mask,int64_t product,bool deterministic){
+ EntropyBuffers b{};auto t=prepare(geometry,fields,params,kernel,support,direction,3,row_start,b.primal,grid,width,radius);const auto& x=t[QX];const auto n=x.size(0);
+ STD_TORCH_CHECK(product>=0&&product<=2&&directions.size()==SignalSlots&&mask>=0&&mask<(int64_t(1)<<SignalSlots),"invalid entropy product layout/mode");
+ b.grid=grid;b.width=width;b.radius=int(radius);b.mask=mask;b.product=int(product);b.deterministic=deterministic;b.bar=bar?*bar:Tensor{};if(bar)vector(*bar,x,x.scalar_type(),n,"entropy cotangent");
+ Tensors flat(t.begin(),t.begin()+OUTPUT);flat.insert(flat.end(),b.primal.fields.begin(),b.primal.fields.end());OptionalTensors result;
+ for(int k=0;k<SignalSlots;++k){b.directions.push_back(directions[k]?*directions[k]:Tensor{});b.gradients.push_back(Tensor{});
+  if(directions[k]||(mask&(int64_t(1)<<k)))STD_TORCH_CHECK(flat[k].defined()&&flat[k].scalar_type()==x.scalar_type(),"entropy product requires floating input");
+  if(directions[k]){tensor(*directions[k],x,x.scalar_type(),"entropy direction");STD_TORCH_CHECK(directions[k]->sizes()==flat[k].sizes(),"invalid entropy direction shape");}
+  if(mask&(int64_t(1)<<k))b.gradients[k]=stable::new_zeros(flat[k],flat[k].sizes());result.push_back(b.gradients[k].defined()?std::optional<Tensor>(b.gradients[k]):std::nullopt);
+ }
+ if(product!=1)b.primal.output=stable::new_zeros(x,{n});
+ if(x.is_cuda()){
+#ifdef WITH_CUDA
+ entropy_gpu(t,b,kernel,support,direction);
+#else
+ STD_TORCH_CHECK(false,"Frontend native extension was built for CPU only");
+#endif
+ }else execute(EntropyRows{b},t,support,direction,6,CpuLauncher{},kernel);
+ if(product!=1)return {b.primal.output};return result;
+}
+STABLE_TORCH_LIBRARY_FRAGMENT(warpsph_frontend,m){m.def("shock_rows(Tensor?[] geometry, Tensor?[] fields, float[] params, int kernel, int support, int direction, int mode, int row_start) -> Tensor");m.impl("shock_rows",TORCH_BOX(&forward));m.def("shock_signal(Tensor?[] geometry, Tensor?[] fields, int kernel, int support, int direction, int mode, int row_start, Tensor[] grid, float width, int radius, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("shock_signal",TORCH_BOX(&signal));m.def("shock_entropy(Tensor?[] geometry, Tensor?[] fields, float[] params, int kernel, int support, int direction, int row_start, Tensor[] grid, float width, int radius, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("shock_entropy",TORCH_BOX(&entropy));}
 }
