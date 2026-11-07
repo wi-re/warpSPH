@@ -4742,7 +4742,7 @@
         }
       },
       "higher": "Complete native covariance contract. Both the explicit JVP and the tangent from ordinary forward AD support a detached first reverse. The earlier native first-order classic wrapper was a missing path and is replaced; ordinary primal reverse itself remains detached. 91 actual native FP64 product-reverse gradchecks and 30 actual public Warp helper gradchecks per device qualify; 45 additional gradchecks validate the test-only corrected Warp oracle, without claiming a public corrected Warp helper. Strict raw/corrected singular categories, expanded gamma(256) path bounds with absolute subnormal-denominator rounding, and separate 90-digit Spiky/viscosity oracles qualify. Four explicit-product capture/replay cases, sparse determinism, aliases, feedback and discrete ordinary counts pass. Full geometry products freeze bounds and reject second forward as in Warp. No general functional/batched or row-chunk AD claim. Ordinary classic-forward tangents now retain their reference-supported first reverse, including correction and direction dependencies. Packed ordinary tangents are a native extension checked by actual finite differences and Warp explicit field-only references; Warp ordinary packed bridge limitations remain explicit. Exactly-zero native directions retain the linear derivative, checked independently because Warp ordinary drops zero directions. Nonzero bound/omega-direction extensions retain their inherited native first-order route; no unsupported extension is relabeled as reference support.",
-      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are complete; CRK density is complete; polynomial moments/RHS is NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
+      "notes": "All 15 kernels, six support enums and operation directions in 1D\u20133D. Complete geometry/bounds, mass/reference density or supplied reference/fallback query volumes, query CRK A/B/spatial gradients and renormalization products. Counts use corrected kernel-value positivity and are nondifferentiable integers independent of renormalization. Fields, query density, grad-h and coefficient-scheme flags are unread. Grad-h preserves zero AD dependencies even as the only differentiable input. Native Torch reverse is deterministic CSR/CSC for corrected and plain paths. Sparse/duplicate/empty populations, aliases, strided arrays, native search/grid rebuilding, calibration, topology guards and current-stream graph replay qualify. Standalone retains its uncorrected scatter-adjoint ABI; no correction/JVP interface. Accepted dam-break simulation qualifies primal only. Compiled explicit-product reverse now closes geometry/support, mass/density or supplied volumes, CRK/renormalization and supplied directions. Corrected public volume-only dispatch and unused zero/absent/NaN density roles qualify. The public Warp covariance geometry helper remains plain/volume only; corrected native extensions use independent equations and a test-only Warp matrix oracle. CRK moments are complete; CRK density is complete; polynomial moments/RHS is complete; general sum is NEXT. Shared ordinary-tangent audit closes the previously rejected first reverse, with actual FP64 gradchecks, scalar/weighted references, deterministic sparse reductions, efficient-zero cotangents and capture.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -5284,7 +5284,7 @@
         }
       },
       "higher": "Ordinary moment reverse is detached, as in Warp. Ordinary Warp moments have no JVPSpec; native retains its existing first-order classic-dual extension, without claiming a reference ordinary-tangent reverse. The separate public Warp explicit moment JVP supports first reverse and native now implements it with compiled owned CSR/CSC reductions. Explicit bounds are frozen; second forward and higher reverse boundaries match Warp. The factor chain now retains create_graph=True through the shared Torch solve, with 45 full-rank native pipeline gradchecks and 15 reference pipeline gradchecks. Six moment capture/replay cases pass; full factor capture is limited by the same shared Torch pseudoinverse, independently reproduced in the primitive and pipeline. Pure-volume products use the linear moment map on dV at singular cutoffs; a literal full-geometry helper with inserted zero directions has extra unused 0*Inf paths and is not that oracle. No general functional/vmap or chunk AD claim.",
-      "notes": "Complete all-six-output moment contract and discrete admitted-edge counts: all 15 kernels, six ordinary support modes, ordinary backward/VJP and native classic JVP extension, explicit Scatter geometry/volume/direction JVP and its first reverse. Reference/query/absent-volume roles, calibration, ignored fields, sparse deterministic CSR/CSC, aliases, feedback and eager chunks qualify. Full-rank factor products retain their supported eager reverse. Six moment capture/replay cases pass. Full factor capture inherits the shared Torch pseudoinverse runtime failure, directly tested; no native capture guard was added. CRK density is complete; polynomial moments/RHS is NEXT.",
+      "notes": "Complete all-six-output moment contract and discrete admitted-edge counts: all 15 kernels, six ordinary support modes, ordinary backward/VJP and native classic JVP extension, explicit Scatter geometry/volume/direction JVP and its first reverse. Reference/query/absent-volume roles, calibration, ignored fields, sparse deterministic CSR/CSC, aliases, feedback and eager chunks qualify. Full-rank factor products retain their supported eager reverse. Six moment capture/replay cases pass. Full factor capture inherits the shared Torch pseudoinverse runtime failure, directly tested; no native capture guard was added. CRK density is complete; polynomial moments/RHS is complete; general sum is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -5510,7 +5510,7 @@
         }
       },
       "higher": "Warp ordinary density reverse detaches with create_graph=True and has no JVPSpec or explicit density JVP helper. Native preserves its existing first-order classic-dual extension, now across all kernels; no native reverse-over-classic-JVP claim is invented. Supplied-coefficient density primal/reverse/native duals have three passing fixed-CSR capture cases. The complete volume/moments/coefficient/density chain has actual native reverse and forward gradchecks for every kernel and scalar/weighted Warp parity; full factor capture retains the shared Torch pseudoinverse limitation documented at the moment checkpoint. Query-only coefficients, volume fallbacks, ignored flags and absent unused-state native extensions qualify. The generic Warp bridge may reject absent arrays before the kernel; native extensions use independent non-absent zero-dependency controls. No general functional/vmap or row-chunk AD claim.",
-      "notes": "Complete all-15-kernel consistency ratio: geometry/reference support, mass, volume and query A/B reverse; native first-order classic forward extension; forced Scatter and ignored calibration/filter flags. Reference/query/absent volumes, missing/paired coefficients, zero/NaN/absent unused roles and native A/B-only extensions qualify. Value-only owned reverse avoids unused force-gradient paths. Full preparation-chain products, sparse determinism, aliases, feedback, eager owned rows, three captures and accepted CRKSPH legacy controls pass. Polynomial moments/RHS is NEXT.",
+      "notes": "Complete all-15-kernel consistency ratio: geometry/reference support, mass, volume and query A/B reverse; native first-order classic forward extension; forced Scatter and ignored calibration/filter flags. Reference/query/absent volumes, missing/paired coefficients, zero/NaN/absent unused roles and native A/B-only extensions qualify. Value-only owned reverse avoids unused force-gradient paths. Full preparation-chain products, sparse determinism, aliases, feedback, eager owned rows, three captures and accepted CRKSPH legacy controls pass. Polynomial moments/RHS is complete; general sum is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -6230,7 +6230,12 @@
         "polyfit/wp_polyfitJVP.py"
       ],
       "native_sources": [
-        "polyfit/native/nt_polyfit.py"
+        "polyfit/native/nt_polyfit.py",
+        "polyfit/native/csrc_polyfit/nt_polyfit.cpp",
+        "polyfit/native/csrc_polyfit/nt_polyfit.cu",
+        "polyfit/native/csrc_polyfit/nt_polyfit_rows.h",
+        "polyfit/native/csrc_polyfit/nt_polyfit_kernel.h",
+        "polyfit/polyfit.py"
       ],
       "support": {
         "warp": {
@@ -6241,19 +6246,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Native assembly reverse is first-order; fitting/solve layers have separate shared Torch rules.",
-      "notes": "Gather support; qualified smooth geometry kernels; row-chunk geometry JVP unsupported.",
+      "higher": "Ordinary Warp assembly has no JVPSpec; separate explicit geometry helpers support first reverse. Native ordinary duals and their first reverse are qualified extensions. Assembly reverse is first-order, while the shared eager full-rank solve and its geometry tangent have actual reverse gradchecks. All 18 leaf assembly/product reverse captures pass; the identical full-fit constructor fails host-constant copying with direct Warp and native assembly, and direct Torch pinv also fails capture in this runtime. No native capture guard was added. Shared separate-reference/explicit-volume geometry-dual and 3D-sector restrictions remain unchanged. No generic functional/vmap, nested forward or row-chunk AD claim.",
+      "notes": "All 15 kernels and six weight support schemes; query-normalized monomials, moments/counts and arbitrary-component RHS with shared center subtraction. Ordinary reverse, explicit-product reverse and native classic-tangent reverse qualify over geometry, weights, fields, bounds and directions. Volume priority, unit/calibrated weighting, categorical/sector rules, zero/negative support extrapolation, sparse deterministic ownership, metadata guards, grid/owned rows and feedback pass. Native assembly follows the operator selector. No frontend simulation consumer exists for this owner: evidence is G/T. General sum is NEXT.",
       "evidence": [
         {
           "tier": "toy",
@@ -6322,6 +6327,107 @@
           "tests": [
             "core:tests/warp/operations/test_gradcheck_scripts.py::test_gradcheck_script[gradcheck_polyfit_native.py]"
           ]
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit_contract.py::test_all_kernel_actual_gradcheck",
+            "core:tests/native/torch/test_polyfit_contract.py::test_native_classic_tangent_reverse_actual_gradcheck",
+            "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck",
+            "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives"
+          ],
+          "scope": "90 actual native FP64 gradchecks per device: 60 ordinary/explicit maps, 24 classic-tangent reverse maps, four complete full-rank solve/tangent maps and two prior geometry/volume/bounds maps. Ordinary maps also check forward AD. Scalar and weighted reverse are separately qualified."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_polyfit_contract.py::test_reference_actual_gradcheck"
+          ],
+          "scope": "60 actual FP64 reference reverse gradchecks/device: 30 ordinary and 30 explicit-product maps. JVP evidence applies only to the explicit geometry API; ordinary Warp assembly has no automatic JVPSpec. CUDA atomic reentrancy tolerance is 1e-12 only; accuracy is unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit_contract.py::test_scalar_and_weighted_reverse_independent_equation",
+            "core:tests/native/torch/test_polyfit_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+            "core:tests/native/torch/test_polyfit_contract.py::test_efficient_zero_seed_and_metadata_mutation",
+            "core:tests/native/torch/test_polyfit_contract.py::test_arbitrary_order_and_explicit_volume_independent_equation",
+            "core:tests/native/torch/test_polyfit_contract.py::test_native_search_no_warp_and_feedback_reverse",
+            "core:tests/native/torch/test_polyfit_contract.py::test_empty_populations_and_reverse",
+            "core:tests/native/torch/test_polyfit_contract.py::test_empty_basis_and_components",
+            "core:tests/native/torch/test_polyfit_contract.py::test_sole_ignored_state_and_volume_fallback",
+            "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck"
+          ],
+          "scope": "Independent equations, scalar/weighted products, sparse index codecs, deterministic repeats, strides, metadata/topology guards, efficient-zero seeds, high order, native search, feedback, empty populations/basis/components, ignored states and volume priority. Full-rank public solve/tangent reverse and owned-row reconstruction preserve shared policies."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_polyfit_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+            "core:tests/parity/test_polyfit_contract.py::test_support_and_unit_weight_policies",
+            "core:tests/parity/test_polyfit_contract.py::test_raw_boundary_values_and_reverse",
+            "core:tests/parity/test_polyfit_contract.py::test_calibration_and_ignored_positive_flag",
+            "core:tests/parity/test_polyfit_contract.py::test_sector_stencils_and_three_dimensional_xy_policy",
+            "core:tests/parity/test_polyfit_contract.py::test_nonpositive_raw_support_values_and_reverse",
+            "core:tests/parity/test_polyfit_contract.py::test_mixed_support_policies",
+            "core:tests/parity/test_polyfit_contract.py::test_categorical_interaction_directions",
+            "core:tests/parity/test_polyfit_parity.py::test_polynomial_moments_rhs_and_pullback_parity"
+          ],
+          "scope": "CPU/CUDA FP32/FP64 ordinary and explicit-product scalar/weighted parity across all kernels/dimensions, supports, flags, categorical rules and raw sector/zero/negative support semantics; compact-grid/counts/source-center alias regression. Near-pole viscosity values use an independent 90-digit oracle; positive expanded gamma(256) path bounds cover cancellation in values/reverse while NaN/Inf categories and smooth tolerances remain strict. Warp JVP scope is explicit only."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/native/torch/test_polyfit_contract.py::test_nondefault_stream_capture_primal_and_reverse"
+          ],
+          "scope": "18 nondefault-stream fixed-CSR capture/replay cases: moments/RHS, 1D-3D, ordinary primal/reverse, explicit product/reverse and native classic tangent/reverse, with changed input tensors. Shared full-fit constructor capture is separately probed and unsupported equally with direct Warp and native assembly. No simulation or timing evidence."
         }
       ]
     },

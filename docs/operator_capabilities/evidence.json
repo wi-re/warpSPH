@@ -77323,6 +77323,5231 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "polyfit-regression-cpu-final-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "mixed",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "903ed3ef488f149097c9e5c8393d3f075fe173dd12e9ceb5c9297f69510f639e",
+      "totals": {
+        "passed": 12597,
+        "failed": 0,
+        "skipped": 510,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_aliasing_chained_density_and_input_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_empty_population_adjoints",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_explicit_ad_capability_limits",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_float32_zero_mass_adjoints",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_laplacian_geometry_adjoints",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_native_vjp_matches_independent_ad",
+          "passed": 232,
+          "failed": 0,
+          "skipped": 20,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_reverse_kernel_family",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_smooth_self_pair_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_support_policies_and_periodic_domain_adjoints",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_tensor_dot_axis_adjoint",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_unused_density_grad_has_reference_zero_product",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_divergence_contractions_and_consistency_tangent_actual_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_ordinary_geometry_tangent_actual_reverse_gradcheck",
+          "passed": 285,
+          "failed": 0,
+          "skipped": 15,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_ordinary_tangent_reverse_materializes_efficient_zero_cotangent",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_packed_corrected_geometry_tangent_actual_reverse_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_packed_field_only_tangent_actual_reverse_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_positive_field_explicit_forward_composition_and_reverse_gradcheck",
+          "passed": 88,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_positive_laplacian_tangent_actual_reverse_gradcheck",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_sparse_strided_ordinary_tangent_reverse_is_deterministic",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_zero_direction_reverse_remains_linear_actual_gradcheck",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_ad_is_explicit",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 4,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_empty_populations",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_forward_ad_is_explicit",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_metadata_validation",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_module_local_gradient",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_self_pair",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_crk_exact_linear_reproduction",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_interpolation_uses_only_query_A_B",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_query_volume_fallback_for_aliased_population",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_volume_override_can_omit_mass_and_density",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_affine_crk_derivative_cancellation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_coefficient_products",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_auto_search_and_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_products",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_empty_derivative_populations",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_fixed_origin_force_coefficients_and_geometry_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_geometry_float32",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_owned_corrected_determinism_and_mutation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_float32_chain",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_limiter_empty_and_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_reverse_over_preparation_jvp_is_rejected",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_gradient_schemes",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_kernel_supports",
+          "passed": 900,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_layouts",
+          "passed": 648,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_consistent_divergence_with_explicit_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_constant_laplacian_and_self_pair",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_covariance_positive_weight_counts",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_density_ignores_common_correction_bundle",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_native_crk_chain",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_query_omega_ad_policy_and_scalar_divergence",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_ad_guards",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_empty_populations",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_forward_ad_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_kernels",
+          "passed": 1800,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_layouts",
+          "passed": 1040,
+          "failed": 0,
+          "skipped": 400,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_nullable_inputs",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_unused_naive_laplacian_and_covariance_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_all_kernel_reverse_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_counts_use_corrected_value_and_ignore_gradient_matrix",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_empty_populations_and_sole_unused_mass",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_fixed_geometry_singular_coefficient_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_joint_products_and_discrete_counts",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_native_search_and_first_order_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_shared_population_mass_volume_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_sole_unused_grad_h_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_sparse_strided_empty_row_and_deterministic_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_three_step_covariance_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_unread_fields_density_and_scheme_flags",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_scalar_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_unused_query_density_and_flags_do_not_create_singular_paths",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_all_kernel_actual_reverse_and_forward_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_efficient_zero_cotangent_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_empty_populations_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_native_search_no_warp_and_shared_role_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_owned_rows_volume_aliases_and_query_only_coefficients",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_scalar_and_weighted_reverse_independent_ratio",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_three_step_feedback_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_efficient_zero_cotangents_are_materialized",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_full_rank_factor_pipeline_actual_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_native_search_without_warp_and_shared_role_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_scalar_and_weighted_products_independent_displacement_equation",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_sole_unread_input_retains_zero_reverse_dependency",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_sparse_strided_deterministic_reverse_and_topology_guard",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_three_step_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_volume_fallbacks_keep_counts_and_actual_forward_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_volume_only_product_actual_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_complete_linear_reproduction",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_degenerate_systems",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_empty_queries_and_unused_fields",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_gaussian_volume_underflow",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_permutation_and_supplied_topology",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_ad_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_kernels",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_layouts",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_reference_roles_and_compatibility",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_all_kernel_reverse_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_reverse_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_uses_supplied_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sole_unused_state_and_frozen_bounds",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sparse_strided_deterministic_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_joint_products_independent_equation",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_native_search_and_first_order_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_ordinary_reverse_materializes_efficient_zero_cotangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_owned_rows_primal_and_inherited_ad_guard",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_sole_unread_mass_density_zero_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_sparse_strided_alias_determinism_and_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_joint_products_match_independent_equation",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_three_step_curl_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_vector_scalar_matrix_and_packed_layouts",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_native_search_without_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 144,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_unusual_layouts_have_complete_product_reverse",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_all_kernel_reverse_forward_and_gradgradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_empty_populations_and_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_forward_reverse_compositions",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_geometry_autograd_metadata_is_frozen",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_geometry_forward_duals_are_frozen",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_hessians_third_derivatives_and_batched_vjps",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_joint_products_match_independent_equation",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_native_search_no_warp_and_functional_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_row_chunks_preserve_global_self_ids_and_frozen_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_self_population_omitted_reference_vector_is_zero",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_shared_population_aliases_and_translation_nullspace",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_sparse_strided_empty_row_and_deterministic_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_all_kernel_explicit_reverse_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_empty_explicit_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_native_search_no_warp_and_alias_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_scalar_and_weighted_product_reverse_independent_equation",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_crk_chain_and_public_module_imports",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_jvp_roles_and_reverse_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_public_combined_jvp_implicit_duals_and_reverse_identity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_consistency_uses_direct_density_roles_at_zero",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_joint_products_match_independent_equation",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_three_step_divergence_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_vector_scalar_and_packed_shapes",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_consistent_zero_density_product_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_native_search_without_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_one_dimensional_scalar_product_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 576,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_autograd_aliasing_and_cache_lifetime",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_empty_populations",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_kernel_products",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_metadata_and_inference_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_products",
+          "passed": 656,
+          "failed": 0,
+          "skipped": 64,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_fixed_state_guards_and_optional_pullbacks",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_irregular_graph_pullback",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_parallel_transpose_long_rows",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_transpose_gaps_duplicates_empty_and_cache",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_transpose_stream_reuse",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_aliases_volume_fallback_and_ignored_bundles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_joint_products_match_independent_equation",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_three_step_gradient_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 216,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_aliases_volume_fallback_and_ignored_bundles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_joint_products_match_independent_equation",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_packed_fields_joint_explicit_product_and_unused_corrections",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_three_step_interpolation_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_all_kernel_full_product_reverse_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_empty_explicit_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_native_search_no_warp_and_alias_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_normalization_moments_and_metadata",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_radial_derivative_ladder",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_smooth_origin_and_tiny_displacements",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_spatial_and_support_derivatives",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_support_origin_empty_and_invalid_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_wendland4_small_radial_slopes_do_not_subtract_product_terms",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_all_kernel_variant_reverse_and_forward_gradcheck",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_fixed_geometry_products_do_not_read_singular_hessian",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_independent_query_reference_field_axes",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_joint_products_match_independent_equation",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_naive_ignored_roles_have_zero_reverse_and_dual_products",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_positive_divergence_reverse_forward_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_three_step_laplacian_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_packed_corrected_positive_actual_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_scalar_weighted_packed_positive_reverse_independent_equation",
+          "passed": 1152,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_all_directions",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_automatic_topology_accepts_particle_and_domain_protocols",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_imports_with_warp_blocked",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_metadata_failures_are_explicit",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_native_against_tensor_oracle",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_parallel_cpu_rows_match_serial_and_oracle",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_superset_csr_padding_self_pairs_and_constant_gradient",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_zero_support_and_inference_with_grad_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_calibrated_field_map_transpose_and_backwards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_normalization_calibration_all_ops_and_covariance_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_positive_divergence_primals_pullbacks_and_jvps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_reproduction_counts_and_stencil_policies",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_shared_reconstruction_and_geometry_tangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_arbitrary_order_and_explicit_volume_independent_equation",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_efficient_zero_seed_and_metadata_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_basis_and_components",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_classic_tangent_reverse_actual_gradcheck",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_search_no_warp_and_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_scalar_and_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sole_ignored_state_and_volume_fallback",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_row_chunks.py::test_owned_operator_corrections_polynomial_and_meshless_pipeline",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_wrappers.py::test_cpu_only_radius_rejects_device_pointers_before_index_build",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_wrappers.py::test_module_local_native_wrappers_without_warp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-owner-cpu-final-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "mixed",
+      "backends": [
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "501b012082a973e2cf7e7ad82a5948a2d57aa8b0c56f656f87b5fb957343e890",
+      "totals": {
+        "passed": 180,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_reproduction_counts_and_stencil_policies",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_shared_reconstruction_and_geometry_tangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_arbitrary_order_and_explicit_volume_independent_equation",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_efficient_zero_seed_and_metadata_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_basis_and_components",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_classic_tangent_reverse_actual_gradcheck",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_search_no_warp_and_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_scalar_and_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sole_ignored_state_and_volume_fallback",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_row_chunks.py::test_owned_operator_corrections_polynomial_and_meshless_pipeline",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-frontend-cpu-final-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "4ade0443b8d8ea25edc6ed1a20c8104974bb2197",
+      "junit_sha256": "d9efff9785c0fbf967bdadc9aa116eb0580ead352a27d0b3a47a97c95d6092bf",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-parity-cpu-final-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "c9d78550d148ced5e4c725263a1de25daf33c58dc26bdcd7997ecf2617bf31d2",
+      "totals": {
+        "passed": 2128,
+        "failed": 0,
+        "skipped": 60,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_calibration_and_ignored_positive_flag",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_categorical_interaction_directions",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_mixed_support_policies",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_nonpositive_raw_support_values_and_reverse",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_raw_boundary_values_and_reverse",
+          "passed": 1440,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_reference_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 60,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_sector_stencils_and_three_dimensional_xy_policy",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_support_and_unit_weight_policies",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-legacy-parity-cpu-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "d6474225b7b95b2d510da8950ecc16faeecc0fa0f5f791fa517327268b64d48e",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_parity.py::test_polynomial_moments_rhs_and_pullback_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-frontend-cpu64-final-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "4ade0443b8d8ea25edc6ed1a20c8104974bb2197",
+      "junit_sha256": "2c9bb1ad9f00351a97a8201a5cbfc47bc4bcdc29824fb2310d053d15ed7afeba",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-parity-cpu64-final-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "c29e72d5199595efbf5157b0ef3ae5ab147669b986480755585a226d9c83cbb0",
+      "totals": {
+        "passed": 2188,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_calibration_and_ignored_positive_flag",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_categorical_interaction_directions",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_mixed_support_policies",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_nonpositive_raw_support_values_and_reverse",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_raw_boundary_values_and_reverse",
+          "passed": 1440,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_reference_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_sector_stencils_and_three_dimensional_xy_policy",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_support_and_unit_weight_policies",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-legacy-parity-cpu64-r1",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "cpp",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "5d3a9544e24ac3b87e33f719da5b7577b3e1afcf12ff8d7468e5a13bebe055b2",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_parity.py::test_polynomial_moments_rhs_and_pullback_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-regression-cuda-final-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "mixed",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "98281ca015474d82b229524733e205dd2b8af758d72853eee2b1fcaef46a4d09",
+      "totals": {
+        "passed": 12686,
+        "failed": 0,
+        "skipped": 509,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_adjoint_uses_current_cuda_stream",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_aliasing_chained_density_and_input_versions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_empty_population_adjoints",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_explicit_ad_capability_limits",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_finite_difference_gradcheck",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_float32_zero_mass_adjoints",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_laplacian_geometry_adjoints",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_native_vjp_matches_independent_ad",
+          "passed": 232,
+          "failed": 0,
+          "skipped": 20,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_reverse_kernel_family",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_smooth_self_pair_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_support_policies_and_periodic_domain_adjoints",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_tensor_dot_axis_adjoint",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_autograd.py::test_unused_density_grad_has_reference_zero_product",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_capture_ordinary_tangent_and_its_reverse",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_capture_positive_field_product_forward_composition_and_reverse",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_divergence_contractions_and_consistency_tangent_actual_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_ordinary_geometry_tangent_actual_reverse_gradcheck",
+          "passed": 285,
+          "failed": 0,
+          "skipped": 15,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_ordinary_tangent_reverse_materializes_efficient_zero_cotangent",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_packed_corrected_geometry_tangent_actual_reverse_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_packed_field_only_tangent_actual_reverse_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_positive_field_explicit_forward_composition_and_reverse_gradcheck",
+          "passed": 88,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_positive_laplacian_tangent_actual_reverse_gradcheck",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_sparse_strided_ordinary_tangent_reverse_is_deterministic",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_zero_direction_reverse_remains_linear_actual_gradcheck",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_ad_is_explicit",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 4,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_empty_populations",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_forward_ad_is_explicit",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_metadata_validation",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_module_local_gradient",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_corrected_self_pair",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_crk_exact_linear_reproduction",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_interpolation_uses_only_query_A_B",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_query_volume_fallback_for_aliased_population",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_contract.py::test_volume_override_can_omit_mass_and_density",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_affine_crk_derivative_cancellation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_coefficient_products",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_auto_search_and_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_corrected_geometry_products",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_empty_derivative_populations",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_fixed_origin_force_coefficients_and_geometry_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_geometry_float32",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_owned_corrected_determinism_and_mutation",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_float32_chain",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_limiter_empty_and_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_preparation_products",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_derivatives.py::test_reverse_over_preparation_jvp_is_rejected",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_gradient_schemes",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_kernel_supports",
+          "passed": 900,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_primal.py::test_corrected_layouts",
+          "passed": 648,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_consistent_divergence_with_explicit_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_constant_laplacian_and_self_pair",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_covariance_positive_weight_counts",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_density_ignores_common_correction_bundle",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_native_crk_chain",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_query_omega_ad_policy_and_scalar_divergence",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_ad_guards",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_empty_populations",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_forward_ad_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_kernels",
+          "passed": 1800,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_layouts",
+          "passed": 1040,
+          "failed": 0,
+          "skipped": 400,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_remaining_nullable_inputs",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_corrected_remaining.py::test_unused_naive_laplacian_and_covariance_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_all_kernel_reverse_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_counts_use_corrected_value_and_ignore_gradient_matrix",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_current_stream_capture_counts_reverse_and_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_empty_populations_and_sole_unused_mass",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_fixed_geometry_singular_coefficient_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_joint_products_and_discrete_counts",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_native_search_and_first_order_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_shared_population_mass_volume_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_sole_unused_grad_h_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_sparse_strided_empty_row_and_deterministic_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_three_step_covariance_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_contract.py::test_unread_fields_density_and_scheme_flags",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_scalar_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_covariance_explicit_contract.py::test_unused_query_density_and_flags_do_not_create_singular_paths",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_all_kernel_actual_reverse_and_forward_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_efficient_zero_cotangent_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_empty_populations_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_native_search_no_warp_and_shared_role_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_nondefault_stream_capture_primal_reverse_and_native_dual",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_owned_rows_volume_aliases_and_query_only_coefficients",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_scalar_and_weighted_reverse_independent_ratio",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_sole_unread_state_retains_zero_dependency",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_density_contract.py::test_three_step_feedback_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_efficient_zero_cotangents_are_materialized",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_factor_capture_matches_shared_torch_pseudoinverse_limit",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_full_rank_factor_pipeline_actual_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_native_search_without_warp_and_shared_role_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_nondefault_stream_capture_replay_with_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_scalar_and_weighted_products_independent_displacement_equation",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_sole_unread_input_retains_zero_reverse_dependency",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_sparse_strided_deterministic_reverse_and_topology_guard",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_three_step_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_volume_fallbacks_keep_counts_and_actual_forward_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_moments_contract.py::test_volume_only_product_actual_reverse_gradcheck",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_complete_linear_reproduction",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_degenerate_systems",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_empty_queries_and_unused_fields",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_gaussian_volume_underflow",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_permutation_and_supplied_topology",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_ad_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_kernels",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_preparation_layouts",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_preparation.py::test_reference_roles_and_compatibility",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_all_kernel_reverse_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_current_stream_capture_reverse_and_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_reverse_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_product_uses_supplied_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sole_unused_state_and_frozen_bounds",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_explicit_sparse_strided_deterministic_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_joint_products_independent_equation",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_native_search_and_first_order_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_ordinary_reverse_materializes_efficient_zero_cotangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_owned_rows_primal_and_inherited_ad_guard",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_sole_unread_mass_density_zero_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_crk_volume_contract.py::test_sparse_strided_alias_determinism_and_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_joint_products_match_independent_equation",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_three_step_curl_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_contract.py::test_vector_scalar_matrix_and_packed_layouts",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_native_search_without_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 144,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_curl_explicit_contract.py::test_unusual_layouts_have_complete_product_reverse",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_all_kernel_reverse_forward_and_gradgradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_current_stream_capture_first_higher_batched_and_dual_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_empty_populations_and_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_forward_reverse_compositions",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_geometry_autograd_metadata_is_frozen",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_geometry_forward_duals_are_frozen",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_hessians_third_derivatives_and_batched_vjps",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_joint_products_match_independent_equation",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_native_search_no_warp_and_functional_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_row_chunks_preserve_global_self_ids_and_frozen_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_self_population_omitted_reference_vector_is_zero",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_shared_population_aliases_and_translation_nullspace",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_block_contract.py::test_sparse_strided_empty_row_and_deterministic_products",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_deterministic_products_aliasing_and_topology_lifetime",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_empty_and_unused_fields_have_zero_products",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_joint_products_match_independent_equation",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_native_dispatch_auto_search_and_first_order_scope",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_sparse_prefix_duplicates_empty_row_and_noncontiguous_inputs",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_contract.py::test_three_step_density_feedback_reverse_and_joint_jvp",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_all_kernel_explicit_reverse_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_empty_explicit_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_native_search_no_warp_and_alias_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_scalar_and_weighted_product_reverse_independent_equation",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_density_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_density_position_block_finite_difference_transpose_and_self_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_crk_chain_and_public_module_imports",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_explicit_jvp_roles_and_reverse_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_derivative_api.py::test_public_combined_jvp_implicit_duals_and_reverse_identity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_consistency_uses_direct_density_roles_at_zero",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_joint_products_match_independent_equation",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_three_step_divergence_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_contract.py::test_vector_scalar_and_packed_shapes",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_consistent_zero_density_product_reverse",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_native_search_without_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_one_dimensional_scalar_product_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 576,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_divergence_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_autograd_aliasing_and_cache_lifetime",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_empty_populations",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_kernel_products",
+          "passed": 450,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_metadata_and_inference_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_field_products",
+          "passed": 656,
+          "failed": 0,
+          "skipped": 64,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_fixed_state_guards_and_optional_pullbacks",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_irregular_graph_pullback",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_parallel_transpose_long_rows",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_transpose_gaps_duplicates_empty_and_cache",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_field_linearization.py::test_transpose_stream_reuse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_aliases_volume_fallback_and_ignored_bundles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_joint_products_match_independent_equation",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_contract.py::test_three_step_gradient_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_packed_corrected_reverse_actual_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 216,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_gradient_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_aliases_volume_fallback_and_ignored_bundles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_all_kernel_reverse_and_forward_gradcheck",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_joint_products_match_independent_equation",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_packed_fields_joint_explicit_product_and_unused_corrections",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_contract.py::test_three_step_interpolation_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_all_kernel_full_product_reverse_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_empty_explicit_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_native_search_no_warp_and_alias_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_scalar_weighted_and_packed_reverse_independent_equation",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_interpolate_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_normalization_moments_and_metadata",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_radial_derivative_ladder",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_smooth_origin_and_tiny_displacements",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_spatial_and_support_derivatives",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_support_origin_empty_and_invalid_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_kernels.py::test_wendland4_small_radial_slopes_do_not_subtract_product_terms",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_all_kernel_variant_reverse_and_forward_gradcheck",
+          "passed": 120,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_current_stream_capture_reverse_and_jvp_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_empty_populations_and_sole_unused_input",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_explicit_joint_corrected_jvp",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_fixed_geometry_products_do_not_read_singular_hessian",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_independent_query_reference_field_axes",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_joint_products_match_independent_equation",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_naive_ignored_roles_have_zero_reverse_and_dual_products",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_native_search_and_reference_first_order_boundary",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_positive_divergence_reverse_forward_gradcheck",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_shared_population_aliases_and_ignored_roles",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_sole_omega_dependency",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_sparse_prefix_duplicates_empty_row_noncontiguous_and_deterministic",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_contract.py::test_three_step_laplacian_feedback_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_capture_explicit_product_and_its_reverse",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_coefficient_only_reverse_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_empty_full_product_and_reverse",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_full_product_reverse_gradcheck",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_native_search_no_warp_and_shared_role_aliases",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_packed_corrected_positive_actual_gradcheck",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_scalar_weighted_packed_positive_reverse_independent_equation",
+          "passed": 1152,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_sparse_strided_deterministic_reverse_and_topology_lifetime",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_laplacian_explicit_contract.py::test_three_step_product_feedback_reverse",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_all_directions",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_automatic_topology_accepts_particle_and_domain_protocols",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_current_gpu_stream_and_cpu_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_empty_populations",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_metadata_failures_are_explicit",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_native_against_tensor_oracle",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_superset_csr_padding_self_pairs_and_constant_gradient",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_native.py::test_zero_support_and_inference_with_grad_inputs",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_calibrated_field_map_transpose_and_backwards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_normalization_calibration_all_ops_and_covariance_counts",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_operator_options.py::test_positive_divergence_primals_pullbacks_and_jvps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_reproduction_counts_and_stencil_policies",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_shared_reconstruction_and_geometry_tangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_arbitrary_order_and_explicit_volume_independent_equation",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_efficient_zero_seed_and_metadata_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_basis_and_components",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_classic_tangent_reverse_actual_gradcheck",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_search_no_warp_and_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_nondefault_stream_capture_primal_and_reverse",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_scalar_and_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sole_ignored_state_and_volume_fallback",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_row_chunks.py::test_owned_operator_corrections_polynomial_and_meshless_pipeline",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-owner-cuda-final-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "mixed",
+      "backends": [
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "cf6714bc0bc764bb695f10aa6ce4e7d1d3ae224d023d74d45c198b0906e16184",
+      "totals": {
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_geometry_field_volume_and_domain_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_polynomial_reproduction_counts_and_stencil_policies",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit.py::test_shared_reconstruction_and_geometry_tangent",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_all_kernel_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_arbitrary_order_and_explicit_volume_independent_equation",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_efficient_zero_seed_and_metadata_mutation",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_basis_and_components",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_empty_populations_and_reverse",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_full_rank_public_solve_and_geometry_tangent_reverse_gradcheck",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_classic_tangent_reverse_actual_gradcheck",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_native_search_no_warp_and_feedback_reverse",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_nondefault_stream_capture_primal_and_reverse",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_scalar_and_weighted_reverse_independent_equation",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sole_ignored_state_and_volume_fallback",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_polyfit_contract.py::test_sparse_strided_reverse_determinism_and_topology_guard",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/native/torch/test_row_chunks.py::test_owned_operator_corrections_polynomial_and_meshless_pipeline",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-frontend-cuda-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "4ade0443b8d8ea25edc6ed1a20c8104974bb2197",
+      "junit_sha256": "dabe00a4dd71f649fc6457c63cf723cb7003af87463673d9e6e14b9d9a197c15",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-parity-cuda-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "6b839ea916a9eab45bb51b4de28cbcbc1c7e9fa922f363b17d2205f732d5e58b",
+      "totals": {
+        "passed": 2128,
+        "failed": 0,
+        "skipped": 60,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_calibration_and_ignored_positive_flag",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_categorical_interaction_directions",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_mixed_support_policies",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_nonpositive_raw_support_values_and_reverse",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_raw_boundary_values_and_reverse",
+          "passed": 1440,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_reference_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 60,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_sector_stencils_and_three_dimensional_xy_policy",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_support_and_unit_weight_policies",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-legacy-parity-cuda-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "00a52f5fb84926daaadf78cad69667b60c24fe3dc2841477876669b205a1fe7e",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_parity.py::test_polynomial_moments_rhs_and_pullback_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-frontend-cuda64-final-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "4ade0443b8d8ea25edc6ed1a20c8104974bb2197",
+      "junit_sha256": "78bf45439911725d23d507490746381fce5acc04938ef4769eddb04f31e1a766",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCoreCRKDensity.py::test_native_density_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKMoments.py::test_native_moments_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCRKVolume.py::test_native_volume_accepted_crk_two_gas_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCovariance.py::test_native_covariance_accepted_delta_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreCurl.py::test_native_curl_accepted_balsara_gresho_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDensity.py::test_native_density_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreDivergence.py::test_native_divergence_accepted_monaghan_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreGradient.py::test_native_gradient_accepted_inutsuka_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreInterpolate.py::test_native_interpolation_accepted_pesph_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCoreLaplacian.py::test_native_laplacian_accepted_wave_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-parity-cuda64-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "0b12f1ddd765f4621e28afd8f32482b544957b7f53d98e2a7ffbdb5698592ace",
+      "totals": {
+        "passed": 2188,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_all_kernel_values_scalar_and_weighted_reverse",
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_calibration_and_ignored_positive_flag",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_categorical_interaction_directions",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_mixed_support_policies",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_nonpositive_raw_support_values_and_reverse",
+          "passed": 360,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_raw_boundary_values_and_reverse",
+          "passed": 1440,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_reference_actual_gradcheck",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_sector_stencils_and_three_dimensional_xy_policy",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "core:tests/parity/test_polyfit_contract.py::test_support_and_unit_weight_policies",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "polyfit-legacy-parity-cuda64-r1",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "cuda",
+        "warp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1/receipt.json",
+      "source_commit": "1ee8d54ed1bf910503078ba8d09a14ba8bc9f737",
+      "junit_sha256": "4e432288dc64ceb7678e5967529c3024562674bdea738ab9bb52af6d38698d6c",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_polyfit_parity.py::test_polynomial_moments_rhs_and_pullback_parity",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

@@ -82,7 +82,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Neighbor search / topology | core / updateVerlet | yes / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
 | Neighbor search / topology | core / validity | yes / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
 | PESPH | frontend / Pressure-volume sums / conservative force | yes 🟧T / yes 🟦G / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Polynomial reconstruction | core / Polynomial moments / RHS | yes 🟧T / yes 🟦G / partial | yes 🟧T / partial 🟦G🟧T / partial 🟧T | yes 🟧T / partial 🟦G🟧T / partial 🟧T |
+| Polynomial reconstruction | core / Polynomial moments / RHS | yes 🟧T / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure forces | frontend / perSidePressure | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure forces | frontend / surfaceAware | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / contactPressureDiagonal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `9b683ad9f35f31b0e2e863910f3b935b26099e88` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `4ade0443b8d8ea25edc6ed1a20c8104974bb2197` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `8c1eddc11d6831dc248538957be45e1298d0221c` at `/tmp/warpsph-native-frontend-core`.
+- core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

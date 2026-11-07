@@ -30,11 +30,11 @@ scalar-backward and weighted-cotangent checks in its details.
 | Density position-HVP block | **COMPLETE — step 8** | All 15 kernels; mass/vector higher AD, batched VJP/JVP seeds, aliases, frozen geometry, deterministic ordinary reverse and capture. Gradcheck/gradgradcheck, toy and accepted automatic-shifting primal controls pass. |
 | CRK volume preparation | **COMPLETE — step 9** | All 15 kernels, ordinary backward/VJP and JVP, supplied-volume explicit JVP and its reverse, sparse deterministic products, capture and accepted CRKSPH controls. |
 | CRK moment preparation | **COMPLETE — step 10** | All six tensors/counts, all kernels, ordinary reverse/native duals, explicit-product reverse and full-rank factor reverse qualify. Six moment captures and accepted CRKSPH controls pass. Full factor capture inherits the directly tested shared Torch pseudoinverse limitation. |
-| CRK density preparation | **COMPLETE — step 11, just finished** | All-kernel value-only reverse and native forward extension, volume/coefficient fallbacks, full preparation-chain products, sparse/owned rows and three captures qualify. Accepted legacy CRKSPH controls pass. |
-| Polynomial moments / RHS | **NEXT — step 12** | Close reconstruction policies, weights, geometry, supported derivative paths and execution contracts. |
-| General sum | Queued after core closure | Close neighbor/field summation, empty/aliased shapes and shared-input reductions. |
+| CRK density preparation | **COMPLETE — step 11** | All-kernel value-only reverse and native forward extension, volume/coefficient fallbacks, full preparation-chain products, sparse/owned rows and three captures qualify. Accepted legacy CRKSPH controls pass. |
+| Polynomial moments / RHS | **COMPLETE — step 12, just finished** | All kernels/supports, ordinary reverse, explicit/classic tangent reverse, volume/field/sector policies and full-rank solve coupling qualify. Eighteen assembly captures pass; full-fit capture inherits the shared constructor/Torch limits. |
+| General sum | **NEXT — step 13** | Close neighbor/field summation, empty/aliased shapes and shared-input reductions. |
 
-Foundations progress: **11 of 13 substeps fully complete** (seven core SPH operators, position-HVP and all three CRK preparation owners). The shared audit also closes **ordinary classic-forward tangent reverse** for all seven SPH owners. **NEXT: polynomial moments/RHS**, then general sum. Later phases remain queued:
+Foundations progress: **12 of 13 substeps fully complete**: all twelve native core SPH/HVP/preparation owners are closed. Ordinary classic-tangent reverse is qualified where provided or extended, including polynomial assembly. **NEXT: general sum.** Later phases remain queued:
 shared reconstruction → stabilization → compressible operators → free-surface
 operators → projection methods. Each family below is still executed one
 operator at a time.
@@ -60,13 +60,14 @@ operator at a time.
 | CRK volume preparation | Qualified, all kernels and accepted CRKSPH steps | Qualified, deterministic ordinary reverse plus the explicit JVP's reverse | Qualified, supplied-volume API and native classic duals | **COMPLETE within the full reference contract** |
 | CRK moment preparation | Qualified, all six tensors/counts, kernels and accepted CRKSPH steps | Qualified, ordinary and explicit-product reverse; active full-rank factor composition | Qualified, explicit geometry/volume directions and native classic dual extension | **COMPLETE within the full reference contract; full factor capture inherits shared Torch pinv limitation** |
 | CRK density preparation | Qualified, all kernels and accepted legacy CRKSPH steps | Qualified, deterministic value-only reverse and complete preparation coupling | Qualified, native first-order forward extension; Warp has no JVP API | **COMPLETE within the full reference contract** |
+| Polynomial moments / RHS | Qualified, all kernels/supports, unit/calibrated weights and reconstruction policies | Qualified, deterministic ordinary and explicit/classic tangent reverse; eager full-rank solve coupling | Qualified, explicit geometry/field directions and native ordinary dual extension | **COMPLETE within the full reference contract; shared full-fit capture limitations retained** |
 
 The [colored frontend/core capability matrix](docs/operator_capabilities/index.html)
 now inventories all 183 Warp launch definitions in 95 grouped rows, with 602
 helper/adjoint definitions listed separately. **43 rows still have missing native
 AD paths.** Shared Torch paths, bounded support and unchecked reference paths
 are explicit. The frontend port remains incomplete; the 100-definition frontend
-count measures primal coverage, not completed operator contracts. Density, interpolation, gradient, divergence, curl, Laplacian, covariance, position-HVP and all CRK preparation owners are fully closed. **1 native core partial row remains**: polynomial moments/RHS. **Polynomial moments/RHS is NEXT.**
+count measures primal coverage, not completed operator contracts. All twelve native core SPH/HVP/preparation rows, including polynomial moments/RHS, are fully closed. **0 native core partial rows remain. General sum is NEXT.**
 
 **Recommended dependency order — 6 November 2026:** the user authorized
 reordering the initial queue to reduce revisiting shared components. Finish
@@ -76,7 +77,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 
 | Order | Family | What the work entails | State |
 | --- | --- | --- | --- |
-| 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **In progress — seven SPH operators/position-HVP/all CRK preparation complete, including supported classic-tangent reverse; all CRK preparation complete; polynomial moments/RHS NEXT** |
+| 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **COMPLETE — all twelve core operator/preparation rows closed** |
 | 2 | Sum | Close general neighbor/field summation products, shapes, empty rows and shared-input reductions. | Queued |
 | 3 | Liu / MDBC | Close Liu boundary interpolation/moment products, then the dependent MDBC boundary operators. | Queued |
 | 4 | Reconstruction / limiters | Close shared gradients/Jacobians, pair-state and pair-velocity reconstruction, limiters and their diagnostic products before dissipation/Godunov consumers. | Queued |
@@ -140,8 +141,9 @@ new evidence exposes a gap.
 | Previously completed | CRK volume full reference closure | Finish ordinary products and the supplied-volume explicit JVP with its own reverse, then qualify execution and simulations. | **Complete:** CPU 8,298 / GPU 8,307 broad passes; parity FP32 606 / FP64 607 per device; all four accepted CRKSPH controls pass. Seven earlier SPH steps reopened after a direct scope audit; density NEXT. |
 | Previously completed | Density position-HVP block closure | Complete frozen-geometry mass/vector higher AD, batched seeds, aliases, sparse/strided storage and execution contracts. | **Complete:** broad CPU 8,223 / CUDA 8,231 passes; parity FP32 1,605 / FP64 1,620 per device (15 FP64-only skips in FP32). Two manual-shifter consumer checks per device and four accepted automatic-shifting controls pass. Ordinary products stay compiled; higher/batched products compose fixed native Hessians with Torch. |
 | Previously completed | CRK moment preparation closure | Close all six outputs/counts, all-kernel ordinary products, explicit-product reverse, factor composition and execution contracts. | **Complete:** broad CPU 12,313 / GPU 12,381 passes; FP32 parity 972 per device, FP64 moments 1,017 per device plus 18 CPU legacy CRK checks. 124 native and 45 Warp actual FP64 gradchecks per device. Six moment captures, 12 high-precision cancellation fixtures and nine accepted primal controls per device/precision pass. Full factor capture inherits the directly tested shared Torch pseudoinverse failure; eager factor reverse passes. **CRK density NEXT.** |
-| Just worked on | CRK consistency-density closure | Close all-kernel ratio reverse, native forward products, volume/coefficient roles, complete preparation coupling and execution contracts. | **Complete:** broad CPU 12,415 / GPU 12,486 passes; final owner CPU 121 / GPU 124 checks include full preparation and owned-row controls. Parity FP32 535 / FP64 550 per device; 61 native and 15 Warp actual FP64 gradchecks per device; three captures and ten accepted primal controls per device/precision pass. **Polynomial moments/RHS NEXT.** |
-| Next — required | Core partials, then the dependency order above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | **Polynomial moments/RHS NEXT**, then polynomial moments/RHS → sum → Liu/MDBC → reconstruction → Riemann → shock capturing → delta diffusion → dissipation → CompSPH → Godunov → PESPH → surfaces → shifting → pressure → incompressible moments → pressure projection → artificial compressibility. The 43 missing-native-AD rows remain open until qualified. |
+| Previously completed | CRK consistency-density closure | Close all-kernel ratio reverse, native forward products, volume/coefficient roles, complete preparation coupling and execution contracts. | **Complete:** broad CPU 12,415 / GPU 12,486 passes; final owner CPU 121 / GPU 124 checks include full preparation and owned-row controls. Parity FP32 535 / FP64 550 per device; 61 native and 15 Warp actual FP64 gradchecks per device; three captures and ten accepted primal controls per device/precision pass. **Polynomial moments/RHS NEXT.** |
+| Just worked on | Polynomial moments/RHS closure | Close assembly geometry, weights, fields, stencil policies, product reverse and complete solve coupling. | **Complete:** broad CPU 12,597 / GPU 12,686 passes; final owner CPU 180 / GPU 198 passes. Parity FP32 2,128 / FP64 2,188 per device, plus legacy grid controls; 90 native and 60 Warp actual FP64 gradchecks per device. Eighteen leaf captures pass. **General sum NEXT.** |
+| Next — required | Core partials, then the dependency order above | Audit and close one core operator’s full reference-supported primal/backward/VJP/JVP and execution contract at a time before its frontend consumers. | **General sum NEXT**, then sum → Liu/MDBC → reconstruction → Riemann → shock capturing → delta diffusion → dissipation → CompSPH → Godunov → PESPH → surfaces → shifting → pressure → incompressible moments → pressure projection → artificial compressibility. The 43 missing-native-AD rows remain open until qualified. |
 | Queued after derivative closure | Owen support reductions | Measure and combine min/max, convergence and peak-support updates while preserving grid limits, coverage checks and retry behavior. | Global reductions/control still use Torch/Python. This optimization follows operator contract closure. |
 | To do — queued | PESPH pseudoinverse dispatch | Reuse the existing native dense API through the operator selector; finish its supported derivative paths and tests in the same increment. | Residual Warp helper remains; under 0.2% of the measured 256K step. |
 | To do — queued | Remaining fluid scene matrix | Finish original-resolution native/reference cases and check physics, boundaries, ordering, restart and actual dispatch. | Sun delta+ and plain DFSPH supported rows are complete; other fluid rows remain open. These primal scene checks do not qualify AD. |
@@ -160,6 +162,46 @@ meet that gate. The requested frontend/core matrix is delivered. Remaining work
 is operator-by-operator native AD closure using the visible gaps in that matrix.
 The support-reduction optimization stays queued.
 Earlier performance and scene results remain evidence for their measured scope.
+
+## Polynomial moments/RHS closure — 7 November 2026
+
+Core checkpoint: **`1ee8d54`**. Native assembly now closes all 15 kernels,
+six support schemes, query-normalized monomials, moments/counts and RHS fields.
+Owned ordinary reverse, explicit-product reverse and native classic-tangent
+reverse cover geometry, both supports, derived/supplied weights, source/center
+fields, periodic bounds and supplied directions. Volume priority, unit weights,
+calibration, categorical masks, raw XY-sector policy and zero/negative support
+extrapolation match the reference. The public fit follows the operator selector.
+
+Broad regression: **CPU 12,597 / GPU 12,686 passes**. Final owner:
+**CPU 180 / GPU 198 passes**. Parity **FP32 2,128 / FP64 2,188 per device**,
+plus the prior compact-grid/alias/count regression in each device/precision.
+**90 actual native FP64 gradchecks/device** comprise 60 ordinary/explicit maps,
+24 classic-tangent reverse maps, four full-rank solve/tangent maps and two prior
+geometry/volume/bounds maps. Warp has 60 actual reverse gradchecks/device.
+Scalar and weighted reverse are separately checked. Singular viscosity values
+also use 90-digit independent equations and positive expanded roundoff bounds;
+nonfinite categories remain strict. Sparse ownership, deterministic repeats,
+strides, mutation guards, empty shapes, high order, feedback and owned rows pass.
+
+**18 assembly capture/replay cases pass**, including explicit and classic
+product reverse. The identical shared full-fit constructor fails host-constant
+copying with both direct Warp and native assembly; direct Torch pseudoinverse
+capture also fails. Eager full-rank solve/tangent reverse qualifies. No native
+capture guard was added. Ordinary Warp assembly has no automatic JVPSpec;
+its separate explicit helpers have first reverse. Assembly first-order and
+shared high-level geometry-dual/3D-sector exclusions remain explicit. No general
+functional/vmap, nested-forward or row-chunk AD claim is made.
+
+There is no current frontend simulation consumer for this owner: its matrix
+evidence is **G/T**, without S. Ten accepted frontend controls per device and
+precision pass as regression checks. No trajectories, simulation AD or timings.
+
+Archive: `/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-core-polyfit-ad-20261107-r1`. Sources/libraries, dependency graphs, exact commands,
+individual outcomes and failed controls are retained. Repeated broad/focused
+runs do not inflate the unique gradcheck count.
+
+**NEXT: general sum. Foundations: 12/13 complete; 0 native core partial rows.**
 
 ## CRK consistency-density closure — 7 November 2026
 
