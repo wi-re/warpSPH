@@ -65,16 +65,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Conjugate viscous heating | Complete | FP64 CPU368+6 CUDA skips/GPU374; FP32 routine CPU84+8 skips/GPU87+5 FP64 skips. Twelve gradchecks/device, six captures, unused-energy/overflow controls, feedback and accepted Sod stages qualify. |
 | CompSPH force / gather predictor | Complete | FP64 unique CPU293+6 skips/GPU299; FP32 routine CPU75+8 skips/GPU78+5 skips. Twelve gradchecks/device, six captures, feedback and accepted Sod stages pass. |
 | CompSPH standalone raw heating | Complete | FP64 CPU310+3 skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 skips. Twelve gradchecks/device, three captures and lane replay qualify. |
-| CompSPH direct compatible work | **NEXT** | Close mutable accumulation and reduction products; Wadsley diagnostics retain inherited primal-only scope. |
+| CompSPH direct compatible returned work rate | Complete | FP64 CPU277+6 skips/GPU283; FP32 routine CPU75+9 skips/GPU79+5 skips. Twelve gradchecks/device, six captures and accepted trajectories pass. |
+| Godunov / Inutsuka Gaussian density | **NEXT** | Close density before Inutsuka force/work; simplified GSPH is qualified. Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 28 grouped frontend rows still have incomplete native AD (28 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 27 grouped frontend rows still have incomplete native AD (27 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**, direct work **8cc1f32**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -86,7 +87,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `a87146f` (CompSPH-heating implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `8cc1f32` (CompSPH-work implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -160,39 +161,43 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — CompSPH standalone heating complete, 7 November 2026
+## Active operator checkpoint — CompSPH direct work complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Earlier operators through CompSPH force/predictor | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
-| CompSPH standalone raw heating | Complete | FP64 CPU310+3 CUDA skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device and three captures pass. |
-| Configured supports / pressure ownership | Complete | All six supports, fifteen Pi laws and six Riemann solvers qualify. Per-reference-lane query-pressure reverse preserves empty-lane singular replay; eight explicit CUDA lane/snapshot checks pass. |
-| Composition / affected consumers | Complete | Public state adapter, pressure feedback, Gather predictor equality, three substituted-predictor Sod stages and owned-row primals pass. Four force AD samples/device pass. |
-| CompSPH direct compatible work | **NEXT** | Close direct recomputed work products, keeping mutable work accumulation and final reduction contracts explicit. |
+| Earlier operators through CompSPH standalone heating | Complete | Prior archives retained; core unchanged at 1ee8d54. |
+| CompSPH direct compatible returned work rate | Complete | FP64 CPU277+6 CUDA skips/GPU283; FP32 routine CPU75+9 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device and six captures pass. |
+| Storage / partition / pressure roles | Complete | Caller-owned overwrite/add semantics and ancillary AD boundary, entropy branches, zero/signed factors, singular replay, row offsets, ignored kind masks and synthesized-Pi pressure roles qualify. |
+| Composition / trajectories | Complete | Public replay-rate feedback, three actual Sod steps, 1/2/4-owned-row two-step trajectories and two affected force/heating AD samples/device pass. |
+| Godunov / Inutsuka Gaussian density | **NEXT** | Close the density helper before Inutsuka reconstructed force/work. Simplified GSPH is already qualified. |
 
-Implementation **a87146f**, evidence `native-frontend-comp-heating-ad-20261107-r1`.
-Selection **84 routine /313 owner /341 exhaustive**; exhaustive collected only.
-Final successful unions exactly match the manifests, with no repeated cases.
-Exploratory r1/r2 selections, extra Riemann probes and failed singular checks are
-retained separately and are not counted as final selection results.
+Implementation **8cc1f32**, evidence `native-frontend-comp-work-ad-20261107-r1`.
+Selection **84 routine /283 owner /286 exhaustive**; exhaustive collected only.
+Successful unions exactly match the manifests with no repeated successful cases.
+The GPU64 source artifacts contain284 executions:283 unique passes and one failed
+observer attempt. That observer incorrectly required dispatch at zero-weight
+midpoint stages; both backends skipped the same stages. The original JUnit is
+retained. A derived, class-selected JUnit copies its275 passing AD-file results,
+with source hash and transformation/provenance; it is not a new execution and
+does not turn the failed observer into a pass. Corrected integration-only checks
+and subsequently added overwrite captures have separate receipts.
 
-Query pressure is evaluated outside each reference lane's neighbor loop. CPU
-uses one lane; CUDA inherits the original operator's default32 or explicit
-process override. Native pair traces accumulate pressure bars by the same
-contiguous slices, then reverse every lane aggregate, including empty lanes.
-The forward snapshot freezes this policy through backward and capture. A row-only
-prototype passed CPU but missed CUDA NaNs from empty-lane zero adjoints. Both
-prototypes, independent minimal Warp probes and final source/library hashes are
-archived. Smooth formulas and ordinary tolerances are unchanged.
+The returned rate supports detached first-order reverse and native classic
+forward. Nonreducing rate is zero; pair-buffer writes retain the inherited
+ancillary AD boundary, matching Warp/CRK. Six captures check reduced rates and
+actual ancillary overwrites. Query pressure always enters force, reference
+force pressure follows the explicit-Pi flag, and entropy partition always reads
+both pressure tensors. All fifteen Pi laws, six solvers, corrected geometry,
+zero/signed factors and both reduced/unreduced singular reverse categories pass.
+Ordinary tolerances are unchanged.
 
-Mandatory energies and reference CRK remain unread. Finite reference Omega has
-zero products, but its unused pressure expression retains singular reverse
-categories. Supplied CSR adjacency is inherited. Twelve actual FP64 numerical
-checks include Scatter aliases. Three accepted Sod stages explicitly substitute
-standalone Gather heating for the combined force predictor; the standard scheme
-uses the combined predictor. Native reverse is detached first-order, and classic
-forward is a selected-map extension. General higher/functional products, shared
-row-chunk AD/capture, direct-work AD and simulation AD are not inferred.
+Production AD/material/graph routing guards remain unchanged. Owned trajectories
+use the production eager explicit-pressure route; shared row-chunk AD/capture,
+general higher/functional products and simulation AD are not claimed. The
+private legacy `_launch` compatibility path remains forward-only. FP32 routines
+include one inherited legacy control that constructs FP64 tensors; it runs in a
+fresh GPU process, with other heavy GPU checks serialized.
 
-**28 grouped frontend rows still have incomplete native AD:28 missing, zero
-partial.** Continue CompSPH direct compatible work next.
+**27 grouped frontend rows still have incomplete native AD:27 missing, zero
+partial.** CompSPH consumers are closed in their qualified first-order scope;
+continue Inutsuka, then PESPH and the later dependency order.

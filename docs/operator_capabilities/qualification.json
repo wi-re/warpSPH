@@ -1313,7 +1313,15 @@
         "modules/compSPH/work.py"
       ],
       "native_sources": [
-        "modules/compSPH/native/nt_comp.py"
+        "modules/compSPH/native/nt_comp.py",
+        "modules/compSPH/native/nt_work_ad.py",
+        "modules/compSPH/native/sources.json",
+        "modules/compSPH/native/csrc_accel/nt_comp.h",
+        "modules/compSPH/native/csrc_accel/nt_comp_pair.h",
+        "modules/compSPH/native/csrc_accel/nt_comp_forward.cpp",
+        "modules/compSPH/native/csrc_accel/nt_work_products.h",
+        "modules/compSPH/native/csrc_accel/nt_work_products.cpp",
+        "modules/compSPH/native/csrc_accel/nt_work_products.cu"
       ],
       "support": {
         "warp": {
@@ -1324,20 +1332,120 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "CompSPH force/direct-work adapter still rejects AD.",
+      "higher": "Detached first-order returned-rate reverse matches Warp; native classic-forward selected-map extension. Ancillary pair-buffer writes are outside returned-rate AD, matching Warp/CRK. No general higher/functional, shared row-chunk AD/capture or simulation AD claim. Production AD/material/graph routing guards remain unchanged.",
+      "notes": "Native direct compatible returned-rate scalar/weighted reverse and classic-forward products qualify all fifteen Pi laws, six Riemann solvers, kernels/corrections, mean force gradients, entropy-ratio branches, zero/signed factors, sparse deterministic CSR, aliases/global row offsets, float/topology guards and empty populations. Query pressure always drives force; reference force pressure follows the explicit-Pi flag; entropy partition always reads both pressure tensors, including synthesized-Pi cases. Twelve actual FP64 reverse/forward gradchecks/device and six reduced/ancillary-overwrite captures pass. Nonreducing rate is zero; work overwrites/additions preserve caller storage and their inherited ancillary AD boundary. Zero-adjoint pair/partition replay preserves singular categories in both modes. Public replay-rate feedback, three actual Sod steps, 1/2/4-owned-row two-step trajectories and affected force/heating AD controls pass. Zero-weight midpoint RHS stages intentionally skip dispatch. Production eager explicit-pressure chunk scope and AD/graph/material fallback routing are preserved; private legacy _launch remains forward-only.",
       "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck"
+          ],
+          "scope": "Twelve actual FP64 numerical checks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections",
+            "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean",
+            "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration",
+            "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives",
+            "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors",
+            "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches",
+            "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories",
+            "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches",
+            "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures",
+            "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers",
+            "frontend:tests/test_nativeCompWorkAD.py::test_unused_inputs_zero_seed_and_float_version_guard",
+            "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad"
+          ],
+          "scope": "Reference returned-rate reverse, independent equations, zero/singular replay, pressure roles and explicit ancillary-write boundary. Ordinary tolerances unchanged."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections",
+            "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeCompWorkAD.py::test_selected_monaghan_forward_stays_finite_with_unused_nan_sound",
+            "frontend:tests/test_nativeCompWorkAD.py::test_empty_populations_have_zero_returned_rate_products"
+          ],
+          "scope": "Native selected-map return JVP; six captures check reduced rates and ancillary overwrites. Ancillary buffer tangents are not an output AD interface."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard"
+          ],
+          "scope": "Public replay-rate feedback; existing production AD fallback guard remains false for direct routing."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard"
+          ],
+          "scope": "Native classic-forward public replay-rate composition."
+        },
         {
           "tier": "toy",
           "backends": [
@@ -1349,8 +1457,25 @@
             "primal"
           ],
           "tests": [
-            "frontend:tests/test_nativeCompOperators.py"
-          ]
+            "frontend:tests/test_nativeCompWorkAD.py::test_padding_empty_rows_and_ignored_masks_preserve_work_storage"
+          ],
+          "scope": "Padding and empty-row storage preserved; direct work intentionally ignores kind masks."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeCompWorkSimulation.py::test_native_comp_work_accepted_sod_stages",
+            "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order"
+          ],
+          "scope": "Three actual Sod steps and 1/2/4-owned-row two-step trajectories; no simulation AD. Zero-weight midpoint stages skip dispatch."
         }
       ]
     },

@@ -301,3 +301,31 @@ runs and extra Riemann combinations remain archived separately, not included
 in final counts. Use `/tmp/warpsph-compheat-python-r3.sh`. Heavy GPU numerical
 checks remain serial. Evidence: `native-frontend-comp-heating-ad-20261107-r1`.
 Direct compatible work is NEXT.
+
+
+CompSPH direct work (`--owner comp_work`) collects84 routine /283 owner /286
+exhaustive cases; exhaustive collected only. Successful unique unions are FP64
+CPU277+6 CUDA skips/GPU283; FP32 routine CPU75+9 skips/GPU79+5 FP64 skips.
+Twelve actual FP64 gradchecks/device, six reduced/overwrite captures, public
+replay-rate feedback, three actual Sod steps and 1/2/4-owned-row two-step
+trajectories pass. Two force/heating AD samples/device pass. The returned-rate
+AD boundary excludes ancillary work-buffer writes, matching Warp/CRK.
+
+GPU64 used a derived class-selected view of275 passing AD-file cases from a run
+that then failed its simulation observer. The observer wrongly demanded dispatch
+on zero-weight midpoint stages. The original failed JUnit and exact extraction
+script/hash/provenance are retained; no execution is invented. Corrected
+integration-only checks and added overwrite captures pass separately. GPU64
+primary artifacts contain284 executions including the failed observer attempt;
+the successful union has283 unique cases and no repeated successful cases.
+CPU64 and both FP32 successful selections have no repeated cases. Earlier
+prototypes remain separate raw evidence.
+
+Use `/tmp/warpsph-compwork-python-r3.sh`. Serialize heavy GPU processes. Split
+GPU owner AD tests from `-k 'accepted or shared_work'` and from the ancillary
+overwrite capture checks. FP32 routine includes an inherited legacy control
+with FP64 tensors: run with `-k 'not shared_work_retained'`, then execute that
+single legacy case in a fresh process. Capture overwrite checks can also run in
+a fresh process. Evidence: `native-frontend-comp-work-ad-20261107-r1`.
+Production AD/graph/material routing and shared row-chunk AD/capture guards
+remain unchanged. Inutsuka Gaussian density is NEXT.

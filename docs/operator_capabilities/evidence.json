@@ -146249,6 +146249,5506 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "compwork-owner-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "d55fc3a3f66fcea716c3b275350e7dcd024c8fdc2dcdc6f078f2d015f13ebaf0",
+      "totals": {
+        "passed": 272,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_unused_inputs_zero_seed_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-True-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-True-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[final_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[half_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_dt]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_dt]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_query_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_reference_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-reference_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-reference_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-reference_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-reference_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-negative_query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_mean_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_reference_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_mean_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_reference_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_padding_empty_rows_and_ignored_masks_preserve_work_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_selected_monaghan_forward_stays_finite_with_unused_nan_sound",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_shared_work_retained_replay_energy_and_native_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-empty-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "61051750e4b88af2ea9d49ad3e4bbc10cbc9282e4bc76fe189671af6dce4e272",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_empty_populations_have_zero_returned_rate_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-stages-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "ea3b5aea520a336527efdc7392fefff204169bc01a7ab2aa1e9a1760d9e88b04",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkSimulation.py::test_native_comp_work_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-overwrite-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "b73adf09ddcb954acf8a7d2b023cabe4c7e9dd11901d5554a93238356acdb74b",
+      "totals": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-ad-gpu-derived-r3",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "derived_provenance": {
+        "derived": true,
+        "source": "/tmp/compwork-owner-gpu-r3.xml",
+        "source_sha256": "9e67d465df63d0c83516ee2a801cc3a1e78e6c7cf2e65466a87b32f20eec25a3",
+        "selection": {
+          "classname": "tests.test_nativeCompWorkAD"
+        },
+        "selected_passes": 275,
+        "later_added_tests": [
+          "tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[1]",
+          "tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[2]",
+          "tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[3]"
+        ],
+        "source_failed_tests": [
+          "tests.test_nativeCompWorkSimulation::test_native_comp_work_accepted_sod_stages"
+        ],
+        "description": "Passing AD-file subset of stopped run; subsequently added overwrite-capture cases have separate receipts; no new execution; failed observer remains in the source artifact."
+      },
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "20ac9a826445bfd2c6eccad9e8ecf1700a1d5cf018ef6f0ba498399154991750",
+      "totals": {
+        "passed": 275,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[volume-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[crk-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[renorm-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[omega-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-10]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-11]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_unused_inputs_zero_seed_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[13-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-True-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-True-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[final_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[half_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_dt]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_dt]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_query_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_reference_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[zero_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-reference_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-reference_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-reference_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-reference_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-negative_query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_mean_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_reference_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_reference_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_mean_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_reference_omega]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_padding_empty_rows_and_ignored_masks_preserve_work_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_selected_monaghan_forward_stays_finite_with_unused_nan_sound",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_empty_populations_have_zero_returned_rate_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-remaining-gpu-r3",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "f232da87a30d167c6faf625134cebfd6c6411dded6b684de5c7498a5be9a720c",
+      "totals": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkSimulation.py::test_native_comp_work_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_shared_work_retained_replay_energy_and_native_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-overwrite-gpu-r3",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "d5f725c758d3d0df2d57fcfc35863fd7f9de6a170d668752b0d8516cd6fb2f24",
+      "totals": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-routine-cpu-fp32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "3309d0ad28764fff47308ca5e165c8c902c291b7ae91ae867f416035399e7193",
+      "totals": {
+        "passed": 72,
+        "failed": 0,
+        "skipped": 7,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_unused_inputs_zero_seed_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-True-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[final_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_padding_empty_rows_and_ignored_masks_preserve_work_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_selected_monaghan_forward_stays_finite_with_unused_nan_sound",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_empty_populations_have_zero_returned_rate_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_shared_work_retained_replay_energy_and_native_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-stages-cpu-fp32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "5988feb12c4b598e800ce32b597f9ef2e81f4bc50d36da918e1a43d94f7f3d1c",
+      "totals": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkSimulation.py::test_native_comp_work_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-overwrite-cpu-fp32-r3",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "26af2464de8dbff29824fb801dab7d4b536a08459caf77cbc8c8a22a8bb9b5db",
+      "totals": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-routine-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "5b0c6582124dcc0e8da3c5cba8ac59709b4aef8fc2789a8cab204853340a5b92",
+      "totals": {
+        "passed": 76,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[raw-14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_pi_models_and_corrections[all-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[0-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_reduced_rate_reverse_forward_gradcheck[13-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_all_kernel_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_force_support_policy_remains_mean[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_ignores_kind_masks_but_honors_calibration[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_ancillary_work_stores_are_outside_returned_rate_ad[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_unused_inputs_zero_seed_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[12-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_solvers[14-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-False-13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[False-True-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_synthesized_pi_pressure_keeps_force_partition_pressures[True-False-9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[False-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_mu]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_velocity]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_alpha]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_zero_factors_monaghan_and_live_pressure_branches[True-zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[final_equal]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_work_partition_zero_and_signed_factors[negative_weight]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[-1-negative_reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_entropy_partition_branch_derivatives[1-query_low]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[False-receding_nan_sound]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_singular_reduced_and_ancillary_reverse_categories[True-zero_query_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_query-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_riemann_density_correction_singular_and_zero_branches[zero_mean-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_padding_empty_rows_and_ignored_masks_preserve_work_storage",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_public_replay_rate_composition_and_routing_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_selected_monaghan_forward_stays_finite_with_unused_nan_sound",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_empty_populations_have_zero_returned_rate_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkSimulation.py::test_native_comp_work_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-legacy-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "scope": "FP32 campaign bootstrap; inherited legacy control explicitly constructs FP64 tensors, isolated to avoid mixing large trace allocations.",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "7d1745f8621c8cabb94883ab875da3b4fd10ba501a84e884fafc2a17592bc6c8",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompOperators.py::test_shared_work_retained_replay_energy_and_native_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-overwrite-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "eecd1e0f8c188d9ed8702b84ab9123eee347900cffbbf002ee4667ac637167a7",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompWorkAD.py::test_capture_ancillary_overwrite_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-dependencies-cpu-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "c3de569630b16768a16fa20d5f2f9845a750c1cd55091bac0084b95e796c2adb",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompForceAD.py::test_scalar_weighted_all_outputs_reverse_jvp_and_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompHeatingAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "compwork-dependencies-gpu-fp32-r3",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-comp-work-ad-20261107-r1/receipt.json",
+      "source_commit": "8cc1f32a807e6e26aefc83288bc05b812f06056f",
+      "junit_sha256": "3268903b621248c2d56fa0356df720e316609e35a982a9eb839157772275a7b6",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeCompForceAD.py::test_scalar_weighted_all_outputs_reverse_jvp_and_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeCompHeatingAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

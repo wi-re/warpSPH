@@ -1993,3 +1993,45 @@ row-chunk AD/capture, direct-work AD and simulation AD are not inferred.
 
 **28 grouped frontend rows still have incomplete native AD:28 missing, zero
 partial.** Continue CompSPH direct compatible work next.
+
+
+## Native CompSPH direct work — CompSPH direct work complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through CompSPH standalone heating | Complete | Prior archives retained; core unchanged at 1ee8d54. |
+| CompSPH direct compatible returned work rate | Complete | FP64 CPU277+6 CUDA skips/GPU283; FP32 routine CPU75+9 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device and six captures pass. |
+| Storage / partition / pressure roles | Complete | Caller-owned overwrite/add semantics and ancillary AD boundary, entropy branches, zero/signed factors, singular replay, row offsets, ignored kind masks and synthesized-Pi pressure roles qualify. |
+| Composition / trajectories | Complete | Public replay-rate feedback, three actual Sod steps, 1/2/4-owned-row two-step trajectories and two affected force/heating AD samples/device pass. |
+| Godunov / Inutsuka Gaussian density | **NEXT** | Close the density helper before Inutsuka reconstructed force/work. Simplified GSPH is already qualified. |
+
+Implementation **8cc1f32**, evidence `native-frontend-comp-work-ad-20261107-r1`.
+Selection **84 routine /283 owner /286 exhaustive**; exhaustive collected only.
+Successful unions exactly match the manifests with no repeated successful cases.
+The GPU64 source artifacts contain284 executions:283 unique passes and one failed
+observer attempt. That observer incorrectly required dispatch at zero-weight
+midpoint stages; both backends skipped the same stages. The original JUnit is
+retained. A derived, class-selected JUnit copies its275 passing AD-file results,
+with source hash and transformation/provenance; it is not a new execution and
+does not turn the failed observer into a pass. Corrected integration-only checks
+and subsequently added overwrite captures have separate receipts.
+
+The returned rate supports detached first-order reverse and native classic
+forward. Nonreducing rate is zero; pair-buffer writes retain the inherited
+ancillary AD boundary, matching Warp/CRK. Six captures check reduced rates and
+actual ancillary overwrites. Query pressure always enters force, reference
+force pressure follows the explicit-Pi flag, and entropy partition always reads
+both pressure tensors. All fifteen Pi laws, six solvers, corrected geometry,
+zero/signed factors and both reduced/unreduced singular reverse categories pass.
+Ordinary tolerances are unchanged.
+
+Production AD/material/graph routing guards remain unchanged. Owned trajectories
+use the production eager explicit-pressure route; shared row-chunk AD/capture,
+general higher/functional products and simulation AD are not claimed. The
+private legacy `_launch` compatibility path remains forward-only. FP32 routines
+include one inherited legacy control that constructs FP64 tensors; it runs in a
+fresh GPU process, with other heavy GPU checks serialized.
+
+**27 grouped frontend rows still have incomplete native AD:27 missing, zero
+partial.** CompSPH consumers are closed in their qualified first-order scope;
+continue Inutsuka, then PESPH and the later dependency order.
