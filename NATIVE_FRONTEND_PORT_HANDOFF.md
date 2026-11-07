@@ -67,16 +67,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | CompSPH standalone raw heating | Complete | FP64 CPU310+3 skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 skips. Twelve gradchecks/device, three captures and lane replay qualify. |
 | CompSPH direct compatible returned work rate | Complete | FP64 CPU277+6 skips/GPU283; FP32 routine CPU75+9 skips/GPU79+5 skips. Twelve gradchecks/device, six captures and accepted trajectories pass. |
 | Inutsuka Gaussian density and gradient | Complete | FP64 CPU120+6 skips/GPU126; FP32 routine CPU46+8 skips/GPU49+5 skips. Nine gradchecks/device, six captures and accepted Inutsuka stages pass. |
-| Inutsuka reconstructed force / thermal work | **NEXT** | Close reverse/JVP and review explicit-CSR primal restriction. Wadsley diagnostics retain inherited primal-only scope. |
+| Inutsuka reconstructed force / thermal work | Complete | FP64 CPU168+6 skips/GPU174; FP32 routine CPU50+8 skips/GPU53+5 skips. Nine gradchecks/device, six captures, reference grid policy and public composition pass. |
+| PESPH | **NEXT** | Close field and force/work operators individually. Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 27 grouped frontend rows still have incomplete native AD (26 missing, one partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 26 grouped frontend rows still have incomplete native AD (26 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**, direct work **8cc1f32**, Gaussian density **5cd0924**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**, direct work **8cc1f32**, Gaussian density **5cd0924**, Inutsuka force/work **a6518b8**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -88,7 +89,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `5cd0924` (Gaussian-density implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `a6518b8` (Inutsuka-force implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -162,29 +163,39 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — Inutsuka Gaussian density complete, 7 November 2026
+## Active operator checkpoint — Inutsuka force/work complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Earlier operators through CompSPH direct work | Complete | Prior archives retained; core unchanged at 1ee8d54. |
-| Inutsuka Gaussian density and gradient | Complete | FP64 CPU120+6 CUDA skips/GPU126; FP32 routine CPU46+8 skips/GPU49+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
-| Gaussian policies and composition | Complete | Default/provided widths, strict cutoffs, singular replay, fixed/implicit grid candidates, public width feedback and reverse through reference Inutsuka force qualify. Three actual Inutsuka Sod steps and two affected GSPH checks/device pass. |
-| Inutsuka reconstructed force / thermal work | **NEXT** | Close native reverse and JVP and review the remaining explicit-CSR primal restriction. |
+| Earlier operators through Inutsuka Gaussian density | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Inutsuka reconstructed force / thermal work | Complete | FP64 CPU168+6 CUDA skips/GPU174; FP32 routine CPU50+8 skips/GPU53+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
+| Volume / interface / reconstruction | Complete | Linear/cubic moments, derivative-sign fallback, clamp, three state limiters, six solvers, shock branches, singular/zero replay, aliases and global self identity qualify. |
+| Grid / composition / trajectories | Complete | Fixed/implicit reference candidates and tail omissions qualify; public CSR restriction removed. Density/gradient and first-pass acceleration feedback, three accepted Inutsuka Sod steps and owned-row primal controls pass. |
+| PESPH | **NEXT** | Close pressure-entropy field and force/work products one operator at a time. |
 
-Implementation **5cd0924**, evidence `native-frontend-gaussian-density-ad-20261107-r2`.
-Selection **54 routine /126 owner /132 exhaustive**; exhaustive collected only.
-Each final owner/routine run equals its manifest, with no repeated cases. Earlier
-fixture failures and the matching singular contraction probe remain separate raw
-evidence. Archive r1 is an incomplete packaging attempt (wrong source filename),
-retained unchanged; r2 is the complete receipt. No numerical rerun was needed.
+Implementation **a6518b8**, evidence `native-frontend-inutsuka-force-ad-20261107-r1`.
+Selection **58 routine /174 owner /321 exhaustive**; exhaustive collected only.
+Each final selection exactly equals its manifest, with no repeated cases. Two
+affected Gaussian/GSPH AD controls per device pass separately. The three-step
+numerical A/B fixtures omit video. Full owner wall times: CPU11.551s/GPU60.929s;
+these include setup/reference compilation and are not solver performance claims.
 
-The Gaussian helper supports detached first-order reverse and native classic
-forward. Fixed supplied/implicit grids preserve the reference candidate pool:
-particles beyond physical support may contribute, while Gaussian tails outside
-the candidate pool remain omitted. Native code does not widen the search.
-No general higher/functional, shared chunk AD/capture or simulation AD claim.
-Ordinary tolerances are unchanged. The Inutsuka source-file capability row is
-partial because its reconstructed force/work still requires native AD.
+One CPU FP32 canonical 3D nonalias query-position reduction is conditioned:
+native -4.7674866, Warp -4.7681351, matched frozen-input FP64 -4.7676298658631.
+It appears with CSR/ignored kernels and fixed/implicit grids. The maintained
+oracle isolates every pair and requires the unchanged 4e-5 local VJP contract,
+then reconstructs both full bars within gamma_n sum(abs(pair bars)). Its final
+budget sums the original local budgets and accumulation bounds, and must stay
+below5% of the affected bar. All other comparisons retain ordinary tolerances.
+No global tolerance or numerical algorithm changed. Failed comparisons,
+fixture corrections, matching probes, input snapshot and caches are retained.
 
-**27 grouped frontend rows still have incomplete native AD:26 missing, one
-partial.** Continue Inutsuka force/work, then PESPH and the later dependency order.
+Native detached first-order reverse and classic-forward products qualify.
+Public order-two PairRatio rejection and shared chunk AD/capture restrictions
+remain inherited. No general higher/functional or simulation AD claim. The
+private legacy primal entry is not an AD interface. Supplied/implicit grids
+preserve the reference candidate pool rather than widening Gaussian-tail reach.
+
+**26 grouped frontend rows still have incomplete native AD:26 missing, zero
+partial.** Godunov/Inutsuka is closed in its qualified first-order scope;
+continue PESPH, then surfaces, shifting, pressure and the later dependency order.

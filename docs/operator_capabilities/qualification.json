@@ -9023,30 +9023,35 @@
         "modules/godunov/native/csrc_pair/nt_godunov_forward.cpp",
         "modules/godunov/native/csrc_pair/nt_gauss_density_products.h",
         "modules/godunov/native/csrc_pair/nt_gauss_density_products.cpp",
-        "modules/godunov/native/csrc_pair/nt_gauss_density_products.cu"
+        "modules/godunov/native/csrc_pair/nt_gauss_density_products.cu",
+        "modules/godunov/native/nt_inutsuka_ad.py",
+        "modules/godunov/native/csrc_pair/nt_inutsuka_pair.h",
+        "modules/godunov/native/csrc_pair/nt_inutsuka_products.h",
+        "modules/godunov/native/csrc_pair/nt_inutsuka_products.cpp",
+        "modules/godunov/native/csrc_pair/nt_inutsuka_products.cu"
       ],
       "support": {
         "warp": {
           "primal": "native",
-          "backward": "partial",
-          "vjp": "partial",
+          "backward": "native",
+          "vjp": "native",
           "jvp": "unsupported"
         },
         "cpp": {
-          "primal": "partial",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
-          "primal": "partial",
-          "backward": "partial",
-          "vjp": "partial",
-          "jvp": "partial"
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "Gaussian density/gradient: detached first-order reverse matches Warp; native classic-forward extension. Inutsuka reconstructed force/work remains forward-only on native and requires explicit CSR. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
-      "notes": "Gaussian density and gradient qualify independent equations, nine actual FP64 reverse/forward gradchecks per device, six CSR/grid captures, width feedback and reverse through the reference Inutsuka force. Fixed supplied/implicit grid preserves reference candidate pool and Gaussian-tail omissions. No support/kernel/calibration dependence for fixed CSR. Strict cutoff, coincident/self pairs, aliases, default/provided widths, sparse topology and NaN/Inf/zero reverse categories pass. Three actual Inutsuka Sod steps pass. File row remains partial until reconstructed force/work is qualified.",
+      "higher": "Gaussian helper and reconstructed force/work: detached first-order reverse matches Warp; native classic-forward extension. Frozen CSR/grid candidate pools, eager owned-row primal and global self identity qualify. General higher/functional, shared row-chunk AD/capture and simulation AD remain unclaimed. Public PairRatio order-two rejection and chunk differentiation restrictions match the reference.",
+      "notes": "Gaussian qualification is retained. Inutsuka force/work qualifies convolved linear/cubic Hermite moments, derivative-sign fallback, clamped/unclamped interface, three state limiters and six Riemann solvers, reconstruction/shock branches, default/provided widths, aliases, rest-frame centred work, singular and zero-adjoint reverse categories, sparse/strided deterministic products and lifecycle guards. Nine actual FP64 reverse/forward gradchecks/device and six CSR/grid captures pass. Supplied/implicit grids preserve the reference candidate pool and tail omissions; the public explicit-CSR restriction is removed. Public Gaussian-density/gradient and first-pass acceleration feedback, owned-row primal and three accepted Inutsuka Sod steps pass. One conditioned CPU FP32 3D query-position reduction, repeated under ignored kernel choices and CSR/grid traversal, uses unchanged isolated-pair tolerances plus a derived gamma accumulation bound; ordinary tolerances remain elsewhere.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -9123,6 +9128,103 @@
             "frontend:tests/test_nativeGaussianDensitySimulation.py::test_native_gaussian_density_accepted_inutsuka_sod_stages"
           ],
           "scope": "Gaussian dispatch within three actual accepted Inutsuka Sod steps; no simulation AD claim."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck"
+          ],
+          "scope": "Force/work: nine actual FP64 checks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products",
+            "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair",
+            "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches",
+            "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories",
+            "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults",
+            "frontend:tests/test_nativeInutsukaAD.py::test_gaussian_density_feedback_and_first_pass_acceleration_composition"
+          ],
+          "scope": "Convolved force/work reference products, independent linear moments, frozen sign/clamp/wave branches and actual public feedback. Conditioned CPU FP32 3D query-position reductions qualify via unchanged per-pair contracts and an explicit accumulation bound."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products",
+            "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference"
+          ],
+          "scope": "Force/work native selected-map classic-forward extension, including six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp",
+            "frontend:tests/test_nativeInutsukaAD.py::test_grid_keeps_reference_candidates_and_tail_omission",
+            "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards",
+            "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs",
+            "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates"
+          ],
+          "scope": "Reference candidate policy, metadata/lifecycle and unread-input sentinels."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeInutsukaSimulation.py::test_native_inutsuka_force_accepted_sod_stages",
+            "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields"
+          ],
+          "scope": "Force dispatch in three actual accepted Inutsuka Sod steps; 1/2/4-owned-row primal controls; no simulation AD."
         }
       ]
     }

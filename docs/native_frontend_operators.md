@@ -2063,3 +2063,41 @@ partial because its reconstructed force/work still requires native AD.
 
 **27 grouped frontend rows still have incomplete native AD:26 missing, one
 partial.** Continue Inutsuka force/work, then PESPH and the later dependency order.
+
+
+## Native Inutsuka force/work — Inutsuka force/work complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through Inutsuka Gaussian density | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Inutsuka reconstructed force / thermal work | Complete | FP64 CPU168+6 CUDA skips/GPU174; FP32 routine CPU50+8 skips/GPU53+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
+| Volume / interface / reconstruction | Complete | Linear/cubic moments, derivative-sign fallback, clamp, three state limiters, six solvers, shock branches, singular/zero replay, aliases and global self identity qualify. |
+| Grid / composition / trajectories | Complete | Fixed/implicit reference candidates and tail omissions qualify; public CSR restriction removed. Density/gradient and first-pass acceleration feedback, three accepted Inutsuka Sod steps and owned-row primal controls pass. |
+| PESPH | **NEXT** | Close pressure-entropy field and force/work products one operator at a time. |
+
+Implementation **a6518b8**, evidence `native-frontend-inutsuka-force-ad-20261107-r1`.
+Selection **58 routine /174 owner /321 exhaustive**; exhaustive collected only.
+Each final selection exactly equals its manifest, with no repeated cases. Two
+affected Gaussian/GSPH AD controls per device pass separately. The three-step
+numerical A/B fixtures omit video. Full owner wall times: CPU11.551s/GPU60.929s;
+these include setup/reference compilation and are not solver performance claims.
+
+One CPU FP32 canonical 3D nonalias query-position reduction is conditioned:
+native -4.7674866, Warp -4.7681351, matched frozen-input FP64 -4.7676298658631.
+It appears with CSR/ignored kernels and fixed/implicit grids. The maintained
+oracle isolates every pair and requires the unchanged 4e-5 local VJP contract,
+then reconstructs both full bars within gamma_n sum(abs(pair bars)). Its final
+budget sums the original local budgets and accumulation bounds, and must stay
+below5% of the affected bar. All other comparisons retain ordinary tolerances.
+No global tolerance or numerical algorithm changed. Failed comparisons,
+fixture corrections, matching probes, input snapshot and caches are retained.
+
+Native detached first-order reverse and classic-forward products qualify.
+Public order-two PairRatio rejection and shared chunk AD/capture restrictions
+remain inherited. No general higher/functional or simulation AD claim. The
+private legacy primal entry is not an AD interface. Supplied/implicit grids
+preserve the reference candidate pool rather than widening Gaussian-tail reach.
+
+**26 grouped frontend rows still have incomplete native AD:26 missing, zero
+partial.** Godunov/Inutsuka is closed in its qualified first-order scope;
+continue PESPH, then surfaces, shifting, pressure and the later dependency order.

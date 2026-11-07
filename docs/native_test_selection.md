@@ -346,3 +346,22 @@ Use `/tmp/warpsph-gaussdensity-python-r1.sh` with
 `native-frontend-gaussian-density-ad-20261107-r2` retains earlier fixture failures
 and probes; incomplete archive r1 remains unchanged after a packaging filename
 error. The combined Inutsuka file row stays partial until force/work AD closes.
+
+
+Inutsuka force/work (`--owner inutsuka`) collects58 routine /174 owner /321
+exhaustive cases. Exhaustive collected only. FP64 CPU168+6 CUDA skips/GPU174;
+FP32 routine CPU50+8 skips/GPU53+5 FP64 skips. Exact final manifests have no
+repeats. Nine actual reverse/forward gradchecks/device, six CSR/grid captures,
+public Gaussian/acceleration feedback and three accepted Inutsuka Sod steps pass.
+Two Gaussian/GSPH dependency controls/device pass separately. The legacy mixed-CSR
+derivative guard is now a positive public product test with fixed Warp ABI casts.
+
+Use `/tmp/warpsph-inutsuka-python-r1.sh`; serialize GPU processes. CPU FP32
+canonical 3D query-position reductions have an explicit local-pair contract and
+gamma accumulation proof in `tests/_inutsuka_grid_reduction.py`. It applies only
+to the conditioned unweighted query bar in the grid and ignored-kernel tests;
+all isolated pair products must meet unchanged ordinary tolerances. The derived
+budget must remain below5% of the affected aggregate. GPU32 and FP64 use the
+ordinary full-output assertions. Failed probes and frozen matched-input FP64
+diagnosis remain in `native-frontend-inutsuka-force-ad-20261107-r1`. General
+higher/functional and shared chunk AD/capture remain unclaimed. PESPH is NEXT.

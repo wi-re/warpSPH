@@ -154423,6 +154423,3408 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "inutsuka-owner-cpu-final-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "edfc0aecb8904fb6d3e4744089b097a7ee1eb07bf69b31276f66888a096ed810",
+      "totals": {
+        "passed": 168,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-True-2-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-1-1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-1-3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-2-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-3-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_gaussian_density_feedback_and_first_pass_acceleration_composition",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_keeps_reference_candidates_and_tail_omission",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_efficient_zero_and_frozen_parameters",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_pair_ratio_restriction_remains_reference_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaSimulation.py::test_native_inutsuka_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "inutsuka-owner-gpu-final-r1",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "22694a8271fea27f5b84a0a40e6b1aae0132c3b3158d7e1083978dfb8037b1d3",
+      "totals": {
+        "passed": 174,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-2-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-1-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-3-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-True-2-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-1-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-2-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-1-1-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-1-3-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-1-4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-2-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-True-2-2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[1-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[2-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[3-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[4-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-zero_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-zero_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-opposed_gradient]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-compression]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-rarefaction]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-2-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-2-nan_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-3-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_gaussian_density_feedback_and_first_pass_acceleration_composition",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_keeps_reference_candidates_and_tail_omission",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_efficient_zero_and_frozen_parameters",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_pair_ratio_restriction_remains_reference_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaSimulation.py::test_native_inutsuka_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "inutsuka-routine-cpu-fp32-final-r1b",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "33a9abb944720d1c2fc8f9e616589dbacc947eaa6379127d32dfd2e1dbf16e5f",
+      "totals": {
+        "passed": 50,
+        "failed": 0,
+        "skipped": 8,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-True-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_gaussian_density_feedback_and_first_pass_acceleration_composition",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_keeps_reference_candidates_and_tail_omission",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_efficient_zero_and_frozen_parameters",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_pair_ratio_restriction_remains_reference_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaSimulation.py::test_native_inutsuka_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "inutsuka-routine-gpu-fp32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "83e54009b594aab9de062539b2011f85e9a22c633e297948bb3a484a43332d13",
+      "totals": {
+        "passed": 53,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_scalar_weighted_reverse_and_jvp[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-1-5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-1-3-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-False-2-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[False-True-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_volume_interface_reconstruction_and_riemann_products[True-False-1-1-0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_actual_public_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_independent_linear_volume_acoustic_pair[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_candidate_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kernel_support_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[0-negative_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_pair_skips_volume_sign_and_shock_branches[5-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-1-negative_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[1-3-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_singular_and_zero_adjoint_reverse_categories[2-1-zero_width]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_gradient_replacement_and_width_defaults[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[False--0.01]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_time_centred_energy_gates[True-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_gaussian_density_feedback_and_first_pass_acceleration_composition",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_kind_masks_and_unused_nan_inputs[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_grid_keeps_reference_candidates_and_tail_omission",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_empty_population_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_efficient_zero_and_frozen_parameters",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_public_pair_ratio_restriction_remains_reference_policy",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaAD.py::test_owned_global_self_identity_reverse_jvp[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeInutsukaSimulation.py::test_native_inutsuka_force_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_csr_prefix_and_derivative_products[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_inutsuka_pair_moments_remain_finite_in_small_length_units",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovOperators.py::test_coincident_distinct_particles_have_zero_inutsuka_pair_gradient[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "inutsuka-dependencies-cpu-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "070908338e4bff6b8dff658360b2d4c65d52ec366dfd23838656478d8c795191",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGaussianDensityAD.py::test_scalar_weighted_reverse_jvp_and_independent_equation[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "inutsuka-dependencies-gpu-fp32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-inutsuka-force-ad-20261107-r1/receipt.json",
+      "source_commit": "a6518b8f5d2f4f3c0b690bb244df11232e0aad72",
+      "junit_sha256": "e4722de77284b4256136863e7b50caf856916364b0904e6856a5ff2d3857e09b",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeGaussianDensityAD.py::test_scalar_weighted_reverse_jvp_and_independent_equation[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_independent_first_order_acoustic_pair_equation[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
