@@ -92,13 +92,13 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Pressure projection | frontend / pressureDiagonal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / sampledGravity | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / wallGradient | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Reconstruction | frontend / Gradient correction moment M | yes 🟧T / declared? / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Reconstruction | frontend / Mean pair limiter diagnostic | yes 🟧T / unsupported / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / Sample delta-shift wrapper | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / deltaShiftRaw | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / implicitShifting | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shifting | frontend / michelUChar | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shock capturing | frontend / Wadsley point / neighbor diagnostics | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
-| Shock capturing | frontend / computeM | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shock capturing | frontend / kernels | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Shock capturing | frontend / vsig | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / barecasco | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `10b63c5e0f80d8c8448081041bfd18896019bdfd` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `2e107320d3ebf846029efee3b77c9c3eb7dd66b7` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

@@ -28,6 +28,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Core polynomial assembly + its legacy owner tests | 39 | 91 | 179 |
 | Liu assembly + directly affected boundary/solve/grid checks | 43 | 80 | 116 |
 | MDBC contact + directly affected boundary/impulse checks | 41 | 78 | 78 |
+| Reconstruction correction moment + gradient composition | 26 | 59 | 65 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection

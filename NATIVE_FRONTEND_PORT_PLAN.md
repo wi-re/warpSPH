@@ -1,3 +1,20 @@
+## Active operator checkpoint — reconstruction moment complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations, Liu and MDBC | Complete | Existing evidence retained; core unchanged at 1ee8d54. |
+| Focused test selection | Complete | Reconstruction moment selects 26 routine / 59 owner / 65 opt-in exhaustive cases. |
+| Reconstruction correction moment M | Complete | Reuses negative native covariance. FP64 CPU 56 + 3 CUDA skips / GPU 59; FP32 routine CPU 24 + 2 skips / GPU 26. Six owner gradchecks/device, scalar/weighted parity, corrected velocity/state-gradient composition and three captures pass. |
+| Reconstruction mean pair limiter | **NEXT** | Close native diagnostic VJP/JVP as extensions to the unwrapped Warp diagnostic; qualify the shared limiter helpers before downstream consumers. |
+| Remaining reconstruction, Riemann, shock capturing | Queued | Close individual supported contracts before advancing. |
+
+Evidence `native-frontend-reconstruction-matrix-ad-20261107-r1` retains exact
+selections, source pins and reproduction commands. No new numerical kernel or
+core change was needed. Corrected-gradient composition retains the shared Torch
+selected spectral-inverse AD route, which is explicit rather than called native.
+**39 wider frontend rows still miss native AD.** The broad shock family remains
+open; only the exact correction-moment row is qualified by this checkpoint.
+
 ## Active operator checkpoint — MDBC complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

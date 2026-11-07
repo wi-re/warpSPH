@@ -52,9 +52,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Test selection | Complete | Routine sum 53 / Liu 43 / MDBC 41. Maintained owner/exhaustive counts and concrete commands are in the focused selection document. |
 | Liu | Complete | FP64 CPU 77 + 3 CUDA skips / GPU 80; latest FP32 routine CPU 41 + 2 skips / GPU 43. Independent equations, actual gradchecks, public MLS solve, grids and three captures pass. |
 | MDBC | Just completed | FP64 CPU 75 + 3 CUDA skips / GPU 78; FP32 routine CPU 39 + 2 skips / GPU 41. Six actual gradchecks/device, scalar/weighted reverse, native JVP, public impulse composition, metadata/alias/empty and three captures pass. |
-| Shared reconstruction | **NEXT** | Close its supported primal/backward/VJP/JVP contract before Riemann and later consumers. |
+| Reconstruction correction moment M | Complete | Covariance reuse; FP64 CPU 56 + 3 CUDA skips / GPU 59; FP32 routine CPU 24 + 2 skips / GPU 26. Corrected-gradient composition and three captures pass. |
+| Reconstruction mean pair limiter | **NEXT** | Native diagnostic VJP/JVP extensions, then remaining reconstruction helpers and their public consumers. |
 
-**Foundations 13/13; zero native core partial rows; 40 wider frontend rows still
+**Foundations 13/13; zero native core partial rows; 39 wider frontend rows still
 missing native AD.** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
@@ -110,6 +111,7 @@ exclusive GPU access for timing measurements; the user requested clean timings.
 Evidence root:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`
 
+- `native-frontend-reconstruction-matrix-ad-20261107-r1`: COMPLETE; qualified correction-moment dependency, focused final results and source pins.
 - `native-frontend-mdbc-ad-20261107-r1`: COMPLETE; implementation 10b63c5, final focused results, source/library hashes, raw failures and wrappers. Also retains the expanded 43-case Liu FP32 routine follow-up.
 - `native-frontend-liu-ad-20261107-r1`: COMPLETE; implementation 6890829, focused final CPU/CUDA results, raw failures/probes, source hashes and runtime.
 - `native-frontend-sum-ad-20261107-r1`: COMPLETE; receipt, compact evidence,

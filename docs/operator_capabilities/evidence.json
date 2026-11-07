@@ -87150,6 +87150,1280 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "reconstruction-matrix-owner-cpu-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-matrix-ad-20261107-r1/receipt.json",
+      "source_commit": "2e107320d3ebf846029efee3b77c9c3eb7dd66b7",
+      "junit_sha256": "1fcad5626b2fed2878831b954158160c5e7b62446bd4dc96e6aa0c592d7ab432",
+      "totals": {
+        "passed": 56,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "reconstruction-matrix-owner-cuda-r1",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-matrix-ad-20261107-r1/receipt.json",
+      "source_commit": "2e107320d3ebf846029efee3b77c9c3eb7dd66b7",
+      "junit_sha256": "b7dac7db2b6875d097938f9810b6fd0e2475f7733a734032b9292e6583a45cb9",
+      "totals": {
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "reconstruction-matrix-routine-cpu32-r1",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-matrix-ad-20261107-r1/receipt.json",
+      "source_commit": "2e107320d3ebf846029efee3b77c9c3eb7dd66b7",
+      "junit_sha256": "882ee7b7c033660d91cbae6af64e30b93b93040d1bb71d83ed9b45ee2a0f9c39",
+      "totals": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 2,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "reconstruction-matrix-routine-cuda32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-reconstruction-matrix-ad-20261107-r1/receipt.json",
+      "source_commit": "2e107320d3ebf846029efee3b77c9c3eb7dd66b7",
+      "junit_sha256": "b2fdd101be11c22ce0bad987d12039bd90005c6bb0073493b90a905dea5446b1",
+      "totals": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[False-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections[True-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_reuses_covariance_when_correction_policies_agree[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

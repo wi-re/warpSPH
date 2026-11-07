@@ -7161,6 +7161,122 @@
         }
       ],
       "expand_files": true
+    },
+    {
+      "id": "frontend.reconstruction.matrix",
+      "repository": "frontend",
+      "category": "Reconstruction",
+      "name": "Gradient correction moment M",
+      "patterns": [
+        "modules/shockCapturing/wp_computeM.py"
+      ],
+      "native_sources": [
+        "modules/shockCapturing/native/nt_shock.py",
+        "warpSPHCore:coreOperations/native/nt_covariance_backward.py"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Frontend ordinary reverse is detached; native covariance reuse adds its qualified classic-forward extension. Shared row-chunk execution remains eager without AD/capture. Corrected gradient composition uses the existing shared Torch selected spectral inverse AD; no fully native spectral derivative or simulation-AD claim.",
+      "notes": "The frontend moment equals negative native core covariance for raw/corrected/volume/calibrated paths. No new numerical kernel: the qualified core owns fixed-topology geometry/weight/correction reverse and JVP. Scalar-loss and weighted VJPs match actual Warp; independent equations and six owner-covering actual FP64 reverse/forward gradchecks per device pass. Corrected velocity and state-gradient reverse compositions, sparse strided deterministic products, metadata guards and three captures qualify. The remaining shock and reconstruction consumers stay open.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck"
+          ],
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_support_policies_and_corrections",
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_masks_calibration_and_ignored_omega",
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_corrected_velocity_and_state_gradient_composition"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_all_kernel_frontend_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_independent_equation_and_actual_gradcheck"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_sparse_strided_deterministic_reverse_and_mutation"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeReconstructionMatrix.py::test_capture_primal_reverse_and_jvp"
+          ]
+        }
+      ]
     }
   ]
 }
