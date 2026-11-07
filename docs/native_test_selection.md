@@ -35,6 +35,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Read–Hayfield maximum + related primals / accepted stages | 40 | 81 | 81 |
 | Read–Hayfield entropy + full switch AD / related primals and stages | 53 | 134 | 134 |
 | Delta density/scalar diffusion + composition / accepted stages | 54 | 206 | 206 |
+| Delta viscosity + public feedback / accepted stages | 76 | 177 | 207 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -190,3 +191,21 @@ The original library fails both small-distance primal regressions. Evidence
 `native-frontend-delta-density-ad-20261107-r1` preserves failed checks and probes.
 Use `/tmp/warpsph-deltadensity-python-r2.sh`; the 30 directly affected viscosity/
 pressure primal checks per device are retained without broad owner reruns.
+
+
+Delta viscosity (`--owner delta_viscosity`) has final FP64 CPU 171 + 6 CUDA
+skips / GPU 177; FP32 routine CPU 68 + 8 skips / GPU 71 + 5 FP64-only skips.
+Owner is a pairwise cover of the four physical/correction axes; exhaustive 207
+was collected only. The 176-case main GPU run plus one final ignored-parameter
+check exactly covers the owner manifest. Routine retains all 22 strict-clamp,
+zero-factor and Morris controls plus ten kernel-boundary categories. Nine
+actual gradchecks/device and six captures qualify ordinary reverse and native
+selected-map JVP. Vector contraction before division and shared Morris scaling
+preserve reference NaN/Inf categories; an overwritten singular ordinary term
+can poison reverse while the selected Morris JVP is finite. Independent 90-digit
+conditioned 1D geometry bounds extend the existing density oracle; other checks
+retain ordinary tolerances. Fluid-only configured feedback is toy AD; accepted
+dam-break stages are primal evidence. Density routines CPU51 +3 skips / FP32
+GPU50 +4 skips and 18 pressure primals/device validate shared code without full
+previous-owner reruns. Runtime `/tmp/warpsph-deltaviscosity-python-r2.sh`; evidence
+`native-frontend-delta-viscosity-ad-20261107-r1` retains failures and exact coverage.

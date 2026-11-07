@@ -8033,6 +8033,157 @@
           "scope": "Three accepted delta-SPH dam-break stages isolate density diffusion; no simulation AD claim."
         }
       ]
+    },
+    {
+      "id": "frontend.delta.viscosity",
+      "repository": "frontend",
+      "category": "Diffusion / delta SPH",
+      "name": "Delta velocity diffusion / viscosity",
+      "patterns": [
+        "modules/deltaSPH/wp_viscosityDelta.py"
+      ],
+      "native_sources": [
+        "modules/deltaSPH/native/nt_diffusion.py",
+        "modules/deltaSPH/native/nt_density_ad.py",
+        "modules/deltaSPH/native/csrc_diffusion/nt_diffusion.h",
+        "modules/deltaSPH/native/csrc_diffusion/nt_density_products.h",
+        "modules/deltaSPH/native/csrc_diffusion/nt_density_kernel.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order reverse matches Warp; native classic-forward is a selected-map extension. Morris forward products remain finite where an overwritten singular ordinary term poisons the Warp reverse. General functional/higher products and shared row-chunk AD/capture are not claimed.",
+      "notes": "Native velocity flux reuses qualified delta geometry/CRK/renormalization and fixed CSR/grid traversal. Inviscid/viscous, strict positive-mu clamp, zero/tie factors and Morris overwrite branches qualify. A shared reciprocal contracts the vector numerator before the denominator pullback; shared Morris scalar scaling preserves reference NaN/Inf categories at zero mean/query/reference densities. The overwritten ordinary term replays zero adjoints in reverse; selected-map native forward products remain finite where appropriate. All kernels/support policies, normalization/direction, aliases, nine actual FP64 gradchecks/device, mixed-width duplicate/strided deterministic products, lifecycle guards, empty populations and six captures pass. Independent dense equations and 90-digit conditioned 1D FP32 geometry bounds qualify; other components/fixtures retain ordinary tolerances. The fluid-only public wrapper/configuration and velocity-feedback AD composition and three accepted delta-SPH dam-break stages pass. Directly affected density routines and pressure primals pass; pressure AD and simulation AD are not inferred.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_actual_inviscid_alias_reverse_forward_gradcheck"
+          ],
+          "scope": "Six viscous/Morris plus three inviscid alias actual FP64 reverse/forward gradchecks per device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_physical_branches_and_corrections",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_all_kernel_products",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_support_policies_independent_equation",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_clamps_zero_factors_and_morris_override",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_singular_physical_reverse_categories",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_overwritten_morris_reverse_and_selected_forward_map",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_kind_masks_and_normalization",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_inviscid_ignores_morris_and_viscosity_scalar"
+          ],
+          "scope": "Warp reverse and independent equations; reference singular vector contraction and overwritten-term replay categories are explicit."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_physical_branches_and_corrections",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_sparse_strided_deterministic_and_metadata",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_fixed_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_overwritten_morris_reverse_and_selected_forward_map",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_empty_populations_have_zero_products"
+          ],
+          "scope": "Classic-forward selected-map extension, including finite Morris tangent despite poisoned reference reverse; six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_public_wrapper_and_velocity_feedback"
+          ],
+          "scope": "Fluid-only configured viscosity wrapper and explicit velocity feedback; no wall-closure or simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscosityAD.py::test_public_wrapper_and_velocity_feedback"
+          ],
+          "scope": "Classic-forward configured fluid-only wrapper and velocity feedback."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaViscositySimulation.py::test_native_delta_viscosity_accepted_dambreak_steps"
+          ],
+          "scope": "Three accepted delta-SPH dam-break stages isolate viscosity; no simulation AD claim."
+        }
+      ]
     }
   ]
 }

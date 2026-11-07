@@ -1,3 +1,35 @@
+## Active operator checkpoint — delta viscosity diffusion complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through delta density | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Delta viscosity / velocity diffusion | Complete | FP64 CPU 171 + 6 CUDA skips / GPU 177; FP32 routine CPU 68 + 8 skips / GPU 71 + 5 FP64-only skips. Nine actual gradchecks/device, all physical branches, kernel/support policies and six captures qualify. |
+| Public composition / accepted stages | Complete | Fluid-only configured wrapper and explicit velocity feedback AD; three accepted dam-break stages isolate viscosity. No wall-closure or simulation AD claim. |
+| Shared/dependent checks | Complete | Density routine CPU 51 + 3 skips (FP64) / GPU 50 + 4 FP64-only skips; 18 pressure primals/device pass. |
+| Conductivity | **NEXT** | Close conductivity pair products, then diffusion and dissipation within the dissipation family. |
+
+Implementation **1a5ba94**, evidence `native-frontend-delta-viscosity-ad-20261107-r1`.
+Selection **76 routine / 177 owner / 207 exhaustive**: exhaustive collected only.
+The main GPU run contains 176 cases; a final ignored-parameter control adds one.
+Their exact union equals the maintained 177-case owner manifest. Routine retains
+all 22 clamp/zero-factor and ten kernel-boundary cases. No broad core or previous
+owner campaigns were repeated.
+
+Shared vector division contracts the numerator before its denominator pullback,
+preserving the reference infinity instead of a spurious NaN at zero mean density.
+Morris uses a shared scalar before vector multiplication. The overwritten
+ordinary term remains in the reverse trace: its zero adjoints can poison the
+reference reverse, while native selected-map forward products remain finite.
+Dense equations plus the independent 90-digit 1D positive-path oracle validate
+conditioned FP32 geometry; other components/fixtures retain ordinary tolerances.
+The density oracle was factored for reuse without changing its equations. All
+failed runs and targeted probes remain in the immutable archive. Higher/
+functional and shared row-chunk AD/capture are not claimed.
+
+**33 grouped frontend rows still have incomplete native AD: 33 missing, zero
+partial.** Conductivity and the remaining dissipation/compressible/surface/
+projection families remain open.
+
 ## Active operator checkpoint — delta density diffusion complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
