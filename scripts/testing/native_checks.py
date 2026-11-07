@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'pinv_dispatch': ['tests/test_nativePinvDispatchSimulation.py'],
     'pesph_force': ['tests/test_nativePesphForceAD.py','tests/test_nativePesphForceSimulation.py'],
     'pesph_sums': ['tests/test_nativePesphSumsAD.py','tests/test_nativePesphSumsSimulation.py'],
     'inutsuka': ['tests/test_nativeInutsukaAD.py','tests/test_nativeInutsukaSimulation.py',
@@ -83,6 +84,14 @@ CORE = {
 }
 for owner in ('density', 'interpolate', 'gradient', 'divergence', 'curl', 'laplacian', 'covariance'):
     CORE[owner].append(f'tests/native/torch/test_{owner}_explicit_contract.py')
+CORE['pinv_dispatch'] = ['tests/warp/linalg/test_pinv_dispatch.py',
+    'tests/warp/linalg/test_pinv.py::test_strided_batches_match_dense_reference',
+    'tests/warp/linalg/test_pinv.py::test_rtolIsTheCutOff',
+    'tests/warp/linalg/test_pinv.py::test_forward_ad_preserves_both_matrix_and_value_tangents',
+    'tests/warp/linalg/test_pinv.py::test_forward_ad_of_values_alone',
+    'tests/warp/linalg/test_pinv.py::test_native_precision_and_value_dtype_are_explicit',
+    'tests/warp/linalg/test_pinv.py::test_noHostSync',
+    'tests/warp/linalg/test_pinv.py::test_nondefault_stream_and_graph_replay']
 CORE['polyfit'].append('tests/native/torch/test_polyfit.py')
 CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contract.py')
 
@@ -173,8 +182,10 @@ class Selection:
             dropped = [x for x in items if id(x) not in keep]
             items[:] = [x for x in items if id(x) in keep]
             config.hook.pytest_deselected(items=dropped)
+
+    def pytest_collection_finish(self, session):
         if self.manifest:
-            Path(self.manifest).write_text('\n'.join(x.nodeid for x in items) + '\n')
+            Path(self.manifest).write_text('\n'.join(x.nodeid for x in session.items) + '\n')
 
 
 def main():
