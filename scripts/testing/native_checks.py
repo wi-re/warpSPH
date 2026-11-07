@@ -10,6 +10,9 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'barecasco_normal': ['tests/test_nativeBarecascoNormalAD.py','tests/test_nativeBarecascoNormalSimulation.py',
+        'tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity',
+        'tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras'],
     'surface_nearest': ['tests/test_nativeSurfaceNearestAD.py','tests/test_nativeSurfaceNearestSimulation.py',
         'tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity',
         'tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras'],
@@ -104,7 +107,7 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
-ROUTINE_REGRESSIONS = {'test_first_winner_masks_sentinel_and_boundary_reverse','test_boundary_floor_and_nonfinite_reverse','test_boundaries_zero_and_singular_arithmetic',
+ROUTINE_REGRESSIONS = {'test_zero_cover_singular_and_unused_gradient_replay','test_first_winner_masks_sentinel_and_boundary_reverse','test_boundary_floor_and_nonfinite_reverse','test_boundaries_zero_and_singular_arithmetic',
                        'test_kernel_boundary_reverse_categories',
                        'test_contact_boundaries_and_zero_gate_derivatives',
                        'test_first_found_and_fallback_branches',

@@ -7,6 +7,10 @@ particle, how many neighbors have their direction within
 counting all neighbors when the cover vector's magnitude is `<= 0.5`. The
 caller (`barecascoDetection.py`) thresholds this count (`< 0.5`) to get a
 surface flag, and uses the normalized cover vector as the surface normal.
+Aliased query/reference position tensors use an identity-aware direction
+adjoint for finite self pairs. This removes cancelling 1e14-sized partials
+without changing the primal direction. Nonfinite directions/seeds retain
+historical replay behavior.
 """
 
 from warpSPHCore.type_config import index_t, offset_t
@@ -47,6 +51,109 @@ __all__ = ['computeBarecascoSurfaceDetectionWarp']
 #         return fs , normalized
 
 
+
+@wp.func
+def _barecascoDirection_1(dx: vector(dtype=scalar_t, length=1), h: scalar_t, identitySelf: wp.bool):
+    # The primal remains the historical regularized direction. An aliased self
+    # displacement is identically zero, so its finite reverse is exactly zero.
+    r = safe_sqrt(wp.dot(dx, dx))
+    return dx / (r + scalar_t(1e-14) * h)
+
+
+@wp.func_grad(_barecascoDirection_1)
+def _adj_barecascoDirection_1(dx: vector(dtype=scalar_t, length=1), h: scalar_t, identitySelf: wp.bool, adj_ret: vector(dtype=scalar_t, length=1)):
+    squared = wp.dot(dx, dx)
+    r = wp.sqrt(squared)
+    den = r + scalar_t(1e-14) * h
+    finiteSeed = wp.bool(True)
+    for d in range(dx.length):
+        if not wp.isfinite(adj_ret[d]):
+            finiteSeed = wp.bool(False)
+    stableSelf = identitySelf and den != scalar_t(0) and wp.isfinite(den) and finiteSeed
+    if not stableSelf:
+        bden = -wp.dot(dx, adj_ret) / (den * den)
+        wp.adjoint[dx] += adj_ret / den
+        wp.adjoint[h] += scalar_t(1e-14) * bden
+        bsquared = scalar_t(0)
+        if squared > scalar_t(0):
+            bsquared = (scalar_t(1) / (scalar_t(2) * wp.sqrt(squared))) * bden
+        wp.adjoint[dx] += dx * bsquared
+        wp.adjoint[dx] += dx * bsquared
+
+
+@wp.func
+def _barecascoDirection(dx: vector(dtype=scalar_t, length=1), h: scalar_t, identitySelf: wp.bool):
+    return _barecascoDirection_1(dx, h, identitySelf)
+
+
+@wp.func
+def _barecascoDirection_2(dx: vector(dtype=scalar_t, length=2), h: scalar_t, identitySelf: wp.bool):
+    # The primal remains the historical regularized direction. An aliased self
+    # displacement is identically zero, so its finite reverse is exactly zero.
+    r = safe_sqrt(wp.dot(dx, dx))
+    return dx / (r + scalar_t(1e-14) * h)
+
+
+@wp.func_grad(_barecascoDirection_2)
+def _adj_barecascoDirection_2(dx: vector(dtype=scalar_t, length=2), h: scalar_t, identitySelf: wp.bool, adj_ret: vector(dtype=scalar_t, length=2)):
+    squared = wp.dot(dx, dx)
+    r = wp.sqrt(squared)
+    den = r + scalar_t(1e-14) * h
+    finiteSeed = wp.bool(True)
+    for d in range(dx.length):
+        if not wp.isfinite(adj_ret[d]):
+            finiteSeed = wp.bool(False)
+    stableSelf = identitySelf and den != scalar_t(0) and wp.isfinite(den) and finiteSeed
+    if not stableSelf:
+        bden = -wp.dot(dx, adj_ret) / (den * den)
+        wp.adjoint[dx] += adj_ret / den
+        wp.adjoint[h] += scalar_t(1e-14) * bden
+        bsquared = scalar_t(0)
+        if squared > scalar_t(0):
+            bsquared = (scalar_t(1) / (scalar_t(2) * wp.sqrt(squared))) * bden
+        wp.adjoint[dx] += dx * bsquared
+        wp.adjoint[dx] += dx * bsquared
+
+
+@wp.func
+def _barecascoDirection(dx: vector(dtype=scalar_t, length=2), h: scalar_t, identitySelf: wp.bool):
+    return _barecascoDirection_2(dx, h, identitySelf)
+
+
+@wp.func
+def _barecascoDirection_3(dx: vector(dtype=scalar_t, length=3), h: scalar_t, identitySelf: wp.bool):
+    # The primal remains the historical regularized direction. An aliased self
+    # displacement is identically zero, so its finite reverse is exactly zero.
+    r = safe_sqrt(wp.dot(dx, dx))
+    return dx / (r + scalar_t(1e-14) * h)
+
+
+@wp.func_grad(_barecascoDirection_3)
+def _adj_barecascoDirection_3(dx: vector(dtype=scalar_t, length=3), h: scalar_t, identitySelf: wp.bool, adj_ret: vector(dtype=scalar_t, length=3)):
+    squared = wp.dot(dx, dx)
+    r = wp.sqrt(squared)
+    den = r + scalar_t(1e-14) * h
+    finiteSeed = wp.bool(True)
+    for d in range(dx.length):
+        if not wp.isfinite(adj_ret[d]):
+            finiteSeed = wp.bool(False)
+    stableSelf = identitySelf and den != scalar_t(0) and wp.isfinite(den) and finiteSeed
+    if not stableSelf:
+        bden = -wp.dot(dx, adj_ret) / (den * den)
+        wp.adjoint[dx] += adj_ret / den
+        wp.adjoint[h] += scalar_t(1e-14) * bden
+        bsquared = scalar_t(0)
+        if squared > scalar_t(0):
+            bsquared = (scalar_t(1) / (scalar_t(2) * wp.sqrt(squared))) * bden
+        wp.adjoint[dx] += dx * bsquared
+        wp.adjoint[dx] += dx * bsquared
+
+
+@wp.func
+def _barecascoDirection(dx: vector(dtype=scalar_t, length=3), h: scalar_t, identitySelf: wp.bool):
+    return _barecascoDirection_3(dx, h, identitySelf)
+
+
 @wp.func
 def computeBarecascoSurfaceDetection_Func_i_first(
     # General Shape Parameters and indices
@@ -84,6 +191,7 @@ def computeBarecascoSurfaceDetection_Func_i_first(
     useCRK: bool, Ai: scalar_t, Bi: vector(length=Any, dtype=scalar_t), gradAi: vector(length=Any, dtype=scalar_t), gradBi: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
     
     # Dummy value to allow allocation
+    samePositions: wp.bool,
 ):
     # Initialize the output value
     out     = zero_like_warp(xi)
@@ -123,7 +231,7 @@ def computeBarecascoSurfaceDetection_Func_i_first(
         
         x_ij = computeDistanceVec(xi, xj, domainState)
         r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
-        n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
+        n_ij = _barecascoDirection(x_ij, hi, samePositions and i == j)
 
         if w_ij > 0.0:
             out += n_ij
@@ -148,6 +256,7 @@ def computeBarecascoSurfaceDetection_Func_Adjacency_first(
     numOffsets: wp.int32,
 
     kernelProperties: kernelState, 
+    samePositions: wp.bool,
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
@@ -195,6 +304,7 @@ def computeBarecascoSurfaceDetection_Func_Adjacency_first(
             useCRK, Ai, Bi, gradA_i, gradB_i,
 
             # Viscosity function parameters
+        samePositions,
         )
     return out
 
@@ -376,6 +486,7 @@ def computeBarecascoSurfaceDetection_Kernel(
     
     kernelProperties: kernelState,
     # Do not change the parameters above
+    samePositions: wp.bool,
     barecascoThreshold: scalar_t, # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -395,6 +506,7 @@ def computeBarecascoSurfaceDetection_Kernel(
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,  #queryKinds, referenceKinds,
         # The parameters above are default parameters and shold not be changed
+        samePositions,
     )
     normalizedCoverVector = wp.normalize(coverVector)
 
@@ -420,6 +532,7 @@ def computeBarecascoSurfaceDetection_KernelTiled(
     
     kernelProperties: kernelState,
     # Do not change the parameters above
+    samePositions: wp.bool,
     barecascoThreshold: scalar_t, # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -435,6 +548,7 @@ def computeBarecascoSurfaceDetection_KernelTiled(
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,
+        samePositions,
     )
     normalizedCoverVector = wp.normalize(laneSum(coverPartial))
 
@@ -466,7 +580,7 @@ _BARECASCO_SURFACE_DETECTION = OperatorSpec(
         OutputSpec(dtype=_barecascoNormalsDtype, shape=ShapeOf.QUERY),
         OutputSpec(dtype=_barecascoValuesDtype, shape=ShapeOf.QUERY),
     ),
-    extras=(ExtraSpec("barecascoThreshold", ExtraKind.SCALAR),),
+    extras=(ExtraSpec("samePositions", ExtraKind.SCALAR), ExtraSpec("barecascoThreshold", ExtraKind.SCALAR)),
 )
 
 
@@ -516,6 +630,7 @@ def computeBarecascoSurfaceDetectionWarp(
                 selected = native_spec(selected, 3)
             return launchOperator(
                 selected, ctx, **({'rowStart': 0} if backend() == 'native' else {}),
+                samePositions=queryParticles.positions is referenceParticles.positions,
                 barecascoThreshold=scalar_t(barecascoThreshold),
             )
 
