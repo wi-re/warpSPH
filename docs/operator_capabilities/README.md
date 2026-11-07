@@ -81,7 +81,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Neighbor search / topology | core / radius_small | yes / n/a / n/a | yes / n/a / n/a | yes / n/a / n/a |
 | Neighbor search / topology | core / updateVerlet | yes / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
 | Neighbor search / topology | core / validity | yes / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
-| PESPH | frontend / Pressure-volume sums / conservative force | yes 🟧T / yes 🟦G / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| PESPH | frontend / Pressure-volume sums / conservative force | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / partial 🟦G🟧T / partial 🟦G🟧T |
 | Polynomial reconstruction | core / Polynomial moments / RHS | yes 🟧T / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure forces | frontend / perSidePressure | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure forces | frontend / surfaceAware | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `a6518b8f5d2f4f3c0b690bb244df11232e0aad72` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `36a538837861679f7b626e5425bb056dededbfe3` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

@@ -157825,6 +157825,3078 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "pesphsums-ad-owner-cpu-final-r5",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "495f5f17b7e09e17e908124110a5bf39e7e0a286df372bc90635ffa9a91e2c3f",
+      "totals": {
+        "passed": 158,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.BoundaryToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.BoundaryToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[zero_weights]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_weights]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_unused_reference_support_density_and_query_mass_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_value]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphsums-stages-cpu-final-r5",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "456ef75c064d8e02d629d350f97ddaa81c79882ae9a977b2875bf01131e8513a",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphsums-owner-gpu-final-r5",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "ae23d60ae1b2d5fd763f9095f35e504e3e70677aecb5636a23c54ec9517d5253",
+      "totals": {
+        "passed": 165,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.BoundaryToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.BoundaryToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.5-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[zero_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[nan_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[zero_weights]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_weights]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_unused_reference_support_density_and_query_mass_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_value]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphsums-ad-routine-cpu-fp32-r5",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "9899abbe2cbd2d5c09bea827b671100e05fe7aa4fb8da77c825da57affc0b289",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 8,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_unused_reference_support_density_and_query_mass_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_value]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphsums-stages-cpu-fp32-r5",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "90b525f3fca3d4aa002a242e32e66909d3dfb90e68b188483b57573b34093414",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "pesphsums-routine-gpu-fp32-r5",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-pesphsums-python-r5.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-pesph-sums-ad-20261107-r1/receipt.json",
+      "source_commit": "36a538837861679f7b626e5425bb056dededbfe3",
+      "junit_sha256": "4ad60e7b105cdacedb1cc2d93c4ba5793a267c08f0fde100ad6a58048ca0a19c",
+      "totals": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.FluidToFluid-True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums[OperationDirection.TrueAllToToAll-False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0001-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[negative_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_unused_reference_support_density_and_query_mass_nan",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_empty_populations_and_inference[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[False-PESPHVariant.PressureEntropy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition[True-PESPHVariant.PressureEnergy]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_support]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled[mean_value]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

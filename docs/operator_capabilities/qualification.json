@@ -2787,7 +2787,16 @@
         "modules/pesph/operators.py"
       ],
       "native_sources": [
-        "modules/pesph/native/nt_pesph.py"
+        "modules/pesph/native/nt_pesph.py",
+        "modules/pesph/native/nt_pressure_sums_ad.py",
+        "modules/pesph/native/sources.json",
+        "modules/pesph/native/csrc_pressure/nt_pressure_sums_trace.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_sums_shape.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_sums_products.h",
+        "modules/pesph/native/csrc_pressure/nt_pressure_sums_products.cpp",
+        "modules/pesph/native/csrc_pressure/nt_pressure_sums_products.cu",
+        "modules/pesph/native/csrc_pressure/nt_pesph.h",
+        "modules/pesph/native/csrc_pressure/nt_pesph_forward.cpp"
       ],
       "support": {
         "warp": {
@@ -2798,19 +2807,19 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "partial",
+          "vjp": "partial",
+          "jvp": "partial"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Native pressure passes reject AD. Historical simulation endpoint/initialization issues are not promoted to checked simulation cells.",
+      "higher": "Pressure sums: detached first-order reverse matches Warp; native classic-forward extension. Conservative force/work still rejects native AD and its supplied-grid conversion awaits the next operator audit. No general higher/functional, shared row-chunk AD/capture or simulation AD claim.",
+      "notes": "PESPH pressure sums qualify all five outputs: number/weighted sums, their support derivatives and independent mass density. Nine actual FP64 reverse/forward gradchecks/device, six CSR/grid captures, all kernel laws and critical boundaries, aliases, sparse/strided determinism, lifecycle guards, ignored kind/correction fields, signed/nonfinite inputs and exact symmetric-wrapper overflow paths pass. A private saved-quotient trace preserves Warp adj_div arithmetic, and reference normalization/output-accumulator order resolves near-origin viscosity support-bar cancellation without tolerance exceptions. Supplied/implicit grids preserve frozen reference candidates. Both authoritative weight/pressure closures, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass. Combined source row remains partial until conservative force/work AD closes.",
       "evidence": [
         {
           "tier": "toy",
@@ -2840,6 +2849,115 @@
             "frontend:tests/test_pesphOperators.py::test_operator_autograd"
           ],
           "require_precision": "float64"
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativePesphSumsAD.py::test_actual_public_reverse_forward_gradcheck"
+          ],
+          "scope": "Pressure sums only: nine actual FP64 numerical checks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation",
+            "frontend:tests/test_nativePesphSumsAD.py::test_all_kernel_value_and_support_derivative_products",
+            "frontend:tests/test_nativePesphSumsAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativePesphSumsAD.py::test_signed_and_singular_factors_and_empty_rows",
+            "frontend:tests/test_nativePesphSumsAD.py::test_symmetric_wrapper_overflow_is_not_cancelled",
+            "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition"
+          ],
+          "scope": "All five pressure-sum outputs and signed/zero/singular replay, independent cubic equations and both pressure closures. Ordinary tolerances unchanged; private quotient/order preservation reproduces conditioned viscosity reverse."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsAD.py::test_scalar_weighted_reverse_jvp_and_independent_cubic_equation",
+            "frontend:tests/test_nativePesphSumsAD.py::test_same_query_support_arguments_preserve_wrapper_arithmetic",
+            "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp",
+            "frontend:tests/test_nativePesphSumsAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativePesphSumsAD.py::test_authoritative_weight_and_pressure_closure_composition"
+          ],
+          "scope": "Pressure-sum selected-map classic forward, both closures and six captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsAD.py::test_reference_grid_candidates_reverse_and_jvp",
+            "frontend:tests/test_nativePesphSumsAD.py::test_frozen_grid_candidate_omissions_are_preserved",
+            "frontend:tests/test_nativePesphSumsAD.py::test_kind_masks_are_ignored_and_normalization_applies_to_all_sums",
+            "frontend:tests/test_nativePesphSumsAD.py::test_unused_reference_support_density_and_query_mass_nan",
+            "frontend:tests/test_nativePesphSumsAD.py::test_sparse_strided_deterministic_topology_and_float_guards"
+          ],
+          "scope": "Frozen candidate pool, ignored masks/fields, calibration, sparse deterministic products and metadata guards."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsAD.py::test_owned_row_public_sums_preserve_primal"
+          ],
+          "scope": "1/2/4-owned-row public pressure-sum primal; no shared chunk AD/capture."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePesphSumsSimulation.py::test_native_pesph_sums_accepted_sod_stages"
+          ],
+          "scope": "Three actual pressure-entropy Sod accepted steps with NonlocalThermal and ThermalEnergy initialization; no simulation AD."
         }
       ]
     },

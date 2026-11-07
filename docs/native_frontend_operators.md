@@ -2101,3 +2101,39 @@ preserve the reference candidate pool rather than widening Gaussian-tail reach.
 **26 grouped frontend rows still have incomplete native AD:26 missing, zero
 partial.** Godunov/Inutsuka is closed in its qualified first-order scope;
 continue PESPH, then surfaces, shifting, pressure and the later dependency order.
+
+
+## Native PESPH pressure sums — PESPH pressure sums complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through Godunov/Inutsuka | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| PESPH pressure sums | Complete | FP64 CPU159+6 CUDA skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 FP64 skips. Nine actual gradchecks/device and six CSR/grid captures pass. |
+| Support derivatives / scalar arithmetic | Complete | All five outputs, kernel laws/boundaries, signed/singular replay and symmetric-wrapper overflow qualify. Private quotient and accumulator ordering reproduce the near-origin viscosity bar with unchanged tolerances. |
+| Closure / grids / trajectories | Complete | Both authoritative weight/pressure variants, fixed/implicit candidate pools, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass. |
+| PESPH conservative force / thermal work | **NEXT** | Close reverse/JVP and audit supplied-grid ownership; pressure-sum evidence is retained. |
+
+Implementation **36a5388**, evidence `native-frontend-pesph-sums-ad-20261107-r1`.
+Selection **45 routine /165 owner /165 exhaustive-manifest** cases. For these
+bounded axes owner and exhaustive manifests coincide: all165 cases were run
+under owner. There was no separate exhaustive run or additional coverage.
+Final per-device unions exactly match their manifests without repeated cases.
+CPU AD uses the CPU-only r5 cache; accepted CPU stages use the GPU-enabled r5
+wrapper for initialization LUTs. Both library sets and sources are hashed.
+
+The support derivative is differentiated as written, including clamp/pow paths.
+Warp's saved-quotient division pullback and its normalization/output-accumulator
+order matter at the viscosity pole. A private trace preserves them, leaving
+qualified shared pair AD unchanged. Near-origin, zero-adjoint and isolated-output
+checks pass in both precisions/devices. Symmetric support modes retain observable
+h+h and W+W overflow. No tolerance change or numerical exception was introduced.
+Earlier build failures, partial runs and exact shape provenance are retained.
+
+Pressure-sum native reverse is detached first-order; classic forward is a native
+extension. Both thermodynamic closures and actual accepted Sod stages qualify;
+the tiny three-step A/B fixtures omit video. Owned rows qualify primal only.
+No general higher/functional, shared chunk AD/capture or simulation AD claim.
+Conservative force/work remains native forward-only and is the next operator.
+
+**26 grouped frontend rows still have incomplete native AD:25 missing, one
+partial.** The combined PESPH source row remains partial until force/work closes.

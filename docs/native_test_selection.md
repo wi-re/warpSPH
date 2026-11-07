@@ -365,3 +365,24 @@ budget must remain below5% of the affected aggregate. GPU32 and FP64 use the
 ordinary full-output assertions. Failed probes and frozen matched-input FP64
 diagnosis remain in `native-frontend-inutsuka-force-ad-20261107-r1`. General
 higher/functional and shared chunk AD/capture remain unclaimed. PESPH is NEXT.
+
+
+PESPH pressure sums (`--owner pesph_sums`) collect45 routine /165 owner /165
+exhaustive-manifest cases. Owner and exhaustive manifests coincide for these
+bounded axes; owner executed all165 and no separate exhaustive run occurred.
+FP64 CPU159+6 CUDA skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 FP64 skips.
+Nine actual FP64 gradchecks/device, six CSR/grid captures, both weight/pressure
+closures, owned-row primal and three accepted pressure-entropy Sod steps pass.
+The routine explicitly retains viscosity's near-origin support reverse and
+adhesion's cutoff zero-adjoint checks without retaining all75 boundary pairs.
+
+Use `/tmp/warpsph-pesphsums-python-r5-cpu.sh` for CPU AD with
+`-k 'not accepted'`, then run `tests/test_nativePesphSumsSimulation.py` using
+`/tmp/warpsph-pesphsums-python-r5.sh` for initialization LUTs. Use the GPU-enabled
+wrapper for GPU owner/routine; serialize GPU processes. Each final union exactly
+matches its manifest, with no repeated cases. CPU no-stage manifests are written
+before pytest's `-k` filter, so use the JUnit IDs plus the stage-only receipt when
+checking the executed union. Evidence: `native-frontend-pesph-sums-ad-20261107-r1`.
+A private saved-quotient trace and reference normalization/accumulator ordering
+preserve near-origin support bars; global tolerances are unchanged. Force/work
+remains forward-only and is NEXT.
