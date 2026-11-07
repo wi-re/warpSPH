@@ -21,7 +21,7 @@ template<class T,int D>struct Operator{
   w*=normalization;g*=normalization*warp_compat::gradient_scale(radius);crk::gradient(q.correction,dx,w,g,raw);
   if(f[L])for(int d=0;d<D;++d){gradient[d]=T(0);for(int e=0;e<D;++e)gradient[d]+=f[L][i*D*D+d*D+e]*raw[e];}else for(int d=0;d<D;++d)gradient[d]=raw[d];
   w=crk::value(q.correction,dx,w);
-  if(w<=T(0))return;T length=T(0),normal[D],distance=T(0),vn=T(0);for(int d=0;d<D;++d)length+=f[OFFSET][j*D+d]*f[OFFSET][j*D+d];length=std::sqrt(length)+T(1e-12);
+  if(!(w>T(0)))return;T length=T(0),normal[D],distance=T(0),vn=T(0);for(int d=0;d<D;++d)length+=f[OFFSET][j*D+d]*f[OFFSET][j*D+d];length=std::sqrt(length)+T(1e-12);
   for(int d=0;d<D;++d){normal[d]=-f[OFFSET][j*D+d]/length;distance+=dx[d]*normal[d];vn+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*normal[d];}
   const T spacing=std::pow(f[QMAS][i],T(1)/T(D));if(radius<T(1.25)*spacing&&distance<T(.75)*length&&length<T(1.75)*spacing&&vn<T(0)){
    // Signed penetration saturates at full reflection instead of reversing

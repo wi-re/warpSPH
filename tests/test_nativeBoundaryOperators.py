@@ -83,7 +83,9 @@ def test_dense_liu_system_and_tilted_reflection_equations(monkeypatch):
     torch.testing.assert_close(out[4],expected,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
     torch.testing.assert_close(out[5],active.sum(1).int()[:,None].expand(-1,2),rtol=0,atol=0)
     q.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx,e)
+    result=calls(ctx,e)
+    bar=torch.autograd.grad(sum(x.sum() for x in (*result[:3],result[4])),q.positions)[0]
+    assert bar.isfinite().all()
 
 
 @pytest.mark.parametrize('widths',[(torch.int32,torch.int64),(torch.int64,torch.int32)])

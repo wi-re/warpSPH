@@ -27,6 +27,12 @@ CORE['polyfit'].append('tests/native/torch/test_polyfit.py')
 CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contract.py')
 
 
+# Keep small regressions for defects found during qualification in every routine.
+# Large Cartesian boundary campaigns (for example sum) still use the cover.
+ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
+                       'test_contact_boundaries_and_zero_gate_derivatives'}
+
+
 def coverage_rows(rows, tier):
     """Baseline plus changed axes for routine; all pairs for owner closeout.
 
@@ -35,6 +41,8 @@ def coverage_rows(rows, tier):
     valid pair, including branch interactions, without the full Cartesian set.
     Work on actual callspecs so dependent parametrization remains valid.
     """
+    if tier == 'routine' and rows[0].originalname in ROUTINE_REGRESSIONS:
+        return rows
     if len(rows) < 2:
         return rows
     params = [getattr(item, 'callspec', None) for item in rows]
