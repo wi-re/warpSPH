@@ -10,6 +10,9 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'godunov': ['tests/test_nativeGodunovAD.py','tests/test_nativeGodunovSimulation.py','tests/test_nativeGodunovOperators.py',
+        'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
+        'tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows'],
     'reconstruction_phi': ['tests/test_nativeReconstructionPhi.py',
         'tests/test_nativeUtilityOperators.py::test_mean_phi_reuses_pair_limiter_and_bounded_owned_rows',
         'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
