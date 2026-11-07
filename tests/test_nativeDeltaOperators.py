@@ -71,9 +71,10 @@ def test_pressure_signs_broadcast_masks_and_corrections(monkeypatch,dim,scheme):
         referenceSurfaceMask=ctx.reference.kinds))
 
 
-def test_explicit_native_density_rejects_derivatives(monkeypatch):
+def test_explicit_native_density_accepts_derivatives(monkeypatch):
     ctx,e,common=inputs(2,2)
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
     ctx.query.densities.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):
-        computeDensityDiffusionDeltaSPH(**common,densityScheme=DensityDiffusionScheme.densityOnly)
+    y=computeDensityDiffusionDeltaSPH(**common,densityScheme=DensityDiffusionScheme.densityOnly)
+    g,=torch.autograd.grad(y.sum(),ctx.query.densities)
+    assert g.isfinite().all() and g.count_nonzero()

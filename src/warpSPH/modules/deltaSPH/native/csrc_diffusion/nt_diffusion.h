@@ -8,6 +8,22 @@ namespace sph_native::frontend::delta {
 enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QGR,RGR,QGRL,RGRL,QFIELD,RFIELD,QVEL,RVEL,GRAVITY,QP,RP,FIELDS};
 struct Parameters{double rho0,c0,alpha,cs,nu;int mode,scheme;bool inviscid,approach,morris,mask_field;};
 struct Buffers{Tensors fields;Tensor mask,output;Parameters parameters;};
+// The ordinary and differentiated density paths share this branch algebra.
+template<class T,int D>SPH_HD T density_flux(T fi,T fj,T volume,const T (&dx)[D],T radius,T hi,const T (&gradient)[D],const T (&sum_gradient)[D],const T (&gravity)[D],int scheme,T rho0,T c0){
+ T hydro(0);if(scheme==7){for(int d=0;d<D;++d)hydro+=gravity[d]*dx[d];hydro=rho0*hydro/(c0*c0);}
+ T squared(0);if(scheme==6)for(int d=0;d<D;++d)squared+=dx[d]*dx[d];T dot(0);
+ for(int d=0;d<D;++d){T psi(0);
+  if(scheme==3||scheme==4)psi=-sum_gradient[d];
+  else if(scheme==6)psi=-T(2)*rho0*((fj-fi)/fi)*dx[d]/(squared+T(.01)*hi*hi);
+  else{const T epsilon=radius+T(1e-14)*hi;const T difference=T(2)*(fj-fi+(scheme==7?hydro:T(0)))*(dx[d]/epsilon)/epsilon;
+   if(scheme==0||scheme==1)psi=-sum_gradient[d]-difference;
+   else if(scheme==5)psi=sum_gradient[d]-difference;
+   else psi=-difference;
+  }
+  dot+=psi*gradient[d];
+ }
+ return volume*dot;
+}
 template<class T,int D>struct Query{int64_t index;T rho,support;crk::Coefficients<T,D,true> correction;};
 template<class T,int D>struct Operator {
     RowArgs<T,D> a;
@@ -33,27 +49,9 @@ template<class T,int D>struct Operator {
         T r2=T(0);for(int d=0;d<D;++d)r2+=dx[d]*dx[d];
         if(p.mode==0) {
             const T fi=f[QFIELD]?f[QFIELD][i]:q.rho,fj=f[RFIELD]?f[RFIELD][j]:rhoj;
-            const T epsilon=radius+T(1e-14)*q.support;
-            T hydro=T(0);
-            if(p.scheme==7)for(int d=0;d<D;++d)hydro+=f[GRAVITY][i*D+d]*dx[d];
-            hydro=T(p.rho0)*hydro/(T(p.c0)*T(p.c0));
-            T dot=T(0);
-            for(int d=0;d<D;++d) {
-                const T difference=T(2)*(fj-fi)*(dx[d]/epsilon)/epsilon;
-                T psi=T(0);
-                switch(p.scheme) {
-                case 0:psi=-(f[QGRL][i*D+d]+f[RGRL][j*D+d])-difference;break;
-                case 1:psi=-(f[QGR][i*D+d]+f[RGR][j*D+d])-difference;break;
-                case 2:psi=-difference;break;
-                case 3:psi=-(f[QGRL][i*D+d]+f[RGRL][j*D+d]);break;
-                case 4:psi=-(f[QGR][i*D+d]+f[RGR][j*D+d]);break;
-                case 5:psi=(f[QGRL][i*D+d]+f[RGRL][j*D+d])-difference;break;
-                case 6:psi=-T(2)*T(p.rho0)*((fj-fi)/fi)*dx[d]/(r2+T(.01)*q.support*q.support);break;
-                case 7:psi=-T(2)*(fj-fi+hydro)*(dx[d]/epsilon)/epsilon;break;
-                }
-                dot+=psi*gradient[d];
-            }
-            out.values[0]+=volume*dot;
+            T sums[D]={},gravity[D]={};
+            for(int d=0;d<D;++d){if(p.scheme==0||p.scheme==3||p.scheme==5)sums[d]=f[QGRL][i*D+d]+f[RGRL][j*D+d];else if(p.scheme==1||p.scheme==4)sums[d]=f[QGR][i*D+d]+f[RGR][j*D+d];if(p.scheme==7)gravity[d]=f[GRAVITY][i*D+d];}
+            out.values[0]+=density_flux(fi,fj,volume,dx,radius,q.support,gradient,sums,gravity,p.scheme,T(p.rho0),T(p.c0));
         } else if(p.mode==1) {
             T ux=T(0),xg=T(0);
             for(int d=0;d<D;++d){ux+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*dx[d];xg+=dx[d]*gradient[d];}

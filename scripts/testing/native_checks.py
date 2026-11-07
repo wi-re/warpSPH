@@ -10,6 +10,9 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'delta_density': ['tests/test_nativeDeltaDensityAD.py','tests/test_nativeDeltaDensitySimulation.py',
+        'tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields',
+        'tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives'],
     'rhentropy': ['tests/test_nativeReadHayfieldEntropy.py','tests/test_nativeReadHayfieldEntropySimulation.py',
         'tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity',
         'tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum'],
