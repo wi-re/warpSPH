@@ -26,6 +26,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | --- | ---: | ---: | ---: |
 | Sum owner + reference parity + accepted color-field integration | 53 | 472 | 1,333 |
 | Core polynomial assembly + its legacy owner tests | 39 | 91 | 179 |
+| Liu assembly + directly affected boundary/solve/grid checks | 36 | 80 | 116 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection

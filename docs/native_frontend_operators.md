@@ -583,6 +583,16 @@ augmented linear system, and Shepard output taken from matrix[0,0]. Native
 partial queries borrow the matching CSR/correction prefix. Automatic topology
 uses scatter reach to cover the reference-support law.
 
+Liu first-order AD is now complete (7 November): scalar/weighted native reverse
+and native JVP cover observation/source geometry, source supports, mass/density
+or supplied volumes, CRK coefficients and renormalization. Focused FP64 CPU
+77 / GPU 80 pass, plus FP32 routine CPU 34 / GPU 36; CUDA skips apply only on
+CPU. Six owner-covering actual reverse/forward gradchecks per device, the
+conditioned public MLS solve, borrowed grids and three captures qualify.
+Native adds JVP to the reference's detached first-reverse contract. General
+functional transforms, higher products and shared row-chunk AD are not claimed.
+See [the maintained focused selections](native_test_selection.md).
+
 The no-penetration response retains signed wall gap, normalized ghost offset,
 tilted-vector reflection, contact ramp and the post-sum contact average. An
 initial native attempt missed that final average; the parity failure is retained.

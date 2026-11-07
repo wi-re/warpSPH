@@ -24,7 +24,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Artificial compressibility | frontend / dyngpusphShifting | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Artificial compressibility | frontend / jstSwitch | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Artificial compressibility | frontend / residual | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Boundary / Liu | frontend / mat | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Boundary / Liu | frontend / mat | yes 🟧T / declared? / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Boundary / MDBC | frontend / nopenshift | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | CRK | core / Density preparation | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | core / Moments preparation | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `f2ca31b6f7806d610b8cc4c2f88c67b3f1df91f1` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `68908290d833dcfe72a5a541f486fdb521945091` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

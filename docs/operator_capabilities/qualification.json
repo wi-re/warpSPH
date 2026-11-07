@@ -1555,7 +1555,9 @@
         "modules/liu/*.py"
       ],
       "native_sources": [
-        "modules/liu/native/nt_liu.py"
+        "modules/liu/native/nt_liu.py",
+        "modules/liu/native/nt_liu_ad.py",
+        "modules/liu/native/csrc_rows/nt_liu_products.h"
       ],
       "support": {
         "warp": {
@@ -1566,20 +1568,37 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "higher": "Complete inherited first-order reverse; native adds a first-order JVP. Warp has no JVPSpec. Reverse is detached, reverse/forward of a native JVP rejects explicitly; no general functional/vmap or row-chunk AD claim.",
+      "notes": "Observation positions, source scatter supports, mass/density or supplied volumes, all CRK coefficients and query gradient renormalization retain their roles. Scalar and weighted VJPs match Warp; native duality and actual FP64 reverse/forward gradchecks pass. Metadata/topology replacement guards, deterministic sparse/strided products, borrowed grids, empty prefixes and three capture/replays qualify. Full-rank public MLS pinv/inv_ex reverse passes with the production determinant gate. Factored Wendland analytic derivatives avoid near-origin jet cancellation. Singular viscosity residuals use expanded path bounds and a 90-digit primal oracle; nonfinite categories remain strict.",
       "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck"
+          ],
+          "require_precision": "float64",
+          "scope": "Six owner-covering actual FP64 gradchecks/device; the earlier CPU smoke additionally exercised all twelve dimension/correction/volume combinations."
+        },
         {
           "tier": "toy",
           "backends": [
@@ -1588,11 +1607,65 @@
             "cuda"
           ],
           "modes": [
-            "primal"
+            "primal",
+            "backward",
+            "vjp"
           ],
           "tests": [
-            "frontend:tests/test_nativeBoundaryOperators.py"
+            "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality",
+            "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck",
+            "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration",
+            "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition"
           ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality",
+            "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck",
+            "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation",
+            "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope",
+            "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Three dimension-specific captures; changed field/coefficient replay, reverse and native JVP on a non-default stream."
         }
       ],
       "expand_files": true

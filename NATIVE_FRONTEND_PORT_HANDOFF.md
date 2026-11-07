@@ -54,10 +54,11 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Polynomial moments / RHS | Complete | Assembly and product reverse qualified; full-fit capture inherits shared constructor/Torch limits. |
 | General sum | Just completed | Field reverse, native dual/tangent reverse, source-gate semantics, six captures and accepted color-field dam-break controls pass. |
 | Test selection | Complete | Maintained routine/owner/exhaustive runner, archived count audit, 53/53 representative GPU checks pass; see focused selection document. |
-| Liu, then MDBC | **NEXT — Liu first** | Finish one operator's primal, backward/VJP and JVP with meaningful focused checks before moving on. |
+| Liu | Complete | FP64 CPU 77 + 3 CUDA skips / GPU 80; FP32 routine CPU 34 + 2 skips / GPU 36. First-order native reverse/JVP, conditioned solve, borrowed-grid and three capture checks pass. |
+| MDBC | **NEXT** | Finish its no-penetration response reverse/JVP and affected boundary composition. |
 
 **Foundations: 13/13 complete; zero native core partial rows.** The wider
-frontend still has 42 rows missing native AD. See the categorized
+frontend still has 41 rows missing native AD. See the categorized
 [capability matrix](docs/operator_capabilities/index.html) for per-mode evidence.
 The full phase table and later dependency order remain in the detailed plan.
 Backward and VJP share a reverse capability; retain scalar-loss and weighted
@@ -94,9 +95,9 @@ approved escalated command for GPU numerical work. Do not diagnose sandbox GPU
 visibility as a system failure. Disk was freed after thousands of saved
 trajectories were removed; check actual space before a substantial campaign.
 
-Latest qualified runtime wrapper: `/tmp/warpsph-sum-python-r2.sh`.
+Latest qualified runtime wrapper: `/tmp/warpsph-liu-python-r2.sh` (fresh-cache successor to the sum wrapper).
 It selects the frontend/core worktree sources, native operators, GPU native
-build, the `warp` Python and `/tmp/warpsph-sum-r2-build` extension cache.
+build, the `warp` Python and `/tmp/warpsph-liu-r2-build` extension cache.
 Its retained copy is in the sum evidence archive. Frontend imports require the
 supported Warp core backend plus native OPERATORS and
 `warpSPHBootstrap.bootstrap(precision=...)`; setting the entire core BACKEND to
@@ -110,6 +111,7 @@ exclusive GPU access for timing measurements; the user requested clean timings.
 Evidence root:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`
 
+- `native-frontend-liu-ad-20261107-r1`: COMPLETE; implementation 6890829, focused final CPU/CUDA results, raw failures/probes, source hashes and runtime.
 - `native-frontend-sum-ad-20261107-r1`: COMPLETE; receipt, compact evidence,
   reproduction commands, checkpoint, raw results and source/script snapshots.
 - `native-core-polyfit-ad-20261107-r1`: COMPLETE; includes the broad core

@@ -1,3 +1,22 @@
+## Active operator checkpoint — Liu complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations | Complete, 13/13 | Prior qualification retained; core unchanged at 1ee8d54. |
+| Test selection | Complete | Maintained routine/owner/opt-in exhaustive selections; initial sum validation 53/53 GPU. |
+| Liu | Complete, inherited first-order scope | FP64 focused owner: CPU 77 passes + 3 CUDA skips, GPU 80 passes; FP32 routine CPU 34 + 2 skips, GPU 36 passes. Native primal/reverse/JVP, six owner actual gradchecks/device, scalar/weighted parity, conditioned public solve, borrowed grids and three captures qualify. |
+| MDBC | **NEXT** | Close native no-penetration reverse/JVP and dependent boundary composition. |
+| Shared reconstruction and later dependency order | Queued | Continue one supported operator at a time. |
+
+Liu implementation **6890829**, evidence `native-frontend-liu-ad-20261107-r1`.
+Its native JVP is an extension; Warp has none. Both retain inherited first-order
+limits; row-chunk AD and general functional transforms remain unsupported.
+The near-origin factored Wendland derivative is repaired locally. Singular
+viscosity residual checks retain independently expanded arithmetic bounds and
+90-digit primal values; no smooth tolerance or nonfinite matching was weakened.
+An initially rank-deficient solve probe and all failed checks remain archived.
+The wider frontend now has **41 rows missing native AD**; zero core partial rows.
+
 ## Active test selection checkpoint — 7 November 2026
 
 [Focused workflow and commands](docs/native_test_selection.md): sum 53 routine /
@@ -47,7 +66,7 @@ scalar-backward and weighted-cotangent checks in its details.
 | Polynomial moments / RHS | **COMPLETE — step 12** | All kernels/supports, ordinary reverse, explicit/classic tangent reverse, volume/field/sector policies and full-rank solve coupling qualify. Eighteen assembly captures pass; full-fit capture inherits the shared constructor/Torch limits. |
 | General sum | **COMPLETE — step 13, just finished** | Deterministic field reverse, native classic dual/tangent reverse and source gate replay qualify. Dtype/packed extensions, sparse/empty/inference paths, six captures and accepted color-field dam-break stages pass. |
 
-Foundations progress: **13 of 13 substeps fully complete**: all twelve native core SPH/HVP/preparation owners and general sum are closed. **NEXT planned family: Liu / MDBC**, followed by shared reconstruction, stabilization, compressible operators, free-surface operators and projection methods. Each later family is still executed one operator at a time.
+Foundations progress: **13 of 13 substeps fully complete**: all twelve native core SPH/HVP/preparation owners and general sum are closed. **NEXT planned family: MDBC**, followed by shared reconstruction, stabilization, compressible operators, free-surface operators and projection methods. Each later family is still executed one operator at a time.
 
 | Operator to close | Primal | Backward / VJP | JVP | Overall |
 | --- | --- | --- | --- | --- |

@@ -83692,6 +83692,1714 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "liu-owner-cpu-final-r3",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-liu-ad-20261107-r1/receipt.json",
+      "source_commit": "68908290d833dcfe72a5a541f486fdb521945091",
+      "junit_sha256": "eca07d33a5b3a02c91d1636b5d03a75ec6a9137df7de44d79e8e281b9377b8e4",
+      "totals": {
+        "passed": 77,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "liu-owner-cuda-final-r3",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-liu-ad-20261107-r1/receipt.json",
+      "source_commit": "68908290d833dcfe72a5a541f486fdb521945091",
+      "junit_sha256": "838b17d0933d275cac8c76c1c3f9915ab0cbe48cfbb999c366c756dcdfab4d6a",
+      "totals": {
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-True-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "liu-routine-cpu32-final-r3",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-liu-ad-20261107-r1/receipt.json",
+      "source_commit": "68908290d833dcfe72a5a541f486fdb521945091",
+      "junit_sha256": "c301bc27e5fde98e39935d6bd34ddaa6ad25846135a03f0330245e7b61db4483",
+      "totals": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 2,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "liu-routine-cuda32-final-r3",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-liu-ad-20261107-r1/receipt.json",
+      "source_commit": "68908290d833dcfe72a5a541f486fdb521945091",
+      "junit_sha256": "b804444e1993eb4751b285118f509e44c178cfd99ddd9bb4fe519d428f387756",
+      "totals": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-False-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[False-True-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_all_kernel_scalar_weighted_reverse_and_duality[True-False-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_independent_equation_and_actual_gradcheck[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Gather-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_reference_masks_scatter_semantics_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_sparse_strided_determinism_zero_and_mutation[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_empty_prefix_search_and_first_order_scope[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_full_rank_public_mls_solve_composition[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.Wendland2-interior]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_kernel_boundary_reverse_categories[KernelFunctions.ViscosityKernel-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
