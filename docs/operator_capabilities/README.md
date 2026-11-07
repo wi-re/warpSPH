@@ -49,8 +49,8 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Core SPH primitives | core / Laplacian | yes 🟧T🟩S / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Diagnostics / layout | frontend / Morton particle ordering | yes 🟧T / n/a / n/a | Torch 🟧T / n/a / n/a | Torch 🟧T / n/a / n/a |
 | Diagnostics / layout | frontend / Nearest-neighbor distribution | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
+| Diffusion / delta SPH | frontend / Delta density / scalar diffusion | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Diffusion / delta SPH | frontend / Pointwise assembly / fluid mask | partial / Torch / Torch | partial / Torch / Torch | partial / Torch / Torch |
-| Diffusion / delta SPH | frontend / densityDelta | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Diffusion / delta SPH | frontend / viscosityDelta | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Diffusion / dissipation | frontend / conductivity | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Diffusion / dissipation | frontend / diffusion | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `fef88a97c0dee046bb468588c9051c775f936fdd` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `443d3599baea85c13fff669d36fc5d033ed9c08c` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `1ee8d54ed1bf910503078ba8d09a14ba8bc9f737` at `/tmp/warpsph-native-frontend-core`.
 

@@ -103172,6 +103172,3730 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "deltadensity-owner-cpu-r3-final",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-delta-density-ad-20261107-r1/receipt.json",
+      "source_commit": "443d3599baea85c13fff669d36fc5d033ed9c08c",
+      "junit_sha256": "5f580b4100b62bacf4e0248cf999b404a06e7d5491b92e425b40d76ba19a81bf",
+      "totals": {
+        "passed": 200,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_flux]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_coincident_nonzero_flux_observes_custom_gradient_hessian",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_field_denominator]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[3e-05]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[0.0001]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "deltadensity-owner-gpu-r3-final",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-delta-density-ad-20261107-r1/receipt.json",
+      "source_commit": "443d3599baea85c13fff669d36fc5d033ed9c08c",
+      "junit_sha256": "c55aa4f494c25fb2addb9a3f97bb25b45889d3b2ae1611f9821e005d1725f2d6",
+      "totals": {
+        "passed": 206,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[volume-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[crk-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[renorm-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.denormalized]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.densityOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.denormalizedOnly]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH_wrongSign]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.moltenicolagrossi2009]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Scatter-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.MeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.KernelMeanSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.SuperSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[reference_masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_flux]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_coincident_nonzero_flux_observes_custom_gradient_hessian",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_field_denominator]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[3e-05]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[0.0001]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalized-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.densityOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.denormalizedOnly-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH_wrongSign-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.moltenicolagrossi2009-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "deltadensity-routine-cpu-fp32-r6",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-delta-density-ad-20261107-r1/receipt.json",
+      "source_commit": "443d3599baea85c13fff669d36fc5d033ed9c08c",
+      "junit_sha256": "4cabeda1bf39e35fa8e029e0a85b33aff79572bab2f2db0e96869e703a9e3f3e",
+      "totals": {
+        "passed": 47,
+        "failed": 0,
+        "skipped": 7,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.fourtakas2019]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_coincident_nonzero_flux_observes_custom_gradient_hessian",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_field_denominator]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[3e-05]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[0.0001]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "deltadensity-routine-gpu-fp32-r6",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-delta-density-ad-20261107-r1/receipt.json",
+      "source_commit": "443d3599baea85c13fff669d36fc5d033ed9c08c",
+      "junit_sha256": "521c67131492a40933eac5f4ca3a62fa6c9aa7f1305055e68b7048450ba260f0",
+      "totals": {
+        "passed": 50,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[raw-DensityDiffusionScheme.fourtakas2019]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections[all-DensityDiffusionScheme.deltaSPH]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.deltaSPH]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck[DensityDiffusionScheme.fourtakas2019]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[raw-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products[all-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.Gather-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation[SupportScheme.PartialSymmetric-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[False-OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization[True-OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives[zero_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_coincident_nonzero_flux_observes_custom_gradient_hessian",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories[scenario9]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[zero_field_denominator]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories[outside_infinite_volume]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[3e-05]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial[0.0001]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.deltaSPH-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_all_density_schemes_and_fields[DensityDiffusionScheme.fourtakas2019-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeDeltaOperators.py::test_explicit_native_density_accepts_derivatives",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

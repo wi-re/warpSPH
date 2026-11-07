@@ -1,3 +1,33 @@
+## Active operator checkpoint — delta density diffusion complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through Read–Hayfield | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| Delta density / scalar diffusion | Complete | FP64 CPU 200 + 6 CUDA skips / GPU 206; FP32 routine CPU 47 + 7 skips / GPU 50 + 4 FP64-only skips. Eight flux schemes, all kernels/supports/corrections, eleven actual gradchecks/device and six captures qualify. |
+| Public compositions / accepted stages | Complete | Corrected core gradients with supplied L feed scalar and scaled-density AD; three accepted dam-break stages isolate density diffusion. No simulation AD claim. |
+| Shared delta validation | Complete | Thirty viscosity/pressure primal controls per device pass; their paths remain unchanged by the density-only polynomial fix. |
+| Delta viscosity diffusion | **NEXT** | Close velocity diffusion, including inviscid/viscous, approach and Morris branches, before dissipation. |
+
+Implementation **443d359**, evidence `native-frontend-delta-density-ad-20261107-r1`.
+Selection **54 routine / 206 owner / 206 exhaustive**: owner covers all current
+cases; no separate exhaustive repeat. Shared pair flux algebra and native local
+Jacobian projection cover the inherited detached reverse and classic-forward
+extension. CSR/grid traversal preserves zero factors and singular reverse
+categories without adding a self/support continue.
+
+The density consumer evaluates explicit reference Wendland first/second
+polynomials: generic radial-jet subtraction lost FP32 digits that the 1/r flux
+amplified. Two closed-form small-distance primal cases reject the original
+library. Independent dense equations honor the declared regularized gradient
+Hessian; 90-digit signed VJPs and component-wise positive-path gamma bounds
+validate conditioned 1D FP32 Wendland/Poly6 geometry. Other components/fixtures
+retain ordinary smooth tolerances. Failed checks, per-pair probes and the old
+library rejection are retained. No higher/functional or shared row-chunk AD/
+capture scope is claimed.
+
+**34 grouped frontend rows still have incomplete native AD: 34 missing, zero
+partial.** Delta viscosity and the other queued families remain open.
+
 ## Active operator checkpoint — Read–Hayfield entropy complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

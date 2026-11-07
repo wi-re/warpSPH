@@ -7868,6 +7868,171 @@
           "scope": "Three accepted Read-Hayfield Sod stages isolate the entropy dispatcher; no simulation AD claim."
         }
       ]
+    },
+    {
+      "id": "frontend.delta.density",
+      "repository": "frontend",
+      "category": "Diffusion / delta SPH",
+      "name": "Delta density / scalar diffusion",
+      "patterns": [
+        "modules/deltaSPH/wp_densityDelta.py"
+      ],
+      "native_sources": [
+        "modules/deltaSPH/native/nt_diffusion.py",
+        "modules/deltaSPH/native/nt_density_ad.py",
+        "modules/deltaSPH/native/csrc_diffusion/nt_diffusion.h",
+        "modules/deltaSPH/native/csrc_diffusion/nt_density_products.h",
+        "modules/deltaSPH/native/csrc_diffusion/nt_density_kernel.h",
+        "native/csrc/warp_gradient.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "declared",
+          "vjp": "declared",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order reverse matches the Warp scope; classic-forward JVP is a native extension using a bounded pair-local Jacobian projection. General functional/higher products and shared row-chunk AD/capture are not claimed.",
+      "notes": "All eight density/scalar flux schemes share ordinary/AD algebra. Native first reverse and classic JVP cover geometry, fields, gradients, supplied volumes, query CRK and renormalization coefficients, gravity broadcasts and periodic bounds. All 15 kernels, support and direction policies, normalization calibration, aliases, eleven actual FP64 gradchecks/device, mixed-width duplicate/strided CSR, deterministic reductions, topology/float version guards, unused roles, empty populations, fixed prebuilt/implicit grids and six captures qualify. No support/self continue is introduced: singular zero-denominator and outside-support infinite-volume reverse categories match Warp. The density consumer evaluates explicit reference Wendland first/second polynomials to avoid amplified FP32 radial-jet subtraction; a closed-form small-distance primal regression rejects the original library. Independent dense declared-Jacobian equations and 90-digit per-component positive-path bounds validate conditioned 1D FP32 geometry for Wendland/Poly6; ordinary tolerances remain on other components/fixtures. Public corrected-gradient to scalar/scaled-density AD composition and three accepted delta-SPH dam-break stages pass. Other delta viscosity and pressure AD remain open.",
+      "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_actual_alias_reverse_forward_gradcheck"
+          ],
+          "scope": "Eight flux-scheme and three alias actual FP64 reverse/forward gradchecks per device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_all_kernel_corrected_products",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_support_policies_independent_equation",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_branches_and_zero_factor_derivatives",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_coincident_nonzero_flux_observes_custom_gradient_hessian",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_kernel_boundary_reverse_categories",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_physical_singular_reverse_categories",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_kind_masks_and_normalization"
+          ],
+          "scope": "Actual Warp first-order controls and independent mathematical equations, with explicit singular categories and conditioned 1D FP32 geometry bounds."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_scalar_weighted_reverse_forward_and_aliases",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_all_flux_schemes_and_corrections",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_sparse_strided_deterministic_and_metadata",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_fixed_prebuilt_and_implicit_grid_products",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_zero_seed_unused_roles_and_float_version_guard",
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_empty_populations_have_zero_products"
+          ],
+          "scope": "First-order native extension, lifecycle guards, fixed grids and six CSR/grid captures."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition"
+          ],
+          "scope": "Public corrected core gradient with supplied L feeds scalar diffusion and density prefactor; no full renormalization-solve or simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_public_gradient_scalar_and_scaled_density_composition"
+          ],
+          "scope": "Classic-forward corrected-gradient/scalar/scaled-density composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensityAD.py::test_small_distance_wendland_flux_uses_explicit_polynomial"
+          ],
+          "scope": "Closed-form finite small-distance density flux; the archived old-library probe rejects both cases."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps"
+          ],
+          "scope": "Three accepted delta-SPH dam-break stages isolate density diffusion; no simulation AD claim."
+        }
+      ]
     }
   ]
 }

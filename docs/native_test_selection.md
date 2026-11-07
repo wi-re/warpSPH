@@ -34,6 +34,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Shock signal speed + Cullen composition/stages + affected primals | 36 | 87 | 93 |
 | Read–Hayfield maximum + related primals / accepted stages | 40 | 81 | 81 |
 | Read–Hayfield entropy + full switch AD / related primals and stages | 53 | 134 | 134 |
+| Delta density/scalar diffusion + composition / accepted stages | 54 | 206 | 206 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -172,3 +173,20 @@ retains rejected scalar-forward probes and initial setup/observer failures.
 Use `/tmp/warpsph-rhentropy-python-r7.sh` for both CPU and CUDA: the accepted-stage
 setup initializes CUDA support tables even for CPU simulations. No broad core or
 previous owner campaigns were rerun.
+
+
+Delta density (`--owner delta_density`) has final FP64 CPU 200 + 6 CUDA skips /
+GPU 206; FP32 routine CPU 47 + 7 skips / GPU 50 + 4 FP64-only skips. Owner covers
+all current cases (at most two independent axes); there was no separate
+exhaustive repeat. Routine retains ten kernel-boundary category cases and two
+closed-form small-distance Wendland primals. Eleven actual gradchecks/device,
+six CSR/grid captures, corrected-gradient/scalar/scaled-density composition,
+metadata/alias/determinism and accepted dam-break stages qualify. Explicit
+Wendland first/second polynomials remove amplified FP32 radial-jet cancellation.
+For conditioned 1D FP32 Wendland/Poly6 geometry, both backends and the independent
+dense equation are checked against a 90-digit VJP with component-wise positive
+arithmetic-path bounds; other components/fixtures retain ordinary tolerances.
+The original library fails both small-distance primal regressions. Evidence
+`native-frontend-delta-density-ad-20261107-r1` preserves failed checks and probes.
+Use `/tmp/warpsph-deltadensity-python-r2.sh`; the 30 directly affected viscosity/
+pressure primal checks per device are retained without broad owner reruns.

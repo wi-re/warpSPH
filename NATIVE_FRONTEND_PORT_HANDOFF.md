@@ -58,16 +58,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Shock signal speed | Complete | FP64 CPU 81 + 6 CUDA skips / GPU 87; FP32 routine CPU 30 + 6 skips / GPU 33 + 3 FP64 skips. Six gradchecks/device and captures, exact winner/replay scope, Cullen composition and accepted stages qualify. |
 | Read–Hayfield maximum signal speed | Complete | FP64 CPU 75 + 6 CUDA skips / GPU 81; FP32 CPU 34 + 6 skips / GPU 37 + 3 FP64 skips. Six gradchecks/captures, grouped-grid winner semantics and accepted Read-Sod stages qualify. |
 | Read–Hayfield entropy dissipation | Complete | FP64 CPU 128 + 6 CUDA skips / GPU 134; FP32 routine CPU 47 + 6 skips / GPU 50 + 3 FP64 skips. Six actual gradchecks/device and captures, full Read switch AD composition and accepted Read-Sod stages pass. |
-| Delta density diffusion | **NEXT** | Close density-diffusion reverse/JVP, then delta viscosity before dissipation. Wadsley diagnostics already retain their inherited primal-only scope. |
+| Delta density / scalar diffusion | Complete | FP64 CPU 200 + 6 CUDA skips / GPU 206; FP32 routine CPU 47 + 7 skips / GPU 50 + 4 FP64 skips. Eleven gradchecks/device, six captures, corrected-gradient composition and accepted dam-break stages qualify. |
+| Delta viscosity diffusion | **NEXT** | Close inviscid/viscous, approach and Morris products, then dissipation. Wadsley diagnostics retain their inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 35 grouped frontend rows still have incomplete native AD (35 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 34 grouped frontend rows still have incomplete native AD (34 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -79,7 +80,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `fef88a9` (entropy implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `443d359` (delta-density implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -118,6 +119,7 @@ exclusive GPU access for timing measurements; the user requested clean timings.
 Evidence root:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`
 
+- `native-frontend-delta-density-ad-20261107-r1`: COMPLETE density/scalar diffusion; final source/library pins, 54/206/206 focused counts, explicit Wendland fix, 90-digit conditioned geometry bounds, failed checks and old-library regression retained.
 - `native-frontend-rhentropy-ad-20261107-r2`: COMPLETE entropy operator and full Read switch toy AD composition; FP64 CPU128/GPU134, FP32 routine CPU47/GPU50, skips explicit in receipt. Direct-gradient Godunov controls pass. Rejected scalar-forward probes, initial setup/observer failures, and r1 metadata archive retained. Final JVP uses the bounded pair trace.
 - `native-frontend-rhvmax-ad-20261107-r1`: COMPLETE maximum operator; entropy/full-switch composition subsequently qualified above. Source/library pins, first-cell NaN and dependent controls, initial fixture failure retained.
 - `native-frontend-vsig-ad-20261107-r1`: COMPLETE; source/library pins, exact finite/nonfinite reverse/JVP scope, 90-digit alias bound, final runs, failures and capture-control probe.
