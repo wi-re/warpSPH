@@ -48,36 +48,35 @@ Capability badges describe the checks actually performed, not the size of a run.
 
 | Phase / substep | State | Result / next action |
 | --- | --- | --- |
-| Core density, interpolation, gradient, divergence, curl, Laplacian | Complete | Full reference-supported primal, ordinary reverse and directional-product contracts qualified. |
-| Covariance and density position-HVP | Complete | Higher derivative, sparse/deterministic and capture contracts qualified. |
-| CRK volume, moments and density preparation | Complete | Preparation-chain AD qualified; inherited full-factor capture limitation is explicit. |
-| Polynomial moments / RHS | Complete | Assembly and product reverse qualified; full-fit capture inherits shared constructor/Torch limits. |
-| General sum | Just completed | Field reverse, native dual/tangent reverse, source-gate semantics, six captures and accepted color-field dam-break controls pass. |
-| Test selection | Complete | Maintained routine/owner/exhaustive runner, archived count audit, 53/53 representative GPU checks pass; see focused selection document. |
-| Liu | Complete | FP64 CPU 77 + 3 CUDA skips / GPU 80; FP32 routine CPU 34 + 2 skips / GPU 36. First-order native reverse/JVP, conditioned solve, borrowed-grid and three capture checks pass. |
-| MDBC | **NEXT** | Finish its no-penetration response reverse/JVP and affected boundary composition. |
+| Foundations | Complete, 13/13 | All twelve core owners/preparation rows and general sum qualified; no broad rerun needed. |
+| Test selection | Complete | Routine sum 53 / Liu 43 / MDBC 41. Maintained owner/exhaustive counts and concrete commands are in the focused selection document. |
+| Liu | Complete | FP64 CPU 77 + 3 CUDA skips / GPU 80; latest FP32 routine CPU 41 + 2 skips / GPU 43. Independent equations, actual gradchecks, public MLS solve, grids and three captures pass. |
+| MDBC | Just completed | FP64 CPU 75 + 3 CUDA skips / GPU 78; FP32 routine CPU 39 + 2 skips / GPU 41. Six actual gradchecks/device, scalar/weighted reverse, native JVP, public impulse composition, metadata/alias/empty and three captures pass. |
+| Shared reconstruction | **NEXT** | Close its supported primal/backward/VJP/JVP contract before Riemann and later consumers. |
 
-**Foundations: 13/13 complete; zero native core partial rows.** The wider
-frontend still has 41 rows missing native AD. See the categorized
-[capability matrix](docs/operator_capabilities/index.html) for per-mode evidence.
-The full phase table and later dependency order remain in the detailed plan.
-Backward and VJP share a reverse capability; retain scalar-loss and weighted
-cotangent checks. Keep inherited reference limitations distinct from new native
-gaps, and report new gaps prominently. After each operator, send the phase table
-with results and NEXT clearly marked. Mention alternate-platform support only
-when its status changes.
+**Foundations 13/13; zero native core partial rows; 40 wider frontend rows still
+missing native AD.** Native Liu/MDBC reverse matches the inherited first-order
+scope; native JVP is an extension because Warp has no registration. No general
+functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
+retains reference NaN/Inf categories at pathological inactive gates, while its
+native JVP differentiates the inactive piecewise map as zero.
+
+Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**. Completed evidence
+archives retain final results, exact selections, source/library hashes, wrappers,
+failed checks and probes. No earlier archive was overwritten. The active phase
+table and recommended later dependency order are in the detailed plan. Send the
+active phase table with results and NEXT after each operator step.
 
 ## Use the existing worktrees
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `d7a021b` (tracker); implementation `f2ca31b` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `10b63c5` (MDBC implementation); Liu `6890829`; subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
 
-The frontend receives an additional handoff commit after `d7a021b`; inspect
-`git log -2` for its exact hash. Do not start operator edits in the main checkout,
+Inspect `git log -2` for the exact subsequent tracker/handoff commit. Do not start operator edits in the main checkout,
 create replacement worktrees, merge branches or reset existing work. Main has
 unrelated gallery-script edits which this checkpoint leaves intact. Inspect
 status on entry because another session may have made changes.
@@ -95,9 +94,9 @@ approved escalated command for GPU numerical work. Do not diagnose sandbox GPU
 visibility as a system failure. Disk was freed after thousands of saved
 trajectories were removed; check actual space before a substantial campaign.
 
-Latest qualified runtime wrapper: `/tmp/warpsph-liu-python-r2.sh` (fresh-cache successor to the sum wrapper).
+Latest qualified runtime wrapper: `/tmp/warpsph-mdbc-python-r4.sh` (fresh-cache successor to the Liu/sum wrappers).
 It selects the frontend/core worktree sources, native operators, GPU native
-build, the `warp` Python and `/tmp/warpsph-liu-r2-build` extension cache.
+build, the `warp` Python and `/tmp/warpsph-mdbc-r4-build` extension cache.
 Its retained copy is in the sum evidence archive. Frontend imports require the
 supported Warp core backend plus native OPERATORS and
 `warpSPHBootstrap.bootstrap(precision=...)`; setting the entire core BACKEND to
@@ -111,6 +110,7 @@ exclusive GPU access for timing measurements; the user requested clean timings.
 Evidence root:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`
 
+- `native-frontend-mdbc-ad-20261107-r1`: COMPLETE; implementation 10b63c5, final focused results, source/library hashes, raw failures and wrappers. Also retains the expanded 43-case Liu FP32 routine follow-up.
 - `native-frontend-liu-ad-20261107-r1`: COMPLETE; implementation 6890829, focused final CPU/CUDA results, raw failures/probes, source hashes and runtime.
 - `native-frontend-sum-ad-20261107-r1`: COMPLETE; receipt, compact evidence,
   reproduction commands, checkpoint, raw results and source/script snapshots.

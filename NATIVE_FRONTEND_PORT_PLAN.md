@@ -1,3 +1,28 @@
+## Active operator checkpoint — MDBC complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations | Complete, 13/13 | Existing qualification retained; core remains 1ee8d54. |
+| Test selection | Complete | Sum routine 53; Liu 43; MDBC 41. Owner and exhaustive counts documented; broad sweeps opt-in. |
+| Liu | Complete | FP64 CPU 77 + 3 CUDA-only skips / GPU 80; latest FP32 routine CPU 41 + 2 skips / GPU 43. |
+| MDBC | Complete, inherited first-order scope | FP64 CPU 75 + 3 CUDA-only skips / GPU 78; FP32 routine CPU 39 + 2 skips / GPU 41. All kernels, independent reflection, six actual gradchecks/device, public impulse reverse, aliases/empty/metadata and three captures qualify. |
+| Shared reconstruction | **NEXT** | Close pair/state/gradient reconstruction before Riemann and shock capturing; one operator at a time. |
+| Later families | Queued | Preserve the dependency order below. |
+
+MDBC implementation **10b63c5**, evidence `native-frontend-mdbc-ad-20261107-r1`.
+Native reverse preserves the reference's nonfinite zero-adjoint replay at
+pathological inactive gates. Its native JVP extension differentiates that
+inactive piecewise map as zero; Warp has no JVP registration. Exact clamp ties
+retain the input derivative, NaN kernel weights are excluded, and absent unused
+densities are handled safely. Ordinary reverse/products retain inherited
+first-order limits; shared row-chunk AD and general functional transforms remain
+unsupported. Public post-step impulse is a composition test, not simulation AD.
+**40 wider frontend rows still miss native AD; zero core partial rows.**
+No exhaustive numerical sweep was run and no earlier archive was overwritten.
+
+Earlier operator checkpoints below are chronological evidence, not the active
+NEXT pointer.
+
 ## Active operator checkpoint — Liu complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -94,10 +119,10 @@ Foundations progress: **13 of 13 substeps fully complete**: all twelve native co
 
 The [colored frontend/core capability matrix](docs/operator_capabilities/index.html)
 now inventories all 183 Warp launch definitions in 95 grouped rows, with 602
-helper/adjoint definitions listed separately. **42 rows still have missing native
+helper/adjoint definitions listed separately. **40 rows still have missing native
 AD paths.** Shared Torch paths, bounded support and unchecked reference paths
 are explicit. The frontend port remains incomplete; the 100-definition frontend
-count measures primal coverage, not completed operator contracts. All twelve native core SPH/HVP/preparation rows, including polynomial moments/RHS, are fully closed. **0 native core partial rows remain. General sum is complete; Liu / MDBC is NEXT.**
+count measures primal coverage, not completed operator contracts. All twelve native core SPH/HVP/preparation rows, including polynomial moments/RHS, are fully closed. **0 native core partial rows remain. General sum, Liu and MDBC are complete; shared reconstruction is NEXT.**
 
 **Recommended dependency order — 6 November 2026:** the user authorized
 reordering the initial queue to reduce revisiting shared components. Finish
@@ -109,7 +134,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 | --- | --- | --- | --- |
 | 1 | Core partials | Resolve native/reference gaps in the eight core SPH/HVP rows, three CRK preparation rows and polynomial moments/RHS. Audit kernel/input coverage, geometry, corrections, determinism, topology, transforms and higher products; preserve genuinely inherited unsupported contracts explicitly. Shared fixes and qualification precede dependent frontend ports. | **COMPLETE — all twelve core operator/preparation rows closed** |
 | 2 | Sum | Close general neighbor/field summation products, shapes, empty rows and shared-input reductions. | **COMPLETE — general neighbor sum and supported product reverse closed** |
-| 3 | Liu / MDBC | Close Liu boundary interpolation/moment products, then the dependent MDBC boundary operators. | **NEXT — Liu first, then MDBC** |
+| 3 | Liu / MDBC | Close Liu boundary interpolation/moment products, then the dependent MDBC boundary operators. | **COMPLETE — inherited first-order reverse and native JVP extensions qualified** |
 | 4 | Reconstruction / limiters | Close shared gradients/Jacobians, pair-state and pair-velocity reconstruction, limiters and their diagnostic products before dissipation/Godunov consumers. | Queued |
 | 5 | Riemann | Qualify shared star-state/flux solvers, input products, floors and wave branches. Inlined helpers are exercised through maintained public consumers; helper tests do not establish full consumer AD. | Queued |
 | 6 | Shock capturing | Close signal-speed, shock sensor, switch terms/update and Read–Hayfield products, including branch/tie behavior. Acceleration supplied to switch updates remains an explicit input. | Queued |

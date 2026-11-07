@@ -9,8 +9,8 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "68908290d833dcfe72a5a541f486fdb521945091",
-      "implementation_tree_sha256": "17c6030ccdfb07dd29c4e3f58855a415e62fa43bd6df073416e0e209926a6619"
+      "commit": "10b63c5e0f80d8c8448081041bfd18896019bdfd",
+      "implementation_tree_sha256": "4c6859d83e29ee191ef44a93e80e7297ac30f53162743b2612b2fcfaed6cb4e0"
     },
     "core": {
       "root": "/tmp/warpsph-native-frontend-core",
@@ -17627,7 +17627,9 @@
       "category": "Boundary / MDBC",
       "name": "nopenshift",
       "native_sources": [
-        "modules/mdbc/native/nt_mdbc.py"
+        "modules/mdbc/native/nt_mdbc.py",
+        "modules/mdbc/native/nt_mdbc_ad.py",
+        "modules/mdbc/native/csrc_rows/nt_mdbc_products.h"
       ],
       "support": {
         "warp": {
@@ -17639,61 +17641,121 @@
                 "scope": "",
                 "runs": [
                   {
-                    "run": "matrix-frontend-cpu",
+                    "run": "mdbc-owner-cpu-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 18
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "matrix-frontend-cuda",
+                    "run": "mdbc-owner-cuda-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 18
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-owner-cpu-final-r3",
+                    "run": "mdbc-routine-cpu32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-owner-cuda-final-r3",
+                    "run": "mdbc-routine-cuda32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "liu-routine-cpu32-final-r3",
-                    "tests": [
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 12
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "liu-routine-cuda32-final-r3",
-                    "tests": [
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 3
+                      },
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 12
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
@@ -17730,31 +17792,119 @@
                 "scope": "",
                 "runs": [
                   {
-                    "run": "matrix-frontend-cpu",
+                    "run": "mdbc-owner-cpu-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 18
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-owner-cpu-final-r3",
+                    "run": "mdbc-routine-cpu32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cpu-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-routine-cpu32-final-r3",
+                    "run": "mdbc-routine-cpu32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 12
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
@@ -17764,22 +17914,370 @@
             ]
           },
           "backward_vjp": {
-            "state": "missing",
-            "checks": [],
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck"
+              },
+              {
+                "tier": "toy"
+              }
+            ],
             "components": {
               "backward": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 15
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 18
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cpu32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cpu32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               },
               "vjp": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 15
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 18
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cpu32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cpu-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cpu32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
           "jvp": {
-            "state": "missing",
-            "checks": []
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck",
+                "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cpu-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      }
+                    ],
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cpu-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "mdbc-routine-cpu32-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              }
+            ]
           }
         },
         "cuda": {
@@ -17791,61 +18289,601 @@
                 "scope": "",
                 "runs": [
                   {
-                    "run": "matrix-frontend-cuda",
+                    "run": "mdbc-owner-cuda-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 18
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-owner-cuda-final-r3",
+                    "run": "mdbc-routine-cuda32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 17
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                        "passed": 9
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cuda-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
                   },
                   {
-                    "run": "liu-routine-cuda32-final-r3",
+                    "run": "mdbc-routine-cuda32-final-r4",
                     "tests": [
                       {
-                        "test": "frontend:tests/test_nativeBoundaryOperators.py",
-                        "passed": 12
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                        "passed": 1
                       }
                     ],
                     "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets.",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cuda-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                        "passed": 3
+                      }
+                    ],
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                  },
+                  {
+                    "run": "mdbc-routine-cuda32-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
                   }
                 ]
               }
             ]
           },
           "backward_vjp": {
-            "state": "missing",
-            "checks": [],
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck"
+              },
+              {
+                "tier": "toy"
+              }
+            ],
             "components": {
               "backward": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 15
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 18
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                            "passed": 3
+                          }
+                        ],
+                        "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                            "passed": 2
+                          }
+                        ],
+                        "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                      }
+                    ]
+                  }
+                ]
               },
               "vjp": {
-                "state": "missing",
-                "checks": []
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 15
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 18
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+                            "passed": 9
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 6
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": ""
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets.",
+                    "runs": [
+                      {
+                        "run": "mdbc-owner-cuda-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                            "passed": 3
+                          }
+                        ],
+                        "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                      },
+                      {
+                        "run": "mdbc-routine-cuda32-final-r4",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                            "passed": 2
+                          }
+                        ],
+                        "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
           "jvp": {
-            "state": "missing",
-            "checks": []
+            "state": "native",
+            "checks": [
+              {
+                "tier": "gradcheck",
+                "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates.",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cuda-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      }
+                    ],
+                    "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cuda-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 6
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  },
+                  {
+                    "run": "mdbc-routine-cuda32-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": ""
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets.",
+                "runs": [
+                  {
+                    "run": "mdbc-owner-cuda-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                        "passed": 3
+                      }
+                    ],
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                  },
+                  {
+                    "run": "mdbc-routine-cuda32-final-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+                  }
+                ]
+              }
+            ]
           }
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "higher": "Complete inherited detached first reverse; native adds first-order JVP. Warp has no JVPSpec. Higher reverse/forward of native products rejects; no general functional/vmap or shared row-chunk AD claim. At pathological inactive inputs native reverse preserves Warp nonfinite zero-adjoint replay, while the native JVP extension returns the inactive piecewise zero map.",
+      "notes": "Signed contact gap, normalized tilted offsets, scalar clamp ramp, integer count and post-sum averaging are retained. Scalar and weighted reverse match Warp across all kernels, dimensions and support/direction policies. Six actual native FP64 reverse/forward gradchecks/device plus independent reflection equations qualify. Sparse/strided deterministic reverse, efficient zeros, topology/metadata guards, empty/search/inference, shared particle/velocity/offset roles and three captures pass. Exact clamp ties and positive-kernel NaN exclusion are repaired. Public post-step impulse reverse passes; it is a composition test, not simulation-level AD qualification. Native optional absent-density extension is checked independently.",
       "sources": [
         "modules/mdbc/wp_nopenshift.py"
       ],
@@ -273299,6 +274337,1756 @@
           },
           {
             "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "mdbc-owner-cpu-final-r4",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-mdbc-ad-20261107-r1/receipt.json",
+        "source_commit": "10b63c5e0f80d8c8448081041bfd18896019bdfd",
+        "junit_sha256": "ab9b6405caeba3ea529aa408a052567a445a41187bf1a75af92e1d1338de9271",
+        "totals": {
+          "passed": 75,
+          "failed": 0,
+          "skipped": 3,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[penetrated]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[ramp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[grazing]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[opening]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_offset]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[negative_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[nan_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[2]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.BoundaryToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "mdbc-owner-cuda-final-r4",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-mdbc-ad-20261107-r1/receipt.json",
+        "source_commit": "10b63c5e0f80d8c8448081041bfd18896019bdfd",
+        "junit_sha256": "05da8fd867238b23bd1a511846dc60bcd383fbb1cbbb3da57aaf569d7a1f4ea0",
+        "totals": {
+          "passed": 78,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Scatter-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.MeanSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.KernelMeanSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.SuperSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.FluidToBoundary]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[penetrated]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[ramp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[grazing]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[opening]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_offset]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[negative_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[nan_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.BoundaryToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "mdbc-routine-cpu32-final-r4",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-mdbc-ad-20261107-r1/receipt.json",
+        "source_commit": "10b63c5e0f80d8c8448081041bfd18896019bdfd",
+        "junit_sha256": "86db88c90991786d007e380b39e80d8c69aa5d31e05ec0dce94f31a76be3c31c",
+        "totals": {
+          "passed": 39,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[penetrated]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[ramp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[grazing]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[opening]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_offset]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[negative_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[nan_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[1]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[3]",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_ghost_interpolation_borrows_noncontiguous_physical_rows",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_retain_reference_mass_derivatives",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_boundary_family_warp_parity[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_owned_boundary_field_roles[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_dense_liu_system_and_tilted_reflection_equations",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_partial_liu_queries_keep_reference_correction_prefix_and_wide_csr[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.FluidToGhost]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeBoundaryOperators.py::test_liu_observation_queries_filter_only_reference_kinds[OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "mdbc-routine-cuda32-final-r4",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-mdbc-ad-20261107-r1/receipt.json",
+        "source_commit": "10b63c5e0f80d8c8448081041bfd18896019bdfd",
+        "junit_sha256": "1cb05966a7ffa6cfb806f8415cca28154224f294c7763924713846a190449a2b",
+        "totals": {
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[False-3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck[True-1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.Gather-OperationDirection.BoundaryToFluid]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration[SupportScheme.PartialSymmetric-OperationDirection.AllToAll]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[penetrated]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[ramp]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[grazing]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[opening]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_offset]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[negative_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[nan_kernel]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[outside]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives[zero_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards[widths1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[1]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp[3]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations0]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse[populations2]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent",
             "passed": 1,
             "failed": 0,
             "skipped": 0,

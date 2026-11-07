@@ -593,6 +593,17 @@ Native adds JVP to the reference's detached first-reverse contract. General
 functional transforms, higher products and shared row-chunk AD are not claimed.
 See [the maintained focused selections](native_test_selection.md).
 
+MDBC first-order AD is complete (7 November): FP64 CPU 75 / GPU 78 and
+FP32 routine CPU 39 / GPU 41 pass, with CUDA-only skips on CPU. Six actual
+reverse/forward gradchecks per device, exact contact clamp ties, all kernel
+gates, signed/tilted reflection, public post-step impulse reverse, sparse and
+aliased storage and three captures qualify. Reverse retains inherited nonfinite
+zero-adjoint replay. Native adds a first-order JVP; at pathological inactive
+gates its extension returns the piecewise zero tangent, while Warp has no JVP.
+Absent unused densities are handled without native replay loads. No general
+functional/higher or row-chunk AD claim is implied. The latest focused Liu
+routine now retains all small boundary regressions: CPU 41 + 2 skips / GPU 43.
+
 The no-penetration response retains signed wall gap, normalized ghost offset,
 tilted-vector reflection, contact ramp and the post-sum contact average. An
 initial native attempt missed that final average; the parity failure is retained.

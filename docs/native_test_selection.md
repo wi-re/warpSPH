@@ -26,7 +26,8 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | --- | ---: | ---: | ---: |
 | Sum owner + reference parity + accepted color-field integration | 53 | 472 | 1,333 |
 | Core polynomial assembly + its legacy owner tests | 39 | 91 | 179 |
-| Liu assembly + directly affected boundary/solve/grid checks | 36 | 80 | 116 |
+| Liu assembly + directly affected boundary/solve/grid checks | 43 | 80 | 116 |
+| MDBC contact + directly affected boundary/impulse checks | 41 | 78 | 78 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -45,8 +46,8 @@ bash "$R" "$F/scripts/testing/native_checks.py" --layer core --owner polyfit --t
 Other core owners: density, interpolate, gradient, divergence, curl, laplacian,
 covariance, density_block, crk_volume, crk_moments, crk_density. The seven
 classical SPH owners include their explicit-product contracts; density pipeline
-and polynomial tests include their owning compositions. Liu and MDBC gain
-selections when their maintained contract files land. Add directly affected
+and polynomial tests include their owning compositions. Liu and MDBC now have
+maintained selections and directly affected public compositions. Add directly affected
 integration nodes to their owner map as dependencies are changed. Do not append
 all previous owners simply because they were completed earlier.
 
@@ -58,7 +59,11 @@ JVP products, topology/metadata guards, determinism, sparse/strided/empty and
 boundary tests, and GPU capture/replay. Routine uses a baseline and independent
 axis variations (first/last, plus middle kernel/dtype); owner closeout uses a
 deterministic covering selection of every level and every valid pair of levels.
-The latter is larger than tens for sum because all kernel × singular separation
+Small Liu/MDBC boundary regressions found during qualification are retained in
+full in routine runs (10 Liu cases, 9 MDBC cases), so axis covering cannot drop
+the defect reproductions. The latest Liu FP32 routine passed CPU 41 + 2 CUDA
+skips / GPU 43; MDBC FP32 routine passed CPU 39 + 2 CUDA skips / GPU 41.
+The latter owner selection is larger than tens for sum because all kernel × singular separation
 and kernel × dimension pairs still require checks. Full independent-axis
 Cartesian interactions remain available under exhaustive. Exact node manifests
 are deterministic in collection order and can be archived with results.

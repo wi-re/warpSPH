@@ -1680,7 +1680,9 @@
         "modules/mdbc/*.py"
       ],
       "native_sources": [
-        "modules/mdbc/native/nt_mdbc.py"
+        "modules/mdbc/native/nt_mdbc.py",
+        "modules/mdbc/native/nt_mdbc_ad.py",
+        "modules/mdbc/native/csrc_rows/nt_mdbc_products.h"
       ],
       "support": {
         "warp": {
@@ -1691,20 +1693,37 @@
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "higher": "Complete inherited detached first reverse; native adds first-order JVP. Warp has no JVPSpec. Higher reverse/forward of native products rejects; no general functional/vmap or shared row-chunk AD claim. At pathological inactive inputs native reverse preserves Warp nonfinite zero-adjoint replay, while the native JVP extension returns the inactive piecewise zero map.",
+      "notes": "Signed contact gap, normalized tilted offsets, scalar clamp ramp, integer count and post-sum averaging are retained. Scalar and weighted reverse match Warp across all kernels, dimensions and support/direction policies. Six actual native FP64 reverse/forward gradchecks/device plus independent reflection equations qualify. Sparse/strided deterministic reverse, efficient zeros, topology/metadata guards, empty/search/inference, shared particle/velocity/offset roles and three captures pass. Exact clamp ties and positive-kernel NaN exclusion are repaired. Public post-step impulse reverse passes; it is a composition test, not simulation-level AD qualification. Native optional absent-density extension is checked independently.",
       "evidence": [
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck"
+          ],
+          "require_precision": "float64",
+          "scope": "Six actual FP64 native reverse/forward gradchecks per device, dimensions 1/2/3 and raw/corrected gates."
+        },
         {
           "tier": "toy",
           "backends": [
@@ -1713,11 +1732,68 @@
             "cuda"
           ],
           "modes": [
-            "primal"
+            "primal",
+            "backward",
+            "vjp"
           ],
           "tests": [
-            "frontend:tests/test_nativeBoundaryOperators.py"
+            "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeMdbcContract.py::test_direction_support_and_calibration",
+            "frontend:tests/test_nativeMdbcContract.py::test_contact_boundaries_and_zero_gate_derivatives",
+            "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie",
+            "frontend:tests/test_nativeMdbcContract.py::test_shared_particle_velocity_and_offset_roles",
+            "frontend:tests/test_nativeMdbcContract.py::test_public_post_step_impulse_composition"
           ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMdbcContract.py::test_all_kernel_gate_primal_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+            "frontend:tests/test_nativeMdbcContract.py::test_exact_lower_contact_clamp_tie"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMdbcContract.py::test_independent_reflection_equation_and_actual_gradcheck",
+            "frontend:tests/test_nativeMdbcContract.py::test_sparse_strided_determinism_zero_and_metadata_guards",
+            "frontend:tests/test_nativeMdbcContract.py::test_search_inference_empty_and_first_order_scope",
+            "frontend:tests/test_nativeMdbcContract.py::test_empty_population_and_zero_reverse",
+            "frontend:tests/test_nativeMdbcContract.py::test_native_unused_density_can_be_absent"
+          ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
         }
       ],
       "expand_files": true
