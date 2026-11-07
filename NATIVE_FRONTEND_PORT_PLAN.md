@@ -1,3 +1,10 @@
+## Active test selection checkpoint — 7 November 2026
+
+[Focused workflow and commands](docs/native_test_selection.md): sum 53 routine /
+472 owner / 1,333 exhaustive; polynomial 39 / 91 / 179 collected per process.
+GPU FP64 routine validation **53/53 passes**, 21.695 s. No large numerical
+suite rerun; previous evidence retained. **NEXT: Liu, then MDBC.**
+
 # Native frontend operators: session handoff
 
 **Fresh-session entry:** read [the concise handoff](NATIVE_FRONTEND_PORT_HANDOFF.md).

@@ -1,0 +1,108 @@
+# Native frontend: focused test selection
+
+7 November 2026. Run in the existing frontend operator worktree. This is the
+maintained checkpoint workflow, not a change to repository-wide pytest defaults.
+No tests or tolerances were removed. Completed evidence remains authoritative
+when an owner and its relevant dependencies are unchanged.
+
+## Commands and collected counts
+
+Use `R=/tmp/warpsph-sum-python-r2.sh` (or a fresh-cache successor when rebuilding).
+The wrapper is a local runtime convenience, not a dependency of the selector.
+Ordinary pytest and any correctly configured supported runtime also work.
+
+```sh
+export WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64
+R=/tmp/warpsph-sum-python-r2.sh
+bash "$R" scripts/testing/native_checks.py --owner sum --tier routine -q
+bash "$R" scripts/testing/native_checks.py --owner sum --tier owner -q
+# Only when explicitly qualifying the full kernel/support/dimension cross-product:
+bash "$R" scripts/testing/native_checks.py --owner sum --tier exhaustive -q
+# Inspect without executing; optionally preserve exact IDs outside the checkout:
+bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-only -q --manifest /tmp/sum-owner.txt
+```
+
+| Selection (one device / precision process) | Routine | Owner closeout | Exhaustive, opt-in |
+| --- | ---: | ---: | ---: |
+| Sum owner + reference parity + accepted color-field integration | 53 | 472 | 1,333 |
+| Core polynomial assembly + its legacy owner tests | 39 | 91 | 179 |
+
+Counts include collected CUDA-only cases (CPU runs skip them) and precision
+requirements. These are collected counts, not inferred pass counts. Collection
+was FP64 CPU; GPU routine collected the same 53 and **53 passed, zero skips,
+21.695 seconds**. That single representative numerical validation qualifies the
+selection change; no owner or exhaustive numerical rerun was performed.
+
+Core command, from `/tmp/warpsph-native-frontend-core`:
+
+```sh
+F=/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH
+bash "$R" "$F/scripts/testing/native_checks.py" --layer core --owner polyfit --tier routine --suite torch --device cpu -q
+# --tier owner or --tier exhaustive; --collect-only to inspect either.
+```
+
+Other core owners: density, interpolate, gradient, divergence, curl, laplacian,
+covariance, density_block, crk_volume, crk_moments, crk_density. The seven
+classical SPH owners include their explicit-product contracts; density pipeline
+and polynomial tests include their owning compositions. Liu and MDBC gain
+selections when their maintained contract files land. Add directly affected
+integration nodes to their owner map as dependencies are changed. Do not append
+all previous owners simply because they were completed earlier.
+
+## Selection semantics and escalation
+
+Every function in the affected owner files remains represented, including
+actual finite-difference gradchecks, scalar-loss and weighted cotangent checks,
+JVP products, topology/metadata guards, determinism, sparse/strided/empty and
+boundary tests, and GPU capture/replay. Routine uses a baseline and independent
+axis variations (first/last, plus middle kernel/dtype); owner closeout uses a
+deterministic covering selection of every level and every valid pair of levels.
+The latter is larger than tens for sum because all kernel × singular separation
+and kernel × dimension pairs still require checks. Full independent-axis
+Cartesian interactions remain available under exhaustive. Exact node manifests
+are deterministic in collection order and can be archived with results.
+
+* An isolated adapter or module-kernel edit: run the affected routine owner on
+  the development device/precision. Close the operator with its owner selection
+  on CPU/CUDA in FP64 (actual gradchecks), plus focused FP32 owner checks for
+  arithmetic-sensitive paths. Only changed numerical results earn new badges.
+* Shared radial kernels, CRK correction, traversal, topology/transpose, AD
+  primitives or public dispatch: include the directly dependent owner selections
+  and their relevant capture/determinism/boundary checks. Run opt-in exhaustive
+  sweeps for changed shared math/branch semantics or a release qualification.
+  Select supported devices/precisions explicitly, in separate processes.
+* Build/loader/ABI changes: add packaging/build smoke checks. Solve/controller
+  changes: add full-rank/singular solve and affected accepted-step integration.
+* Documentation or capability-matrix-only edits: generator `--check`, nine
+  standard-library matrix unit tests and `git diff --check`; no numerical rerun.
+
+For narrower iteration, normal pytest node IDs remain available. A collected
+covering selection is not a universal mathematical coverage guarantee: add a
+specific regression for a discovered coupled branch instead of relaxing a
+comparison. Missing or changed contract files fail selection rather than
+silently claiming coverage.
+
+## Archived audit (no large suite executed)
+
+`/tmp/run_covariance_explicit_final_r6.py` explicitly selected 29 regression
+paths. `/tmp/run_polyfit_final_r1.py` imported that list and appended CRK moments,
+CRK density, polynomial owners and an owned-row integration. The archived CPU
+JUnit contains **13,107 collected / 12,597 passed / 510 skipped**; GPU contains
+**13,195 collected / 12,686 passed / 509 skipped**. Together 25,283 passes checked
+many unchanged owners. Largest CPU repetitions: corrected_remaining 3,348,
+corrected_primal 1,908, laplacian_explicit 1,616, field_linearization 1,205.
+The broad audit was campaign scope, not a pytest default.
+
+`/tmp/run_sum_cpu_final_r2.py` already omitted the broad core regression but
+repeated twelve frontend integration files in both precisions. Its reference
+suite includes kernel × 3 dimensions × CRK flag × 8 separations, and kernel ×
+dimension × rank, along with a separate all-kernel gradcheck. Native owner
+checks separately span support × dimension × rank and dtype × packed shape.
+The new sum map includes only its owner, reference contracts and accepted sum
+simulation: core covariance/CRK/etc. retain their prior qualification when
+unchanged. Shared changes trigger the dependency rule above.
+
+Evidence: `native-frontend-test-selection-20261107-r1` under the external core
+experiments root, containing the raw validation, node manifests, audit summaries,
+source pins/hashes and selector snapshot. Earlier archives were read, preserved
+and not rewritten. The core source checkpoint remains 1ee8d54.

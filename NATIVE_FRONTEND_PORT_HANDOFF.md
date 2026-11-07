@@ -3,9 +3,15 @@
 Updated 7 November 2026. Start here, then consult the detailed
 [port plan](NATIVE_FRONTEND_PORT_PLAN.md) and [plan index](PLANS.md).
 
-## FIRST: reduce the test footprint
+## Test footprint — completed 7 November 2026
 
-The user explicitly requires the fresh session to start by reducing tests run
+Completed: maintained [focused selections](docs/native_test_selection.md) collect
+53 sum routine / 472 owner / 1,333 exhaustive and 39 polynomial routine /
+91 owner / 179 exhaustive cases per device/precision. The reduced GPU FP64
+sum routine passed **53/53**, zero skips, in 21.695 seconds. Exhaustive suites
+were only collected, never executed. Prior archives remain unchanged.
+
+Original task, retained for audit: the user explicitly required reducing tests run
 on every check. **Do this before implementing Liu/MDBC or another operator.**
 More than 26,000 tests per checkpoint is excessive. The polynomial checkpoint
 alone repeated 12,597 CPU and 12,686 GPU core regression cases, in addition to
@@ -47,8 +53,8 @@ Capability badges describe the checks actually performed, not the size of a run.
 | CRK volume, moments and density preparation | Complete | Preparation-chain AD qualified; inherited full-factor capture limitation is explicit. |
 | Polynomial moments / RHS | Complete | Assembly and product reverse qualified; full-fit capture inherits shared constructor/Torch limits. |
 | General sum | Just completed | Field reverse, native dual/tangent reverse, source-gate semantics, six captures and accepted color-field dam-break controls pass. |
-| Test selection | **NEXT — first task** | Replace repeated broad qualification with focused default selections and opt-in exhaustive sweeps. |
-| Liu, then MDBC | Queued after test selection | Finish one operator's primal, backward/VJP and JVP with meaningful focused checks before moving on. |
+| Test selection | Complete | Maintained routine/owner/exhaustive runner, archived count audit, 53/53 representative GPU checks pass; see focused selection document. |
+| Liu, then MDBC | **NEXT — Liu first** | Finish one operator's primal, backward/VJP and JVP with meaningful focused checks before moving on. |
 
 **Foundations: 13/13 complete; zero native core partial rows.** The wider
 frontend still has 42 rows missing native AD. See the categorized

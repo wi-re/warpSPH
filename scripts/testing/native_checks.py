@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Focused native owner contracts. Full Cartesian qualification is explicit.
+
+No runtime imports until pytest starts. Run from the owning checkout; see
+ docs/native_test_selection.md. This runner does not change repository defaults.
+"""
+import argparse
+from collections import defaultdict
+from itertools import combinations
+from pathlib import Path
+
+FRONTEND = {
+    'sum': ['tests/test_nativeSumContract.py', 'tests/test_sumReferenceContract.py',
+            'tests/test_nativeSumSimulation.py'],
+    'liu': ['tests/test_nativeLiuContract.py', 'tests/test_nativeBoundaryOperators.py'],
+    'mdbc': ['tests/test_nativeMdbcContract.py', 'tests/test_nativeBoundaryOperators.py'],
+}
+CORE = {
+    owner: [f'tests/native/torch/test_{owner}_contract.py']
+    for owner in ('density', 'interpolate', 'gradient', 'divergence', 'curl',
+                  'laplacian', 'covariance', 'density_block', 'crk_volume',
+                  'crk_moments', 'crk_density', 'polyfit')
+}
+for owner in ('density', 'interpolate', 'gradient', 'divergence', 'curl', 'laplacian', 'covariance'):
+    CORE[owner].append(f'tests/native/torch/test_{owner}_explicit_contract.py')
+CORE['polyfit'].append('tests/native/torch/test_polyfit.py')
+CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contract.py')
+
+
+def coverage_rows(rows, tier):
+    """Baseline plus changed axes for routine; all pairs for owner closeout.
+
+    Always retain each test function. Routine varies each axis to its last value
+    (kernel/dtype to its middle value too). Owner covers every value and every
+    valid pair, including branch interactions, without the full Cartesian set.
+    Work on actual callspecs so dependent parametrization remains valid.
+    """
+    if len(rows) < 2:
+        return rows
+    params = [getattr(item, 'callspec', None) for item in rows]
+    names = list(params[0].params) if params[0] else []
+    values = [{name: repr(p.params[name]) for name in names} for p in params]
+    levels = {name: list(dict.fromkeys(v[name] for v in values)) for name in names}
+    wanted = set()
+    if tier == 'routine':
+        for name in names:
+            chosen = [levels[name][0], levels[name][-1]]
+            if name in ('kernel', 'dtype'):
+                chosen.append(levels[name][len(levels[name]) // 2])
+            wanted.update(((name, value),) for value in chosen)
+    else:
+        for v in values:
+            wanted.update(((name, v[name]),) for name in names)
+            wanted.update(tuple((name, v[name]) for name in pair)
+                          for pair in combinations(names, 2))
+    def covered(v):
+        return {token for token in wanted if all(v[name] == value for name, value in token)}
+    if tier == 'routine':
+        selected = {0}
+        for token in sorted(wanted):
+            name, value = token[0]
+            candidates = [i for i, v in enumerate(values) if v[name] == value]
+            selected.add(min(candidates, key=lambda i: sum(values[i][k] != values[0][k] for k in names)))
+        return [rows[i] for i in sorted(selected)]
+    selected = [0]
+    wanted -= covered(values[0])
+    while wanted:
+        # Tie-breaking by collection order makes the manifest reproducible.
+        index = max(range(len(rows)), key=lambda i: len(covered(values[i])))
+        hits = covered(values[index])
+        if not hits:
+            raise RuntimeError('Uncovered parameter contract')
+        selected.append(index)
+        wanted -= hits
+    return [rows[i] for i in sorted(set(selected))]
+
+
+class Selection:
+    def __init__(self, tier, manifest):
+        self.tier, self.manifest = tier, manifest
+
+    def pytest_collection_modifyitems(self, config, items):
+        if self.tier != 'exhaustive':
+            groups = defaultdict(list)
+            for item in items:
+                groups[(str(item.path), item.originalname or item.name)].append(item)
+            keep = {id(x) for group in groups.values() for x in coverage_rows(group, self.tier)}
+            dropped = [x for x in items if id(x) not in keep]
+            items[:] = [x for x in items if id(x) in keep]
+            config.hook.pytest_deselected(items=dropped)
+        if self.manifest:
+            Path(self.manifest).write_text('\n'.join(x.nodeid for x in items) + '\n')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--layer', choices=('frontend', 'core'), default='frontend')
+    parser.add_argument('--owner', required=True)
+    parser.add_argument('--tier', choices=('routine', 'owner', 'exhaustive'), default='routine')
+    parser.add_argument('--manifest', help='Write selected node IDs outside the checkout')
+    args, extra = parser.parse_known_args()
+    owners = FRONTEND if args.layer == 'frontend' else CORE
+    if args.owner not in owners:
+        parser.error('Unknown owner; choose from ' + ', '.join(owners))
+    paths = owners[args.owner]
+    if any(not Path(p.split('::')[0]).is_file() for p in paths):
+        parser.error('Owner tests missing; run in the owning checkout after its contracts exist')
+    import pytest
+    return pytest.main([*paths, *extra], plugins=[Selection(args.tier, args.manifest)])
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
