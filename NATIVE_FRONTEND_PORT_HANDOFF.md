@@ -64,16 +64,17 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Artificial-viscosity acceleration | Complete | FP64 owner CPU365+6 CUDA skips/GPU371 plus ten extra CPU branch checks. FP32 routine CPU81+8 skips/GPU84+5 FP64 skips. Twelve gradchecks/device, six captures, velocity feedback and accepted Sod stages qualify. |
 | Conjugate viscous heating | Complete | FP64 CPU368+6 CUDA skips/GPU374; FP32 routine CPU84+8 skips/GPU87+5 FP64 skips. Twelve gradchecks/device, six captures, unused-energy/overflow controls, feedback and accepted Sod stages qualify. |
 | CompSPH force / gather predictor | Complete | FP64 unique CPU293+6 skips/GPU299; FP32 routine CPU75+8 skips/GPU78+5 skips. Twelve gradchecks/device, six captures, feedback and accepted Sod stages pass. |
-| CompSPH standalone raw heating | **NEXT** | Close configured-support products, then direct compatible work; Wadsley diagnostics retain inherited primal-only scope. |
+| CompSPH standalone raw heating | Complete | FP64 CPU310+3 skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 skips. Twelve gradchecks/device, three captures and lane replay qualify. |
+| CompSPH direct compatible work | **NEXT** | Close mutable accumulation and reduction products; Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 29 grouped frontend rows still have incomplete native AD (29 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 28 grouped frontend rows still have incomplete native AD (28 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
 native JVP differentiates the inactive piecewise map as zero.
 
 Implementation checkpoints: Liu **6890829**, MDBC **10b63c5**, correction moment
-**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**. Mean-limiter evidence is
+**2e10732**, mean pair limiter **2361c9b**, Godunov force/work **cfa54ff**, shock signal speed **12e650b**, Read–Hayfield maximum **590bed6**, entropy **fef88a9**, delta density **443d359**, delta viscosity **1a5ba94**, conductivity **6009626**, artificial viscosity **b8595f2**, conjugate heating **fedd4c0**, CompSPH force **f11e43c**, standalone heating **a87146f**. Mean-limiter evidence is
 `native-frontend-reconstruction-phi-ad-20261107-r1`; its focused selection is
 31 routine / 120 owner / 176 exhaustive (collected only). Completed evidence
 archives retain final results, exact selections, source/library hashes, wrappers,
@@ -85,7 +86,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `f11e43c` (CompSPH-force implementation); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `a87146f` (CompSPH-heating implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `1ee8d54` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -159,36 +160,39 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — CompSPH force/predictor complete, 7 November 2026
+## Active operator checkpoint — CompSPH standalone heating complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Earlier operators through conjugate heating | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
-| CompSPH force / gather predictor | Complete | FP64 unique CPU293+6 CUDA skips/GPU299; FP32 routine CPU75+8 skips/GPU78+5 FP64 skips. Twelve actual gradchecks/device and six retained/unretained captures pass. |
-| Physical / singular contracts | Complete | Mean force and gather predictor, both Pi density corrections, unused volume fallback and mandatory unused energies preserve reference behavior. Fifteen laws, six singular Riemann solvers, all kernels/supports and correction roles qualify. |
-| Composition / affected consumers | Complete | Public force/predictor feedback, three accepted Sod stages, direct-work replay and owned-chunk primal controls pass. |
-| CompSPH standalone raw heating | **NEXT** | Close its configured-support gradient, reverse and JVP; direct compatible work follows. |
+| Earlier operators through CompSPH force/predictor | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| CompSPH standalone raw heating | Complete | FP64 CPU310+3 CUDA skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device and three captures pass. |
+| Configured supports / pressure ownership | Complete | All six supports, fifteen Pi laws and six Riemann solvers qualify. Per-reference-lane query-pressure reverse preserves empty-lane singular replay; eight explicit CUDA lane/snapshot checks pass. |
+| Composition / affected consumers | Complete | Public state adapter, pressure feedback, Gather predictor equality, three substituted-predictor Sod stages and owned-row primals pass. Four force AD samples/device pass. |
+| CompSPH direct compatible work | **NEXT** | Close direct recomputed work products, keeping mutable work accumulation and final reduction contracts explicit. |
 
-Implementation **f11e43c**, evidence `native-frontend-comp-force-ad-20261107-r1`.
-Selection **83 routine /299 owner /315 exhaustive**; exhaustive collected only.
-Successful run unions exactly match the final manifests. FP64 actually executes
-311 cases/device including12 repeated strengthened singular checks. FP32 CPU
-executes91 cases including8 repeats; GPU executes83 unique cases.
+Implementation **a87146f**, evidence `native-frontend-comp-heating-ad-20261107-r1`.
+Selection **84 routine /313 owner /341 exhaustive**; exhaustive collected only.
+Final successful unions exactly match the manifests, with no repeated cases.
+Exploratory r1/r2 selections, extra Riemann probes and failed singular checks are
+retained separately and are not counted as final selection results.
 
-One cancelling FP32 Adhesion reference-support VJP needs an independent90-digit
-arithmetic interval, checked against the signed FP64 result and a dropped-gradient
-negative control. Global ordinary tolerances are unchanged. The archive retains
-the frozen failing fixture and probes. CUDA Trace4096 allocations exhausted
-memory in concurrent probes and a mixed-precision process; serial isolated
-Adhesion and remaining routine pass. Run heavy GPU checks serially and keep
-that conditioned test in a fresh process. No unrelated GPU process was stopped.
+Query pressure is evaluated outside each reference lane's neighbor loop. CPU
+uses one lane; CUDA inherits the original operator's default32 or explicit
+process override. Native pair traces accumulate pressure bars by the same
+contiguous slices, then reverse every lane aggregate, including empty lanes.
+The forward snapshot freezes this policy through backward and capture. A row-only
+prototype passed CPU but missed CUDA NaNs from empty-lane zero adjoints. Both
+prototypes, independent minimal Warp probes and final source/library hashes are
+archived. Smooth formulas and ordinary tolerances are unchanged.
 
-Supplied CSR adjacency is inherited; no implicit-grid route is claimed. Energies
-and reference CRK are validated/saved but unread. Retained unwritten pair slots
-and unretained scratch remain uninitialized primal with zero derivative products.
-Native reverse is detached first-order, and classic-forward differentiates the
-selected map. General higher/functional products, shared row-chunk AD/capture,
-standalone raw-heating/direct-work AD and simulation AD are not inferred.
+Mandatory energies and reference CRK remain unread. Finite reference Omega has
+zero products, but its unused pressure expression retains singular reverse
+categories. Supplied CSR adjacency is inherited. Twelve actual FP64 numerical
+checks include Scatter aliases. Three accepted Sod stages explicitly substitute
+standalone Gather heating for the combined force predictor; the standard scheme
+uses the combined predictor. Native reverse is detached first-order, and classic
+forward is a selected-map extension. General higher/functional products, shared
+row-chunk AD/capture, direct-work AD and simulation AD are not inferred.
 
-**29 grouped frontend rows still have incomplete native AD:29 missing, zero
-partial.** Continue remaining CompSPH consumers one operator at a time.
+**28 grouped frontend rows still have incomplete native AD:28 missing, zero
+partial.** Continue CompSPH direct compatible work next.

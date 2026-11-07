@@ -1,3 +1,40 @@
+## Active operator checkpoint — CompSPH standalone heating complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Earlier operators through CompSPH force/predictor | Complete | Prior evidence retained; core unchanged at 1ee8d54. |
+| CompSPH standalone raw heating | Complete | FP64 CPU310+3 CUDA skips/GPU313; FP32 routine CPU77+7 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device and three captures pass. |
+| Configured supports / pressure ownership | Complete | All six supports, fifteen Pi laws and six Riemann solvers qualify. Per-reference-lane query-pressure reverse preserves empty-lane singular replay; eight explicit CUDA lane/snapshot checks pass. |
+| Composition / affected consumers | Complete | Public state adapter, pressure feedback, Gather predictor equality, three substituted-predictor Sod stages and owned-row primals pass. Four force AD samples/device pass. |
+| CompSPH direct compatible work | **NEXT** | Close direct recomputed work products, keeping mutable work accumulation and final reduction contracts explicit. |
+
+Implementation **a87146f**, evidence `native-frontend-comp-heating-ad-20261107-r1`.
+Selection **84 routine /313 owner /341 exhaustive**; exhaustive collected only.
+Final successful unions exactly match the manifests, with no repeated cases.
+Exploratory r1/r2 selections, extra Riemann probes and failed singular checks are
+retained separately and are not counted as final selection results.
+
+Query pressure is evaluated outside each reference lane's neighbor loop. CPU
+uses one lane; CUDA inherits the original operator's default32 or explicit
+process override. Native pair traces accumulate pressure bars by the same
+contiguous slices, then reverse every lane aggregate, including empty lanes.
+The forward snapshot freezes this policy through backward and capture. A row-only
+prototype passed CPU but missed CUDA NaNs from empty-lane zero adjoints. Both
+prototypes, independent minimal Warp probes and final source/library hashes are
+archived. Smooth formulas and ordinary tolerances are unchanged.
+
+Mandatory energies and reference CRK remain unread. Finite reference Omega has
+zero products, but its unused pressure expression retains singular reverse
+categories. Supplied CSR adjacency is inherited. Twelve actual FP64 numerical
+checks include Scatter aliases. Three accepted Sod stages explicitly substitute
+standalone Gather heating for the combined force predictor; the standard scheme
+uses the combined predictor. Native reverse is detached first-order, and classic
+forward is a selected-map extension. General higher/functional products, shared
+row-chunk AD/capture, direct-work AD and simulation AD are not inferred.
+
+**28 grouped frontend rows still have incomplete native AD:28 missing, zero
+partial.** Continue CompSPH direct compatible work next.
+
 ## Active operator checkpoint — CompSPH force/predictor complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |

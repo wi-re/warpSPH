@@ -283,3 +283,21 @@ independent90-digit arithmetic interval and a signed FP64 control. Mixed FP32/
 FP64 Trace4096 allocations in a large process can exhaust CUDA memory. Failed
 runs are retained, never counted as passes. Evidence:
 `native-frontend-comp-force-ad-20261107-r1`. Standalone raw heating is NEXT.
+
+
+CompSPH standalone heating (`--owner comp_heating`) collects84 routine /313
+owner /341 exhaustive cases; exhaustive collected only. Final successful unions
+match the manifests without repeats: FP64 CPU310+3 CUDA skips/GPU313; FP32
+routine CPU77+7 skips/GPU79+5 FP64 skips. Twelve actual gradchecks/device include
+Scatter aliases; three captures pass. Query-pressure reverse preserves the
+reference contiguous lane slices, including empty lanes. Eight explicit CUDA
+lane-policy and forward-snapshot checks pass. CPU retains one reference lane.
+All supports, fifteen Pi laws, six Riemann solvers, unused/singular arithmetic,
+public state/pressure feedback and owned-row primals qualify. Accepted-stage
+coverage explicitly substitutes standalone Gather heating for the force
+predictor in three Sod steps; the standard scheme invokes the combined
+predictor. Four affected force AD samples/device pass. Exploratory prototype
+runs and extra Riemann combinations remain archived separately, not included
+in final counts. Use `/tmp/warpsph-compheat-python-r3.sh`. Heavy GPU numerical
+checks remain serial. Evidence: `native-frontend-comp-heating-ad-20261107-r1`.
+Direct compatible work is NEXT.
