@@ -97230,6 +97230,2456 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "rhvmax-owner-cpu-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "d26994c34bd4cbde9b518afae8f2ec8ef6fb13412405a00e79578dd4435e22f0",
+      "totals": {
+        "passed": 75,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_nan_first_winner_matches_reference_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fallback_sound_identity_and_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmaxSimulation.py::test_native_rhvmax_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-owner-cuda-r1",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "85fddd398ccb2b2a4e879d9c82429829cb342375fb4a378b44b6d72c034dd17e",
+      "totals": {
+        "passed": 81,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_nan_first_winner_matches_reference_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fallback_sound_identity_and_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmaxSimulation.py::test_native_rhvmax_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-routine-cpu32-r2",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "267b0dc6aa16c9994b05ec2c8d96d164fa694334a21e4649edebba29a471c30c",
+      "totals": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_nan_first_winner_matches_reference_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fallback_sound_identity_and_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmaxSimulation.py::test_native_rhvmax_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-routine-cuda32-r2",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "6a6e672226a9f9d47caf0233f6c4aa12b8384b1d63de4132a785eb533d6a7c4a",
+      "totals": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_support_policies_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_kernel_parameter_independence[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[negative]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[receding]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[masked]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[self_outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[inside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_first_found_and_fallback_branches[near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_nan_first_winner_matches_reference_categories",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_sparse_strided_deterministic_and_metadata[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fixed_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_grid_cell_first_nan_does_not_flatten_global_winner",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmax.py::test_fallback_sound_identity_and_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeReadHayfieldVmaxSimulation.py::test_native_rhvmax_accepted_read_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-vsig-dependent-cpu-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "269df63bc88bc233f77a8ef819aa96afc6ec0e7c33863c557f5e7f0d9b5fda0a",
+      "totals": {
+        "passed": 33,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_winner_ties_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_winner_ties_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kind_masks_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kind_masks_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_nan_loser_reference_zero_adjoint_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_state_field_fallback_and_unused_correction_zeros",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigSimulation.py::test_native_vsig_accepted_cullen_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_default_sound_and_explicit_derivative_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-vsig-dependent-cuda32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "2238c959e57027ae1d1cef4c8958a235ae890778409e01b69e95ab5276306a18",
+      "totals": {
+        "passed": 33,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_scalar_weighted_reverse_jvp_and_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_support_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kernel_parameter_does_not_change_signal_formula[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_winner_ties_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_winner_ties_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kind_masks_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_kind_masks_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_public_cullen_terms_reverse_and_jvp_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_nan_loser_reference_zero_adjoint_replay",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_state_field_fallback_and_unused_correction_zeros",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_empty_populations_have_zero_products",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigSimulation.py::test_native_vsig_accepted_cullen_sod_stages",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_matrix_signal_and_entropy_warp_parity[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_owned_rows_preserve_global_self_identity_and_maximum[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShockOperators.py::test_default_sound_and_explicit_derivative_contract",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "rhvmax-grid-dependents-cuda-r1",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-rhvmax-ad-20261107-r1/receipt.json",
+      "source_commit": "590bed6feaa7fc49b999553f1f3ba11aeaa71cf6",
+      "junit_sha256": "876d3597c33ba3411900521bea70bfa99b7c7579face3831e8269c90730d5a5a",
+      "totals": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeVsigContract.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeGodunovAD.py::test_capture_force_work_reverse_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeLiuContract.py::test_borrowed_grid_reverse_and_jvp_match_fixed_csr",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeOwenMomentsAD.py::test_vjp_jvp_stream_capture_replay_and_actual_dispatch[False]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeOwenMomentsAD.py::test_vjp_jvp_stream_capture_replay_and_actual_dispatch[True]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

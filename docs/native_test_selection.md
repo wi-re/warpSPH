@@ -32,6 +32,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Mean pair limiter + public composition + affected dissipation primals | 31 | 120 | 176 |
 | Godunov force/work + reconstruction/star helpers + affected primals/stages | 63 | 265 | 337 |
 | Shock signal speed + Cullen composition/stages + affected primals | 36 | 87 | 93 |
+| Read–Hayfield maximum + related primals / accepted stages | 40 | 81 | 81 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -145,3 +146,13 @@ unchanged. Six captures and public Cullen AD/stage composition qualify. Fifteen
 related grid/capture checks pass separately; fixed grid construction is frozen
 before capture, with an unrelated retained-graph Torch failure probe archived.
 Evidence `native-frontend-vsig-ad-20261107-r1`; exhaustive 93 collected only.
+
+Read–Hayfield maximum (`--owner rhvmax`) is complete as an operator, while the
+shared source row remains partial until entropy AD closes. FP64 CPU 75 + 6 CUDA
+skips / GPU 81; FP32 routine CPU 34 + 6 skips / GPU 37 + 3 FP64-only skips.
+Routine keeps all 12 first-found/fallback cases. Owner equals the collected
+exhaustive set here because each test has at most two axes; no separate repeat
+of that tier was performed. Shared-grid exposure adds one cell-group callback;
+15 related captures/grid controls and the affected signal routine (CPU FP64 /
+GPU FP32) pass. Evidence `native-frontend-rhvmax-ad-20261107-r1` retains the initial
+alias-fixture failure and independent 90-digit cancellation controls.

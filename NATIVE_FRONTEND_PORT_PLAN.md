@@ -1,3 +1,32 @@
+## Active operator checkpoint — Read–Hayfield maximum complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through Monaghan signal speed | Complete | Earlier qualification retained; core remains 1ee8d54. |
+| Read–Hayfield maximum signal speed | Complete | Native first-order reverse/JVP. FP64 CPU 75 + 6 CUDA skips / GPU 81; FP32 routine CPU 34 + 6 skips / GPU 37 + 3 FP64 skips. Six actual gradchecks/device, all support/kernel inputs, strict first-found and differentiable fallback, cell-group NaN policy, six captures and accepted Read-Sod stages pass. |
+| Shared/dependent checks | Complete | Monaghan signal routine CPU 33 + 3 skips / FP32 GPU 33 + 3 skips; 15 grid/capture checks pass after exposing cell groups. |
+| Read–Hayfield entropy dissipation | **NEXT** | Close entropy pair reverse/JVP, then full Read–Hayfield target/relaxation/dissipation AD composition. |
+| Remaining shock/switch operators | Queued | Continue individual supported contracts. |
+
+Implementation **590bed6**, evidence `native-frontend-rhvmax-ad-20261107-r1`.
+Selection **40 routine / 81 owner / 81 exhaustive**: the owner already covers
+every current case because each test has at most two axes; no separate exhaustive
+repeat was run. Routine retains all 12 first-found/fallback policy cases.
+A first cell-local NaN can suppress later candidates in that cell without
+replacing an earlier global finite winner: native traversal preserves those
+cell groups. Ordinary reverse retains zero-adjoint replay and reference NaN/Inf
+categories; native JVP remains a first-order extension. The independent 90-digit
+alias bound is shared with signal speed without changing its default equations.
+The initial failed alias gradcheck is retained: separate leaves shared storage,
+so numerical perturbations changed an unused argument. Test inputs now clone
+storage while the public call deliberately retains the intended query/reference
+aliases. No higher/functional or shared row-chunk AD/capture claim.
+
+**36 grouped frontend rows still have incomplete native AD: 35 missing and one
+partial.** The exact Read–Hayfield source row is deliberately partial because it
+contains the completed maximum and the still-forward-only entropy operator.
+Accepted stages are primal evidence; full switch AD is not yet claimed.
+
 ## Active operator checkpoint — shock signal speed complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
