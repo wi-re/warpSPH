@@ -9529,6 +9529,157 @@
           "scope": "Force dispatch in three actual accepted Inutsuka Sod steps; 1/2/4-owned-row primal controls; no simulation AD."
         }
       ]
+    },
+    {
+      "id": "frontend.surface.cover",
+      "repository": "frontend",
+      "category": "Surface detection",
+      "name": "Barecasco cover vector",
+      "patterns": [
+        "modules/surfaceDetection/wp_barecascoCover.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_cover_ad.py",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_cover.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_cover.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_cover.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached native first-order reverse matches Warp. Classic-forward is a native stable selected-normalization extension; inherited floating reverse cancellation is not required to be its exact transpose at pathological radial tiny-distance seeds. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
+      "notes": "Geometric raw cover uses inclusive support, global self exclusion and kind masks; kernel, normalization, CRK, density and volume values are ignored. Grouped vector/scalar division reverse and a private CPU rounding trace retain Warp arithmetic. Native forward avoids squaring the 1e-30 floor in FP32. Strict native/Warp reverse comparisons include coincident, floor, cutoff, nonfinite and zero-adjoint categories; no tolerance relaxation. Independent reverse equations qualify 2D/3D, while 1D sign-map arithmetic retains inherited rounding residuals. Nine actual reverse/forward gradchecks/device, six captures, supplied/implicit frozen grids, sparse widths/strides, aliases, topology/version guards, direct owned-row products, 1/2/4-owned-row primal, normalized composition/zero-cover floor and three accepted analytic-wall delta-SPH dam-break steps qualify.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_wendland_calibration_is_ignored",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse"
+          ],
+          "scope": "All kernel/support/direction policies; independent positive geometry equations and strict reference reverse, including pathological arithmetic."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck"
+          ],
+          "scope": "Nine actual FP64 reverse/forward checks/device, including normalized composition. Native forward extension.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp"
+          ],
+          "scope": "Stable selected-map native classic forward; tiny radial forward verified with a closed-form projection/floor oracle instead of cancellation-dominated reference reverse transpose."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_frozen_grid_candidate_omissions",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_ignored_metadata_and_efficient_zero_seed",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_saved_geometry_version_and_mixed_product_guard",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceCoverAD.py::test_zero_cover_normal_floor_retains_reference_reverse"
+          ],
+          "scope": "Frozen-grid omissions, direct global row addressing, zero seeds, unused NaNs, lifecycle and normalized/zero-cover reverse. Shared chunk differentiation/capture remains unclaimed."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras"
+          ],
+          "scope": "1/2/4-owned-row public primal and affected family controls."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps"
+          ],
+          "scope": "Three accepted analytic-wall delta-SPH dam-break steps observe the cover pass in every accepted step, CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
+        }
+      ]
     }
   ]
 }

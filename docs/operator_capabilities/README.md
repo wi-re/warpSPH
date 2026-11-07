@@ -101,9 +101,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Shock capturing | frontend / Monaghan signal-speed maximum | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Shock capturing | frontend / Read-Hayfield maximum / entropy pair operators | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Shock capturing | frontend / Wadsley point / neighbor diagnostics | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
+| Surface detection | frontend / Barecasco cover vector | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / barecasco | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / barecascoCone | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Surface detection | frontend / barecascoCover | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / dilate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / maronne | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / nearestSurfaceNormal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `cda83015b4ae3b92a53ec5e2558357db6b0f26cc` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `28c4d30ac97a0be11f51d807c607dbf3193e8d23` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `062b0098f8626eaf281a99abec1a0cf440d11743` at `/tmp/warpsph-native-frontend-core`.
 

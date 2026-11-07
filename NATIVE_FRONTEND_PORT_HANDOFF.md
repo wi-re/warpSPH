@@ -71,9 +71,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | PESPH pressure sums | Complete | FP64 CPU159+6 skips/GPU165; FP32 routine CPU37+8 skips/GPU40+5 skips. Nine gradchecks/device, six captures, both closures and accepted stages pass. |
 | PESPH conservative force / thermal work | Complete | FP64 CPU187+6 skips/GPU193; FP32 routine CPU46+8 skips/GPU49+5 skips. Nine gradchecks/device, six captures, both closures, conservation and accepted stages pass. |
 | PESPH shared pseudoinverse selector | Complete | Core062b009 routes tensor calls using OPERATORS; shared Torch AD/higher retained. |
-| Surface measures / normals | **NEXT** | Qualify continuous products and classify discrete detection/coverage/dilation. Wadsley diagnostics retain inherited primal-only scope. |
+| Barecasco raw cover | Complete | FP64 CPU131+6 skips/GPU137; FP32 routine74+8/77+5 skips. Nine gradchecks/device, six captures and accepted analytic-wall stages pass. |
+| Nearest-surface inherited normal / distance | **NEXT** | Close strict winner/gather products, then two-pass normals and discrete detector/dilation contracts. Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 25 grouped frontend rows still have incomplete native AD (25 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 24 grouped frontend rows still have incomplete native AD (24 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -92,7 +93,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `cda8301` (pseudoinverse-dispatch qualification); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `28c4d30` (surface-cover implementation); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `062b009` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -166,30 +167,37 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — pseudoinverse selector complete, 7 November 2026
+## Active operator checkpoint — surface cover complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Foundations through PESPH neighbor passes | Complete | Prior operator evidence retained. |
-| Shared pseudoinverse tensor selector | Complete | Core062b009, frontendcda8301: native tensor primals follow OPERATORS; inline helpers follow BACKEND. Hybrid M/V and native-only matrix/values keywords retained. |
-| Primal / reverse / JVP / higher | Complete | FP64 native CPU19/GPU21; FP32 routine CPU12+3 skips/GPU14+3 skips. Four actual reverse/forward gradchecks and gradgradchecks/device retain the shared Torch rule. No compiled AD claim. |
-| Compatibility / execution / accepted stages | Complete | Warp routine15/17 plus distinct keyword case/device; native-only three controls/device. Current-stream/capture and no-host-sync pass. Three corrected PESPH steps pass on CPU/CUDA in both precisions with observed compiled dispatch. |
-| Surface measures / normals | **NEXT** | Qualify differentiable measures and normals; classify discrete detection, coverage and dilation before surface-aware consumers. |
+| Foundations through PESPH and pseudoinverse selector | Complete | Prior evidence retained; core remains062b009. |
+| Barecasco raw geometric cover | Complete | Frontend28c4d30. FP64 CPU131+6 CUDA skips/GPU137; FP32 routine CPU74+8 skips/GPU77+5 FP64 skips. Nine actual gradchecks/device and six captures pass. |
+| Geometry / execution / normal composition | Complete | Inclusive support/kind/self gates, unused corrections/calibration, grouped reverse rounding, stable forward floor, aliases, sparse strides, supplied/implicit grid omissions, direct global rows, lifecycle guards and normalized/zero-cover reverse qualify. |
+| Accepted analytic-wall consumer | Complete | Three actual delta-SPH dam-break steps pass on CPU/CUDA in both precisions; every accepted step observes cover dispatch. |
+| Nearest-surface inherited normal and distance | **NEXT** | Close strict first-winner distance/gather products, masks/sentinels and fixed grids. Then two-pass Barecasco normals and discrete detector/dilation classification. |
 
-Evidence `native-frontend-pinv-dispatch-20261107-r1` pins both repositories,
-source/library hashes, isolated wrappers, exact filtered manifests and all raw
-failures. Owner/exhaustive manifests coincide (CPU19/GPU21); all cases ran under
-owner, with no separate exhaustive repeat. Warp/native-only control contexts are
-reported separately. Frontend accepted-stage checks use MonotoneLimited corrected
-reconstruction and require compiled inverse calls in every accepted step. They
-qualify primal dispatch only; tiny A/B fixtures omit video.
+Evidence `native-frontend-surface-cover-ad-20261107-r1`. Selection **82 routine /
+137 owner /143 exhaustive collected only**. Final per-device/precision unions
+match filtered manifests exactly without repeats. CPU AD uses the isolated r3
+CPU cache; CPU stages use GPU-enabled r3 for initialization LUTs. Both library
+sets, reference sources, failures and runtime wrappers are retained.
 
-Tensor dtype follows native float32/64 input; Warp primal retains process dtype.
-Active reverse/JVP and supported higher derivatives retain the shared Torch
-selected-spectral rule, including nonzero discarded eigenvalues. This selector
-repair changes execution wiring, not matrix AD capability states. No tolerances
-were changed. Superseded fixtures and stage invocations with an ignored precision
-environment variable are retained; final stage receipts use warpSPHCore_PRECISION.
+Native reverse retains Warp vector/scalar division ordering and CPU product
+rounding, including tiny radial cancellation and its amplification at a zero-cover
+normalization floor. Native classic forward uses the stable selected normalization
+Jacobian, avoiding FP32 underflow from squaring the1e-30 floor. At pathological
+radial tiny-distance seeds it is checked against an independent projection/floor
+oracle, rather than the floating reverse transpose; Warp has no registered JVP.
+Independent reverse equations qualify2D/3D, while1D sign-map reverse keeps inherited
+floating residuals. Strict native/Warp comparisons keep ordinary tolerances.
 
-**25 grouped frontend AD gaps remain:25 missing, zero partial; core zero partial.**
-Continue surfaces, shifting, pressure, incompressible moments, projection and AC.
+All kernel-law tests use an explicit finite ignored normalization because four
+reference host calibration evaluators cannot call their Warp laws; a real Wendland
+calibration check also passes. Full normalized composition, fixed-grid candidate
+omissions, 1/2/4-owned-row primal and actual analytic-wall stages pass. Tiny A/B
+fixtures omit video. Shared chunk AD/capture, general higher/functional and
+simulation AD remain unclaimed.
+
+**24 grouped frontend AD gaps remain:24 missing, zero partial; core zero partial.**
+Other surface operators retain their existing states until individually qualified.

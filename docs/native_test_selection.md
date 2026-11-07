@@ -422,3 +422,19 @@ filters, correcting the older pre-filter manifest behavior without changing test
 selection. Archive native-frontend-pinv-dispatch-20261107-r1 pins both repositories.
 Set warpSPHCore_PRECISION (not WARPSPH_TEST_PRECISION) for frontend precision.
 Surface measures/normals are NEXT.
+
+
+Surface raw cover (`--owner surface_cover`) collects82 routine /137 owner /143
+exhaustive cases; exhaustive is collected only. FP64 CPU131+6 CUDA skips/GPU137;
+FP32 routine CPU74+8 skips/GPU77+5 FP64 skips. Nine actual gradchecks/device and six
+captures pass. All normalization-floor branches stay in routine because squaring
+the floor underflows FP32. Final unions include one separately added zero-cover
+reverse regression and one accepted-stage check, with exact manifests/no repeats.
+Use r3 CPU-only wrapper for AD with -k 'not accepted'; GPU-enabled r3 wrapper for
+CPU accepted stages and all GPU work. Three analytic-wall delta-SPH dam-break steps
+observe the cover pass on both devices/precisions. Archive
+native-frontend-surface-cover-ad-20261107-r1 retains exact unions and hashes.
+Native reverse matches Warp floating arithmetic; native forward is the stable
+selected normalization extension. Tiny radial forward checks use a closed-form
+projection/floor oracle rather than a cancellation-dominated reverse transpose.
+No tolerance relaxation. Nearest-surface inherited normal/distance is NEXT.

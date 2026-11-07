@@ -165771,6 +165771,3336 @@
       "runtime_backend": "native",
       "operators": "native",
       "selection": "new native-only signature/helper case"
+    },
+    {
+      "id": "surfacecover-ad-owner-cpu64-final-r8",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "0684697faf8c12c90a781375b8c167a94b3ab62b316d22c2c0945bbece49fa46",
+      "totals": {
+        "passed": 129,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_ignored_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-zeronormal-cpu64-r9",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "d5a3c206c904e088b05da0ea30b82cb4bc682d5fce7ae86bb6aab500dc92d3fd",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_zero_cover_normal_floor_retains_reference_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-stage-cpu64-r8",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "712dee74c5185abc9a5c11f829044ac9121676c028efd062460c84e8df657c91",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-ad-routine-cpu32-final-r7",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "9f47465d952c15bd5ad3ec467b432554596b2efdaa80769f30f93f6830817171",
+      "totals": {
+        "passed": 72,
+        "failed": 0,
+        "skipped": 8,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_ignored_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-zeronormal-cpu32-r9",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "49f97c79e7245dc5a400371b85d156ad5e0119eb3dcc01dd15113abbb2793813",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_zero_cover_normal_floor_retains_reference_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-stage-cpu32-r8",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "48a91e6a107419cc8a5cdea4e47885ae520347b2d06919c10d912f6f42ea7d96",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-ad-owner-gpu64-final-r8",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "e30418254ac9c4b69e2d8c9c9662b76cbbf4347e4bd13bbbaeb5a508f2146e81",
+      "totals": {
+        "passed": 135,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[2-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_ignored_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-zeronormal-gpu64-r9",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "1c8f5454a0b290f9fa9e58c9b49cb5280d7fe377fd91c1d66db562af6cf2b5b7",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_zero_cover_normal_floor_retains_reference_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-stage-gpu64-r8",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "ee54857b9d153d769c447430e82f63086c228cce5aaa9412d283398ffd97e208",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-ad-routine-gpu32-final-r8",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "8f9f3db35a22eeba9626777d6964c791b41ee844073ff281f22b10d9d2721cd4",
+      "totals": {
+        "passed": 75,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_scalar_weighted_reverse_jvp_and_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[1-SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_support_modes_and_independent_equation[3-SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_directionality_and_kind_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_kernel_and_calibration_are_ignored[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[1-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[2-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-coincident]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-below_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-at_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-above_floor]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-near]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-outside]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-self]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_boundary_floor_and_nonfinite_reverse[3-inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_ignored_metadata_and_efficient_zero_seed",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_public_normal_composition_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_actual_public_normal_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-zeronormal-gpu32-r9",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "719704e72cd5ae9fae13f7a223635f246ac52d31e8c7fa25e2554e6a94c7ae67",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverAD.py::test_zero_cover_normal_floor_retains_reference_reverse",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "surfacecover-stage-gpu32-r8",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecover-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-cover-ad-20261107-r1/receipt.json",
+      "source_commit": "28c4d30ac97a0be11f51d807c607dbf3193e8d23",
+      "junit_sha256": "63c47fe1f049e85797d2862a4aae13dd7a2ae8cebcfee8bd8bb42d64f093fe04",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

@@ -1,3 +1,38 @@
+## Active operator checkpoint — surface cover complete, 7 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through PESPH and pseudoinverse selector | Complete | Prior evidence retained; core remains062b009. |
+| Barecasco raw geometric cover | Complete | Frontend28c4d30. FP64 CPU131+6 CUDA skips/GPU137; FP32 routine CPU74+8 skips/GPU77+5 FP64 skips. Nine actual gradchecks/device and six captures pass. |
+| Geometry / execution / normal composition | Complete | Inclusive support/kind/self gates, unused corrections/calibration, grouped reverse rounding, stable forward floor, aliases, sparse strides, supplied/implicit grid omissions, direct global rows, lifecycle guards and normalized/zero-cover reverse qualify. |
+| Accepted analytic-wall consumer | Complete | Three actual delta-SPH dam-break steps pass on CPU/CUDA in both precisions; every accepted step observes cover dispatch. |
+| Nearest-surface inherited normal and distance | **NEXT** | Close strict first-winner distance/gather products, masks/sentinels and fixed grids. Then two-pass Barecasco normals and discrete detector/dilation classification. |
+
+Evidence `native-frontend-surface-cover-ad-20261107-r1`. Selection **82 routine /
+137 owner /143 exhaustive collected only**. Final per-device/precision unions
+match filtered manifests exactly without repeats. CPU AD uses the isolated r3
+CPU cache; CPU stages use GPU-enabled r3 for initialization LUTs. Both library
+sets, reference sources, failures and runtime wrappers are retained.
+
+Native reverse retains Warp vector/scalar division ordering and CPU product
+rounding, including tiny radial cancellation and its amplification at a zero-cover
+normalization floor. Native classic forward uses the stable selected normalization
+Jacobian, avoiding FP32 underflow from squaring the1e-30 floor. At pathological
+radial tiny-distance seeds it is checked against an independent projection/floor
+oracle, rather than the floating reverse transpose; Warp has no registered JVP.
+Independent reverse equations qualify2D/3D, while1D sign-map reverse keeps inherited
+floating residuals. Strict native/Warp comparisons keep ordinary tolerances.
+
+All kernel-law tests use an explicit finite ignored normalization because four
+reference host calibration evaluators cannot call their Warp laws; a real Wendland
+calibration check also passes. Full normalized composition, fixed-grid candidate
+omissions, 1/2/4-owned-row primal and actual analytic-wall stages pass. Tiny A/B
+fixtures omit video. Shared chunk AD/capture, general higher/functional and
+simulation AD remain unclaimed.
+
+**24 grouped frontend AD gaps remain:24 missing, zero partial; core zero partial.**
+Other surface operators retain their existing states until individually qualified.
+
 ## Active operator checkpoint — pseudoinverse selector complete, 7 November 2026
 
 | Phase / operator | State | Result / next action |
@@ -722,7 +757,7 @@ Godunov covers reconstructed pair-force and energy assembly.
 | 9 | CompSPH | Acceleration, standalone heating and direct returned-work rate plus completed compatible-energy partition. Ancillary storage and production fallback boundaries remain explicit. | **Complete in qualified first-order scope** |
 | 10 | Godunov | GSPH and Inutsuka Gaussian density plus reconstructed force/work are complete in qualified first-order scope; inherited chunk boundaries remain explicit. | **Complete** |
 | 11 | PESPH | Pressure sums, force/work and shared pseudoinverse dispatch complete in their qualified scopes. | Complete |
-| 12 | Surfaces | Close differentiable surface measures/normals and explicitly classify discrete detection, coverage and dilation decisions before surface-aware consumers. | **NEXT** |
+| 12 | Surfaces | Raw geometric cover complete. Nearest-surface inherited normal/distance NEXT, then two-pass normals and discrete detector/coverage/dilation contracts. | In progress |
 | 13 | Shifting | Close shift velocities, implicit/raw shift products and their surface/reconstruction/limiter composition. Shared linear algebra is owned by the earlier core work. | Queued |
 | 14 | Pressure | Close per-side and surface-aware pressure force products using qualified surface and boundary components. | Queued |
 | 15 | Incompressible moments | Close alpha/wall moments and their wall-pressure composition before composed pressure-projection qualification. | Queued |
