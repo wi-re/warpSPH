@@ -2,11 +2,13 @@
   "cpu": [
     "csrc_workReduction/nt_workReduction_forward.cpp",
     "csrc_balance/nt_balance_forward.cpp",
-    "csrc_accel/nt_comp_forward.cpp"
+    "csrc_accel/nt_comp_forward.cpp",
+    "csrc_accel/nt_comp_products.cpp"
   ],
   "gpu": [
     "csrc_workReduction/nt_workReduction_forward.cu",
     "csrc_balance/nt_balance_forward.cu",
-    "csrc_accel/nt_comp_forward.cu"
+    "csrc_accel/nt_comp_forward.cu",
+    "csrc_accel/nt_comp_products.cu"
   ]
 }

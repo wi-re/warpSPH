@@ -4,6 +4,7 @@
 #include "kernels/regularization.h"
 #include "crk/native/csrc_correction/nt_correction.h"
 #include "util/directionality.h"
+#include "nt_comp_pair.h"
 #include "modules/dissipation/native/csrc_pi/nt_pi.h"
 #include "modules/crk/native/csrc_accel/nt_accel_pair.h"
 namespace sph_native::frontend::comp {
@@ -11,7 +12,6 @@ enum Field{QM,QRHO,RRHO,VOLUME,A,B,GA,GB,L,QOMEGA,ROMEGA,QVEL,RVEL,QCS,RCS,QALPH
 struct Parameters{dissipation::Parameters pi;double gamma,weight,normalization;int mode;int64_t row_start;bool heating,retain,add,reduce;};
 struct Buffers{Tensors fields,outputs;Parameters p;};
 template<class T,int D>struct Query{int64_t index;T rho,h,mass,pressure,omega;crk::Coefficients<T,D,true> correction;};
-template<class T,int D>struct Pair{T pressure[D],viscosity[D],heating=T(0);};
 template<class T,int D>struct Operator{
  RowArgs<T,D> a;const T* f[FIELDS];T *accel,*pressure,*viscosity,*rate,*work;Parameters p;
  using Accumulator=neighborhood::Sums<T,D+1>;
@@ -27,7 +27,7 @@ template<class T,int D>struct Operator{
  }
  SPH_HD Pair<T,D> pair(const Query<T,D>& q,int64_t j)const{
   const auto i=q.index;T dx[D],gi[D],gj[D];const T r=warp_compat::displacement(a,i,j,dx),rhoj=f[RRHO][j],hj=a.rh[j];
-  T ux=T(0),dot=T(0);for(int d=0;d<D;++d)ux+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*dx[d];
+  T ux=T(0);for(int d=0;d<D;++d)ux+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*dx[d];
   dissipation::Pair<T> v{r,ux,q.h,hj,q.rho,rhoj,f[QCS]?f[QCS][i]:T(p.pi.cs),f[RCS]?f[RCS][j]:T(p.pi.cs),
    f[QALPHA]?f[QALPHA][i]:T(1),f[RALPHA]?f[RALPHA][j]:T(1),q.pressure,f[RP]?f[RP][j]:T(0),kernel_scale<T,D>(a.kernel),
    p.pi.correct_xi?packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel):T(1),D,f[QP]!=nullptr};
@@ -41,12 +41,8 @@ template<class T,int D>struct Operator{
    if(f[L])for(int d=0;d<D;++d){gi[d]=T(0);for(int c=0;c<D;++c)gi[d]+=f[L][i*D*D+d*D+c]*raw[c];}
    else for(int d=0;d<D;++d)gi[d]=raw[d];
   }else{gradient(q,dx,r,q.h,gi);gradient(q,dx,r,hj,gj);}
-  const T mu=-ux/(r+T(1e-14)*q.h);
-  for(int d=0;d<D;++d){
-   dot+=(f[RVEL][j*D+d]-f[QVEL][i*D+d])*gi[d];
-   if(p.mode!=2){const T g=T(.5)*(gi[d]+gj[d]);out.pressure[d]=-(pt*g+ptj*g)*a.mass[j];out.viscosity[d]=-T(.5)*(pii*g+pij*g)*volume*mu;}
-  }
-  if(p.heating||p.mode==2)out.heating=-volume*pt*rhoj*dot-T(.5)*volume*pii*mu*dot;
+  const T mu=-ux/(r+T(1e-14)*q.h);T velocity[D];for(int d=0;d<D;++d)velocity[d]=f[RVEL][j*D+d]-f[QVEL][i*D+d];
+  out=comp_flux(pt,ptj,a.mass[j],volume,pii,pij,mu,gi,gj,velocity,p.mode!=2,p.heating||p.mode==2,rhoj);
   return out;
  }
  SPH_HD void interact(const Query<T,D>& q,int64_t j,neighborhood::Neighbor edge,Accumulator& sum)const{

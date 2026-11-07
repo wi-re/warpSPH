@@ -110,7 +110,9 @@ def test_shared_work_retained_replay_energy_and_native_derivatives(monkeypatch):
     torch.testing.assert_close(rate,manual,rtol=2e-15,atol=2e-14)
     torch.testing.assert_close((rate*mass).sum(),-.7*(half*acceleration*mass[:,None]).sum(),rtol=3e-14,atol=3e-12)
     ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):call(ctx,e)
+    gradient,=torch.autograd.grad(call(ctx,e)[0].sum(),ctx.query.positions)
+    assert gradient.isfinite().all() and gradient.count_nonzero()
+    with pytest.raises(NotImplementedError,match='forward-only'):_launch(ctx,e,1)
 
 
 @pytest.mark.parametrize('chunks',[1,2,4])

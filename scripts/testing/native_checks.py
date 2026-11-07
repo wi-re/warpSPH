@@ -10,6 +10,11 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'comp_force': ['tests/test_nativeCompForceAD.py','tests/test_nativeCompForceSimulation.py',
+        'tests/test_nativeCompOperators.py::test_all_pi_models_force_pair_and_predictor_parity',
+        'tests/test_nativeCompOperators.py::test_riemann_viscosity_solver_selection',
+        'tests/test_nativeCompOperators.py::test_shared_work_retained_replay_energy_and_native_derivatives',
+        'tests/test_nativeCompOperators.py::test_regularized_momentum_balance_has_independent_pair_oracle'],
     'heating': ['tests/test_nativeHeatingAD.py','tests/test_nativeHeatingSimulation.py',
         'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',
         'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters',
@@ -75,7 +80,8 @@ ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
                        'test_early_continues_and_zero_factor_derivatives',
                        'test_clamps_zero_factors_and_morris_override',
                        'test_branch_boundaries_and_live_zero_factors',
-                       'test_monaghan_gates_and_live_zero_factors'}
+                       'test_monaghan_gates_and_live_zero_factors',
+                       'test_zero_factors_monaghan_and_live_pressure_branches'}
 
 
 def coverage_rows(rows, tier):
