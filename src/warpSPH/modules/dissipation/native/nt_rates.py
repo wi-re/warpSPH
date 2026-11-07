@@ -40,13 +40,14 @@ def _launch(ctx,e,mode=0):
 
 
 def _heating(ctx,e):return _launch(ctx,e,1)
-def _conduction(ctx,e):
-    from .nt_conduction_ad import Options,apply
+def _products(ctx,e,mode):
+    if mode==2:from .nt_conduction_ad import Options,apply
+    else:from .nt_viscosity_ad import Options,apply
     from ....native._grid import borrow_grid
     from warpSPHCore.native._topology import CSRTopology
     from ...adaptiveSupport.native.nt_support import _unused_gradients
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
-    mode=2;p=e['conductivityParams']
+    p=e['viscosityParams'] if mode==0 else e['conductivityParams']
     crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
     volume=c.volumes[1] if c.volumes[1] is not None else c.volumes[0]
     L=c.renorm
@@ -79,9 +80,12 @@ def _conduction(ctx,e):
     flags=(p.viscosityTerm,p.betaMode,p.riemannSolver,p.scaleBeta,p.monaghanSwitch,p.correctXi,mode,p.velocityPairPolicy,p.limiterType,p.balsaraPairLimiter,state,p.thermalConductivityTerm,0)
     options=Options(tuple(map(float,params)),tuple(map(int,flags)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,width,radius,normalization,len(grid),CSRTopology(a) if a is not None else None)
     result=apply(options,inputs,fields,grid)
-    return _unused_gradients(result,(q,r,c,*(e.get(k) for k in ('queryVelocities','referenceVelocities','queryCs','referenceCs','queryAlphas','referenceAlphas','queryPressures','referencePressures','queryEnergies','referenceEnergies'))),used=(*inputs,*fields))
+    return _unused_gradients(result,(q,r,c,*(e.get(k) for k in ('queryVelocities','referenceVelocities','queryCs','referenceCs','queryAlphas','referenceAlphas','queryPressures','referencePressures','queryEnergies','referenceEnergies','queryVelocityTensor','referenceVelocityTensor','queryBalsara','referenceBalsara','queryStateGradients','referenceStateGradients'))),used=(*inputs,*fields))
 
+
+def _conduction(ctx,e):return _products(ctx,e,2)
+def _viscosity(ctx,e):return _products(ctx,e,0)
 
 def native_spec(original,mode=0):
-    return replace(original,kernel=Kernel('frontend.native.dissipation.'+('viscosity','heating','conductivity')[mode],(_launch,_heating,_conduction)[mode]),
+    return replace(original,kernel=Kernel('frontend.native.dissipation.'+('viscosity','heating','conductivity')[mode],(_viscosity,_heating,_conduction)[mode]),
         tiledKernel=None,outputs=(output(lambda ctx,e:(ctx.domain.dim,)) if mode==0 else output(),),queryOnlyCRK=True)

@@ -13,24 +13,26 @@ enum Field{QRHO,RRHO,VOLUME,A,B,GA,GB,L,QVEL,RVEL,QCS,RCS,QALPHA,RALPHA,QP,RP,QE
 struct RateParameters{Parameters pi;double eta_crit,eta_fold,balsara_power,normalization,conductivity_scale;int mode,velocity_policy,limiter;bool balsara_pair,reconstruct;};
 struct Buffers{Tensors fields;Tensor output;RateParameters p;};
 template<class S>SPH_HD S conduction_pair(S volume,S signal,S ui,S uj,S laplacian){return -S(.5)*volume*signal*(uj-ui)*laplacian;}
+template<class T,int D>SPH_HD void viscosity_pair(T volume,T signal,T mu,const T (&gradient)[D],T (&out)[D]){const T coefficient=volume*signal;for(int d=0;d<D;++d)out[d]=coefficient*gradient[d]*mu;}
 template<class T,int D>SPH_HD T taper(const T (&dx)[D],T hi,T hj,T crit,T fold){return reconstruction::close_pair_taper(dx,hi,hj,crit,fold);}
 template<class T,int D>SPH_HD T pair_phi(const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T crit,T fold,int limiter){return reconstruction::pair_phi<T,D>(ji,jj,dx,hi,hj,crit,fold,limiter);}
 template<class T,int D>SPH_HD void pair_velocity(const T* vi,const T* vj,const T* ji,const T* jj,const T (&dx)[D],T hi,T hj,T bi,T bj,const RateParameters& p,T (&out)[D]){
+ using std::pow;using std::sqrt;
  for(int d=0;d<D;++d)out[d]=vi[d]-vj[d];if(p.velocity_policy==0)return;
  T phi=T(1);
  if(p.velocity_policy!=1){
   phi=pair_phi<T,D>(ji,jj,dx,hi,hj,T(p.eta_crit),T(p.eta_fold),p.limiter);
  }
- if(p.velocity_policy==3){const T b=T(.5)*(bi+bj);if(b>T(0))phi*=T(1)-std::pow(b,T(p.balsara_power));}
+ if(p.velocity_policy==3){const T b=T(.5)*(bi+bj);if(b>T(0))phi*=T(1)-pow(b,T(p.balsara_power));}
  for(int d=0;d<D;++d){T ci=T(0),cj=T(0);for(int c=0;c<D;++c){ci+=ji[d*D+c]*dx[c];cj+=jj[d*D+c]*dx[c];}out[d]=reconstruction::midpoint_velocity_jump(vi[d],vj[d],ci,cj,phi);}
  if(p.velocity_policy==4){T r2=T(0);for(int d=0;d<D;++d)r2+=dx[d]*dx[d];if(r2>T(0)){
-  const T r=std::sqrt(r2);T raw=T(0),rec=T(0);for(int d=0;d<D;++d){const T normal=dx[d]/r;raw+=(vi[d]-vj[d])*normal;rec+=out[d]*normal;}
+  const T r=sqrt(r2);T raw=T(0),rec=T(0);for(int d=0;d<D;++d){const T normal=dx[d]/r;raw+=(vi[d]-vj[d])*normal;rec+=out[d]*normal;}
   const T limited=riemann::min(riemann::max(rec,riemann::min(raw,T(0))),riemann::max(raw,T(0)));for(int d=0;d<D;++d)out[d]+=(limited-rec)*(dx[d]/r);
  }}
 }
 template<class T,int D>SPH_HD void pair_scalar(T si,T sj,const T* gi,const T* gj,const T (&dx)[D],T t,int limiter,T& left,T& right){
- T a=T(0),b=T(0);for(int d=0;d<D;++d){a+=gi[d]*dx[d];b+=gj[d]*dx[d];}
- const T ri=std::abs(b)>T(1e-30)?a/b:T(1),rj=std::abs(a)>T(1e-30)?b/a:T(1);
+ using std::abs;T a=T(0),b=T(0);for(int d=0;d<D;++d){a+=gi[d]*dx[d];b+=gj[d]*dx[d];}
+ const T ri=abs(b)>T(1e-30)?a/b:T(1),rj=abs(a)>T(1e-30)?b/a:T(1);
  const T phi=riemann::max(riemann::min(crk_force::limiter(riemann::min(ri,rj),limiter)*t,T(1)),T(0));
  const T lo=riemann::min(si,sj),hi=riemann::max(si,sj);left=riemann::min(riemann::max(si-T(.5)*phi*a,lo),hi);right=riemann::min(riemann::max(sj+T(.5)*phi*b,lo),hi);
 }
@@ -56,7 +58,7 @@ template<class T,int D>struct Operator{
   pair_kernel(a,i,j,radius,w,radial);w*=T(p.normalization);radial*=T(p.normalization)*warp_compat::gradient_scale(radius);crk::gradient(q.correction,dx,w,radial,raw);
   if(f[L])for(int d=0;d<D;++d){gradient[d]=T(0);for(int c=0;c<D;++c)gradient[d]+=f[L][i*D*D+d*D+c]*raw[c];}else for(int d=0;d<D;++d)gradient[d]=raw[d];
   const T den=radius+T(1e-14)*q.h;
-  if(p.mode==0)for(int d=0;d<D;++d)out.values[d]+=volume*value*gradient[d]*(ux/den);
+  if(p.mode==0){T force[D];viscosity_pair(volume,value,ux/den,gradient,force);for(int d=0;d<D;++d)out.values[d]+=force[d];}
   else{T laplacian=T(0);for(int d=0;d<D;++d)laplacian+=gradient[d]*(dx[d]/den);
    if(p.mode==2)out.values[0]+=conduction_pair(volume,value,f[QP]?f[QENERGY][i]:T(0),f[RENERGY][j],laplacian);
    else{const T raw=rawux/den;const T product=p.velocity_policy?-ux/den*raw:raw*raw;out.values[0]+=-T(.5)*volume*value*product*laplacian;}

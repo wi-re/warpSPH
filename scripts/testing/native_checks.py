@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'dissipation_viscosity': ['tests/test_nativeDissipationViscosityAD.py',
+        'tests/test_nativeDissipationViscositySimulation.py',
+        'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',
+        'tests/test_nativeDissipationOperators.py::test_reconstruction_and_pair_limiters'],
     'conductivity': ['tests/test_nativeConductivityAD.py','tests/test_nativeConductivitySimulation.py',
         'tests/test_nativeDissipationOperators.py::test_all_viscosity_heating_and_conductivity_models',
         'tests/test_nativeDissipationOperators.py::test_conduction_scale_matches_pair_oracle_and_conserves_heat'],
@@ -66,7 +70,8 @@ ROUTINE_REGRESSIONS = {'test_kernel_boundary_reverse_categories',
                        'test_first_found_and_fallback_branches',
                        'test_early_continues_and_zero_factor_derivatives',
                        'test_clamps_zero_factors_and_morris_override',
-                       'test_branch_boundaries_and_live_zero_factors'}
+                       'test_branch_boundaries_and_live_zero_factors',
+                       'test_monaghan_gates_and_live_zero_factors'}
 
 
 def coverage_rows(rows, tier):

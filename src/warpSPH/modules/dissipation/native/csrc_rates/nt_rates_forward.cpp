@@ -33,23 +33,23 @@ Tensor forward(const OptionalTensors& geometry,const OptionalTensors& fields,con
 void conduction_gpu(const Tensors&,const ConductionBuffers&,int,int,int);
 OptionalTensors conduction(const OptionalTensors& geometry,const OptionalTensors& fields,const std::vector<double>& parameters,const std::vector<int64_t>& flags,int64_t kernel,int64_t support,int64_t direction,const Tensors& grid,double width,int64_t radius,double normalization,const std::optional<Tensor>& bar,const OptionalTensors& directions,int64_t mask,int64_t product,bool deterministic){
  ConductionBuffers b{};auto t=prepare(geometry,fields,parameters,flags,kernel,support,direction,b.primal,grid,width,radius);const auto& x=t[QX];const auto n=x.size(0);
- STD_TORCH_CHECK(b.primal.p.mode==2&&product>=0&&product<=2&&directions.size()==ConductionSlots&&mask>=0&&mask<(int64_t(1)<<ConductionSlots),"invalid conductivity product layout/mode");
- b.grid=grid;b.width=width;b.radius=int(radius);b.normalization=normalization;b.mask=mask;b.product=int(product);b.deterministic=deterministic;b.bar=bar?*bar:Tensor{};if(bar){tensor(*bar,x,x.scalar_type(),"conductivity cotangent");const int rank=1;STD_TORCH_CHECK(bar->dim()==rank&&bar->size(0)==n&&(rank==1||bar->size(1)==x.size(1)),"invalid conductivity cotangent shape");}
+ STD_TORCH_CHECK((b.primal.p.mode==2||b.primal.p.mode==0)&&product>=0&&product<=2&&directions.size()==ConductionSlots&&mask>=0&&mask<(int64_t(1)<<ConductionSlots),"invalid conductivity product layout/mode");
+ b.grid=grid;b.width=width;b.radius=int(radius);b.normalization=normalization;b.mask=mask;b.product=int(product);b.deterministic=deterministic;b.bar=bar?*bar:Tensor{};if(bar){tensor(*bar,x,x.scalar_type(),"conductivity cotangent");const int rank=b.primal.p.mode==0?2:1;STD_TORCH_CHECK(bar->dim()==rank&&bar->size(0)==n&&(rank==1||bar->size(1)==x.size(1)),"invalid conductivity cotangent shape");}
  Tensors flat(t.begin(),t.begin()+OUTPUT);flat.insert(flat.end(),b.primal.fields.begin(),b.primal.fields.end());OptionalTensors result;
  for(int k=0;k<ConductionSlots;++k){b.directions.push_back(directions[k]?*directions[k]:Tensor{});b.gradients.push_back(Tensor{});
   if(directions[k]||(mask&(int64_t(1)<<k)))STD_TORCH_CHECK(flat[k].defined()&&flat[k].scalar_type()==x.scalar_type(),"conductivity product requires floating input");
   if(directions[k]){tensor(*directions[k],x,x.scalar_type(),"conductivity direction");STD_TORCH_CHECK(directions[k]->sizes()==flat[k].sizes(),"invalid conductivity direction shape");}
   if(mask&(int64_t(1)<<k))b.gradients[k]=stable::new_zeros(flat[k],flat[k].sizes());result.push_back(b.gradients[k].defined()?std::optional<Tensor>(b.gradients[k]):std::nullopt);
  }
- if(product!=1)b.primal.output=stable::new_zeros(x,{n});
+ if(product!=1)b.primal.output=b.primal.p.mode==0?stable::new_zeros(x,{n,x.size(1)}):stable::new_zeros(x,{n});
  if(x.is_cuda()){
 #ifdef WITH_CUDA
  conduction_gpu(t,b,kernel,support,direction);
 #else
  STD_TORCH_CHECK(false,"Frontend native extension was built for CPU only");
 #endif
- }else{execute(ConductionRows{b},t,support,direction,6,CpuLauncher{},kernel);}
+ }else{if(b.primal.p.mode==0)execute(ViscosityRows{b},t,support,direction,6,CpuLauncher{},kernel);else execute(ConductionRows{b},t,support,direction,6,CpuLauncher{},kernel);}
  if(product!=1)return {b.primal.output};return result;
 }
-STABLE_TORCH_LIBRARY_FRAGMENT(warpsph_frontend,m){m.def("dissipation_rates(Tensor?[] geometry, Tensor?[] fields, float[] params, int[] flags, int kernel, int support, int direction) -> Tensor");m.impl("dissipation_rates",TORCH_BOX(&forward));m.def("conduction_products(Tensor?[] geometry, Tensor?[] fields, float[] parameters, int[] flags, int kernel, int support, int direction, Tensor[] grid, float width, int radius, float normalization, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("conduction_products",TORCH_BOX(&conduction));}
+STABLE_TORCH_LIBRARY_FRAGMENT(warpsph_frontend,m){m.def("dissipation_rates(Tensor?[] geometry, Tensor?[] fields, float[] params, int[] flags, int kernel, int support, int direction) -> Tensor");m.impl("dissipation_rates",TORCH_BOX(&forward));m.def("conduction_products(Tensor?[] geometry, Tensor?[] fields, float[] parameters, int[] flags, int kernel, int support, int direction, Tensor[] grid, float width, int radius, float normalization, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("conduction_products",TORCH_BOX(&conduction));m.def("dissipation_products(Tensor?[] geometry, Tensor?[] fields, float[] parameters, int[] flags, int kernel, int support, int direction, Tensor[] grid, float width, int radius, float normalization, Tensor? bar, Tensor?[] directions, int mask, int product, bool deterministic) -> Tensor?[]");m.impl("dissipation_products",TORCH_BOX(&conduction));}
 }
