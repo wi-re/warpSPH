@@ -713,3 +713,21 @@ overhead is retained; no throughput improvement claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-wallmoment-python-r2.sh scripts/testing/native_checks.py --owner wall_moment --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-wallmoment-python-r2-cpu.sh scripts/testing/native_checks.py --owner wall_moment --tier routine -q
 ```
+
+Projection wall gradient (`--owner wall_gradient`) collects50 routine /154 owner /
+154 exhaustive cases; exhaustive command only collected. CPU64 150+4 skips /
+CPU32 144+10, CUDA64 154/CUDA32 148+6 qualify via exact disjoint unions.
+Six actual FP64 gradchecks/device, all15 laws/six supports/15 ignored directions,
+45 kernel boundaries, eleven individual inputs/directions, exact kind-1 filter,
+unused state masses/densities, live duplicate wall edges, oversized volume tails,
+four CSR/grid captures/precision and three accepted IISPH A/B steps/context pass.
+Archive `native-frontend-wall-gradient-ad-20261108-r1` retains the initial
+missing-rowStart harness failures and corrected stage-only reruns, sources,
+four compiled libraries and timing limits. No operator numerical failure,
+tolerance exception or unchanged core sweep. Tiny simulations stream progress
+and omit video;3-7% CPU stage overhead retained, no throughput improvement claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-wallgradient-python-r1.sh scripts/testing/native_checks.py --owner wall_gradient --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-wallgradient-python-r1-cpu.sh scripts/testing/native_checks.py --owner wall_gradient --tier routine -q
+```

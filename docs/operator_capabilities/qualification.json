@@ -12718,6 +12718,136 @@
           "scope": "Three accepted AC hydrostatic-column A/B steps/context, four fixed pseudo-iterations each; GPU CUDA graphs enabled, captured dispatch/replay and final states agree. Tiny A/B omits video. No convergence, model-adoption or solver derivative claim."
         }
       ]
+    },
+    {
+      "id": "frontend.iisph.wall_gradient",
+      "repository": "frontend",
+      "category": "Pressure projection",
+      "name": "Wall gradient sum",
+      "patterns": [
+        "modules/iisph/wp_wallGradient.py"
+      ],
+      "native_sources": [
+        "modules/iisph/native/nt_projection.py",
+        "modules/iisph/native/nt_wall_gradient.py",
+        "modules/iisph/native/nt_wall_gradient_ad.py",
+        "modules/iisph/native/csrc_wall_gradient/nt_wall_gradient.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Ordinary first-order reverse matching Warp and native classic JVP. No higher/general functional/vmap, shared row-chunk AD or solver-AD claim.",
+      "notes": "Native first-order IISPH wall-gradient sum with exact kind-1 neighbor selection, no query-kind gate, and inherited operation-direction and rowStart numerical semantics ignored. Self/outside candidates are admitted; raw gradient wrappers carry their support branches. Grouped custom-gradient pullbacks preserve the reference matrix-vector and support-dot arithmetic. All15 kernels, six supports,15 ignored direction choices, arbitrary nonwall kind values, all query kinds,45 origin/near-origin/cutoff interactions, separate/aliased populations, unused state masses/densities, eleven individual input masks/directions, singular support/volume fields, actual live duplicate wall edges, sparse codecs/strides/determinism/topology, oversized global-volume tails, owned rows, periodic bounds, calibration and supplied/implicit grids qualify. Six actual FP64 numerical reverse/forward gradchecks/device and four CSR/grid CUDA captures/precision pass. Three accepted IISPH dam-break A/B steps/context agree in final states.50 routine/154 owner/154 exhaustive collected only. Global4e-5 FP32/5e-10 FP64 unchanged, no numerical tolerance exception. Initial CPU64/CUDA64 production harnesses dropped declared rowStart; fixed harness reruns qualify, original failures retained. No operator numerical case failed. No core source, model default, higher/general functional/vmap, shared row-chunk AD or solver-AD claim. Tiny simulations stream progress and omit video; stage timings and limitations retained with no throughput improvement claim.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallGradientAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeWallGradientAD.py::test_support_modes",
+            "frontend:tests/test_nativeWallGradientAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeWallGradientAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeWallGradientAD.py::test_admission_and_singular_kernel_volume_fields",
+            "frontend:tests/test_nativeWallGradientAD.py::test_operation_direction_and_state_masses_densities_are_ignored",
+            "frontend:tests/test_nativeWallGradientAD.py::test_exact_kind_one_filter_and_unfiltered_query_kinds",
+            "frontend:tests/test_nativeWallGradientAD.py::test_duplicate_live_wall_edges_accumulate_primal_and_products",
+            "frontend:tests/test_nativeWallGradientAD.py::test_global_volume_tail_remains_unused"
+          ],
+          "scope": "154 exact owner checks/context: CPU64 150+4 skips/CPU32 144+10, CUDA64 154/CUDA32 148+6. Strict scalar/weighted reverse, independent equations, exact kind-1 filtering and ignored direction semantics."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallGradientAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeWallGradientAD.py::test_support_modes",
+            "frontend:tests/test_nativeWallGradientAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeWallGradientAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeWallGradientAD.py::test_direct_owned_query_geometry_and_global_volume"
+          ],
+          "scope": "Native classic first-order JVP, individual directions, owned geometry/global fields and reverse duality."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativeWallGradientAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks/device, dimensions1/2/3, separate/aliased geometry."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallGradientAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four fixed-CSR/grid CUDA captures/precision, dimensions2/3, replay after position mutation."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallGradientSimulation.py::test_native_wall_gradient_accepted_iisph_steps"
+          ],
+          "scope": "Three accepted IISPH dam-break A/B steps/context, actual wall-gradient dispatch observed, final states agree. Tiny loop streams progress and omits video; no solver derivative claim."
+        }
+      ]
     }
   ]
 }

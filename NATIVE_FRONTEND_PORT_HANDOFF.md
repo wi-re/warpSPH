@@ -87,9 +87,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Surface-aware pressure | Complete | Frontend76567f8;202 checks/context, all six schemes, six numerical gradchecks/device, four CUDA captures/precision and accepted delta-SPH stages. |
 | Incompressible alpha moment | Complete in inherited CSR scope | Frontend9aa0661;149 checks/context, six numerical gradchecks/device, two CSR captures/precision and accepted Band DFSPH stages. Grid restriction retained. |
 | Wall position moment | Complete | Frontend773c58c;169 checks/context, six numerical gradchecks/device, four CSR/grid captures/precision, public Adami products and bounded accepted AC stages. |
-| Projection wall-gradient sum | **NEXT** | Close one operator at a time, then other projection operators and artificial compressibility. Wadsley retains inherited primal-only diagnostic scope. |
+| Projection wall-gradient sum | Complete | Frontend2195d45;154 checks/context, six numerical gradchecks/device, four captures/precision and accepted IISPH stages. Exact kind-1 filter and ignored directions retained. |
+| Projection total gradient sum | **NEXT** | Close fluid gradient plus global wall field, then other projection operators and artificial compressibility. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 11 grouped frontend rows still have incomplete native AD (11 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 10 grouped frontend rows still have incomplete native AD (10 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -600,3 +601,51 @@ or adding duplicate owner IDs. CPU64/warm-repeat CPU32 show about4-5% overhead,
 CUDA64 about11% overhead and CUDA32 about3% lower time. Cold starts, small sample
 and CPU variability prevent throughput improvement claims. Continue the
 authorized dependency queue.
+
+## Active operator checkpoint — projection wall gradient complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through pressure forces and incompressible moments | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection wall-gradient sum | Complete | Frontend2195d45.154 checks/context: CPU64 150+4 skips, CPU32 144+10; CUDA64 154, CUDA32 148+6. |
+| Reverse and native JVP | Complete | Exactly kind-1 reference samples, all query kinds, ignored operation direction/rowStart semantics, literal custom gradient products and global rest-volume fields qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations, four CSR/grid captures/precision and three accepted IISPH A/B steps/context. |
+| Matrix and selection | Complete |50 routine /154 owner /154 exhaustive collected only;95 logical rows,10 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection total gradient sum | **NEXT** | Close the fluid sum plus global wall-gradient field, then other projection operators and artificial compressibility. |
+
+Immutable evidence: `native-frontend-wall-gradient-ad-20261108-r1`.
+All15 laws, six supports,15 ignored operation-direction choices, arbitrary
+nonwall kinds, all query kinds,45 kernel origin/near-origin/cutoff cases,
+separate/alias populations, unused masses/densities, eleven individual input
+masks/directions, singular support/volume fields, live duplicate wall edges,
+sparse CSR widths/strides/determinism/topology, oversized global-volume tails,
+owned query geometry, periodic bounds, calibrated normalization and actual
+supplied/implicit grid traversal pass. Self/outside candidates remain admitted;
+raw kernel-gradient wrappers implement their support gates. The pullback groups
+one matrix-vector product and one support dot per raw gradient, preserving
+reference rounding and singular categories. Global4e-5 FP32 /5e-10 FP64
+unchanged; no numerical tolerance exception.
+
+Initial CPU64/CUDA64 production controls omitted the declared rowStart extra and
+failed before comparison. Corrected harness-only reruns pass; failed receipts
+and exact disjoint final owner unions are archived. No operator numerical case
+failed. Fresh caches preceded new translation units; earlier wall-moment
+libraries remain identical. Four compiled libraries and source hashes archived.
+No core source or numerical-model default changed. First-order ordinary reverse
+and classic native JVP only; no higher/general functional/vmap, shared row-chunk
+or solver-AD claim.
+
+Production IISPH dam-break A/Bs observe actual wall-gradient dispatch through
+three accepted steps and agree in final states. Tiny loops stream progress and
+omit video. Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| CPU64 |1.791/1.706 |78.23/83.33 |
+| CPU32 |1.730/1.703 |79.63/82.21 |
+| CUDA64 |3.123/.103 |6.82/5.11 |
+| CUDA32 |.405/.092 |4.56/3.11 |
+
+CPU tiny-stage overhead is about3-7%. Cold control compilation/initialization
+biases CUDA and wall-time comparisons; no throughput improvement claim.
+Continue the authorized dependency queue.
