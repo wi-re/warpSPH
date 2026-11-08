@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_shift/nt_shift_forward.cpp",
-    "csrc_pairs/nt_pairs_forward.cpp"
+    "csrc_pairs/nt_pairs_forward.cpp",
+    "csrc_velocity/nt_velocity.cpp"
   ],
   "gpu": [
     "csrc_shift/nt_shift_forward.cu",
-    "csrc_pairs/nt_pairs_forward.cu"
+    "csrc_pairs/nt_pairs_forward.cu",
+    "csrc_velocity/nt_velocity.cu"
   ]
 }

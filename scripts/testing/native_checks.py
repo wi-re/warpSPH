@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'shifting_velocity': ['tests/test_nativeShiftingVelocityAD.py','tests/test_nativeShiftingVelocitySimulation.py','tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
     'surface_normalization': ['tests/test_nativeSurfaceNormalization.py'],
     'surface_counts': ['tests/test_nativeSurfaceCountsAD.py','tests/test_nativeSurfaceCountsSimulation.py'],
     'maximum_support': ['tests/test_nativeMaximumSupport.py','tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions'],
@@ -143,6 +144,10 @@ def coverage_rows(rows, tier):
     valid pair, including branch interactions, without the full Cartesian set.
     Work on actual callspecs so dependent parametrization remains valid.
     """
+    if rows[0].path.name == 'test_nativeShiftingVelocityAD.py':
+        # This bounded owner avoids independent Cartesian axes. Keep every
+        # policy, singular replay, derivative and capture contract in routine.
+        return rows
     if tier == 'owner' and rows[0].path.name == 'test_nativeSurfaceCountsAD.py' and rows[0].originalname in {'test_scalar_weighted_reverse_zero_jvp_and_equation','test_sparse_strides_duplicate_edges_and_determinism'}:
         return rows
     if tier == 'routine' and rows[0].path.name == 'test_nativeSurfaceCountsAD.py':
