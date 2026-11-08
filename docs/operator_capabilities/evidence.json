@@ -194481,6 +194481,2516 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "uchar-owner-cpu64-r1-passing",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "1551068311480a50bc96d838f504d80c1976b3f5195420ee3f0be030c3d40a9a",
+      "totals": {
+        "passed": 53,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_only]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[outside_infinite]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[near]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        }
+      ]
+    },
+    {
+      "id": "uchar-supplement-cpu64-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "872156352316302201d2e3e23233a61f3b7b7be4e2edb36d933929cf7b85e4b9",
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_state_velocity_fallback_and_empty_populations",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-extra-cpu64-r3-nostage",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "18fa6912a103b8bb4ad91fd6d1c132cd0df66a63e2fd37060d9fca31659755f6",
+      "totals": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-calibration-cpu64-r4",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "eb4323291e81e0f8ae4273b5688b9b95bd6f426ef5f83f701480ea537cb46130",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-stage-cpu64-r5",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "69ccdbd995ae529587411272949c3f6ed50083afc798757d9814bdaf94fddff9",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocitySimulation.py::test_native_velocity_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-owner-gpu64-r3-nostage",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "e4070fc31029d1b20776bd1d334f0975fe8de2122c9c00f18381a4f95324cfad",
+      "totals": {
+        "passed": 81,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_only]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[outside_infinite]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[near]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_state_velocity_fallback_and_empty_populations",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-stage-gpu64-r5",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "39b3aceb0ac130d76a69ad9631e782d2883a5e298570727a04b66646d81ce4cc",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocitySimulation.py::test_native_velocity_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-routine-cpu32-r4-nostage",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "0c7dc80fad6b91684da21a4b0abc91c359d365e7ab5249593220f20daa845256",
+      "totals": {
+        "passed": 72,
+        "failed": 0,
+        "skipped": 7,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_only]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[outside_infinite]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[near]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_state_velocity_fallback_and_empty_populations",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-stage-cpu32-r5",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "42eed73187826d136b7bb6debb7ad433bc9092ef2835372e039f9acacbca2e19",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocitySimulation.py::test_native_velocity_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-routine-gpu32-r4-nostage",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "1c5cd22691f2e69a27d302999461719a2c19087029af18a6d1d93f0f53844d34",
+      "totals": {
+        "passed": 76,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_only]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_loser]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[outside_infinite]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[coincident]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[near]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_prebuilt_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_kernel_ignored_and_valid_normalization[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_wendland_calibration_is_ignored",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_periodic_zero_winding_nan_tangents_and_real_bounds[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_state_velocity_fallback_and_empty_populations",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "uchar-stage-gpu32-r5",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-uchar-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-shifting-velocity-ad-20261108-r1/receipt.json",
+      "source_commit": "fcb05474bb8a27c6cf616d7432e75c4cb41c1bb5",
+      "junit_sha256": "0c81a6cb7122cecee8910a8c42fbf906890ea4c78b24ecaa2535f0fb0d6447a4",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingVelocitySimulation.py::test_native_velocity_accepted_michel_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

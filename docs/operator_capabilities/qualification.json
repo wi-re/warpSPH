@@ -11787,6 +11787,136 @@
           "scope": "Existing native JVP with a valid normalization coefficient; no new capability claim."
         }
       ]
+    },
+    {
+      "id": "frontend.shifting.velocity",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "Michel characteristic velocity",
+      "patterns": [
+        "modules/shifting/wp_michelUChar.py"
+      ],
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py",
+        "modules/shifting/native/nt_velocity_ad.py",
+        "modules/shifting/native/csrc_velocity/nt_velocity.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order Warp reverse; native classic JVP extension. No general functional or higher-order products.",
+      "notes": "Strict first positive winner over the candidate union; self, kind and radius>=support rejection are frozen. No winner returns zero, NaNs never win. Reverse reproduces admitted losing-candidate zero-adjoint replay, including nonfinite quotient categories, and saved-quotient arithmetic; native classic JVP differentiates only the selected map. Query/reference geometry and velocity, query support regularizer and actual periodic winding are active; unused physical/correction fields return zeros. Six support and15 direction policies, representative unused kernel metadata, real/invalid normalization, aliases, two mixed sparse codecs/strides/duplicate edges, deterministic reverse, owned global rows1/3/6, supplied/implicit grids and deliberate frozen omissions qualify. Three actual FP64 reverse/forward gradchecks per device and four CUDA capture patterns per precision pass. Public Michel capped/uncapped velocity composition uses a frozen upstream gradient; full shifting/solver AD is not claimed. Three accepted Michel dam-break finalizations in all four contexts observe native/Warp U_char and nonzero velocities. Tiny A/Bs stream progress and omit video; timings include diagnostic dispatch observation and do not establish throughput improvement. First-order only; no functional/vmap, higher products or shared row-chunk AD claim.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient"
+          ],
+          "scope": "Exact bounded82 owner/80 routine unions, CPU/CUDA FP64/32; scalar and weighted reverse, frozen candidates and inherited singular categories."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_support_modes",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_directionality_and_ignored_nonfinite_fields",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_winner_guards_and_zero_seed",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_sparse_strided_deterministic_and_metadata_guards",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_frozen_grid_omissions_keep_candidate_scope",
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_public_michel_velocity_composition_with_frozen_gradient"
+          ],
+          "scope": "Native selected-map classic JVP with independent equation and reverse duality; Warp has no registration."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Three actual FP64 reverse and forward gradchecks/device, dims1/2/3."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingVelocityAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four supplied-CSR/borrowed-grid capture patterns per precision, dimensions2/3, replay after velocity changes."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeShiftingVelocitySimulation.py::test_native_velocity_accepted_michel_dambreak_steps"
+          ],
+          "scope": "Three accepted Michel-shifting finalizations; physical states strict-close, actual U_char dispatch. Tiny A/B omits video, no simulation AD."
+        }
+      ]
     }
   ]
 }

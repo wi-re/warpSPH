@@ -2459,3 +2459,31 @@ Real singular viscosity calibration rejects at the host; valid injected1.37
 controls preserve existing numerical behavior. No new gradcheck, capture,
 simulation, higher-order or functional claim. Prior owner qualification remains
 authoritative. The user authorized continuing until a real blocker.
+
+## Active operator checkpoint — characteristic velocity complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through surface guards | Complete | Earlier evidence retained; core4be1b3c unchanged. |
+| Michel characteristic velocity | Complete | Frontendfcb0547. FP64 CPU78+4 CUDA skips/GPU82; FP32 routine CPU73+7 skips/GPU77+3 FP64 skips. |
+| Reverse and native JVP | Complete | Strict first positive winner; admitted loser zero-adjoint replay and saved quotient preserve singular categories. Three actual gradchecks/device; four CUDA captures/precision. Owned rows, grids, frozen omissions and public Michel velocity composition qualify. |
+| Accepted stages | Complete | Three Michel-shifting dam-break finalizations/context, nonzero U_char and strict physical-state parity. Full shifting/solver AD remains outside this checkpoint. |
+| Matrix and selection | Complete |80 routine /82 owner /82 exhaustive collected only;95 logical rows,18 frontend missing AD rows, zero partial; core zero partial. |
+| Raw delta shift | **NEXT** | Port primal/scalar and weighted reverse/native JVP before sampling and implicit pair terms, then pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-shifting-velocity-ad-20261108-r1`.
+Fresh caches preceded isolated C++ additions; shared headers and earlier library
+hashes remain unchanged. Six calibration fixtures initially omitted required n_h;
+corrected results replace only those failed IDs in the exact disjoint union.
+All originals and stage timing variants remain retained. No tolerance relaxation.
+
+Final A/B wall seconds (Warp/native): CPU64 2.868/2.672, CPU32 2.793/.302,
+CUDA64 3.399/.250 and CUDA32 3.076/.113. Last-two-step means in ms:
+CPU64 410.10/397.32, CPU32 121.89/29.42, CUDA64 18.56/18.46 and CUDA32 11.15/10.31.
+Cold setup and substantial CPU variability (earlier native FP32 ~395ms) prevent
+a throughput improvement claim. Tiny three-step A/Bs stream progress and omit
+video; diagnostic dispatch observations are included in timing.
+
+First-order Warp reverse is inherited; native classic JVP is an extension. No
+functional/vmap, higher-product or shared row-chunk AD claim. The user authorized
+continuing until a real blocker; continue raw shifting.

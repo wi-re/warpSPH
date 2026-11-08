@@ -574,3 +574,18 @@ singular-viscosity lattice rejections and six valid-coefficient primal/reverse/J
 controls.30/30 pass in every CPU/CUDA FP32/FP64 context. Python-only change;
 unchanged C++ hashes and prior owner evidence avoid an unrelated numerical sweep.
 Use the same surface-count wrappers above with this owner name.
+
+Michel characteristic velocity (`--owner shifting_velocity`) collects80 routine /
+82 owner /82 exhaustive cases. The owner is bounded: independent policy and
+boundary axes rotate dimensions, with no full Cartesian expansion. Routine keeps
+all new contracts and reduces only the two existing primal-only regression axes.
+FP64 CPU78+4 CUDA skips/GPU82; FP32 routine CPU73+7 skips/GPU77+3 FP64-only skips.
+Three actual gradchecks/device, four captures/precision and three accepted Michel
+stages/context pass. Exhaustive was collected only. Source/receipt-exact disjoint
+unions retain initial fixture failures and earlier timings in the immutable
+`native-frontend-shifting-velocity-ad-20261108-r1` archive. No unchanged core sweep.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-uchar-python-r1.sh scripts/testing/native_checks.py --owner shifting_velocity --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-uchar-python-r1-cpu.sh scripts/testing/native_checks.py --owner shifting_velocity --tier routine -q
+```
