@@ -40,7 +40,9 @@ def _diagonal(ctx,e):
 def _contact(ctx,e):
     from .nt_contact_diagonal import launch
     return launch(ctx,e)
-def _gravity(ctx,e):return _launch(ctx,e,6)
+def _gravity(ctx,e):
+    from .nt_sampled_gravity import launch
+    return launch(ctx,e)
 
 
 def native_spec(original,mode=0):

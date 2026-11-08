@@ -6,7 +6,8 @@
     "csrc_density_rate/nt_density_rate.cpp",
     "csrc_pressure_acceleration/nt_pressure_acceleration.cpp",
     "csrc_pressure_diagonal/nt_pressure_diagonal.cpp",
-    "csrc_contact_diagonal/nt_contact_diagonal.cpp"
+    "csrc_contact_diagonal/nt_contact_diagonal.cpp",
+    "csrc_sampled_gravity/nt_sampled_gravity.cpp"
   ],
   "gpu": [
     "csrc_rows/nt_projection_forward.cu",
@@ -15,6 +16,7 @@
     "csrc_density_rate/nt_density_rate.cu",
     "csrc_pressure_acceleration/nt_pressure_acceleration.cu",
     "csrc_pressure_diagonal/nt_pressure_diagonal.cu",
-    "csrc_contact_diagonal/nt_contact_diagonal.cu"
+    "csrc_contact_diagonal/nt_contact_diagonal.cu",
+    "csrc_sampled_gravity/nt_sampled_gravity.cu"
   ]
 }

@@ -88,7 +88,8 @@ def test_independent_csr_widths_unused_prefix_and_derivative_guard(monkeypatch,w
     adj.paddedJ=torch.cat((adj.paddedJ.new_full((5,),-1),adj.paddedJ));adj.edgeOffsets+=5
     for a,b in zip(calls(ctx,e),expected):torch.testing.assert_close(a,b,rtol=0,atol=0)
     ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx,e)
+    total=sum(value.sum() for value in calls(ctx,e));gradient=torch.autograd.grad(total,ctx.query.positions)[0]
+    assert torch.isfinite(gradient).all() and gradient.abs().max()>0
 
 
 @pytest.mark.parametrize('chunks',[1,2,4])
