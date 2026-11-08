@@ -12329,6 +12329,136 @@
           "scope": "Two three-step Monaghan Sod A/Bs/context, Omega off/on, production RHS dispatch observed; final states agree. No solver derivative claim."
         }
       ]
+    },
+    {
+      "id": "frontend.pressure.surface_aware",
+      "repository": "frontend",
+      "category": "Pressure forces",
+      "name": "Surface-aware pressure",
+      "patterns": [
+        "modules/pressure/wp_surfaceAware.py"
+      ],
+      "native_sources": [
+        "modules/deltaSPH/native/nt_diffusion.py",
+        "modules/pressure/native/nt_surface.py",
+        "modules/pressure/native/nt_surface_ad.py",
+        "modules/pressure/native/csrc_surface/nt_surface.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order ordinary reverse matching Warp, native classic JVP extension. Shared row-chunk AD and higher products are outside this checkpoint.",
+      "notes": "Native first-order surface-aware pressure for all six pressure schemes, preserving query-only Antuono pressure/mask gating, scalar pressure broadcasts, inherited self/outside candidates, corrected/renormalized gradients, apparent or explicit reference volume, double row accumulation and final vector/scalar density quotient. The quotient density pullback contracts one vector dot divided by rho squared, matching Warp; query-excluded rows still execute the final division. Saved scalar quotients and grouped custom gradient pullbacks retain singular categories and literal operation order. All15 laws, six supports,15 direction predicates,45 kernel origin/near-origin/cutoff cases, aliases, optional corrections/volumes, unused gradH/query volume, individual input masks/directions, sparse widths/strides/duplicates/determinism/topology, grids, owned corrected rows, normalization and periodic bounds qualify. Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations and four CUDA primal/reverse/JVP captures/precision pass. Two three-step production delta-SPH A/Bs/context, pressure gradient renormalization off/on, agree in final states. Global4e-5 FP32/5e-10 FP64 unchanged, no independent tolerance exceptions or failed numerical receipts.52 routine/202 owner/202 exhaustive collected only. Tiny A/Bs stream progress and omit video; raw timing and source evidence retained, with no throughput or solver-AD claim. No model default, core source, higher/functional/vmap or shared row-chunk AD scope changed.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_six_schemes_scalar_weighted_reverse_jvp",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_support_modes",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_admission_singular_fields_and_final_quotient",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_broadcast_pressures_and_query_mask_policy",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_antuono_query_pressure_gate",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_aliases_and_optional_correction_volume_paths",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_single_input_reverse_and_native_direction"
+          ],
+          "scope": "202 owner checks/context; CPU64 198+4 skips, CPU32 192+10; CUDA64 202, CUDA32 196+6. Independent equations and strict scalar/weighted products, singular categories, row quotient and pressure gates."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_six_schemes_scalar_weighted_reverse_jvp",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_support_modes",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_direct_owned_query_corrections_and_fields"
+          ],
+          "scope": "Classic native first-order JVP, reverse duality, individual directions and owned corrected rows."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks/device, dimensions1/2/3 and corrected/uncorrected volume paths, all six pressure schemes."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfacePressureAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four fixed-CSR/grid CUDA captures/precision, dimensions2/3, replay after position change."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfacePressureSimulation.py::test_native_surface_pressure_accepted_dambreak_steps"
+          ],
+          "scope": "Two three-step accepted delta-SPH A/Bs/context, pressure-gradient renormalization off/on, production RHS observed and final states agree. No solver derivative claim."
+        }
+      ]
     }
   ]
 }

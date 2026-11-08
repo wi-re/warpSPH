@@ -658,3 +658,20 @@ unchanged core sweep. Tiny stage loops stream progress and omit video.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-perside-python-r1.sh scripts/testing/native_checks.py --owner per_side_pressure --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-perside-python-r1-cpu.sh scripts/testing/native_checks.py --owner per_side_pressure --tier routine -q
 ```
+
+Surface-aware pressure (`--owner surface_pressure`) collects52 routine /202 owner /
+202 exhaustive cases; exhaustive command only collected. Exact disjoint owner
+receipts qualify CPU64 198+4 skips/CPU32 192+10, CUDA64 202/CUDA32 196+6. All six
+pressure schemes and their query-mask/broadcast policies, all15 kernels, six
+supports,15 direction masks,45 kernel boundaries, individual inputs/directions,
+six actual FP64 gradchecks/device, four CUDA captures/precision and two accepted
+three-step delta-SPH A/Bs/context qualify. Archive
+`native-frontend-surface-pressure-ad-20261108-r1` preserves sources, four compiled
+libraries, exact receipts and timings. No tolerance exception or unchanged core
+sweep. Tiny production loops stream progress and omit video; measured CUDA
+stage overhead8-10% FP64/3-4% FP32 is recorded, with no throughput claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-surfacepressure-python-r1.sh scripts/testing/native_checks.py --owner surface_pressure --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-surfacepressure-python-r1-cpu.sh scripts/testing/native_checks.py --owner surface_pressure --tier routine -q
+```

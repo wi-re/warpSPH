@@ -1,3 +1,46 @@
+## Active operator checkpoint — surface-aware pressure complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through shifting and per-side pressure | Complete in inherited scope | Earlier evidence retained; core4be1b3c unchanged. |
+| Surface-aware pressure | Complete | Frontend76567f8.202 owner checks/context: CPU64 198+4 skips, CPU32 192+10; CUDA64 202, CUDA32 196+6. |
+| Reverse and native JVP | Complete | All six pressure schemes, query-only Antuono gate, broadcast pressures, corrected/renormalized gradients, double row sum and final vector/density quotient qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations, four CUDA captures/precision, two accepted delta-SPH A/Bs/context. |
+| Matrix and selection | Complete |52 routine /202 owner /202 exhaustive collected only;95 logical rows,13 frontend missing AD rows, zero partial; core zero partial. |
+| Incompressible alpha moments | **NEXT** | Close primal/scalar and weighted reverse/native JVP, then wall moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-surface-pressure-ad-20261108-r1`.
+All15 laws, six supports,15 directional predicates,45 kernel origin/near-origin/
+cutoff interactions, optional volume/correction paths, aliases, query mask policy,
+singular factors and final divisions, individual active inputs/directions, sparse
+CSR widths/strides/duplicates/determinism/topology, supplied/implicit grids, owned
+query corrections/fields, periodic bounds and calibrated normalization pass.
+Inherited self and outside candidates remain admitted; gradient wrappers supply
+their own support gates. Query-excluded rows still execute the final division.
+Grad-h and query volume are unused, matching Warp. The final density pullback
+contracts one vector dot divided by rho squared. Global4e-5 FP32 /5e-10 FP64
+budgets remain unchanged, with no independent tolerance exceptions or failed
+numerical receipts. Fresh caches preceded new translation units; earlier
+per-side pressure libraries remain identical. Four compiled libraries archived.
+
+Production delta-SPH pressure-gradient renormalization off/on A/Bs each take three
+accepted steps and agree in final states. Tiny loops stream progress and omit video.
+Last-two-step means in ms, Warp/native, renormalization off then on:
+
+| Context | Off | On | Wall seconds off/on, Warp/native |
+| --- | --- | --- | --- |
+| CPU64 |408.32/412.84 |407.85/423.87 |8.045/2.734;2.676/2.750 |
+| CPU32 |414.28/406.72 |406.98/418.34 |2.824/2.676;2.678/2.712 |
+| CUDA64 |18.92/20.84 |18.69/20.34 |28.524/.181;.124/.147 |
+| CUDA32 |10.51/10.86 |10.32/10.75 |2.654/.111;.102/.106 |
+
+CUDA tiny-stage overhead is roughly8-10% FP64 and3-4% FP32. CPU comparisons
+range from about2% faster to4% slower. Cold compilation dominates first-control
+wall costs; no throughput improvement claim. Ordinary first-order reverse and
+classic native JVP only; no higher/general functional/vmap, shared row-chunk or
+solver-AD claim. No numerical-model default or core source changed. Continue the
+authorized dependency queue.
+
 ## Active operator checkpoint — per-side pressure complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |

@@ -84,7 +84,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | PESPH | frontend / Pressure-volume sums / conservative force | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Polynomial reconstruction | core / Polynomial moments / RHS | yes 🟧T / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure forces | frontend / Per-side pressure and conjugate work | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Pressure forces | frontend / surfaceAware | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Pressure forces | frontend / Surface-aware pressure | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure projection | frontend / contactPressureDiagonal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / densityRate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / gradientSum | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `1baccad1ad0c84daa531f540401cd299be140088` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `76567f8930f12f514587e86acaa0ff5033bdfb96` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 
