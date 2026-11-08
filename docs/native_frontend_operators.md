@@ -2444,3 +2444,18 @@ stream progress; no throughput improvement or simulation AD claim.
 
 **19 grouped frontend AD gaps remain:19 missing, zero partial; core zero partial.**
 The user authorized continuing until a real blocker; continue the queued work.
+
+## Active operator checkpoint — surface normalization guards complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through cone/raw Maronne counts | Complete | Earlier numerical evidence retained; core4be1b3c unchanged. |
+| Surface host normalization guards | Complete | Frontend2c91c87; all six hosts reject zero/NaN/Inf coefficients as Warp.30 focused cases pass per CPU/CUDA FP32/FP64 context. Valid primal, scalar/weighted reverse and native JVP remain equivalent. |
+| Build and matrix | Complete | Python-only correction; all qualified C++ libraries byte-identical.95 logical rows;19 frontend missing AD rows, zero partial; core zero partial. |
+| Shifting characteristic velocity | **NEXT** | Port the strict selected winner, inherited zero-adjoint search replay and native JVP before raw/sample shifting, then pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-surface-normalization-guards-20261108-r1`.
+Real singular viscosity calibration rejects at the host; valid injected1.37
+controls preserve existing numerical behavior. No new gradcheck, capture,
+simulation, higher-order or functional claim. Prior owner qualification remains
+authoritative. The user authorized continuing until a real blocker.

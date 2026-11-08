@@ -567,3 +567,10 @@ this surface-only edit retain seven exact maximum-qualified objects after CUDA
 library hash matches. Otherwise invalidate affected or unproven objects. The
 initial overly broad prebuild was cancelled only within its owned subtree; older
 caches and immutable evidence remain unchanged.
+
+Surface normalization (`--owner surface_normalization`) collects30 routine /30
+owner /30 exhaustive bounded checks:18 invalid coefficient rejections, six real
+singular-viscosity lattice rejections and six valid-coefficient primal/reverse/JVP
+controls.30/30 pass in every CPU/CUDA FP32/FP64 context. Python-only change;
+unchanged C++ hashes and prior owner evidence avoid an unrelated numerical sweep.
+Use the same surface-count wrappers above with this owner name.

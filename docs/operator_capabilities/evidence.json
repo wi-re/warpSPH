@@ -193553,6 +193553,934 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "surface-normalization-cpu64-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-surface-normalization-guards-20261108-r1/receipt.json",
+      "source_commit": "2c91c872dc9e75aca0e9caab6bb64d19aa98b754",
+      "junit_sha256": "6c3fe665d470f3c5661078977b2a68cf6113823807ddf382394ca6f9618264de",
+      "totals": {
+        "passed": 30,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-normalization-cpu32-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-surface-normalization-guards-20261108-r1/receipt.json",
+      "source_commit": "2c91c872dc9e75aca0e9caab6bb64d19aa98b754",
+      "junit_sha256": "f4f1f66688be2d8579a0de1ea48e27894675f9c87f35fd355456b8c53536898a",
+      "totals": {
+        "passed": 30,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-normalization-gpu64-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-surface-normalization-guards-20261108-r1/receipt.json",
+      "source_commit": "2c91c872dc9e75aca0e9caab6bb64d19aa98b754",
+      "junit_sha256": "23026e197518639d1aade60f53b46508a878dbaa50a1836e2cc5caa76aed3068",
+      "totals": {
+        "passed": 30,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-normalization-gpu32-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-surface-normalization-guards-20261108-r1/receipt.json",
+      "source_commit": "2c91c872dc9e75aca0e9caab6bb64d19aa98b754",
+      "junit_sha256": "8b89f3e18eb346fc7212cda129baf2167e65d58395becffe8024347bc397ce58",
+      "totals": {
+        "passed": 30,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[zero-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[nan-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_invalid_coefficient_rejection_matches_warp[inf-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_actual_singular_viscosity_lattice_is_rejected[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[dilate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceNormalization.py::test_valid_coefficient_primal_reverse_and_jvp_unchanged[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

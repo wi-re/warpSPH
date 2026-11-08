@@ -78,7 +78,8 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Surface mask dilation | Complete | FP64 CPU111+6 skips/GPU117; FP32 routine91+8/94+5 skips. Nine gradchecks/device, six capture patterns, frozen grid omissions and accepted expanded-mask stages pass. |
 | Maximum-support follow-up | Complete | Frontend1f29268/core4be1b3c;100 frontend and69 core cases/context, both devices/precisions. Four actual gradchecks/device, two capture branch switches, exact NaN and signed-zero values. |
 | Cone and raw Maronne counts | Complete | Frontend9ef089f;149 routine/193 owner. FP64 CPU189+4 skips/GPU193; FP32 CPU143+6/GPU147+2 skips. Two gradchecks/device, four captures/precision and accepted Maronne stages pass. Public threshold remains nondifferentiable. |
-| Existing surface calibration guards, then shifting | **NEXT** | Check finite-positive host normalization validation in earlier adapters, then resume the remaining dependency order. Wadsley retains inherited primal-only diagnostic scope. |
+| Surface normalization guards | Complete | Frontend2c91c87;30 focused checks per device/precision; all compiled libraries unchanged. |
+| Shifting characteristic velocity | **NEXT** | Close selected-winner AD and search replay, then raw/sample shifting. Wadsley retains inherited primal-only diagnostic scope. |
 
 **Foundations 13/13; zero native core partial rows; 19 grouped frontend rows still have incomplete native AD (19 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
@@ -270,3 +271,18 @@ stream progress; no throughput improvement or simulation AD claim.
 
 **19 grouped frontend AD gaps remain:19 missing, zero partial; core zero partial.**
 The user authorized continuing until a real blocker; continue the queued work.
+
+## Active operator checkpoint — surface normalization guards complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through cone/raw Maronne counts | Complete | Earlier numerical evidence retained; core4be1b3c unchanged. |
+| Surface host normalization guards | Complete | Frontend2c91c87; all six hosts reject zero/NaN/Inf coefficients as Warp.30 focused cases pass per CPU/CUDA FP32/FP64 context. Valid primal, scalar/weighted reverse and native JVP remain equivalent. |
+| Build and matrix | Complete | Python-only correction; all qualified C++ libraries byte-identical.95 logical rows;19 frontend missing AD rows, zero partial; core zero partial. |
+| Shifting characteristic velocity | **NEXT** | Port the strict selected winner, inherited zero-adjoint search replay and native JVP before raw/sample shifting, then pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-surface-normalization-guards-20261108-r1`.
+Real singular viscosity calibration rejects at the host; valid injected1.37
+controls preserve existing numerical behavior. No new gradcheck, capture,
+simulation, higher-order or functional claim. Prior owner qualification remains
+authoritative. The user authorized continuing until a real blocker.
