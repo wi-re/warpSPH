@@ -9,6 +9,9 @@ from ....native._build import build
 
 
 def _launch(ctx,e,mode=0):
+    if mode==0:
+        from .nt_alpha import launch
+        return launch(ctx,e)
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
     if mode==0 and (ctx.adjacency is None or isinstance(ctx.adjacency,CompactHashMap)):
         raise NotImplementedError('Native alpha requires explicit CSR/owned rows; the legacy per-cell squared-sum grid policy is not qualified')

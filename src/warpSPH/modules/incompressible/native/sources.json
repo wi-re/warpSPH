@@ -1,8 +1,10 @@
 {
   "cpu": [
-    "csrc_moments/nt_moments_forward.cpp"
+    "csrc_moments/nt_moments_forward.cpp",
+    "csrc_alpha/nt_alpha.cpp"
   ],
   "gpu": [
-    "csrc_moments/nt_moments_forward.cu"
+    "csrc_moments/nt_moments_forward.cu",
+    "csrc_alpha/nt_alpha.cu"
   ]
 }
