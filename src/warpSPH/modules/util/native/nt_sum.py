@@ -28,15 +28,21 @@ class _Spec:
     topology:CSRTopology
     options:tuple
     rows:int
+    reference_density:object
+    use_volume:bool
 
     def metadata(self):
-        return tuple(x for x in (*self.inputs,*self.correction) if isinstance(x,torch.Tensor))
+        return tuple(x for x in (*self.inputs,*self.correction,self.reference_density) if isinstance(x,torch.Tensor))
 
-    def zero_bars(self):
+    def zero_bars(self,volume=False):
         csc=self.topology.transpose()
         bars=build().neighbor_sum_zero_vjp(self.inputs,self.correction,[csc.edgeOffsets,csc.numNeighbors,csc.paddedJ],*self.options)
         length=bars[4].sum(0)
-        return [*bars[:4],-length,length,*bars[5:]]
+        extra=[None,None]
+        if volume:
+            extra=([torch.zeros_like(self.inputs[4]),torch.zeros_like(self.reference_density) if self.reference_density is not None else torch.zeros_like(self.inputs[4])]
+                if self.use_volume else build().neighbor_unused_volume_zero_vjp(self.inputs,self.reference_density,[csc.edgeOffsets,csc.numNeighbors,csc.paddedJ],*self.options[2:]))
+        return [*bars[:4],-length,length,*bars[5:],*extra]
 
     def run(self,values,reverse=False):
         csc=self.topology.transpose() if reverse else None
@@ -62,8 +68,8 @@ class _Sum(torch.autograd.Function):
         if forward_ad.unpack_dual(cotangent).tangent is not None:
             raise NotImplementedError('Neighbor-sum reverse is first-order, matching the Warp bridge')
         field_bar=ctx.spec.run(cotangent.reshape(ctx.spec.rows,*values[0].shape[1:]),True) if ctx.needs_input_grad[1] else None
-        zero=ctx.spec.zero_bars() if any(ctx.needs_input_grad[2:10]) else None
-        return None,field_bar,*(None if v is None or not ctx.needs_input_grad[k+2] else zero[k] if k<8 else torch.zeros_like(v) for k,v in enumerate(values[1:]))
+        zero=ctx.spec.zero_bars(volume=any(ctx.needs_input_grad[10:12])) if any(ctx.needs_input_grad[2:12]) else None
+        return None,field_bar,*(None if v is None or not ctx.needs_input_grad[k+2] else zero[k] if k<10 else torch.zeros_like(v) for k,v in enumerate(values[1:]))
 
     @staticmethod
     def jvp(ctx,_spec,*directions):
@@ -98,8 +104,8 @@ def launch(ctx,extras):
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         scale=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
     options=(float(scale),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
-    spec=_Spec(inputs,correction,topology,options,len(q.positions))
-    active=(q.positions,r.positions,q.supports,r.supports,ctx.domain.min,ctx.domain.max,getattr(crk,'A',None),getattr(crk,'B',None))
+    spec=_Spec(inputs,correction,topology,options,len(q.positions),primal(r.densities),any(v is not None for v in c.volumes))
+    active=(q.positions,r.positions,q.supports,r.supports,ctx.domain.min,ctx.domain.max,getattr(crk,'A',None),getattr(crk,'B',None),r.masses,r.densities)
     values=(extras['queryValues'],*active,*state)
     tracked=values[0].is_floating_point() and any(isinstance(v,torch.Tensor) and
         (forward_ad.unpack_dual(v).tangent is not None or (torch.is_grad_enabled() and v.requires_grad)) for v in values)

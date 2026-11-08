@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'sum_volume': ['tests/test_nativeSumVolumeReplay.py',
+        'tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual',
+        'tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck',
+        'tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency'],
     'periodic_replay': ['tests/test_nativePeriodicReplay.py'],
     'barecasco_normal': ['tests/test_nativeBarecascoNormalAD.py','tests/test_nativeBarecascoNormalSimulation.py',
         'tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity',
@@ -108,7 +112,8 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
-ROUTINE_REGRESSIONS = {'test_unwrapped_bounds_have_no_reverse_dependency',
+ROUTINE_REGRESSIONS = {'test_unused_division_reverse_and_selected_forward',
+                       'test_unvisited_singular_division_has_zero_adjoints','test_unwrapped_bounds_have_no_reverse_dependency',
                        'test_unwrapped_nan_bound_directions_leave_jvp_unchanged',
                        'test_wrapped_primal_reverse_and_forward_bounds_products','test_zero_cover_singular_and_unused_gradient_replay','test_first_winner_masks_sentinel_and_boundary_reverse','test_boundary_floor_and_nonfinite_reverse','test_boundaries_zero_and_singular_arithmetic',
                        'test_kernel_boundary_reverse_categories',
