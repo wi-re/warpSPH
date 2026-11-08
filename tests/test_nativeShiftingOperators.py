@@ -101,7 +101,7 @@ def test_owned_shift_and_maximum_keep_global_row_identity(monkeypatch,chunks):
     for a,b in zip(actual,expected):torch.testing.assert_close(a,b,rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
 
 
-def test_sampling_scaling_stays_in_controller_and_derivatives_are_explicit(monkeypatch):
+def test_sampling_scaling_stays_in_controller_and_products_are_native(monkeypatch):
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
     state,domain,adj,_=fixture(2);props=sph.OperationProperties(kernel=sph.KernelFunctions.Wendland2)
     common=dict(queryParticles=state,operationProperties=props,domain=domain,adjacency=adj,rho0=1.,dx=.02)
@@ -109,5 +109,11 @@ def test_sampling_scaling_stays_in_controller_and_derivatives_are_explicit(monke
     b=computeDeltaShiftWarp(**common,CFL=.9,computeMach=True,c_max=100.)
     torch.testing.assert_close(a,b,rtol=0,atol=0)
     state.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):
-        computeDeltaShiftWarp(**common,CFL=.1,computeMach=False,c_max=.2)
+    y=computeDeltaShiftWarp(**common,CFL=.1,computeMach=False,c_max=.2)
+    g,=torch.autograd.grad(y.sum(),state.positions);assert g.isfinite().all()
+    direction=state.positions.detach().cos()*.001
+    with torch.autograd.forward_ad.dual_level():
+        dual=replace(state,positions=torch.autograd.forward_ad.make_dual(state.positions,direction))
+        j=torch.autograd.forward_ad.unpack_dual(computeDeltaShiftWarp(**{**common,'queryParticles':dual},CFL=.1,computeMach=False,c_max=.2)).tangent
+    from _liu_contract import close
+    assert j is not None and j.isfinite().all();close(j.sum(),(g*direction).sum())

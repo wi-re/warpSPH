@@ -3,12 +3,14 @@
     "csrc_shift/nt_shift_forward.cpp",
     "csrc_pairs/nt_pairs_forward.cpp",
     "csrc_velocity/nt_velocity.cpp",
-    "csrc_raw/nt_raw.cpp"
+    "csrc_raw/nt_raw.cpp",
+    "csrc_sample/nt_sample.cpp"
   ],
   "gpu": [
     "csrc_shift/nt_shift_forward.cu",
     "csrc_pairs/nt_pairs_forward.cu",
     "csrc_velocity/nt_velocity.cu",
-    "csrc_raw/nt_raw.cu"
+    "csrc_raw/nt_raw.cu",
+    "csrc_sample/nt_sample.cu"
   ]
 }
