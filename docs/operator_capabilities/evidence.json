@@ -180044,6 +180044,3250 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "dilation-ad-owner-cpu64-r4",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "a43bdd088260118ab8fcd81c5fe64727cc641e86361ff943344a8b86935cd01a",
+      "totals": {
+        "passed": 89,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[viscosity_origin]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[adhesion_cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_A]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_B]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_gradA]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_renorm]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_rho]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_efficient_zero_first_order_and_saved_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_calibration_and_unread_nan_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_paired_crk_ignores_reference_coefficients",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_dense_cover_cone_dilation_and_nearest_winners",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-stage-timing-cpu64-r6",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "68352975fbf18176e658dc7ed19a45c78fbf9c694acbb3f12f457b8a43445a7f",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateSimulation.py::test_native_dilation_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-max-cpu64-r7",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "4e499c2263a7bf0d9085437b3e4702978247fa76e1449839e887656d3ed253f6",
+      "totals": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-owner-gpu64-r4",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "9d3d9b56ca435db9ebda600c9f9cb2f4f732386c4b239e88ef8206773ebe5837",
+      "totals": {
+        "passed": 96,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[viscosity_origin]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[adhesion_cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_A]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_B]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_gradA]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_renorm]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_rho]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_efficient_zero_first_order_and_saved_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_calibration_and_unread_nan_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_paired_crk_ignores_reference_coefficients",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateSimulation.py::test_native_dilation_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_dense_cover_cone_dilation_and_nearest_winners",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-max-gpu64-r7",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "c2e810c4fa8790ec1e294efefdd43f127774750260435bf211979b8a283cfc17",
+      "totals": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-ad-routine-cpu32-r5",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "61770131c5a86b997259c06a1e56c689261d4c10c883f90fef4ea46d4ad2591d",
+      "totals": {
+        "passed": 69,
+        "failed": 0,
+        "skipped": 8,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[viscosity_origin]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[adhesion_cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_A]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_B]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_gradA]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_renorm]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_rho]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_efficient_zero_first_order_and_saved_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_calibration_and_unread_nan_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_paired_crk_ignores_reference_coefficients",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_dense_cover_cone_dilation_and_nearest_winners",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-stage-cpu32-r6",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "bb1e540d1ee49bd0b2c2b0cd79a5a31665d933a88e0d044d22e023ffc40d9809",
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateSimulation.py::test_native_dilation_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-max-cpu32-r7",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r3-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "ac461d045ddea020ad3bcdbfaebc493fa0547f86e9b7936786109fe01098b4d7",
+      "totals": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-routine-gpu32-r6",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r2.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "296f48e5e5d2f8ad179686658f6cd64a75a51c23e415e456249c3bc008eb75ba",
+      "totals": {
+        "passed": 73,
+        "failed": 0,
+        "skipped": 5,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[viscosity_origin]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[adhesion_cutoff]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_A]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_B]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_gradA]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_renorm]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[zero_rho]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_frozen_grid_candidate_omissions",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology[widths3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[0]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear[3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[1]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck[3]",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_efficient_zero_first_order_and_saved_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_calibration_and_unread_nan_metadata",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_paired_crk_ignores_reference_coefficients",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateSimulation.py::test_native_dilation_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceOperators.py::test_dense_cover_cone_dilation_and_nearest_winners",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-max-gpu32-r7",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r3.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-dilate-ad-20261108-r1/receipt.json",
+      "source_commit": "25e5ac1f44f438b719374f16494ab4e898558b82",
+      "junit_sha256": "82993e9494c33337da7e1efec39994b13d708b44055e9ab2640fb8caee5660a0",
+      "totals": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

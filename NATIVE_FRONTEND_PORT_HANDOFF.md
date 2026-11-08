@@ -75,9 +75,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Nearest-surface inherited normal / distance | Complete | FP64 CPU132+6 skips/GPU138; FP32 routine plus two directed controls76+9/79+6 skips. Nine gradchecks/device, six captures and accepted Michel finalizations pass. |
 | Two-pass Barecasco normal / count | Complete | FP64 CPU155+6 skips/GPU161; FP32 routine91+10/94+7 skips. Nine native gradchecks plus two repaired Warp gradchecks/device, six captures and accepted stages pass. |
 | Sum unused apparent-volume replay | Complete |30 owner cases/context; two actual FP64 derivative checks/device, singular CUDA capture and undefined unused-quotient parity pass. |
-| Surface mask dilation | **NEXT** | Close repeated linear mask sums, frozen admission and singular zero-adjoint replay, then cone/Maronne counts. Wadsley diagnostics retain inherited primal-only scope. |
+| Surface mask dilation | Complete | FP64 CPU111+6 skips/GPU117; FP32 routine91+8/94+5 skips. Nine gradchecks/device, six capture patterns, frozen grid omissions and accepted expanded-mask stages pass. |
+| Maximum-support audit, then cone/Maronne counts | **NEXT** | Verify separate maximum implementations against Warp; close discrete detectors before shifting. Wadsley diagnostics retain inherited primal-only scope. |
 
-**Foundations 13/13; zero native core partial rows; 22 grouped frontend rows still have incomplete native AD (22 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 21 grouped frontend rows still have incomplete native AD (21 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -96,7 +97,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `38a53ce` (sum-volume replay; periodic49d1e6f, Barecasco7a4aab1); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `25e5ac1` (dilation; Sum-volume38a53ce, periodic49d1e6f); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `ff72d93` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -170,29 +171,40 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — shared sum-volume replay complete, 8 November 2026
+## Active operator checkpoint — surface dilation complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Foundations through Barecasco and periodic branch correction | Complete | Prior operator-specific evidence retained; core remainsff72d93. |
-| Sum unused apparent-volume reverse | Complete | Implementation38a53ce. FP64 CPU29+1 CUDA skip/GPU30; FP32 CPU27+3 skips/GPU28+2 FP64 skips. Two actual FP64 derivative checks/device and singular primal/reverse CUDA capture pass. |
-| Surface dilation | **NEXT / active** | Use the qualified zero-adjoint volume replay with frozen kernel admission, mask transpose/JVP and supplied cell candidate pools. Then cone/Maronne counts. |
+| Foundations through Barecasco, periodic and Sum-volume follow-ups | Complete | Earlier operator-specific evidence retained; core remainsff72d93. |
+| Surface mask dilation / repeated public sum | Complete | Implementation25e5ac1. FP64 CPU111+6 CUDA skips/GPU117; FP32 routine CPU91+8 skips/GPU94+5 FP64 skips. Nine actual FP64 reverse/forward gradchecks/device; six FP64 capture patterns. |
+| Frozen geometry / execution | Complete | All15 kernels, six supports,15 directions, ignored/paired corrections, selected field JVP, singular reverse replay, per-cell groups, fixed/implicit grid omissions, sparse mixed widths, deterministic transpose and direct owned rows qualify. |
+| Shared maximum-support correction | Complete for Sum/dilation | Warp NaN-aware maximum, backend signed-zero values and reverse tie routing are retained.21 directed cases/device/precision exercise both consumers; prior regular branches are unchanged. |
+| Accepted expanded-mask consumer | Complete | Three accepted Sun-delta dam-break steps with two expansion passes per detection on both devices/precisions; nontrivial dispatch at every accepted RHS. Tiny A/B fixtures omit video. |
+| Existing maximum-support callers | **NEXT audit** | Check other separately implemented maxima against the verified Warp contract, then close cone/Maronne counts before shifting. |
 
-Evidence `native-frontend-sum-volume-replay-20261108-r1`. Selection **24 routine /
-30 owner /30 exhaustive collected only**. Each numerical selection matches its
-owner manifest exactly with no repeated IDs. The30 cases include the new directed
-replay owner and directly affected existing alias, tangent-reverse and eight
-unread-state controls; broad completed campaigns were not repeated.
+Evidence `native-frontend-surface-dilate-ad-20261108-r1`. Selection **99 routine /
+117 owner /123 exhaustive collected only**. Each final unique union combines the
+unchanged r2 regular campaign and21 distinct r3 maximum controls, exactly matching
+the filtered manifests with no repeated IDs. Both source variants, library hashes,
+wrappers, installed reference hash and failed probes are retained. No broad core or
+completed Sum campaign was repeated. Fresh caches preceded C++ edits; no mapped
+library was replaced.
 
-Warp computes unused apparentVolume=mj/rhoj before the discrete kernel gate. With
-no explicit volume, its zero-adjoint division replay can poison physical mass or
-density bars at zero density,0/0, NaN/Inf mass or NaN density. Native now preserves
-that replay through reference-owned CSC rows, including duplicates and aliases.
-Either explicit volume side omits the division; excluded/empty pairs never execute
-it. The selected native forward remains the admitted field-direction sum. Primal
-gates, ordinary finite derivatives, tolerances and existing higher-order scope
-are unchanged. Fresh r1 CPU/GPU caches were isolated before C++ edits. Earlier
-kernel/field/capture and accepted color-field evidence remain authoritative.
+Dilation is the linear sum of mask values over W_CRK>0, including self. The public
+wrapper repeats that map without thresholding. Reverse preserves zero-adjoint
+kernel and unused-volume replay; native classic forward differentiates only the
+selected field sum. Shared literal helper extraction is also checked through Sum
+at singular inputs. Maximum support keeps a lone non-NaN operand and preserves
+Warp CPU/GPU signed-zero behavior; reverse ties/both-NaN route to reference.
+Native reverse is detached first order. JVP reverse/nested forward, generic
+functional/vmap, shared row-chunk AD/capture and simulation AD remain unclaimed.
 
-**22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
-Continue the grid-aware dilation adapter, then cone/Maronne, shifting and pressure.
+Timing diagnostics include dispatch observation. Last two CPU steps measured about
+362ms native versus341-343ms Warp, roughly6% overhead in this tiny sample. CUDA64
+measured19.66ms versus20.52ms. Cold setup and the initial zero diagnostic row are
+separated in the retained canonical timing summary; two-step observations support
+no performance-improvement claim. No optimization or tolerance relaxation.
+
+**21 grouped frontend AD gaps remain:21 missing, zero partial; core zero partial.**
+Continue the maximum-support audit, then cone/Maronne, shifting, pressure,
+incompressible moments, projection and artificial compressibility.

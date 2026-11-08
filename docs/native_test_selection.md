@@ -42,6 +42,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Barecasco normal/count + projection / accepted stages | 101 | 161 | 173 |
 | Shared periodic branch regressions (28 frontend callers) | 85 | 85 | 85 |
 | Sum unused-volume replay + affected existing contracts | 24 | 30 | 30 |
+| Surface dilation + shared execution / accepted expanded-mask stages | 99 | 117 | 123 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -491,3 +492,22 @@ passes in both precisions. New quotient/masking regressions remain in routine;
 eight existing unread-state roles are all executed at closeout. Runtime wrappers
 are surfacedilate-r1[-cpu], pinned in native-frontend-sum-volume-replay-20261108-r1.
 The previous broad Sum kernel/field/simulation owner remains authoritative.
+
+
+Surface dilation (`--owner surface_dilate`) collects99 routine /117 owner /123
+exhaustive (collected only). FP64 final unique unions CPU111+6 CUDA skips/GPU117;
+FP32 routine CPU91+8 skips/GPU94+5 FP64 skips. Regular r2 campaigns are combined
+with21 distinct r3 NaN/signed-zero maximum controls per device/precision, with
+exact manifest equality and no repeated IDs. Nine actual native FP64 reverse/
+forward gradchecks/device include repeated public dilation. Six FP64 CUDA capture
+patterns and representative FP32 captures pass. Fixed/implicit grid omissions,
+per-cell sums, direct global owned rows and1/2/4-owned-row primal qualify.
+
+Shared Sum kernel-zero replay extraction is checked through both consumers in
+singular tests. Maximum-support regressions stay in routine; other operators use
+separate implementations and are queued for audit. Three accepted Sun-delta
+dam-break steps with two expansion passes per detection pass in each context.
+Additional tiny timing-only runs are raw diagnostics, not duplicated qualification
+IDs. Source variants/runtimes and canonical accepted-step timing summary are pinned
+in native-frontend-surface-dilate-ad-20261108-r1. Tiny A/B fixtures omit video;
+no simulation AD or performance-improvement claim.

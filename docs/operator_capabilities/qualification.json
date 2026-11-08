@@ -2524,7 +2524,8 @@
         "modules/util/native/csrc_sum/nt_sum.cu",
         "modules/util/native/csrc_sum/nt_unused_volume.h",
         "modules/util/native/csrc_sum/nt_unused_volume.cpp",
-        "modules/util/native/csrc_sum/nt_unused_volume.cu"
+        "modules/util/native/csrc_sum/nt_unused_volume.cu",
+        "modules/util/native/csrc_sum/nt_sum_zero.h"
       ],
       "support": {
         "warp": {
@@ -2547,7 +2548,7 @@
         }
       },
       "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim. Without explicit volumes, unused mass/density division also replays zero adjoints; undefined quotients can produce NaNs in those physical roles while selected native forward remains the mask-gated field sum.",
-      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; ordinary finite unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Follow-up38a53ce repairs unused apparent-volume division adjoints. Zero density,0/0, NaN/Inf mass and NaN density match Warp; either explicit volume side suppresses division.FP64 CPU29+1/GPU30 and FP32 CPU27+3/GPU28+2 skips qualify; selected field JVP remains finite. See the port plan for subsequent operators.",
+      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; ordinary finite unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Follow-up38a53ce repairs unused apparent-volume division adjoints. Zero density,0/0, NaN/Inf mass and NaN density match Warp; either explicit volume side suppresses division.FP64 CPU29+1/GPU30 and FP32 CPU27+3/GPU28+2 skips qualify; selected field JVP remains finite. See the port plan for subsequent operators. Dilation follow-up25e5ac1 extracts the identical zero-kernel pair replay for reuse.21 targeted cases/device/precision also preserve Warp maximum-support NaN/signed-zero semantics for both Sum and dilation; ordinary finite branches unchanged.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2743,6 +2744,24 @@
             "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture"
           ],
           "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions"
+          ],
+          "scope": "Each case explicitly checks both Sum and dilation consumers after shared replay extraction and maximum-support correction."
         }
       ]
     },
@@ -10639,6 +10658,196 @@
             "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_singular_zero_seed_preserves_unused_bounds"
           ],
           "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
+        }
+      ]
+    },
+    {
+      "id": "frontend.surface.dilate",
+      "repository": "frontend",
+      "category": "Surface detection",
+      "name": "Surface mask dilation / repeated linear mask sum",
+      "patterns": [
+        "modules/surfaceDetection/wp_dilate.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_dilate_ad.py",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_dilate.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_dilate.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_dilate.cu",
+        "modules/util/native/nt_sum.py",
+        "modules/util/native/csrc_sum/nt_sum.h",
+        "modules/util/native/csrc_sum/nt_sum.cpp",
+        "modules/util/native/csrc_sum/nt_sum.cu",
+        "modules/util/native/csrc_sum/nt_sum_zero.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.cpp",
+        "modules/util/native/csrc_sum/nt_unused_volume.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached native first-order reverse matches Warp, including zero-adjoint scalar-kernel and unused apparent-volume replay. Native classic forward differentiates the selected field sum; gates, topology and grid metadata are frozen. JVP reverse/nested forward, generic functional/vmap, shared row-chunk AD/capture and simulation AD remain unclaimed.",
+      "notes": "Linear unweighted mask sum over W_CRK>0, including self; public dilation repeats the linear map without thresholding. Shared qualified literal-kernel gate/replay and unused-volume quotient law are reused. Supplied CompactHashMap candidate pools and per-cell partial sums are preserved. All15 kernels, six supports,15 directionality policies, paired/query CRK, ignored NaN metadata, raw poles, explicit/implicit volumes, NaN-aware maximum and backend signed zeros qualify. Nine actual FP64 reverse/forward gradchecks/device, six CUDA capture patterns, direct global owned products,1/2/4-owned-row primal and three accepted expanded-mask dam-break steps pass. Timing diagnostics retain roughly6% warmed CPU overhead in this tiny observer-enabled fixture; no performance improvement is claimed.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_kernel_admission_and_products",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_support_policies",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_all_directionality_masks",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_calibration_and_unread_nan_metadata",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_paired_crk_ignores_reference_coefficients"
+          ],
+          "scope": "Independent Wendland equation, raw/corrected admission, all law/support/mask axes and ignored fields."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions"
+          ],
+          "scope": "Zero/negative/NaN supports, unused volume/CRK/gradient fields and literal singular replay. Both shared Sum and dilation callers match their own Warp entrypoints; backend CPU/GPU signed-zero max behavior and reverse tie routing retained."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_actual_repeated_public_gradcheck"
+          ],
+          "scope": "Nine actual native FP64 reverse/forward gradchecks/device, including repeated public map.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_scalar_weighted_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_singular_and_unused_reverse_replay",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_public_repeated_sum_is_linear",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Selected field direction through frozen gates, including repeated public sums; inherited dead reverse NaNs do not pollute selected forward."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_supplied_and_implicit_grid_products",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_frozen_grid_candidate_omissions",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_direct_owned_rows_reverse_and_jvp",
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_efficient_zero_first_order_and_saved_float_guards"
+          ],
+          "scope": "Frozen cell pool omissions/groups, aliases/strides/mixed widths/duplicates, deterministic scatter, direct global owned addressing and lifecycle."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Six FP64 CUDA capture patterns across dimensions and CSR/grid; representative three patterns also run FP32."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras"
+          ],
+          "scope": "1/2/4-owned-row surface-family primal; shared chunk AD/capture remains unclaimed."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceDilateSimulation.py::test_native_dilation_accepted_dambreak_steps"
+          ],
+          "scope": "Three accepted Sun-delta dam-break steps, Barecasco/LambdaGrad with two dilation passes per detection; dispatch observed at every accepted RHS stage. CPU/CUDA both precisions; tiny A/B fixtures omit video. No simulation AD claim."
         }
       ]
     }

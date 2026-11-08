@@ -103,16 +103,16 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Shock capturing | frontend / Wadsley point / neighbor diagnostics | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Surface detection | frontend / Barecasco cover vector | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / Nearest-surface inherited normal / distance | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
+| Surface detection | frontend / Surface mask dilation / repeated linear mask sum | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / Two-pass Barecasco normal / count | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / barecascoCone | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Surface detection | frontend / dilate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / maronne | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Utilities / reductions | frontend / General neighbor sum | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Utilities / reductions | frontend / Neighbor count | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
 
 Source pins:
 
-- frontend: `38a53ced1aaa9699bc71a1f227174a6f8b26d16c` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `25e5ac1f44f438b719374f16494ab4e898558b82` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `ff72d93e157609fd6be009280400b7e12bf90b4a` at `/tmp/warpsph-native-frontend-core`.
 
