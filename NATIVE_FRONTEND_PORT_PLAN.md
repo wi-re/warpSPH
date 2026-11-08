@@ -1,3 +1,49 @@
+## Active operator checkpoint — projection pressure diagonal complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection pressure acceleration | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection pressure diagonal | Complete | Frontend4a612fc.173 checks/context: CPU64 169+4 skips, CPU32 163+10; CUDA64 173, CUDA32 167+6. |
+| Reverse and native JVP | Complete | Reconstructed row reduction, global self-volume/ratio/total-gradient nonlinear expression, saved scalar quotient and exact fluid gates qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed wall/total-gradient cases; independent equations, four captures/precision and accepted IISPH stages pass. |
+| Matrix and selection | Complete |57 routine /173 owner /173 exhaustive collected only;95 logical rows,6 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection contact pressure diagonal | **NEXT** | Close contact diagonal, sampled gravity and artificial compressibility in order. |
+
+Immutable evidence: `native-frontend-pressure-diagonal-ad-20261108-r1`.
+Reverse first reconstructs the primal sum of reference-volume-weighted squared
+gradients, then differentiates the final expression with global self volume,
+density ratio and total gradient before a second pair pass. JVP carries primal
+and tangent reductions with explicit activity. The Warp reference already applies
+the nonlinear factor outside the reduction; it remains unchanged.
+
+All15 laws, six supports,15 ignored directions, arbitrary kinds,45 admitted
+origin/near-origin/cutoff controls, separate/alias populations, unused masses/
+densities, thirteen individual masks/directions, singular supports/volumes/global
+fields, excluded NaN queries, isolated nonfinite reduction with only gradient
+direction, gradient/query-position alias, live duplicate fluid edges, CSR codecs/
+strides/determinism/topology, global tails/owned offsets/range-overflow guard,
+normalization, periodic bounds and supplied/implicit grids pass. Global4e-5
+FP32/5e-10 FP64 unchanged, no tolerance exception or failed numerical case.
+
+Three accepted IISPH A/B steps/context observe nonzero diagonal dispatch and
+agree in final fields. Tiny loops stream progress and omit video. Four compiled
+libraries and sources retained; previous pressure-acceleration binaries and core
+source are unchanged. No model default, higher/general functional/vmap, shared
+row-chunk or solver-AD claim.
+
+Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| cpu float64 |5.070/1.699 |93.02/83.13 |
+| cpu float32 |1.764/1.679 |79.96/84.64 |
+| cuda float64 |23.353/0.088 |8.19/6.68 |
+| cuda float32 |0.428/0.086 |4.91/3.53 |
+
+Cold controls and tiny samples prevent throughput improvement claims; retained
+native stage costs remain comparable to the preceding all-native fixture.
+Continue the authorized queue.
+
 ## Active operator checkpoint — projection pressure acceleration complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |

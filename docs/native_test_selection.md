@@ -788,3 +788,21 @@ stream progress and omit video.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-pressureaccel-python-r2.sh scripts/testing/native_checks.py --owner pressure_acceleration --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-pressureaccel-python-r2-cpu.sh scripts/testing/native_checks.py --owner pressure_acceleration --tier routine -q
 ```
+
+Projection pressure diagonal (`--owner pressure_diagonal`) collects57 routine /
+173 owner /173 exhaustive cases; exhaustive command only collected. CPU64
+169+4 skips/CPU32 163+10, CUDA64 173/CUDA32 167+6 pass. Six numerical FP64
+reverse/forward gradchecks/device include three standalone/separate and three
+composed/alias wall/total-gradient cases. Nonlinear row reduction and global
+self-volume/ratio/gradient roles,45 kernel boundaries, thirteen individual
+directions, global aliases and poles, four CSR/grid captures/precision and three
+accepted IISPH stages/context qualify. Archive
+`native-frontend-pressure-diagonal-ad-20261108-r1` retains sources, receipts,
+timings and four compiled libraries. No numerical failure, tolerance exception
+or unchanged core sweep. Tiny simulations stream progress and omit video;
+cold controls preclude throughput claims.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-pressurediag-python-r1.sh scripts/testing/native_checks.py --owner pressure_diagonal --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-pressurediag-python-r1-cpu.sh scripts/testing/native_checks.py --owner pressure_diagonal --tier routine -q
+```
