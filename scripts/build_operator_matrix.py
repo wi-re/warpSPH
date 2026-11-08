@@ -153,7 +153,7 @@ def build(frontend,core,curation,evidence):
     kernels={d['id'] for d in definitions if d['kind']=='wp.kernel'}
     if assigned!=kernels:raise ValueError('Kernel coverage is incomplete')
     records.sort(key=lambda r:(r['category'],r['repository'],r['name']))
-    return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-07',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
+    return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-08',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
         definitions=definitions,records=records,evidence=evidence,
         counts={k:dict(Counter(d['kind'] for d in definitions if d['repository']==k)) for k in repositories},
         methodology=dict(unit='Logical operator/launch family; all serial/tiled/factory kernel definitions are enumerated below each row.',
@@ -175,7 +175,7 @@ def render_html(data):
 def render_markdown(data):
     lines=['# Operator backend capability matrix','',
       'Open [the colored matrix](index.html). Machine-readable [matrix data](matrix.json) and [flat CSV](matrix.csv) accompany it.','',
-      'As of 7 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.','',
+      'As of 8 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.','',
       '**Color key:** 🟦 G = actual gradcheck, 🟧 T = toy/oracle/finite-difference check, 🟩 S = accepted simulation steps. Each mode keeps all applicable badges. Unchecked/declared paths remain gray; missing native paths are red. Simulation evidence in a primal cell never applies to its derivative cells.','',
       'Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward and weighted-VJP checks separately; the background tier requires both. Weighted VJP via autograd does not imply universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row\'s scope. `Torch` means a shared Torch route, not a native product kernel.','',
       f"Inventory: {len(data['records'])} logical rows; "+'; '.join(f"{repo}: {counts.get('wp.kernel',0)} kernels / {sum(v for k,v in counts.items() if k!='wp.kernel')} helper/adjoint definitions" for repo,counts in data['counts'].items())+'.','',

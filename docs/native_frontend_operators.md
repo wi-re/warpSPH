@@ -2277,3 +2277,43 @@ higher/functional and simulation AD remain unclaimed.
 
 **23 grouped frontend AD gaps remain:23 missing, zero partial; core zero partial.**
 Continue two-pass Barecasco normals, then remaining surface decisions and dilation.
+
+
+## Native Barecasco normal and periodic products — Barecasco normal and periodic correction complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through nearest-surface inheritance | Complete | Earlier operator-specific evidence retained. |
+| Two-pass Barecasco normal / count | Complete | Implementation7a4aab1. FP64 CPU155+6 CUDA skips/GPU161; FP32 routine CPU91+10 skips/GPU94+7 skips. Nine native reverse/forward gradchecks plus two repaired Warp reverse gradchecks/device; six captures. |
+| Reference identity-self repair | Complete | Finite identity self-direction adjoints are exactly zero in Warp/native. Original Warp3D reverse failed its own gradcheck; repaired result agrees with JVP/finite differences.96 frozen original primal comparisons are bitwise. |
+| Shared periodic branch correction | Complete | Frontend49d1e6f / coreff72d93. Skip absent zero-winding bounds dependencies in22 frontend and five core headers.85 focused frontend and nine core checks pass on each device/precision; true multiple-wrap controls retained. |
+| Accepted Barecasco consumer | Complete | Three accepted Sun-delta dam-break steps on both devices/precisions observe normal/count dispatch at every RHS evaluation. Tiny A/B fixtures omit video; no simulation AD claim. |
+| Surface mask dilation | **NEXT** | Close the linear repeated neighbor-mask sum, frozen kernel/CRK gate, mask transpose/JVP and singular zero-adjoint replay; then cone/Maronne counts. |
+
+Barecasco evidence: `native-frontend-barecasco-normal-ad-20261107-r1`.
+Selection **101 routine /161 owner /173 exhaustive collected only**; final unique
+unions exactly match their manifests. GPU64 uses159 passing owner cases plus two
+distinct repaired-Warp checks, with the original failing receipt retained. Warp
+CUDA atomic repeatability uses the existing5e-10 FP64 parity budget; numerical
+Jacobian criteria and global tolerances are unchanged.
+
+Barecasco preserves per-cell first-pass reduction, all15 kernel laws, six support
+policies, corrected/uncorrected and renormalized/raw products, inclusive kernel
+gates, clamped acos and PartialSymmetric maximum support. Reverse replays both
+unused corrected-gradient passes, so their NaNs can affect geometry/corrections.
+Native classic forward differentiates selected directions/normalization and gives
+the discrete count tangent zero. Native reverse is detached first order; general
+higher/functional, shared chunk AD/capture and simulation AD remain unclaimed.
+
+Follow-up evidence: `native-periodic-branch-ad-20261108-r1`. An unwrapped minimum-
+image branch reads no box bounds in Warp. Zero times a NaN cotangent or bound
+direction must not manufacture that dependency. Directed failures were retained;
+all28 frontend entrypoints and three shared core callers now pass bounded reverse,
+classic-forward and multiple-wrap controls in FP32/FP64 on CPU/CUDA. Earlier owner
+campaigns remain authoritative for unchanged operator arithmetic. Fresh isolated
+r2 caches were created before the complete correction; no mapped library was
+replaced. CPU tests use the CPU-only cache. Core layout checks and matrix checks pass.
+
+**22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
+Continue dilation, cone/Maronne, shifting, pressure, incompressible moments,
+projection and artificial compressibility in that dependency order.

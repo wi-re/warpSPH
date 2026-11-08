@@ -1,6 +1,6 @@
 # Native frontend: focused test selection
 
-7 November 2026. Run in the existing frontend operator worktree. This is the
+8 November 2026. Run in the existing frontend operator worktree. This is the
 maintained checkpoint workflow, not a change to repository-wide pytest defaults.
 No tests or tolerances were removed. Completed evidence remains authoritative
 when an owner and its relevant dependencies are unchanged.
@@ -39,6 +39,8 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Thermal conductivity + energy feedback / accepted stages and shared primals | 115 | 321 | 361 |
 | Artificial-viscosity acceleration + reconstruction / accepted stages | 89 | 371 | 416 |
 | Conjugate heating + reconstruction / accepted stages and energy oracle | 92 | 374 | 419 |
+| Barecasco normal/count + projection / accepted stages | 101 | 161 | 173 |
+| Shared periodic branch regressions (28 frontend callers) | 85 | 85 | 85 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -454,3 +456,26 @@ require actual neighboring-surface inheritance. Reverse preserves NaN losing-can
 zero-adjoint replay; native forward uses only the frozen winner. Ordinary tolerances
 unchanged. Archive native-frontend-surface-nearest-ad-20261107-r1 pins counts/hashes.
 Two-pass Barecasco normal is NEXT.
+
+
+Barecasco normal/count (`--owner barecasco_normal`) collects101 routine /161 owner /
+173 exhaustive cases; exhaustive is collected only. FP64 CPU155+6 CUDA skips/GPU161;
+FP32 routine CPU91+10 skips/GPU94+7 FP64 skips. Exact unions contain no repeated
+IDs. GPU64 combines159 passing owner cases and two distinct repaired-Warp checks;
+the original failed reentrancy receipt remains raw. Nine actual native reverse/
+forward gradchecks plus two repaired Warp reverse gradchecks/device and six captures
+pass. CUDA Warp repeatability alone uses the existing5e-10 FP64 parity budget;
+numerical Jacobian criteria are unchanged.96 original-reference primal comparisons
+are bitwise; accepted Barecasco stages pass on both devices/precisions.
+
+The follow-up `--owner periodic_replay` has85 cases in every tier (no Cartesian
+expansion):28 actual frontend entrypoints times three periodic controls plus the
+original singular Barecasco zero-seed regression. Every adapter stays in routine.
+It passes in both precisions on CPU/CUDA. The separate core parity owner
+`tests/parity/test_periodic_branch_contract.py --device cpu|cuda` has nine checks
+per device/precision for shared density/gradient/polyfit paths. Use isolated
+`/tmp/warpsph-periodicreplay-python-r2[-cpu].sh` or an equivalent configured runtime.
+These narrow follow-ups supersede zero-winding geometry behavior in earlier
+archives without repeating broad completed owner campaigns. Failed probes, first
+partial guard, obsolete cancelled GPU build and invalid selector invocation are
+retained in native-periodic-branch-ad-20261108-r1. No mapped libraries overwritten.

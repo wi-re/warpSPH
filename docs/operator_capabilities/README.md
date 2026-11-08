@@ -2,13 +2,13 @@
 
 Open [the colored matrix](index.html). Machine-readable [matrix data](matrix.json) and [flat CSV](matrix.csv) accompany it.
 
-As of 7 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.
+As of 8 November 2026. Scope: both frontend and core source packages, including serial/tiled and nested/factory Warp kernel definitions.
 
 **Color key:** 🟦 G = actual gradcheck, 🟧 T = toy/oracle/finite-difference check, 🟩 S = accepted simulation steps. Each mode keeps all applicable badges. Unchecked/declared paths remain gray; missing native paths are red. Simulation evidence in a primal cell never applies to its derivative cells.
 
 Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward and weighted-VJP checks separately; the background tier requires both. Weighted VJP via autograd does not imply universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row's scope. `Torch` means a shared Torch route, not a native product kernel.
 
-Inventory: 95 logical rows; frontend: 100 kernels / 184 helper/adjoint definitions; core: 83 kernels / 418 helper/adjoint definitions.
+Inventory: 95 logical rows; frontend: 100 kernels / 193 helper/adjoint definitions; core: 83 kernels / 418 helper/adjoint definitions.
 
 All decorated definitions and source hashes are included in `matrix.json`. Inlined helpers are listed in the matrix source inventory; they are qualified through their owning operators rather than assigned fictitious standalone derivative APIs.
 
@@ -103,7 +103,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Shock capturing | frontend / Wadsley point / neighbor diagnostics | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
 | Surface detection | frontend / Barecasco cover vector | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / Nearest-surface inherited normal / distance | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Surface detection | frontend / barecasco | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Surface detection | frontend / Two-pass Barecasco normal / count | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Surface detection | frontend / barecascoCone | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / dilate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Surface detection | frontend / maronne | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `5c6b89810aeda6a8a8c9f1cdb057e96af45127b1` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `49d1e6f6e47ac448665acb1c2fc174d6e8c0d253` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `062b0098f8626eaf281a99abec1a0cf440d11743` at `/tmp/warpsph-native-frontend-core`.
+- core: `ff72d93e157609fd6be009280400b7e12bf90b4a` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 

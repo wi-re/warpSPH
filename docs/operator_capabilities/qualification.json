@@ -85,7 +85,7 @@
         }
       },
       "higher": "Inherited first-order reverse; native adds first-order JVP. No general higher products; row-chunk AD unsupported.",
-      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage.",
+      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -146,6 +146,25 @@
           ],
           "scope": "FP64 smooth fixed-topology cases; does not qualify all kernels at branch switches.",
           "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[owen_moments]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[owen_moments]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[owen_moments]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -262,7 +281,7 @@
         }
       },
       "higher": "Inherited first-order reverse; native adds first-order JVP. No general higher products; row-chunk AD unsupported.",
-      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage.",
+      "notes": "Discrete search fixed per linearization. Calibration, material and tabulated branches have distinct test coverage. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -323,6 +342,25 @@
           ],
           "scope": "FP64 smooth fixed-topology cases; does not qualify all kernels at branch switches.",
           "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[omega]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[omega]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[omega]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -501,7 +539,7 @@
         }
       },
       "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
-      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only.",
+      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -576,6 +614,25 @@
             "frontend:tests/test_nativeCRKOperators.py::test_native_accepted_steps_and_chunk_work_match_warp"
           ],
           "scope": ""
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[crk_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[crk_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[crk_force]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -611,7 +668,7 @@
         }
       },
       "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
-      "notes": "Native standalone wrapper reuses the qualified force/raw-heating implementation. Toy derivative evidence is for the combined force return; compatible-energy partition has a separate row.",
+      "notes": "Native standalone wrapper reuses the qualified force/raw-heating implementation. Toy derivative evidence is for the combined force return; compatible-energy partition has a separate row. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -655,6 +712,25 @@
             "frontend:tests/test_nativeCRKAD.py"
           ],
           "scope": ""
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[crk_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[crk_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[crk_force]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -690,7 +766,7 @@
         }
       },
       "higher": "Inherited first-order reverse; native adds first-order JVP. Ancillary work-buffer writes are outside returned-rate AD.",
-      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only.",
+      "notes": "Raw/partition/direct-work paths are distinct. Simulation evidence below is primal only. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -748,6 +824,25 @@
             "frontend:tests/test_crkSharedWork.py::test_default_uses_shared_path"
           ],
           "scope": "Native recomputation route; does not qualify Warp direct-work simulation execution."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[crk_work]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[crk_work]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[crk_work]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -785,7 +880,7 @@
         }
       },
       "higher": "Reference reverse is detached even with create_graph=True; native preserves first-order reverse and adds first-order JVP and modern batching. Higher products and inherited legacy transform limitations are explicit.",
-      "notes": "Both sameMaterial and massReplacement ratios. Products include used positions, scatter supports, masses/volumes, periodic bounds and query A/B coefficients; unused fields retain zero gradients. Fixed CSR or native auto-search; no row-chunk AD. Accepted two-material Sod steps qualify primal only.",
+      "notes": "Both sameMaterial and massReplacement ratios. Products include used positions, scatter supports, masses/volumes, periodic bounds and query A/B coefficients; unused fields retain zero gradients. Fixed CSR or native auto-search; no row-chunk AD. Accepted two-material Sod steps qualify primal only. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -860,6 +955,28 @@
             "frontend:tests/test_nativeCRKDensityAD.py::test_two_material_crk_simulation_matches_reference"
           ],
           "scope": ""
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[material_density1]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[material_density1]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[material_density1]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[material_density2]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[material_density2]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[material_density2]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -1012,7 +1129,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; classic-forward selected-map extension. General higher/functional products, shared row-chunk AD/capture and simulation AD are not claimed. Supplied CSR adjacency is inherited.",
-      "notes": "Native force, retained pressure/viscous pairs and optional gather predictor qualify scalar/weighted reverse and classic-forward products. Mean force gradients and gather predictor, both Pi density corrections and unused volume fallback preserve reference arithmetic. All fifteen Pi laws, kernels/supports/corrections, six singular Riemann solvers, grad-h, optional fields, zero/Monaghan branches, aliases, deterministic sparse/strided CSR, lifecycle guards, masked/padded pair outputs and empty populations qualify. Twelve actual FP64 gradchecks/device and six retained/unretained captures pass. Validated energies and reference CRK are unread. Public force/predictor feedback and three accepted Sod stages pass. One conditioned FP32 Adhesion reference-support VJP uses an independent 90-digit arithmetic interval, FP64 signed check and dropped-gradient negative control; ordinary tolerances remain elsewhere. Direct work and standalone raw heating are separate unqualified AD consumers.",
+      "notes": "Native force, retained pressure/viscous pairs and optional gather predictor qualify scalar/weighted reverse and classic-forward products. Mean force gradients and gather predictor, both Pi density corrections and unused volume fallback preserve reference arithmetic. All fifteen Pi laws, kernels/supports/corrections, six singular Riemann solvers, grad-h, optional fields, zero/Monaghan branches, aliases, deterministic sparse/strided CSR, lifecycle guards, masked/padded pair outputs and empty populations qualify. Twelve actual FP64 gradchecks/device and six retained/unretained captures pass. Validated energies and reference CRK are unread. Public force/predictor feedback and three accepted Sod stages pass. One conditioned FP32 Adhesion reference-support VJP uses an independent 90-digit arithmetic interval, FP64 signed check and dropped-gradient negative control; ordinary tolerances remain elsewhere. Direct work and standalone raw heating are separate unqualified AD consumers. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -1125,6 +1242,25 @@
             "frontend:tests/test_nativeCompForceSimulation.py::test_native_comp_force_accepted_sod_stages"
           ],
           "scope": "Three force/predictor-isolated accepted Sod stages; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[comp_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[comp_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[comp_force]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -1169,7 +1305,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; native classic-forward differentiates the selected map. General higher/functional products, shared row-chunk AD/capture and simulation AD are not claimed. Supplied CSR adjacency is inherited.",
-      "notes": "Native scalar/weighted reverse and classic-forward products qualify standalone configured-support heating. All fifteen Pi laws, six Riemann solvers with finite/zero jumps and singular densities, all kernels/supports/corrections, grad-h, optional fields, zero/Monaghan branches, deterministic sparse/strided CSR, aliases, topology/float guards, empty populations and three captures pass. Twelve actual FP64 reverse/forward gradchecks/device include Scatter aliases. Query pressure cotangents accumulate by the reference contiguous neighbor-lane slices before per-lane reversal, including empty lanes. The forward snapshot captures the declared lane policy and overrides. Unused reference pressure/Omega, density correction and volume fallback retain zero-adjoint singular replay. Energies and reference CRK remain unread. Public state adapter and pressure feedback, Gather equality with the force predictor, differing unequal-support policies and owned-row primals pass. Three accepted Sod stages explicitly substitute standalone Gather heating for the force predictor; the standard scheme uses the combined predictor. Direct-work AD is a separate gap.",
+      "notes": "Native scalar/weighted reverse and classic-forward products qualify standalone configured-support heating. All fifteen Pi laws, six Riemann solvers with finite/zero jumps and singular densities, all kernels/supports/corrections, grad-h, optional fields, zero/Monaghan branches, deterministic sparse/strided CSR, aliases, topology/float guards, empty populations and three captures pass. Twelve actual FP64 reverse/forward gradchecks/device include Scatter aliases. Query pressure cotangents accumulate by the reference contiguous neighbor-lane slices before per-lane reversal, including empty lanes. The forward snapshot captures the declared lane policy and overrides. Unused reference pressure/Omega, density correction and volume fallback retain zero-adjoint singular replay. Energies and reference CRK remain unread. Public state adapter and pressure feedback, Gather equality with the force predictor, differing unequal-support policies and owned-row primals pass. Three accepted Sod stages explicitly substitute standalone Gather heating for the force predictor; the standard scheme uses the combined predictor. Direct-work AD is a separate gap. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -1301,6 +1437,25 @@
             "frontend:tests/test_nativeCompHeatingSimulation.py::test_native_comp_heating_substituted_predictor_accepted_sod_stages"
           ],
           "scope": "Three accepted Sod stages explicitly substitute standalone Gather heating for the combined predictor; no claim that the standard scheme invokes standalone heating, and no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[comp_heating]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[comp_heating]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[comp_heating]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -1344,7 +1499,7 @@
         }
       },
       "higher": "Detached first-order returned-rate reverse matches Warp; native classic-forward selected-map extension. Ancillary pair-buffer writes are outside returned-rate AD, matching Warp/CRK. No general higher/functional, shared row-chunk AD/capture or simulation AD claim. Production AD/material/graph routing guards remain unchanged.",
-      "notes": "Native direct compatible returned-rate scalar/weighted reverse and classic-forward products qualify all fifteen Pi laws, six Riemann solvers, kernels/corrections, mean force gradients, entropy-ratio branches, zero/signed factors, sparse deterministic CSR, aliases/global row offsets, float/topology guards and empty populations. Query pressure always drives force; reference force pressure follows the explicit-Pi flag; entropy partition always reads both pressure tensors, including synthesized-Pi cases. Twelve actual FP64 reverse/forward gradchecks/device and six reduced/ancillary-overwrite captures pass. Nonreducing rate is zero; work overwrites/additions preserve caller storage and their inherited ancillary AD boundary. Zero-adjoint pair/partition replay preserves singular categories in both modes. Public replay-rate feedback, three actual Sod steps, 1/2/4-owned-row two-step trajectories and affected force/heating AD controls pass. Zero-weight midpoint RHS stages intentionally skip dispatch. Production eager explicit-pressure chunk scope and AD/graph/material fallback routing are preserved; private legacy _launch remains forward-only.",
+      "notes": "Native direct compatible returned-rate scalar/weighted reverse and classic-forward products qualify all fifteen Pi laws, six Riemann solvers, kernels/corrections, mean force gradients, entropy-ratio branches, zero/signed factors, sparse deterministic CSR, aliases/global row offsets, float/topology guards and empty populations. Query pressure always drives force; reference force pressure follows the explicit-Pi flag; entropy partition always reads both pressure tensors, including synthesized-Pi cases. Twelve actual FP64 reverse/forward gradchecks/device and six reduced/ancillary-overwrite captures pass. Nonreducing rate is zero; work overwrites/additions preserve caller storage and their inherited ancillary AD boundary. Zero-adjoint pair/partition replay preserves singular categories in both modes. Public replay-rate feedback, three actual Sod steps, 1/2/4-owned-row two-step trajectories and affected force/heating AD controls pass. Zero-weight midpoint RHS stages intentionally skip dispatch. Production eager explicit-pressure chunk scope and AD/graph/material fallback routing are preserved; private legacy _launch remains forward-only. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -1476,6 +1631,25 @@
             "frontend:tests/test_nativeCompOperators.py::test_native_accepted_steps_keep_stage_energy_and_order"
           ],
           "scope": "Three actual Sod steps and 1/2/4-owned-row two-step trajectories; no simulation AD. Zero-weight midpoint stages skip dispatch."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[comp_work]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[comp_work]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[comp_work]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -1922,7 +2096,7 @@
         }
       },
       "higher": "Complete inherited first-order reverse; native adds a first-order JVP. Warp has no JVPSpec. Reverse is detached, reverse/forward of a native JVP rejects explicitly; no general functional/vmap or row-chunk AD claim.",
-      "notes": "Observation positions, source scatter supports, mass/density or supplied volumes, all CRK coefficients and query gradient renormalization retain their roles. Scalar and weighted VJPs match Warp; native duality and actual FP64 reverse/forward gradchecks pass. Metadata/topology replacement guards, deterministic sparse/strided products, borrowed grids, empty prefixes and three capture/replays qualify. Full-rank public MLS pinv/inv_ex reverse passes with the production determinant gate. Factored Wendland analytic derivatives avoid near-origin jet cancellation. Singular viscosity residuals use expanded path bounds and a 90-digit primal oracle; nonfinite categories remain strict.",
+      "notes": "Observation positions, source scatter supports, mass/density or supplied volumes, all CRK coefficients and query gradient renormalization retain their roles. Scalar and weighted VJPs match Warp; native duality and actual FP64 reverse/forward gradchecks pass. Metadata/topology replacement guards, deterministic sparse/strided products, borrowed grids, empty prefixes and three capture/replays qualify. Full-rank public MLS pinv/inv_ex reverse passes with the production determinant gate. Factored Wendland analytic derivatives avoid near-origin jet cancellation. Singular viscosity residuals use expanded path bounds and a 90-digit primal oracle; nonfinite categories remain strict. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2008,6 +2182,25 @@
             "frontend:tests/test_nativeLiuContract.py::test_capture_primal_reverse_and_jvp"
           ],
           "scope": "Three dimension-specific captures; changed field/coefficient replay, reverse and native JVP on a non-default stream."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[liu]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[liu]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[liu]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ],
       "expand_files": true
@@ -2047,7 +2240,7 @@
         }
       },
       "higher": "Complete inherited detached first reverse; native adds first-order JVP. Warp has no JVPSpec. Higher reverse/forward of native products rejects; no general functional/vmap or shared row-chunk AD claim. At pathological inactive inputs native reverse preserves Warp nonfinite zero-adjoint replay, while the native JVP extension returns the inactive piecewise zero map.",
-      "notes": "Signed contact gap, normalized tilted offsets, scalar clamp ramp, integer count and post-sum averaging are retained. Scalar and weighted reverse match Warp across all kernels, dimensions and support/direction policies. Six actual native FP64 reverse/forward gradchecks/device plus independent reflection equations qualify. Sparse/strided deterministic reverse, efficient zeros, topology/metadata guards, empty/search/inference, shared particle/velocity/offset roles and three captures pass. Exact clamp ties and positive-kernel NaN exclusion are repaired. Public post-step impulse reverse passes; it is a composition test, not simulation-level AD qualification. Native optional absent-density extension is checked independently.",
+      "notes": "Signed contact gap, normalized tilted offsets, scalar clamp ramp, integer count and post-sum averaging are retained. Scalar and weighted reverse match Warp across all kernels, dimensions and support/direction policies. Six actual native FP64 reverse/forward gradchecks/device plus independent reflection equations qualify. Sparse/strided deterministic reverse, efficient zeros, topology/metadata guards, empty/search/inference, shared particle/velocity/offset roles and three captures pass. Exact clamp ties and positive-kernel NaN exclusion are repaired. Public post-step impulse reverse passes; it is a composition test, not simulation-level AD qualification. Native optional absent-density extension is checked independently. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2136,6 +2329,25 @@
             "frontend:tests/test_nativeMdbcContract.py::test_capture_primal_reverse_and_jvp"
           ],
           "scope": "Three dimension-specific non-default-stream captures replay changed velocities and offsets."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[mdbc]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[mdbc]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[mdbc]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ],
       "expand_files": true
@@ -2707,7 +2919,7 @@
         }
       },
       "higher": "Native first-order reverse and classic-forward extensions on fixed CSR topology. Public Warp diagnostic remains unwrapped and has no AD registration. Corrected public gradient composition retains shared Torch spectral inverse AD; raw zero dependency is shared Torch. General functional transforms, higher products and shared row-chunk AD/capture are not claimed.",
-      "notes": "Pair-local native trace and dual products reuse the shared limiter/taper algebra. Scalar and weighted VJPs match a separately taped actual Warp pair kernel; independent Torch equations, six actual FP64 reverse/forward gradchecks per device, guarded slopes/ties/Balsara power, periodic bounds, aliases, empty/duplicate/strided CSR, deterministic repeats, version guards, implicit CSR/hashmap compatibility and three captures pass. Public gradient/Balsara composition is qualified. Linear and Raw return zero derivatives without reading unused values. Existing owned-row and directly affected dissipation primal controls pass. Helper evidence does not close downstream dissipation or Godunov AD.",
+      "notes": "Pair-local native trace and dual products reuse the shared limiter/taper algebra. Scalar and weighted VJPs match a separately taped actual Warp pair kernel; independent Torch equations, six actual FP64 reverse/forward gradchecks per device, guarded slopes/ties/Balsara power, periodic bounds, aliases, empty/duplicate/strided CSR, deterministic repeats, version guards, implicit CSR/hashmap compatibility and three captures pass. Public gradient/Balsara composition is qualified. Linear and Raw return zero derivatives without reading unused values. Existing owned-row and directly affected dissipation primal controls pass. Helper evidence does not close downstream dissipation or Godunov AD. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -2775,6 +2987,25 @@
           "tests": [
             "frontend:tests/test_nativeReconstructionPhi.py::test_capture_primal_reverse_jvp"
           ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[phi]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[phi]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[phi]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -2825,7 +3056,7 @@
         }
       },
       "higher": "Both PESPH neighbor passes support detached first-order reverse matching Warp and a native classic-forward extension. Supplied/implicit grid candidate pools are preserved. Eager owned-row primal qualifies; inherited shared chunk differentiation/capture guards remain. No general higher/functional or simulation AD claim; private legacy pesph_rows remains a primal interface.",
-      "notes": "Pressure-sum evidence is retained. Conservative force and conjugate work qualify all kernel laws, same-support wrappers, kind-mask independence, calibration, sparse/strided deterministic products, aliases/global self IDs and lifecycle guards. Grouped vector pullbacks preserve dot ordering and use exact reference Hessian/support partials; the small coefficient trace preserves saved-quotient division. Nine actual FP64 gradchecks/device and six captures pass. Kernel-boundary, coincident/near-origin, signed/zero/nonfinite and zero-adjoint categories pass without tolerance exceptions. Supplied/implicit grids retain reference omissions instead of rebuilding a supplied grid as CSR. Both authoritative pressure variants with adaptive/nonadaptive corrections, momentum/energy conservation derivatives, exact bulk-frame invariance, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass.",
+      "notes": "Pressure-sum evidence is retained. Conservative force and conjugate work qualify all kernel laws, same-support wrappers, kind-mask independence, calibration, sparse/strided deterministic products, aliases/global self IDs and lifecycle guards. Grouped vector pullbacks preserve dot ordering and use exact reference Hessian/support partials; the small coefficient trace preserves saved-quotient division. Nine actual FP64 gradchecks/device and six captures pass. Kernel-boundary, coincident/near-origin, signed/zero/nonfinite and zero-adjoint categories pass without tolerance exceptions. Supplied/implicit grids retain reference omissions instead of rebuilding a supplied grid as CSR. Both authoritative pressure variants with adaptive/nonadaptive corrections, momentum/energy conservation derivatives, exact bulk-frame invariance, 1/2/4-owned-row primal and three accepted pressure-entropy Sod steps pass. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -3075,6 +3306,28 @@
             "frontend:tests/test_nativePesphForceSimulation.py::test_native_pesph_force_accepted_sod_stages"
           ],
           "scope": "Force dispatch inside three actual accepted pressure-entropy Sod steps, inherited NonlocalThermal/ThermalEnergy policies; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[pesph_sums]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[pesph_sums]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[pesph_sums]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[pesph_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[pesph_force]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[pesph_force]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -3614,6 +3867,28 @@
             "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_capture_ordinary_tangent_and_its_reverse"
           ],
           "scope": "Nineteen cross-owner nondefault-stream ordinary-tangent plus reverse capture/replay cases (ten estimator variants, plain/combined, density duplicate omitted)."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cpu-density]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cpu-density]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cpu-density]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cuda-density]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cuda-density]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cuda-density]"
+          ],
+          "scope": "Shared unwrapped/wrapped periodic branch contracts, both precisions/devices; no higher-order scope expansion."
         }
       ]
     },
@@ -4378,6 +4653,28 @@
             "core:tests/native/torch/test_classic_jvp_reverse_contract.py::test_capture_ordinary_tangent_and_its_reverse"
           ],
           "scope": "Nineteen cross-owner nondefault-stream ordinary-tangent plus reverse capture/replay cases (ten estimator variants, plain/combined, density duplicate omitted)."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cpu-gradient]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cpu-gradient]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cpu-gradient]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cuda-gradient]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cuda-gradient]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cuda-gradient]"
+          ],
+          "scope": "Shared unwrapped/wrapped periodic branch contracts, both precisions/devices; no higher-order scope expansion."
         }
       ]
     },
@@ -7444,6 +7741,28 @@
             "core:tests/native/torch/test_polyfit_contract.py::test_nondefault_stream_capture_primal_and_reverse"
           ],
           "scope": "18 nondefault-stream fixed-CSR capture/replay cases: moments/RHS, 1D-3D, ordinary primal/reverse, explicit product/reverse and native classic tangent/reverse, with changed input tensors. Shared full-fit constructor capture is separately probed and unsupported equally with direct Warp and native assembly. No simulation or timing evidence."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cpu-polyfit]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cpu-polyfit]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cpu-polyfit]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_seed_does_not_reach_bounds[cuda-polyfit]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_unwrapped_nan_bounds_do_not_pollute_forward[cuda-polyfit]",
+            "core:tests/parity/test_periodic_branch_contract.py::test_wrapped_bounds_products_match_reference[cuda-polyfit]"
+          ],
+          "scope": "Shared unwrapped/wrapped periodic branch contracts, both precisions/devices; no higher-order scope expansion."
         }
       ]
     },
@@ -8015,7 +8334,7 @@
         }
       },
       "higher": "Ordinary reverse is detached, matching Warp; native classic-forward products are first-order extensions. Shared row-chunk execution remains eager without AD/capture; general functional transforms and higher products are not claimed. Jacobian/state-gradient arrays and first-pass acceleration are explicit differentiable inputs; accepted simulation controls qualify primal stages only.",
-      "notes": "Shared ordinary/AD Godunov pair algebra qualifies all six native star-state solvers and state/ratio limiters through an existing public force/work consumer. Native fixed-CSR and borrowed/implicit grid primal/reverse/JVP, scalar and weighted Warp parity, independent acoustic physics, six actual FP64 gradchecks per device, all kernel contact controls, deterministic mixed-width/strided sparse reductions, aliases, metadata guards, first-pass acceleration composition and six CSR/grid captures pass. Preserve the reference spline gradient value where normal/work derivatives amplify near-origin cancellation; derivative buffers outside support are zeroed. Viscosity-origin and adhesion-cutoff NaN/Inf derivative categories match Warp explicitly; smooth tolerances remain strict. The earlier grid restriction is removed for this consumer only. Gaussian density, Inutsuka, Riemann HLLC/material-face flux and other consumers remain open.",
+      "notes": "Shared ordinary/AD Godunov pair algebra qualifies all six native star-state solvers and state/ratio limiters through an existing public force/work consumer. Native fixed-CSR and borrowed/implicit grid primal/reverse/JVP, scalar and weighted Warp parity, independent acoustic physics, six actual FP64 gradchecks per device, all kernel contact controls, deterministic mixed-width/strided sparse reductions, aliases, metadata guards, first-pass acceleration composition and six CSR/grid captures pass. Preserve the reference spline gradient value where normal/work derivatives amplify near-origin cancellation; derivative buffers outside support are zeroed. Viscosity-origin and adhesion-cutoff NaN/Inf derivative categories match Warp explicitly; smooth tolerances remain strict. The earlier grid restriction is removed for this consumer only. Gaussian density, Inutsuka, Riemann HLLC/material-face flux and other consumers remain open. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8119,6 +8438,25 @@
           "tests": [
             "frontend:tests/test_nativeGodunovSimulation.py::test_native_godunov_accepted_sod_stages"
           ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[gsph]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[gsph]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[gsph]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -8156,7 +8494,7 @@
         }
       },
       "higher": "Ordinary reverse is detached, matching Warp. Native classic-forward is a first-order selected-value extension; Warp has no JVP registration. General functional transforms, higher products and shared row-chunk AD/capture remain unsupported. Geometry/topology and grid construction are fixed for graph capture.",
-      "notes": "Strict first positive winner, global self identity, support/kind gates, default unit sound and selected-pair scalar/weighted reverse match the public Warp operator. Eligible argmax losers replay reference zero-adjoint arithmetic, including NaNs from a losing candidate; support-rejected infinite geometry contributes zero. Native JVP differentiates the selected piecewise value and stays finite for that losing-NaN probe. Independent equations, six actual FP64 reverse/forward gradchecks per device, deterministic mixed-width/strided/duplicate CSR, aliases, metadata guards, optional fields/ignored corrections, empty populations, fixed prebuilt/implicit grids and six captures qualify. An independent 90-digit 1D alias VJP with positive path gamma(32) bounds validates FP32 cancellation; general smooth tolerances are unchanged. Public Cullen target/update reverse/JVP and accepted Cullen-Sod stages pass. Retained pure Torch probe explains stale default-stream accumulator capture failure when fixed-grid construction retains an unrelated AD graph; capture setup freezes construction. Other shock operators remain open.",
+      "notes": "Strict first positive winner, global self identity, support/kind gates, default unit sound and selected-pair scalar/weighted reverse match the public Warp operator. Eligible argmax losers replay reference zero-adjoint arithmetic, including NaNs from a losing candidate; support-rejected infinite geometry contributes zero. Native JVP differentiates the selected piecewise value and stays finite for that losing-NaN probe. Independent equations, six actual FP64 reverse/forward gradchecks per device, deterministic mixed-width/strided/duplicate CSR, aliases, metadata guards, optional fields/ignored corrections, empty populations, fixed prebuilt/implicit grids and six captures qualify. An independent 90-digit 1D alias VJP with positive path gamma(32) bounds validates FP32 cancellation; general smooth tolerances are unchanged. Public Cullen target/update reverse/JVP and accepted Cullen-Sod stages pass. Retained pure Torch probe explains stale default-stream accumulator capture failure when fixed-grid construction retains an unrelated AD graph; capture setup freezes construction. Other shock operators remain open. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8272,6 +8610,25 @@
           "tests": [
             "frontend:tests/test_nativeVsigSimulation.py::test_native_vsig_accepted_cullen_sod_stages"
           ]
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[vsig]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[vsig]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[vsig]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -8314,7 +8671,7 @@
         }
       },
       "higher": "Detached first-order reverse matches the public Warp scope; native classic-forward products are extensions. Entropy JVP projects the bounded pair-local native Jacobian. Higher/functional products and shared row-chunk AD/capture are not claimed.",
-      "notes": "Read-Hayfield maximum qualification is retained: strict first-found/fallback, cell-group winners and eligible zero-adjoint replay. Entropy now has native scalar/weighted reverse and first-order classic-forward products through shared pair equations and a bounded local trace. Actual Warp and independent smooth equations, six actual FP64 gradchecks/device, all kernels/support policies, self/kind/radius/nonpositive-signal continues, zero pressure/alpha/entropy factors with live derivatives, density floors and singular reverse categories qualify. Mixed-width duplicate/strided CSR, topology and floating version guards, unused query mass, empty populations, deterministic products, fixed prebuilt/implicit grids, six captures, full Read target/relaxation/dissipation AD composition and accepted Read-Sod stages pass. The public Warp Wadsley diagnostics remain explicitly primal only; no missing Wadsley diagnostic AD is inferred. Shared reference-gradient extraction retains Godunov boundary/singular/capture controls.",
+      "notes": "Read-Hayfield maximum qualification is retained: strict first-found/fallback, cell-group winners and eligible zero-adjoint replay. Entropy now has native scalar/weighted reverse and first-order classic-forward products through shared pair equations and a bounded local trace. Actual Warp and independent smooth equations, six actual FP64 gradchecks/device, all kernels/support policies, self/kind/radius/nonpositive-signal continues, zero pressure/alpha/entropy factors with live derivatives, density floors and singular reverse categories qualify. Mixed-width duplicate/strided CSR, topology and floating version guards, unused query mass, empty populations, deterministic products, fixed prebuilt/implicit grids, six captures, full Read target/relaxation/dissipation AD composition and accepted Read-Sod stages pass. The public Warp Wadsley diagnostics remain explicitly primal only; no missing Wadsley diagnostic AD is inferred. Shared reference-gradient extraction retains Godunov boundary/singular/capture controls. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8510,6 +8867,28 @@
             "frontend:tests/test_nativeReadHayfieldEntropySimulation.py::test_native_rhentropy_accepted_read_sod_stages"
           ],
           "scope": "Three accepted Read-Hayfield Sod stages isolate the entropy dispatcher; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[rh_vmax]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[rh_vmax]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[rh_vmax]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[rh_entropy]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[rh_entropy]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[rh_entropy]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -8550,7 +8929,7 @@
         }
       },
       "higher": "Detached first-order reverse matches the Warp scope; classic-forward JVP is a native extension using a bounded pair-local Jacobian projection. General functional/higher products and shared row-chunk AD/capture are not claimed.",
-      "notes": "All eight density/scalar flux schemes share ordinary/AD algebra. Native first reverse and classic JVP cover geometry, fields, gradients, supplied volumes, query CRK and renormalization coefficients, gravity broadcasts and periodic bounds. All 15 kernels, support and direction policies, normalization calibration, aliases, eleven actual FP64 gradchecks/device, mixed-width duplicate/strided CSR, deterministic reductions, topology/float version guards, unused roles, empty populations, fixed prebuilt/implicit grids and six captures qualify. No support/self continue is introduced: singular zero-denominator and outside-support infinite-volume reverse categories match Warp. The density consumer evaluates explicit reference Wendland first/second polynomials to avoid amplified FP32 radial-jet subtraction; a closed-form small-distance primal regression rejects the original library. Independent dense declared-Jacobian equations and 90-digit per-component positive-path bounds validate conditioned 1D FP32 geometry for Wendland/Poly6; ordinary tolerances remain on other components/fixtures. Public corrected-gradient to scalar/scaled-density AD composition and three accepted delta-SPH dam-break stages pass. Other delta viscosity and pressure AD remain open.",
+      "notes": "All eight density/scalar flux schemes share ordinary/AD algebra. Native first reverse and classic JVP cover geometry, fields, gradients, supplied volumes, query CRK and renormalization coefficients, gravity broadcasts and periodic bounds. All 15 kernels, support and direction policies, normalization calibration, aliases, eleven actual FP64 gradchecks/device, mixed-width duplicate/strided CSR, deterministic reductions, topology/float version guards, unused roles, empty populations, fixed prebuilt/implicit grids and six captures qualify. No support/self continue is introduced: singular zero-denominator and outside-support infinite-volume reverse categories match Warp. The density consumer evaluates explicit reference Wendland first/second polynomials to avoid amplified FP32 radial-jet subtraction; a closed-form small-distance primal regression rejects the original library. Independent dense declared-Jacobian equations and 90-digit per-component positive-path bounds validate conditioned 1D FP32 geometry for Wendland/Poly6; ordinary tolerances remain on other components/fixtures. Public corrected-gradient to scalar/scaled-density AD composition and three accepted delta-SPH dam-break stages pass. Other delta viscosity and pressure AD remain open. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8675,6 +9054,25 @@
             "frontend:tests/test_nativeDeltaDensitySimulation.py::test_native_delta_density_accepted_dambreak_steps"
           ],
           "scope": "Three accepted delta-SPH dam-break stages isolate density diffusion; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[delta_density]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[delta_density]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[delta_density]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -8714,7 +9112,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; native classic-forward is a selected-map extension. Morris forward products remain finite where an overwritten singular ordinary term poisons the Warp reverse. General functional/higher products and shared row-chunk AD/capture are not claimed.",
-      "notes": "Native velocity flux reuses qualified delta geometry/CRK/renormalization and fixed CSR/grid traversal. Inviscid/viscous, strict positive-mu clamp, zero/tie factors and Morris overwrite branches qualify. A shared reciprocal contracts the vector numerator before the denominator pullback; shared Morris scalar scaling preserves reference NaN/Inf categories at zero mean/query/reference densities. The overwritten ordinary term replays zero adjoints in reverse; selected-map native forward products remain finite where appropriate. All kernels/support policies, normalization/direction, aliases, nine actual FP64 gradchecks/device, mixed-width duplicate/strided deterministic products, lifecycle guards, empty populations and six captures pass. Independent dense equations and 90-digit conditioned 1D FP32 geometry bounds qualify; other components/fixtures retain ordinary tolerances. The fluid-only public wrapper/configuration and velocity-feedback AD composition and three accepted delta-SPH dam-break stages pass. Directly affected density routines and pressure primals pass; pressure AD and simulation AD are not inferred.",
+      "notes": "Native velocity flux reuses qualified delta geometry/CRK/renormalization and fixed CSR/grid traversal. Inviscid/viscous, strict positive-mu clamp, zero/tie factors and Morris overwrite branches qualify. A shared reciprocal contracts the vector numerator before the denominator pullback; shared Morris scalar scaling preserves reference NaN/Inf categories at zero mean/query/reference densities. The overwritten ordinary term replays zero adjoints in reverse; selected-map native forward products remain finite where appropriate. All kernels/support policies, normalization/direction, aliases, nine actual FP64 gradchecks/device, mixed-width duplicate/strided deterministic products, lifecycle guards, empty populations and six captures pass. Independent dense equations and 90-digit conditioned 1D FP32 geometry bounds qualify; other components/fixtures retain ordinary tolerances. The fluid-only public wrapper/configuration and velocity-feedback AD composition and three accepted delta-SPH dam-break stages pass. Directly affected density routines and pressure primals pass; pressure AD and simulation AD are not inferred. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8826,6 +9224,25 @@
             "frontend:tests/test_nativeDeltaViscositySimulation.py::test_native_delta_viscosity_accepted_dambreak_steps"
           ],
           "scope": "Three accepted delta-SPH dam-break stages isolate viscosity; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[delta_viscosity]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[delta_viscosity]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[delta_viscosity]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -8867,7 +9284,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; native classic-forward differentiates the selected map. General functional/higher products and shared row-chunk AD/capture are not claimed. Zero conductivity preserves the inherited detached early zero return.",
-      "notes": "Native scalar/weighted reverse and classic-forward products use shared thermal Pi laws, custom kernel-gradient Jacobians, query CRK/renormalization and fixed CSR/grid traversal. Fifteen laws, six Riemann solvers, coefficient policies, optional/resident fields, explicit-pressure energy gating, zero and singular branches, aliases, all kernels/supports, calibration/direction, nine actual FP64 gradchecks/device, six captures, sparse/strided deterministic products, topology/float guards and empty populations qualify. At finite positive zero-jump states, native star-pressure Jacobians cancel before the thermal denominator magnifies roundoff; other states retain full reverse replay, including six singular solver controls. The reference unused volume fallback and auxiliary mu remain in reverse replay; the selected native forward map remains finite where appropriate. Public energy-feedback AD and accepted conductivity-isolated Sod stages qualify. Disabled conductivity retains its detached zero return. Shared Pi primal controls and delta metadata/dependent controls pass; their other AD paths and simulation AD are not inferred.",
+      "notes": "Native scalar/weighted reverse and classic-forward products use shared thermal Pi laws, custom kernel-gradient Jacobians, query CRK/renormalization and fixed CSR/grid traversal. Fifteen laws, six Riemann solvers, coefficient policies, optional/resident fields, explicit-pressure energy gating, zero and singular branches, aliases, all kernels/supports, calibration/direction, nine actual FP64 gradchecks/device, six captures, sparse/strided deterministic products, topology/float guards and empty populations qualify. At finite positive zero-jump states, native star-pressure Jacobians cancel before the thermal denominator magnifies roundoff; other states retain full reverse replay, including six singular solver controls. The reference unused volume fallback and auxiliary mu remain in reverse replay; the selected native forward map remains finite where appropriate. Public energy-feedback AD and accepted conductivity-isolated Sod stages qualify. Disabled conductivity retains its detached zero return. Shared Pi primal controls and delta metadata/dependent controls pass; their other AD paths and simulation AD are not inferred. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -8983,6 +9400,25 @@
             "frontend:tests/test_nativeConductivitySimulation.py::test_native_conductivity_accepted_sod_stages"
           ],
           "scope": "Three accepted conductivity-isolated Sod stages; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[conduction]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[conduction]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[conduction]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -9025,7 +9461,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; native classic-forward is a selected-map extension. General functional/higher products and shared row-chunk AD/capture are not claimed. Other dissipation operators remain separately scoped.",
-      "notes": "Native geometry, corrected kernel gradients and shared Pi/reconstruction algebra provide scalar/weighted reverse and classic-forward products through acceleration. Fifteen laws, all five velocity policies and seven limiters, Balsara powers/pair factors, reconstructed density/pressure states and six Riemann solvers qualify. Twelve actual FP64 reverse/forward gradchecks/device include three reconstructed-state checks. Independent raw/linear equations, all kernels/supports, direction/calibration, aliases, sparse/strided deterministic traversal, topology/float guards, empty populations, guarded limiter branches, live zero factors, singular vector categories and six CSR/grid captures qualify. Shared scalar/vector contraction preserves reference reverse; Monaghan inactive forward products are finite zero where overwritten arithmetic poisons reverse. Public velocity feedback and accepted viscosity-isolated Sod stages pass. Directly affected conductivity routines pass; heating AD, general higher/functional products and simulation AD are not inferred.",
+      "notes": "Native geometry, corrected kernel gradients and shared Pi/reconstruction algebra provide scalar/weighted reverse and classic-forward products through acceleration. Fifteen laws, all five velocity policies and seven limiters, Balsara powers/pair factors, reconstructed density/pressure states and six Riemann solvers qualify. Twelve actual FP64 reverse/forward gradchecks/device include three reconstructed-state checks. Independent raw/linear equations, all kernels/supports, direction/calibration, aliases, sparse/strided deterministic traversal, topology/float guards, empty populations, guarded limiter branches, live zero factors, singular vector categories and six CSR/grid captures qualify. Shared scalar/vector contraction preserves reference reverse; Monaghan inactive forward products are finite zero where overwritten arithmetic poisons reverse. Public velocity feedback and accepted viscosity-isolated Sod stages pass. Directly affected conductivity routines pass; heating AD, general higher/functional products and simulation AD are not inferred. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -9142,6 +9578,25 @@
             "frontend:tests/test_nativeDissipationViscositySimulation.py::test_native_dissipation_viscosity_accepted_sod_stages"
           ],
           "scope": "Three accepted artificial-viscosity-isolated Sod stages; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[dissipation_viscosity]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[dissipation_viscosity]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[dissipation_viscosity]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -9185,7 +9640,7 @@
         }
       },
       "higher": "Detached first-order reverse matches Warp; native classic-forward is a selected-map extension. General functional/higher products and shared row-chunk AD/capture are not claimed. Simulation AD is not inferred.",
-      "notes": "Native scalar/weighted reverse and classic-forward products preserve the conjugate raw/reconstructed normal-speed factors through all fifteen Pi laws, five velocity policies, seven limiters, Balsara factors and six Riemann solvers with reconstructed states. Twelve actual FP64 reverse/forward gradchecks/device include three reconstructed-state checks. Independent raw/linear equations and the retained two-particle conjugate-energy oracle, all kernels/supports, direction/calibration, aliases, sparse/strided deterministic products, lifecycle guards, empty populations, zero/Monaghan guards, singular categories and six CSR/grid captures qualify. The overwritten raw square and unused inverse distance remain in reverse replay; an overflowing unused square preserves finite selected primal and velocity-only reverse/JVP. Validated energy fields remain unused even when NaN. Public heating/sound-speed feedback, accepted heating-isolated Sod stages and twelve affected viscosity/conductivity FP32 CUDA alias samples pass. Higher/functional, shared row-chunk AD/capture and simulation AD are not inferred.",
+      "notes": "Native scalar/weighted reverse and classic-forward products preserve the conjugate raw/reconstructed normal-speed factors through all fifteen Pi laws, five velocity policies, seven limiters, Balsara factors and six Riemann solvers with reconstructed states. Twelve actual FP64 reverse/forward gradchecks/device include three reconstructed-state checks. Independent raw/linear equations and the retained two-particle conjugate-energy oracle, all kernels/supports, direction/calibration, aliases, sparse/strided deterministic products, lifecycle guards, empty populations, zero/Monaghan guards, singular categories and six CSR/grid captures qualify. The overwritten raw square and unused inverse distance remain in reverse replay; an overflowing unused square preserves finite selected primal and velocity-only reverse/JVP. Validated energy fields remain unused even when NaN. Public heating/sound-speed feedback, accepted heating-isolated Sod stages and twelve affected viscosity/conductivity FP32 CUDA alias samples pass. Higher/functional, shared row-chunk AD/capture and simulation AD are not inferred. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -9306,6 +9761,25 @@
             "frontend:tests/test_nativeHeatingSimulation.py::test_native_heating_accepted_sod_stages"
           ],
           "scope": "Three accepted heating-isolated Sod stages; no simulation AD claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[heating]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[heating]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[heating]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -9353,7 +9827,7 @@
         }
       },
       "higher": "Gaussian helper and reconstructed force/work: detached first-order reverse matches Warp; native classic-forward extension. Frozen CSR/grid candidate pools, eager owned-row primal and global self identity qualify. General higher/functional, shared row-chunk AD/capture and simulation AD remain unclaimed. Public PairRatio order-two rejection and chunk differentiation restrictions match the reference.",
-      "notes": "Gaussian qualification is retained. Inutsuka force/work qualifies convolved linear/cubic Hermite moments, derivative-sign fallback, clamped/unclamped interface, three state limiters and six Riemann solvers, reconstruction/shock branches, default/provided widths, aliases, rest-frame centred work, singular and zero-adjoint reverse categories, sparse/strided deterministic products and lifecycle guards. Nine actual FP64 reverse/forward gradchecks/device and six CSR/grid captures pass. Supplied/implicit grids preserve the reference candidate pool and tail omissions; the public explicit-CSR restriction is removed. Public Gaussian-density/gradient and first-pass acceleration feedback, owned-row primal and three accepted Inutsuka Sod steps pass. One conditioned CPU FP32 3D query-position reduction, repeated under ignored kernel choices and CSR/grid traversal, uses unchanged isolated-pair tolerances plus a derived gamma accumulation bound; ordinary tolerances remain elsewhere.",
+      "notes": "Gaussian qualification is retained. Inutsuka force/work qualifies convolved linear/cubic Hermite moments, derivative-sign fallback, clamped/unclamped interface, three state limiters and six Riemann solvers, reconstruction/shock branches, default/provided widths, aliases, rest-frame centred work, singular and zero-adjoint reverse categories, sparse/strided deterministic products and lifecycle guards. Nine actual FP64 reverse/forward gradchecks/device and six CSR/grid captures pass. Supplied/implicit grids preserve the reference candidate pool and tail omissions; the public explicit-CSR restriction is removed. Public Gaussian-density/gradient and first-pass acceleration feedback, owned-row primal and three accepted Inutsuka Sod steps pass. One conditioned CPU FP32 3D query-position reduction, repeated under ignored kernel choices and CSR/grid traversal, uses unchanged isolated-pair tolerances plus a derived gamma accumulation bound; ordinary tolerances remain elsewhere. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -9527,6 +10001,28 @@
             "frontend:tests/test_nativeGodunovOperators.py::test_owned_gaussian_and_energy_fields"
           ],
           "scope": "Force dispatch in three actual accepted Inutsuka Sod steps; 1/2/4-owned-row primal controls; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[gaussian_density]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[gaussian_density]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[gaussian_density]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[inutsuka]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[inutsuka]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[inutsuka]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -9567,7 +10063,7 @@
         }
       },
       "higher": "Detached native first-order reverse matches Warp. Classic-forward is a native stable selected-normalization extension; inherited floating reverse cancellation is not required to be its exact transpose at pathological radial tiny-distance seeds. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
-      "notes": "Geometric raw cover uses inclusive support, global self exclusion and kind masks; kernel, normalization, CRK, density and volume values are ignored. Grouped vector/scalar division reverse and a private CPU rounding trace retain Warp arithmetic. Native forward avoids squaring the 1e-30 floor in FP32. Strict native/Warp reverse comparisons include coincident, floor, cutoff, nonfinite and zero-adjoint categories; no tolerance relaxation. Independent reverse equations qualify 2D/3D, while 1D sign-map arithmetic retains inherited rounding residuals. Nine actual reverse/forward gradchecks/device, six captures, supplied/implicit frozen grids, sparse widths/strides, aliases, topology/version guards, direct owned-row products, 1/2/4-owned-row primal, normalized composition/zero-cover floor and three accepted analytic-wall delta-SPH dam-break steps qualify.",
+      "notes": "Geometric raw cover uses inclusive support, global self exclusion and kind masks; kernel, normalization, CRK, density and volume values are ignored. Grouped vector/scalar division reverse and a private CPU rounding trace retain Warp arithmetic. Native forward avoids squaring the 1e-30 floor in FP32. Strict native/Warp reverse comparisons include coincident, floor, cutoff, nonfinite and zero-adjoint categories; no tolerance relaxation. Independent reverse equations qualify 2D/3D, while 1D sign-map arithmetic retains inherited rounding residuals. Nine actual reverse/forward gradchecks/device, six captures, supplied/implicit frozen grids, sparse widths/strides, aliases, topology/version guards, direct owned-row products, 1/2/4-owned-row primal, normalized composition/zero-cover floor and three accepted analytic-wall delta-SPH dam-break steps qualify. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -9678,6 +10174,25 @@
             "frontend:tests/test_nativeSurfaceCoverSimulation.py::test_native_cover_accepted_analytic_dambreak_steps"
           ],
           "scope": "Three accepted analytic-wall delta-SPH dam-break steps observe the cover pass in every accepted step, CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[surface_cover]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[surface_cover]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[surface_cover]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     },
@@ -9719,7 +10234,7 @@
         }
       },
       "higher": "Detached native first-order reverse matches Warp, including zero-adjoint replay of eligible search candidates. Classic-forward is a native frozen-winner extension; NaN losing candidates can contaminate reverse while selected forward stays finite. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
-      "notes": "Strict first candidate below 1e30 wins, with support/self exception and kind/reference-mask gates. A surface query uses its own normal before kind filtering; no winner uses query normal and finite 1e30 sentinel. Mask/support/kernel decisions have no selected-map derivatives. Reverse preserves reference search replay, including NaN losing candidates, while actual distance and gathered normal products use the selected winner. Sparse widths/strides, defaults/aliases, unused corrections, direct global row IDs, lifecycle/efficient-zero checks, supplied/implicit grids and frozen omissions qualify. Nine actual gradchecks/device, six captures and Michel decay/projection composition pass. Three accepted Michel-shifting dam-break finalizations on both devices/precisions observe native/Warp selection and genuine neighboring-surface inheritance.",
+      "notes": "Strict first candidate below 1e30 wins, with support/self exception and kind/reference-mask gates. A surface query uses its own normal before kind filtering; no winner uses query normal and finite 1e30 sentinel. Mask/support/kernel decisions have no selected-map derivatives. Reverse preserves reference search replay, including NaN losing candidates, while actual distance and gathered normal products use the selected winner. Sparse widths/strides, defaults/aliases, unused corrections, direct global row IDs, lifecycle/efficient-zero checks, supplied/implicit grids and frozen omissions qualify. Nine actual gradchecks/device, six captures and Michel decay/projection composition pass. Three accepted Michel-shifting dam-break finalizations on both devices/precisions observe native/Warp selection and genuine neighboring-surface inheritance. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
       "evidence": [
         {
           "tier": "toy",
@@ -9829,6 +10344,230 @@
             "frontend:tests/test_nativeSurfaceNearestSimulation.py::test_native_nearest_accepted_michel_dambreak_steps"
           ],
           "scope": "Three accepted Michel-shifting dam-break finalizations, actual neighboring-surface inheritance and nonzero normals. CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[surface_nearest]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[surface_nearest]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[surface_nearest]"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
+        }
+      ]
+    },
+    {
+      "id": "frontend.surface.barecasco",
+      "repository": "frontend",
+      "category": "Surface detection",
+      "name": "Two-pass Barecasco normal / count",
+      "patterns": [
+        "modules/surfaceDetection/wp_barecasco.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_bare_ad.py",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_cover.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_bare.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_bare.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_bare.cu"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached native first-order reverse matches the repaired Warp reference, including unused-gradient zero-adjoint replay. Native classic-forward differentiates selected first-pass directions and normalization; count tangent is zero. No general higher/functional, shared chunk AD/capture or simulation AD claim.",
+      "notes": "Query/reference identity self pairs now have exactly zero finite direction adjoints in Warp and native, eliminating opposing 1e14 partials that failed the old Warp 3D gradcheck. Primal arithmetic is unchanged:96 frozen original Warp primal comparisons are bitwise across dimensions/aliases/pathologies and both devices/precisions. Invalid denominators/nonfinite seeds retain legacy replay. Native scalar gate and custom gradient/Hessian primitives reuse qualified PESPH laws without h<=0 shortcuts; both unused corrected-gradient passes replay zero adjoints, including NaN gradA/gradB/L and negative/zero supports. Acos clamps like Warp; PartialSymmetric uses max support. Nine native reverse/forward gradchecks plus two repaired Warp reverse gradchecks/device pass. Warp CUDA atomic repeatability alone uses unchanged5e-10 FP64 parity budget; numerical-Jacobian criteria unchanged. Six captures, independent equations, projection composition, frozen cell omissions/groups, owned addressing and three actual accepted Barecasco dam-break stages qualify. Follow-up native-periodic-branch-ad-20261108-r1 removes absent zero-winding bounds dependencies;28 frontend entrypoints and shared core paths pass both devices/precisions.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_independent_normal_and_count_equation",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_support_wrapper_products",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_correction_and_renormalization_replay",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_all_kernel_gates_and_products",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_directionality_gates"
+          ],
+          "scope": "Independent equations and all kernel/support/correction policies; finite identity self adjoints repaired in both backends."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_actual_reverse_forward_gradcheck",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_actual_projected_normal_gradcheck"
+          ],
+          "scope": "Nine actual native FP64 reverse/forward gradchecks/device.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "warp"
+          ],
+          "modes": [
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_repaired_warp_alias_reverse_gradcheck"
+          ],
+          "scope": "Two actual repaired Warp alias reverse gradchecks/device. CUDA repeatability bounded by existing5e-10 FP64 parity tolerance; finite-difference comparison unchanged.",
+          "require_precision": "float64"
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_zero_cover_singular_and_unused_gradient_replay",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_shared_kernel_singular_gate_replay",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_partial_symmetric_maximum_support_gate",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_efficient_zero_seed_and_first_order",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_actual_calibration_and_saved_geometry_guard"
+          ],
+          "scope": "Zero/coincident covers, negative/zero/nonfinite support, unused-gradient NaN replay, isolated normal/count/zero seeds, kernel poles/cutoffs, Partial max gate and lifecycle."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_scalar_weighted_reverse_jvp_and_aliases",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_zero_cover_singular_and_unused_gradient_replay",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_projected_normal_composition",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Selected normalization forward extension and zero count tangent; six captures. Dead nonfinite gradient arithmetic is a reverse-only inherited effect."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_frozen_grid_candidate_omissions",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_supplied_and_implicit_grid_products",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeBarecascoNormalAD.py::test_projected_normal_composition"
+          ],
+          "scope": "Cell-group reduction order, frozen pools/omissions, direct global addressing, sparse widths/strides and consumer composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras"
+          ],
+          "scope": "1/2/4-owned-row family primal; shared chunk AD/capture unclaimed."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeBarecascoNormalSimulation.py::test_native_barecasco_normal_accepted_dambreak_steps"
+          ],
+          "scope": "Three actual accepted Sun-delta dam-break stages with Barecasco detection and LambdaGrad normals; every step observes normal/count dispatch. CPU/CUDA both precisions. Tiny A/B fixtures omit video; no simulation AD."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_bounds_have_no_reverse_dependency[barecasco]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_nan_bound_directions_leave_jvp_unchanged[barecasco]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_wrapped_primal_reverse_and_forward_bounds_products[barecasco]",
+            "frontend:tests/test_nativePeriodicReplay.py::test_unwrapped_singular_zero_seed_preserves_unused_bounds"
+          ],
+          "scope": "Cross-cut shared zero-winding geometry only; prior operator-specific evidence remains authoritative.85 focused checks/device/precision; all retained in routine."
         }
       ]
     }
