@@ -825,3 +825,26 @@ simulations stream progress and omit video.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-contactdiag-python-r3.sh scripts/testing/native_checks.py --owner contact_diagonal --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-contactdiag-python-r3-cpu.sh scripts/testing/native_checks.py --owner contact_diagonal --tier routine -q
 ```
+
+Projection sampled gravity (`--owner sampled_gravity`) collects61 routine /
+172 owner /172 exhaustive cases; exhaustive command only collected. CPU64
+168+4 skips/CPU32 162+10, CUDA64 172/CUDA32 166+6 qualify by exact disjoint
+unions. Six numerical FP64 reverse/forward gradchecks/device include three
+standalone/separate and three composed geometry/contact/gravity alias cases.
+Two independent periodic displacements,45 kernel boundaries, thirteen individual
+directions, literal query/solid gates, global fields/aliases/poles, public sampled
+boundary acceleration with Gather support, four CSR/grid captures/precision and
+three accepted sampled-wall contact-Shepard IISPH stages/context pass. All seven
+projection operators now pass finite, nonzero aggregate position gradients in
+the legacy CSR codec check. Archive
+`native-frontend-sampled-gravity-ad-20261108-r1` retains both public-oracle fixture
+failures (support default and required kernel argument), corrected rerun,
+contour-backed sampled-wall fixture, source, timings and four compiled production
+libraries. Global tolerances unchanged; no numerical operator failure, model
+adoption, solver-AD or throughput claim. Tiny simulations stream progress and
+omit video.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-sampledgravity-python-r1.sh scripts/testing/native_checks.py --owner sampled_gravity --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-sampledgravity-python-r1-cpu.sh scripts/testing/native_checks.py --owner sampled_gravity --tier routine -q
+```

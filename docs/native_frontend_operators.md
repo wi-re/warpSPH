@@ -3065,3 +3065,63 @@ Raw timings are retained. Cold controls and tiny samples prevent
 throughput improvement claims. Compare
 only matched analytic-wall contact-Shepard runs; the preceding sampled-wall
 fixture used a different closure. Continue the authorized queue.
+
+## Active operator checkpoint — projection sampled gravity complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection contact-pressure diagonal | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection sampled gravity | Complete | Frontend23c1e28.172 checks/context: CPU64 168+4 skips, CPU32 162+10; CUDA64 172, CUDA32 166+6. |
+| Reverse and native JVP | Complete | Exact kind-0 query/kind-1 solid gates, independent gradient and solid-contact periodic displacements, global owned contact/gravity fields and grouped gradient contractions qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed geometry/contact/gravity cases; independent equations, public sampled boundary acceleration, four captures/precision and sampled-wall IISPH stages pass. |
+| Matrix and selection | Complete |61 routine /172 owner /172 exhaustive collected only;95 logical rows,4 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Artificial compressibility: dynGPUSPH operators | **NEXT** | Close dynGPUSPH operators, shifting, JST switch and residual in dependency order. |
+
+Immutable evidence: `native-frontend-sampled-gravity-ad-20261108-r1`.
+The known solid pressure extension is minus the sum of reference rest volume,
+dot(queryGravity,minimum_image(referencePosition-queryContact)) and the kernel
+gradient at queryPosition-referencePosition. The two periodic displacements carry
+independent winding and bound derivatives. Query contact/gravity fields use
+i+rowStart; volumes and reference geometry stay global. Query kind0 and reference
+kind1 are literal gates, operation direction is ignored, and no self/radius skip
+is added.
+
+All15 laws, six supports,15 ignored directions, arbitrary kinds,45 admitted
+origin/near-origin/cutoff controls, separate/alias populations, unused masses/
+densities, thirteen individual masks/directions, singular supports/volumes/
+contact/gravity fields, excluded NaN queries and no-solid all-NaN inputs,
+geometry/vector aliases, live duplicate solid edges, CSR codecs/strides/
+determinism/topology, global tails/owned offsets/range-overflow guard,
+normalization, independent periodic windings and supplied/implicit grids pass.
+Three standalone/separate and three shared-population contact/gravity kinematic
+compositions pass actual reverse/forward gradcheck in every dimension. Public
+sampled boundary-pressure acceleration uses its inherited Gather support.
+
+All seven projection maps now have ordinary first-order reverse and native JVP
+within the inherited scope. Their legacy forward-only check now requires finite,
+nonzero aggregate position gradients. Two public-oracle fixture failures remain
+archived: an incorrect KernelMean oracle for the Gather wrapper, then a missing
+required kernel constructor argument. No numerical operator failure or tolerance
+exception; global4e-5 FP32/5e-10 FP64 unchanged.
+
+Three accepted sampled-wall contact-Shepard IISPH A/B steps/context observe
+nonzero sampled-gravity dispatch and agree in final fields. Existing tank contour
+geometry is supplied only for contact lookup; explicit particles representation
+retains sampled wall quadrature. The runner's generic provider warning does not
+change this test's representation. Tiny loops stream progress and omit video.
+Four production binaries and sources retained; previous contact-diagonal
+binaries and core source unchanged. No model default, higher/general functional/
+vmap, shared row-chunk or solver-AD claim.
+
+Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| cpu float64 |5.582/1.923 |159.98/152.66 |
+| cpu float32 |2.009/1.897 |160.66/150.21 |
+| cuda float64 |23.739/0.099 |11.63/10.04 |
+| cuda float32 |0.629/0.081 |8.69/6.49 |
+
+Cold controls and tiny samples prevent throughput improvement claims. Compare
+only matched sampled-wall contact-Shepard controls; the previous analytic-wall
+fixture used different quadrature. Continue the authorized queue.
