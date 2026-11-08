@@ -3000,3 +3000,68 @@ Wall seconds Warp/native and last-two-step means in ms:
 Cold controls and tiny samples prevent throughput improvement claims; retained
 native stage costs remain comparable to the preceding all-native fixture.
 Continue the authorized queue.
+
+## Active operator checkpoint — projection contact-pressure diagonal complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection pressure diagonal | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection contact-pressure diagonal | Complete | Frontend7d03bd7.228 checks/context: CPU64 224+4 skips, CPU32 218+10; CUDA64 228, CUDA32 222+6. |
+| Reverse and native JVP | Complete | Independent gradient/contact periodic displacements, literal scalar interpolation and positive-denominator gates qualify with global owned field roles. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed wall/total-gradient cases; independent equations, four captures/precision and contact-Shepard IISPH stages pass. |
+| Matrix and selection | Complete |69 routine /228 owner /228 exhaustive collected only;95 logical rows,5 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection sampled gravity | **NEXT** | Close sampled gravity, then the four artificial-compressibility rows in order. |
+
+Immutable evidence: `native-frontend-contact-diagonal-ad-20261108-r1`.
+The pair term multiplies reference volume, query-volume contact interpolation
+and dot(kernelGradient,referenceWallGradient); the self term subtracts query
+interpolation times dot(totalGradient,queryWallGradient). Kind-0 query/reference
+and strict denominator>0 gates precede floating arithmetic; NaN/nonpositive
+denominators exclude their terms. Query fields use i+rowStart and reference
+indices remain global. Literal scalar kernel shapes, floor-norm derivatives,
+support wrappers, saved scalar quotients and grouped gradient contractions
+preserve the reference equations and first-order arithmetic.
+
+All15 laws, six supports,15 ignored directions, arbitrary kinds,90 admitted
+gradient/contact origin/near-origin/cutoff controls, separate/alias populations,
+unused masses/densities, fifteen individual masks/directions, singular supports/
+volumes/vector fields/denominators, excluded NaN queries and all-NaN fields behind
+inactive denominator gates, mixed positive/excluded denominators, geometry/vector
+field aliases, live duplicate fluid edges, CSR codecs/strides/determinism/
+topology, global tails/owned offsets/range-overflow guard, normalization,
+independent periodic windings and supplied/implicit grids pass. Global4e-5
+FP32/5e-10 FP64 unchanged, no final tolerance exception. The initial CUDA32 viscosity near-origin
+contact-position mismatch was traced to floating-point fusion in the dynamic scalar tape. A power
+grouping prototype did not resolve it. A literal scalar reverse now matches
+Warp bit-for-bit for unit and1e16/1e20/1e24 amplified probe seeds, including
+the composed normalized scalar kernel. Fresh R3 caches and full requalification retain
+the failed trial; the routine selection pins both gradient/contact viscosity
+near-origin and adhesion cutoff regressions.
+
+The initial contact-Shepard integration fixture lacked its required contour
+provider and stopped during setup. The corrected existing analytic-wall fixture
+provides that geometry; three accepted A/B steps/context observe nonzero contact
+diagonal dispatch and agree in final fields. Analytic-wall IISPH remains an
+experimental method; this gate qualifies backend dispatch and agreement. Failed
+setup, both numerical trials, isolated probes and strengthened field/gate cases remain
+archived. Tiny loops stream progress and omit video. Four compiled libraries and
+sources retained; previous pressure-diagonal binaries and core source unchanged.
+No model default, higher/general functional/vmap, shared row-chunk or solver-AD
+claim.
+
+Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| cpu float64 |9.071/0.840 |15.85/14.07 |
+| cpu float32 |6.400/0.807 |18.30/15.93 |
+| cuda float64 |0.717/0.091 |12.14/9.59 |
+| cuda float32 |24.522/0.085 |12.47/9.81 |
+
+An initial CPU64 control measured about33% overhead; subsequent controls are
+lower on both precisions and vary across repeats. The unchanged Wendland production formula and
+this variation prevent attributing the difference to the viscosity AD repair.
+Raw timings are retained. Cold controls and tiny samples prevent
+throughput improvement claims. Compare
+only matched analytic-wall contact-Shepard runs; the preceding sampled-wall
+fixture used a different closure. Continue the authorized queue.

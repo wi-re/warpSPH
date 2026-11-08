@@ -806,3 +806,22 @@ cold controls preclude throughput claims.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-pressurediag-python-r1.sh scripts/testing/native_checks.py --owner pressure_diagonal --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-pressurediag-python-r1-cpu.sh scripts/testing/native_checks.py --owner pressure_diagonal --tier routine -q
 ```
+
+Projection contact-pressure diagonal (`--owner contact_diagonal`) collects69
+routine /228 owner /228 exhaustive cases; exhaustive command only collected.
+CPU64 224+4 skips/CPU32 218+10, CUDA64 228/CUDA32 222+6 pass in complete final
+owner reruns. Six numerical FP64 reverse/forward gradchecks/device include three
+standalone/separate and three composed/alias wall/total-gradient cases. Both
+periodic distances,90 kernel boundaries, fifteen individual directions, global
+aliases and poles, strict positive-denominator gates, four CSR/grid captures/
+precision and three accepted analytic-wall contact-Shepard IISPH stages/context
+pass. Archive `native-frontend-contact-diagonal-ad-20261108-r1` retains the initial
+missing-contour setup failure, corrected consumer and strengthened gate/field
+checks, sources, timings and four compiled libraries. Global tolerances
+unchanged; no physical-method adoption, solver-AD or throughput claim. Tiny
+simulations stream progress and omit video.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-contactdiag-python-r3.sh scripts/testing/native_checks.py --owner contact_diagonal --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-contactdiag-python-r3-cpu.sh scripts/testing/native_checks.py --owner contact_diagonal --tier routine -q
+```
