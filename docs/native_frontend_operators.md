@@ -2907,3 +2907,50 @@ the evidence. Native stage time remains around the preceding all-native IISPH
 checkpoints'81-85ms range; the isolated Warp continuity control is faster. Cold
 CUDA controls and the tiny sample prevent throughput improvement claims.
 Continue the authorized dependency queue.
+
+## Active operator checkpoint — projection pressure acceleration complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection density rate | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection pressure acceleration | Complete | Frontendcf9d956.179 checks/context: CPU64 175+4 skips, CPU32 169+10; CUDA64 179, CUDA32 173+6. |
+| Reverse and native JVP | Complete | Pair saved-scalar quotient and grouped query vector quotient retain literal density-ratio poles, global fields and exact fluid gates. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed wall/total-gradient cases; independent equations, four captures/precision and nonzero pressure-force IISPH stages pass. |
+| Matrix and selection | Complete |59 routine /179 owner /179 exhaustive collected only;95 logical rows,7 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection pressure diagonal | **NEXT** | Close pressure diagonal, contact diagonal, sampled gravity and artificial compressibility in order. |
+
+Immutable evidence: `native-frontend-pressure-acceleration-ad-20261108-r1`.
+All15 laws, six supports,15 ignored directions, arbitrary kinds,45 admitted
+origin/near-origin/cutoff controls, separate/alias populations, unused masses/
+densities, sixteen individual masks/directions, singular supports/volumes/global
+pressure fields, excluded NaN queries, isolated inactive-force nonfinite fields,
+vector field/query-position aliases, live duplicate fluid edges, CSR codecs/
+strides/determinism/topology, global tails/owned offsets/range-overflow guard,
+normalization, periodic bounds and supplied/implicit grids pass. Final query
+vector division groups its denominator pullback as dot(numerator,bar)/(den*den),
+including underflow poles and zero adjoints; pair scalar division retains the
+saved quotient. No tolerance exception: global4e-5 FP32/5e-10 FP64 unchanged.
+
+The initial native JVP omitted the quotient's activity marker; fixed in fresh
+R2 caches and requalified. The first integration fixture had identically zero
+pressure and failed its nonzero-force assertion. The final fixture scales the
+fluid cloud to0.85 about its centroid and exercises nonzero pressure force in
+three accepted A/B steps/context, with matching final fields. This high-velocity
+dispatch stress is not physical-method validation. Original failures, exact
+receipt filters and strengthened isolated-field reruns remain archived. Tiny
+loops stream progress and omit video. Four compiled libraries and sources are
+retained; previous density-rate binaries and core source are unchanged. No model
+default, higher/general functional/vmap, shared row-chunk or solver-AD claim.
+
+Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| cpu float64 |1.782/1.718 |74.26/90.37 |
+| cpu float32 |1.691/1.689 |68.95/88.69 |
+| cuda float64 |23.579/0.110 |9.14/6.84 |
+| cuda float32 |0.454/0.078 |5.91/3.83 |
+
+Measured CPU overhead is retained as a limitation. Cold CUDA controls, differing
+pressure iteration paths from the preceding zero-pressure fixture and the tiny
+sample prevent throughput improvement claims. Continue the authorized queue.

@@ -769,3 +769,22 @@ progress and omit video; no throughput improvement claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-densityrate-python-r1.sh scripts/testing/native_checks.py --owner density_rate --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-densityrate-python-r1-cpu.sh scripts/testing/native_checks.py --owner density_rate --tier routine -q
 ```
+
+Projection pressure acceleration (`--owner pressure_acceleration`) collects59
+routine /179 owner /179 exhaustive cases; exhaustive command only collected.
+CPU64 175+4 skips/CPU32 169+10, CUDA64 179/CUDA32 173+6 qualify via exact disjoint
+unions. Six numerical FP64 reverse/forward gradchecks/device include three
+standalone/separate and three composed/alias wall/total-gradient cases. Grouped
+vector quotient poles,45 kernel boundaries, sixteen individual directions,
+global fields/aliases, four CSR/grid captures/precision and three accepted
+nonzero pressure-force IISPH stages/context pass. Archive
+`native-frontend-pressure-acceleration-ad-20261108-r1` preserves the initial
+quotient-activity JVP failure, initial zero-force simulation assertion and final
+compressed-cloud dispatch stress, sources and four compiled libraries. Global
+tolerances unchanged; no physical-method or speedup claim. Tiny simulations
+stream progress and omit video.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-pressureaccel-python-r2.sh scripts/testing/native_checks.py --owner pressure_acceleration --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-pressureaccel-python-r2-cpu.sh scripts/testing/native_checks.py --owner pressure_acceleration --tier routine -q
+```

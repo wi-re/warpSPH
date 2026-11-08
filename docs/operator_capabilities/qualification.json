@@ -13115,6 +13115,137 @@
           "scope": "Three accepted IISPH dam-break A/B steps/context, actual continuity dispatch observed and final states agree. Tiny progress-streamed loop omits video; no solver derivative claim."
         }
       ]
+    },
+    {
+      "id": "frontend.iisph.pressure_acceleration",
+      "repository": "frontend",
+      "category": "Pressure projection",
+      "name": "Normalized pressure acceleration",
+      "patterns": [
+        "modules/iisph/wp_pressureAcceleration.py"
+      ],
+      "native_sources": [
+        "modules/iisph/native/nt_projection.py",
+        "modules/iisph/native/nt_pressure_acceleration.py",
+        "modules/iisph/native/nt_pressure_acceleration_ad.py",
+        "modules/iisph/native/csrc_pressure_acceleration/nt_pressure_acceleration.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Ordinary first-order reverse matching Warp and native classic JVP, including composed wall/total-gradient products. No higher/general functional/vmap, shared row-chunk AD or solver derivatives.",
+      "notes": "Native first-order normalized-pressure acceleration, exact kind-0 query/reference gates and global rowStart pressure/density-ratio/gradient/wall/contact fields. Pair scalar division uses the saved quotient; final query vector division retains the grouped dot(numerator,bar)/(den*den) denominator pullback, including zero/underflow poles and zero adjoints. Grouped custom gradient/Hessian/support products preserve the reference arithmetic. All15 kernels, six supports,15 ignored directions, arbitrary kinds,45 admitted origin/near-origin/cutoff cases, separate/alias populations, unused masses/densities, sixteen individual input masks/directions, singular kernel/volume/global force fields, excluded NaN queries, isolated nonfinite inactive-force directions, vector field/query geometry aliases, live duplicate fluid edges, sparse widths/strides/determinism/topology, global tails/owned offsets/overflow guard, normalization, periodic bounds and supplied/implicit grids qualify. Six actual FP64 numerical reverse/forward gradchecks/device include three standalone/separate and three composed/alias wall-gradient/total-gradient cases. Four CSR/grid captures/precision and three accepted compressed-cloud IISPH A/B steps/context pass.59 routine/179 owner/179 exhaustive collected only. Global4e-5 FP32/5e-10 FP64 unchanged, no tolerance exception. Initial native JVP missed quotient activity; fixed in fresh R2 cache and final owner tests pass. Initial simulation pressure was identically zero; final cloud scaled to0.85 around its fluid centroid exercises nonzero force; this is a high-velocity dispatch stress fixture, not physical method validation. Failed trials retained. No core source, model default, higher/general functional/vmap, shared row-chunk AD or solver-AD claim. Tiny simulations stream progress and omit video; timing overhead is retained without speedup claims.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_support_modes",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_exact_fluid_query_and_reference_gates",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_operation_direction_and_state_masses_densities_are_ignored",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_singular_global_fields_and_zero_adjoint",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_vector_field_aliases_query_positions",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_duplicate_live_fluid_edges_accumulate_primal_and_products"
+          ],
+          "scope": "179 exact owner cases/context, strict scalar/weighted reverse and independent equations. Grouped vector quotient poles and exact fluid gates qualify."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_support_modes",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_nonfinite_inactive_force_does_not_pollute_wall_only_direction",
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_direct_owned_query_geometry_and_global_fields"
+          ],
+          "scope": "Classic native JVP, sixteen individual directions, isolated inactive-force nonfinite fields, owned global fields and composed wall/total-gradient JVP."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks/device: dimensions1/2/3, three standalone/separate and three composed/alias cases."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePressureAccelerationAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four fixed-CSR/grid captures/precision, dimensions2/3, replay after position mutation."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePressureAccelerationSimulation.py::test_native_pressure_acceleration_accepted_iisph_steps"
+          ],
+          "scope": "Three accepted compressed-cloud IISPH dam-break A/B steps/context with nonzero actual pressure-acceleration dispatch and matching final states. High-velocity dispatch stress; no physical-method or solver-derivative claim. Tiny progress-streamed loop omits video."
+        }
+      ]
     }
   ]
 }
