@@ -196991,6 +196991,4142 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "rawshift-owner-cpu64-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "a31fc2d5c7e0b7534f4d85a3a5fce4b9a417249f364c9d1382b1cc227bccd4a4",
+      "totals": {
+        "passed": 123,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[density_cancel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-0-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2--1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4--1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "rawshift-supplement-cpu64-r3",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "5a80d17a9d248b2ec548fb1e85d55d093d6b89261598af72acb1652f983a22a5",
+      "totals": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "rawshift-legacy-cpu64-r4",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "6e2294e964d8cd03311497b5c3cb38d2d9967bd94e2f3f3a4b45103ea2d04e71",
+      "totals": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "rawshift-owner-gpu64-r3",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "af08de552e9b9a665c5ce6b3ce5f1e0e1dbd1021c00b5442d8042768a6e7cea4",
+      "totals": {
+        "passed": 146,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[density_cancel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-0-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2--1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4--1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "rawshift-routine-cpu32-r4",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "778aa4b656bf7a2468f7b1c16de2f25eb9738980c00af4a6f676f14b5443170d",
+      "totals": {
+        "passed": 130,
+        "failed": 0,
+        "skipped": 10,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[density_cancel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-0-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2--1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4--1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "rawshift-routine-gpu32-r4",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-rawshift-python-r2.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-raw-shift-ad-20261108-r1/receipt.json",
+      "source_commit": "b3fffbe635506bb94b0d69e747447d9b79b11d22",
+      "junit_sha256": "9fbc15dacbaf2163da9a8d7c0d05526c0596de0420cfe847e831f263c411924f",
+      "totals": {
+        "passed": 134,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[density_cancel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-0-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2--1-1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.2-4--1.3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero[0.0-4-0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland2-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.Wendland4-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections[KernelFunctions.B7-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

@@ -11917,6 +11917,127 @@
           "scope": "Three accepted Michel-shifting finalizations; physical states strict-close, actual U_char dispatch. Tiny A/B omits video, no simulation AD."
         }
       ]
+    },
+    {
+      "id": "frontend.shifting.raw",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "Raw delta shift",
+      "patterns": [
+        "modules/shifting/wp_deltaShiftRaw.py"
+      ],
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py",
+        "modules/shifting/native/nt_raw_ad.py",
+        "modules/shifting/native/csrc_raw/nt_raw.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Inherited first-order Warp reverse; native classic JVP extension. No general functional or higher-order products.",
+      "notes": "Raw Sun delta-shift pair sum retains the inherited value/gradient correction wrappers independently, saved-quotient arithmetic, tensile pow path and custom regularized kernel Hessians. Self, kind and radius>support admission are frozen; the cutoff is admitted. Query/reference geometry/support, reference mass, both densities and query CRK fields are active. Renormalization, grad-h and apparent-volume metadata are unused and return zero dependencies. All15 kernel laws, six support policies and15 directions, singular origins/near-origin/cutoffs, zero density cancellation, zero/negative/NaN supports, nonfinite fields, tensile R/n/W0 including unpruned zero factors, sparse mixed-width strides/duplicates, deterministic reverse, owned global rows1/3/6 and supplied/implicit grids qualify. Six actual FP64 reverse/forward gradchecks/device, four CUDA capture patterns/precision, actual public surface restriction/lambda gate/cap composition and periodic winding controls pass. Native classic JVP extends first-order Warp reverse; no general functional/vmap, higher-product or shared row-chunk AD claim. No production computeDeltaShiftRawWarp consumer is present beyond exports/tests; no simulation badge, solver AD or performance improvement is claimed.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeRawShiftAD.py::test_support_modes",
+            "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields",
+            "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields",
+            "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero",
+            "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition",
+            "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions"
+          ],
+          "scope": "Exact bounded146 owner/140 routine unions in CPU/CUDA FP64/32; scalar/weighted reverse and inherited nonfinite categories."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeRawShiftAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeRawShiftAD.py::test_support_modes",
+            "frontend:tests/test_nativeRawShiftAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeRawShiftAD.py::test_directionality_and_ignored_fields",
+            "frontend:tests/test_nativeRawShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeRawShiftAD.py::test_admission_and_singular_fields",
+            "frontend:tests/test_nativeRawShiftAD.py::test_tensile_scalar_parameters_and_unpruned_zero",
+            "frontend:tests/test_nativeRawShiftAD.py::test_sparse_strided_deterministic_and_topology",
+            "frontend:tests/test_nativeRawShiftAD.py::test_direct_owned_global_self_reverse_and_jvp",
+            "frontend:tests/test_nativeRawShiftAD.py::test_public_surface_restriction_and_cap_composition",
+            "frontend:tests/test_nativeRawShiftAD.py::test_periodic_winding_and_zero_bound_directions"
+          ],
+          "scope": "Native selected-map classic JVP; duality with Warp reverse and independent Wendland equation. Warp has no registration."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeRawShiftAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual FP64 reverse/forward gradchecks per device: dimensions1/2/3, corrected and uncorrected kernels."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeRawShiftAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four CSR/borrowed-grid capture patterns per precision, dimensions2/3, replay after position changes."
+        }
+      ]
     }
   ]
 }

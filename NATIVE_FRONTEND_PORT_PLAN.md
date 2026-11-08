@@ -1,3 +1,27 @@
+## Active operator checkpoint — raw delta shift complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through Michel characteristic velocity | Complete | Earlier evidence retained; core4be1b3c unchanged. |
+| Raw delta shift | Complete | Frontendb3fffbe. FP64 CPU142+4 CUDA skips/GPU146; FP32 routine CPU130+10 skips/GPU134+6 FP64 skips. |
+| Reverse and native JVP | Complete | All15 kernel laws, six supports,15 directions and singular boundary/tensile arithmetic preserve inherited behavior. Six actual gradchecks/device; four CUDA captures/precision. Public surface restriction/lambda gate/cap composition passes. |
+| Build provenance | Complete | Fresh caches; corrected registration-name mismatch before numerical execution. Source-hash-identical completed CUDA object reused, binding rebuilt. Earlier qualified libraries unchanged. |
+| Matrix and selection | Complete |140 routine /146 owner /146 exhaustive collected only;95 logical rows,17 frontend missing AD rows, zero partial; core zero partial. |
+| Sampling delta shift | **NEXT** | Port its spacing-derived W0, volume weighting, renormalization and unused reverse arithmetic before implicit pair terms, pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-raw-shift-ad-20261108-r1`.
+The initial33 binding failures did not execute numerical products; all originals
+remain retained. Final qualifications use exact disjoint unions, unchanged
+FP32/FP64 tolerance budgets and no unrelated core sweep. Kernel values retain
+their taped clamp/quotient path; gradients retain their custom regularized
+Hessian. Separate corrected-value and corrected-gradient evaluations are kept.
+
+No production computeDeltaShiftRawWarp consumer was found beyond exports/tests.
+This checkpoint claims operator and public restriction/cap composition evidence,
+not a simulation badge, solver AD or throughput improvement. Native classic JVP
+extends first-order Warp reverse; no functional/vmap, higher-product or shared
+row-chunk AD claim. Continue the authorized queue until a real blocker.
+
 ## Active operator checkpoint — characteristic velocity complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |

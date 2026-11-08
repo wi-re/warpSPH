@@ -589,3 +589,20 @@ unions retain initial fixture failures and earlier timings in the immutable
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-uchar-python-r1.sh scripts/testing/native_checks.py --owner shifting_velocity --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-uchar-python-r1-cpu.sh scripts/testing/native_checks.py --owner shifting_velocity --tier routine -q
 ```
+
+Raw delta shift (`--owner raw_shift`) collects140 routine /146 owner /146
+exhaustive bounded cases. Routine retains all new contracts:45 interactions of
+15 kernel laws with origin/near-origin/cutoff arithmetic, six numerical
+gradchecks, sparse lifecycle/alias/owned-row controls, periodic products,
+normalization, four captures and public restriction/cap composition. Other axes
+rotate dimensions instead of multiplying a full Cartesian matrix. Routine
+reduces only existing primal regression combinations. FP64 CPU142+4 CUDA skips /
+GPU146; FP32 routine CPU130+10 skips/GPU134+6 FP64 skips. Exhaustive collected
+only. Exact unions and initial non-numerical binding failures are retained in
+`native-frontend-raw-shift-ad-20261108-r1`. No unchanged core regression rerun.
+No production raw-entrypoint consumer was found, so no simulation claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-rawshift-python-r2.sh scripts/testing/native_checks.py --owner raw_shift --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-rawshift-python-r2-cpu.sh scripts/testing/native_checks.py --owner raw_shift --tier routine -q
+```

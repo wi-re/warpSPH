@@ -80,9 +80,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Cone and raw Maronne counts | Complete | Frontend9ef089f;149 routine/193 owner. FP64 CPU189+4 skips/GPU193; FP32 CPU143+6/GPU147+2 skips. Two gradchecks/device, four captures/precision and accepted Maronne stages pass. Public threshold remains nondifferentiable. |
 | Surface normalization guards | Complete | Frontend2c91c87;30 focused checks per device/precision; all compiled libraries unchanged. |
 | Shifting characteristic velocity | Complete | Frontendfcb0547;82 owner/80 routine, three gradchecks/device, four captures/precision and accepted Michel stages. |
-| Raw delta shift | **NEXT** | Close its primal/reverse/JVP before sampling and implicit pair terms. Wadsley retains inherited primal-only diagnostic scope. |
+| Raw delta shift | Complete | Frontendb3fffbe;146 owner/140 routine, six gradchecks/device, four captures/precision and public restriction/cap composition. |
+| Sampling delta shift | **NEXT** | Close spacing-derived W0, volume weighting, renormalization and unused reverse replay, then implicit pairs. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 18 grouped frontend rows still have incomplete native AD (18 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 17 grouped frontend rows still have incomplete native AD (17 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -315,3 +316,27 @@ video; diagnostic dispatch observations are included in timing.
 First-order Warp reverse is inherited; native classic JVP is an extension. No
 functional/vmap, higher-product or shared row-chunk AD claim. The user authorized
 continuing until a real blocker; continue raw shifting.
+
+## Active operator checkpoint — raw delta shift complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through Michel characteristic velocity | Complete | Earlier evidence retained; core4be1b3c unchanged. |
+| Raw delta shift | Complete | Frontendb3fffbe. FP64 CPU142+4 CUDA skips/GPU146; FP32 routine CPU130+10 skips/GPU134+6 FP64 skips. |
+| Reverse and native JVP | Complete | All15 kernel laws, six supports,15 directions and singular boundary/tensile arithmetic preserve inherited behavior. Six actual gradchecks/device; four CUDA captures/precision. Public surface restriction/lambda gate/cap composition passes. |
+| Build provenance | Complete | Fresh caches; corrected registration-name mismatch before numerical execution. Source-hash-identical completed CUDA object reused, binding rebuilt. Earlier qualified libraries unchanged. |
+| Matrix and selection | Complete |140 routine /146 owner /146 exhaustive collected only;95 logical rows,17 frontend missing AD rows, zero partial; core zero partial. |
+| Sampling delta shift | **NEXT** | Port its spacing-derived W0, volume weighting, renormalization and unused reverse arithmetic before implicit pair terms, pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-raw-shift-ad-20261108-r1`.
+The initial33 binding failures did not execute numerical products; all originals
+remain retained. Final qualifications use exact disjoint unions, unchanged
+FP32/FP64 tolerance budgets and no unrelated core sweep. Kernel values retain
+their taped clamp/quotient path; gradients retain their custom regularized
+Hessian. Separate corrected-value and corrected-gradient evaluations are kept.
+
+No production computeDeltaShiftRawWarp consumer was found beyond exports/tests.
+This checkpoint claims operator and public restriction/cap composition evidence,
+not a simulation badge, solver AD or throughput improvement. Native classic JVP
+extends first-order Warp reverse; no functional/vmap, higher-product or shared
+row-chunk AD claim. Continue the authorized queue until a real blocker.
