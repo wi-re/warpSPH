@@ -12589,6 +12589,135 @@
           "scope": "Three accepted opt-in experimental Band DFSPH A/B steps/context, production alpha dispatch observed, final states agree. Tiny progress-streamed fixture omits video; no solver derivative or model-adoption claim."
         }
       ]
+    },
+    {
+      "id": "frontend.incompressible.wall_moment",
+      "repository": "frontend",
+      "category": "Incompressible moments",
+      "name": "Wall position moment",
+      "patterns": [
+        "modules/incompressible/wp_wallMoment.py"
+      ],
+      "native_sources": [
+        "modules/incompressible/native/nt_moments.py",
+        "modules/incompressible/native/nt_wall.py",
+        "modules/incompressible/native/nt_wall_ad.py",
+        "modules/incompressible/native/csrc_wall/nt_wall.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order ordinary reverse matching Warp, native classic JVP extension; no shared row-chunk AD, higher or general functional products.",
+      "notes": "Native first-order kernel-weighted wall position moment, retaining literal apparent-volume division and subsequent density multiplication, independent explicit volume weighting, corrected kernel values, and minimum-image displacement. The finite apparent-volume density cancellation is not algebraically simplified: zero/NaN density reverse categories follow Warp. Self/outside candidates remain admitted; value wrappers supply support gates. All15 laws, six supports,15 direction masks,45 origin/near-origin/cutoff cases, separate/alias populations, optional CRK/volume paths, unused gradient corrections/renormalization/gradH/query volume, thirteen single-input masks/directions, singular masses/densities/supports, sparse widths/strides/duplicates/determinism/topology, supplied/implicit grids, owned rows, periodic bounds and normalization qualify. Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations, full Adami wall-pressure reverse/JVP composition through already-qualified core gathers, and four CUDA CSR/grid captures/precision pass. Three production AC hydrostatic A/B steps/context use four fixed pseudo-iterations, with CUDA graphs enabled on GPU; captured dispatch/replay and final states agree. No convergence/model-adoption or solver-AD claim.50 routine/169 owner/169 exhaustive collected only. Global4e-5 FP32/5e-10 FP64 unchanged, no numerical tolerance exception or failed numerical receipt. Initial CPU/CUDA source-generation builds failed on a retained obsolete fragment; corrected in a fresh R2 cache before numerical tests. CPU32 performance-only repeat is retained separately from the exact owner union; original control spread makes its first timing unsuitable for a regression estimate. CPU64 and warm-repeat CPU32 show about4-5% stage overhead, GPU64 about11% overhead and GPU32 about3% lower time in this tiny fixture; no throughput improvement claim. No core source, numerical-model default, higher/general functional/vmap or shared row-chunk AD scope changed.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallMomentAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeWallMomentAD.py::test_support_modes",
+            "frontend:tests/test_nativeWallMomentAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeWallMomentAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeWallMomentAD.py::test_admission_and_literal_volume_density_poles",
+            "frontend:tests/test_nativeWallMomentAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeWallMomentAD.py::test_public_adami_wall_pressure_composition"
+          ],
+          "scope": "169 owner checks/context: CPU64 165+4 skips, CPU32 159+10, CUDA64 169, CUDA32 163+6. Strict scalar/weighted reverse, independent equations, literal density cancellation and public Adami composition."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallMomentAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeWallMomentAD.py::test_support_modes",
+            "frontend:tests/test_nativeWallMomentAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeWallMomentAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeWallMomentAD.py::test_public_adami_wall_pressure_composition",
+            "frontend:tests/test_nativeWallMomentAD.py::test_direct_owned_geometry_values_and_volume"
+          ],
+          "scope": "Native classic JVP, individual directions, reverse duality, owned rows and public Adami composition through already-qualified common core gathers."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativeWallMomentAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks/device, dimensions1/2/3, corrected/explicit-volume and uncorrected/apparent-volume paths."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallMomentAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four fixed-CSR/grid CUDA captures/precision, dimensions2/3, replay after geometry mutation."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeWallMomentSimulation.py::test_native_wall_moment_accepted_ac_stages"
+          ],
+          "scope": "Three accepted AC hydrostatic-column A/B steps/context, four fixed pseudo-iterations each; GPU CUDA graphs enabled, captured dispatch/replay and final states agree. Tiny A/B omits video. No convergence, model-adoption or solver derivative claim."
+        }
+      ]
     }
   ]
 }

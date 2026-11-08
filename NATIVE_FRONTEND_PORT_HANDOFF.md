@@ -86,9 +86,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Per-side pressure / work | Complete | Frontend1baccad;174 checks/context, six numerical gradchecks/device and four CUDA captures/precision. Work-factor Warp adjoint repaired without changing primal. |
 | Surface-aware pressure | Complete | Frontend76567f8;202 checks/context, all six schemes, six numerical gradchecks/device, four CUDA captures/precision and accepted delta-SPH stages. |
 | Incompressible alpha moment | Complete in inherited CSR scope | Frontend9aa0661;149 checks/context, six numerical gradchecks/device, two CSR captures/precision and accepted Band DFSPH stages. Grid restriction retained. |
-| Incompressible wall moment | **NEXT** | Close wall moment, then projection and artificial compressibility. Wadsley retains inherited primal-only diagnostic scope. |
+| Wall position moment | Complete | Frontend773c58c;169 checks/context, six numerical gradchecks/device, four CSR/grid captures/precision, public Adami products and bounded accepted AC stages. |
+| Projection wall-gradient sum | **NEXT** | Close one operator at a time, then other projection operators and artificial compressibility. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 12 grouped frontend rows still have incomplete native AD (12 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 11 grouped frontend rows still have incomplete native AD (11 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -546,4 +547,56 @@ Four compiled libraries, original prototype and exact disjoint receipt unions ar
 archived. GPU64 additionally passed18 inherited Cartesian primal checks, retained
 raw and audited out of the149-case owner manifest to avoid repeating unchanged
 wall coverage. Earlier surface-pressure libraries remain identical. Continue the
+authorized dependency queue.
+
+## Active operator checkpoint — wall moment complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through pressure forces and alpha | Complete in inherited scope | Earlier evidence retained; alpha's explicit grid restriction remains. Core4be1b3c unchanged. |
+| Wall position moment | Complete | Frontend773c58c.169 checks/context: CPU64 165+4 skips, CPU32 159+10; CUDA64 169, CUDA32 163+6. |
+| Reverse and native JVP | Complete | Literal volume/density arithmetic, corrected kernel values, minimum-image displacement, cell-group reductions and true supplied/implicit grids qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations, public Adami wall-pressure reverse/JVP, four CUDA captures/precision and three accepted bounded AC steps/context. |
+| Matrix and selection | Complete |50 routine /169 owner /169 exhaustive collected only;95 logical rows,11 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection wall-gradient sum | **NEXT** | Close per-operator primal/scalar and weighted reverse/native JVP, then remaining projection operators and artificial compressibility. |
+
+Immutable evidence: `native-frontend-wall-moment-ad-20261108-r1`.
+All15 kernels, six supports,15 masks,45 kernel boundaries, separate/alias
+populations, apparent and explicit volumes, optional CRK, thirteen single-input
+masks/directions, zero/NaN mass/density/support, self/empty/outside candidates,
+sparse CSR widths/strides/duplicates/determinism/topology, owned query values,
+periodic bounds, calibrated normalization and supplied/implicit grids pass.
+`(m/rho)*rho` remains literal; finite cancellation is not simplified across its
+singular derivatives. Renormalization, gradA/gradB, grad-h and query volume remain
+unused, matching Warp. The public Adami composition includes already-qualified
+common core gathers, plus the new wall moment. No higher/general functional/vmap,
+shared row-chunk or solver-AD claim. Global4e-5 FP32 /5e-10 FP64 unchanged, no
+numerical tolerance exception. No numerical-model default or core source changed.
+
+The first generated CPU/CUDA sources retained an obsolete fragment and failed to
+compile. The prototype and logs are preserved; the corrected source was built
+in fresh R2 caches before numerical qualification. Earlier alpha libraries remain
+identical. Four compiled libraries and exact disjoint receipt unions are archived.
+The obsolete inherited wall forward-only assertion now verifies a finite native
+position gradient; alpha's explicit grid guard remains tested.
+
+Three-step AC hydrostatic-column A/Bs use four fixed pseudo-iterations each,
+observe production wall-moment dispatch and agree in final states. CUDA graphs
+are enabled on GPU. This bounded consumer fixture makes no pseudo-time convergence
+or numerical-model adoption claim. Progress is streamed; tiny A/Bs omit video.
+Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| CPU64 |5.985/4.068 |970.62/1016.00 |
+| CPU32 initial |4.371/4.134 |596.92/1031.09 |
+| CPU32 performance-only repeat |4.218/4.057 |966.94/1008.89 |
+| CUDA64 |.898/.150 |28.50/31.57 |
+| CUDA32 |.856/.114 |19.24/18.58 |
+
+The initial CPU32 control varied from294 to900ms across its final two steps;
+its single tiny repeat is retained separately, without replacing the original
+or adding duplicate owner IDs. CPU64/warm-repeat CPU32 show about4-5% overhead,
+CUDA64 about11% overhead and CUDA32 about3% lower time. Cold starts, small sample
+and CPU variability prevent throughput improvement claims. Continue the
 authorized dependency queue.

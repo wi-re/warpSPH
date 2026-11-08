@@ -59,7 +59,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Godunov / Riemann | frontend / Inutsuka Gaussian density / reconstructed force | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Godunov / Riemann | frontend / Simplified Godunov force / thermal work | yes 🟧T🟩S / declared? / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Incompressible moments | frontend / Alpha row moment | yes 🟧T🟩S / yes 🟧T / unsupported | partial 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | partial 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
-| Incompressible moments | frontend / wallMoment | yes 🟧T / declared? / unsupported | partial 🟧T / MISSING / MISSING | partial 🟧T / MISSING / MISSING |
+| Incompressible moments | frontend / Wall position moment | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Linear algebra | core / 1D renormalization inverse | yes / yes 🟦G / partial | Torch / Torch / Torch | Torch / Torch / Torch |
 | Linear algebra | core / 2D renormalization inverse | yes / yes 🟦G / partial | yes 🟧T / Torch 🟧T / Torch 🟧T | yes 🟧T / Torch 🟧T / Torch 🟧T |
 | Linear algebra | core / BiCGSTAB workspace recurrences | yes / unsupported / unsupported | yes 🟧T / unsupported / unsupported | yes 🟧T / unsupported / unsupported |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `9aa0661ff58880ba979ecc49b86aabf36d4f1b35` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `773c58c37edbfe191cb55860dc280dd14f3d08d9` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 

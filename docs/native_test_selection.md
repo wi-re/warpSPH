@@ -693,3 +693,23 @@ and omit video; cold starts prevent throughput claims.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-alpha-python-r2.sh scripts/testing/native_checks.py --owner alpha --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-alpha-python-r2-cpu.sh scripts/testing/native_checks.py --owner alpha --tier routine -q
 ```
+
+Wall moment (`--owner wall_moment`) collects50 routine /169 owner /169 exhaustive
+cases; exhaustive command only collected. CPU64 165+4 skips/CPU32 159+10,
+CUDA64 169/CUDA32 163+6 qualify via exact disjoint unions. Six actual FP64
+gradchecks/device, all15 laws/six supports/15 masks,45 kernel boundaries, thirteen
+individual inputs/directions, apparent/explicit density poles, public Adami
+reverse/JVP composition, four CSR/grid CUDA captures/precision and three bounded
+accepted AC steps/context pass. The AC fixture uses four fixed pseudo-iterations
+and enables CUDA graphs on GPU; no convergence claim. Archive
+`native-frontend-wall-moment-ad-20261108-r1` preserves failed source-generation
+builds, original/corrected headers, four compiled libraries, all timings and the
+one CPU32 performance-only repeat. Original timing and owner receipts are never
+replaced. Strict global tolerances unchanged; no unchanged core sweep. Tiny
+simulations stream progress and omit video. Measured4-5% CPU and11% CUDA64 stage
+overhead is retained; no throughput improvement claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-wallmoment-python-r2.sh scripts/testing/native_checks.py --owner wall_moment --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-wallmoment-python-r2-cpu.sh scripts/testing/native_checks.py --owner wall_moment --tier routine -q
+```
