@@ -28,7 +28,9 @@ def _launch(ctx,e,mode=0):
 def _wall(ctx,e):
     from .nt_wall_gradient import launch
     return launch(ctx,e)
-def _rate(ctx,e):return _launch(ctx,e,2)
+def _rate(ctx,e):
+    from .nt_density_rate import launch
+    return launch(ctx,e)
 def _force(ctx,e):return _launch(ctx,e,3)
 def _diagonal(ctx,e):return _launch(ctx,e,4)
 def _contact(ctx,e):return _launch(ctx,e,5)
