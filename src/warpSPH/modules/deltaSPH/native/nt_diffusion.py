@@ -81,7 +81,9 @@ def _products(ctx,e,mode):
     return _unused_gradients(result,(q,r,c,*(e.get(k) for k in ('queryGradRho','referenceGradRho','queryGradRhoL','referenceGradRhoL','queryField','referenceField','queryGravity','queryVelocities','referenceVelocities'))),used=(*inputs,*fields))
 def _density(ctx,e):return _products(ctx,e,0)
 def _velocity(ctx,e):return _products(ctx,e,1)
-def _pressure(ctx,e):return _launch(ctx,e,2)
+def _pressure(ctx,e):
+    from ...pressure.native.nt_surface import _launch
+    return _launch(ctx,e)
 
 
 def native_spec(original,mode):
