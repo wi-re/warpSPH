@@ -208391,6 +208391,5142 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "perside-expanded-cpu64-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "310ee2f73e469f5d93ef698fec205a51df1faa194cd9205dacb176ea041cd9d0",
+      "totals": {
+        "passed": 152,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[qzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[rzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_qOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_rOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[excluded_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_disabled_omega_is_an_unused_input",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-single-cpu64-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "76f8a401412e9b1019a1086ac6d4a07622a98a0b327cd52d82c0049bfb0d5680",
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[9]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[10]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[11]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[12]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[13]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[14]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[15]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-stage-cpu64-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "5711e019b9f557ba672c175097de41b6760eb7ce1c634825e10a93cad1b39b9e",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-expanded-cpu32-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "325e6e7f484364268428f83064b85266dda29a0aa5e055389ec8a807774af13c",
+      "totals": {
+        "passed": 146,
+        "failed": 0,
+        "skipped": 10,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[qzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[rzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_qOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_rOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[excluded_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_disabled_omega_is_an_unused_input",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-single-cpu32-r1",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "e6b68ee58eebf485fe25cd3617a97c1cded1097fa10a81bf0601a20e4a131d94",
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[9]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[10]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[11]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[12]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[13]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[14]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[15]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-stage-cpu32-r2",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1-cpu.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "c6bcb3711c144d63bbf6b4256030da7c6fe89a70e9378fd98afdc5cee5109e34",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-expanded-gpu64-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "74039de414a65a5a60d89c7ce246fbf800bb8829bbbbe260a91be614f7137bcd",
+      "totals": {
+        "passed": 156,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[qzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[rzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_qOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_rOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[excluded_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_disabled_omega_is_an_unused_input",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-single-gpu64-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "4190ccb3c61144479e4b934de193c1ecdd7cb51a876aa4125a0dc9e4807f1014",
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[9]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[10]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[11]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[12]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[13]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[14]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[15]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-stage-gpu64-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "39eefd2bea563d028849b293c2a279af53dd032a5e676dda54d008fb73c37817",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-expanded-gpu32-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "d1946a48fe6f95e7730df19564bc5da7c2d486866a98b33de1c8e40dbd20da53",
+      "totals": {
+        "passed": 150,
+        "failed": 0,
+        "skipped": 6,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[False-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases[True-True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[False-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-1]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-2]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck[True-3]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Gather]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.Scatter]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.MeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.KernelMeanSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.SuperSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes[SupportScheme.PartialSymmetric]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws[KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.TrueAllToToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.GhostToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToGhost]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToFluid]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.AllToBoundary]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.FluidToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_directionality_and_ignored_fields[OperationDirection.BoundaryToAll]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[0.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1e-16-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Poly6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CubicSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuarticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.QuinticSpline]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.B8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.HOCT4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Gaussian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Wendland6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.Spiky]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.ViscosityKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.CohesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse[1.0-KernelFunctions.AdhesionKernel]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_sparse_strided_deterministic_and_topology[widths1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_supplied_and_implicit_grid_products[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[False-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp[True-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_first_order_and_float_guards",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_actual_wendland_calibration",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_saved_geometry_version_and_mixed_product_guard",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_invalid_normalization_rejected[inf]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_periodic_winding_and_zero_bound_directions[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[0-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[1-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[3-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-acc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-work]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback[10-both]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[qzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[rzero_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_qOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_rOmega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_pressure]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_rho]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[zero_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[negative_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_h]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[nan_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[inf_x]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[empty_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[self_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows[excluded_qpole]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_disabled_omega_is_an_unused_input",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-single-gpu32-r1",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "530532c56b2cbbf6133da28a7ef2051b9633d329700d9e94be962e65ca28d829",
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[4]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[6]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[7]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[8]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[9]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[10]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[11]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[12]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[13]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[14]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction[15]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "perside-stage-gpu32-r2",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-perside-python-r1.sh",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-per-side-pressure-ad-20261108-r1/receipt.json",
+      "source_commit": "1baccad1ad0c84daa531f540401cd299be140088",
+      "junit_sha256": "501cb95eb6f55d0fb6ebbc6edec06ae0c0595462b0274f6b1a8e1cbd4c75ed3a",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[False]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages[True]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

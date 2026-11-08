@@ -641,3 +641,20 @@ JVP, gradcheck, simulation or solver-AD claim; no unchanged core sweep.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-implicitpair-python-r1.sh scripts/testing/native_checks.py --owner implicit_pairs_scope --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-implicitpair-python-r1-cpu.sh scripts/testing/native_checks.py --owner implicit_pairs_scope --tier routine -q
 ```
+
+Per-side pressure (`--owner per_side_pressure`) collects49 routine /174 owner /
+174 exhaustive cases. The owner is a bounded branch/role selection; exhaustive
+was only collected. Exact disjoint receipts qualify174/context: CPU64 170+4
+skips/CPU32 164+10, CUDA64 174/CUDA32 168+6. All15 laws, six supports,15 masks,
+45 origin/near-origin/cutoff interactions, sixteen individual input masks and
+native directions, six actual FP64 gradchecks/device, four CUDA captures/precision
+and two three-step production Monaghan A/Bs/context qualify. Archive
+`native-frontend-per-side-pressure-ad-20261108-r1` preserves original Warp reverse
+failures, isolated factor finite differences, failed Owen-LUT setup and final
+explicit Monaghan support fixture. Strict global tolerances unchanged; no
+unchanged core sweep. Tiny stage loops stream progress and omit video.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-perside-python-r1.sh scripts/testing/native_checks.py --owner per_side_pressure --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-perside-python-r1-cpu.sh scripts/testing/native_checks.py --owner per_side_pressure --tier routine -q
+```

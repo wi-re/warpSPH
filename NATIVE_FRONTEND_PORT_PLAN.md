@@ -1,3 +1,44 @@
+## Active operator checkpoint — per-side pressure complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through shifting | Complete in inherited scope | Earlier evidence retained; core4be1b3c unchanged. |
+| Per-side pressure / conjugate work | Complete | Frontend1baccad.174 owner checks/context: CPU64 170+4 skips, CPU32 164+10; CUDA64 174, CUDA32 168+6. |
+| Reverse and native JVP | Complete | Six actual FP64 reverse/forward gradchecks/device; independent Wendland equations, scalar/weighted products, sixteen single-input masks/directions and conservation pass. |
+| Warp work-factor repair | Complete | Original reverse lost the query pressure/density/Omega work-factor gradient. Isolated seeds and finite differences prove the defect. Multiply separately returned factor and reduction in the caller; primal arithmetic unchanged. |
+| Consumers and capture | Complete | Omega off/on production Monaghan Sod, three accepted steps each/context, final states agree. Four CUDA primal/reverse/JVP captures/precision. |
+| Matrix and selection | Complete |49 routine /174 owner /174 exhaustive collected only;95 logical rows,14 frontend missing AD rows, zero partial; core zero partial. |
+| Surface-aware pressure | **NEXT** | Close all six pressure schemes and corrected gradients, then incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-per-side-pressure-ad-20261108-r1`.
+All15 kernels, six support wrappers,15 direction masks, separate/alias populations,
+singular factors, skipped/empty/self rows, periodic bounds, calibrated normalization,
+CSR widths/strides/duplicates/determinism/topology, supplied/implicit grids and global
+owned-row self identity qualify. Native work reduces the unscaled dot products before
+multiplying the once-evaluated query factor. Global4e-5 FP32 /5e-10 FP64 budgets remain
+unchanged. First-order products only; no general functional/vmap, higher, shared
+row-chunk or solver-AD claim. No numerical-model default changed.
+
+Original18 reverse mismatches and the isolated0/1/3/10-neighbor acceleration/work
+finite-difference probe are retained. The initial CPU stage fixture selected Owen
+support, whose unrelated LUT requests CUDA in a CPU-only build; its failed receipt is
+retained. The final fixture explicitly selects the existing Monaghan support option.
+Tiny A/Bs stream progress and omit video. Four compiled libraries and source hashes
+are archived; earlier implicit-pair libraries remain identical.
+
+Last-two-step means in ms, Warp/native, Omega off then on:
+
+| Context | Omega off | Omega on | Wall seconds off/on, Warp/native |
+| --- | --- | --- | --- |
+| CPU64 |95.99/106.96 |116.92/122.37 |.428/.386; .406/.426 |
+| CPU32 |94.98/108.44 |109.96/120.88 |.443/.393; .389/.423 |
+| CUDA64 |10.82/6.28 |5.92/5.65 |24.902/.089; .029/.033 |
+| CUDA32 |9.24/4.19 |4.72/4.20 |1.082/.078; .025/.023 |
+
+CPU stage overhead is roughly5-14% in this tiny fixture. CUDA first-control wall
+costs include cold compilation. No throughput improvement claim. Continue the
+authorized dependency queue.
+
 ## Active operator checkpoint — implicit pair scope audit complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |

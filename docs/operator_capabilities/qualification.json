@@ -12201,6 +12201,134 @@
           "scope": "Two fixed-COO-ID primal capture patterns per precision, dimensions2/3, replay after position change."
         }
       ]
+    },
+    {
+      "id": "frontend.pressure.per_side",
+      "repository": "frontend",
+      "category": "Pressure forces",
+      "name": "Per-side pressure and conjugate work",
+      "patterns": [
+        "modules/pressure/wp_perSidePressure.py"
+      ],
+      "native_sources": [
+        "modules/pressure/native/nt_perSide.py",
+        "modules/pressure/native/nt_products_ad.py",
+        "modules/pressure/native/csrc_products/nt_perSide_products.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "Detached first-order ordinary reverse, matching repaired Warp; native classic JVP extension. No higher or general functional products.",
+      "notes": "First-order native per-side pressure acceleration and conjugate work, with query factor evaluated once per row and unscaled work reduced before multiplication. All15 kernels, six support wrappers,15 directions, alias/private separate populations, scalar/weighted reverse, native classic JVP, sixteen individual input masks/directions, singular factors, self/empty/excluded rows, CSR codecs/strides/duplicates/determinism/topology, supplied/implicit grids, owned global self identity, periodic bounds, normalization and four CUDA captures/precision qualify. Six actual FP64 reverse/forward gradchecks per device, independent Wendland equations and public momentum/energy conservation pass. A Warp reverse-replay defect dropped query pressure/density/Omega work-factor adjoints: isolated acceleration/work seeds and central differences prove it. Returning factor and reduction separately and multiplying in the caller repairs Warp reverse without changing the primal expression. Both implementations now pass strict global4e-5 FP32/5e-10 FP64 tolerances. Two production Monaghan Sod A/Bs/context (Omega off/on), three accepted steps each, agree in final states; explicit Monaghan support avoids unrelated Owen LUT CUDA setup in CPU-only builds. Failed setup and original adjoint failures retained. Tiny A/Bs stream progress and omit video. CPU last-two-step times show5-14% overhead; GPU cold compilation makes first control wall comparisons unsuitable for throughput claims. No numerical-model default, solver AD, higher products, functional/vmap or shared row-chunk AD claim.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_admission_singular_factors_and_empty_rows",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_query_factor_work_reduction_pullback",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_public_defaults_and_conservation"
+          ],
+          "scope": "174 bounded owner checks/context; CPU FP64 170+4 skips/FP32 164+10; CUDA FP64 174/FP32 168+6. Scalar/weighted reverse, independent equation, conservation and isolated work factor regression."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePerSidePressureAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_support_modes",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativePerSidePressureAD.py::test_direct_owned_global_self_reverse_and_jvp"
+          ],
+          "scope": "Native classic first-order JVP and reverse duality, with sparse individual directions."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativePerSidePressureAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks per device: dimensions1/2/3, Omega off/on."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePerSidePressureAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four fixed-CSR/grid CUDA captures per precision, dimensions2/3, replay after geometry mutation."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativePerSidePressureSimulation.py::test_native_per_side_accepted_monaghan_stages"
+          ],
+          "scope": "Two three-step Monaghan Sod A/Bs/context, Omega off/on, production RHS dispatch observed; final states agree. No solver derivative claim."
+        }
+      ]
     }
   ]
 }
