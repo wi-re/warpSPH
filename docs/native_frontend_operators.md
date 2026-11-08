@@ -2813,3 +2813,48 @@ omit video. Wall seconds Warp/native and last-two-step means in ms:
 CPU tiny-stage overhead is about3-7%. Cold control compilation/initialization
 biases CUDA and wall-time comparisons; no throughput improvement claim.
 Continue the authorized dependency queue.
+
+## Active operator checkpoint — total gradient sum complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection wall gradient | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection total gradient sum | Complete | Frontend426484d.162 checks/context: CPU64 158+4 skips, CPU32 152+10; CUDA64 162, CUDA32 156+6. |
+| Reverse and native JVP | Complete | Exactly kind-0 fluid samples plus globally indexed wallGradient[i+rowStart], unfiltered query rows and ignored operation direction qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed wall-gradient cases. Independent equations, four captures/precision and accepted IISPH stages pass. |
+| Matrix and selection | Complete |56 routine /162 owner /162 exhaustive collected only;95 logical rows,9 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection density rate | **NEXT** | Close continuity with global velocity/wall fields, then pressure acceleration/diagonals, sampled gravity and artificial compressibility. |
+
+Immutable evidence: `native-frontend-gradient-sum-ad-20261108-r1`.
+All15 laws, six supports,15 ignored direction settings, arbitrary reference/query
+kinds,45 admitted origin/near-origin/cutoff controls, separate/alias populations,
+unused masses/densities, twelve individual input masks/directions, singular
+supports/volumes, live duplicate fluid edges, sparse CSR widths/strides/
+determinism/topology, oversized global volume/wall fields, owned global offsets,
+row-range overflow guard, periodic bounds, normalization and actual supplied/
+implicit grids pass. The field addition preserves zero/NaN/Inf primal values
+without introducing absent tangent dependencies. A wall field aliased to query
+positions and actual composition with the qualified wall-gradient operator pass
+ordinary reverse and native classic JVP. Three standalone/separate and three
+composed/alias numerical gradchecks per device qualify all dimensions.
+
+Global4e-5 FP32 /5e-10 FP64 unchanged; no tolerance exception, failed numerical
+case or build failure. Fresh caches preceded new translation units; earlier
+wall-gradient libraries remain identical. Four compiled libraries and exact
+disjoint receipts archived. No core source, numerical-model default, higher/
+general functional/vmap, shared row-chunk or solver-AD scope changed.
+
+Three accepted IISPH dam-break A/B steps/context observe total-gradient dispatch
+and agree in final states. Tiny loops stream progress and omit video. Wall
+seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| CPU64 |5.084/1.698 |77.91/84.67 |
+| CPU32 |1.810/1.741 |86.15/84.15 |
+| CUDA64 |23.558/.080 |6.85/5.30 |
+| CUDA32 |.428/.090 |4.66/3.35 |
+
+CPU64 shows about9% tiny-stage overhead; CPU32 is about2% lower. Cold control
+compilation/initialization biases CUDA and wall-time comparisons; no throughput
+improvement claim. Continue the authorized dependency queue.

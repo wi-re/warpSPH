@@ -85,10 +85,10 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Polynomial reconstruction | core / Polynomial moments / RHS | yes 🟧T / yes 🟦G🟧T / partial 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure forces | frontend / Per-side pressure and conjugate work | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure forces | frontend / Surface-aware pressure | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
+| Pressure projection | frontend / Total gradient sum | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure projection | frontend / Wall gradient sum | yes 🟧T🟩S / yes 🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
 | Pressure projection | frontend / contactPressureDiagonal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / densityRate | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Pressure projection | frontend / gradientSum | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / pressureAcceleration | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / pressureDiagonal | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Pressure projection | frontend / sampledGravity | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `2195d45063fffe22a36842492b69f53d752a5ad3` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `426484dc57726e511b8555ed86ac2625bc0d1d4c` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 

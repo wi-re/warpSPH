@@ -731,3 +731,22 @@ and omit video;3-7% CPU stage overhead retained, no throughput improvement claim
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-wallgradient-python-r1.sh scripts/testing/native_checks.py --owner wall_gradient --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-wallgradient-python-r1-cpu.sh scripts/testing/native_checks.py --owner wall_gradient --tier routine -q
 ```
+
+Projection total gradient (`--owner gradient_sum`) collects56 routine /162 owner /
+162 exhaustive cases; exhaustive command only collected. CPU64 158+4 skips /
+CPU32 152+10, CUDA64 162/CUDA32 156+6 qualify via exact disjoint unions. Six
+actual FP64 gradchecks/device include three standalone/separate and three
+composed/alias cases. All15 laws/six supports/15 ignored directions,45 kernel
+boundaries, twelve individual inputs/directions, exact kind-0 selection, live
+duplicate fluid edges, global wall aliases/tails/nonfinite values, owned offsets,
+range validation, four CSR/grid captures/precision and three accepted IISPH A/B
+steps/context pass. Archive `native-frontend-gradient-sum-ad-20261108-r1` retains
+sources, four compiled libraries, all exact receipts and honest timing limits.
+No failed numerical/build receipt, tolerance exception or unchanged core sweep.
+Tiny simulations stream progress and omit video; roughly9% CPU64 stage overhead
+retained, no throughput improvement claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-gradientsum-python-r1.sh scripts/testing/native_checks.py --owner gradient_sum --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-gradientsum-python-r1-cpu.sh scripts/testing/native_checks.py --owner gradient_sum --tier routine -q
+```
