@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'surface_normalization': ['tests/test_nativeSurfaceNormalization.py'],
     'surface_counts': ['tests/test_nativeSurfaceCountsAD.py','tests/test_nativeSurfaceCountsSimulation.py'],
     'maximum_support': ['tests/test_nativeMaximumSupport.py','tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions'],
     'surface_dilate': ['tests/test_nativeSurfaceDilateAD.py','tests/test_nativeSurfaceDilateSimulation.py',
@@ -118,7 +119,7 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
-ROUTINE_REGRESSIONS = {'test_periodic_zero_replay_bounds_follow_actual_winding','test_calibrated_normalization_unused_kernel_replay','test_aliased_self_pair_singular_replay','test_discrete_count_singular_and_unused_replay','test_all_support_policies','test_nonzero_counts_and_public_threshold','test_support_cutoff_reverse_admission','test_maronne_normal_threshold','test_unused_scalar_kernel_singular_boundary','test_capture_primal_reverse_and_zero_jvp','test_maximum_support_entrypoint_products','test_maximum_support_nan_and_signed_zero_directions','test_singular_and_unused_reverse_replay',
+ROUTINE_REGRESSIONS = {'test_invalid_coefficient_rejection_matches_warp','test_periodic_zero_replay_bounds_follow_actual_winding','test_calibrated_normalization_unused_kernel_replay','test_aliased_self_pair_singular_replay','test_discrete_count_singular_and_unused_replay','test_all_support_policies','test_nonzero_counts_and_public_threshold','test_support_cutoff_reverse_admission','test_maronne_normal_threshold','test_unused_scalar_kernel_singular_boundary','test_capture_primal_reverse_and_zero_jvp','test_maximum_support_entrypoint_products','test_maximum_support_nan_and_signed_zero_directions','test_singular_and_unused_reverse_replay',
                        'test_all_kernel_admission_and_products',
                        'test_all_support_policies','test_all_directionality_masks','test_unused_division_reverse_and_selected_forward',
                        'test_unvisited_singular_division_has_zero_adjoints','test_unwrapped_bounds_have_no_reverse_dependency',

@@ -8,6 +8,11 @@ from warpSPHCore.autograd import ExtraSpec,ExtraKind,RowRole
 from ....native._build import build
 
 
+def _normalization(ctx):
+    from warpSPHCore.native._options import normalization_factor
+    return normalization_factor(ctx.properties,ctx.domain.dim)
+
+
 def _launch(ctx,e,mode=0):
     if mode==0:return _cover(ctx,e)
     if mode==5:return _inherit(ctx,e)
@@ -22,15 +27,13 @@ def _launch(ctx,e,mode=0):
     check_execution(*fields);fields=[f.contiguous() if f is not None else None for f in fields]
     g=prepare_geometry(q,r,ctx.domain);a=prepare_adjacency(q,r,ctx.domain,ctx.properties,None if isinstance(ctx.adjacency,CompactHashMap) else ctx.adjacency)
     inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets,a.numNeighbors,a.paddedJ,None,None,None,None]
-    normalization=1.
-    if ctx.properties.calibrateNormalization:
-        from warpSPHCore.util.latticeDensity import latticeDensityFactor
-        normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
+    normalization=_normalization(ctx)
     scalar,vector=build().surface_rows(inputs,fields,normalization,float(e.get('halfAngle',e.get('barecascoThreshold',0.))),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,mode,int(e.get('rowStart',0)))
     return vector if mode==0 else ((vector,scalar) if mode==3 else ((scalar,vector) if mode==5 else scalar))
 
 
 def _cover(ctx,e):
+    _normalization(ctx)
     from .nt_cover_ad import Options,apply
     from ....native._grid import borrow_grid
     from warpSPHCore.native._topology import CSRTopology
@@ -52,6 +55,7 @@ def _cover(ctx,e):
 
 
 def _inherit(ctx,e):
+    _normalization(ctx)
     from .nt_nearest_ad import Options,apply
     from ....native._grid import borrow_grid
     from warpSPHCore.native._topology import CSRTopology
@@ -95,10 +99,7 @@ def _bare_normal(ctx,e):
     a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
     inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     check_execution(r.masses,allow_reverse=True,allow_forward=True)
-    normalization=1.
-    if ctx.properties.calibrateNormalization:
-        from warpSPHCore.util.latticeDensity import latticeDensityFactor
-        normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
+    normalization=_normalization(ctx)
     options=Options(normalization,float(e.get('barecascoThreshold',0.)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,bool(e.get('samePositions',q.positions is r.positions)),int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
     result=apply(options,inputs,fields,grid)
     return _unused_gradients(result,(q,r,ctx.corrections),used=(*inputs,*fields))
@@ -123,10 +124,7 @@ def _dilate_mask(ctx,e):
     a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
     inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     check_execution(r.masses,allow_reverse=True,allow_forward=True)
-    normalization=1.
-    if ctx.properties.calibrateNormalization:
-        from warpSPHCore.util.latticeDensity import latticeDensityFactor
-        normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
+    normalization=_normalization(ctx)
     options=Options(ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,normalization,any(v is not None for v in ctx.corrections.volumes),int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
     result=apply(options,inputs,fields,grid)
     return _unused_gradients(result,(q,r,ctx.corrections),used=(*inputs,*fields))
@@ -150,8 +148,7 @@ def _count_rows(ctx,e,mode):
     a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
     inputs=[*geometry[:4],r.masses,q.kinds,r.kinds,*geometry[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
     check_execution(r.masses,allow_reverse=True,allow_forward=True)
-    from warpSPHCore.native._options import normalization_factor
-    normalization=normalization_factor(ctx.properties,ctx.domain.dim)
+    normalization=_normalization(ctx)
     options=Options(ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,normalization,any(x is not None for x in c.volumes),mode,float(e.get('halfAngle',0.)),int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
     result=apply(options,inputs,fields,grid)
     return _unused_gradients(result,(q,r,c),used=(*inputs,*fields))
