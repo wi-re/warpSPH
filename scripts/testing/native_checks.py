@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'per_side_pressure': ['tests/test_nativePerSidePressureAD.py','tests/test_nativePerSidePressureSimulation.py'],
     'implicit_pairs_scope': ['tests/test_nativeImplicitPairScope.py'],
     'sample_shift': ['tests/test_nativeSampleShiftAD.py','tests/test_nativeSampleShiftSimulation.py','tests/test_nativeShiftingOperators.py::test_sampling_scaling_stays_in_controller_and_products_are_native','tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
     'raw_shift': ['tests/test_nativeRawShiftAD.py','tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
@@ -150,6 +151,8 @@ def coverage_rows(rows, tier):
     if rows[0].path.name in {'test_nativeShiftingVelocityAD.py','test_nativeRawShiftAD.py','test_nativeSampleShiftAD.py','test_nativeImplicitPairScope.py'}:
         # This bounded owner avoids independent Cartesian axes. Keep every
         # policy, singular replay, derivative and capture contract in routine.
+        return rows
+    if tier == 'owner' and rows[0].path.name == 'test_nativePerSidePressureAD.py':
         return rows
     if tier == 'owner' and rows[0].path.name == 'test_nativeSurfaceCountsAD.py' and rows[0].originalname in {'test_scalar_weighted_reverse_zero_jvp_and_equation','test_sparse_strides_duplicate_edges_and_determinism'}:
         return rows

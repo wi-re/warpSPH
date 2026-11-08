@@ -1,0 +1,73 @@
+"""First-order native Per-side pressure/work products.
+
+Frozen neighbor metadata, detached ordinary reverse matching Warp, and native
+classic-forward extension. Grouped vector pullbacks use the reference kernel Hessian and support products.
+"""
+from dataclasses import dataclass
+import torch
+from torch.autograd import forward_ad
+from torch.autograd.function import once_differentiable
+from warpSPHCore.native._inputs import materialize_cotangent
+from ....native._build import build
+
+
+@dataclass
+class Options:
+    normalization: float
+    kernel: int
+    support: int
+    direction: int
+    row_start: int
+    width: float
+    radius: int
+    grids: int
+    topology: object = None
+
+    def args(self):return self.normalization,self.kernel,self.support,self.direction,self.row_start
+
+
+def contiguous(values):return [None if v is None else materialize_cotangent(v) for v in values]
+
+
+def product(options,flat,bars,directions,mask,mode):
+    f=contiguous(flat)
+    return tuple(build().per_side_pressure_products(f[:17],f[17:25],*options.args(),f[25:],options.width,options.radius,contiguous(bars),contiguous(directions[:25]),mask,mode,torch.are_deterministic_algorithms_enabled()))
+
+
+def primal(options,flat):return product(options,flat,(None,)*2,(None,)*25,0,0)
+
+
+class _Jvp(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx,options,*args):
+        size=25+options.grids
+        return product(options,args[:size],(None,)*2,args[size:],0,2)
+    @staticmethod
+    def backward(ctx,*bars):raise NotImplementedError('Per-side pressure/work products support first-order AD only')
+    @staticmethod
+    def jvp(ctx,*directions):raise NotImplementedError('Per-side pressure/work products support first-order AD only')
+
+
+class _PerSide(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx,options,*flat):
+        ctx.options=options;ctx.token=options.topology.token() if options.topology else None
+        ctx.mask=sum(1<<k for k,v in enumerate(flat[:25]) if v is not None and v.is_floating_point() and ctx.needs_input_grad[k+1])
+        ctx.set_materialize_grads(False);ctx.save_for_backward(*flat);ctx.save_for_forward(*flat)
+        return primal(options,flat)
+    @staticmethod
+    @once_differentiable
+    def backward(ctx,*bars):
+        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before Per-side pressure/work reverse')
+        if any(v is not None and forward_ad.unpack_dual(v).tangent is not None for v in (*ctx.saved_tensors,*bars)):raise NotImplementedError('Per-side pressure/work reverse supports first-order AD only, matching Warp')
+        return None,*product(ctx.options,ctx.saved_tensors,bars,(None,)*25,ctx.mask,1),*((None,)*ctx.options.grids)
+    @staticmethod
+    def jvp(ctx,_options,*directions):
+        if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before Per-side pressure/work JVP')
+        return _Jvp.apply(ctx.options,*ctx.saved_tensors,*directions)
+
+
+def apply(options,geometry,fields,grid):
+    flat=(*geometry,*fields,*grid)
+    active=any(v is not None and v.is_floating_point() and ((torch.is_grad_enabled() and v.requires_grad) or forward_ad.unpack_dual(v).tangent is not None) for v in flat[:25])
+    return _PerSide.apply(options,*flat) if active else primal(options,flat)

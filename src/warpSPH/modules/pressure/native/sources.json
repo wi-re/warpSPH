@@ -1,8 +1,10 @@
 {
   "cpu": [
-    "csrc_perSide/nt_perSide_forward.cpp"
+    "csrc_perSide/nt_perSide_forward.cpp",
+    "csrc_products/nt_perSide_products.cpp"
   ],
   "gpu": [
-    "csrc_perSide/nt_perSide_forward.cu"
+    "csrc_perSide/nt_perSide_forward.cu",
+    "csrc_products/nt_perSide_products.cu"
   ]
 }

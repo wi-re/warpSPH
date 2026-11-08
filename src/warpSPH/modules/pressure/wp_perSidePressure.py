@@ -83,7 +83,7 @@ def perSide_Func_Adjacency(
     work = scalar_t(0.0)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return acc, work
+            return acc, work, scalar_t(0.0)
     omega_i = scalar_t(1.0)
     if useOmega:
         omega_i = queryOmegas[i]
@@ -113,7 +113,10 @@ def perSide_Func_Adjacency(
         )
         acc += a_o
         work += w_o
-    return acc, f_i * work
+    # Return the reduction and factor separately. Warp's reverse replay does not
+    # reconstruct a loop accumulator before differentiating a trailing product;
+    # applying the product in the caller preserves its factor pullback.
+    return acc, work, f_i
 
 
 @wp.kernel
@@ -134,7 +137,7 @@ def computePerSidePressure_Kernel(
     i = wp.tid()
     if i >= queryState.positions.shape[0]:
         return
-    a, w = perSide_Func_Adjacency(
+    a, w, f_i = perSide_Func_Adjacency(
         i, queryState, referenceState, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,
@@ -143,7 +146,7 @@ def computePerSidePressure_Kernel(
         accel[i],
     )
     accel[i] = a
-    dudt[i] = w
+    dudt[i] = f_i * w
 
 
 def _accelDtype(ctx, extras):
