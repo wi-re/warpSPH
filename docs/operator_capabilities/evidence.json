@@ -183288,6 +183288,5046 @@
           "errors": 0
         }
       ]
+    },
+    {
+      "id": "maximum-front-cpu64-r3",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "78762f7ead728eb617f766541479678ed716033e18389e3e9cf1693260a47dc0",
+      "totals": {
+        "passed": 96,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-front-supplement-cpu64-r4",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "cf1b84f5032223faa44d1aeabb48ba1a347cb63b7e31502e09a6634e2bebdeeb",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[delta_density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[barecasco]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-cpu64-r3",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "30b5bdcd4d5515d0b4c32935159e955de500eeb4ffb87e4037889e45f57b85eb",
+      "totals": {
+        "passed": 50,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-supplement-cpu64-r4",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "a75262872b1e1b1e7ff982ee2b86e5468c9d89bf5fcdcf49b31a0740a2389dd9",
+      "totals": {
+        "passed": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cpu-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cpu-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-block-cpu64-r7",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r2-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "d111ea50e6fb9834204942f03a26cd6a8a74cfad3e176e3873dc62f952def34d",
+      "totals": {
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-right_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-left_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-both_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-right_nan_outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-front-gpu64-r6",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r2.sh",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "b3f812808abfa008c9b446eb1a6fb1cb084c06714dcede37148544eb9b996439",
+      "totals": {
+        "passed": 100,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-gpu64-r6",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float64",
+      "runtime": "/tmp/warpsph-maximum-python-r2.sh",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "78896859f9c7afc9a7efb0a9a27c30707941770f7e23cc5298dc6dae60336cbd",
+      "totals": {
+        "passed": 69,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cuda-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cuda-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-right_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-left_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-both_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-right_nan_outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-front-cpu32-r3",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "d379748dc417bd834d3b93217dce6b25aa4b07faa84c305b41675f9907176b07",
+      "totals": {
+        "passed": 96,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-front-supplement-cpu32-r4",
+      "repository": "frontend",
+      "device": "cpu",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "a5277cb346cd6cc0646d6287f01679630ed93f01a79b96f1d366f010173d6eeb",
+      "totals": {
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 4
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[delta_density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[barecasco]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[delta_density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[barecasco]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-cpu32-r3",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "0dbd68ced789e34a9a259be97675518dbb05cbad02506be1be12f05687d1163a",
+      "totals": {
+        "passed": 50,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-left_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-both_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-tie-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cpu-right_nan_outside-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-supplement-cpu32-r4",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r1-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "8ad4d53622157b4aaed5ae6c5ac867d2ee6384f6139c827b414ad2f68b3b88df",
+      "totals": {
+        "passed": 12,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cpu-density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cpu-polyfit]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cpu-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-block-cpu32-r7",
+      "repository": "core",
+      "device": "cpu",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r2-cpu.sh",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "9d27467cf6b1e066bae728195d13329e27fed9354e09e6b7ddce59a2a41cd018",
+      "totals": {
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-right_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-left_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-both_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cpu-right_nan_outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-front-gpu32-r6",
+      "repository": "frontend",
+      "device": "cuda",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r2.sh",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "1f2926862a9ffc9ad26998419dc5e942a51bce85",
+      "junit_sha256": "b0725a23eecbce14355314ebdd0641e0b6ed99b7554d4dd4fb14b478720205c1",
+      "totals": {
+        "passed": 98,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[left_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[both_nan-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[tie-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-mdbc]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-vsig]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_vmax]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-rh_entropy]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-delta_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-dissipation_viscosity]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-conduction]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-comp_heating]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_cover]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-surface_nearest]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-owen_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_entrypoint_products[right_nan_outside-omega]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[delta_density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_smooth_maximum_actual_reverse_forward_gradcheck[barecasco]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[delta_density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeMaximumSupport.py::test_maximum_support_capture_switches_selected_operand[barecasco]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[right_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[left_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[both_nan-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[positive_negative_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_positive_zero-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-1]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-2]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions[negative_zero_tie-3]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "maximum-core-gpu32-r6",
+      "repository": "core",
+      "device": "cuda",
+      "precision": "float32",
+      "runtime": "/tmp/warpsph-maximum-python-r2.sh",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-maximum-support-ad-20261108-r1/receipt.json",
+      "source_commit": "4be1b3ca37bfee73a9d8c453682d348b6c2adca5",
+      "junit_sha256": "728e7acf885c24a3271237c8d46994737af92b6c8db509b8e51a741a238030f1",
+      "totals": {
+        "passed": 67,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "tests": [
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-left_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-both_nan-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-tie-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-divergence]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-curl]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-covariance]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-polyfit]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-crk_volume]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_maximum_support_value_and_products[cuda-right_nan_outside-crk_moments]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cuda-density]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_smooth_maximum_actual_reverse_forward_gradcheck[cuda-polyfit]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-right_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-left_nan-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-density]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-interpolate]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-gradient]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_explicit_maximum_product_reverse_composed_warp[cuda-tie-laplacian]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-right_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-left_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-both_nan]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-tie]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "core:tests/parity/test_maximum_support_contract.py::test_fixed_geometry_density_position_block[cuda-right_nan_outside]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

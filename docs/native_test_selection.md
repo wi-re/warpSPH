@@ -41,6 +41,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Conjugate heating + reconstruction / accepted stages and energy oracle | 92 | 374 | 419 |
 | Barecasco normal/count + projection / accepted stages | 101 | 161 | 173 |
 | Shared periodic branch regressions (28 frontend callers) | 85 | 85 | 85 |
+| Shared maximum support (15 frontend callers and Sum/dilation controls) | 100 | 100 | 100 |
 | Sum unused-volume replay + affected existing contracts | 24 | 30 | 30 |
 | Surface dilation + shared execution / accepted expanded-mask stages | 99 | 117 | 123 |
 
@@ -511,3 +512,29 @@ Additional tiny timing-only runs are raw diagnostics, not duplicated qualificati
 IDs. Source variants/runtimes and canonical accepted-step timing summary are pinned
 in native-frontend-surface-dilate-ad-20261108-r1. Tiny A/B fixtures omit video;
 no simulation AD or performance-improvement claim.
+
+
+Maximum-support follow-up (`--owner maximum_support`) retains100 routine /100
+owner /100 exhaustive cases:75 directed checks over15 affected frontend entries,
+21 Sum/dilation NaN/signed-zero controls,two actual FP64 gradchecks andtwo CUDA
+capture branch switches. Dimensions rotate across owners; do not multiply the
+selection by every independent axis. All tiers have identical exact manifests.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-maximum-python-r2.sh scripts/testing/native_checks.py --owner maximum_support --tier routine -q
+warpSPHCore_PRECISION=float64 /tmp/warpsph-maximum-python-r2-cpu.sh -m pytest tests/parity/test_maximum_support_contract.py --device cpu -q
+```
+
+Run the core command from its checkout; it has69 cases (eleven affected owners,
+two actual gradchecks,12 explicit product reverse compositions). FP32 skips the
+two numerical derivative checks; CPU frontend additionally skips two captures.
+Qualified CPU receipts are unique96+4 frontend /50+14+5 core unions; CUDA uses
+one full selection per precision. Exact commands and libraries are pinned in
+`native-maximum-support-ad-20261108-r1`; no broad completed owner suite repeated.
+
+Copied Ninja caches require dependency checks, as well as omitting lock files.
+`ninja -t deps <object>` reporting zero dependencies can leave an old object in
+place after a header edit. Use a fresh cache and invalidate such old objects
+before rebuilding; never overwrite a mapped library. This follow-up retained the
+r1 failures and repaired26 old target objects in isolated r2 caches. Earlier16
+dilation libraries remained unchanged. Numeric parity budgets are unchanged.

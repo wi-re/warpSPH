@@ -2384,3 +2384,28 @@ no performance-improvement claim. No optimization or tolerance relaxation.
 **21 grouped frontend AD gaps remain:21 missing, zero partial; core zero partial.**
 Continue the maximum-support audit, then cone/Maronne, shifting, pressure,
 incompressible moments, projection and artificial compressibility.
+
+## Active operator checkpoint — maximum-support follow-up complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through surface dilation | Complete | Existing operator-specific owner, capture and accepted-stage evidence retained. |
+| Shared and manual maximum supports | Complete | Frontend1f29268, core4be1b3c. Warp NaN-aware values, CPU/CUDA signed-zero behavior and taped maximum routing retained; explicit >= direction selection remains distinct. |
+| Frontend qualification | Complete |100 cases in every tier. FP64 CPU98+2 CUDA skips/GPU100; FP32 CPU96+4 skips/GPU98+2 FP64 skips.15 affected entrypoints,21 Sum/dilation controls, two actual gradchecks/device and two capture branch switches. |
+| Core qualification | Complete |69 bounded cases/context. FP64 CPU/CUDA69; FP32 CPU/CUDA67+2 FP64 skips. Eleven affected owners, two actual gradchecks/device and12 explicit product reverse comparisons. |
+| Cache provenance | Complete | Copied Ninja entries with zero header dependencies left old CUDA objects. Failed r1 evidence retained; fresh r2 caches forced26 old target objects to rebuild. Earlier16 dilation libraries unchanged. No source/tolerance change used to repair cache failures. |
+| Cone and raw Maronne counts | **NEXT** | Qualify primal, inherited reverse replay and native zero JVP. Public Maronne boolean threshold remains nondifferentiable, then proceed to shifting. |
+
+Immutable evidence: `native-maximum-support-ad-20261108-r1`. Four actual FP64
+reverse/forward gradchecks/device across the two repositories. Public Warp explicit
+wrappers reject PartialSymmetric; supported Gather compositions independently
+reconstruct its maximum value and explicit direction selector for density,
+interpolation, gradient and Laplacian product reverses. Polynomial directions
+include its independent query-support basis normalization. Numeric comparison
+budgets remain FP32 4e-5 / FP64 5e-10. No broader higher-order, solver AD or new
+performance claim. Existing accepted-stage evidence covers unchanged regular
+states; no additional solver trajectory run for this branch follow-up.
+
+**21 grouped frontend AD gaps remain:21 missing, zero partial; core zero partial.**
+Continue cone/Maronne, shifting, pressure, incompressible moments, projection and
+artificial compressibility. The user authorized continuing until a real blocker.

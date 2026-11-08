@@ -112,9 +112,9 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `25e5ac1f44f438b719374f16494ab4e898558b82` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `1f2926862a9ffc9ad26998419dc5e942a51bce85` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
-- core: `ff72d93e157609fd6be009280400b7e12bf90b4a` at `/tmp/warpsph-native-frontend-core`.
+- core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 
 Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.
 
