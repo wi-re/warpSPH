@@ -11309,6 +11309,286 @@
           "scope": "Shared maximum branch correction only; prior operator-specific evidence and inherited higher-order limits remain authoritative.100 frontend /69 core bounded cases/context."
         }
       ]
+    },
+    {
+      "repository": "frontend",
+      "category": "Surface detection",
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "id": "frontend.surface.cone",
+      "name": "Barecasco cone count",
+      "patterns": [
+        "modules/surfaceDetection/wp_barecascoCone.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_count_ad.py",
+        "modules/surfaceDetection/native/sources.json",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.cu",
+        "modules/util/native/csrc_sum/nt_sum_zero.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.h"
+      ],
+      "higher": "Detached first-order reverse and native zero classic JVP only. No JVP reverse/nested forward, generic functional/vmap, shared row-chunk AD/capture or end-to-end solver AD claim. Current reference three-dimensional tangent construction is retained, not a model change.",
+      "notes": "Native cone and raw Maronne counts preserve the inherited piecewise-discrete map. Finite scalar/weighted VJPs are zero, but visited floating calculations retain Warp zero-adjoint NaN replay. Maronne keeps unused corrected kernel and apparent-volume replay after its reference-support cutoff; cone retains normalized direction/dot replay. Self identity, direction masks, frozen CSR/grid candidates and query-only CRK are preserved. Native classic JVP is the chosen zero map, including nonfinite directions. Public Maronne threshold remains a nondifferentiable boolean conversion. Actual Wendland calibration passes. The real viscosity lattice coefficient is zero and is rejected by both public hosts through the shared finite-positive guard. A separate injected finite1.37 coefficient tests singular normalized-kernel replay; actual viscosity lattice calibration is not claimed. Earlier zero-coefficient failed fixtures are retained. Dispatch-observed last-two CPU steps: FP64 native340.56ms versus Warp324.41ms; FP32 native360.51ms versus327.67ms (roughly5-10% overhead in this tiny sample). CUDA64 native13.85ms versus15.01ms; CUDA32 native9.18ms versus10.10ms. Cold first steps are retained and excluded from these warmed comparisons. No throughput improvement claim; no optimization or tolerance relaxation.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary"
+          ],
+          "scope": "149 routine /193 owner /193 exhaustive collected only. FP64 CPU189+4 CUDA skips/CUDA193; FP32 routine CPU143+6 skips/CUDA147+2 FP64 skips. Two actual reverse/forward gradchecks/device, four capture patterns in each precision, all15 kernels for Maronne, all support/direction axes,1D-3D, aliases, sparse mixed widths/strides/duplicates/determinism, direct1/3/6-owned rows, implicit/fixed and deliberately omitted frozen-grid candidates, true/zero-winding singular bounds replay, optional corrections/volumes, calibration validation and shared-role singular self pairs. No broad unchanged core campaign repeated."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "require_precision": "float64",
+          "scope": "Two actual count reverse/forward gradchecks/device, one per operator; gates frozen away from branch boundaries."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp"
+          ],
+          "scope": "Native zero selected-map JVP; Warp has no registration."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope"
+          ],
+          "scope": "Fixed metadata/owned products and four CUDA captures, both precisions. No shared row-chunk AD or higher claim."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_normalized_cover_public_composition",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_nan_axis_clamp_can_count_at_wide_angle"
+          ],
+          "scope": "Standalone public cover-to-cone composition; no production solver consumer in this checkout."
+        }
+      ]
+    },
+    {
+      "repository": "frontend",
+      "category": "Surface detection",
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "id": "frontend.surface.maronne",
+      "name": "Maronne raw geometric count / public surface flag",
+      "patterns": [
+        "modules/surfaceDetection/wp_maronne.py"
+      ],
+      "native_sources": [
+        "modules/surfaceDetection/native/nt_surface.py",
+        "modules/surfaceDetection/native/nt_count_ad.py",
+        "modules/surfaceDetection/native/sources.json",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.h",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.cpp",
+        "modules/surfaceDetection/native/csrc_rows/nt_surface_counts.cu",
+        "modules/util/native/csrc_sum/nt_sum_zero.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.h"
+      ],
+      "higher": "Detached first-order reverse and native zero classic JVP only. No JVP reverse/nested forward, generic functional/vmap, shared row-chunk AD/capture or end-to-end solver AD claim. Current reference three-dimensional tangent construction is retained, not a model change.",
+      "notes": "Native cone and raw Maronne counts preserve the inherited piecewise-discrete map. Finite scalar/weighted VJPs are zero, but visited floating calculations retain Warp zero-adjoint NaN replay. Maronne keeps unused corrected kernel and apparent-volume replay after its reference-support cutoff; cone retains normalized direction/dot replay. Self identity, direction masks, frozen CSR/grid candidates and query-only CRK are preserved. Native classic JVP is the chosen zero map, including nonfinite directions. Public Maronne threshold remains a nondifferentiable boolean conversion. Actual Wendland calibration passes. The real viscosity lattice coefficient is zero and is rejected by both public hosts through the shared finite-positive guard. A separate injected finite1.37 coefficient tests singular normalized-kernel replay; actual viscosity lattice calibration is not claimed. Earlier zero-coefficient failed fixtures are retained. Dispatch-observed last-two CPU steps: FP64 native340.56ms versus Warp324.41ms; FP32 native360.51ms versus327.67ms (roughly5-10% overhead in this tiny sample). CUDA64 native13.85ms versus15.01ms; CUDA32 native9.18ms versus10.10ms. Cold first steps are retained and excluded from these warmed comparisons. No throughput improvement claim; no optimization or tolerance relaxation.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary"
+          ],
+          "scope": "149 routine /193 owner /193 exhaustive collected only. FP64 CPU189+4 CUDA skips/CUDA193; FP32 routine CPU143+6 skips/CUDA147+2 FP64 skips. Two actual reverse/forward gradchecks/device, four capture patterns in each precision, all15 kernels for Maronne, all support/direction axes,1D-3D, aliases, sparse mixed widths/strides/duplicates/determinism, direct1/3/6-owned rows, implicit/fixed and deliberately omitted frozen-grid candidates, true/zero-winding singular bounds replay, optional corrections/volumes, calibration validation and shared-role singular self pairs. No broad unchanged core campaign repeated."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "require_precision": "float64",
+          "scope": "Two actual count reverse/forward gradchecks/device, one per operator; gates frozen away from branch boundaries."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp"
+          ],
+          "scope": "Native zero selected-map JVP; Warp has no registration."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp",
+            "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope"
+          ],
+          "scope": "Fixed metadata/owned products and four CUDA captures, both precisions. No shared row-chunk AD or higher claim."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSurfaceCountsSimulation.py::test_native_maronne_counts_accepted_dambreak_steps"
+          ],
+          "scope": "Standalone cover->normalized axes->cone composition passes. No production cone consumer exists in this checkout, so no cone solver-stage claim. Raw Maronne dispatch is observed at every accepted RHS of three Sun-delta dam-break steps on both devices/precisions; physical state matches the isolated Warp-count control. Tiny A/B omits video, streams progress and records wall/per-step timings. No simulation AD or new numerical-model default."
+        }
+      ]
     }
   ]
 }

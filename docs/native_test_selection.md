@@ -42,6 +42,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Barecasco normal/count + projection / accepted stages | 101 | 161 | 173 |
 | Shared periodic branch regressions (28 frontend callers) | 85 | 85 | 85 |
 | Shared maximum support (15 frontend callers and Sum/dilation controls) | 100 | 100 | 100 |
+| Cone/raw Maronne counts | 149 | 193 | 193 |
 | Sum unused-volume replay + affected existing contracts | 24 | 30 | 30 |
 | Surface dilation + shared execution / accepted expanded-mask stages | 99 | 117 | 123 |
 
@@ -538,3 +539,31 @@ place after a header edit. Use a fresh cache and invalidate such old objects
 before rebuilding; never overwrite a mapped library. This follow-up retained the
 r1 failures and repaired26 old target objects in isolated r2 caches. Earlier16
 dilation libraries remained unchanged. Numeric parity budgets are unchanged.
+
+
+Cone/raw Maronne counts (`--owner surface_counts`) collect149 routine /193 owner /
+193 exhaustive cases. The suite is deliberately bounded, with no cross-product
+of law/support/direction/geometry axes. Routine retains every Maronne xi law and
+integer direction predicate, representative unused cone metadata, all singular
+replay/cutoff/normal-threshold cases, optional corrections/volumes, deliberate
+grid omissions, periodic replay and four capture patterns. Owner additionally
+retains every joint dimension/alias and sparse index-width contract. Exhaustive
+was only collected and has the same bounded IDs as owner.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-surfacecounts-python-r2.sh scripts/testing/native_checks.py --owner surface_counts --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-surfacecounts-python-r2-cpu.sh scripts/testing/native_checks.py --owner surface_counts --tier routine -q
+```
+
+FP64 CPU189+4 CUDA skips/GPU193; FP32 routine CPU143+6 skips/GPU147+2 FP64 skips.
+Two actual reverse/forward gradchecks/device and four captures/precision. Public
+cone composition and three accepted Maronne stages pass; no solver AD claim.
+Exact unique unions and derived-passing-subset provenance are in
+`native-frontend-surface-counts-ad-20261108-r1`. No unchanged core sweep repeated.
+
+Dependency-empty objects may be reused only with provenance: fresh r2 caches for
+this surface-only edit retain seven exact maximum-qualified objects after CUDA
+`-M` preprocessing proves they do not include the changed header and the qualified
+library hash matches. Otherwise invalidate affected or unproven objects. The
+initial overly broad prebuild was cancelled only within its owned subtree; older
+caches and immutable evidence remain unchanged.

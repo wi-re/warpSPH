@@ -188328,6 +188328,5231 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "surface-count-owner-cpu64-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "5a0a3c945183fe3752b33fd25fbb93b321ac2f3c2bde1667575274f4ee50eab9",
+      "totals": {
+        "passed": 132,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-supplement-cpu64-r2-passing",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "9e612a5ba0e01b075eff08c86f6c3ee918d75a60ccafe03bd0f12461d71eb920",
+      "totals": {
+        "passed": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index3-offset3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index3-offset3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-supplement-cpu64-r3",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "9e113926c85d0190360f08dcb81d995f31e96808fbd30db48ba11e15a1ec7079",
+      "totals": {
+        "passed": 23,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 4
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_nan_axis_clamp_can_count_at_wide_angle",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.50001]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[2.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-stage-composition-cpu64-r4",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "9f0133d239b365ae881417d5e083fab2af7006554554768edc3639137c260776",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsSimulation.py::test_native_maronne_counts_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_normalized_cover_public_composition",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-options-cpu64-r6-noncalibration",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "f989a66b2aed761eec8a32b0a98dea96ba2c42ce1913b49940d61f3ce69b6037",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-calibration-cpu64-r7",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "b9de5f9aeb19bb49697f0eb39d926655535f7eb3e666e3fd307cac8dc67dd91d",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-periodic-cpu64-r8",
+      "device": "cpu",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "c343122597ee482c802c5d479979f6b6c673c7b98cceb0d45f74ed06654319b7",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-routine-cpu32-r5",
+      "device": "cpu",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "a949752c97ea0f1bcb367d1ef2aebcd8280749ccca193302e25f5bbb547831eb",
+      "totals": {
+        "passed": 126,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 6
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_nan_axis_clamp_can_count_at_wide_angle",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.50001]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[2.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_normalized_cover_public_composition",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsSimulation.py::test_native_maronne_counts_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-routine-extra-cpu32-r7",
+      "device": "cpu",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "548114486e747d7e64d177b83bf2e98fd471fc32466c6f0f6bbf674db66d0745",
+      "totals": {
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-periodic-cpu32-r8",
+      "device": "cpu",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2-cpu.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "e66ea9dbff8941e39ce81972ff1f1f73565887c289d3bfafeb53e7f8fa62f157",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-owner-gpu64-r3-passing",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "214fc1e3cd8e8f814099199c0db6ea11014824ee3a9e9b62f6ad37d5af401235",
+      "totals": {
+        "passed": 169,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index3-offset3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index3-offset3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[3-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_nan_axis_clamp_can_count_at_wide_angle",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.50001]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[2.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-capture-gpu64-r4",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "0b483785f91487e9c3b34c1030f83054fb07a82240e3d2b18c32bdb561cfa7b6",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-stage-composition-gpu64-r4",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "24682f5c6ad759774c7cf0398ad708c2b35780ed81e73726962e1e3518ceed27",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsSimulation.py::test_native_maronne_counts_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_normalized_cover_public_composition",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-options-gpu64-r6-noncalibration",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "249cc1ee1aaf622348a8023e11ee306f36719923b8461c85c4454ba5f4447a76",
+      "totals": {
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-calibration-gpu64-r7",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "a983d1bdbaa98e0177bb713236a852c53bc6a4fb992de9f55c7a7633141cb17c",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-periodic-gpu64-r8",
+      "device": "cuda",
+      "precision": "float64",
+      "tier": "owner",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "2bb0a50357f1d8cd7a939b1d522008d7a65277094503a9f9aa41f431f22ffe48",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-routine-gpu32-r5",
+      "device": "cuda",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "f288f09accb7187276b8864936df489ea0e06aa0a5570cd7a53eab92b3eef0c5",
+      "totals": {
+        "passed": 130,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[False-3-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_scalar_weighted_reverse_zero_jvp_and_equation[True-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[cone]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_actual_reverse_forward_gradcheck[maronne]",
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Poly6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CubicSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuarticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.QuinticSpline-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B7-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.B8-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.HOCT4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Gaussian-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland4-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Wendland6-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.Spiky-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.CohesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_kernel_metadata_and_unused_products[KernelFunctions.AdhesionKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Gather-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.Scatter-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.MeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.KernelMeanSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.SuperSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_support_policies[SupportScheme.PartialSymmetric-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.TrueAllToToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.GhostToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToGhost-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToFluid-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.AllToBoundary-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.FluidToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_all_directionality_masks[OperationDirection.BoundaryToAll-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[inf_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hi-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_hj-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[both_nan_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[negative_h-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_mass-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_B-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_gradA-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_renorm-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_nan_A-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[outside_zero_rho-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[self_nan_axis-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_x-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[nan_lo-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_discrete_count_singular_and_unused_replay[viscosity_origin-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonzero_counts_and_public_threshold[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index0-offset0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index1-offset1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_sparse_strides_duplicate_edges_and_determinism[index2-offset2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_fixed_and_implicit_grid_products[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_direct_owned_rows_keep_global_self_identity[6-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_saved_metadata_efficient_zero_and_first_order_scope[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_capture_primal_reverse_and_zero_jvp[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[-1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[0-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_support_cutoff_reverse_admission[1-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_nan_axis_clamp_can_count_at_wide_angle",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.5]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[0.50001]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_maronne_normal_threshold[2.0]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_nonfinite_input_directions_have_zero_selected_jvp[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.ViscosityKernel-1e-30-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_unused_scalar_kernel_singular_boundary[KernelFunctions.AdhesionKernel-0.5-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_cone_normalized_cover_public_composition",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsSimulation.py::test_native_maronne_counts_accepted_dambreak_steps",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-routine-extra-gpu32-r7",
+      "device": "cuda",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "d9fca03823c310882fe180e4f47b9f2932daf2266acad9c3a7faaca42067b6ab",
+      "totals": {
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[False-support-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_optional_crk_and_volume_replay[True-density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.Wendland2-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_calibrated_normalization_unused_kernel_replay[KernelFunctions.ViscosityKernel-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_frozen_grid_retains_omitted_newly_close_reference[maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[viscosity-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_aliased_self_pair_singular_replay[density-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": "surface-count-periodic-gpu32-r8",
+      "device": "cuda",
+      "precision": "float32",
+      "tier": "routine",
+      "runtime": "/tmp/warpsph-surfacecounts-python-r2.sh",
+      "repository": "frontend",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "source_commit": "9ef089f3ecbc271c177aab436be8a76711f32edb",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-surface-counts-ad-20261108-r1/receipt.json",
+      "junit_sha256": "127d568ba0ddd7ea44b0587beca931b07de006a7ae053b4f8167521e2f109c0a",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[False-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-cone]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSurfaceCountsAD.py::test_periodic_zero_replay_bounds_follow_actual_winding[True-maronne]",
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"

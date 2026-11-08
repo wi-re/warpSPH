@@ -77,9 +77,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Sum unused apparent-volume replay | Complete |30 owner cases/context; two actual FP64 derivative checks/device, singular CUDA capture and undefined unused-quotient parity pass. |
 | Surface mask dilation | Complete | FP64 CPU111+6 skips/GPU117; FP32 routine91+8/94+5 skips. Nine gradchecks/device, six capture patterns, frozen grid omissions and accepted expanded-mask stages pass. |
 | Maximum-support follow-up | Complete | Frontend1f29268/core4be1b3c;100 frontend and69 core cases/context, both devices/precisions. Four actual gradchecks/device, two capture branch switches, exact NaN and signed-zero values. |
-| Cone and raw Maronne counts | **NEXT** | Close discrete raw count AD before shifting. Public Maronne boolean threshold remains nondifferentiable; Wadsley diagnostics retain inherited primal-only scope. |
+| Cone and raw Maronne counts | Complete | Frontend9ef089f;149 routine/193 owner. FP64 CPU189+4 skips/GPU193; FP32 CPU143+6/GPU147+2 skips. Two gradchecks/device, four captures/precision and accepted Maronne stages pass. Public threshold remains nondifferentiable. |
+| Existing surface calibration guards, then shifting | **NEXT** | Check finite-positive host normalization validation in earlier adapters, then resume the remaining dependency order. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 21 grouped frontend rows still have incomplete native AD (21 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 19 grouped frontend rows still have incomplete native AD (19 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -234,3 +235,38 @@ states; no additional solver trajectory run for this branch follow-up.
 **21 grouped frontend AD gaps remain:21 missing, zero partial; core zero partial.**
 Continue cone/Maronne, shifting, pressure, incompressible moments, projection and
 artificial compressibility. The user authorized continuing until a real blocker.
+
+## Active operator checkpoint — cone/raw Maronne counts complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through surface dilation and maximum follow-up | Complete | Earlier evidence retained; core remains4be1b3c. |
+| Cone and raw Maronne count primal / reverse / JVP | Complete | Frontend9ef089f. FP64 CPU189+4 CUDA skips/GPU193; FP32 routine CPU143+6 skips/GPU147+2 FP64 skips. |
+| Discrete and inherited singular contracts | Complete | Finite VJP and selected JVP are zero; Warp unused direction, kernel and apparent-volume replay retains NaN categories. Frozen branch candidates, real/zero-winding bounds, optional corrections, aliases and global owned identity qualify. |
+| Validation and consumers | Complete | Two actual gradchecks/device, four CUDA capture patterns/precision, normalized-cover/cone composition and three accepted raw-Maronne dam-break steps per device/precision. Public Maronne boolean threshold remains nondifferentiable. |
+| Matrix and footprint | Complete |149 routine /193 owner /193 exhaustive collected only;193/149 exact unique qualification unions.95 logical rows;19 frontend AD gaps missing, zero partial; core zero partial. |
+| Surface calibration guards, then shifting | **NEXT** | Check older surface adapters against shared finite-positive normalization validation, then resume shifting, pressure, incompressible moments, projection and artificial compressibility. |
+
+Evidence: `native-frontend-surface-counts-ad-20261108-r1`. No model default,
+three-dimensional tangent formula, derivative budget or higher-order scope changed.
+Native classic JVP is the zero selected map, including nonfinite directions; Warp
+has no registration. Raw count reverse retains the reference's zero-adjoint
+singular arithmetic. Unsupported viscosity lattice calibration produces a zero
+coefficient and is rejected by both public hosts. A separate injected valid
+constant exercises its unused normalized-kernel replay; actual viscosity lattice
+calibration is not claimed. Actual Wendland calibration passes.
+
+Fresh caches preceded C++ edits. Dependency-only preprocessing and hashes prove
+seven dependency-empty but already-qualified CUDA objects do not include the
+changed surface header; fresh r2 caches reuse them. An overly broad r1 prebuild
+was stopped only in its owned subtree. All diagnostics, source variants, failed
+fixtures and hash-traced passing subsets are retained without duplicate IDs.
+
+Dispatch-observed warm CPU steps measured340.56ms native versus324.41ms Warp in
+FP64, and360.51ms versus327.67ms in FP32 (roughly5-10% overhead in this tiny sample).
+CUDA measured13.85ms versus15.01ms and9.18ms versus10.10ms respectively. Cold first
+steps and setup remain in the raw receipts. Tiny three-step A/Bs omit video and
+stream progress; no throughput improvement or simulation AD claim.
+
+**19 grouped frontend AD gaps remain:19 missing, zero partial; core zero partial.**
+The user authorized continuing until a real blocker; continue the queued work.
