@@ -2345,4 +2345,3 @@ kernel/field/capture and accepted color-field evidence remain authoritative.
 
 **22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
 Continue the grid-aware dilation adapter, then cone/Maronne, shifting and pressure.
-
