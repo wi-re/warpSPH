@@ -112,7 +112,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `23c1e28bea16fc21943304bee2f8140754a40068` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `be9101b30826358abb0d1fe43dd16ad0e2c58021` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 

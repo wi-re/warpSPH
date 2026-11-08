@@ -1,3 +1,23 @@
+## Active scope update — 8 November 2026
+
+User direction excludes dynGPUSPH and its wrappers: these remain debugging and
+feature-matching tools with existing limitations. Their native primal and AD
+capability records remain truthful; no implementation or qualification is claimed.
+The unqualified closure/moment/residual prototype was removed from production
+sources and retained in `native-frontend-dyngpu-deferred-20261108-r1` (CPU compile
+failure; no numerical qualification). This supersedes earlier NEXT entries.
+
+| Phase / operator | State | Next action |
+| --- | --- | --- |
+| Foundations through all seven projection maps | Complete in inherited scope | Existing evidence retained. |
+| dynGPUSPH operators and shifting / wrappers | Outside requested port scope | Existing debugging capabilities and limitations retained. |
+| Generic ACSPH JST switch | **NEXT** | Qualify primal, reverse/VJP and native JVP. |
+| Generic ACSPH residual | Pending | Follow the JST owner. |
+
+The capability matrix still reports four total missing native AD rows. Two are
+required remaining owners; two are the explicitly excluded debugging rows. These
+counts describe different scopes and must not be conflated.
+
 ## Active operator checkpoint — projection sampled gravity complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |
