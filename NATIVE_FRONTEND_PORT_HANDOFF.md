@@ -74,6 +74,7 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Barecasco raw cover | Complete | FP64 CPU131+6 skips/GPU137; FP32 routine74+8/77+5 skips. Nine gradchecks/device, six captures and accepted analytic-wall stages pass. |
 | Nearest-surface inherited normal / distance | Complete | FP64 CPU132+6 skips/GPU138; FP32 routine plus two directed controls76+9/79+6 skips. Nine gradchecks/device, six captures and accepted Michel finalizations pass. |
 | Two-pass Barecasco normal / count | Complete | FP64 CPU155+6 skips/GPU161; FP32 routine91+10/94+7 skips. Nine native gradchecks plus two repaired Warp gradchecks/device, six captures and accepted stages pass. |
+| Sum unused apparent-volume replay | Complete |30 owner cases/context; two actual FP64 derivative checks/device, singular CUDA capture and undefined unused-quotient parity pass. |
 | Surface mask dilation | **NEXT** | Close repeated linear mask sums, frozen admission and singular zero-adjoint replay, then cone/Maronne counts. Wadsley diagnostics retain inherited primal-only scope. |
 
 **Foundations 13/13; zero native core partial rows; 22 grouped frontend rows still have incomplete native AD (22 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
@@ -95,7 +96,7 @@ active phase table with results and NEXT after each operator step.
 
 | Repository | Checkout | Branch / committed checkpoint before this handoff |
 | --- | --- | --- |
-| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `49d1e6f` (periodic correction; Barecasco7a4aab1); subsequent tracker commit in `git log -2` |
+| Frontend implementation | `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH` | `codex/native-frontend-operators`, `38a53ce` (sum-volume replay; periodic49d1e6f, Barecasco7a4aab1); subsequent tracker commit in `git log -2` |
 | Core implementation | `/tmp/warpsph-native-frontend-core` | `codex/native-frontend-operators`, `ff72d93` |
 | Research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `666b993`, unchanged |
 | Project entry / mirrored docs | `/home/lu26029/dev/warpSPH` | `main`; implementation is in the worktrees above |
@@ -169,41 +170,29 @@ no pytest; numerical tests use the runtime wrapper. The main matrix is a mirror;
 its generator, maintained qualification metadata and tests live in the frontend
 worktree. This handoff checkpoint requires no numerical suite rerun.
 
-## Active operator checkpoint — Barecasco normal and periodic correction complete, 8 November 2026
+## Active operator checkpoint — shared sum-volume replay complete, 8 November 2026
 
 | Phase / operator | State | Result / next action |
 | --- | --- | --- |
-| Foundations through nearest-surface inheritance | Complete | Earlier operator-specific evidence retained. |
-| Two-pass Barecasco normal / count | Complete | Implementation7a4aab1. FP64 CPU155+6 CUDA skips/GPU161; FP32 routine CPU91+10 skips/GPU94+7 skips. Nine native reverse/forward gradchecks plus two repaired Warp reverse gradchecks/device; six captures. |
-| Reference identity-self repair | Complete | Finite identity self-direction adjoints are exactly zero in Warp/native. Original Warp3D reverse failed its own gradcheck; repaired result agrees with JVP/finite differences.96 frozen original primal comparisons are bitwise. |
-| Shared periodic branch correction | Complete | Frontend49d1e6f / coreff72d93. Skip absent zero-winding bounds dependencies in22 frontend and five core headers.85 focused frontend and nine core checks pass on each device/precision; true multiple-wrap controls retained. |
-| Accepted Barecasco consumer | Complete | Three accepted Sun-delta dam-break steps on both devices/precisions observe normal/count dispatch at every RHS evaluation. Tiny A/B fixtures omit video; no simulation AD claim. |
-| Surface mask dilation | **NEXT** | Close the linear repeated neighbor-mask sum, frozen kernel/CRK gate, mask transpose/JVP and singular zero-adjoint replay; then cone/Maronne counts. |
+| Foundations through Barecasco and periodic branch correction | Complete | Prior operator-specific evidence retained; core remainsff72d93. |
+| Sum unused apparent-volume reverse | Complete | Implementation38a53ce. FP64 CPU29+1 CUDA skip/GPU30; FP32 CPU27+3 skips/GPU28+2 FP64 skips. Two actual FP64 derivative checks/device and singular primal/reverse CUDA capture pass. |
+| Surface dilation | **NEXT / active** | Use the qualified zero-adjoint volume replay with frozen kernel admission, mask transpose/JVP and supplied cell candidate pools. Then cone/Maronne counts. |
 
-Barecasco evidence: `native-frontend-barecasco-normal-ad-20261107-r1`.
-Selection **101 routine /161 owner /173 exhaustive collected only**; final unique
-unions exactly match their manifests. GPU64 uses159 passing owner cases plus two
-distinct repaired-Warp checks, with the original failing receipt retained. Warp
-CUDA atomic repeatability uses the existing5e-10 FP64 parity budget; numerical
-Jacobian criteria and global tolerances are unchanged.
+Evidence `native-frontend-sum-volume-replay-20261108-r1`. Selection **24 routine /
+30 owner /30 exhaustive collected only**. Each numerical selection matches its
+owner manifest exactly with no repeated IDs. The30 cases include the new directed
+replay owner and directly affected existing alias, tangent-reverse and eight
+unread-state controls; broad completed campaigns were not repeated.
 
-Barecasco preserves per-cell first-pass reduction, all15 kernel laws, six support
-policies, corrected/uncorrected and renormalized/raw products, inclusive kernel
-gates, clamped acos and PartialSymmetric maximum support. Reverse replays both
-unused corrected-gradient passes, so their NaNs can affect geometry/corrections.
-Native classic forward differentiates selected directions/normalization and gives
-the discrete count tangent zero. Native reverse is detached first order; general
-higher/functional, shared chunk AD/capture and simulation AD remain unclaimed.
-
-Follow-up evidence: `native-periodic-branch-ad-20261108-r1`. An unwrapped minimum-
-image branch reads no box bounds in Warp. Zero times a NaN cotangent or bound
-direction must not manufacture that dependency. Directed failures were retained;
-all28 frontend entrypoints and three shared core callers now pass bounded reverse,
-classic-forward and multiple-wrap controls in FP32/FP64 on CPU/CUDA. Earlier owner
-campaigns remain authoritative for unchanged operator arithmetic. Fresh isolated
-r2 caches were created before the complete correction; no mapped library was
-replaced. CPU tests use the CPU-only cache. Core layout checks and matrix checks pass.
+Warp computes unused apparentVolume=mj/rhoj before the discrete kernel gate. With
+no explicit volume, its zero-adjoint division replay can poison physical mass or
+density bars at zero density,0/0, NaN/Inf mass or NaN density. Native now preserves
+that replay through reference-owned CSC rows, including duplicates and aliases.
+Either explicit volume side omits the division; excluded/empty pairs never execute
+it. The selected native forward remains the admitted field-direction sum. Primal
+gates, ordinary finite derivatives, tolerances and existing higher-order scope
+are unchanged. Fresh r1 CPU/GPU caches were isolated before C++ edits. Earlier
+kernel/field/capture and accepted color-field evidence remain authoritative.
 
 **22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
-Continue dilation, cone/Maronne, shifting, pressure, incompressible moments,
-projection and artificial compressibility in that dependency order.
+Continue the grid-aware dilation adapter, then cone/Maronne, shifting and pressure.

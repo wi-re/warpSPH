@@ -2317,3 +2317,32 @@ replaced. CPU tests use the CPU-only cache. Core layout checks and matrix checks
 **22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
 Continue dilation, cone/Maronne, shifting, pressure, incompressible moments,
 projection and artificial compressibility in that dependency order.
+
+
+## Sum unused-volume replay follow-up — shared sum-volume replay complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through Barecasco and periodic branch correction | Complete | Prior operator-specific evidence retained; core remainsff72d93. |
+| Sum unused apparent-volume reverse | Complete | Implementation38a53ce. FP64 CPU29+1 CUDA skip/GPU30; FP32 CPU27+3 skips/GPU28+2 FP64 skips. Two actual FP64 derivative checks/device and singular primal/reverse CUDA capture pass. |
+| Surface dilation | **NEXT / active** | Use the qualified zero-adjoint volume replay with frozen kernel admission, mask transpose/JVP and supplied cell candidate pools. Then cone/Maronne counts. |
+
+Evidence `native-frontend-sum-volume-replay-20261108-r1`. Selection **24 routine /
+30 owner /30 exhaustive collected only**. Each numerical selection matches its
+owner manifest exactly with no repeated IDs. The30 cases include the new directed
+replay owner and directly affected existing alias, tangent-reverse and eight
+unread-state controls; broad completed campaigns were not repeated.
+
+Warp computes unused apparentVolume=mj/rhoj before the discrete kernel gate. With
+no explicit volume, its zero-adjoint division replay can poison physical mass or
+density bars at zero density,0/0, NaN/Inf mass or NaN density. Native now preserves
+that replay through reference-owned CSC rows, including duplicates and aliases.
+Either explicit volume side omits the division; excluded/empty pairs never execute
+it. The selected native forward remains the admitted field-direction sum. Primal
+gates, ordinary finite derivatives, tolerances and existing higher-order scope
+are unchanged. Fresh r1 CPU/GPU caches were isolated before C++ edits. Earlier
+kernel/field/capture and accepted color-field evidence remain authoritative.
+
+**22 grouped frontend AD gaps remain:22 missing, zero partial; core zero partial.**
+Continue the grid-aware dilation adapter, then cone/Maronne, shifting and pressure.
+

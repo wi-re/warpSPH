@@ -2521,7 +2521,10 @@
         "modules/util/native/nt_util.py",
         "modules/util/native/csrc_sum/nt_sum.h",
         "modules/util/native/csrc_sum/nt_sum.cpp",
-        "modules/util/native/csrc_sum/nt_sum.cu"
+        "modules/util/native/csrc_sum/nt_sum.cu",
+        "modules/util/native/csrc_sum/nt_unused_volume.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.cpp",
+        "modules/util/native/csrc_sum/nt_unused_volume.cu"
       ],
       "support": {
         "warp": {
@@ -2543,8 +2546,8 @@
           "jvp": "native"
         }
       },
-      "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim.",
-      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Foundations are complete; Liu/MDBC is NEXT.",
+      "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim. Without explicit volumes, unused mass/density division also replays zero adjoints; undefined quotients can produce NaNs in those physical roles while selected native forward remains the mask-gated field sum.",
+      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; ordinary finite unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Follow-up38a53ce repairs unused apparent-volume division adjoints. Zero density,0/0, NaN/Inf mass and NaN density match Warp; either explicit volume side suppresses division.FP64 CPU29+1/GPU30 and FP32 CPU27+3/GPU28+2 skips qualify; selected field JVP remains finite. See the port plan for subsequent operators.",
       "evidence": [
         {
           "tier": "gradcheck",
@@ -2672,6 +2675,74 @@
             "frontend:tests/test_nativeSumSimulation.py::test_native_sum_accepted_color_field_dambreak_steps"
           ],
           "scope": "Positive sum calls inside every accepted color-field dam-break stage, isolated direct Warp/native dispatch and matching final fields, both devices/precisions. Primal only; no trajectories, simulation AD or timings."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges"
+          ],
+          "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward"
+          ],
+          "scope": "Selected field direction ignores unused nonfinite mass/density quotient."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+            "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck"
+          ],
+          "require_precision": "float64",
+          "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture"
+          ],
+          "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
         }
       ]
     },

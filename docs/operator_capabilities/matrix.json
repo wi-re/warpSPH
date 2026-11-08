@@ -9,8 +9,8 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "49d1e6f6e47ac448665acb1c2fc174d6e8c0d253",
-      "implementation_tree_sha256": "df05f1ddbbfb2a7c18f3ee88f872186b8fa0a7799dc9bfdf3d80b4f8f1ae8d0a"
+      "commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+      "implementation_tree_sha256": "173f71dd3d6052b77912f5f6700d48d324e00c5569644e8ebcc19f3d053b2713"
     },
     "core": {
       "root": "/tmp/warpsph-native-frontend-core",
@@ -238722,7 +238722,10 @@
         "modules/util/native/nt_util.py",
         "modules/util/native/csrc_sum/nt_sum.h",
         "modules/util/native/csrc_sum/nt_sum.cpp",
-        "modules/util/native/csrc_sum/nt_sum.cu"
+        "modules/util/native/csrc_sum/nt_sum.cu",
+        "modules/util/native/csrc_sum/nt_unused_volume.h",
+        "modules/util/native/csrc_sum/nt_unused_volume.cpp",
+        "modules/util/native/csrc_sum/nt_unused_volume.cu"
       ],
       "support": {
         "warp": {
@@ -238990,6 +238993,100 @@
                     "scope": "Positive sum calls inside every accepted color-field dam-break stage, isolated direct Warp/native dispatch and matching final fields, both devices/precisions. Primal only; no trajectories, simulation AD or timings."
                   }
                 ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  }
+                ]
               }
             ]
           },
@@ -239158,6 +239255,100 @@
                         "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
                       }
                     ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
                   }
                 ]
               },
@@ -239315,6 +239506,100 @@
                         "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
                       }
                     ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
                   }
                 ]
               }
@@ -239405,6 +239690,34 @@
                       {
                         "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
                         "passed": 1
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
                       }
                     ],
                     "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
@@ -239550,6 +239863,56 @@
                     "scope": "Positive sum calls inside every accepted color-field dam-break stage, isolated direct Warp/native dispatch and matching final fields, both devices/precisions. Primal only; no trajectories, simulation AD or timings."
                   }
                 ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  }
+                ]
               }
             ]
           },
@@ -239588,173 +239951,10 @@
                           }
                         ],
                         "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
-                      }
-                    ]
-                  },
-                  {
-                    "tier": "toy",
-                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions.",
-                    "runs": [
-                      {
-                        "run": "sum-owner-cpu-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
-                            "passed": 54
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
-                            "passed": 36
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
-                            "passed": 4
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
-                            "passed": 3
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
-                            "passed": 8
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
                       },
                       {
-                        "run": "sum-owner-cpu64-final-r2",
+                        "run": "dilation-sum-volume-cpu64-r1",
                         "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
-                            "passed": 54
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
-                            "passed": 36
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
-                            "passed": 4
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
-                            "passed": 3
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
-                            "passed": 8
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
-                      }
-                    ]
-                  },
-                  {
-                    "tier": "toy",
-                    "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec.",
-                    "runs": [
-                      {
-                        "run": "sum-parity-cpu-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
-                            "passed": 135
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
-                            "passed": 90
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
-                            "passed": 720
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
-                            "passed": 180
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
-                      },
-                      {
-                        "run": "sum-parity-cpu64-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
-                            "passed": 135
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
-                            "passed": 90
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
-                            "passed": 720
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
-                            "passed": 180
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
-                      }
-                    ]
-                  }
-                ]
-              },
-              "vjp": {
-                "state": "native",
-                "checks": [
-                  {
-                    "tier": "gradcheck",
-                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate.",
-                    "runs": [
-                      {
-                        "run": "sum-owner-cpu64-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
-                            "passed": 45
-                          },
                           {
                             "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
                             "passed": 1
@@ -239847,6 +240047,34 @@
                           }
                         ],
                         "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
                       }
                     ]
                   },
@@ -239915,6 +240143,385 @@
                         "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
                       }
                     ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "vjp": {
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+                            "passed": 45
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cpu-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+                            "passed": 54
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+                            "passed": 36
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "sum-owner-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+                            "passed": 54
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+                            "passed": 36
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec.",
+                    "runs": [
+                      {
+                        "run": "sum-parity-cpu-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+                            "passed": 135
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+                            "passed": 90
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+                            "passed": 720
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+                            "passed": 180
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
+                      },
+                      {
+                        "run": "sum-parity-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+                            "passed": 135
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+                            "passed": 90
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+                            "passed": 720
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+                            "passed": 180
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cpu64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      },
+                      {
+                        "run": "dilation-sum-volume-cpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      }
+                    ]
                   }
                 ]
               }
@@ -239934,6 +240541,20 @@
                         "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
                         "passed": 45
                       },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
                       {
                         "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
                         "passed": 1
@@ -240026,6 +240647,90 @@
                       }
                     ],
                     "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Selected field direction ignores unused nonfinite mass/density quotient.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      }
+                    ],
+                    "scope": "Selected field direction ignores unused nonfinite mass/density quotient."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      }
+                    ],
+                    "scope": "Selected field direction ignores unused nonfinite mass/density quotient."
+                  }
+                ]
+              },
+              {
+                "tier": "gradcheck",
+                "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                "runs": [
+                  {
+                    "run": "sum-owner-cpu64-final-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                  },
+                  {
+                    "run": "dilation-sum-volume-cpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
                   }
                 ]
               }
@@ -240112,6 +240817,34 @@
                       {
                         "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
                         "passed": 1
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
                       }
                     ],
                     "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
@@ -240283,6 +241016,82 @@
                     "scope": "Positive sum calls inside every accepted color-field dam-break stage, isolated direct Warp/native dispatch and matching final fields, both devices/precisions. Primal only; no trajectories, simulation AD or timings."
                   }
                 ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                        "passed": 3
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                  }
+                ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                  }
+                ]
               }
             ]
           },
@@ -240321,199 +241130,10 @@
                           }
                         ],
                         "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
-                      }
-                    ]
-                  },
-                  {
-                    "tier": "toy",
-                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions.",
-                    "runs": [
-                      {
-                        "run": "sum-owner-cuda-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
-                            "passed": 54
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
-                            "passed": 36
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
-                            "passed": 4
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
-                            "passed": 3
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
-                            "passed": 8
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
                       },
                       {
-                        "run": "sum-owner-cuda64-final-r2",
+                        "run": "dilation-sum-volume-gpu64-r1",
                         "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
-                            "passed": 54
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
-                            "passed": 36
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
-                            "passed": 4
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
-                            "passed": 3
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
-                            "passed": 8
-                          },
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
-                      }
-                    ]
-                  },
-                  {
-                    "tier": "toy",
-                    "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec.",
-                    "runs": [
-                      {
-                        "run": "sum-parity-cuda-final-r1",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
-                            "passed": 135
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
-                            "passed": 90
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
-                            "passed": 720
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
-                            "passed": 180
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
-                      },
-                      {
-                        "run": "sum-parity-cuda64-final-r1",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
-                            "passed": 135
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
-                            "passed": 90
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
-                            "passed": 720
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
-                            "passed": 1
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
-                            "passed": 180
-                          },
-                          {
-                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
-                            "passed": 1
-                          }
-                        ],
-                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
-                      }
-                    ]
-                  },
-                  {
-                    "tier": "toy",
-                    "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture.",
-                    "runs": [
-                      {
-                        "run": "sum-owner-cuda-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
-                            "passed": 6
-                          }
-                        ],
-                        "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
-                      },
-                      {
-                        "run": "sum-owner-cuda64-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
-                            "passed": 6
-                          }
-                        ],
-                        "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
-                      }
-                    ]
-                  }
-                ]
-              },
-              "vjp": {
-                "state": "native",
-                "checks": [
-                  {
-                    "tier": "gradcheck",
-                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate.",
-                    "runs": [
-                      {
-                        "run": "sum-owner-cuda64-final-r2",
-                        "tests": [
-                          {
-                            "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
-                            "passed": 45
-                          },
                           {
                             "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
                             "passed": 1
@@ -240606,6 +241226,34 @@
                           }
                         ],
                         "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
                       }
                     ]
                   },
@@ -240700,6 +241348,463 @@
                         "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
                       }
                     ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cuda64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "vjp": {
+                "state": "native",
+                "checks": [
+                  {
+                    "tier": "gradcheck",
+                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cuda64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
+                            "passed": 45
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cuda-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+                            "passed": 54
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+                            "passed": 36
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "sum-owner-cuda64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_independent_gate_scalar_weighted_reverse_and_zero_geometry",
+                            "passed": 54
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_dtype_and_packed_shape_extensions",
+                            "passed": 36
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sparse_duplicate_strided_determinism_and_topology_guard",
+                            "passed": 4
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_native_search_efficient_zero_and_metadata_guard",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_empty_populations_and_zero_reverse",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_inference_primal_and_empty_component_extension",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                            "passed": 8
+                          }
+                        ],
+                        "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec.",
+                    "runs": [
+                      {
+                        "run": "sum-parity-cuda-final-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+                            "passed": 135
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+                            "passed": 90
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+                            "passed": 720
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+                            "passed": 180
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
+                      },
+                      {
+                        "run": "sum-parity-cuda64-final-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_all_kernel_field_ranks_and_reverse",
+                            "passed": 135
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_direction_and_support_policies",
+                            "passed": 90
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_raw_kernel_gate_boundaries",
+                            "passed": 720
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_calibration_flags_and_reference_forward_scope",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_nonpositive_support_gate_and_zero_seed_replay",
+                            "passed": 180
+                          },
+                          {
+                            "test": "frontend:tests/test_sumReferenceContract.py::test_masked_singular_rows_and_unread_nonfinite_weights",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "CPU/CUDA FP32/FP64 source-field ranks, all kernels/dimensions/supports/directions, calibration and ignored flags, eight raw separations, zero/negative support and masked/nonfinite unused states. Admission stays exact; scalar and weighted reverse preserve zero-seeded singular geometry/correction replay, including viscosity self and adhesion cutoff NaNs. Ordinary Warp reverse is detached and its live forward tangent rejects without JVPSpec."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cuda-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
+                      },
+                      {
+                        "run": "sum-owner-cuda64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_capture_primal_reverse_and_native_tangent_reverse",
+                            "passed": 6
+                          }
+                        ],
+                        "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                            "passed": 12
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division",
+                            "passed": 2
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints",
+                            "passed": 3
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Narrow unused-volume zero-adjoint replay follow-up, both precisions/devices. Kernel admission/field transpose retain prior evidence;30 selected cases, no broad owner repeat."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "gradcheck",
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                    "runs": [
+                      {
+                        "run": "sum-owner-cuda64-final-r2",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                            "passed": 1
+                          },
+                          {
+                            "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                      }
+                    ]
+                  },
+                  {
+                    "tier": "toy",
+                    "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence.",
+                    "runs": [
+                      {
+                        "run": "dilation-sum-volume-gpu64-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                      },
+                      {
+                        "run": "dilation-sum-volume-gpu32-r1",
+                        "tests": [
+                          {
+                            "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+                            "passed": 1
+                          }
+                        ],
+                        "scope": "Primal/reverse graph capture of singular unused division on current stream; both precisions. JVP capture coverage remains earlier Sum evidence."
+                      }
+                    ]
                   }
                 ]
               }
@@ -240719,6 +241824,20 @@
                         "test": "frontend:tests/test_nativeSumContract.py::test_native_actual_field_and_classic_tangent_reverse_gradcheck",
                         "passed": 45
                       },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "137 actual FP64 native gradchecks/device: 45 field maps with forward AD, 45 complete-state maps with forward AD, 45 field-direction reverse maps, one shared position/field alias map and one complete-state/direction product reverse map. Scalar-loss and weighted reverse controls are separate."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
                       {
                         "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
                         "passed": 1
@@ -240811,6 +241930,34 @@
                       }
                     ],
                     "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency",
+                        "passed": 8
+                      }
+                    ],
+                    "scope": "Independent positive-Wendland admission and typed serial field equations; all six supports, scalar and weighted reverse, zero physical dependencies, dtype/packed extensions, exact sparse determinism, strides, aliases, empty populations/components, efficient-zero seeds, mutation guards, native search and inference-mode primal execution. Packed/dtype routes unsupported by the reference bridge are native extensions."
                   }
                 ]
               },
@@ -240839,13 +241986,69 @@
                     "scope": "Six nondefault-stream fixed-CSR capture/replay cases: 1D-3D primal/reverse and native classic tangent/reverse with changed correction admission and field data. This does not claim row-chunk capture."
                   }
                 ]
+              },
+              {
+                "tier": "toy",
+                "scope": "Selected field direction ignores unused nonfinite mass/density quotient.",
+                "runs": [
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      }
+                    ],
+                    "scope": "Selected field direction ignores unused nonfinite mass/density quotient."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu32-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward",
+                        "passed": 12
+                      }
+                    ],
+                    "scope": "Selected field direction ignores unused nonfinite mass/density quotient."
+                  }
+                ]
+              },
+              {
+                "tier": "gradcheck",
+                "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse.",
+                "runs": [
+                  {
+                    "run": "sum-owner-cuda64-final-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                  },
+                  {
+                    "run": "dilation-sum-volume-gpu64-r1",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "Two actual derivative checks/device: joint reverse/forward without explicit volumes and existing full-state classic tangent reverse."
+                  }
+                ]
               }
             ]
           }
         }
       },
-      "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim.",
-      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Foundations are complete; Liu/MDBC is NEXT.",
+      "higher": "Warp ordinary sum reverse is detached and its declaration has no JVPSpec. Native classic dual products and their first reverse are qualified extensions. At ordinary finite inputs, geometry/correction derivatives of the discrete admission gate are zero; singular zero-seeded reference kernel replay is preserved separately from the field transpose. Six native primal/reverse/tangent-reverse captures pass. Shared row-chunk execution remains eager/no-AD. No generic functional/vmap, nested forward or general higher-order reverse claim. Without explicit volumes, unused mass/density division also replays zero adjoints; undefined quotients can produce NaNs in those physical roles while selected native forward remains the mask-gated field sum.",
+      "notes": "Unweighted source-field sum admitted by corrected kernel value >0. All kernels/dimensions/supports/directions, query-only or paired CRK A/B, calibration, exact raw gate decisions and zero/negative supports qualify. Owned CSR/CSC field products are deterministic; ordinary finite unread physical weights retain zero dependencies. Native keeps field dtype and extends packed layouts where the reference zero-value bridge fails, checked independently. Sparse/empty/strided/aliased storage, inference primal execution, efficient-zero seeds, metadata guards and owned rows pass. Color-field dam-break accepted stages qualify primal only. Follow-up38a53ce repairs unused apparent-volume division adjoints. Zero density,0/0, NaN/Inf mass and NaN density match Warp; either explicit volume side suppresses division.FP64 CPU29+1/GPU30 and FP32 CPU27+3/GPU28+2 skips qualify; selected field JVP remains finite. See the port plan for subsequent operators.",
       "sources": [
         "modules/util/wp_sum.py"
       ],
@@ -420367,6 +421570,934 @@
             "failed": 0,
             "errors": 0,
             "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "dilation-sum-volume-cpu64-r1",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-surfacedilate-python-r1-cpu.sh",
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+        "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+        "junit_sha256": "e9763fb7a71e6cedbe41365c65986f31d01041908ec1ebfa061db5db6af5e022",
+        "totals": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "dilation-sum-volume-cpu32-r1",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-surfacedilate-python-r1-cpu.sh",
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+        "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+        "junit_sha256": "ea4da29755eb62f821b6dfd2dc7ad84827835e5de654db1fa702acd527e9d87c",
+        "totals": {
+          "passed": 27,
+          "failed": 0,
+          "skipped": 3,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "dilation-sum-volume-gpu64-r1",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-surfacedilate-python-r1.sh",
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+        "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+        "junit_sha256": "745d4f69b3301fc7751e6d150565dffc07ec72330182eddcdba363f435fc9dc8",
+        "totals": {
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          }
+        ]
+      },
+      {
+        "id": "dilation-sum-volume-gpu32-r1",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-surfacedilate-python-r1.sh",
+        "repository": "frontend",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+        "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+        "junit_sha256": "1db9df524ca4b664a1cde381c87741dbf8a8edcf04f4f74075ca3ad408952dfa",
+        "totals": {
+          "passed": 28,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+            "passed": 0,
+            "failed": 0,
+            "skipped": 1,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "errors": 0
           }
         ]
       }

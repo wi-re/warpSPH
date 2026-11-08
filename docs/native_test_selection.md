@@ -41,6 +41,7 @@ bash "$R" scripts/testing/native_checks.py --owner sum --tier owner --collect-on
 | Conjugate heating + reconstruction / accepted stages and energy oracle | 92 | 374 | 419 |
 | Barecasco normal/count + projection / accepted stages | 101 | 161 | 173 |
 | Shared periodic branch regressions (28 frontend callers) | 85 | 85 | 85 |
+| Sum unused-volume replay + affected existing contracts | 24 | 30 | 30 |
 
 Counts include collected CUDA-only cases (CPU runs skip them) and precision
 requirements. These are collected counts, not inferred pass counts. Collection
@@ -479,3 +480,14 @@ These narrow follow-ups supersede zero-winding geometry behavior in earlier
 archives without repeating broad completed owner campaigns. Failed probes, first
 partial guard, obsolete cancelled GPU build and invalid selector invocation are
 retained in native-periodic-branch-ad-20261108-r1. No mapped libraries overwritten.
+
+
+Unused-volume Sum follow-up (`--owner sum_volume`) collects24 routine /30 owner /
+30 exhaustive (collected only). The four executed owner receipts match exactly:
+FP64 CPU29+1 CUDA skip/GPU30; FP32 CPU27+3 skips/GPU28+2 FP64 skips. Two actual
+FP64 derivative checks/device cover no-explicit-volume reverse/forward and the
+existing full-state classic tangent reverse. Singular primal/reverse CUDA capture
+passes in both precisions. New quotient/masking regressions remain in routine;
+eight existing unread-state roles are all executed at closeout. Runtime wrappers
+are surfacedilate-r1[-cpu], pinned in native-frontend-sum-volume-replay-20261108-r1.
+The previous broad Sum kernel/field/simulation owner remains authoritative.

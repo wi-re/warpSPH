@@ -179116,6 +179116,934 @@
           "skipped": 0
         }
       ]
+    },
+    {
+      "id": "dilation-sum-volume-cpu64-r1",
+      "device": "cpu",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r1-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+      "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+      "junit_sha256": "e9763fb7a71e6cedbe41365c65986f31d01041908ec1ebfa061db5db6af5e022",
+      "totals": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 1,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-sum-volume-cpu32-r1",
+      "device": "cpu",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cpp"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r1-cpu.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+      "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+      "junit_sha256": "ea4da29755eb62f821b6dfd2dc7ad84827835e5de654db1fa702acd527e9d87c",
+      "totals": {
+        "passed": 27,
+        "failed": 0,
+        "skipped": 3,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-sum-volume-gpu64-r1",
+      "device": "cuda",
+      "precision": "float64",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r1.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+      "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+      "junit_sha256": "745d4f69b3301fc7751e6d150565dffc07ec72330182eddcdba363f435fc9dc8",
+      "totals": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "dilation-sum-volume-gpu32-r1",
+      "device": "cuda",
+      "precision": "float32",
+      "backends": [
+        "warp",
+        "cuda"
+      ],
+      "runtime": "/tmp/warpsph-surfacedilate-python-r1.sh",
+      "repository": "frontend",
+      "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-sum-volume-replay-20261108-r1/receipt.json",
+      "source_commit": "38a53ced1aaa9699bc71a1f227174a6f8b26d16c",
+      "junit_sha256": "1db9df524ca4b664a1cde381c87741dbf8a8edcf04f4f74075ca3ad408952dfa",
+      "totals": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 2,
+        "errors": 0
+      },
+      "tests": [
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[none-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-regular]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-zero_over_zero]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-inf_mass]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_division_reverse_and_selected_forward[both-nan_density]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_one_sided_explicit_volume_suppresses_the_division[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[query]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[reference]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unvisited_singular_division_has_zero_adjoints[empty]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_shared_field_mass_role_and_duplicate_edges",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_actual_reverse_forward_gradcheck_without_explicit_volumes",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumVolumeReplay.py::test_unused_volume_reverse_capture",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[4]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[5]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[6]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[7]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[12]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[13]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[14]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        {
+          "id": "frontend:tests/test_nativeSumContract.py::test_sole_unread_state_retains_zero_dependency[15]",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      ]
     }
   ],
   "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
