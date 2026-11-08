@@ -12130,6 +12130,77 @@
           "scope": "Four CSR/borrowed-grid capture patterns per precision, dimensions2/3, replay after position changes."
         }
       ]
+    },
+    {
+      "id": "frontend.shifting.implicit_pairs",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "Manual implicit-shifting edge values",
+      "patterns": [
+        "modules/shifting/wp_implicitShifting.py"
+      ],
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py",
+        "modules/shifting/native/csrc_pairs/nt_pairs.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        },
+        "cuda": {
+          "primal": "native",
+          "backward": "unsupported",
+          "vjp": "unsupported",
+          "jvp": "unsupported"
+        }
+      },
+      "higher": "Detached public edge-value helper; no Torch autograd or classic-forward bridge. Analytic derivative values do not imply AD through this entry point.",
+      "notes": "Public computeShiftingPairTerms hand-launches Warp and calls allocateTorchWarp with requires_grad=False; its returned Torch K/J/H tensors are detached, with no autograd.Function/OperatorSpec bridge and no public classic-forward tangent. J/H are manually evaluated regularized derivative values, not AD through the edge evaluator. Native geometry/support/bound reverse and forward guards remain explicit. This corrects inherited scope to unsupported AD for all backends; it does not implement or claim new derivatives. The primal audit fixed existing Quartic/Quintic origin Hessian mismatches by using the already-qualified raw spline/gradient-Hessian primitive, retaining literal near-origin cancellation and epsilon regularization. All15 laws, origin/near-origin/cutoff, strided/duplicate/empty live pair arrays, ignored state fields, four public AD guard roles, manual production Hessian matvec against qualified core and two CUDA primal captures/precision pass on both devices/precisions. No numerical AD, gradcheck, solver AD, simulation or throughput claim; global tolerances unchanged.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+            "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward"
+          ],
+          "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids"
+          ],
+          "scope": "Two fixed-COO-ID primal capture patterns per precision, dimensions2/3, replay after position change."
+        }
+      ]
     }
   ]
 }

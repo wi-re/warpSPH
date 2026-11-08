@@ -82,9 +82,10 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Shifting characteristic velocity | Complete | Frontendfcb0547;82 owner/80 routine, three gradchecks/device, four captures/precision and accepted Michel stages. |
 | Raw delta shift | Complete | Frontendb3fffbe;146 owner/140 routine, six gradchecks/device, four captures/precision and public restriction/cap composition. |
 | Sampling delta shift | Complete | Frontendca6d851;178 owner/172 routine, six gradchecks/device, four captures/precision, public Michel AD composition and accepted stages. |
-| Implicit pair terms | **NEXT** | Verify inherited detached Warp edge-output scope before assigning new derivatives. Wadsley retains inherited primal-only diagnostic scope. |
+| Manual implicit pair values | Complete in inherited scope | Frontendfb158e3;75 checks/context and two primal captures/precision. Detached Warp public API and native AD guards documented; AD unsupported, not newly implemented. |
+| Per-side pressure force / work | **NEXT** | Close its primal/reverse/JVP, then surface-aware pressure. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 16 grouped frontend rows still have incomplete native AD (16 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations 13/13; zero native core partial rows; 15 grouped frontend rows still have incomplete native AD (15 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its
@@ -381,3 +382,29 @@ No throughput improvement claim. Tiny A/Bs stream progress and omit video.
 Native classic JVP extends inherited first-order Warp reverse. No general
 functional/vmap, higher-product or shared row-chunk AD claim. Continue the
 user-authorized queue until a real blocker.
+
+## Active operator checkpoint — implicit pair scope audit complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through velocity/raw/sampling shift | Complete | Earlier evidence retained; core4be1b3c unchanged. |
+| Manual implicit edge values | Complete in inherited scope | Frontendfb158e3;75 bounded checks/context. CPU73+2 capture skips/CUDA75 in both precisions. |
+| Public AD scope | Corrected | Warp allocates detached Torch outputs with no bridge. Native reverse/forward guards remain explicit. AD cells now unsupported for both backends, not newly implemented. |
+| Primal fix and consumers | Complete | Raw Quartic/Quintic origin Hessian cancellation now matches Warp.15 laws, origin/near-origin/cutoff, actual manual Hessian matvec, strided/duplicate/empty arrays and two primal captures/precision pass. |
+| Matrix and selection | Complete |75 routine /75 owner /75 exhaustive collected only;95 logical rows,15 frontend missing AD rows, zero partial; core zero partial. This drop is a scope correction. |
+| Per-side pressure force / conjugate work | **NEXT** | Close primal/scalar and weighted reverse/native JVP, then surface-aware pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-implicit-pair-scope-20261108-r1`.
+The public helper's K/J/H are manually evaluated derivative tensors, not a
+registered derivative of its returned Torch values. Four geometry/support/bound
+roles verify detached Warp outputs and explicit native guards for reverse and
+classic forward mode. No new AD, gradcheck or solver-AD claim is made.
+
+The primal correction uses the already-qualified raw spline/custom
+kernel-gradient Hessian primitive, preserving inherited epsilon regularization
+and cancellation rather than substituting a smooth-origin jet. Initial two
+origin failures are retained. The actual production matvec excludes self pairs
+and agrees with the qualified core operator in2D/3D. No numerical model default,
+simulation or throughput claim changed. Fresh caches and affected-object
+invalidation preceded C++ edits; earlier sampled-shift libraries remain identical.
+Continue the authorized dependency queue.

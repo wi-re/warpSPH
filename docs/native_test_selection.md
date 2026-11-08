@@ -626,3 +626,18 @@ A/Bs. No solver AD or throughput improvement claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-sampleshift-python-r7.sh scripts/testing/native_checks.py --owner sample_shift --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-sampleshift-python-r7-cpu.sh scripts/testing/native_checks.py --owner sample_shift --tier routine -q
 ```
+
+Manual implicit pair values (`--owner implicit_pairs_scope`) collect75 routine /
+75 owner /75 exhaustive bounded checks. CPU73+2 CUDA skips/GPU75 in FP64/32.
+All15 laws,45 raw origin/near-origin/cutoff interactions, four geometry/support/
+bound reverse and forward guard roles, strided/duplicate/empty arrays, actual
+manual matvec and two CUDA primal captures/precision qualify. Exhaustive was only
+collected. `native-frontend-implicit-pair-scope-20261108-r1` retains original
+origin failures and exact disjoint unions. This is a primal fix and public scope
+audit: Warp returns detached K/J/H, and native rejects AD. No numerical reverse,
+JVP, gradcheck, simulation or solver-AD claim; no unchanged core sweep.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-implicitpair-python-r1.sh scripts/testing/native_checks.py --owner implicit_pairs_scope --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-implicitpair-python-r1-cpu.sh scripts/testing/native_checks.py --owner implicit_pairs_scope --tier routine -q
+```

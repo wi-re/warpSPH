@@ -9,8 +9,8 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "ca6d8516c6581cf61b46278c25a5db1082f5110f",
-      "implementation_tree_sha256": "3e3754bee83655439e2664b4c36de4e72c1f90da1b15f74b40f407654ddbeae9"
+      "commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+      "implementation_tree_sha256": "90b5806f75ee9dda2bc3726da7f7c4bb386c4a372e6764e26d4cd990230a4699"
     },
     "core": {
       "root": "/tmp/warpsph-native-frontend-core",
@@ -3298,10 +3298,10 @@
       "kind": "wp.kernel",
       "line": 27,
       "end_line": 49,
-      "source_sha256": "f9468033b12fe3cf1a813830e42fc90dd26376a1cffd0119226062def3e228fb",
+      "source_sha256": "fa415811c1513679b50ed5a9751a8315ba13dd7d6d60dc5ad6708706511a8aaf",
       "backward_disabled": false,
       "owners": [
-        "frontend.family.shifting:wp_implicitShifting"
+        "frontend.shifting.implicit_pairs"
       ],
       "category": "Shifting"
     },
@@ -226385,6 +226385,453 @@
       ]
     },
     {
+      "id": "frontend.shifting.implicit_pairs",
+      "repository": "frontend",
+      "category": "Shifting",
+      "name": "Manual implicit-shifting edge values",
+      "native_sources": [
+        "modules/shifting/native/nt_shift.py",
+        "modules/shifting/native/csrc_pairs/nt_pairs.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": {
+            "state": "native",
+            "checks": [
+              {
+                "tier": "toy",
+                "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only.",
+                "runs": [
+                  {
+                    "run": "implicit-scope-cpu64-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-supplement-cpu64-r3-norenamed",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-edges-cpu64-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-renamed-cpu64-r5",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-routine-cpu32-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-owner-gpu64-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-routine-gpu32-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  }
+                ]
+              }
+            ]
+          },
+          "backward_vjp": {
+            "state": "unsupported",
+            "checks": [],
+            "components": {
+              "backward": {
+                "state": "unsupported",
+                "checks": []
+              },
+              "vjp": {
+                "state": "unsupported",
+                "checks": []
+              }
+            }
+          },
+          "jvp": {
+            "state": "unsupported",
+            "checks": []
+          }
+        },
+        "cpp": {
+          "primal": {
+            "state": "native",
+            "checks": [
+              {
+                "tier": "toy",
+                "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only.",
+                "runs": [
+                  {
+                    "run": "implicit-scope-cpu64-r2",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-supplement-cpu64-r3-norenamed",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-edges-cpu64-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-renamed-cpu64-r5",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-routine-cpu32-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  }
+                ]
+              }
+            ]
+          },
+          "backward_vjp": {
+            "state": "unsupported",
+            "checks": [],
+            "components": {
+              "backward": {
+                "state": "unsupported",
+                "checks": []
+              },
+              "vjp": {
+                "state": "unsupported",
+                "checks": []
+              }
+            }
+          },
+          "jvp": {
+            "state": "unsupported",
+            "checks": []
+          }
+        },
+        "cuda": {
+          "primal": {
+            "state": "native",
+            "checks": [
+              {
+                "tier": "toy",
+                "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only.",
+                "runs": [
+                  {
+                    "run": "implicit-scope-owner-gpu64-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  },
+                  {
+                    "run": "implicit-scope-routine-gpu32-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian",
+                        "passed": 15
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff",
+                        "passed": 45
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+                        "passed": 1
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays",
+                        "passed": 2
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse",
+                        "passed": 4
+                      },
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward",
+                        "passed": 4
+                      }
+                    ],
+                    "scope": "75 bounded checks/context; CPU73+2 capture skips/CUDA75 in FP64/32. Primal/manual derivative-value and actual unsupported public-AD scope evidence only."
+                  }
+                ]
+              },
+              {
+                "tier": "capture",
+                "scope": "Two fixed-COO-ID primal capture patterns per precision, dimensions2/3, replay after position change.",
+                "runs": [
+                  {
+                    "run": "implicit-scope-owner-gpu64-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "Two fixed-COO-ID primal capture patterns per precision, dimensions2/3, replay after position change."
+                  },
+                  {
+                    "run": "implicit-scope-routine-gpu32-r4",
+                    "tests": [
+                      {
+                        "test": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids",
+                        "passed": 2
+                      }
+                    ],
+                    "scope": "Two fixed-COO-ID primal capture patterns per precision, dimensions2/3, replay after position change."
+                  }
+                ]
+              }
+            ]
+          },
+          "backward_vjp": {
+            "state": "unsupported",
+            "checks": [],
+            "components": {
+              "backward": {
+                "state": "unsupported",
+                "checks": []
+              },
+              "vjp": {
+                "state": "unsupported",
+                "checks": []
+              }
+            }
+          },
+          "jvp": {
+            "state": "unsupported",
+            "checks": []
+          }
+        }
+      },
+      "higher": "Detached public edge-value helper; no Torch autograd or classic-forward bridge. Analytic derivative values do not imply AD through this entry point.",
+      "notes": "Public computeShiftingPairTerms hand-launches Warp and calls allocateTorchWarp with requires_grad=False; its returned Torch K/J/H tensors are detached, with no autograd.Function/OperatorSpec bridge and no public classic-forward tangent. J/H are manually evaluated regularized derivative values, not AD through the edge evaluator. Native geometry/support/bound reverse and forward guards remain explicit. This corrects inherited scope to unsupported AD for all backends; it does not implement or claim new derivatives. The primal audit fixed existing Quartic/Quintic origin Hessian mismatches by using the already-qualified raw spline/gradient-Hessian primitive, retaining literal near-origin cancellation and epsilon regularization. All15 laws, origin/near-origin/cutoff, strided/duplicate/empty live pair arrays, ignored state fields, four public AD guard roles, manual production Hessian matvec against qualified core and two CUDA primal captures/precision pass on both devices/precisions. No numerical AD, gradcheck, solver AD, simulation or throughput claim; global tolerances unchanged.",
+      "sources": [
+        "modules/shifting/wp_implicitShifting.py"
+      ],
+      "definitions": [
+        "frontend:modules/shifting/wp_implicitShifting.py:computeShiftingPairTerms_Kernel:27"
+      ]
+    },
+    {
       "id": "frontend.shifting.velocity",
       "repository": "frontend",
       "category": "Shifting",
@@ -232044,398 +232491,6 @@
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_Func_Adjacency:157",
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_Kernel:235",
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_KernelTiled:271"
-      ]
-    },
-    {
-      "id": "frontend.family.shifting:wp_implicitShifting",
-      "repository": "frontend",
-      "category": "Shifting",
-      "name": "implicitShifting",
-      "native_sources": [
-        "modules/shifting/native/nt_shift.py"
-      ],
-      "support": {
-        "warp": {
-          "primal": {
-            "state": "native",
-            "checks": [
-              {
-                "tier": "toy",
-                "scope": "",
-                "runs": [
-                  {
-                    "run": "matrix-frontend-cpu",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 22
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "matrix-frontend-cuda",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 22
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-extra-cpu64-r3-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-owner-gpu64-r3-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-routine-cpu32-r4-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 4
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-routine-gpu32-r4-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 4
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-legacy-cpu64-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 12
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-owner-gpu64-r3",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 12
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-routine-cpu32-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-routine-gpu32-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-owner-cpu64-r15",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 13
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-routine-cpu32-r15-noalias",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 7
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-owner-gpu64-r16",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 13
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-routine-gpu32-r16",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 7
-                      }
-                    ],
-                    "scope": ""
-                  }
-                ]
-              }
-            ]
-          },
-          "backward_vjp": {
-            "state": "declared",
-            "checks": [],
-            "components": {
-              "backward": {
-                "state": "declared",
-                "checks": []
-              },
-              "vjp": {
-                "state": "declared",
-                "checks": []
-              }
-            }
-          },
-          "jvp": {
-            "state": "unsupported",
-            "checks": []
-          }
-        },
-        "cpp": {
-          "primal": {
-            "state": "native",
-            "checks": [
-              {
-                "tier": "toy",
-                "scope": "",
-                "runs": [
-                  {
-                    "run": "matrix-frontend-cpu",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 22
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-extra-cpu64-r3-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-routine-cpu32-r4-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 4
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-legacy-cpu64-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 12
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-routine-cpu32-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-owner-cpu64-r15",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 13
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-routine-cpu32-r15-noalias",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 7
-                      }
-                    ],
-                    "scope": ""
-                  }
-                ]
-              }
-            ]
-          },
-          "backward_vjp": {
-            "state": "missing",
-            "checks": [],
-            "components": {
-              "backward": {
-                "state": "missing",
-                "checks": []
-              },
-              "vjp": {
-                "state": "missing",
-                "checks": []
-              }
-            }
-          },
-          "jvp": {
-            "state": "missing",
-            "checks": []
-          }
-        },
-        "cuda": {
-          "primal": {
-            "state": "native",
-            "checks": [
-              {
-                "tier": "toy",
-                "scope": "",
-                "runs": [
-                  {
-                    "run": "matrix-frontend-cuda",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 22
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-owner-gpu64-r3-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "uchar-routine-gpu32-r4-nostage",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 4
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-owner-gpu64-r3",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 12
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "rawshift-routine-gpu32-r4",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 6
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-owner-gpu64-r16",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 13
-                      }
-                    ],
-                    "scope": ""
-                  },
-                  {
-                    "run": "sampleshift-routine-gpu32-r16",
-                    "tests": [
-                      {
-                        "test": "frontend:tests/test_nativeShiftingOperators.py",
-                        "passed": 7
-                      }
-                    ],
-                    "scope": ""
-                  }
-                ]
-              }
-            ]
-          },
-          "backward_vjp": {
-            "state": "missing",
-            "checks": [],
-            "components": {
-              "backward": {
-                "state": "missing",
-                "checks": []
-              },
-              "vjp": {
-                "state": "missing",
-                "checks": []
-              }
-            }
-          },
-          "jvp": {
-            "state": "missing",
-            "checks": []
-          }
-        }
-      },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
-      "sources": [
-        "modules/shifting/wp_implicitShifting.py"
-      ],
-      "definitions": [
-        "frontend:modules/shifting/wp_implicitShifting.py:computeShiftingPairTerms_Kernel:27"
       ]
     },
     {
@@ -470803,6 +470858,2260 @@
           },
           {
             "id": "frontend:tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity[4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-cpu64-r2",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1-cpu.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "6f63caf20c23ec75a3a0b0ee3460bb7f943fc08f1c89b00fb9e4214f01cdd7b9",
+        "totals": {
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-supplement-cpu64-r3-norenamed",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1-cpu.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "6b5620875a88e18720583e2436bb9888d4c14287a8ab4f1c8486b6af97220fb5",
+        "totals": {
+          "passed": 47,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[2]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[3]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-edges-cpu64-r4",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1-cpu.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "869712746664ae879ff5aa8e2347b004d89483384d99c53e51772c078bb0424e",
+        "totals": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-renamed-cpu64-r5",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1-cpu.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "de0040c4c5ff9945bbc525e2f53f83f59402f88429df7de4908585d69e8b1673",
+        "totals": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-routine-cpu32-r4",
+        "repository": "frontend",
+        "device": "cpu",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cpp"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1-cpu.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "94e5d8cb30a5e1935e4b3e9cc8c92a55d68622f058dfaff9bbbe3514d5d30a7b",
+        "totals": {
+          "passed": 73,
+          "failed": 0,
+          "skipped": 2,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[2]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[3]",
+            "passed": 0,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 1
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-owner-gpu64-r4",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float64",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "e15df13d0c71cfb3033651b1d0eacd0b073ba8b0dce417be0ce90e754bcadd11",
+        "totals": {
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[True]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      {
+        "id": "implicit-scope-routine-gpu32-r4",
+        "repository": "frontend",
+        "device": "cuda",
+        "precision": "float32",
+        "backends": [
+          "warp",
+          "cuda"
+        ],
+        "runtime": "/tmp/warpsph-implicitpair-python-r1.sh",
+        "receipt": "/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-frontend-implicit-pair-scope-20261108-r1/receipt.json",
+        "source_commit": "fb158e3e64e4d6ad7e350714aebe4565e1413376",
+        "junit_sha256": "42d5b6d8799e25da0e1e0934d1c3029d45b0603deb232688bc7ba3eb1b235a6a",
+        "totals": {
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests": [
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_all_kernel_values_gradient_and_hessian[KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_returns_detached_values_and_native_rejects_reverse[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[position]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[support]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[lower]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_public_warp_has_no_tangent_and_native_rejects_forward[upper]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[0.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1e-16-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Poly6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CubicSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuarticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.QuinticSpline]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B7]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.B8]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.HOCT4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Gaussian]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland4]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Wendland6]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.Spiky]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.ViscosityKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.CohesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_raw_origin_near_origin_and_cutoff[1.0-KernelFunctions.AdhesionKernel]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_manual_hessian_matvec_matches_qualified_core_operator[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_unused_state_fields_and_strided_pair_geometry",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[2]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_primal_cuda_capture_keeps_fixed_pair_ids[3]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[False]",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "id": "frontend:tests/test_nativeImplicitPairScope.py::test_explicit_strided_duplicate_and_empty_pair_arrays[True]",
             "passed": 1,
             "failed": 0,
             "errors": 0,
