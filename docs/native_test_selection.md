@@ -848,3 +848,10 @@ omit video.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-sampledgravity-python-r1.sh scripts/testing/native_checks.py --owner sampled_gravity --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-sampledgravity-python-r1-cpu.sh scripts/testing/native_checks.py --owner sampled_gravity --tier routine -q
 ```
+
+
+Scope update, 8 November 2026: all ACSPH work is deferred by user, including
+generic JST/residual and dynGPUSPH wrappers. No new ACSPH owner or routine
+selection is installed. Existing debug/primal tests and implementation remain
+unchanged; unfinished experiments are archived as unqualified. Previous
+qualified owners and their reduced selections are retained.

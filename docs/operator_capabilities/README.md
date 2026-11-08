@@ -10,6 +10,8 @@ Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward
 
 Inventory: 95 logical rows; frontend: 100 kernels / 193 helper/adjoint definitions; core: 83 kernels / 418 helper/adjoint definitions.
 
+Required native AD gaps: 0; deferred native AD gaps: 4. All ACSPH (generic JST/residual and dynGPUSPH wrappers) is deferred by user direction on 8 November 2026. Deferral does not change capability cells or qualify any missing path.
+
 All decorated definitions and source hashes are included in `matrix.json`. Inlined helpers are listed in the matrix source inventory; they are qualified through their owning operators rather than assigned fictitious standalone derivative APIs.
 
 | Category | Repository / operator | Warp P / B+V / J | C++ CPU P / B+V / J | CUDA P / B+V / J |
@@ -20,10 +22,10 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 | Adaptive support | frontend / Material/tabulated support moments | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟧T / yes 🟧T | yes 🟧T / yes 🟧T / yes 🟧T |
 | Adaptive support | frontend / Owen lattice lookup-table construction | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a | yes 🟧T / n/a / n/a |
 | Adaptive support | frontend / Owen support moments | yes 🟧T / yes 🟧T / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
-| Artificial compressibility | frontend / dyngpusphOperators | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Artificial compressibility | frontend / dyngpusphShifting | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Artificial compressibility | frontend / jstSwitch | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
-| Artificial compressibility | frontend / residual | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Artificial compressibility | frontend / dyngpusphOperators (deferred) | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Artificial compressibility | frontend / dyngpusphShifting (deferred) | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Artificial compressibility | frontend / jstSwitch (deferred) | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
+| Artificial compressibility | frontend / residual (deferred) | yes 🟧T / declared? / unsupported | yes 🟧T / MISSING / MISSING | yes 🟧T / MISSING / MISSING |
 | Boundary / Liu | frontend / mat | yes 🟧T / declared? / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | Boundary / MDBC | frontend / nopenshift | yes 🟧T / declared? / unsupported | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T / yes 🟦G🟧T / yes 🟦G🟧T |
 | CRK | core / Density preparation | yes 🟧T🟩S / yes 🟦G🟧T / unsupported | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T | yes 🟧T🟩S / yes 🟦G🟧T / yes 🟦G🟧T |
@@ -112,7 +114,7 @@ All decorated definitions and source hashes are included in `matrix.json`. Inlin
 
 Source pins:
 
-- frontend: `be9101b30826358abb0d1fe43dd16ad0e2c58021` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
+- frontend: `f7e0e83ec3a13b440a0440e505aa29a90e0d6805` at `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`.
 
 - core: `4be1b3ca37bfee73a9d8c453682d348b6c2adca5` at `/tmp/warpsph-native-frontend-core`.
 

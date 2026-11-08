@@ -116,6 +116,8 @@ def build(frontend,core,curation,evidence):
         if not rule['patterns']:
             record=copy.deepcopy(rule);record.update(sources=[],definitions=[]);records.append(record)
     for record in records:
+        record.setdefault('port_scope','required')
+        if record['port_scope'] not in ('required','deferred'):raise ValueError('Invalid port scope: '+record['port_scope'])
         for source in record['native_sources']:
             repository=record['repository']
             if source.startswith('warpSPHCore:'):repository='core';source=source.split(':',1)[1]
@@ -153,8 +155,9 @@ def build(frontend,core,curation,evidence):
     kernels={d['id'] for d in definitions if d['kind']=='wp.kernel'}
     if assigned!=kernels:raise ValueError('Kernel coverage is incomplete')
     records.sort(key=lambda r:(r['category'],r['repository'],r['name']))
+    native_ad_gaps={scope:[r['id'] for r in records if r['port_scope']==scope and any(r['support'][backend][mode]['state'] in ('missing','partial') for backend in ('cpp','cuda') for mode in ('backward_vjp','jvp'))] for scope in ('required','deferred')}
     return dict(schema_version=2,display_modes=DISPLAY_MODES,date='2026-11-08',repositories={k:dict(root=str(p),commit=revision(p),implementation_tree_sha256=implementation_digest(roots[k])) for k,p in repositories.items()},
-        definitions=definitions,records=records,evidence=evidence,
+        definitions=definitions,records=records,evidence=evidence,native_ad_gaps=native_ad_gaps,
         counts={k:dict(Counter(d['kind'] for d in definitions if d['repository']==k)) for k in repositories},
         methodology=dict(unit='Logical operator/launch family; all serial/tiled/factory kernel definitions are enumerated below each row.',
             backward_vjp='One reverse implementation; scalar backward and weighted VJP checks are retained separately under components. A colored merged tier requires both checks.',
@@ -179,6 +182,7 @@ def render_markdown(data):
       '**Color key:** 🟦 G = actual gradcheck, 🟧 T = toy/oracle/finite-difference check, 🟩 S = accepted simulation steps. Each mode keeps all applicable badges. Unchecked/declared paths remain gray; missing native paths are red. Simulation evidence in a primal cell never applies to its derivative cells.','',
       'Backward/VJP is one reverse-mode capability. Cell details retain scalar-backward and weighted-VJP checks separately; the background tier requires both. Weighted VJP via autograd does not imply universal `torch.func.vjp` compatibility. JVP may use explicit APIs or classic forward duals; read each row\'s scope. `Torch` means a shared Torch route, not a native product kernel.','',
       f"Inventory: {len(data['records'])} logical rows; "+'; '.join(f"{repo}: {counts.get('wp.kernel',0)} kernels / {sum(v for k,v in counts.items() if k!='wp.kernel')} helper/adjoint definitions" for repo,counts in data['counts'].items())+'.','',
+      f"Required native AD gaps: {len(data['native_ad_gaps']['required'])}; deferred native AD gaps: {len(data['native_ad_gaps']['deferred'])}. All ACSPH (generic JST/residual and dynGPUSPH wrappers) is deferred by user direction on 8 November 2026. Deferral does not change capability cells or qualify any missing path.",'',
       'All decorated definitions and source hashes are included in `matrix.json`. Inlined helpers are listed in the matrix source inventory; they are qualified through their owning operators rather than assigned fictitious standalone derivative APIs.','',
       '| Category | Repository / operator | Warp P / B+V / J | C++ CPU P / B+V / J | CUDA P / B+V / J |','| --- | --- | --- | --- | --- |']
     labels={'native':'yes','torch':'Torch','partial':'partial','missing':'MISSING','unsupported':'unsupported','na':'n/a','declared':'declared?','unverified':'unchecked'}
@@ -191,7 +195,7 @@ def render_markdown(data):
                 marks=''.join(mark for tier,mark in [('gradcheck','🟦G'),('toy','🟧T'),('simulation','🟩S')] if tier in tiers)
                 parts.append(labels[cell['state']]+(' '+marks if marks else ''))
             cells.append(' / '.join(parts))
-        lines.append('| '+r['category']+' | '+r['repository']+' / '+r['name']+' | '+' | '.join(cells)+' |')
+        lines.append('| '+r['category']+' | '+r['repository']+' / '+r['name']+(' (deferred)' if r['port_scope']=='deferred' else '')+' | '+' | '.join(cells)+' |')
     lines+=['','Source pins:']
     for name,r in data['repositories'].items():lines+=['',f"- {name}: `{r['commit']}` at `{r['root']}`."]
     lines+=['', 'Regenerate from the frontend checkout with `python scripts/build_operator_matrix.py --core /path/to/warpSPHCore`; append `--check` to verify generated files. The checked-in `qualification.json` is the reviewed contract mapping; `evidence.json` stores compact outcomes and links to immutable raw run receipts. No simulation, package import or external evidence directory is required to build this documentation.', '', 'The interactive row details contain test selectors, run outcomes, limitations and source definitions. A colored cell is evidence for its stated tested subset, not proof of every input/kernel policy or full simulation differentiation.']
@@ -213,12 +217,12 @@ def main():
         for repo in data['repositories']:data['repositories'][repo]['commit']=previous['repositories'][repo]['commit']
     content={'matrix.json':json.dumps(data,indent=2)+'\n','index.html':render_html(data),'README.md':render_markdown(data)}
     import io
-    buffer=io.StringIO();writer=csv.writer(buffer,lineterminator='\n');writer.writerow(['repository','category','operator','backend','mode','support','gradcheck','toy','simulation','scope'])
+    buffer=io.StringIO();writer=csv.writer(buffer,lineterminator='\n');writer.writerow(['repository','category','operator','backend','mode','support','gradcheck','toy','simulation','scope','port_scope'])
     for r in data['records']:
         for b in BACKENDS:
             for m in DISPLAY_MODES:
                 cell=r['support'][b][m];tiers={x['tier'] for x in cell['checks']}
-                writer.writerow([r['repository'],r['category'],r['name'],b,m,cell['state'],*('yes' if t in tiers else '' for t in ('gradcheck','toy','simulation')),r['notes']])
+                writer.writerow([r['repository'],r['category'],r['name'],b,m,cell['state'],*('yes' if t in tiers else '' for t in ('gradcheck','toy','simulation')),r['notes'],r['port_scope']])
     content['matrix.csv']=buffer.getvalue()
     if args.check:
         for name,text in content.items():

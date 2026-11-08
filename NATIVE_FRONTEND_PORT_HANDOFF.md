@@ -3,6 +3,34 @@
 Updated 8 November 2026. Start here, then consult the detailed
 [port plan](NATIVE_FRONTEND_PORT_PLAN.md) and [plan index](PLANS.md).
 
+## Current port scope — 8 November 2026
+
+**Complete in the currently requested scope.** User direction: skip all ACSPH
+for now. This includes generic JST switch/residual and dynGPUSPH debugging and
+feature-matching wrappers. Their existing implementations and limitations remain
+unchanged. The unfinished experiments are archived as unqualified and removed
+from production sources/tests; no ACSPH AD completion is claimed.
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations | Complete |13/13; zero native core partial AD rows. |
+| Frontend families through all seven projection maps | Complete in inherited scope | Qualified source, numerical checks and consumer evidence retained. |
+| All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Four missing native AD rows remain visible, outside current required work. |
+| Required remaining native AD gaps | **0** | No next operator in the current queue; do not start ACSPH until requested. |
+
+The matrix preserves95 logical rows and all existing capability cells. It now
+separates0 required native AD gaps from4 deferred gaps rather than labeling the
+deferred work complete. Historical NEXT entries below are superseded by this
+scope decision. Inherited alpha CSR/grid restrictions, manual implicit-pair and
+Wadsley derivative limitations, earlier narrow precision qualifications, higher/
+general functional/vmap restrictions and shared row-chunk/solver-AD limits remain
+as documented. No model/default change, merge, deployment or new remote run.
+
+Latest qualified operator source: frontend23c1e28 (sampled gravity), with its
+ledger at be9101b; core4be1b3c unchanged. Abandoned evidence:
+`native-frontend-dyngpu-deferred-20261108-r1` and
+`native-frontend-acsph-deferred-20261108-r1`. Neither is a qualification receipt.
+
 ## Test footprint — completed 7 November 2026
 
 Completed: maintained [focused selections](docs/native_test_selection.md) collect
@@ -94,9 +122,9 @@ Capability badges describe the checks actually performed, not the size of a run.
 | Projection pressure diagonal | Complete | Frontend4a612fc;173 checks/context, six numerical gradchecks/device including composition, four captures/precision and accepted IISPH stages. |
 | Projection contact pressure diagonal | Complete | Frontend7d03bd7;228 checks/context, six numerical gradchecks/device including composition, four captures/precision and contact-Shepard IISPH stages. |
 | Projection sampled gravity | Complete | Frontend23c1e28;172 checks/context, six numerical gradchecks/device including composition, four captures/precision and sampled-wall contact-Shepard IISPH stages. All seven projection maps now have first-order products. |
-| Artificial compressibility: dynGPUSPH operators | **NEXT** | Close dynGPUSPH operators, shifting, JST switch and residual. Wadsley retains inherited primal-only diagnostic scope. |
+| All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Skip all ACSPH for now; existing limitations retained. Wadsley retains inherited primal-only diagnostic scope. |
 
-**Foundations 13/13; zero native core partial rows; 4 grouped frontend rows still have incomplete native AD (4 missing, zero partial).** Native Liu/MDBC reverse matches the inherited first-order
+**Foundations13/13; zero native core partial rows; zero required frontend AD gaps. Four missing ACSPH rows are explicitly deferred (zero partial AD rows).** Native Liu/MDBC reverse matches the inherited first-order
 scope; native JVP is an extension because Warp has no registration. No general
 functional, higher-product or shared row-chunk AD claim. MDBC zero-seeded reverse
 retains reference NaN/Inf categories at pathological inactive gates, while its

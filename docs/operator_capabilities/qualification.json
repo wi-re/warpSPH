@@ -1833,7 +1833,7 @@
         }
       },
       "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "notes": "Deferred by user direction on 2026-11-08: skip all ACSPH for now, including generic JST/residual and dynGPUSPH debugging/feature-matching wrappers. Existing primal routes and limitations remain unchanged; native numerical backward/VJP/JVP adapters are missing. Four source files appear as separate rows; none counts as required port work while deferred.",
       "evidence": [
         {
           "tier": "toy",
@@ -1850,7 +1850,8 @@
           ]
         }
       ],
-      "expand_files": true
+      "expand_files": true,
+      "port_scope": "deferred"
     },
     {
       "id": "frontend.family.deltaSPH",

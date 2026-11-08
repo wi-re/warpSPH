@@ -1,17 +1,34 @@
 # Native frontend operators
 
-**Status, 6 November 2026: the native frontend operator port is INCOMPLETE.**
-The 100-definition count below establishes primal coverage. Native backward/VJP
-and JVP remain missing for CRK force/work and other converted operators. Owen
-ordinary/material/tabulated moments and grad-h omega now have qualified native
-first-order VJP/JVP, including full Owen/Monaghan support solves. Their higher-order
-limit is inherited from the reference. The fused pointwise Owen controller
-retains its qualified higher-order composition. See the current tracker records.
-The user requires completing and
-testing an individual operator's reference-supported contracts before advancing.
-New native AD restrictions are required port work; existing reference limits
-must be identified separately. See the capability rows at the top of
-[the progress tracker](../NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
+## Current port scope — 8 November 2026
+
+**Complete in the currently requested scope.** User direction: skip all ACSPH
+for now. This includes generic JST switch/residual and dynGPUSPH debugging and
+feature-matching wrappers. Their existing implementations and limitations remain
+unchanged. The unfinished experiments are archived as unqualified and removed
+from production sources/tests; no ACSPH AD completion is claimed.
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations | Complete |13/13; zero native core partial AD rows. |
+| Frontend families through all seven projection maps | Complete in inherited scope | Qualified source, numerical checks and consumer evidence retained. |
+| All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Four missing native AD rows remain visible, outside current required work. |
+| Required remaining native AD gaps | **0** | No next operator in the current queue; do not start ACSPH until requested. |
+
+The matrix preserves95 logical rows and all existing capability cells. It now
+separates0 required native AD gaps from4 deferred gaps rather than labeling the
+deferred work complete. Historical NEXT entries below are superseded by this
+scope decision. Inherited alpha CSR/grid restrictions, manual implicit-pair and
+Wadsley derivative limitations, earlier narrow precision qualifications, higher/
+general functional/vmap restrictions and shared row-chunk/solver-AD limits remain
+as documented. No model/default change, merge, deployment or new remote run.
+
+Latest qualified operator source: frontend23c1e28 (sampled gravity), with its
+ledger at be9101b; core4be1b3c unchanged. Abandoned evidence:
+`native-frontend-dyngpu-deferred-20261108-r1` and
+`native-frontend-acsph-deferred-20261108-r1`. Neither is a qualification receipt.
+
+The earlier dated operator checkpoint entries below are retained as history.
 
 This branch starts at frontend `00061ed` and core `2f9fc64`. Warp remains the
 default. Set `WARPSPH_FRONTEND_OPERATORS=native` to select converted frontend

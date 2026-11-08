@@ -9,7 +9,7 @@
   "repositories": {
     "frontend": {
       "root": "/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH",
-      "commit": "23c1e28bea16fc21943304bee2f8140754a40068",
+      "commit": "f7e0e83ec3a13b440a0440e505aa29a90e0d6805",
       "implementation_tree_sha256": "dc09707d41354c37c0184d05469f1bf75ecc5aa7f562f9e7d4d575d1f0059326"
     },
     "core": {
@@ -12256,7 +12256,8 @@
       "higher": "Analytic product composition retains Hessians/third derivatives and legacy/modern batching.",
       "notes": "Additional public operation: reference is Torch, so it has no decorated Warp kernel definition.",
       "sources": [],
-      "definitions": []
+      "definitions": [],
+      "port_scope": "required"
     },
     {
       "id": "frontend.adaptive.wp_omega",
@@ -13745,7 +13746,8 @@
         "frontend:modules/adaptiveSupport/wp_omega.py:computeOmega_Func_i:25",
         "frontend:modules/adaptiveSupport/wp_omega.py:computeOmega_Func_Adjacency:96",
         "frontend:modules/adaptiveSupport/wp_omega.py:computeOmega_Kernel:163"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.adaptive.samples",
@@ -14058,7 +14060,8 @@
       "definitions": [
         "frontend:modules/adaptiveSupport/owenHermite.py:_sample_gradient:21",
         "frontend:modules/adaptiveSupport/owenHermite.py:quadratic_gradient:27"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.adaptive.wp_materialPsi",
@@ -15141,7 +15144,8 @@
         "frontend:modules/adaptiveSupport/wp_materialPsi.py:_sums:21",
         "frontend:modules/adaptiveSupport/wp_materialPsi.py:_kernel:55",
         "frontend:modules/adaptiveSupport/wp_materialPsi.py:_tiled:67"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.adaptive.wp_psi",
@@ -15454,7 +15458,8 @@
       ],
       "definitions": [
         "frontend:modules/adaptiveSupport/wp_psi.py:computePsi:26"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.adaptive.wp_psi0",
@@ -17306,7 +17311,8 @@
         "frontend:modules/adaptiveSupport/wp_psi0.py:computePsi0_Func_Adjacency_raw:195",
         "frontend:modules/adaptiveSupport/wp_psi0.py:computePsi0_Kernel:265",
         "frontend:modules/adaptiveSupport/wp_psi0.py:computePsi0_KernelTiled:296"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.family.artificialCompressible:dyngpusphOperators",
@@ -17453,7 +17459,8 @@
         }
       },
       "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "notes": "Deferred by user direction on 2026-11-08: skip all ACSPH for now, including generic JST/residual and dynGPUSPH debugging/feature-matching wrappers. Existing primal routes and limitations remain unchanged; native numerical backward/VJP/JVP adapters are missing. Four source files appear as separate rows; none counts as required port work while deferred.",
+      "port_scope": "deferred",
       "sources": [
         "modules/artificialCompressible/dyngpusphOperators.py"
       ],
@@ -17608,7 +17615,8 @@
         }
       },
       "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "notes": "Deferred by user direction on 2026-11-08: skip all ACSPH for now, including generic JST/residual and dynGPUSPH debugging/feature-matching wrappers. Existing primal routes and limitations remain unchanged; native numerical backward/VJP/JVP adapters are missing. Four source files appear as separate rows; none counts as required port work while deferred.",
+      "port_scope": "deferred",
       "sources": [
         "modules/artificialCompressible/dyngpusphShifting.py"
       ],
@@ -17766,7 +17774,8 @@
         }
       },
       "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "notes": "Deferred by user direction on 2026-11-08: skip all ACSPH for now, including generic JST/residual and dynGPUSPH debugging/feature-matching wrappers. Existing primal routes and limitations remain unchanged; native numerical backward/VJP/JVP adapters are missing. Four source files appear as separate rows; none counts as required port work while deferred.",
+      "port_scope": "deferred",
       "sources": [
         "modules/artificialCompressible/wp_jstSwitch.py"
       ],
@@ -17921,7 +17930,8 @@
         }
       },
       "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Primal routes exist; native numerical backward/VJP/JVP adapters are missing. Different source files appear as separate rows.",
+      "notes": "Deferred by user direction on 2026-11-08: skip all ACSPH for now, including generic JST/residual and dynGPUSPH debugging/feature-matching wrappers. Existing primal routes and limitations remain unchanged; native numerical backward/VJP/JVP adapters are missing. Four source files appear as separate rows; none counts as required port work while deferred.",
+      "port_scope": "deferred",
       "sources": [
         "modules/artificialCompressible/wp_residual.py"
       ],
@@ -19458,7 +19468,8 @@
         "frontend:modules/liu/wp_mat.py:computeLiuMatrices_Func_Adjacency:157",
         "frontend:modules/liu/wp_mat.py:computeLiuMatrices_Kernel:243",
         "frontend:modules/liu/wp_mat.py:computeLiuMatrices_KernelTiled:289"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.family.mdbc:wp_nopenshift",
@@ -21275,7 +21286,8 @@
         "frontend:modules/mdbc/wp_nopenshift.py:computeMdbcNoPenShift_Func_Adjacency:353",
         "frontend:modules/mdbc/wp_nopenshift.py:computeMdbcNoPenShift_Kernel:435",
         "frontend:modules/mdbc/wp_nopenshift.py:computeMdbcNoPenShift_KernelTiled:475"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.crk.density",
@@ -25603,7 +25615,8 @@
         "core:crk/crk_density.py:computeCRKDensity_Func_Adjacency:96",
         "core:crk/crk_density.py:computeCRKDensity_Kernel:146",
         "core:crk/crk_density.py:computeCRKDensity_KernelTiled:182"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.crk.moments",
@@ -31113,7 +31126,8 @@
         "core:crk/crk_moments_jvp.py:computeCRKMomentsJVP_Func_i:49",
         "core:crk/crk_moments_jvp.py:computeCRKMomentsJVP_Func_Adjacency:135",
         "core:crk/crk_moments_jvp.py:computeCRKMomentsJVP_Kernel:197"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.crk.volume",
@@ -45167,7 +45181,8 @@
         "core:crk/crk_volume_jvp.py:computeCRKVolumeJVP_Func_i:43",
         "core:crk/crk_volume_jvp.py:computeCRKVolumeJVP_Func_Adjacency:79",
         "core:crk/crk_volume_jvp.py:computeCRKVolumeJVP_Kernel:121"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.crk.accel",
@@ -46707,7 +46722,8 @@
         "frontend:modules/crk/accel.py:computeCrkSPHAccel_Func_Adjacency:246",
         "frontend:modules/crk/accel.py:computeCrkSPHAccel_Kernel:345",
         "frontend:modules/crk/accel.py:computeCrkSPHAccel_KernelTiled:397"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.crk.dudt",
@@ -47786,7 +47802,8 @@
         "frontend:modules/crk/dudt.py:computeCrkSPHdudt_Func_Adjacency:201",
         "frontend:modules/crk/dudt.py:computeCrkSPHdudt_Kernel:292",
         "frontend:modules/crk/dudt.py:computeCrkSPHdudt_KernelTiled:337"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.crk.terms",
@@ -48450,7 +48467,8 @@
       "definitions": [
         "frontend:modules/crk/terms.py:_det:37",
         "frontend:modules/crk/terms.py:_crkTermsKernel:47"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.crk.work",
@@ -49560,7 +49578,8 @@
         "frontend:modules/crk/work.py:_crkWorkRow:21",
         "frontend:modules/crk/work.py:_crkWorkKernel:84",
         "frontend:modules/crk/work.py:_crkWorkKernelTiled:114"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.crk.materialDensity",
@@ -51532,7 +51551,8 @@
         "frontend:modules/crk/materialDensity.py:_materialDensitySums:28",
         "frontend:modules/crk/materialDensity.py:_materialDensityKernel:62",
         "frontend:modules/crk/materialDensity.py:_materialDensityTiled:75"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.comp.reduce",
@@ -52644,7 +52664,8 @@
         "frontend:modules/compSPH/workReduction.py:_pairWorkRows:26",
         "frontend:modules/compSPH/workReduction.py:_chunkPairWorkRows:39",
         "frontend:modules/compSPH/workReduction.py:_referenceEntropyRows:120"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.comp.accel",
@@ -55120,7 +55141,8 @@
         "frontend:modules/compSPH/accel.py:computeCompSPHAccel_Func_Adjacency:209",
         "frontend:modules/compSPH/accel.py:computeCompSPHAccel_Kernel:302",
         "frontend:modules/compSPH/accel.py:computeCompSPHAccel_KernelTiled:349"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.comp.work",
@@ -57468,7 +57490,8 @@
       ],
       "definitions": [
         "frontend:modules/compSPH/work.py:_compWorkKernel:33"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.comp.dudt",
@@ -60102,7 +60125,8 @@
         "frontend:modules/compSPH/dudt.py:computeCompSPHdudt_Func_Adjacency:158",
         "frontend:modules/compSPH/dudt.py:computeCompSPHdudt_Kernel:243",
         "frontend:modules/compSPH/dudt.py:computeCompSPHdudt_KernelTiled:284"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.comp.balance",
@@ -60846,7 +60870,8 @@
         "frontend:modules/compSPH/balance.py:computeCompSPHBalanceTerm_Func_Adjacency:180",
         "frontend:modules/compSPH/balance.py:computeCompSPHBalanceTerm_Kernel:266",
         "frontend:modules/compSPH/balance.py:computeCompSPHBalanceTerm_KernelTiled:310"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.covariance",
@@ -71995,7 +72020,8 @@
         "core:coreOperations/wp_covarianceJVP.py:computeCovarianceJVP_Func_i:52",
         "core:coreOperations/wp_covarianceJVP.py:computeCovarianceJVP_Func_Adjacency:104",
         "core:coreOperations/wp_covarianceJVP.py:computeCovarianceJVP_Kernel:144"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.curl",
@@ -88407,7 +88433,8 @@
         "core:coreOperations/wp_curlJVP.py:computeSPHCurlJVP_Func_i:44",
         "core:coreOperations/wp_curlJVP.py:computeSPHCurlJVP_Func_Adjacency:126",
         "core:coreOperations/wp_curlJVP.py:computeSPHCurlJVP_Kernel:180"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.density",
@@ -104531,7 +104558,8 @@
         "core:coreOperations/wp_densityJVP.py:computeSPHDensityJVP_Func_i:44",
         "core:coreOperations/wp_densityJVP.py:computeSPHDensityJVP_Func_Adjacency:84",
         "core:coreOperations/wp_densityJVP.py:computeSPHDensityJVP_Kernel:129"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.divergence",
@@ -125805,7 +125833,8 @@
         "core:coreOperations/wp_divergenceJVP.py:computeSPHDivergenceJVP_Func_i:43",
         "core:coreOperations/wp_divergenceJVP.py:computeSPHDivergenceJVP_Func_Adjacency:120",
         "core:coreOperations/wp_divergenceJVP.py:computeSPHDivergenceJVP_Kernel:174"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.density.position-block",
@@ -134156,7 +134185,8 @@
       ],
       "definitions": [
         "core:coreOperations/wp_densityHVP.py:_computeSPHDensityHVP_PairKernel:129"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.gradient",
@@ -151315,7 +151345,8 @@
         "core:coreOperations/wp_gradientJVP.py:computeSPHGradientJVP_Func_i:54",
         "core:coreOperations/wp_gradientJVP.py:computeSPHGradientJVP_Func_Adjacency:134",
         "core:coreOperations/wp_gradientJVP.py:computeSPHGradientJVP_Kernel:188"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.interpolate",
@@ -169419,7 +169450,8 @@
         "core:coreOperations/wp_interpolateJVP.py:computeSPHInterpolateJVP_Func_i:44",
         "core:coreOperations/wp_interpolateJVP.py:computeSPHInterpolateJVP_Func_Adjacency:100",
         "core:coreOperations/wp_interpolateJVP.py:computeSPHInterpolateJVP_Kernel:151"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.sph.laplacian",
@@ -187655,7 +187687,8 @@
         "core:coreOperations/wp_laplacianJVP.py:computeSPHLaplacianDefaultJVP_Func_i:1182",
         "core:coreOperations/wp_laplacianJVP.py:computeSPHLaplacianDefaultJVP_Func_Adjacency:1263",
         "core:coreOperations/wp_laplacianJVP.py:computeSPHLaplacianDefaultJVP_Kernel:1317"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.layout",
@@ -187807,7 +187840,8 @@
       ],
       "definitions": [
         "frontend:evaluation/layout.py:_morton:130"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.distribution",
@@ -188039,7 +188073,8 @@
       ],
       "definitions": [
         "frontend:modules/diagnostics/distribution.py:_distribution:12"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.delta.density",
@@ -191081,7 +191116,8 @@
         "frontend:modules/deltaSPH/wp_densityDelta.py:computeDensityDiffusionDeltaSPH_Func_Adjacency:278",
         "frontend:modules/deltaSPH/wp_densityDelta.py:computeDensityDiffusionDeltaSPH_Kernel:372",
         "frontend:modules/deltaSPH/wp_densityDelta.py:computeDensityDiffusionDeltaSPH_KernelTiled:413"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.delta.viscosity",
@@ -193468,7 +193504,8 @@
         "frontend:modules/deltaSPH/wp_viscosityDelta.py:computeVelocityDiffusionDeltaSPH_Func_Adjacency:179",
         "frontend:modules/deltaSPH/wp_viscosityDelta.py:computeVelocityDiffusionDeltaSPH_Kernel:261",
         "frontend:modules/deltaSPH/wp_viscosityDelta.py:computeVelocityDiffusionDeltaSPH_KernelTiled:299"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.delta.updates",
@@ -193560,7 +193597,8 @@
       "definitions": [
         "frontend:modules/deltaSPH/updates.py:_assemble:16",
         "frontend:modules/deltaSPH/updates.py:_fluidMask:35"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.dissipation.viscosity",
@@ -196075,7 +196113,8 @@
         "frontend:modules/dissipation/wp_diffusion.py:computeViscosity_Func_i:30",
         "frontend:modules/dissipation/wp_diffusion.py:computeViscosity_Func_Adjacency:160",
         "frontend:modules/dissipation/wp_diffusion.py:computeViscosity_Kernel:257"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.dissipation.heating",
@@ -198671,7 +198710,8 @@
         "frontend:modules/dissipation/wp_dissipation.py:computeThermalDissipation_Func_i:31",
         "frontend:modules/dissipation/wp_dissipation.py:computeThermalDissipation_Func_Adjacency:180",
         "frontend:modules/dissipation/wp_dissipation.py:computeThermalDissipation_Kernel:280"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.dissipation.conductivity",
@@ -201839,7 +201879,8 @@
         "frontend:modules/dissipation/wp_conductivity.py:computeConductivity_Func_i:30",
         "frontend:modules/dissipation/wp_conductivity.py:computeConductivity_Func_Adjacency:137",
         "frontend:modules/dissipation/wp_conductivity.py:computeConductivity_Kernel:223"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.eos",
@@ -202120,7 +202161,8 @@
       "definitions": [
         "frontend:modules/eos/conserved.py:_primitives:18",
         "frontend:modules/eos/materials.py:_evaluate:124"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.godunov.inutsuka",
@@ -206515,7 +206557,8 @@
         "frontend:modules/godunov/wp_inutsuka.py:inutsukaVolumes:183",
         "frontend:modules/godunov/wp_inutsuka.py:inutsuka_Func_Adjacency:211",
         "frontend:modules/godunov/wp_inutsuka.py:computeInutsuka_Kernel:344"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.godunov.gsph",
@@ -209021,7 +209064,8 @@
         "frontend:modules/godunov/wp_gsph.py:godunov_Func_i:94",
         "frontend:modules/godunov/wp_gsph.py:godunov_Func_Adjacency:144",
         "frontend:modules/godunov/wp_gsph.py:computeGodunov_Kernel:205"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.incompressible.alpha",
@@ -210587,7 +210631,8 @@
         "frontend:modules/incompressible/wp_alpha.py:computeAlpha_Func_i_first:49",
         "frontend:modules/incompressible/wp_alpha.py:computeAlpha_Func_Adjacency_first:144",
         "frontend:modules/incompressible/wp_alpha.py:computeAlpha_Kernel:215"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.incompressible.wall_moment",
@@ -212058,7 +212103,8 @@
         "frontend:modules/incompressible/wp_wallMoment.py:computeWallMoment_Func_Adjacency:99",
         "frontend:modules/incompressible/wp_wallMoment.py:computeWallMoment_Kernel:167",
         "frontend:modules/incompressible/wp_wallMoment.py:computeWallMoment_KernelTiled:194"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.pinv.legacy1",
@@ -212188,7 +212234,8 @@
       "definitions": [
         "core:pinv/wp_pinv1x1.py:pseudoInverse1x1:39",
         "core:pinv/wp_pinv1x1.py:pseudoInverse1x1Kernel:49"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.pinv.legacy2",
@@ -212542,7 +212589,8 @@
       "definitions": [
         "core:pinv/wp_pinv2x2.py:matmul2:79",
         "core:pinv/wp_pinv2x2.py:pinv2x2_warp:91"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.krylov.wp_bicgstab",
@@ -212678,7 +212726,8 @@
         "core:linalg/krylov/wp_bicgstab.py:_finish:146",
         "core:linalg/krylov/wp_bicgstab.py:_commit:161",
         "core:linalg/krylov/wp_bicgstab.py:_diagonal:170"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.linalg.block",
@@ -212803,7 +212852,8 @@
       ],
       "definitions": [
         "core:linalg/wp_preconditioner.py:_blockApply:6"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.krylov.wp_cg",
@@ -212933,7 +212983,8 @@
         "core:linalg/krylov/wp_cg.py:_commit:76",
         "core:linalg/krylov/wp_cg.py:_diagonal:85",
         "core:linalg/krylov/wp_cg.py:_direction:91"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.pinv.symmetric",
@@ -213787,7 +213838,8 @@
         "core:linalg/wp_pinv.py:loadPadded3x3:87",
         "core:linalg/wp_pinv.py:_pinvKernel:98",
         "core:linalg/wp_pinv.py:_applyPinvKernel:108"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.mfm:wp_closure",
@@ -213913,7 +213965,8 @@
       ],
       "definitions": [
         "core:mfm/wp_closure.py:mfmClosureMatvecCSR_Kernel:24"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.mfm:wp_mfm",
@@ -214070,7 +214123,8 @@
         "core:mfm/wp_mfm.py:_wrapDiff:1101",
         "core:mfm/wp_mfm.py:mfmCoarseStencil_Kernel:1111",
         "core:mfm/wp_mfm.py:_makeTimestepKernel.mfmTimestep_Kernel:1187"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.mfm:wp_multigrid",
@@ -214196,7 +214250,8 @@
       ],
       "definitions": [
         "core:mfm/wp_multigrid.py:_segmentSum_Kernel:6"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.meshless:flux",
@@ -214350,7 +214405,8 @@
       "definitions": [
         "frontend:modules/meshless/flux.py:mfmFlux_Func_i:27",
         "frontend:modules/meshless/flux.py:_makeFluxKernel.flux:190"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.meshless:meshless",
@@ -214509,7 +214565,8 @@
         "frontend:modules/reconstruction/meshless.py:_makeLimiterKernel.mfmLimiter_Kernel:109",
         "frontend:modules/reconstruction/meshless.py:sideTimeDerivative:198",
         "frontend:modules/reconstruction/meshless.py:reconstructSide:211"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.meshless:primitives",
@@ -214662,7 +214719,8 @@
       ],
       "definitions": [
         "frontend:modules/meshless/primitives.py:_diagnostics:19"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_chunked",
@@ -214756,7 +214814,8 @@
       ],
       "definitions": [
         "core:radiusSearch/wp_chunked.py:_fillGlobalRows:6"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_collectNeighbors",
@@ -214851,7 +214910,8 @@
       "definitions": [
         "core:radiusSearch/compactHash/wp_collectNeighbors.py:_makeCollectKernel.collect:30",
         "core:radiusSearch/compactHash/wp_collectNeighbors.py:fillCSRRows:268"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_countNeighbors",
@@ -214947,7 +215007,8 @@
         "core:radiusSearch/compactHash/wp_countNeighbors.py:_countNeighborsCompactHashMapRow:16",
         "core:radiusSearch/compactHash/wp_countNeighbors.py:radiusSearchCountNeighborsCompactHashMap:114",
         "core:radiusSearch/compactHash/wp_countNeighbors.py:radiusSearchCountNeighborsSpatial:118"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_countVerlet",
@@ -215076,7 +215137,8 @@
       "definitions": [
         "core:radiusSearch/verlet/wp_countVerlet.py:countNeighborsVerletFunc:15",
         "core:radiusSearch/verlet/wp_countVerlet.py:countNeighborsVerlet:62"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_hashCells",
@@ -215172,7 +215234,8 @@
         "core:radiusSearch/compactHash/wp_hashCells.py:hashGridIndex:26",
         "core:radiusSearch/compactHash/wp_hashCells.py:hashGridVec3i:37",
         "core:radiusSearch/compactHash/wp_hashCells.py:hashCells:51"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_index",
@@ -215268,7 +215331,8 @@
         "core:radiusSearch/compactHash/wp_index.py:clampCellIndex:16",
         "core:radiusSearch/compactHash/wp_index.py:wrapCellComponentPeriodic:25",
         "core:radiusSearch/compactHash/wp_index.py:indexCells:33"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_radius_small",
@@ -215363,7 +215427,8 @@
       "definitions": [
         "core:radiusSearch/small/wp_radius_small.py:warp_radius_search_kernel_direct_2:10",
         "core:radiusSearch/small/wp_radius_small.py:warp_radius_search_collect_kernel_direct_2:55"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_updateVerlet",
@@ -215492,7 +215557,8 @@
       "definitions": [
         "core:radiusSearch/verlet/wp_updateVerlet.py:updateNeighborsVerletFunc:14",
         "core:radiusSearch/verlet/wp_updateVerlet.py:updateNeighborsVerlet:74"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.search:wp_validity",
@@ -215621,7 +215687,8 @@
       "definitions": [
         "core:radiusSearch/verlet/wp_validity.py:_validityReduce:30",
         "core:radiusSearch/verlet/wp_validity.py:_validityDecide:57"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.pesph",
@@ -220593,7 +220660,8 @@
         "frontend:modules/pesph/operators.py:_neighborRange:28",
         "frontend:modules/pesph/operators.py:_pressureSums:48",
         "frontend:modules/pesph/operators.py:_pressureForce:90"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "core.polyfit",
@@ -224633,7 +224701,8 @@
         "core:polyfit/wp_polyfitJVP.py:computePolyMomentsJVP_Kernel:145",
         "core:polyfit/wp_polyfitJVP.py:computePolyRHSJVP_Func_i:193",
         "core:polyfit/wp_polyfitJVP.py:computePolyRHSJVP_Kernel:228"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.pressure.per_side",
@@ -226308,7 +226377,8 @@
         "frontend:modules/pressure/wp_perSidePressure.py:perSide_Func_i:33",
         "frontend:modules/pressure/wp_perSidePressure.py:perSide_Func_Adjacency:69",
         "frontend:modules/pressure/wp_perSidePressure.py:computePerSidePressure_Kernel:123"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.pressure.surface_aware",
@@ -228015,7 +228085,8 @@
         "frontend:modules/pressure/wp_surfaceAware.py:computePressureSurfaceAware_Func_Adjacency:130",
         "frontend:modules/pressure/wp_surfaceAware.py:computePressureSurfaceAware_Kernel:213",
         "frontend:modules/pressure/wp_surfaceAware.py:computePressureSurfaceAware_KernelTiled:249"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.pressure_diagonal",
@@ -229635,7 +229706,8 @@
         "frontend:modules/iisph/wp_pressureDiagonal.py:computeIISPHPressureDiagonal_Func_i:18",
         "frontend:modules/iisph/wp_pressureDiagonal.py:computeIISPHPressureDiagonal_Func_Adjacency:42",
         "frontend:modules/iisph/wp_pressureDiagonal.py:computeIISPHPressureDiagonal_Kernel:83"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.contact_diagonal",
@@ -231639,7 +231711,8 @@
         "frontend:modules/iisph/wp_contactPressureDiagonal.py:computeIISPHContactPressureDiagonal_Func_i:18",
         "frontend:modules/iisph/wp_contactPressureDiagonal.py:computeIISPHContactPressureDiagonal_Func_Adjacency:47",
         "frontend:modules/iisph/wp_contactPressureDiagonal.py:computeIISPHContactPressureDiagonal_Kernel:89"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.pressure_acceleration",
@@ -233265,7 +233338,8 @@
         "frontend:modules/iisph/wp_pressureAcceleration.py:computeIISPHPressureAcceleration_Func_i:20",
         "frontend:modules/iisph/wp_pressureAcceleration.py:computeIISPHPressureAcceleration_Func_Adjacency:47",
         "frontend:modules/iisph/wp_pressureAcceleration.py:computeIISPHPressureAcceleration_Kernel:92"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.density_rate",
@@ -235039,7 +235113,8 @@
         "frontend:modules/iisph/wp_densityRate.py:computeIISPHDensityRate_Func_i:18",
         "frontend:modules/iisph/wp_densityRate.py:computeIISPHDensityRate_Func_Adjacency:43",
         "frontend:modules/iisph/wp_densityRate.py:computeIISPHDensityRate_Kernel:84"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.sampled_gravity",
@@ -236925,7 +237000,8 @@
         "frontend:modules/iisph/wp_sampledGravity.py:computeIISPHSampledGravity_Func_i:18",
         "frontend:modules/iisph/wp_sampledGravity.py:computeIISPHSampledGravity_Func_Adjacency:44",
         "frontend:modules/iisph/wp_sampledGravity.py:computeIISPHSampledGravity_Kernel:84"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.gradient_sum",
@@ -238715,7 +238791,8 @@
         "frontend:modules/iisph/wp_gradientSum.py:computeIISPHGradientSum_Func_i:18",
         "frontend:modules/iisph/wp_gradientSum.py:computeIISPHGradientSum_Func_Adjacency:42",
         "frontend:modules/iisph/wp_gradientSum.py:computeIISPHGradientSum_Kernel:80"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.iisph.wall_gradient",
@@ -240397,7 +240474,8 @@
         "frontend:modules/iisph/wp_wallGradient.py:computeIISPHWallGradient_Func_i:18",
         "frontend:modules/iisph/wp_wallGradient.py:computeIISPHWallGradient_Func_Adjacency:42",
         "frontend:modules/iisph/wp_wallGradient.py:computeIISPHWallGradient_Kernel:79"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.reconstruction.matrix",
@@ -241332,7 +241410,8 @@
         "frontend:modules/shockCapturing/wp_computeM.py:computeM_Func_i:29",
         "frontend:modules/shockCapturing/wp_computeM.py:computeM_Func_Adjacency:109",
         "frontend:modules/shockCapturing/wp_computeM.py:computeM_Kernel:176"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.reconstruction.phi",
@@ -242875,7 +242954,8 @@
       ],
       "definitions": [
         "frontend:modules/reconstruction/diagnostics.py:_pairPhiKernel:32"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shifting.implicit_pairs",
@@ -243322,7 +243402,8 @@
       ],
       "definitions": [
         "frontend:modules/shifting/wp_implicitShifting.py:computeShiftingPairTerms_Kernel:27"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shifting.velocity",
@@ -244962,7 +245043,8 @@
         "frontend:modules/shifting/wp_michelUChar.py:computeUChar_Func_i_argmax:61",
         "frontend:modules/shifting/wp_michelUChar.py:computeUChar_Func_Adjacency_argmax:124",
         "frontend:modules/shifting/wp_michelUChar.py:computeUChar_Kernel:192"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shifting.raw",
@@ -246798,7 +246880,8 @@
         "frontend:modules/shifting/wp_deltaShiftRaw.py:computeDeltaShiftRaw_Func_Adjacency:98",
         "frontend:modules/shifting/wp_deltaShiftRaw.py:computeDeltaShiftRaw_Kernel:174",
         "frontend:modules/shifting/wp_deltaShiftRaw.py:computeDeltaShiftRaw_KernelTiled:210"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.sample",
@@ -248984,7 +249067,8 @@
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_Func_Adjacency:157",
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_Kernel:235",
         "frontend:sample/wp_deltaShift.py:computeDeltaShift_KernelTiled:271"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shock.vsig",
@@ -251785,7 +251869,8 @@
         "frontend:modules/shockCapturing/wp_vsig.py:computeVsig_Func_i_argmax:68",
         "frontend:modules/shockCapturing/wp_vsig.py:computeVsig_Func_Adjacency_argmax:155",
         "frontend:modules/shockCapturing/wp_vsig.py:computeVsig_Kernel:236"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shock.read_pair",
@@ -254882,7 +254967,8 @@
         "frontend:modules/shockCapturing/ReadHayfield2012/kernels.py:rhEntropy_Func_i:227",
         "frontend:modules/shockCapturing/ReadHayfield2012/kernels.py:rhEntropy_Func_Adjacency:278",
         "frontend:modules/shockCapturing/ReadHayfield2012/kernels.py:computeReadHayfieldEntropy_Kernel:327"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.shock.wadsley",
@@ -255395,7 +255481,8 @@
       "definitions": [
         "frontend:modules/shockCapturing/Wadsley2017/kernels.py:wadsleyPointKernel:29",
         "frontend:modules/shockCapturing/Wadsley2017/kernels.py:wadsleyNeighbourMeanKernel:78"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "repository": "frontend",
@@ -258890,7 +258977,8 @@
         "frontend:modules/surfaceDetection/wp_barecascoCone.py:computeBarecascoConeCount_Func_Adjacency:86",
         "frontend:modules/surfaceDetection/wp_barecascoCone.py:computeBarecascoConeCount_Kernel:160",
         "frontend:modules/surfaceDetection/wp_barecascoCone.py:computeBarecascoConeCount_KernelTiled:194"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.surface.cover",
@@ -262406,7 +262494,8 @@
         "frontend:modules/surfaceDetection/wp_barecascoCover.py:computeBarecascoCover_Func_Adjacency:81",
         "frontend:modules/surfaceDetection/wp_barecascoCover.py:computeBarecascoCover_Kernel:151",
         "frontend:modules/surfaceDetection/wp_barecascoCover.py:computeBarecascoCover_KernelTiled:181"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "repository": "frontend",
@@ -265490,7 +265579,8 @@
         "frontend:modules/surfaceDetection/wp_maronne.py:computeMaronneSurfaceDetection_Func_i:77",
         "frontend:modules/surfaceDetection/wp_maronne.py:computeMaronneSurfaceDetection_Func_Adjacency:186",
         "frontend:modules/surfaceDetection/wp_maronne.py:computeMaronneSurfaceDetection_Kernel:254"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.surface.nearest",
@@ -269051,7 +269141,8 @@
         "frontend:modules/surfaceDetection/wp_nearestSurfaceNormal.py:computeNearestSurfaceNormal_Func_i_argmin:58",
         "frontend:modules/surfaceDetection/wp_nearestSurfaceNormal.py:computeNearestSurfaceNormal_Func_Adjacency_argmin:113",
         "frontend:modules/surfaceDetection/wp_nearestSurfaceNormal.py:computeNearestSurfaceNormal_Kernel:175"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.surface.dilate",
@@ -272764,7 +272855,8 @@
         "frontend:modules/surfaceDetection/wp_dilate.py:dilateSurfaceMask_Func_Adjacency:106",
         "frontend:modules/surfaceDetection/wp_dilate.py:dilateSurfaceMask_Kernel:181",
         "frontend:modules/surfaceDetection/wp_dilate.py:dilateSurfaceMask_KernelTiled:213"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.surface.barecasco",
@@ -276737,7 +276829,8 @@
         "frontend:modules/surfaceDetection/wp_barecasco.py:computeBarecascoSurfaceDetection_Func_Adjacency_second:409",
         "frontend:modules/surfaceDetection/wp_barecasco.py:computeBarecascoSurfaceDetection_Kernel:479",
         "frontend:modules/surfaceDetection/wp_barecasco.py:computeBarecascoSurfaceDetection_KernelTiled:525"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.util.sum",
@@ -280820,7 +280913,8 @@
         "frontend:modules/util/wp_sum.py:warpSum_Func_i:36",
         "frontend:modules/util/wp_sum.py:warpSum_Func_Adjacency:116",
         "frontend:modules/util/wp_sum.py:warpSum_Kernel:187"
-      ]
+      ],
+      "port_scope": "required"
     },
     {
       "id": "frontend.util.count",
@@ -281215,7 +281309,8 @@
         "frontend:modules/util/wp_numNeighbors.py:countNeighbors_Func_Adjacency:108",
         "frontend:modules/util/wp_numNeighbors.py:countNeighbors_Kernel:180",
         "frontend:modules/util/wp_numNeighbors.py:countNeighbors_KernelTiled:210"
-      ]
+      ],
+      "port_scope": "required"
     }
   ],
   "evidence": {
@@ -545528,6 +545623,15 @@
       }
     ],
     "raw_evidence_sha256": "4e17f509bf7c35a68bd37fe95c13799a68c19d456ae9bb697f81a4b1210581e0"
+  },
+  "native_ad_gaps": {
+    "required": [],
+    "deferred": [
+      "frontend.family.artificialCompressible:dyngpusphOperators",
+      "frontend.family.artificialCompressible:dyngpusphShifting",
+      "frontend.family.artificialCompressible:wp_jstSwitch",
+      "frontend.family.artificialCompressible:wp_residual"
+    ]
   },
   "counts": {
     "frontend": {

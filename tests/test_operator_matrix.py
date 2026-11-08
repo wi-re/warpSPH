@@ -115,6 +115,23 @@ def factory():
         self.rule['support']['cpp']['primal'] = 'missing'
         self.assertEqual(self.build()['records'][0]['support']['cpp']['primal']['checks'], [])
 
+    def test_deferred_gaps_remain_missing_and_separate_from_required_work(self):
+        self.rule['support']['cpp']['backward']='missing'
+        self.rule['support']['cpp']['vjp']='missing'
+        result=self.build()
+        self.assertEqual(result['native_ad_gaps'],dict(required=['sample'],deferred=[]))
+        self.rule['port_scope']='deferred'
+        result=self.build()
+        self.assertEqual(result['native_ad_gaps'],dict(required=[],deferred=['sample']))
+        self.assertEqual(result['records'][0]['support']['cpp']['backward_vjp']['state'],'missing')
+        self.assertEqual(result['records'][0]['support']['cpp']['backward_vjp']['checks'],[])
+        self.assertIn('Sample (deferred)',matrix.render_markdown(result))
+
+    def test_unknown_port_scope_is_rejected(self):
+        self.rule['port_scope']='complete'
+        with self.assertRaisesRegex(ValueError,'Invalid port scope'):
+            self.build()
+
     def test_bad_source_or_test_reference_is_rejected(self):
         original = copy.deepcopy(self.rule)
         self.rule['native_sources'] = ['missing.cpp']
