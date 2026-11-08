@@ -71,4 +71,5 @@ def test_widths_and_guards(monkeypatch,widths):
     with pytest.raises(NotImplementedError,match='per-cell'):
         calls(replace(ctx,adjacency=None))
     ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx)
+    gradient,=torch.autograd.grad(sum(x.sum() for x in calls(ctx)),ctx.query.positions)
+    assert gradient.isfinite().all() and gradient.count_nonzero()

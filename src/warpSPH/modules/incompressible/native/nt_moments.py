@@ -32,7 +32,9 @@ def _launch(ctx,e,mode=0):
     return build().incompressible_moments(inputs,fields,normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,mode)
 
 
-def _wall(ctx,e):return _launch(ctx,e,1)
+def _wall(ctx,e):
+    from .nt_wall import launch
+    return launch(ctx,e)
 
 
 def native_spec(original,mode=0):
