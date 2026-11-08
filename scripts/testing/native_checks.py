@@ -12,6 +12,7 @@ from pathlib import Path
 FRONTEND = {
     'pressure_acceleration': ['tests/test_nativePressureAccelerationAD.py','tests/test_nativePressureAccelerationSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
     'pressure_diagonal': ['tests/test_nativePressureDiagonalAD.py','tests/test_nativePressureDiagonalSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
+    'contact_diagonal': ['tests/test_nativeContactDiagonalAD.py','tests/test_nativeContactDiagonalSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
     'density_rate': ['tests/test_nativeDensityRateAD.py','tests/test_nativeDensityRateSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
     'gradient_sum': ['tests/test_nativeGradientSumAD.py','tests/test_nativeGradientSumSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
     'wall_gradient': ['tests/test_nativeWallGradientAD.py','tests/test_nativeWallGradientSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
@@ -160,7 +161,7 @@ def coverage_rows(rows, tier):
         # This bounded owner avoids independent Cartesian axes. Keep every
         # policy, singular replay, derivative and capture contract in routine.
         return rows
-    if tier == 'owner' and rows[0].path.name in {'test_nativePerSidePressureAD.py','test_nativeSurfacePressureAD.py','test_nativeAlphaAD.py','test_nativeWallMomentAD.py','test_nativeWallGradientAD.py','test_nativeGradientSumAD.py','test_nativeDensityRateAD.py','test_nativePressureAccelerationAD.py','test_nativePressureDiagonalAD.py'}:
+    if tier == 'owner' and rows[0].path.name in {'test_nativePerSidePressureAD.py','test_nativeSurfacePressureAD.py','test_nativeAlphaAD.py','test_nativeWallMomentAD.py','test_nativeWallGradientAD.py','test_nativeGradientSumAD.py','test_nativeDensityRateAD.py','test_nativePressureAccelerationAD.py','test_nativePressureDiagonalAD.py','test_nativeContactDiagonalAD.py'}:
         return rows
     if tier == 'owner' and rows[0].path.name == 'test_nativeSurfaceCountsAD.py' and rows[0].originalname in {'test_scalar_weighted_reverse_zero_jvp_and_equation','test_sparse_strides_duplicate_edges_and_determinism'}:
         return rows
@@ -202,7 +203,7 @@ def coverage_rows(rows, tier):
             selected.update(i for i,p in enumerate(params)
                 if (getattr(p.params.get('kernel'),'value',None),p.params.get('separation'))
                 in ((31,0.0),(40,1e-16),(42,1.0)))
-        if rows[0].originalname == 'test_kernel_boundary_and_zero_adjoint_reverse':
+        if rows[0].originalname in {'test_kernel_boundary_and_zero_adjoint_reverse','test_contact_kernel_boundary_and_zero_adjoint'}:
             selected.update(i for i,p in enumerate(params)
                 if (getattr(p.params.get('kernel'),'value',None),p.params.get('separation'))
                 in ((40,1e-16),(42,1.0)))

@@ -37,7 +37,9 @@ def _force(ctx,e):
 def _diagonal(ctx,e):
     from .nt_pressure_diagonal import launch
     return launch(ctx,e)
-def _contact(ctx,e):return _launch(ctx,e,5)
+def _contact(ctx,e):
+    from .nt_contact_diagonal import launch
+    return launch(ctx,e)
 def _gravity(ctx,e):return _launch(ctx,e,6)
 
 
