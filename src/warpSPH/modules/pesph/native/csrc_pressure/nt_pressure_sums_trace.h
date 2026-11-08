@@ -33,4 +33,7 @@ PESPH_SCALAR_COMPARE(<) PESPH_SCALAR_COMPARE(>) PESPH_SCALAR_COMPARE(<=) PESPH_S
 template<class T,bool R,int N>SPH_HD Scalar<T,R,N> pow(Scalar<T,R,N>a,Scalar<T,R,N>b){using B=pair_ad::Number<T,R,N>;return pair_ad::pow(static_cast<B>(a),static_cast<B>(b));}
 template<class T,bool R,int N>SPH_HD Scalar<T,R,N> exp(Scalar<T,R,N>a){return pair_ad::exp(static_cast<pair_ad::Number<T,R,N>>(a));}
 template<class T,bool R,int N,int K>SPH_HD Scalar<T,R,N> primitive(T value,const Scalar<T,R,N>(&x)[K],const T(&partial)[K]){using S=Scalar<T,R,N>;using B=typename S::Base;S result(value);for(int k=0;k<K;++k)if(x[k].node>=0)result=B::binary(value,result,x[k],T(1),partial[k]);return result;}
+template<class T,bool R,int N>SPH_HD Scalar<T,R,N> maximum_support(Scalar<T,R,N> a,Scalar<T,R,N> b){
+ using B=pair_ad::Number<T,R,N>;return pair_ad::maximum_support(static_cast<B>(a),static_cast<B>(b));
+}
 }

@@ -22,7 +22,7 @@ template<class T,int D,class Source,int Product>struct BareRow{
  template<class S>SPH_HD S kernel(S radius,S hi,S hj)const{
   auto raw=[&](S h){S q=radius/h;if(q>S(1))return S(0);return pesph_sums::shape_0<S,D>(q,a.kernel)*S(sph_native::normalization<T,D>(a.kernel))/pesph_sums::integer_power(h,D);};
   if(a.support==14||a.support==15)return S(normalization)*((raw(hi)+raw(hj))/S(2));
-  const S h=a.support==11?hi:a.support==12?hj:a.support==13?(hi+hj)/S(2):(hi>hj?hi:hj);return S(normalization)*raw(h);
+  const S h=pairwise_support(hi,hj,a.support);return S(normalization)*raw(h);
  }
  SPH_HD T gate(int64_t i,int64_t j,T r,const T (&dx)[D])const{T w=kernel(r,a.qh[i],a.rh[j]);if(f[0]){T p(0);for(int d=0;d<D;++d)p+=f[1][i*D+d]*dx[d];w=f[0][i]*(T(1)+p)*w;}return w;}
  SPH_HD void unit(int64_t i,int64_t j,T (&value)[D])const{T x[D];const T r=distance(i,j,x),den=r+warp_compat::rounded_scalar_term(T(1e-14)*a.qh[i]);for(int d=0;d<D;++d)value[d]=x[d]/den;}
@@ -39,7 +39,7 @@ template<class T,int D,class Source,int Product>struct BareRow{
    S W=kernel(kernel_radius,hi,hj),G[D],corrected[D];
    auto gradient=[&](const S (&x)[D],S h,S (&g)[D]){T v[D],dg[D],H[D*D],gh[D];for(int d=0;d<D;++d)v[d]=x[d].v;pesph_force::raw_gradient<T,D>(v,r,h.v,a.kernel,dg,H,gh,true);S args[D+1];for(int d=0;d<D;++d)args[d]=x[d];args[D]=h;T jac[D+1];for(int d=0;d<D;++d){for(int e=0;e<D;++e)jac[e]=H[d*D+e];jac[D]=gh[d];g[d]=pesph_sums::primitive(dg[d],args,jac);}};
    if(a.support==14||a.support==15){S left[D],right[D],negative[D];gradient(dx,hi,left);for(int d=0;d<D;++d)negative[d]=-dx[d];if(a.support==15)gradient(negative,hj,right);else gradient(dx,hj,right);for(int d=0;d<D;++d)G[d]=S(normalization)*(a.support==15?(left[d]-right[d])/S(2):(left[d]+right[d])/S(2));}
-   else{gradient(dx,a.support==11?hi:a.support==12?hj:a.support==13?(hi+hj)/S(2):(hi>hj?hi:hj),G);for(int d=0;d<D;++d)G[d]=S(normalization)*G[d];}
+   else{gradient(dx,pairwise_support(hi,hj,a.support),G);for(int d=0;d<D;++d)G[d]=S(normalization)*G[d];}
    auto field=[&](int k,int64_t at){return leaf(f[k][at],OUTPUT+k,at);};
    if(f[0]){const S A=field(0,i);S p(0);for(int d=0;d<D;++d)p+=field(1,i*D+d)*dx[d];p=S(1)+p;const S factor=A*W;
     for(int d=0;d<D;++d){S gB(0);for(int e=0;e<D;++e)gB+=field(3,i*D*D+d*D+e)*dx[e];corrected[d]=factor*field(1,i*D+d)+(A*p)*G[d]+(p*W)*field(2,i*D+d)+factor*gB;}W=A*p*W;

@@ -43,7 +43,7 @@ SPH_HD PairDerivative<T,D> omega_pair_derivative(const Operator<T,D>& op,int64_t
     else if(a.support==11)d.qh+=scale*dh;
     else if(a.support==12)d.rh=scale*dh;
     else if(a.support==13){d.qh+=scale*dh/T(2);d.rh=scale*dh/T(2);}
-    else if(a.qh[i]>a.rh[j])d.qh+=scale*dh;
+    else if(maximum_support_query(a.qh[i],a.rh[j]))d.qh+=scale*dh;
     else d.rh=scale*dh;
     return p;
 }
@@ -64,7 +64,7 @@ SPH_HD PairDerivative<T,D> pair_derivative(const Operator<T,D>& op,int64_t i,int
     }
     const bool active_q=a.qh[i]>T(0)&&r<=a.qh[i],active_r=a.rh[j]>T(0)&&r<=a.rh[j];
     const bool selected_r=a.support==12||a.support==13||split||
-        (a.support!=11&&a.qh[i]<=a.rh[j]);
+        (a.support!=11&&!maximum_support_query(a.qh[i],a.rh[j]));
     const bool kernel_active=split?(active_q||active_r):(a.radius(i,j)>T(0)&&r<=a.radius(i,j));
     p.x_active[0]=kernel_active;p.rh_active[0]=selected_r&&(split?active_r:kernel_active);
     const T scale=T(1)/pow(a.qh[i],-T(D)),gs=T(1)/pow(a.qh[i],-T(D+1));
@@ -93,7 +93,7 @@ SPH_HD PairDerivative<T,D> pair_derivative(const Operator<T,D>& op,int64_t i,int
         if(a.support==11){v.qh+=value_h;z.qh+=bh;}
         else if(a.support==12){v.rh=value_h;z.rh=bh;}
         else if(a.support==13){v.qh+=value_h/T(2);v.rh=value_h/T(2);z.qh+=bh/T(2);z.rh=bh/T(2);}
-        else if(a.qh[i]>a.rh[j]){v.qh+=value_h;z.qh+=bh;}
+        else if(maximum_support_query(a.qh[i],a.rh[j])){v.qh+=value_h;z.qh+=bh;}
         else {v.rh=value_h;z.rh=bh;}
     }
     if(op.tabulated) {

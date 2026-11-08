@@ -37,7 +37,7 @@ template<class T,int D,class Source>struct ProductRow {
    };
    const S hi=leaf(a.qh[i],QH,i),hj=leaf(a.rh[j],RH,j);S W,G[D];
    if(a.support==14||a.support==15){S Wj,Gj[D];kernel(hi,W,G);kernel(hj,Wj,Gj);W=(W+Wj)/S(2);for(int c=0;c<D;++c)G[c]=(G[c]+Gj[c])/S(2);}
-   else kernel(a.support==11?hi:a.support==12?hj:a.support==13?(hi+hj)/S(2):hi.v>hj.v?hi:hj,W,G);
+   else kernel(pairwise_support(hi,hj,a.support),W,G);
    S raw[D];
    if(op.f[A]){const S aa=f(A,i);S poly(1);for(int c=0;c<D;++c)poly+=f(B,i*D+c)*x[c];const S aw=aa*W;
     for(int c=0;c<D;++c){S product(0);for(int e=0;e<D;++e)product+=f(GB,i*D*D+c*D+e)*x[e];raw[c]=aw*f(B,i*D+c)+(aa*poly)*G[c]+(poly*W)*f(GA,i*D+c)+aw*product;}W=aa*poly*W;

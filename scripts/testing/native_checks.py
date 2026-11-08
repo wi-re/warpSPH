@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'maximum_support': ['tests/test_nativeMaximumSupport.py','tests/test_nativeSurfaceDilateAD.py::test_maximum_support_nan_and_signed_zero_directions'],
     'surface_dilate': ['tests/test_nativeSurfaceDilateAD.py','tests/test_nativeSurfaceDilateSimulation.py',
         'tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity',
         'tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras',
@@ -116,7 +117,7 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
-ROUTINE_REGRESSIONS = {'test_maximum_support_nan_and_signed_zero_directions','test_singular_and_unused_reverse_replay',
+ROUTINE_REGRESSIONS = {'test_maximum_support_entrypoint_products','test_maximum_support_nan_and_signed_zero_directions','test_singular_and_unused_reverse_replay',
                        'test_all_kernel_admission_and_products',
                        'test_all_support_policies','test_all_directionality_masks','test_unused_division_reverse_and_selected_forward',
                        'test_unvisited_singular_division_has_zero_adjoints','test_unwrapped_bounds_have_no_reverse_dependency',
