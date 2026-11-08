@@ -3,6 +3,7 @@
 #include "math/queryGeometry.h"
 #include "polyfit/native/csrc_polyfit/nt_polyfit_kernel.h"
 #include "util/directionality.h"
+#include "nt_sum_zero.h"
 #include <torch/headeronly/util/Half.h>
 #include <type_traits>
 namespace sph_native::frontend::sum {
@@ -14,7 +15,7 @@ template<class T,int D>struct Mask {
   T x[D];const T r=QueryGeometry<T,D>(a.qx+i*D,a.lo,a.hi,a.periodic).distance(a.rx+j*D,x);
   auto one=[&](T h){return polyfit::LiteralKernel<T,D>{x,r,h,a.kernel}.value();};
   T w;if(a.support==14||a.support==15)w=(one(a.qh[i])+one(a.rh[j]))/T(2);
-  else w=one(a.support==11?a.qh[i]:a.support==12?a.rh[j]:a.support==13?(a.qh[i]+a.rh[j])/T(2):a.qh[i]>a.rh[j]?a.qh[i]:a.rh[j]);
+  else w=one(a.support==11?a.qh[i]:a.support==12?a.rh[j]:a.support==13?(a.qh[i]+a.rh[j])/T(2):maximum_support(a.qh[i],a.rh[j]));
   w*=scale;if(A){T p=0;for(int c=0;c<D;++c)p+=B[i*D+c]*x[c];w=A[i]*(T(1)+p)*w;}
   return w>T(0);
  }
@@ -69,21 +70,7 @@ template<class T,int D>struct ZeroRows {
   const int count=reference?counts[owner]:a.counts[owner];const auto begin=reference?offsets[owner]:a.offsets[owner];
   for(int k=0;k<count;++k){const auto i=reference?queries[begin+k]:owner,j=reference?owner:a.neighbors[begin+k];
    if(!query_allowed(a.qkind[i],a.direction)||!reference_allowed(a.rkind[j],a.direction))continue;
-   T x[D],bx[D]={},bhi=0,bhj=0,bA=0,bB[D]={};const T r=QueryGeometry<T,D>(a.qx+i*D,a.lo,a.hi,a.periodic).distance(a.rx+j*D,x);
-   auto value=[&](T h){return polyfit::LiteralKernel<T,D>{x,r,h,a.kernel}.value();};
-   const T hi=a.qh[i],hj=a.rh[j];T w;
-   if(a.support==14||a.support==15)w=(value(hi)+value(hj))/T(2);
-   else w=value(a.support==11?hi:a.support==12?hj:a.support==13?(hi+hj)/T(2):hi>hj?hi:hj);
-   T bw=0;if(A){T p=0;for(int c=0;c<D;++c)p+=B[i*D+c]*x[c];p+=T(1);
-    const T bproduct=(w*scale)*T(0),bp=A[i]*bproduct;bA=p*bproduct;bw=(A[i]*p)*T(0);
-    for(int c=0;c<D;++c){bB[c]=x[c]*bp;bx[c]+=B[i*D+c]*bp;}}
-   bw*=scale;
-   auto one=[&](T h,T seed,T& bh){if(h==T(0)){bh+=T(NAN);for(int c=0;c<D;++c)bx[c]+=T(NAN);}
-    else polyfit::LiteralKernel<T,D>{x,r,h,a.kernel}.value_reverse(seed,bx,bh);};
-   if(a.support==14||a.support==15){one(hj,bw/T(2),bhj);one(hi,bw/T(2),bhi);}
-   else if(a.support==11)one(hi,bw,bhi);else if(a.support==12)one(hj,bw,bhj);
-   else if(a.support==13){T bh=0;one((hi+hj)/T(2),bw,bh);bhi=bhj=bh/T(2);}
-   else if(hi>hj)one(hi,bw,bhi);else one(hj,bw,bhj);
+   const auto result=kernel_zero<T,D>(a,A,B,scale,i,j);const auto& x=result.x;const auto& bx=result.bx;const auto& bB=result.bB;const T bhi=result.bhi,bhj=result.bhj,bA=result.bA;
    if(reference){bars[3][j]+=bhj;for(int c=0;c<D;++c)bars[1][j*D+c]-=bx[c];}
    else{bars[2][i]+=bhi;bars[5][i]+=bA;
     for(int c=0;c<D;++c){bars[0][i*D+c]+=bx[c];bars[6][i*D+c]+=bB[c];

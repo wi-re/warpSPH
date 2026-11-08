@@ -10,6 +10,10 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'surface_dilate': ['tests/test_nativeSurfaceDilateAD.py','tests/test_nativeSurfaceDilateSimulation.py',
+        'tests/test_nativeSurfaceOperators.py::test_surface_family_warp_parity',
+        'tests/test_nativeSurfaceOperators.py::test_owned_surface_global_self_and_extras',
+        'tests/test_nativeSurfaceOperators.py::test_dense_cover_cone_dilation_and_nearest_winners'],
     'sum_volume': ['tests/test_nativeSumVolumeReplay.py',
         'tests/test_nativeSumContract.py::test_shared_roles_fields_and_geometry_only_native_dual',
         'tests/test_nativeSumContract.py::test_complete_native_tangent_reverse_actual_gradcheck',
@@ -112,7 +116,9 @@ CORE['crk_density'].append('tests/native/torch/test_crk_density_pipeline_contrac
 
 # Keep small regressions for defects found during qualification in every routine.
 # Large Cartesian boundary campaigns (for example sum) still use the cover.
-ROUTINE_REGRESSIONS = {'test_unused_division_reverse_and_selected_forward',
+ROUTINE_REGRESSIONS = {'test_maximum_support_nan_and_signed_zero_directions','test_singular_and_unused_reverse_replay',
+                       'test_all_kernel_admission_and_products',
+                       'test_all_support_policies','test_all_directionality_masks','test_unused_division_reverse_and_selected_forward',
                        'test_unvisited_singular_division_has_zero_adjoints','test_unwrapped_bounds_have_no_reverse_dependency',
                        'test_unwrapped_nan_bound_directions_leave_jvp_unchanged',
                        'test_wrapped_primal_reverse_and_forward_bounds_products','test_zero_cover_singular_and_unused_gradient_replay','test_first_winner_masks_sentinel_and_boundary_reverse','test_boundary_floor_and_nonfinite_reverse','test_boundaries_zero_and_singular_arithmetic',

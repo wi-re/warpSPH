@@ -82,7 +82,6 @@ def test_actual_reverse_forward_gradcheck_without_explicit_volumes():
     assert torch.autograd.gradcheck(lambda *x:run(x),v,fast_mode=True,check_forward_ad=True)
 
 
-@pytest.mark.gpu
 def test_unused_volume_reverse_capture(capture_without_device_gc):
     q,r,a,v,run=case('zero_density')
     if v[0].device.type!='cuda':pytest.skip('CUDA capture contract')
