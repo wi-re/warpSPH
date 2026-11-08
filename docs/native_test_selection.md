@@ -675,3 +675,21 @@ stage overhead8-10% FP64/3-4% FP32 is recorded, with no throughput claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-surfacepressure-python-r1.sh scripts/testing/native_checks.py --owner surface_pressure --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-surfacepressure-python-r1-cpu.sh scripts/testing/native_checks.py --owner surface_pressure --tier routine -q
 ```
+
+Alpha (`--owner alpha`) collects46 routine /149 owner /149 exhaustive cases;
+exhaustive command only collected. Exact disjoint receipts qualify CPU64 147+2
+capture skips/CPU32 141+8, CUDA64 149/CUDA32 143+6. Six actual FP64 numerical
+reverse/forward gradchecks/device, all15 laws, six supports,15 masks,45 kernel
+boundaries, static zero-adjoint replay, individual inputs/directions, two CSR
+CUDA captures/precision and three accepted opt-in Band DFSPH A/B steps/context
+pass. Supplied/implicit grid guards retain inherited CSR scope. Archive
+`native-frontend-alpha-ad-20261108-r1` preserves original wrong-shape test seeds,
+corrected reruns, GPU64 extra18 passing Cartesian primal checks, exact owner
+filters, sources, four compiled libraries and timings. Global tolerances unchanged;
+no numerical exception or unchanged core sweep. Tiny simulations stream progress
+and omit video; cold starts prevent throughput claims.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-alpha-python-r2.sh scripts/testing/native_checks.py --owner alpha --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-alpha-python-r2-cpu.sh scripts/testing/native_checks.py --owner alpha --tier routine -q
+```

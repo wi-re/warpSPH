@@ -2661,3 +2661,55 @@ wall costs; no throughput improvement claim. Ordinary first-order reverse and
 classic native JVP only; no higher/general functional/vmap, shared row-chunk or
 solver-AD claim. No numerical-model default or core source changed. Continue the
 authorized dependency queue.
+
+## Active operator checkpoint — alpha moments complete in CSR scope, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through shifting and pressure forces | Complete in inherited scope | Earlier evidence retained; core4be1b3c unchanged. |
+| Incompressible alpha moment | Complete in inherited CSR/owned scope | Frontend9aa0661.149 owner checks/context: CPU64 147+2 skips, CPU32 141+8; CUDA64 149, CUDA32 143+6. |
+| Reverse and native JVP | Complete in CSR scope | Two-pass reverse of the row-squared gradient sum; static reaction zero-adjoint replay preserved, discarded static tangent omitted. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device, independent Wendland equations, two CSR CUDA captures/precision, three accepted opt-in Band DFSPH A/B steps/context. |
+| Matrix and selection | Complete |46 routine /149 owner /149 exhaustive collected only;95 logical rows,12 frontend missing AD rows, zero partial AD rows; core zero partial. Native alpha primal remains partial for its explicit grid restriction. |
+| Incompressible wall moment | **NEXT** | Close primal/scalar and weighted reverse/native JVP, then projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-alpha-ad-20261108-r1`.
+All15 laws, six supports,15 direction masks,45 kernel origin/near-origin/cutoff
+interactions, separate/alias areas and masses, corrected and uncorrected gradients,
+renormalization, static-fluid reaction predicates, zero/NaN masses/areas, empty/
+excluded rows, individual inputs/directions, sparse CSR widths/strides/duplicates/
+determinism/topology, owned corrected rows, periodic bounds and normalization pass.
+Densities, correction volumes, grad-h and the legacy includeBoundaryReaction flag
+remain unused, matching Warp. The static reaction arithmetic is still evaluated,
+including its zero-adjoint nonfinite paths. Native ordinary JVP follows only the
+selected map. Two scalar-output determinism fixtures initially used vector seeds;
+correct seeds rerun successfully, with original failures retained. No numerical
+failure or tolerance exception; global4e-5 FP32 /5e-10 FP64 unchanged.
+
+Explicit native CSR/owned-row scope is retained. Warp's grid path squares each
+cell's sum before accumulating; substituting a global square would change the
+formula. Supplied compact grids and implicit search remain rejected. Native
+primal stays partial in the inventory; reverse/JVP qualify the supported CSR
+scope. No grid-policy expansion, shared row-chunk AD, higher/general functional/
+vmap or solver-AD claim. No numerical-model default or core source changed.
+
+The tiny production fixture selects the existing experimental Band DFSPH option
+and observes actual alpha dispatch through three accepted steps. Final states
+agree; this is dispatch/parity evidence, not model adoption. Progress is streamed,
+video omitted. Wall seconds Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| CPU64 |4.314/1.778 |112.60/111.49 |
+| CPU32 |3.757/1.774 |115.09/113.37 |
+| CUDA64 |24.142/.105 |9.11/7.17 |
+| CUDA32 |.469/.073 |6.91/4.35 |
+
+Cold compilation/setup and first control steps bias wall/short-stage comparisons;
+no throughput improvement claim. Fresh caches preceded each C++ revision;
+the small row tape and pair trace are bounded independently of neighbor count.
+Four compiled libraries, original prototype and exact disjoint receipt unions are
+archived. GPU64 additionally passed18 inherited Cartesian primal checks, retained
+raw and audited out of the149-case owner manifest to avoid repeating unchanged
+wall coverage. Earlier surface-pressure libraries remain identical. Continue the
+authorized dependency queue.

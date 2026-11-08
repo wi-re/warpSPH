@@ -12459,6 +12459,136 @@
           "scope": "Two three-step accepted delta-SPH A/Bs/context, pressure-gradient renormalization off/on, production RHS observed and final states agree. No solver derivative claim."
         }
       ]
+    },
+    {
+      "id": "frontend.incompressible.alpha",
+      "repository": "frontend",
+      "category": "Incompressible moments",
+      "name": "Alpha row moment",
+      "patterns": [
+        "modules/incompressible/wp_alpha.py"
+      ],
+      "native_sources": [
+        "modules/incompressible/native/nt_moments.py",
+        "modules/incompressible/native/nt_alpha.py",
+        "modules/incompressible/native/nt_alpha_ad.py",
+        "modules/incompressible/native/csrc_alpha/nt_alpha.h"
+      ],
+      "support": {
+        "warp": {
+          "primal": "native",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "unsupported"
+        },
+        "cpp": {
+          "primal": "partial",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        },
+        "cuda": {
+          "primal": "partial",
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
+        }
+      },
+      "higher": "First-order ordinary reverse and native classic JVP on explicit CSR/owned rows. Legacy per-cell squared-sum grids stay unsupported; no shared row-chunk AD or higher products.",
+      "notes": "First-order native alpha on the inherited explicit-CSR/owned-row scope; implicit or supplied compact grids remain explicitly rejected because Warp squares the sum separately for each grid cell. Native two-pass reverse reconstructs the row gradient sum and fluid reaction before distributing their bars. Every admitted pair computes the static reaction expression, including its zero-adjoint singular replay; the native JVP omits the discarded static reaction tangent. Scalar saved-quotient and grouped custom-gradient pullbacks retain literal arithmetic. All15 laws, six support policies,15 direction predicates,45 origin/near-origin/cutoff interactions, corrected/renormalized and uncorrected gradients, separate/aliased areas and masses, unused densities/volumes/gradH, legacy ignored includeBoundaryReaction flag, zero/NaN masses and areas, static dead replay, empty/excluded rows, individual input masks/directions, sparse widths/strides/duplicates/determinism/topology, periodic bounds, normalization, owned corrected rows and explicit grid guards qualify. Six actual FP64 numerical reverse/forward gradchecks per device, independent Wendland equations and two CSR CUDA captures/precision pass. Three accepted opt-in Band DFSPH A/B steps/context agree in final states.46 routine/149 owner/149 exhaustive collected only. Global4e-5 FP32/5e-10 FP64 unchanged. Two test-only scalar seed-shape failures were rerun and original receipts retained; no failed numerical contract or tolerance exception. GPU64 raw167 passing cases includes18 additional old Cartesian primal checks, audited out of the exact149-case owner union. No model default, core source, grid-policy expansion, solver AD, higher/general functional/vmap or shared row-chunk AD claim.",
+      "evidence": [
+        {
+          "tier": "toy",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeAlphaAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeAlphaAD.py::test_support_modes",
+            "frontend:tests/test_nativeAlphaAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeAlphaAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeAlphaAD.py::test_admission_singular_masses_and_static_dead_replay",
+            "frontend:tests/test_nativeAlphaAD.py::test_legacy_boundary_reaction_flag_is_ignored",
+            "frontend:tests/test_nativeAlphaAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeAlphaAD.py::test_direct_owned_corrections_masses_and_areas"
+          ],
+          "scope": "149 exact owner checks/context; CPU64 147+2 capture skips/CPU32 141+8, CUDA64 149/CUDA32 143+6. Independent equations, strict scalar/weighted products and static zero-adjoint replay."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeAlphaAD.py::test_scalar_weighted_reverse_jvp_aliases",
+            "frontend:tests/test_nativeAlphaAD.py::test_support_modes",
+            "frontend:tests/test_nativeAlphaAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeAlphaAD.py::test_single_input_reverse_and_native_direction",
+            "frontend:tests/test_nativeAlphaAD.py::test_admission_singular_masses_and_static_dead_replay",
+            "frontend:tests/test_nativeAlphaAD.py::test_direct_owned_corrections_masses_and_areas"
+          ],
+          "scope": "Classic native first-order JVP, individual directions, static-reaction tangent omission and reverse duality."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "require_precision": "float64",
+          "tests": [
+            "frontend:tests/test_nativeAlphaAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual numerical reverse/forward gradchecks/device, dimensions1/2/3, corrected/uncorrected."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeAlphaAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Two fixed-CSR CUDA captures/precision, dimensions2/3, replay after geometry mutation."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "primal"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeAlphaSimulation.py::test_native_alpha_accepted_band_dfsph_steps"
+          ],
+          "scope": "Three accepted opt-in experimental Band DFSPH A/B steps/context, production alpha dispatch observed, final states agree. Tiny progress-streamed fixture omits video; no solver derivative or model-adoption claim."
+        }
+      ]
     }
   ]
 }
