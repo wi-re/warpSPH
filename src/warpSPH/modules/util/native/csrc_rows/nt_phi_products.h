@@ -20,7 +20,7 @@ template<class T,int D,class Source,bool Reverse>struct PhiRow{
    S phi(1);
    if(policy!=1){T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],ji[D*D],jj[D*D];
     for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);
-     if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];}
+     if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];}
     for(int d=0;d<D*D;++d){ji[d]=leaf(jacobian[(i+row_start)*D*D+d],OUTPUT+JACOBIAN,(i+row_start)*D*D+d);jj[d]=leaf(jacobian[j*D*D+d],OUTPUT+JACOBIAN,j*D*D+d);}
     phi=reconstruction::pair_phi<S,D>(ji,jj,dx,leaf(a.qh[i],QH,i),leaf(a.rh[j],RH,j),S(crit),S(fold),limiter);
    }

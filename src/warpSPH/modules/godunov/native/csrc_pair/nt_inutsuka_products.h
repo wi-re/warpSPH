@@ -16,7 +16,7 @@ template<class T,int D,class Source,int Product>struct InutsukaRow{
   auto leaf=[&](T z,int k,int64_t at)->S{if constexpr(Product==0)return z;else return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at)->S{return leaf(f[k][at],OUTPUT+k,at);};
   T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],r2(0);
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];r2+=dx[d]*dx[d];}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];r2+=dx[d]*dx[d];}
   auto load=[&](int64_t at,bool ref){InutsukaParticle<S,D> q{};q.h=leaf(ref?a.rh[at]:a.qh[at],ref?sph_native::RH:sph_native::QH,at);q.mass=ref?leaf(a.mass[at],MASS,at):S(0);q.rho=field(ref?RRHO:QRHO,at);q.pressure=field(ref?RP:QP,at);q.gaussian_h=field(ref?RH:QH,at);
    for(int d=0;d<D;++d){q.velocity[d]=field(ref?RVEL:QVEL,at*D+d);q.grad_rho[d]=field(ref?RGRHO:QGRHO,at*D+d);if(!ref&&p.centred&&p.half_dt>0)q.acceleration[d]=field(QACC,at*D+d);}
    if(p.order>=2){for(int d=0;d<D*D;++d)q.jacobian[d]=field(ref?RJ:QJ,at*D*D+d);for(int d=0;d<2*D;++d)q.grad[d]=field(ref?RG:QG,at*2*D+d);}return q;};

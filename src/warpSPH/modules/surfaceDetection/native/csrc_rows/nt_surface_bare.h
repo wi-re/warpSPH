@@ -30,7 +30,7 @@ template<class T,int D,class Source,int Product>struct BareRow{
   using Trace=BareTrace<T>;using Storage=std::conditional_t<Reverse,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Reverse)trace=&storage;using S=pesph_sums::Scalar<T,Reverse,1024>;
   auto leaf=[&](T z,int k,int64_t at){return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   T raw[D];const T r=distance(i,j,raw);S dx[D],squared(0);T r2(0);
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];r2+=warp_compat::rounded_scalar_term(raw[d]*raw[d]);}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];r2+=warp_compat::rounded_scalar_term(raw[d]*raw[d]);}
   squared.v=r2;const S radius=pair_ad::sqrt(static_cast<typename S::Base>(squared));const S hi=leaf(a.qh[i],QH,i),hj=leaf(a.rh[j],RH,j);S den=radius+S(T(1e-14))*hi;den.v=r+warp_compat::rounded_scalar_term(T(1e-14)*a.qh[i]);
   if constexpr(Reverse){
    // The reference computes an unused corrected gradient in BOTH passes.

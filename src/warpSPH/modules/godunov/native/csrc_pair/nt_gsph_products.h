@@ -21,7 +21,7 @@ template<class T,int D,class Source,bool Reverse>struct GsphRow{
     for(int d=0;d<D;++d){q.velocity[d]=field(ref?RVEL:QVEL,at*D+d);if(!ref&&p.centred&&p.half_dt>0)q.acceleration[d]=field(QACC,at*D+d);}
     if(p.order>=2){for(int d=0;d<D*D;++d)q.jacobian[d]=field(ref?RJ:QJ,at*D*D+d);if(p.reconstruct)for(int d=0;d<2*D;++d)q.grad[d]=field(ref?RG:QG,at*2*D+d);}return q;};
    T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],squared(0);
-   for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
+   for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
    auto gradient=[&](const S (&delta)[D],S radius,S h,S (&out)[D]){
     T d[D],g[D]={},raw_w=0,raw_g[D]={},wx[D]={},wh=0,gx[D*D]={},gh[D]={};for(int c=0;c<D;++c)d[c]=delta[c].v;
     const T norm=T(p.normalization);gsph_gradient<T,D>(d,radius.v,h.v,a.kernel,norm,g);

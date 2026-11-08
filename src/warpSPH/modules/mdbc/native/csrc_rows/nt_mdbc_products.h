@@ -19,7 +19,7 @@ template<class T,int D,class Source>struct ProductRow {
   auto leaf=[&](T value,int slot,int64_t at){return S::leaf(value,tangent(slot,at),&trace,slot,at,Reverse?bool(mask&(int64_t(1)<<slot)):bool(tangents[slot]));};
   const auto& a=op.a;T dx[D];warp_compat::displacement(a,i,j,dx);S x[D],normal[D],length2(0),vn(0),distance(0);
   for(int d=0;d<D;++d){x[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);
-   if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-dx[d])/(a.hi[d]-a.lo[d]));x[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}x[d].v=dx[d];
+   if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-dx[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))x[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}x[d].v=dx[d];
    normal[d]=leaf(op.f[OFFSET][j*D+d],OUTPUT+OFFSET,j*D+d);length2+=normal[d]*normal[d];}
   const S length=pair_ad::sqrt(length2)+S(T(1e-12));
   for(int d=0;d<D;++d){normal[d]=explicit_ad::matrix_divide(-normal[d],length);distance+=x[d]*normal[d];vn+=(leaf(op.f[QVEL][i*D+d],OUTPUT+QVEL,i*D+d)-leaf(op.f[RVEL][j*D+d],OUTPUT+RVEL,j*D+d))*normal[d];}

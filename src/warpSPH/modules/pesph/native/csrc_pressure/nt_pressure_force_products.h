@@ -27,11 +27,11 @@ template<class T,int D,class Source,int Product>struct Row{
    for(int d=0;d<D;++d){const T velocity=f[1][i*D+d]-f[2][j*D+d];dot+=velocity*gi[d];ba[d]=-(bars[0]?bars[0][i*D+d]:T(0));bgi[d]=velocity*dot_bar;bgj[d]=right.v*ba[d];add(OUTPUT+1,i*D+d,gi[d]*dot_bar);add(OUTPUT+2,j*D+d,-gi[d]*dot_bar);}
    left_bar=dot*bw;T acc_left(0);for(int d=0;d<D;++d){acc_left+=gi[d]*ba[d];right_bar+=gj[d]*ba[d];bgi[d]+=left.v*ba[d];}left_bar+=acc_left;
    left.seed(left_bar);right.seed(right_bar);trace->reverse();for(int k=0;k<trace->inputs;++k){auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}
-   auto scatter=[&](int d,T z){add(QX,i*D+d,z);add(RX,j*D+d,-z);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-x[d])/(a.hi[d]-a.lo[d]));add(LO,d,winding*z);add(HI,d,-winding*z);}};
+   auto scatter=[&](int d,T z){add(QX,i*D+d,z);add(RX,j*D+d,-z);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-x[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0)){add(LO,d,winding*z);add(HI,d,-winding*z);}}};
    add(RH,j,gradient_reverse<T,D>(x,r,a.rh[j],bgj,a.kernel,a.support,normalization,scatter));add(QH,i,gradient_reverse<T,D>(x,r,a.qh[i],bgi,a.kernel,a.support,normalization,scatter));
   }else if constexpr(Product==0){T dot(0);for(int d=0;d<D;++d){value[d]=T(0)-(left*gi[d]+right*gj[d]);dot+=(f[1][i*D+d]-f[2][j*D+d])*gi[d];}value[D]=T(0)+left*dot;}
   else{
-   T direction[D],dgi[D],dgj[D];for(int d=0;d<D;++d){direction[d]=tangent(QX,i*D+d)-tangent(RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-x[d])/(a.hi[d]-a.lo[d]));direction[d]+=winding*(tangent(LO,d)-tangent(HI,d));}}
+   T direction[D],dgi[D],dgj[D];for(int d=0;d<D;++d){direction[d]=tangent(QX,i*D+d)-tangent(RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-x[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))direction[d]+=winding*(tangent(LO,d)-tangent(HI,d));}}
    gradient_tangent<T,D>(x,r,a.qh[i],direction,tangent(QH,i),a.kernel,a.support,normalization,dgi);gradient_tangent<T,D>(x,r,a.rh[j],direction,tangent(RH,j),a.kernel,a.support,normalization,dgj);
    const bool geometry=directions[QX]||directions[RX]||directions[QH]||directions[RH]||directions[LO]||directions[HI];S dot(0);
    for(int d=0;d<D;++d){const S g=S::leaf(gi[d],dgi[d],nullptr,0,0,geometry),h=S::leaf(gj[d],dgj[d],nullptr,0,0,geometry),velocity=field(1,i*D+d)-field(2,j*D+d);const S acceleration=S(0)-(left*g+right*h);value[d]=acceleration.d;dot+=velocity*g;}value[D]=(S(0)+left*dot).d;

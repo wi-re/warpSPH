@@ -22,7 +22,7 @@ template<class T,int D,class Source,int Product>struct CoverRow{
    else{
     using Trace=CoverTrace<T>;using Storage=std::conditional_t<Product==1,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Product==1)trace=&storage;using S=pair_ad::Number<T,Product==1,64>;
     auto leaf=[&](T value,int k,int64_t at){return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
-    S dx[D],squared(0);for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
+    S dx[D],squared(0);for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
     S radius=pair_ad::sqrt(squared);
     if constexpr(Product==1){
      // Warp vector/scalar adj_div groups the scalar pullback as dot(a,bar)/s^2.

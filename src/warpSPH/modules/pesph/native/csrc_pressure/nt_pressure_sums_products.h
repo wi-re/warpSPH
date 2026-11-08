@@ -18,7 +18,7 @@ template<class T,int D,class Source,int Product>struct Row{
   using S=std::conditional_t<Product==0,T,Scalar<T,Reverse,1024>>;
   auto leaf=[&](T z,int k,int64_t at)->S{if constexpr(Product==0)return z;else return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   T raw[D];const T r=warp_compat::displacement(a,i,j,raw);S dx[D];
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];}
   S radius(r);if constexpr(Product!=0){const T epsilon=sizeof(T)==4?T(1e-7):T(1e-15),den=r>epsilon?r:epsilon;T partial[D];for(int d=0;d<D;++d)partial[d]=raw[d]/den;radius=primitive(r,dx,partial);}
   const S h=leaf(a.qh[i],QH,i),weight=leaf(weights[j],OUTPUT+4,j),mass=leaf(a.mass[j],MASS,j);
   auto kernel=[&](S H,bool derivative)->S{const S q=radius/H;if(q>S(1))return S(0);const S C(sph_native::normalization<T,D>(a.kernel)),k=shape_0<S,D>(q,a.kernel);if(!derivative)return k*C/integer_power(H,D);const S dk=shape_1<S,D>(q,a.kernel);const S norm=-C/integer_power(H,D+2);const S bracket=S(D)*H*k+radius*dk;return norm*bracket;};

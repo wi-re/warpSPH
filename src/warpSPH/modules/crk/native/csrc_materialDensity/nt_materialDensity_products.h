@@ -43,7 +43,7 @@ template<class T,int D,class Sources,bool Reverse>struct ProductRow {
                 if(op.a.periodic[d]) {
                     const T length=op.a.hi[d]-op.a.lo[d],raw=op.a.qx[i*D+d]-op.a.rx[j*D+d];
                     const T winding=std::round((raw-p.dx[d])/length);
-                    contribute(LO,d,winding*dx_bar,tangent);contribute(HI,d,-winding*dx_bar,tangent);
+                    if(winding!=T(0)){contribute(LO,d,winding*dx_bar,tangent);contribute(HI,d,-winding*dx_bar,tangent);}
                 }
             }
         });

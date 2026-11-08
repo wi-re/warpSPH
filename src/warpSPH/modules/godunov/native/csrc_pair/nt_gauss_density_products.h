@@ -16,7 +16,7 @@ template<class T,int D,class Source,int Product>struct GaussianRow{
   auto leaf=[&](T z,int k,int64_t at)->S{if constexpr(Product==0)return z;else return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at)->S{return leaf(f[k][at],OUTPUT+k,at);};
   T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],r2(0);
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];r2+=dx[d]*dx[d];}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];r2+=dx[d]*dx[d];}
   const S hi=S(p.width)*field(QH,i),hj=S(p.width)*field(RH,j),mass=leaf(a.mass[j],MASS,j);
   using std::pow;using std::exp;
   auto weight=[&](S h)->S{return pow(S(3.141592653589793)*h*h,S(-.5)*S(D))*exp(-r2/(h*h));};

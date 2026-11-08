@@ -152,7 +152,7 @@ template<class T,int D,class Sources>struct ProductRow {
                         T direction_x=tangent(QX,i*D+c)-tangent(RX,j*D+c);
                         if(op.a.periodic[c]) {
                             const T winding=std::round((op.a.qx[i*D+c]-op.a.rx[j*D+c]-dx[c])/(op.a.hi[c]-op.a.lo[c]));
-                            direction_x+=winding*(tangent(LO,c)-tangent(HI,c));
+                            if(winding!=T(0))direction_x+=winding*(tangent(LO,c)-tangent(HI,c));
                         }
                         dot+=d.x[c]*direction_x;
                     }
@@ -168,7 +168,7 @@ template<class T,int D,class Sources>struct ProductRow {
                         add(QX,i*D+c,b*d.x[c]);add(RX,j*D+c,-b*d.x[c]);
                         if(op.a.periodic[c]) {
                             const T winding=std::round((op.a.qx[i*D+c]-op.a.rx[j*D+c]-dx[c])/(op.a.hi[c]-op.a.lo[c]));
-                            add(LO,c,b*d.x[c]*winding);add(HI,c,-b*d.x[c]*winding);
+                            if(winding!=T(0)){add(LO,c,b*d.x[c]*winding);add(HI,c,-b*d.x[c]*winding);}
                         }
                     }
                     if(p.coefficient_active&&k==1)for(int c=0;c<3;++c)add(OUTPUT+5,p.coefficient+c,b*d.c[c]);

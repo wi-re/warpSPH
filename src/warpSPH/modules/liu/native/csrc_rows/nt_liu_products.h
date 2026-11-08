@@ -16,7 +16,7 @@ template<class T,int D,class Source>struct ProductRow {
   auto leaf=[&](T v,int slot,int64_t at){return S::leaf(v,tangent(slot,at),&trace,slot,at,Reverse?bool(mask&(int64_t(1)<<slot)):bool(tangents[slot]));};
   const auto& a=op.a;T dx[D];const T r=warp_compat::displacement(a,i,j,dx);S x[D];
   for(int d=0;d<D;++d){x[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);
-   if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-dx[d])/(a.hi[d]-a.lo[d]));x[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}x[d].v=dx[d];}
+   if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-dx[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))x[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}x[d].v=dx[d];}
   const S h=leaf(a.rh[j],RH,j);S args[D+1];for(int d=0;d<D;++d)args[d]=x[d];args[D]=h;
   T w=0,g[D]={},wx[D]={},wh=0,gx[D*D]={},gh[D]={};
   warp_compat::force_derivatives<T,D>(dx,r,h.v,a.kernel,w,g,wx,wh,gx,gh);

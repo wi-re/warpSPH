@@ -24,7 +24,7 @@ template<class T,int D,class Source,int Product>struct NearestRow{
  SPH_HD void evaluate(int64_t i,int64_t j,T seed)const{
   using Trace=CoverTrace<T>;using Storage=std::conditional_t<Product==1,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Product==1)trace=&storage;using S=pair_ad::Number<T,Product==1,64>;
   auto leaf=[&](T value,int k,int64_t at){return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
-  T raw[D];warp_compat::displacement(a,i,j,raw);S squared(0);for(int d=0;d<D;++d){S dx=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx.v=raw[d];squared+=dx*dx;}
+  T raw[D];warp_compat::displacement(a,i,j,raw);S squared(0);for(int d=0;d<D;++d){S dx=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx.v=raw[d];squared+=dx*dx;}
   const S radius=pair_ad::sqrt(squared);
   if constexpr(Product==1){radius.seed(seed);trace->reverse();for(int k=0;k<trace->inputs;++k){auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}}
   else outputs[0][i]=radius.d;

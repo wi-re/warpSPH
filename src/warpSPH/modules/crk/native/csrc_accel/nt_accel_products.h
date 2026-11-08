@@ -52,9 +52,11 @@ template<class T,int D,bool Reverse>struct ProductFields {
                 const T length=base.geometry.hi[d]-base.geometry.lo[d],delta=q[d].v-r[d].v;
                 const T wrapped=minimum_image_delta(delta,length);
                 const T winding=std::round((delta-wrapped)/length);
-                const S inputs[4]={q[d],r[d],read(LO,d),read(HI,d)};
-                const T partial[4]={T(1),T(-1),winding,-winding};
-                dx[d]=ad::primitive(wrapped,inputs,partial);
+                if(winding!=T(0)) {
+                    const S inputs[4]={q[d],r[d],read(LO,d),read(HI,d)};
+                    const T partial[4]={T(1),T(-1),winding,-winding};
+                    dx[d]=ad::primitive(wrapped,inputs,partial);
+                } else dx[d].v=wrapped;
             }
             squared+=dx[d]*dx[d];
         }

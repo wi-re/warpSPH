@@ -22,7 +22,7 @@ template<class T,int D,class Source,int Product>struct EntropyRow{
   using S=std::conditional_t<Product==0,T,pair_ad::Number<T,true,768>>;
   auto leaf=[&](T value,int k,int64_t at)->S{if constexpr(Product==0)return value;else return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at){return leaf(f[k][at],OUTPUT+k,at);};
-  S dx[D],squared(0);for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];squared+=dx[d]*dx[d];}
+  S dx[D],squared(0);for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];squared+=dx[d]*dx[d];}
   using std::sqrt;const S radius=sqrt(squared),hi=leaf(a.qh[i],QH,i),hj=leaf(a.rh[j],RH,j);
   auto load=[&](int64_t at,bool ref){EntropyParticle<S,D> q{};q.rho=field(ref?RRHO:QRHO,at);q.mass=ref?leaf(a.mass[at],MASS,at):S(0);q.sound=field(ref?RCS:QCS,at);q.alpha=field(ref?RALPHA:QALPHA,at);q.pressure=field(ref?RP:QP,at);q.entropy=field(ref?RENT:QENT,at);for(int d=0;d<D;++d)q.velocity[d]=field(ref?RVEL:QVEL,at*D+d);return q;};
   auto one_gradient=[&](const S (&delta)[D],S h,S (&g)[D]){

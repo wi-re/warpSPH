@@ -48,7 +48,7 @@ template<class T,int D,class Source,int Product>struct SignalRow{
   auto leaf=[&](T value,int k,int64_t at){return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Product==1?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at){return f[k]?leaf(f[k][at],OUTPUT+k,at):S(1);};
   T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],velocity[D],squared(0);
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}dx[d].v=raw[d];squared+=dx[d]*dx[d];}
   const S radius=pair_ad::sqrt(squared);S value(0);
   {for(int d=0;d<D;++d)velocity[d]=field(QVEL,i*D+d)-field(RVEL,j*D+d);value=signal_value(dx,velocity,radius,leaf(a.qh[i],QH,i),field(QCS,i),field(RCS,j),mode);}
   if constexpr(Product==1){value.seed(seed);trace->reverse();for(int k=0;k<trace->inputs;++k){auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}}
