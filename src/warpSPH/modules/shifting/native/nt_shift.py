@@ -37,7 +37,28 @@ def _launch(ctx,e,mode):
     return build().shifting(inputs,fields,values,flags,ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value)
 
 
-def _raw(ctx,e):return _launch(ctx,e,0)
+def _raw(ctx,e):
+    from .nt_raw_ad import Options,apply
+    from ....native._grid import borrow_grid
+    from warpSPHCore import AdjacencyList
+    from warpSPHCore.native._topology import CSRTopology
+    from warpSPHCore.native._options import normalization_factor
+    from ...adaptiveSupport.native.nt_support import _unused_gradients
+    q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
+    crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
+    fields=[q.densities,r.densities,*(getattr(crk,k) if crk is not None else None for k in ('A','B','gradA','gradB'))]
+    check_execution(*fields,r.masses,allow_reverse=True,allow_forward=True)
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=True,allow_forward=True)
+    adjacency=ctx.adjacency
+    if adjacency is None:
+        from warpSPHCore.radiusSearch import buildCompactHashMap
+        with torch.no_grad():adjacency=buildCompactHashMap(q.positions.detach(),r.positions.detach(),q.supports.detach(),r.supports.detach(),ctx.domain.periodic,ctx.domain,mode=ctx.properties.supportMode)
+    grid,width,radius=borrow_grid(adjacency,allow_reverse=True,allow_forward=True)
+    a=None if grid else prepare_adjacency(q,r,ctx.domain,ctx.properties,adjacency)
+    inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets if a is not None else None,a.numNeighbors if a is not None else None,a.paddedJ if a is not None else None,None,None,None,None]
+    options=Options(ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value,float(e['R']),int(e['n']),float(e['W0']),normalization_factor(ctx.properties,ctx.domain.dim),int(e.get('rowStart',0)),width,radius,len(grid),CSRTopology(a) if isinstance(a,AdjacencyList) else None)
+    result=apply(options,inputs,fields,grid)
+    return _unused_gradients(result,(q,r,c),used=(*inputs,*fields))
 def _sample(ctx,e):return _launch(ctx,e,1)
 def _velocity(ctx,e):
     from .nt_velocity_ad import Options,apply
