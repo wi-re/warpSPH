@@ -1,30 +1,98 @@
-## Current port scope — 8 November 2026
+# Native frontend port — active plan
 
-**Complete in the currently requested scope.** User direction: skip all ACSPH
-for now. This includes generic JST switch/residual and dynGPUSPH debugging and
-feature-matching wrappers. Their existing implementations and limitations remain
-unchanged. The unfinished experiments are archived as unqualified and removed
-from production sources/tests; no ACSPH AD completion is claimed.
+Index: [PLANS.md](PLANS.md). Updated 8 November 2026.
+Fresh-session instructions: [NATIVE_FRONTEND_PORT_HANDOFF.md](NATIVE_FRONTEND_PORT_HANDOFF.md).
 
-| Phase / operator | State | Result / next action |
+## Active objective — complete native simulation execution
+
+User-approved order (8 November): return to the original general native port,
+then make Warp optional for native runs, then add meshless AD and solve-level
+adjoints. The completed operator AD checkpoint closes the agreed differentiable
+operator scope; it does **not** complete the whole simulation port or establish
+universal AD support. All ACSPH, including generic JST/residual and dynGPUSPH
+wrappers, remains deferred.
+
+The target is complete supported non-ACSPH simulations with native numerical and
+search kernels plus Torch orchestration, followed by a native installation that
+can execute without importing or installing Warp. Keep Warp available as the
+optional reference backend. Preserve equations, methods, public results,
+integrator semantics, neighbor/particle identities and existing defaults.
+
+| Phase | State | Deliverable / completion gate |
 | --- | --- | --- |
-| Foundations | Complete |13/13; zero native core partial AD rows. |
-| Frontend families through all seven projection maps | Complete in inherited scope | Qualified source, numerical checks and consumer evidence retained. |
-| All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Four missing native AD rows remain visible, outside current required work. |
-| Required remaining native AD gaps | **0** | No next operator in the current queue; do not start ACSPH until requested. |
+| Operator primal and AD contracts | Complete in inherited scope | Foundations 13/13; first-order products through all seven projection maps. Zero required missing AD rows; four ACSPH rows deferred. Existing unsupported/Torch/partial contracts remain explicit. |
+| N0: whole-run dependency and execution audit | **NEXT** | Inventory supported solver/configuration routes and their setup, initialization, search/rebuild, boundary, accepted-step, diagnostic/output, graph and restart paths. Classify actual Warp kernels separately from host imports/types/decorators. Establish a small guarded whole-run baseline and fix its first bounded blocker. |
+| N1: native computation through complete runs | Pending | Close one supported route at a time with native frontend/core/search selection. Reject unexpected Warp launches throughout the run, including warmup, rebuild and restart; check accepted state, physics/invariants and relevant eager/graph/chunk behavior. Expand across SPH and meshless solver families and existing supported boundary modes. |
+| N2: optional Warp runtime | Pending after N1 establishes a baseline | Separate native imports/types/specs, bootstrap, runner, stream/graph, diagnostics and optional visualization integrations from Warp. Native import and execution succeed with a fresh-process import blocker; explicitly selected Warp reference routes still work. |
+| N3: installation and final stack qualification | Pending | Build/install supported CPU and CUDA native configurations in isolated environments without Warp; complete representative runs, rebuild, checkpoint/restart and applicable graph/output checks. Record the supported configuration matrix, actual dispatch, source/library pins and measured costs. |
+| Meshless AD | Later, separate capability work | Geometry/closure → reconstruction/fluxes → rates → accepted-step differentiation, initially on fixed neighbor topology. Use independent/Torch references and operator-sized closeouts. |
+| Linear solve AD | Later, separate capability work | Prefer a differentiable solve boundary for converged solves, using transpose actions/solves and operator-parameter products; retain inference workspaces internally. Fixed-iteration differentiation is a distinct replay/unrolling contract. |
+| All ACSPH / dynGPUSPH wrappers | **Deferred by user** | Existing capabilities and limitations retained; do not resume abandoned prototypes. |
 
-The matrix preserves95 logical rows and all existing capability cells. It now
-separates0 required native AD gaps from4 deferred gaps rather than labeling the
-deferred work complete. Historical NEXT entries below are superseded by this
-scope decision. Inherited alpha CSR/grid restrictions, manual implicit-pair and
-Wadsley derivative limitations, earlier narrow precision qualifications, higher/
-general functional/vmap restrictions and shared row-chunk/solver-AD limits remain
-as documented. No model/default change, merge, deployment or new remote run.
+### Start with a bounded, useful increment
 
-Latest qualified operator source: frontend23c1e28 (sampled gravity), with its
-ledger at be9101b; core4be1b3c unchanged. Abandoned evidence:
-`native-frontend-dyngpu-deferred-20261108-r1` and
-`native-frontend-acsph-deferred-20261108-r1`. Neither is a qualification receipt.
+Start from the existing periodic delta/delta+/plain-DFSPH native-neighborhood
+controls. They reject Warp launches **inside the RHS only**, not throughout
+initialization, diagnostics, output and restart. Select one short stable periodic
+case as the first whole-run gate, audit every phase and add launch rejection
+before setup. Then repair the first actual blocker and close that route; do not
+spend the new session solely enumerating imports or rerunning all old owners.
+
+Grow coverage by dependency: stable periodic SPH baseline; sampled/analytic
+boundaries and incompressible projection; compressible/corrected/adaptive-support
+SPH; Godunov/PESPH and MFM/MFV consumers, reusing existing accepted-step fixtures.
+Choose the next route from the observed dependency map, rather than assuming
+that an operator row certifies its entire family. Track supported and unsupported
+configurations explicitly. The known divergent default IISPH relaxation stress
+is a shared numerical limitation, not a reason to change solver tolerances or a
+passing native qualification. Long historical scene matrices are not the first
+iteration gate.
+
+### Acceptance and evidence
+
+* Keep kernel-launch freedom, Warp-import freedom and no-Warp installation as
+  three distinct claims. A blocked import must fail clearly; do not satisfy it
+  with a fake Warp module or silent fallback. A quiet timestep does not qualify
+  setup, boundaries, plots or restart.
+* For N1, guard all used launch mechanisms (including recorded commands and
+  capture-time launches). Account for graph replay whose launches were captured
+  earlier. Use native-dispatch observations as well as absence of Warp launches.
+* Keep targeted CPU/CUDA FP32/FP64 checks for changed routes, frozen/rebuilt lists,
+  supported CSR/owned chunks, graphs and restart. Reuse unchanged qualified
+  operator evidence; collect tests before selecting a bounded routine. Broaden
+  testing only for changed shared dependencies or explicit release gates.
+* Preserve focused operator tolerances (global FP32 4e-5 / FP64 5e-10 unless a
+  previously documented narrow qualification applies). Full trajectories follow
+  [the existing acceptance policy](docs/native_backend_acceptance.md): compare
+  matched physical inputs, clocks, invariants and case metrics; do not demand
+  bitwise long trajectories or conceal unexplained material differences.
+* Keep accepted-step semantics, non-default streams, stored state/history and
+  checkpoint ownership intact. Record wall time and ms/step using uninstrumented
+  controls; audit/profiler overhead is not performance evidence.
+* Every checkpoint updates this phase table, PLANS.md and the handoff in the same
+  session, names **NEXT**, and retains commands, exact selections, failures,
+  source/library hashes and a fresh immutable evidence receipt.
+
+### Boundaries on this stage
+
+Do not add meshless derivatives, workspace-recursion adjoints, higher/general
+functional/vmap or shared row-chunk/solver AD as incidental cleanup. For future
+solve-level AD, define convergence/error, transpose, boundary/nullspace/gauge and
+parameter-gradient contracts first; a converged-system adjoint is not the
+derivative of an arbitrarily truncated solver. Do not switch numerical/backend
+defaults, merge/publish/deploy, resume remote runs or launch distributed scaling
+as part of this continuation. Preserve the user-selected worktree and unrelated
+main-checkout changes. Detailed formulation/stability research remains separate.
+
+The operator capability matrix remains 95 logical rows with 0 required native AD
+gaps and 4 deferred gaps. This count describes operators and is **not** a whole-
+stack completion metric. Inherited alpha CSR/grid, meshless/manual implicit-pair,
+workspace/diagnostic and other documented derivative limits remain in force.
+
+## Completed operator checkpoint and historical decisions
+
+The dated entries below retain prior evidence. Their old NEXT instructions are
+superseded by the active N0–N3 sequence above.
 
 ## Active operator checkpoint — projection sampled gravity complete, 8 November 2026
 

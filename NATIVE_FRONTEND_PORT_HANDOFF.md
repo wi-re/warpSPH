@@ -1,35 +1,191 @@
 # Native frontend port: fresh-session handoff
 
-Updated 8 November 2026. Start here, then consult the detailed
-[port plan](NATIVE_FRONTEND_PORT_PLAN.md) and [plan index](PLANS.md).
+Updated 8 November 2026. Active plan: [NATIVE_FRONTEND_PORT_PLAN.md](NATIVE_FRONTEND_PORT_PLAN.md).
+Index: [PLANS.md](PLANS.md). This section supersedes all older NEXT entries below.
 
-## Current port scope — 8 November 2026
+## Objective and first action
 
-**Complete in the currently requested scope.** User direction: skip all ACSPH
-for now. This includes generic JST switch/residual and dynGPUSPH debugging and
-feature-matching wrappers. Their existing implementations and limitations remain
-unchanged. The unfinished experiments are archived as unqualified and removed
-from production sources/tests; no ACSPH AD completion is claimed.
+Continue the original general native port toward complete non-ACSPH simulation
+execution. First eliminate Warp computation across complete supported runs;
+then separate the native runtime from Warp imports and qualify installation
+without Warp. Preserve Warp as the optional reference backend. Meshless AD and
+solve-level adjoints come later; **all ACSPH and dynGPUSPH wrappers stay deferred**.
 
-| Phase / operator | State | Result / next action |
+**NEXT: N0.** Audit one short stable periodic native simulation from before
+initialization through final output, rather than only its RHS. Extend the
+existing no-Warp-launch guard to the whole run, identify the first actual
+blocker and implement/qualify that bounded repair. Continue into N1; do not end
+at an inventory if a repair is possible. Native numerical kernels and Torch
+orchestration are acceptable. No claim of an all-C++ controller is intended.
+
+| Phase | Current state | Exit gate |
 | --- | --- | --- |
-| Foundations | Complete |13/13; zero native core partial AD rows. |
-| Frontend families through all seven projection maps | Complete in inherited scope | Qualified source, numerical checks and consumer evidence retained. |
-| All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Four missing native AD rows remain visible, outside current required work. |
-| Required remaining native AD gaps | **0** | No next operator in the current queue; do not start ACSPH until requested. |
+| Operator AD checkpoint | Complete in inherited scope | Reuse existing qualification; do not reopen unchanged owners. |
+| N0: whole-run audit | **NEXT** | Phase-by-phase evidence, bounded no-launch baseline, first blocker repaired or precisely reproduced. |
+| N1: native full execution | Pending | Supported routes complete setup, steps, boundary/search/rebuild, diagnostics/output, graphs and restart with no Warp kernel execution. |
+| N2: optional Warp runtime | Pending | Native import and complete runs with Warp imports blocked; optional Warp reference remains usable. |
+| N3: packaging/stack closure | Pending | Installed CPU/CUDA native environments without Warp pass the declared representative configuration matrix. |
+| Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
+| ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
 
-The matrix preserves95 logical rows and all existing capability cells. It now
-separates0 required native AD gaps from4 deferred gaps rather than labeling the
-deferred work complete. Historical NEXT entries below are superseded by this
-scope decision. Inherited alpha CSR/grid restrictions, manual implicit-pair and
-Wadsley derivative limitations, earlier narrow precision qualifications, higher/
-general functional/vmap restrictions and shared row-chunk/solver-AD limits remain
-as documented. No model/default change, merge, deployment or new remote run.
+## Checkouts and source provenance
 
-Latest qualified operator source: frontend23c1e28 (sampled gravity), with its
-ledger at be9101b; core4be1b3c unchanged. Abandoned evidence:
+* Frontend: `/home/lu26029/.codex/worktrees/native-frontend-operators/warpSPH`,
+  branch `codex/native-frontend-operators`. Reuse this checkout. This planning
+  revision follows 91b22a3 (all-ACSPH deferral); inspect current HEAD on entry.
+* Paired core: `/tmp/warpsph-native-frontend-core`, qualified HEAD 4be1b3c.
+  It was clean at handoff. Read its AGENTS.md before changing it. Make only core
+  changes needed by the active runtime repair; do not substitute core main.
+* Latest qualified frontend numerical implementation: 23c1e28, sampled-gravity
+  AD; qualification ledger be9101b. Source package hashes are unchanged by the
+  ACSPH deferral and this plan. Completed evidence lives under
+  `/home/lu26029/dev/warpSPHDevelopment/core/experiments/`.
+* Main checkout `/home/lu26029/dev/warpSPH` is not the implementation checkout.
+  Preserve its modified `scripts/record_solver_gallery.py`,
+  `scripts/render_solver_gallery.mjs`, and untracked
+  `scripts/build_ai_fluids_advert.py`, `scripts/prepare_bow_shock_gallery.py`.
+* Read frontend CLAUDE.md and the active plan. Keep the user's Focus line intact.
+  Update the existing plan row; do not create a competing plan or worktree.
+
+No merge, push, publication, deployment or remote run has been requested. The
+Isambard run stays stopped. Do not start a new chat automatically.
+
+## What is complete, and what is not
+
+Foundations 13/13 and the required differentiable SPH owners through all seven
+projection maps have qualified reference-supported primal/reverse/JVP paths.
+The 95-row matrix reports 0 required missing AD rows and 4 deferred ACSPH rows.
+This is neither universal AD nor whole-stack native certification. Shared Torch
+AD paths, unsupported meshless/workspace/manual-pair/diagnostic AD, discrete
+neighbor membership, alpha CSR-only/grid restrictions and other inherited
+limitations remain as documented. No entire-simulation AD claim.
+
+The unfinished dynGPUSPH/JST experiments were removed from production sources,
+tests and selection. Their archives are **unqualified**:
 `native-frontend-dyngpu-deferred-20261108-r1` and
-`native-frontend-acsph-deferred-20261108-r1`. Neither is a qualification receipt.
+`native-frontend-acsph-deferred-20261108-r1`. Do not restore them or use their
+compiled libraries as a qualified runtime. The latter contains scope-audit.json
+proving unchanged qualified frontend/core implementation hashes and four
+qualified production binaries after cleanup.
+
+Existing periodic delta, delta+ and plain DFSPH tests reject Warp launches only
+inside the RHS and cover native search, flat/chunk state and restart. Extend
+that useful baseline instead of interpreting it as a Warp-free process. The
+runner still unconditionally initializes Warp and uses Warp stream/host APIs;
+legacy modules import decorators/types even with native numerical selectors.
+Some visualization/diagnostic routes may execute kernels. Inventory actual
+call paths rather than asserting that every import is numerical execution.
+
+## Starting files and evidence
+
+Read or inspect as needed, without rerunning entire prior campaigns:
+
+* `tests/test_nativeNeighborhood.py`: RHS guard, periodic controls,
+  CSR/chunk/restart and delta+ graph fixtures. Its existing progress=False tiny
+  fixtures are historical; new direct simulation probes must follow current
+  progress/video rules in CLAUDE.md.
+* `tests/test_nativeBootstrap.py` and `src/warpSPHBootstrap.py`: first-import
+  dtype/dimension lock, initWarp=False support. These existing bootstrap checks
+  do not prove that importing the frontend or running a case avoids Warp.
+* `src/warpSPH/runner/runner.py`: buildContext's Warp initialization; graph/output
+  stream management; memory reporting and diagnostics. Also inspect
+  `src/warpSPH/utils/cudaGraph.py` and runner initialization/configuration.
+* `src/warpSPH/native`, `src/warpSPH/modules/boundaryConditions`,
+  `src/warpSPH/modules/mdbc`, `src/warpSPH/boundary`, case registration and
+  plotting/output integrations as they are reached by the selected fixture.
+* Core `_backend.py`, type/configuration and native loader: BACKEND selects host
+  runtime, OPERATORS selects numerical kernels. The operator campaign ran in
+  Warp host runtime with native numerical selectors. Do not conflate them.
+* `docs/native_neighborhood_2026_11_05.md`,
+  `docs/native_frontend_operators.md`, `docs/native_backend_acceptance.md` and
+  `docs/native_test_selection.md`: qualified subsets, failures, acceptance and
+  focused checks. Older dated completion/gap counts are historical.
+* `scripts/audit_case.py` and core callAudit: dispatch locations and host syncs.
+  Audit timings include instrumentation and must not become speedup evidence.
+* `scripts/packaging/native_config.py` and the package metadata when reaching
+  N2/N3. Native-installed checks must not depend on `/tmp` wrappers or archives.
+
+Recommended coverage order: one stable periodic SPH whole-run gate; then the
+first dependent boundary/projection and corrected/compressible routes exposed
+by the audit; eventually Godunov/PESPH, MFM/MFV and all declared supported
+non-ACSPH families. Keep configuration-specific restrictions visible. The default
+IISPH relaxation stress is a known shared divergent initialization/solve; do not
+use it as a first baseline or change tolerances to force it through.
+
+## Runtime, builds and verification
+
+Python: `/home/lu26029/miniconda3/envs/warp/bin/python` (3.13).
+Qualified local wrappers:
+`/tmp/warpsph-sampledgravity-python-r1-cpu.sh` and
+`/tmp/warpsph-sampledgravity-python-r1.sh` (CUDA).
+They prepend frontend/core plus Integrators/Plotting source paths, set native
+numerical operators and load CPU/GPU extension caches. **They retain the Warp
+host runtime** unless explicitly overridden before first import. They are
+conveniences, not the no-Warp installation gate.
+
+* Before C++/CUDA changes, clone a qualified cache to a fresh uniquely named
+  directory, excluding `lock` and probe directories, and create a corresponding
+  wrapper. Never overwrite a library mapped in another process. Existing caches:
+  `/tmp/warpsph-sampledgravity-r1-cpu-build` and
+  `/tmp/warpsph-sampledgravity-r1-build`. Check CUDA object timestamps if Ninja
+  misses header dependencies. Keep any affected rebuild within the fresh cache.
+* Set precision/backend before import; use separate processes per runtime,
+  device and precision. FP32/FP64 are the supported numerical gates. Recheck
+  first-import locks when changing bootstrap or host types.
+* Use the existing focused selector for directly affected operators and add
+  small runtime/whole-run tests for each repair. New shared import/dispatch or
+  build/loader changes warrant relevant downstream and installed smoke checks;
+  they do not justify rerunning tens of thousands of unaffected AD cases.
+* N1 must reject unexpected execution through wp.launch, recorded launch
+  commands and capture/replay routes actually used by the fixture. Observe
+  native dispatch too. Begin guarding before setup; include rebuild, resume and
+  final diagnostics. N2 adds an early fresh-process Warp import blocker. Do not
+  mock a fake Warp package, silently disable selected physics/output or allow
+  fallback to make either gate pass.
+* Every simulation streams progress=True and reports wall seconds and ms/step.
+  Tiny bounded A/B loops may omit video with an explicit explanation; otherwise
+  follow CLAUDE.md video/export rules. GPU runs sequentially; do not interfere
+  with unrelated jobs. Use fresh uninstrumented controls for timings.
+* Preserve global FP32 4e-5 / FP64 5e-10 focused operator tolerances, plus the
+  existing explicitly narrow qualifications. Use case-level triage for long
+  trajectory differences. Preserve numerical/physical settings, boundary and
+  integrator semantics; retain failures instead of tuning the tests to pass.
+* Archive each qualified increment in a new immutable experiments directory
+  with source/runtime/library pins, exact test IDs/counts, raw failures, commands
+  and timings. Update the phase/NEXT table and PLANS.md before/with its commit.
+
+Documentation-only checks for this handoff:
+
+```bash
+python scripts/build_operator_matrix.py --core /tmp/warpsph-native-frontend-core --check
+python -m unittest discover -s tests -p test_operator_matrix.py
+git diff --check
+```
+
+The matrix currently has 11 standard-library checks. No numerical rerun is needed
+for this plan/handoff-only revision. Follow the core's own staged-layout check
+when core code is eventually committed. Keep successful checks bounded and stop
+repeating them unless new changes or failures justify it.
+
+## Later derivative work
+
+Meshless AD is new capability work: start with fixed-topology geometry and
+closure, then reconstruction/fluxes, rates and composed accepted steps. Use the
+existing pure Torch paths plus independent equations as references.
+
+For linear algebra, first define a differentiable converged solve boundary,
+transpose operator actions and coefficient VJP/JVP. Native inference workspaces
+can serve primal and transpose solves without acquiring autograd on every scratch
+update. `LinearOperator` already supports an explicit adjoint action. Define
+primal/adjoint convergence and residual accuracy, singularity/nullspace/gauge,
+boundary and parameter-gradient contracts. Fixed-budget algorithm derivatives
+require a different replay/unrolling contract; do not equate them with the
+converged-system adjoint. No such derivative implementation is requested in N0–N3.
+
+## Historical operator handoff — retained for audit
+
+The material below describes earlier checkpoints. Its old NEXT statements and
+remaining-gap counts do not override the active scope and phase order above.
 
 ## Test footprint — completed 7 November 2026
 

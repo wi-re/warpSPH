@@ -1,8 +1,16 @@
 # Native frontend operators
 
+**Active continuation, 8 November 2026:** the operator checkpoint below is
+complete in inherited scope; the general native simulation port is still active.
+[N0 whole-run audit and first bounded repair](../NATIVE_FRONTEND_PORT_PLAN.md)
+is NEXT, followed by complete native execution, an optional Warp runtime and
+installed no-Warp qualification. Meshless AD and solve-level adjoints are later
+work. All ACSPH remains deferred. See the
+[fresh-session handoff](../NATIVE_FRONTEND_PORT_HANDOFF.md).
+
 ## Current port scope — 8 November 2026
 
-**Complete in the currently requested scope.** User direction: skip all ACSPH
+**Operator checkpoint complete in inherited scope.** User direction: skip all ACSPH
 for now. This includes generic JST switch/residual and dynGPUSPH debugging and
 feature-matching wrappers. Their existing implementations and limitations remain
 unchanged. The unfinished experiments are archived as unqualified and removed
@@ -13,7 +21,7 @@ from production sources/tests; no ACSPH AD completion is claimed.
 | Foundations | Complete |13/13; zero native core partial AD rows. |
 | Frontend families through all seven projection maps | Complete in inherited scope | Qualified source, numerical checks and consumer evidence retained. |
 | All artificial compressibility / dynGPUSPH wrappers | **Deferred by user** | Four missing native AD rows remain visible, outside current required work. |
-| Required remaining native AD gaps | **0** | No next operator in the current queue; do not start ACSPH until requested. |
+| Required remaining native AD gaps | **0** | The next general-port step is N0 whole-run native execution; ACSPH stays deferred. |
 
 The matrix preserves95 logical rows and all existing capability cells. It now
 separates0 required native AD gaps from4 deferred gaps rather than labeling the
