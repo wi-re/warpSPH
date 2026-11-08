@@ -34,7 +34,9 @@ def _rate(ctx,e):
 def _force(ctx,e):
     from .nt_pressure_acceleration import launch
     return launch(ctx,e)
-def _diagonal(ctx,e):return _launch(ctx,e,4)
+def _diagonal(ctx,e):
+    from .nt_pressure_diagonal import launch
+    return launch(ctx,e)
 def _contact(ctx,e):return _launch(ctx,e,5)
 def _gravity(ctx,e):return _launch(ctx,e,6)
 
