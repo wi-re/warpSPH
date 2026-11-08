@@ -750,3 +750,22 @@ retained, no throughput improvement claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-gradientsum-python-r1.sh scripts/testing/native_checks.py --owner gradient_sum --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-gradientsum-python-r1-cpu.sh scripts/testing/native_checks.py --owner gradient_sum --tier routine -q
 ```
+
+Projection density rate (`--owner density_rate`) collects62 routine /176 owner /
+176 exhaustive cases; exhaustive command only collected. CPU64 172+4 skips /
+CPU32 166+10, CUDA64 176/CUDA32 170+6 qualify via exact disjoint unions. Six
+actual FP64 gradchecks/device include three standalone/separate and three
+composed/alias cases. All15 laws/six supports/15 ignored directions,45 kernel
+boundaries, thirteen individual inputs/directions, fluid gates, global field
+aliases/tails/poles, isolated nonfinite wall directions, four CSR/grid captures/
+precision and three accepted IISPH A/B steps/context pass. Archive
+`native-frontend-density-rate-ad-20261108-r1` retains the original wrong-shaped
+guard tangent and corrected rerun, exact receipt filters, sources, four compiled
+libraries and measured36-39% CPU stage overhead versus Warp. No operator numerical
+failure, tolerance exception or unchanged core sweep. Tiny simulations stream
+progress and omit video; no throughput improvement claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-densityrate-python-r1.sh scripts/testing/native_checks.py --owner density_rate --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-densityrate-python-r1-cpu.sh scripts/testing/native_checks.py --owner density_rate --tier routine -q
+```

@@ -2858,3 +2858,52 @@ seconds Warp/native and last-two-step means in ms:
 CPU64 shows about9% tiny-stage overhead; CPU32 is about2% lower. Cold control
 compilation/initialization biases CUDA and wall-time comparisons; no throughput
 improvement claim. Continue the authorized dependency queue.
+
+## Active operator checkpoint — projection density rate complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through projection gradient sums | Complete in inherited scope | Earlier evidence retained; alpha grid guard unchanged. Core4be1b3c unchanged. |
+| Projection density rate | Complete | Frontendd32e2e3.176 checks/context: CPU64 172+4 skips, CPU32 166+10; CUDA64 176, CUDA32 170+6. |
+| Reverse and native JVP | Complete | Exact kind-0 query/reference gates, global velocity differences, wall dot, ignored operation direction and nonfinite active-direction semantics qualify. |
+| Numerical and consumer evidence | Complete | Six actual FP64 reverse/forward gradchecks/device include three composed wall-gradient cases; independent equations, four captures/precision and accepted IISPH stages pass. |
+| Matrix and selection | Complete |62 routine /176 owner /176 exhaustive collected only;95 logical rows,8 frontend missing AD rows, zero partial AD rows; core zero partial. |
+| Projection pressure acceleration | **NEXT** | Close normalized pressure/density-ratio force and global wall channels, then diagonals, sampled gravity and artificial compressibility. |
+
+Immutable evidence: `native-frontend-density-rate-ad-20261108-r1`.
+All15 laws, six supports,15 ignored directions, arbitrary kinds,45 admitted
+kernel origin/near-origin/cutoff controls, separate/alias populations, unused
+masses/densities, thirteen individual inputs/directions, singular supports/
+volumes/velocities/walls, excluded NaN query rows, isolated wall directions with
+nonfinite velocity, velocity/reference-geometry and wall/query-position aliases,
+live duplicate fluid edges, sparse CSR widths/strides/determinism/topology,
+global tails/owned offsets/range-overflow guard, normalization, periodic bounds
+and actual supplied/implicit grids pass. Pair custom gradients group Hessian and
+support contractions; the row dot retains literal zero/nonfinite products and
+omits absent tangent dependencies. Three standalone/separate and three composed/
+alias numerical gradchecks per device qualify all dimensions.
+
+Global4e-5 FP32 /5e-10 FP64 unchanged, with no tolerance exception or failed
+operator numerical case. One copied mixed-product guard supplied a scalar-shaped
+position tangent; corrected fixture rerun passes, with original failure retained
+and audited out of the exact disjoint owner union. Fresh caches preceded new
+translation units; earlier total-gradient libraries remain identical. Four
+compiled libraries and sources archived. No core source, numerical-model default,
+higher/general functional/vmap, shared row-chunk or solver-AD scope changed.
+
+Three accepted IISPH dam-break A/B steps/context observe continuity dispatch and
+agree in final states. Tiny loops stream progress and omit video. Wall seconds
+Warp/native and last-two-step means in ms:
+
+| Context | Wall seconds | Last two steps ms |
+| --- | --- | --- |
+| CPU64 |4.702/1.699 |59.67/81.21 |
+| CPU32 |1.687/1.708 |59.93/83.11 |
+| CUDA64 |23.372/.074 |8.04/6.38 |
+| CUDA32 |.447/.080 |5.40/3.50 |
+
+CPU stage overhead versus Warp is about36-39%, a measured limitation retained in
+the evidence. Native stage time remains around the preceding all-native IISPH
+checkpoints'81-85ms range; the isolated Warp continuity control is faster. Cold
+CUDA controls and the tiny sample prevent throughput improvement claims.
+Continue the authorized dependency queue.
