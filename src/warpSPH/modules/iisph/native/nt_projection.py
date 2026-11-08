@@ -31,7 +31,9 @@ def _wall(ctx,e):
 def _rate(ctx,e):
     from .nt_density_rate import launch
     return launch(ctx,e)
-def _force(ctx,e):return _launch(ctx,e,3)
+def _force(ctx,e):
+    from .nt_pressure_acceleration import launch
+    return launch(ctx,e)
 def _diagonal(ctx,e):return _launch(ctx,e,4)
 def _contact(ctx,e):return _launch(ctx,e,5)
 def _gravity(ctx,e):return _launch(ctx,e,6)
