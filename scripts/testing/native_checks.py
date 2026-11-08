@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'wall_gradient': ['tests/test_nativeWallGradientAD.py','tests/test_nativeWallGradientSimulation.py','tests/test_nativeProjectionOperators.py::test_independent_dense_wall_contact_and_pressure_equations','tests/test_nativeProjectionOperators.py::test_owned_projection_maps_preserve_global_field_roles','tests/test_nativeProjectionOperators.py::test_independent_csr_widths_unused_prefix_and_derivative_guard'],
     'wall_moment': ['tests/test_nativeWallMomentAD.py','tests/test_nativeWallMomentSimulation.py','tests/test_nativeIncompressibleOperators.py::test_dense_periodic_moment_and_diagonal','tests/test_nativeIncompressibleOperators.py::test_owned_global_roles','tests/test_nativeIncompressibleOperators.py::test_widths_and_guards'],
     'alpha': ['tests/test_nativeAlphaAD.py','tests/test_nativeAlphaSimulation.py','tests/test_nativeIncompressibleOperators.py::test_dense_periodic_moment_and_diagonal','tests/test_nativeIncompressibleOperators.py::test_owned_global_roles','tests/test_nativeIncompressibleOperators.py::test_widths_and_guards'],
     'surface_pressure': ['tests/test_nativeSurfacePressureAD.py','tests/test_nativeSurfacePressureSimulation.py','tests/test_nativeDeltaOperators.py::test_pressure_signs_broadcast_masks_and_corrections'],
@@ -155,7 +156,7 @@ def coverage_rows(rows, tier):
         # This bounded owner avoids independent Cartesian axes. Keep every
         # policy, singular replay, derivative and capture contract in routine.
         return rows
-    if tier == 'owner' and rows[0].path.name in {'test_nativePerSidePressureAD.py','test_nativeSurfacePressureAD.py','test_nativeAlphaAD.py','test_nativeWallMomentAD.py'}:
+    if tier == 'owner' and rows[0].path.name in {'test_nativePerSidePressureAD.py','test_nativeSurfacePressureAD.py','test_nativeAlphaAD.py','test_nativeWallMomentAD.py','test_nativeWallGradientAD.py'}:
         return rows
     if tier == 'owner' and rows[0].path.name == 'test_nativeSurfaceCountsAD.py' and rows[0].originalname in {'test_scalar_weighted_reverse_zero_jvp_and_equation','test_sparse_strides_duplicate_edges_and_determinism'}:
         return rows

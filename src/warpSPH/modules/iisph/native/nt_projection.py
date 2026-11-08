@@ -22,7 +22,9 @@ def _launch(ctx,e,mode=0):
     return build().projection_rows(inputs,fields,normalization,ctx.properties.kernel.value,ctx.properties.supportMode.value,mode,int(e.get('rowStart',0)))
 
 
-def _wall(ctx,e):return _launch(ctx,e,1)
+def _wall(ctx,e):
+    from .nt_wall_gradient import launch
+    return launch(ctx,e)
 def _rate(ctx,e):return _launch(ctx,e,2)
 def _force(ctx,e):return _launch(ctx,e,3)
 def _diagonal(ctx,e):return _launch(ctx,e,4)

@@ -1,8 +1,10 @@
 {
   "cpu": [
-    "csrc_rows/nt_projection_forward.cpp"
+    "csrc_rows/nt_projection_forward.cpp",
+    "csrc_wall_gradient/nt_wall_gradient.cpp"
   ],
   "gpu": [
-    "csrc_rows/nt_projection_forward.cu"
+    "csrc_rows/nt_projection_forward.cu",
+    "csrc_wall_gradient/nt_wall_gradient.cu"
   ]
 }
