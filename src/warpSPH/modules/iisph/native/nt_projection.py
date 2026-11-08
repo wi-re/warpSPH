@@ -9,6 +9,9 @@ from ....native._build import build
 
 
 def _launch(ctx,e,mode=0):
+    if mode==0:
+        from .nt_gradient_sum import launch
+        return launch(ctx,e)
     q=ctx.query;r=q if ctx.reference is None else ctx.reference
     names=('restVolumes','densityRatio','gradientSum','wallGradient','contactPressure','normalizedPressure','contactPoints','denominator','field','gravity')
     fields=[e.get(name) for name in names];check_execution(*fields)
