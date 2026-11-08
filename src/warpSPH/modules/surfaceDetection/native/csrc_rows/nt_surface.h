@@ -26,7 +26,7 @@ template<class T,int D,int Mode>struct Operator{
   if constexpr(Mode==0||Mode==1){
    if(self||r>a.radius(i,j))return;const T den=r>T(1e-30)?r:T(1e-30);
    if constexpr(Mode==0)for(int d=0;d<D;++d)sum.values[d]+=dx[d]/den;
-   else{T cosine=T(0);for(int d=0;d<D;++d)cosine-=(dx[d]/den)*f[AXIS][i*D+d];cosine=cosine<T(-1)?T(-1):(cosine>T(1)?T(1):cosine);if(std::acos(cosine)<=threshold)sum.values[0]+=T(1);}
+   else{T cosine=T(0);for(int d=0;d<D;++d)cosine-=(dx[d]/den)*f[AXIS][i*D+d];cosine=std::fmin(std::fmax(cosine,T(-1)),T(1));if(std::acos(cosine)<=threshold)sum.values[0]+=T(1);}
   }else if constexpr(Mode==2){if(weight(q,j,r,dx)>T(0))sum.values[0]+=f[MASK][j];}
   else if constexpr(Mode==3){
    if(weight(q,j,r,dx)<=T(0))return;T dot=T(0),length=T(0);for(int d=0;d<D;++d){dot-=(dx[d]/(r+T(1e-14)*a.qh[i]))*q.cover[d];length+=q.cover[d]*q.cover[d];}
