@@ -85,6 +85,10 @@ def computeShiftingPairTerms(
     `[numPairs]`, `[numPairs, dim]`, `[numPairs, dim, dim]`) for every
     `(i, j) = adjacency.livePairs()` pair, evaluated with gather support
     (`h = h_i`), matching diffSPH's `implicitShifting.evalKernel` convention.
+
+    K/J/H are manually evaluated derivative values. The returned Torch tensors
+    are detached: this hand-launched helper has no Torch autograd bridge.
+    Native execution explicitly rejects reverse/forward AD geometry inputs.
     """
     from ...native import backend
     if backend()=='native':

@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 FRONTEND = {
+    'implicit_pairs_scope': ['tests/test_nativeImplicitPairScope.py'],
     'sample_shift': ['tests/test_nativeSampleShiftAD.py','tests/test_nativeSampleShiftSimulation.py','tests/test_nativeShiftingOperators.py::test_sampling_scaling_stays_in_controller_and_products_are_native','tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
     'raw_shift': ['tests/test_nativeRawShiftAD.py','tests/test_nativeShiftingOperators.py::test_raw_and_sampling_shift_corrections','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
     'shifting_velocity': ['tests/test_nativeShiftingVelocityAD.py','tests/test_nativeShiftingVelocitySimulation.py','tests/test_nativeShiftingOperators.py::test_characteristic_velocity_has_independent_maximum_oracle','tests/test_nativeShiftingOperators.py::test_owned_shift_and_maximum_keep_global_row_identity'],
@@ -146,7 +147,7 @@ def coverage_rows(rows, tier):
     valid pair, including branch interactions, without the full Cartesian set.
     Work on actual callspecs so dependent parametrization remains valid.
     """
-    if rows[0].path.name in {'test_nativeShiftingVelocityAD.py','test_nativeRawShiftAD.py','test_nativeSampleShiftAD.py'}:
+    if rows[0].path.name in {'test_nativeShiftingVelocityAD.py','test_nativeRawShiftAD.py','test_nativeSampleShiftAD.py','test_nativeImplicitPairScope.py'}:
         # This bounded owner avoids independent Cartesian axes. Keep every
         # policy, singular replay, derivative and capture contract in routine.
         return rows

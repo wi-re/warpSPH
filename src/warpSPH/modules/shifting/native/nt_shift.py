@@ -123,6 +123,7 @@ def native_spec(original,mode):
 
 
 def pairs(state,domain,kernel,adjacency):
+    """Manual detached K/J/H values; the public Warp helper has no AD bridge."""
     ids=adjacency.livePairs(backend='native')
     fields=[state.positions,state.supports,domain.min,domain.max,domain.periodic,*ids]
     check_execution(*fields)
