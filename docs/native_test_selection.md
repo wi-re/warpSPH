@@ -606,3 +606,23 @@ No production raw-entrypoint consumer was found, so no simulation claim.
 WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-rawshift-python-r2.sh scripts/testing/native_checks.py --owner raw_shift --tier owner -q
 WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-rawshift-python-r2-cpu.sh scripts/testing/native_checks.py --owner raw_shift --tier routine -q
 ```
+
+Sampling delta shift (`--owner sample_shift`) collects172 routine /178 owner /
+178 exhaustive bounded cases. Routine retains every new contract, including45
+kernel/origin/near-origin/cutoff interactions,6 actual numerical gradchecks,
+8 weight/volume unused-replay poles,15 directions,6 supports,4 captures and
+public Michel composition. Existing primal combinations alone are reduced.
+FP64 CPU172+6 skips/GPU176+2; FP32 routine CPU162+10/GPU164+8. Two pinned
+CPU FP32 high-gain cases and CPU3D shared-position reductions use independent
+90-digit unsigned-path bounds; every other component retains the global budget.
+Finite differences and independent smooth equations use a spacing denominator
+away from its pole; original fixtures/failures remain in the immutable
+`native-frontend-sample-shift-ad-20261108-r1` archive. Exhaustive collected only;
+no unchanged core sweep. Three accepted Michel finalizations/context qualify
+primal dispatch, with progress and timings retained and video omitted for tiny
+A/Bs. No solver AD or throughput improvement claim.
+
+```bash
+WARPSPH_TEST_DEVICE=cuda warpSPHCore_PRECISION=float64 /tmp/warpsph-sampleshift-python-r7.sh scripts/testing/native_checks.py --owner sample_shift --tier owner -q
+WARPSPH_TEST_DEVICE=cpu warpSPHCore_PRECISION=float32 /tmp/warpsph-sampleshift-python-r7-cpu.sh scripts/testing/native_checks.py --owner sample_shift --tier routine -q
+```

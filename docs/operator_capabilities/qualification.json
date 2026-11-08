@@ -3662,35 +3662,37 @@
       "id": "frontend.sample",
       "repository": "frontend",
       "category": "Shifting",
-      "name": "Sample delta-shift wrapper",
+      "name": "Sampling delta shift",
       "patterns": [
         "sample/wp_deltaShift.py"
       ],
       "native_sources": [
-        "modules/shifting/native/nt_shift.py"
+        "modules/shifting/native/nt_shift.py",
+        "modules/shifting/native/nt_sample_ad.py",
+        "modules/shifting/native/csrc_sample/nt_sample.h"
       ],
       "support": {
         "warp": {
           "primal": "native",
-          "backward": "declared",
-          "vjp": "declared",
+          "backward": "native",
+          "vjp": "native",
           "jvp": "unsupported"
         },
         "cpp": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         },
         "cuda": {
           "primal": "native",
-          "backward": "missing",
-          "vjp": "missing",
-          "jvp": "missing"
+          "backward": "native",
+          "vjp": "native",
+          "jvp": "native"
         }
       },
-      "higher": "First-order scope must be read with the operator notes.",
-      "notes": "Template/sample wrapper has a native dispatch; its numerical AD remains missing.",
+      "higher": "Inherited first-order Warp reverse; native classic JVP extension. No general functional or higher-order products.",
+      "notes": "Sampling delta shift preserves spacing-derived W0, the FP32 R/rho0 scalar ABI in FP64, optional apparent-volume weighting, query CRK and renormalization. All admitted candidates including self and out-of-support kernel candidates retain unused apparent-volume, density-term and controller-scale reverse replay. W0 directly evaluates the shape even outside support. The native primal avoids a new tensor c_max readback. Scalar and weighted reverse/native JVP, all15 laws/six supports/15 directions, zero/negative/nonfinite spacing/support/density branches, mixed sparse widths/strides/duplicates, deterministic reverse, owned rows1/3/6, supplied/implicit grids, lifecycle, normalization and efficient-zero contracts qualify. CPU cohesion materializes its last multiply before subtracting, matching Warp; a pragma-only trial could not control a shared out-of-line template and was discarded. The sampling-local tape groups the custom kernel-gradient matrix-vector and support-dot pullbacks. Six actual FP64 reverse/forward gradchecks/device, four CUDA capture patterns/precision, full single-iteration public Michel composition and three accepted production finalizations/context pass. Ordinary fixture masses reflect the spacing meaning of mass/rho; original high-gain force-fixture data and failed finite-difference/oracle cases remain retained. CPU FP32 shared3D position reductions and two pinned high-gain controls use an independent90-digit equation with counted unsigned-path absolute bounds; every other comparison retains FP32 4e-5/FP64 5e-10. No global tolerance relaxation. First-order only: no functional/vmap, higher products, shared row-chunk AD or solver AD claim.",
       "evidence": [
         {
           "tier": "toy",
@@ -3700,11 +3702,101 @@
             "cuda"
           ],
           "modes": [
+            "primal",
+            "backward",
+            "vjp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSampleShiftAD.py::test_scalar_weighted_reverse_jvp",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_self_alias_and_renormalization_options",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_support_modes",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_directionality_masks",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_unused_density_and_apparent_volume_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_unused_controller_scale_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_independent_equation_and_fp32_scalar_abi",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_admitted_singular_spacing_and_support",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_direct_owned_global_rows_include_self",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_public_michel_composition_reverse_and_jvp",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_spacing_shape_outside_support_is_evaluated_directly",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_pinned_cpu32_spacing_cancellation"
+          ],
+          "scope": "Exact178 owner/172 routine unions in CPU/CUDA FP64/32, scalar/weighted reverse, inherited nonfinite categories and declared independent FP32 cancellation controls."
+        },
+        {
+          "tier": "toy",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSampleShiftAD.py::test_scalar_weighted_reverse_jvp",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_self_alias_and_renormalization_options",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_support_modes",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_kernel_laws",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_all_directionality_masks",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_unused_density_and_apparent_volume_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_unused_controller_scale_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_kernel_boundary_and_zero_adjoint_reverse",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_independent_equation_and_fp32_scalar_abi",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_admitted_singular_spacing_and_support",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_direct_owned_global_rows_include_self",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_public_michel_composition_reverse_and_jvp",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_spacing_shape_outside_support_is_evaluated_directly",
+            "frontend:tests/test_nativeSampleShiftAD.py::test_pinned_cpu32_spacing_cancellation"
+          ],
+          "scope": "Native selected-map classic JVP with inherited kernel derivative conventions and independent equations. Warp has no registration."
+        },
+        {
+          "tier": "gradcheck",
+          "backends": [
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSampleShiftAD.py::test_actual_reverse_forward_gradcheck"
+          ],
+          "scope": "Six actual FP64 reverse/forward gradchecks/device: dimensions1/2/3, corrected and uncorrected kernels; spacing denominator away from its pole."
+        },
+        {
+          "tier": "capture",
+          "backends": [
+            "cuda"
+          ],
+          "modes": [
+            "primal",
+            "backward",
+            "vjp",
+            "jvp"
+          ],
+          "tests": [
+            "frontend:tests/test_nativeSampleShiftAD.py::test_capture_primal_reverse_and_jvp"
+          ],
+          "scope": "Four supplied-CSR/borrowed-grid capture patterns per precision, dimensions2/3; replay after position changes."
+        },
+        {
+          "tier": "simulation",
+          "backends": [
+            "warp",
+            "cpp",
+            "cuda"
+          ],
+          "modes": [
             "primal"
           ],
           "tests": [
-            "frontend:tests/test_nativeShiftingOperators.py"
-          ]
+            "frontend:tests/test_nativeSampleShiftSimulation.py::test_native_sample_accepted_michel_dambreak_steps"
+          ],
+          "scope": "Three accepted Michel-shifting finalizations, actual sampling dispatch and nonzero shifts; physical states strict-close. Tiny A/Bs stream progress and omit video. No solver AD."
         }
       ]
     },

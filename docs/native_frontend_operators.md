@@ -2511,3 +2511,43 @@ This checkpoint claims operator and public restriction/cap composition evidence,
 not a simulation badge, solver AD or throughput improvement. Native classic JVP
 extends first-order Warp reverse; no functional/vmap, higher-product or shared
 row-chunk AD claim. Continue the authorized queue until a real blocker.
+
+## Active operator checkpoint — sampling delta shift complete, 8 November 2026
+
+| Phase / operator | State | Result / next action |
+| --- | --- | --- |
+| Foundations through characteristic velocity and raw shift | Complete | Earlier evidence retained; core4be1b3c unchanged. |
+| Sampling delta shift | Complete | Frontendca6d851. FP64 CPU172+6 skips/GPU176+2; FP32 routine CPU162+10 skips/GPU164+8. |
+| Reverse and native JVP | Complete | Spacing-derived W0, FP32 scalar ABI, volume/renormalization and unused reverse replay qualify. Six actual gradchecks/device; four CUDA captures/precision. |
+| Consumers | Complete | Public single-iteration Michel reverse/JVP and three accepted production finalizations/context pass. No solver AD claim. |
+| Matrix and selection | Complete |172 routine /178 owner /178 exhaustive collected only;95 logical rows,16 frontend missing AD rows, zero partial; core zero partial. |
+| Implicit-shifting pair terms | **NEXT** | Audit the inherited public AD scope first: its hand-launched Warp path allocates detached edge outputs. Then continue pressure, incompressible moments, projection and artificial compressibility. |
+
+Immutable evidence: `native-frontend-sample-shift-ad-20261108-r1`.
+The native primal avoids a new tensor c_max readback. Both actual weight choices
+retain the unused apparent-volume/density/controller reverse expressions.
+Sampling directly evaluates W0's shape outside support, including Poly6.
+CPU cohesion explicitly materializes a multiply before subtracting; the
+near-zero spacing denominator exposed an otherwise-amplified FMA difference.
+The private tape groups the reference custom gradient's matrix-vector and
+support-dot pullbacks. A shared-template pragma and alias-buffer experiment
+were discarded; a templated method resolves the CUDA nested-lambda failure.
+
+Ordinary sampling fixtures use particle volumes of order1/N; masses inherited
+from a force fixture put W0 at its pole. Original high-gain and failed numerical
+fixtures are preserved. CPU FP32 shared3D position reductions and two pinned
+high-gain controls use an independent90-digit equation and counted unsigned-path
+absolute bounds. All other components retain4e-5 FP32 /5e-10 FP64. No global
+tolerance relaxation or hidden failure deletion. Exact disjoint qualification
+unions, source variants and four compiled libraries are archived.
+
+Three-step wall seconds (Warp/native): CPU64 5.832/2.667, CPU32 2.706/2.730,
+CUDA64 23.571/.136 and CUDA32 .517/.082. Last-two-step means in ms:
+CPU64 384.14/388.94, CPU32 411.25/391.14, CUDA64 16.86/20.01 and CUDA32 10.37/10.94.
+The tiny CUDA sample shows roughly19% FP64 and5% FP32 overhead; cold starts,
+CPU variability and diagnostic dispatch observation remain in raw evidence.
+No throughput improvement claim. Tiny A/Bs stream progress and omit video.
+
+Native classic JVP extends inherited first-order Warp reverse. No general
+functional/vmap, higher-product or shared row-chunk AD claim. Continue the
+user-authorized queue until a real blocker.
