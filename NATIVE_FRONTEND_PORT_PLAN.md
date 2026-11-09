@@ -1,5 +1,9 @@
 # Native frontend port — active plan
 
+## Current priority — merge readiness (9 November 2026)
+
+Investigate and repair the five inherited FP32 CompSPH AD failures before integrating current repositories; branch for further performance work afterwards. The diagnostic audit confirms cancellation in reference-density heating products and force position/support VJPs, with fresh CPU FP32 518 passes / 33 skips / five failures and FP64 547 passes / nine skips. Numerical repair remains pending; the strict gate is not waived. See [audit](docs/native_compsph_ad_merge_audit_2026_11_09.md). Standalone permeability coupling and additional CPU performance work are deferred. This priority supersedes historical NEXT and completed-phase continuation text below.
+
 Index: [PLANS.md](PLANS.md). Updated 8 November 2026.
 Fresh-session instructions: [NATIVE_FRONTEND_PORT_HANDOFF.md](NATIVE_FRONTEND_PORT_HANDOFF.md).
 
@@ -21,10 +25,12 @@ integrator semantics, neighbor/particle identities and existing defaults.
 | Phase | State | Deliverable / completion gate |
 | --- | --- | --- |
 | Operator primal and AD contracts | Complete in inherited scope | Foundations 13/13; first-order products through all seven projection maps. Zero required missing AD rows; four ACSPH rows deferred. Existing unsupported/Torch/partial contracts remain explicit. |
-| N0: whole-run dependency and execution audit | **NEXT** | Inventory supported solver/configuration routes and their setup, initialization, search/rebuild, boundary, accepted-step, diagnostic/output, graph and restart paths. Classify actual Warp kernels separately from host imports/types/decorators. Establish a small guarded whole-run baseline and fix its first bounded blocker. |
-| N1: native computation through complete runs | Pending | Close one supported route at a time with native frontend/core/search selection. Reject unexpected Warp launches throughout the run, including warmup, rebuild and restart; check accepted state, physics/invariants and relevant eager/graph/chunk behavior. Expand across SPH and meshless solver families and existing supported boundary modes. |
-| N2: optional Warp runtime | Pending after N1 establishes a baseline | Separate native imports/types/specs, bootstrap, runner, stream/graph, diagnostics and optional visualization integrations from Warp. Native import and execution succeed with a fresh-process import blocker; explicitly selected Warp reference routes still work. |
-| N3: installation and final stack qualification | Pending | Build/install supported CPU and CUDA native configurations in isolated environments without Warp; complete representative runs, rebuild, checkpoint/restart and applicable graph/output checks. Record the supported configuration matrix, actual dispatch, source/library pins and measured costs. |
+| N0: whole-run dependency and execution audit | **Complete — bounded baseline and first repair** | Inventory supported solver/configuration routes and their setup, initialization, search/rebuild, boundary, accepted-step, diagnostic/output, graph and restart paths. Classify actual Warp kernels separately from host imports/types/decorators. Establish a small guarded whole-run baseline and fix its first bounded blocker. |
+| N1: native computation through complete runs | **Qualified representative launch matrix including analytic polygon provider; broader configuration closure remains explicit** | Close one supported route at a time with native frontend/core/search selection. Reject unexpected Warp launches throughout the run, including warmup, rebuild and restart; check accepted state, physics/invariants and relevant eager/graph/chunk behavior. Expand across SPH and meshless solver families and existing supported boundary modes. |
+| N2: optional Warp runtime | **Qualified declared source matrix — periodic 2D/3D, sampled/modern analytic walls, grid/rebuild, checkpoint and whole-step graph; inherited CUDA FP32 Monaghan standard-restart limitation retained** | Native imports and complete runs reject Warp imports; explicit Warp reference remains usable. See the grid/lifecycle report for bounded coverage and known controls. |
+| N3: installation and final stack qualification | **Qualified declared source/native-JIT matrix CPU/CUDA FP32/FP64; inherited CUDA FP32 Monaghan checkpoint xfail retained** | Real isolated wheel installs without Warp, normal resolver/pip check, installed origins/CLI, complete representative runs, rebuild/checkpoints/graphs/final output and bitwise mixed Scene parity. |
+| M0: merge-readiness CompSPH AD | **Five CPU failures repaired; CUDA FP32 gate open** | Fresh full CPU FP32 863 pass/52 skip; FP64 899 pass/16 skip. CUDA force/heating FP32 541 pass/26 skip/3 inherited failures, exactly reproduced by pre-repair libraries; FP64 568 pass/2 skip. Core 40 AD and 6 standalone checks pass. Installed without Warp CPU 8 / CUDA 6 owner checks per precision. 5,400 primal tensors bitwise unchanged. [Repair and remaining blocker](docs/native_compsph_ad_stabilization_2026_11_09.md). |
+| M1: periodic-distance integration | **NEXT, before final merge** | Reconcile uncommitted `codex/stable-periodic-distance` changes with the newer native/Core import guards and existing distance repair. Preserve the source worktree. Qualify native CUDA, frontend copies, search cutoff/rebuild, periodic consumers and distinct launch/import/no-Warp-install gates, then reassess the three strict CUDA AD discrepancies. No combined-build qualification or merge yet. |
 | Meshless AD | Later, separate capability work | Geometry/closure → reconstruction/fluxes → rates → accepted-step differentiation, initially on fixed neighbor topology. Use independent/Torch references and operator-sized closeouts. |
 | Linear solve AD | Later, separate capability work | Prefer a differentiable solve boundary for converged solves, using transpose actions/solves and operator-parameter products; retain inference workspaces internally. Fixed-iteration differentiation is a distinct replay/unrolling contract. |
 | All ACSPH / dynGPUSPH wrappers | **Deferred by user** | Existing capabilities and limitations retained; do not resume abandoned prototypes. |
@@ -88,6 +94,56 @@ The operator capability matrix remains 95 logical rows with 0 required native AD
 gaps and 4 deferred gaps. This count describes operators and is **not** a whole-
 stack completion metric. Inherited alpha CSR/grid, meshless/manual implicit-pair,
 workspace/diagnostic and other documented derivative limits remain in force.
+
+
+## Whole-run checkpoint — 8 November 2026
+
+N0 is qualified; N1 has a maintained representative baseline. The periodic delta,
+delta+ and DFSPH guards now enclose initialization, diagnostics, step/capture,
+output and chunk checkpoint/resume, rejecting `wp.launch`, `launch_tiled`,
+recorded `Launch.launch`, `capture_launch` and Warp capture entry. The bounded
+chunk configurations agree bitwise with flat state and resumed state; the CUDA
+delta+ requested-graph controller agrees bitwise with eager execution; actual
+whole-step capture is established only by the stronger N1 fixture below.
+
+The first actual kernel escape was sampled-wall deltaSPH free-surface normal
+setup: `renorm -> pinv.wrapper -> pinv2x2_warpBackend`. The facade ignored the
+native numerical selector. A four-line paired-core repair routes it to the
+existing native inverse, preserving the inherited neighbor gate, cutoff,
+signed eigenvalues and derivative contracts. No numerical C++/CUDA source,
+operator tolerance, integrator or physical default changed. Three strided,
+low-count/singular/dimension dispatch controls pass in each context.
+
+New whole-run tests observe native compiled dispatch and search, finite state,
+positive fluid density, a bounded short-run energy budget, and the final HDF5
+clock across Monaghan, CRKSPH, CompSPH, GSPH, InutsukaGSPH, PESPH, MFM/MFV and
+sampled-wall deltaSPH/IISPH/DFSPH/predictor/shifting. Meshless search belongs to
+its stage geometry; wall/ghost density positivity is not a fluid invariant.
+CPU32 and CPU64 each pass 19 checks with one CUDA-graph skip; CUDA32 and CUDA64
+each pass 20. Tiny repeated fixtures omit video explicitly and stream progress.
+No long-flow accuracy or throughput claim; unrelated GPU work causes contention.
+Original launch failure and fixture failures remain in the immutable receipt:
+`native-frontend-whole-run-20261108-r1` (source/library pins, commands/wrappers,
+exact selections via maintained parametrization, raw logs and patches).
+
+The periodic audit completed through initial shuffling, accepted stages,
+diagnostics and output; sampled-wall setup exposed the actual remaining kernel.
+Host Warp initialization/streams/types/decorators are still present. A separate
+fresh native-host import blocker stops in `warpSPHCore.util.support`; this is
+import evidence, not a failed kernel-freedom check. No no-Warp installed claim.
+
+**N1 expansion:** 100 passes / 4 CUDA-only skips / 20 strict analytic-provider
+expected failures across four contexts. Native MFM/MFV chunk restart and actual
+CUDA capture/replay/rebuild/recapture qualify; the earlier requested-graph
+controller check did not by itself prove capture. See the current
+[whole-run report](docs/native_whole_run_2026_11_08.md).
+
+**BLOCKER / NEXT:** the external `warpSPHBoundaries` provider has no non-Warp
+execution backend: box-table generation and subsequent analytic wall operators
+are Warp kernels. Coordinate that dependency port before closing N1. N2 native
+imports and N3 installation without Warp remain unfinished, distinct gates;
+`util.support` is the first observed fresh native-host import failure. ACSPH/
+dynGPUSPH and derivative deferrals remain.
 
 ## Completed operator checkpoint and historical decisions
 
@@ -3510,3 +3566,348 @@ small steps with an updated coverage ledger and reproduction commands.
 This handoff authorizes no new remote run: the Isambard turbulence run stays
 stopped. No deployment, backend-default change or index-width tuning is needed
 to begin the operator port.
+
+## Boundary dependency continuation — 9 November 2026
+
+The isolated curvatureBoundaries branch now qualifies modern standalone primals, retained CPU/CUDA formulations, local density/material/field/original-control VJPs and separate installed no-Warp gates (latest retained implementation5ffcfeb, experiment/indexe441123). This does not yet qualify the frontend analytic provider or legacy Scene/Core import freedom. Re-audit actual whole-run dispatch with WARPSPHBOUNDARIES_BACKEND=native. Its existing box route calls a FP64-only legacy table factory; prefer an explicit direct-polygon box route, preserving the table default/guards. The previous20analytic expected failures are historical baseline evidence until rerun. No new whole-run pass is claimed here. N2/N3 remain pending.
+
+N2 import audit has started independently of N1 kernel claims: a fresh WARPSPHCORE_BACKEND=native process rejecting Warp imports first failed in frontend utils/support.py because its host helpers imported the legacy Warp-bearing core util.support module. The frontend now imports the same existing support_common function objects directly; no numerical routine was rewritten. Continue the blocked-import probe to the next actual dependency. This is not yet runner import freedom or no-Warp whole-stack installation.
+
+## N2 bounded runtime import increment — 9 November 2026
+
+Fresh native FP32/FP64 processes now reject all Warp imports while bootstrapping,
+loading the preserved public/configuration namespace and importing the runner.
+See docs/native_runtime_imports_2026_11_09.md for exact scope:2 import/API gates,
+4 bootstrap checks, core descriptor check (9d5d051), native FP32/64 EOS12pass/6skip each,
+Warp reference plus import16pass/6skip; complete native CPU launch gate23pass/1skip.
+This is not full no-Warp execution or installation. The actual import-rejected
+Gresho run first stops at adaptiveSupport/wp_omega.py during Monaghan selection.
+N1 analytic direct-polygon boxes pass5 complete runs per CPU precision plus
+same-surface component gates; final CUDA matrix is still compiling. Its first
+actual blocker was legacy FP32 box-table construction, bypassed only by explicit
+polygon provider mode; legacy table default/guards are preserved. Do not label
+the historical analytic xfails as a current failure after these CPU repairs.
+
+N2 execution-owner continuation: support moment/omega and lattice reference
+kernels are separated from native declarations; focused source/AD qualification
+is running. Actual no-Warp Gresho selection now first stops at dissipation
+conductivity. Those host wrappers also require the core tensor argument cache;
+separate its optional Warp view-conversion imports, preserving tensor storage
+and values, then split the existing dissipation owners. This is the next bounded
+repair within N2, not a new numerical feature or AD restriction.
+
+## N1 polygon provider and N2 complete native-runtime increment — 9 November 2026
+
+Analytic polygon boxes now pass all5solver complete-run gates in CPU/CUDA32/64,
+with unconditional Warp-launch and legacy-table rejection, same-surface components,
+actual CUDA geometry/query replay and warm-cache pose/layout restart checks.
+Default table selection, Body.reps, settings and tolerances remain preserved.
+This closes the bounded actual provider blocker; legacy Scene import freedom is
+still separate. The previous20analytic xfails are historical evidence.
+
+Native-only Monaghan Gresho now completes3steps and final H5 in both CPU/CUDA
+precisions, with bitwise final-state/energy parity against the established native
+computation on Warp host types. Source operator owners are split from reference
+declarations; preserved support and dissipation AD contracts are requalified.
+Core0f3406c supplies pure argument caches, exact host constants and public native
+Verlet dispatch. See docs/native_runtime_execution_2026_11_09.md and its archive.
+Next expand native-only supported routes and qualify CUDA runtime/graph owners,
+then perform N3 installed-stack qualification without Warp. Native-only analytic
+Scene integration and broader scheme owners remain pending. Existing standalone
+boundary no-Warp installation is not this frontend stack gate.
+
+
+## N2 periodic solver-family expansion — 9 November 2026
+
+Monaghan, CompSPH, CRKSPH, PESPH, GSPH, InutsukaGSPH, MFM and MFV now
+complete the unchanged three-step periodic Gresho fixture in CPU/CUDA FP32/FP64
+with every Warp import rejected before bootstrap. All32 native-runtime/control
+pairs across CPU/CUDA preserve final physical/identity tensors, accepted time and
+energy trajectory bitwise; final H5 output is checked in every run. The control
+uses native computation on Warp host types; these are not Warp-kernel performance
+comparisons. The maintained import suite has20 positive CPU gates. Native owner
+metadata is independent of optional reference declarations. Core257c2d0 exports
+the existing pure scalar argument helper. No C++ equations, defaults or tolerances
+changed. See docs/native_runtime_solver_families_2026_11_09.md for regression
+results, retained controls and costs.
+
+Next actual runtime blocker: weakly-compressible initialization imports every
+system via a wildcard, reaching the deferred ACSPH system and eager optional
+shifting declarations on non-ACSPH routes. Keep ACSPH deferred; narrow shared
+host ownership and then audit sampled/modern analytic walls, grid/rebuild,
+checkpoint/restart, 3D and graph execution before N3 installation. Legacy full
+channel tables remain non-blocking. N1 launch freedom, N2 import freedom and
+N3 installation without Warp remain distinct gates.
+
+
+## N2 sampled-wall runtime increment — 9 November 2026
+
+DeltaSPH, IISPH, DFSPH, DFSPH Predictor and DFSPH Shift now complete the
+unchanged tiny sampled-wall dam-break fixture on CPU/CUDA FP32/FP64, with every
+Warp import rejected from bootstrap through final H5. All20 runtime/control pairs
+preserve final physical fields, identities, accepted time and kinetic trajectory
+bitwise. This includes default delta surface detection and post-step shifting;
+no numerical option was disabled. Source owner metadata and optional stream
+interop are separated. The initial projection mass factor exposed native host
+calibration using FP64 radial device arithmetic instead of the reference Python
+scalar arithmetic. C2/C4/C6 host factors now match exactly in1D–3D/bothprecisions;
+C++ equations and normalization settings are unchanged (pairedcored288663).
+
+Existing owner/AD contracts:1269passed/46skipped FP64;502passed/13skipped FP32.
+The stale surface forward-only assertion was reproduced on untoucheda01bf33 and
+removed; dedicated AD contracts remain.22 moved reference owners/110 definitions
+are AST-identical. Maintained sampled-wall run gates10positive; corehost7positive.
+See docs/native_runtime_sampled_walls_2026_11_09.md and its immutable archive.
+
+NEXT N2: modern analytic Scene imports still pull in legacy Warp declarations;
+separate pure scene/geometry/group metadata and optional reference kernels, then
+qualify actual polygon provider runs without imports. Continue3D, grid/rebuild,
+checkpoint/restart and graph ownership before N3installed-stack qualification.
+Legacy full-channel tables remain deferred/non-blocking. No ACSPH, meshless AD
+or solve-level adjoint expansion.
+
+
+## N2 modern analytic-provider runtime increment — 9 November 2026
+
+All5 supported analytic delta/IISPH/DFSPH schemes complete bootstrap→3accepted
+steps→diagnostics→finalH5 without Warp imports in CPU/CUDA32/64. All20 runtime
+pairs match native computation on Warp host types bitwise. Boundary Scene/group
+metadata and optional reference kernels are separated; default table policy and
+13 reference kernel bodies are preserved. Independent periodic mixed box and
+conditioned-triangle components, m1/explicit m2, contact/copy and actual mutable
+CUDA replay pass bothprecisions. Native-only analytic detector uses the same raw
+host angle scalar. No C++ numerical/default/tolerance change. Boundary component
+reference checks56/7skipFP64 and21/4skipFP32, CPUimport2pass andCUDA2pairs.
+See docs/native_runtime_analytic_walls_2026_11_09.md and the paired boundary report.
+
+NEXT within N2: qualify3D and native-runtime grid/rebuild, checkpoint/restart and
+whole-step graph paths. Component graphs, prior N1launch gates and N3installation
+remain distinct. All ACSPH/dynGPUSPH and later meshless/solve AD remain deferred;
+legacy full-channel tables remain non-blocking.
+
+
+## N2 grid and lifecycle closure — 9 November 2026
+
+The declared source-runtime matrix now covers complete 2D/3D periodic runs,
+sampled and modern polygon analytic walls, fixed-support grids, changing grid
+replay, whole-step graph recapture and checkpoint continuation without Warp
+imports. Installation without Warp remains the separate N3 gate.
+
+The first 3D PESPH startup blocker was the missing pure public compact-grid
+builder. Its existing Torch geometry, sorting, collision buckets and descriptor
+layout are preserved. Only the two key/hash launches select the existing native
+C++ fixed_grid_keys operator. Pure grid helpers and fixed/graphed builders are
+exported in the native namespace. Every descriptor field matches the Warp
+reference exactly in dimensions 1/2/3, six support modes, hash lengths 1/7/4096,
+empty roles and fixed layouts, in both precisions on CPU/CUDA. CUDA replay
+changes positions and clones outputs before comparing a fresh eager rebuild.
+
+Named native cases now import their selected owner. The 53-name builtin catalog
+matches the full reference registry (52 modules), retains custom overrides and
+keeps CLI help free of unrelated kernel owners. The reference Morton declaration
+is optional; its kernel AST is unchanged. Native boundary/layout admission no
+longer imports deferred ACSPH classes. Already-loaded ACSPH classes retain their
+existing admission. Checkpoint identities admit the native scalar records with
+the same keys/fields/values and strict undeclared-field rejection.
+
+| Gate | CPU FP32 / FP64 | CUDA FP32 / FP64 |
+| --- | --- | --- |
+| Complete runtime base matrix | 34 passes + 2 skips each | 35 passes + 1 skip each |
+| Supplemental support-grid / SPH checkpoint / body-pose checks | 15 passes each | 14 passes + 1 strict xfail / 15 passes |
+| Exact dynamic/fixed grid layout | 2 precision tests, three runtime/operator combinations each | Both precisions, three combinations, actual changed-grid graph replay |
+| Affected layout/continuation/reference contracts | 96 passes + 1 skip each | Source-runtime CUDA lifecycle checks above |
+| Selected-case catalog | 2 passes | Same host metadata |
+
+All eight periodic schemes run in 3D. Managed MFM/MFV checkpoint continuation
+covers dimensions 2/3 and closure off/project with its bitwise contract. The
+whole-step graph gate observes capture, replay and rebuild recapture, then exact
+eager state equality. All complete-run fixtures check actual C++ dispatch,
+accepted state/time, positive fluid density/support, energy bounds and final H5.
+
+One standard Monaghan CUDA FP32 restart has an inherited alpha0s-history
+limitation: 1/144 entries differs by 0.0009118517627939582. It reproduces exactly
+on untouched frontend c161379 using the identical qualified native library and
+Warp host runtime. The new regression is a strict expected failure only in that
+configuration; CUDA FP64 and both CPU precisions pass. No tolerance was widened.
+Standard PESPH restart intentionally refreshes finite-tolerance derived fields;
+its existing policy is retained. The explicit liquid fixture startup dt matches
+its maximum, so restart does not repeat a different startup step.
+
+No C++ source, solver formula, numerical default or existing tolerance changed.
+The source proof preserves the Morton kernel AST. Qualified unchanged libraries
+were reused; a redundant frozen-path rebuild was stopped, then the affected
+cache objects restored before final qualification. Library hashes are retained.
+Fresh reference caches were used. Cold tiny loops stream progress, omit video
+and retain wall/step timings in logs; these are correctness gates, not accepted
+throughput measurements. Earlier matched 2D/3D boundary benchmarks remain the
+performance evidence. Failed exploratory controls are preserved in the archive.
+
+Next: remove unconditional Warp dependencies and qualify actual wheel installs
+in isolated CPU/CUDA environments without Warp. Legacy full-channel tables,
+ACSPH/dynGPUSPH, meshless AD and solve-level adjoints remain deferred.
+
+
+## N3 installed CPU increment — 9 November 2026
+
+CPU installation without Warp is qualified in FP32/FP64: 49 passes and two
+expected skips each, including complete 2D/3D periodic, sampled/modern analytic
+walls, fixed-support grid, managed and standard checkpoints, body-pose restore,
+final H5 and real installed CLI help. Both source/native-JIT wheels and their
+native libraries are built fresh under isolated installed paths. The ordinary
+offline pip resolver and pip check pass with 102 explicitly resolved shared
+dependencies, no system site-packages/editables/source PYTHONPATH and no Warp
+package. Import origins resolve inside the venv; actual C++ dispatch is observed.
+CUDA installation is still compiling separately; this CPU gate does not certify it.
+
+Warp and warpSPHPlotting move to the frontend warp extra; core Warp moves to its
+existing warp extra. Native extras supply Ninja. Backend and numerical defaults
+are unchanged. The maintained validation path builds all four wheels and shares
+only explicitly resolved dependency distribution files, installing stack wheels
+with the normal resolver and verifying their product bytes. The initial attempt
+passed the first18 simulations then exposed a missing test-only meshless fixture;
+its failed logs are retained. The repaired bundle passes the complete matrix on
+the same fresh native libraries. This is a source/native-JIT installation gate,
+requiring a compiler/toolkit on first use, not a current prebuilt-wheel claim.
+See docs/native_installation.md. Evidence frontend-native-installed-cpu-20261109-r1.
+Next finish the independent CUDA no-Warp installation matrix and close N3 with
+its explicit inherited limitations. Legacy tables/ACSPH/later AD remain deferred.
+
+Installed mixed Scene components also pass CPU FP32/FP64: periodic boxes and
+conditioned triangles, m1/explicit m2, contact/copy and preserved raw BoxRep m2
+restriction. Every output matches the qualified source snapshots bitwise. The
+maintained installation validator now includes this component probe. Evidence:
+/tmp/native-stack-installed-scene-cpu-r1 (to be retained with the final N3 archive).
+CUDA installation remains in its separate fresh build gate.
+
+
+## N3 installed stack closure — 9 November 2026
+
+The declared N0–N3 native frontend matrix is qualified on CPU/CUDA FP32/FP64.
+Kernel-launch freedom, source import freedom and real installation without Warp
+have distinct evidence. The installed complete-run matrix has 49 passes and two
+expected skips on both CPU precisions; CUDA FP32 has 49 passes, one skip and one
+strict inherited checkpoint xfail; CUDA FP64 has 50 passes and one skip.
+Installed mixed box/conditioned-triangle Scene components match the qualified
+source outputs bitwise in both precisions, including actual changed-query/body
+CUDA graph replay. Legacy full-channel tables remain non-blocking/deferred.
+
+| Evidence gate | Qualification |
+| --- | --- |
+| N0 audit/repair | Complete bounded initialization-to-final-output audit and native inverse/grid repairs. |
+| N1 kernel-launch freedom | Whole-run launch rejection on the declared supported source matrix, including native search/rebuild and modern analytic provider. |
+| N2 import freedom | Fresh-process rejection of every Warp import, complete 2D/3D periodic runs, sampled/modern analytic walls, grid/layout/restart and whole-step graphs. |
+| N3 installation without Warp | Real four-wheel installs in two isolated environments, ordinary resolver and pip check, physical Warp absence, installed origins/CLI and complete CPU/CUDA execution. |
+
+These are source/native-JIT wheels, with fresh CPU and CUDA extension caches.
+They require a compiler/Ninja and matching toolkit on first native use; this is
+not a claim that current prebuilt binary wheels were rebuilt or qualified.
+Python 3.13.14, Torch 2.13.0+cu130, NumPy 2.5.2, stack 0.7.1 and boundaries0.1.5 were
+used. CUDA targets sm120 on RTX PRO 6000 Blackwell. CPU builds target this host;
+ROCm, ARM64 and other architectures require separate qualification. Backend/precision/numerical
+settings remain explicit and unchanged. Warp and its plotting integration are
+optional reference extras; native extras supply Ninja. The base native dependency
+graph does not require Warp. The default runtime remains Warp.
+
+The offline environments share only 102 explicitly resolved dependency
+distributions via symlinks. They do not enable system site-
+packages, editable stack installs or source PYTHONPATH. Stack modules are real
+wheel installs with origins inside each venv. The ordinary pip resolver and
+pip check pass. No import blocker substitutes for checking physical Warp absence;
+source import-rejection probes remain independent evidence. All installed product
+source bytes are checked against their wheel payloads, and real C++ dispatch is
+observed during simulations. The installed console entry also passes.
+
+The runtime matrix covers all eight periodic schemes in 2D/3D; five sampled and
+five modern polygon analytic wall routes; native fixed-support grids; actual
+whole-step graph replay and recapture after rebuild; MFM/MFV managed checkpoints
+in 2D/3D with closure off/project; standard SPH checkpoints; and analytic body-pose
+restore. Accepted state/time, positive fluid density/support, physical invariants
+and final H5 output are checked. Managed meshless continuation and graph/eager
+comparisons preserve their bitwise contracts. Independent installed mixed Scene
+components exercise periodic boxes/conditioned triangles, m1/explicit m2,
+contact/copy and mutable CUDA replay. All component outputs match the source
+snapshots exactly. The raw BoxRep m2 restriction remains unchanged.
+
+One inherited CUDA FP32 Monaghan standard-checkpoint alpha0 history discrepancy
+remains a strict expected failure restricted to the exact recorded field/index/error: 1/144 entries differs by 0.0009118517627939582.
+The complete exact baseline profile includes both alpha0s and alphas at index 141
+and seven entropyRates entries (maximum difference 8.947710739448667e-05). Every
+other tensor passes its unchanged tolerance before the exact negative-control
+profile is accepted. It reproduces at untouched frontend c161379 on the reference
+host runtime and qualified native library. CPU both precisions and CUDA FP64 pass. Standard PESPH
+restart retains its documented finite-tolerance refresh; no tolerance was
+widened. Earlier five FP32 CompSPH AD baseline failures remain recorded in the
+solver-family report; these complete-run gates do not assert universal AD.
+Legacy raw-FP32 table guards, unsupported legacy representations, optional
+visualization and unselected case combinations retain their existing scope.
+All ACSPH/dynGPUSPH, meshless AD and solve-level adjoints stay deferred.
+
+The initial installed attempts omitted a test-only meshless helper after the
+first 18 complete cases. Failed logs are retained; corrected bundles pass the
+full matrix using the same freshly built installed libraries. No product code
+or numerical policy was changed for that harness repair. Source/native-JIT
+libraries were actually built under the installed paths; retries verify the
+unchanged wheel payload. Compile time is separate from simulation wall/step
+costs. Tiny runs stream progress, omit video and retain costs in logs. They are
+correctness checks. Initial cold attempts, including fresh compilation and the
+first 18 cases, took 219.154s CPU and 3691.736s CUDA before the omitted-helper
+failure. This substantial source/JIT startup cost is separate from steady-run
+performance; current prebuilt binary wheels are not certified here. Existing
+matched 2D/3D native-versus-Warp boundary benchmarks
+remain the performance evidence. No new throughput speedup is claimed. The slowest FP64
+CUDA meshless projected-resume controls remain consistent with source: MFV
+11.174s source versus 11.178s installed, MFM 10.795s versus 10.904s. Their roughly
+5s/step cost is retained; installation does not repair that existing cost.
+
+Provenance: source wheels were staged from frontend26a2966, core05f3228 plus
+optional-dependency metadata and the inherited core pinv dispatch patch, and
+boundaries227482d; integrator source snapshot is retained with the wheel provenance.
+The subsequent product commits are frontend1dba832 and coref10be53. The inherited
+core pinv patch/test and unrelated frontend entry edits are preserved. Exact
+wheel payloads, source stages, patches and library hashes are retained; HEAD
+alone is not a substitute for this source snapshot. Later documentation-only
+boundary commits do not change the wheel product sources.
+
+Evidence: frontend-native-installed-cpu-20261109-r1 and
+frontend-native-installed-stack-20261109-r1. The declared N0–N3 sequence is closed;
+wider configurations and remaining research/AD work remain separate projects.
+
+## Merge-readiness priority — 2026-11-09
+
+User requests investigating the five inherited FP32 CompSPH AD failures before integration, then bringing the current native checkpoint to a mergeable state and integrating current repositories before a separate performance branch. CPU performance is secondary; permeability coupling remains deferred. Preserve the qualified N0–N3 gates, existing numerical contracts and tolerances. First compare native/Warp products with independent equations at identical rounded inputs; baseline reproduction alone is not a diagnosis.
+
+
+## CompSPH stabilization checkpoint — 2026-11-09
+
+The original five CPU FP32 failures are repaired without changing primal values,
+local scalar Jacobians, defaults or tolerances. CPU force reverse uses host-only
+wide cotangent accumulation; FP32 inferred-volume heating differentiates the
+cancelled mass-based expression, preserving explicit-volume and singular replay.
+Full CPU force/heating/work/operator suites pass (863/899 FP32/FP64); CUDA owner
+suites have 541 passes/3 inherited failures in FP32 and 568 passes in FP64.
+Pre-repair CUDA libraries reproduce all three exact discrepancies. Core AD 40,
+standalone 6 and real installed-no-Warp owner checks pass. 5,400 old/new primal
+tensors match bitwise. Core repair commit `348fcbf`. See the
+[stabilization report](docs/native_compsph_ad_stabilization_2026_11_09.md).
+
+The raw DeltaSPH-viscosity force fixture has disjoint strict acceptance intervals
+for Warp and the independent FP64 equation; native-only changes cannot satisfy
+both. Keep this concrete reference-accuracy blocker visible. Do not suppress
+failures, enlarge tolerances or promote rejected CUDA arithmetic experiments.
+
+The user identified additional uncommitted stable periodic-distance work from
+`/home/lu26029/.codex/worktrees/stable-periodic-distance/warpSPHCore` for integration.
+Integrate it before final merge qualification. Its source was inspected and frozen read-only; it remains
+unmodified and unmerged. The native branch already has an earlier distance
+repair, so reconcile rather than overwrite. The source branch explicitly leaves
+native CUDA, evolving consumers and frontend copies unqualified.
+
+**NEXT:** M1 — combine that geometry repair with the current repositories, retain
+separate AD/geometry attribution, qualify search preparation/cutoff membership,
+periodic direct/prepared geometry, seam/AD/rebuild/checkpoint/short trajectories,
+and recheck the three CUDA products. Keep complete-run launch freedom, source
+import freedom and real installed-without-Warp execution separate. No final merge
+or performance branch until the combined checkpoint passes its stated gates.
+Permeability coupling, ACSPH/dynGPUSPH wrappers, meshless/solve AD remain deferred.
+
+Evidence receipt: `frontend-compsph-ad-stabilization-20261109-r1`.

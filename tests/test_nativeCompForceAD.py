@@ -348,3 +348,25 @@ def test_riemann_density_correction_singular_and_zero_branches(solver,density):
         if density=='zero_query':v[6].zero_()
         else:v[7].fill_(-1)
     reverse_categories(v,run,retain=False)
+
+
+@pytest.mark.parametrize('term,correction,role',[(10,'raw',1),(3,'omega',2)])
+def test_cancelling_force_products_use_independent_reference(term,correction,role):
+    """Qualify the CPU pullback without requiring a Warp installation."""
+    if os.environ.get('WARPSPH_TEST_DEVICE','cpu')!='cpu':
+        pytest.skip('CPU force accumulation qualification')
+    ctx,v,_,run=case(1+term%3,correction=correction,term=term)
+    p=run.parameters;p.betaMode=term%2;p.scaleBeta=term%3==0
+    p.correctXi=term%2==0;p.riemannSolver=term%6;p.monaghanSwitch=term%2==1
+    # Freeze the configured scalar coefficients before the independent double
+    # evaluation, so its target differs only in evaluation precision.
+    target=deepcopy(p)
+    for name in ('C_l','C_q'):
+        setattr(target,name,float(v[0].new_tensor(getattr(p,name)).cpu()))
+    iv=tuple(x.detach().double().requires_grad_() for x in v)
+    for weighted in (False,True):
+        a=run(v);z=equation(iv,ctx,correction=correction,p=target)
+        seed=tuple(torch.linspace(-.2,.8,x.numel(),device=x.device,dtype=x.dtype).reshape(x.shape) if weighted else torch.ones_like(x) for x in a)
+        actual=bars(a,v,seed)[role]
+        reference=bars(z,iv,tuple(x.double() for x in seed))[role]
+        close(actual,reference.to(actual.dtype))

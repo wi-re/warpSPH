@@ -2,6 +2,7 @@
 #include "nt_comp.h"
 #include "modules/deltaSPH/native/csrc_diffusion/nt_density_kernel.h"
 #include "math/pair_ad.h"
+#include "nt_comp_stability.h"
 #include "execution/atomic.h"
 #include <type_traits>
 namespace sph_native::frontend::comp {
@@ -60,7 +61,9 @@ template<class T,int D,class Source,int Product>struct RawHeatingRow{
   // correction above. Keep their zero-adjoint replay even though only pt enters.
   S dot(0);for(int c=0;c<D;++c)dot+=velocity[c]*g[c];
   const S mu=-ux/(radius+S(1e-14)*hi);
-  const S value=-volume*pt*rhoj*dot-S(.5)*volume*pii*mu*dot;heat=T(0);
+  S value=-volume*pt*rhoj*dot-S(.5)*volume*pii*mu*dot;
+  if constexpr(Product!=0 && sizeof(T)==4)if(!f[VOLUME])value=stable_density_heating(value,pair,p.pi,pt,ptj,mass,mu,dot);
+  heat=T(0);
   if constexpr(Product==0)heat=value;
   else if constexpr(Product==1){value.seed(bar?bar[i]:T(0));trace->reverse();for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];if(l.slot==RawHeatingSlots)pressure_bar+=trace->nodes[l.node].bar;else add(l.slot,l.at,trace->nodes[l.node].bar);}}
   else heat=value.d;

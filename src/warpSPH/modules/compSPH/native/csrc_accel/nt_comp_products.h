@@ -50,9 +50,22 @@ template<class T,int D,class Source,int Product>struct ForceRow{
   const auto value=comp_flux(pt,ptj,mass,volume,pii,pij,-ux/(radius+S(1e-14)*hi),gi,gj,velocity,true,p.heating,rhoj);
   for(int c=0;c<D;++c){ap[c]=T(0);av[c]=T(0);}heat=T(0);
   if constexpr(Product==0){for(int c=0;c<D;++c){ap[c]=value.pressure[c];av[c]=value.viscosity[c];}heat=value.heating;}
-  else if constexpr(Product==1){for(int c=0;c<D;++c){const T row=bars[0]?bars[0][i*D+c]:T(0);value.pressure[c].seed(row);value.viscosity[c].seed(row);
+  else if constexpr(Product==1){
+#if !defined(__CUDA_ARCH__) && !defined(__HIP_DEVICE_COMPILE__)
+   if constexpr(sizeof(T)==4){
+    double wide[4096]={};
+    auto seed=[&](const S& value,T bar){if(value.node>=0)wide[value.node]+=double(bar);};
+for(int c=0;c<D;++c){const T row=bars[0]?bars[0][i*D+c]:T(0);seed(value.pressure[c],row);seed(value.viscosity[c],row);
+    if(p.retain){seed(value.pressure[c],bars[1]?bars[1][edge*D+c]:T(0));seed(value.viscosity[c],bars[2]?bars[2][edge*D+c]:T(0));}}
+   seed(value.heating,bars[3]?bars[3][i]:T(0));trace->reverse(wide);for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];add(l.slot,l.at,T(wide[l.node]));}
+   }else{
+#endif
+   for(int c=0;c<D;++c){const T row=bars[0]?bars[0][i*D+c]:T(0);value.pressure[c].seed(row);value.viscosity[c].seed(row);
     if(p.retain){value.pressure[c].seed(bars[1]?bars[1][edge*D+c]:T(0));value.viscosity[c].seed(bars[2]?bars[2][edge*D+c]:T(0));}}
    value.heating.seed(bars[3]?bars[3][i]:T(0));trace->reverse();for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}
+#if !defined(__CUDA_ARCH__) && !defined(__HIP_DEVICE_COMPILE__)
+   }
+#endif
   }else{for(int c=0;c<D;++c){ap[c]=value.pressure[c].d;av[c]=value.viscosity[c].d;}heat=value.heating.d;}
  }
  SPH_HD void row(int64_t i)const{if(!query_allowed(a.qkind[i],a.direction))return;T total[D]={},rate(0);

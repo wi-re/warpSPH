@@ -336,3 +336,35 @@ def test_reference_lane_pressure_replay_and_forward_snapshot(lanes,zero):
         a=run(v);b=run(v,backend='warp');policy.setNeighborLanes(32 if lanes==1 else 1)
         for x,y in zip(bars(a,v,torch.ones_like(a)),bars(b,v,torch.ones_like(b))):close(x,y)
     finally:policy.setNeighborLanes(previous)
+
+
+@pytest.mark.parametrize('correction',['raw','renorm','omega'])
+@pytest.mark.parametrize('term',[3,10])
+def test_inferred_volume_heating_has_no_reference_density_sensitivity(correction,term):
+    """Mass-based work is invariant to rho_j; explicit volume keeps its VJP."""
+    ctx,v,_,run=case(1+term%3,correction=correction,term=term)
+    y=run(v);g=bars(y,v,torch.ones_like(y))
+    torch.testing.assert_close(g[7],torch.zeros_like(g[7]),rtol=0,atol=0 if v[0].dtype==torch.float32 else 5e-10)
+    direction=tuple(torch.ones_like(x) if k==7 else torch.zeros_like(x) for k,x in enumerate(v))
+    with torch.autograd.forward_ad.dual_level():
+        tangent=torch.autograd.forward_ad.unpack_dual(run(tuple(torch.autograd.forward_ad.make_dual(x,d) for x,d in zip(v,direction)))).tangent
+    torch.testing.assert_close(tangent,torch.zeros_like(tangent),rtol=0,atol=0 if v[0].dtype==torch.float32 else 5e-10)
+    # Numerically identical volume values represent a different independent
+    # input: rho_j must remain differentiable when that volume is supplied.
+    _,explicit,_,volume_run=case(1+term%3,correction='volume',term=term)
+    explicit=list(explicit);explicit[17]=(explicit[5]/explicit[7]).detach().requires_grad_()
+    explicit=tuple(explicit);z=volume_run(explicit)
+    assert bars(z,explicit,torch.ones_like(z))[7].abs().max()>1e-3
+
+
+@pytest.mark.parametrize('branch',['zero_query_density','zero_reference_density','zero_mean_density','zero_query_omega','zero_reference_omega','nan_sound'])
+def test_inferred_volume_stabilization_preserves_singular_replay(branch):
+    ctx,v,_,run=branch_case('approaching',term=3,correction='omega')
+    with torch.no_grad():
+        if branch=='zero_query_density':v[6].zero_()
+        elif branch=='zero_reference_density':v[7].zero_()
+        elif branch=='zero_mean_density':v[7].fill_(-1)
+        elif branch=='zero_query_omega':v[36].zero_()
+        elif branch=='zero_reference_omega':v[37].zero_()
+        else:v[24].fill_(float('nan'))
+    reverse_categories(v,run)
