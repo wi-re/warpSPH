@@ -145,7 +145,7 @@ def validate_restart(saved, row, dtype):
     if saved.get('schema')!='reference-motion-1' or 'matrixRow' not in saved:
         raise ValueError('Complete matrix reference-motion-1 checkpoint required')
     source=saved['matrixRow']
-    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity','acsph_neighbor_backend'):
+    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity','acsph_neighbor_backend','acsph_initial_fields'):
         if source.get(key)!=row.get(key):raise ValueError(f'Restart changes {key}')
     clean=lambda spec:{k:v for k,v in spec.items() if k not in ('resumeStepOffset','nSteps')}
     if clean(source['spec'])!=clean(row['spec']):raise ValueError('Restart changes case specification')
@@ -192,6 +192,9 @@ def restore_forcing(ctx, saved):
 
 def initialize(ctx, system, row, out):
     import torch
+    if row.get('acsph_initial_fields') and not row.get('acsph_restart'):
+        from .initial_fields import initialize_fields
+        initialize_fields(ctx,system,row['acsph_initial_fields'],row['case'],out)
     sc=ctx.schemeConfig; p=sc.acParams
     expected_shift=row.get('acsph_diagnostic',{}).get('shift_active',True)
     if bool(sc.shiftProperties.active)!=expected_shift:

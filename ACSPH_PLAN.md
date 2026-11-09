@@ -3,6 +3,27 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### User-requested FP64 hydrostatic/TGV comparison — 9 November
+
+Initial-state audit caught a precision-study confound: TGV's regenerated FP64
+random relaxation changes particle positions (RMS 0.140 m) and velocities, even
+with the same RNG seed. The preliminary unmatched TGV trial was stopped and
+retained; its completed hydrostatic run is also preserved. Primary comparisons
+now import the saved FP32 initial particle fields and domain exactly into FP64,
+with fresh time-zero BDF/shift/surface histories and rebuilt adjacency. The loader
+checks its declared checksum, case and particle ordering; complete restart rules
+still reject cross-precision promotion. Runtime v13 records this explicit IC
+control; compiled numerical kernels remain identical to v12.
+
+Run fresh Warp and fully native FP64 hydrostatic/TGV cases with the current
+retained controls, viscosity and −5.5/−4.5 stopping tolerances unchanged. Compare
+both against the retained actual external dynGPUSPH FP64 controls and the FP32
+row. Assess the visible TGV pressure texture separately from mean-removed
+analytic field error; inspect mode/structure residuals before attributing them
+to precision. Preserve the original paused Lobovsky FP64 context. These are
+four diagnostic runs, serial within this queue; no new performance benchmark,
+model term, tolerance tightening or scheme ablation is introduced.
+
 ### Current native hydrostatic/TGV versus external dynGPUSPH — 9 November
 
 Fresh repaired native-host FP32 runs reach 4 s / 5 s without poststartup caps or
