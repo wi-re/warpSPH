@@ -70,9 +70,13 @@ git clone https://github.com/wi-re/warpSPH
 
 conda create -n warp_env python=3.14 && conda activate warp_env
 pip install tqdm seaborn pandas pyglet dill numba scipy scikit-image h5py ipykernel ipympl
-pip install -e warpSPHCore/ warpSPHIntegrators/ warpSPHPlotting/
-pip install -e warpSPH/
+pip install -e "warpSPHCore/[warp]" -e warpSPHIntegrators/ -e warpSPHPlotting/
+pip install -e "warpSPH/[warp]"
 ```
+
+For native execution without Warp, install the `native` extra and select the
+native runtime explicitly. See [native installation and qualification](docs/native_installation.md).
+Warp remains the default runtime; its reference dependencies are in the `warp` extra.
 
 For a shippable stack with pinned source snapshots and an optional browser-viewer
 companion, see [container build and local Docker use](containers/README.md).
