@@ -26,3 +26,43 @@ def test_native_scalar_configs_and_public_namespace(tmp_path, precision):
         assert len(payload) == 1
         values[runtime] = json.loads(payload[0][9:])
     assert values['native'] == values['warp']
+
+
+@pytest.mark.parametrize('precision', ['float32', 'float64'])
+def test_native_support_owner_contracts_without_warp(tmp_path, precision):
+    probe = Path(__file__).with_name('native_owner_probe.py')
+    env = os.environ | dict(WARPSPHCORE_BACKEND='native', WARPSPHCORE_OPERATORS='native',
+        WARPSPH_FRONTEND_OPERATORS='native', WARPSPHCORE_NATIVE_BUILD='cpu',
+        warpSPHCore_PRECISION=precision, CUDA_VISIBLE_DEVICES='', OMP_NUM_THREADS='1',
+        NUMBA_CACHE_DIR=str(tmp_path / 'numba'), MPLCONFIGDIR=str(tmp_path / 'matplotlib'))
+    result = subprocess.run([sys.executable, str(probe),
+        str(Path(__file__).with_name('test_nativeSupportOperators.py')), '-xq', '-k',
+        'gather_omega or native_support_independent_address_widths or native_omega_geometry'],
+        env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize('precision', ['float32', 'float64'])
+def test_native_complete_run_preserves_runtime_independent_state(tmp_path, precision):
+    import torch
+    probe = Path(__file__).with_name('native_run_probe.py')
+    snapshots = {}
+    for runtime in ('warp', 'native'):
+        target = tmp_path / (runtime + '.pt')
+        env = os.environ | dict(WARPSPHCORE_BACKEND=runtime, WARPSPHCORE_OPERATORS='native',
+            WARPSPH_FRONTEND_OPERATORS='native', WARPSPHCORE_NATIVE_BUILD='cpu',
+            warpSPHCore_PRECISION=precision, CUDA_VISIBLE_DEVICES='', OMP_NUM_THREADS='1',
+            NUMBA_CACHE_DIR=str(tmp_path / 'numba'), MPLCONFIGDIR=str(tmp_path / 'matplotlib'))
+        result = subprocess.run([sys.executable, str(probe), '--output',
+            str(tmp_path / runtime), '--result', str(target)],
+            env=env, capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert 'QUALIFIED ' in result.stdout
+        snapshots[runtime] = torch.load(target, weights_only=True)
+    assert snapshots['native'].keys() == snapshots['warp'].keys()
+    for name, value in snapshots['native'].items():
+        reference = snapshots['warp'][name]
+        if isinstance(value, torch.Tensor):
+            torch.testing.assert_close(value, reference, rtol=0, atol=0)
+        else:
+            assert value == reference, name

@@ -168,7 +168,6 @@ def computeXi(
     return (nominator**2) / (denominatorLeft**2 + trace + 1e-14 * particleState.supports)
     
 
-from ..wp_vsig import computeVsigWarp
 
 def compute_vsig(
         particleState: CompressibleState,
@@ -177,6 +176,7 @@ def compute_vsig(
         supportScheme: Optional[SupportScheme] = None,
         adjacency: Optional[Union[AdjacencyList, CompactHashMap]] = None):
     
+    from ..wp_vsig import computeVsigWarp
     return computeVsigWarp(
         particleState,
         operationProperties=OperationProperties(

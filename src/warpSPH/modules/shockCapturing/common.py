@@ -15,7 +15,6 @@ from ...configurations import *
 from typing import Union, Tuple, Dict, Optional
 # from ...enumTypes import SupportScheme
 import torch
-from .wp_computeM import computeMWarp
 
 __all__ = ['computeM', 'computeShearTensor', 'computeDivergence']
 
@@ -27,6 +26,7 @@ def computeM(
         supportScheme: Optional[SupportScheme] = None,
         adjacency: Optional[Union[AdjacencyList, CompactHashMap]] = None
     ):
+    from .wp_computeM import computeMWarp
     return -computeMWarp(
         particleState,
         operationProperties=OperationProperties(

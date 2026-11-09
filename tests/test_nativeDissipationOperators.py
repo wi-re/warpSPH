@@ -87,7 +87,7 @@ def test_two_particle_signal_viscosity_and_conjugate_heat_oracle(monkeypatch):
 
 
 @pytest.mark.parametrize('chunks',[1,2,4])
-def test_owned_rows_match_flat_and_keep_ad_explicit(monkeypatch,chunks):
+def test_owned_rows_match_flat(monkeypatch,chunks):
     from warpSPHCore.radiusSearch import RowChunkPolicy,buildChunkedVerletList
     from warpSPHCore.radiusSearch.native import radiusSearch
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
@@ -100,8 +100,8 @@ def test_owned_rows_match_flat_and_keep_ad_explicit(monkeypatch,chunks):
     chunked=buildChunkedVerletList(ctx.query,ctx.domain,policy=RowChunkPolicy(edgeBudget=65536,maxRows=(7+chunks-1)//chunks),
         verletScale=1.,supportMode=sph.SupportScheme.SuperSymmetric,storeI=False)
     for mode in range(3):torch.testing.assert_close(call(replace(ctx,adjacency=chunked),e,mode),expected[mode],rtol=3e-5 if DTYPE==torch.float32 else 3e-11,atol=3e-5 if DTYPE==torch.float32 else 3e-11)
-    ctx.query.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):call(ctx,e)
+    # Local reverse/forward products are qualified by the dedicated viscosity,
+    # heating and conduction AD suites; this fixture compares primal row ownership.
 
 
 def test_unused_riemann_reconstruction_never_reads_dummy_gradients(monkeypatch):

@@ -18,7 +18,7 @@ from ...modules.dissipation import computeConductivity, computeThermalDissipatio
 from ...modules.eos import refreshEOS
 from ...modules.internalEnergy import computeDudtMonaghan
 from ...modules.momentum import computeMomentumConsistent
-from ...modules.pressure import computePressureForceSymmetric, computePerSidePressureWarp
+from ...modules.pressure import computePressureForceSymmetric
 from ...modules.reconstruction import reconstructionInputs, stateGradientInputs
 from ...modules.shockCapturing import computeViscositySwitchTerms, updateViscositySwitch
 from ...systems import CompressibleSystem, CompressibleSystemUpdate
@@ -98,6 +98,7 @@ def compressibleSPH_Monaghan(
             adjacency)
 
     if getattr(schemeConfig, 'pressureFormulation', 'meanKernel') == 'perSide':
+        from ...modules.pressure import computePerSidePressureWarp
         with record_function("[warpSPH] - [monaghan - 09] pressure force + dudt (per side)"):
             # Price 2012 Eqs. 43-45: each side's own h, the conjugate pdV work; Omega only with grad-h on
             dvdt, dudt = computePerSidePressureWarp(

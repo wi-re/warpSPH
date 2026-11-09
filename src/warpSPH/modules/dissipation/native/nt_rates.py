@@ -6,6 +6,7 @@ from warpSPHCore.native._checks import check_execution
 from warpSPHCore.native._inputs import prepare_geometry,prepare_adjacency
 from warpSPHCore.native._row_dispatch import Kernel,output
 from ....native._build import build
+from warpSPHCore.autograd import OperatorSpec
 
 
 def _launch(ctx,e,mode=0):
@@ -90,3 +91,12 @@ def _viscosity(ctx,e):return _products(ctx,e,0)
 def native_spec(original,mode=0):
     return replace(original,kernel=Kernel('frontend.native.dissipation.'+('viscosity','heating','conductivity')[mode],(_viscosity,_heating,_conduction)[mode]),
         tiledKernel=None,outputs=(output(lambda ctx,e:(ctx.domain.dim,)) if mode==0 else output(),),queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    """Build native metadata with the unchanged per-operator extra declarations."""
+    return OperatorSpec(
+        kernel=Kernel('frontend.native.dissipation.' + ('viscosity', 'heating', 'conductivity')[mode],
+                      (_viscosity, _heating, _conduction)[mode]),
+        outputs=(output(lambda ctx, e: (ctx.domain.dim,)) if mode == 0 else output(),),
+        extras=extras, rowChunked=True, queryOnlyCRK=True)

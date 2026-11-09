@@ -4,7 +4,7 @@ import torch
 from warpSPHCore import CompactHashMap
 from warpSPHCore.native._inputs import prepare_geometry,prepare_adjacency
 from warpSPHCore.native._row_dispatch import Kernel,output,spec
-from warpSPHCore.autograd import RowRole,launchOperator
+from warpSPHCore.autograd import RowRole,launchOperator,OperatorSpec
 from ....native._build import build
 from ....native._grid import borrow_grid
 
@@ -65,8 +65,19 @@ def _omega(ctx,e):return _launch(ctx,e,0)
 def _psi(ctx,e):return _launch(ctx,e,1)
 
 
+def declaration(mode):
+    """Native metadata for the two shared support-moment entry points."""
+    key = ('computeOmega_Kernel', 'computePsi0_Kernel')[mode]
+    return OperatorSpec(kernel=Kernel('frontend.native.' + key, (_omega, _psi)[mode]),
+        outputs=(output(),) if mode == 0 else (output(), output()),
+        rowChunked=True, queryOnlyCRK=True)
+
+
 def native_spec(original,mode):
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_omega,_psi)[mode]),
+    key = original.kernel.key
+    if not isinstance(original.kernel, Kernel):
+        key = 'frontend.native.' + key
+    return replace(original,kernel=Kernel(key,(_omega,_psi)[mode]),
         tiledKernel=None,outputs=(output(),) if mode==0 else (output(),output()),queryOnlyCRK=True)
 
 

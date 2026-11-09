@@ -48,7 +48,6 @@ import torch
 
 from ..common import *
 from ..Balsara1995 import balsaraFactor
-from .kernels import computeReadHayfieldVmaxWarp, computeReadHayfieldEntropyDissipationWarp
 from ..switchState import *
 from warpSPHCore import *
 from ....systems.compressibleMonaghan import CompressibleState
@@ -67,6 +66,7 @@ def computeReadHayfieldTerms(
         supportScheme: Optional[SupportScheme] = None,
         adjacency: Optional[Union[AdjacencyList, CompactHashMap]] = None):
 
+    from .kernels import computeReadHayfieldEntropyDissipationWarp, computeReadHayfieldVmaxWarp
     switchConfig = schemeConfig.viscositySwitchParams
     supportMode = supportScheme if supportScheme is not None else simulationConfig.supportMode
 
