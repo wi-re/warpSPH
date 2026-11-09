@@ -55,3 +55,40 @@ do not stage or rewrite those notebooks. The ordinary primal old-cpu32.pt captur
 was invalid (old driver module ignored source selector); use old-cpu32-r2.pt.
 New-cpu32.pt has the repaired-source capture. /tmp/native-ad-primal.py captures
 576 tensors per precision (144 profiles × two backends × two outputs).
+
+
+## Latest CPU closeout — supersedes earlier working paragraphs
+
+A1 CPU increment is qualified: complete-library owners FP32 579/27 skip and
+FP64 594/12 skip, zero failures. One redundant precision-subprocess test is
+excluded; both full precisions run explicitly. Final native library:
+/tmp/native-ad-a1-full-cache-cpu-r1/warpsph_frontend_stable_cpu/warpsph_frontend_stable_cpu.so
+SHA256 468b8bb32ec13b5b9c2878ab04da53a5aae8ad791e95551e930328afdf8afd8f.
+Core committed 45fb9e8: Warp scalar-only AD parameter records captured by value.
+This resolves the full-suite FP64 composed Godunov failure, which read outside a
+one-row inactive acceleration after parameters changed. The new independent Core
+map and actual frontend delayed-parameter regressions detect the old bridge.
+No Core native C++ input changed. CPU launch/import/installed gates each pass
+four tests per precision. Final installed prefix /tmp/native-ad-a1-installed-r2;
+all package and native-input sources match maintained code. Source consistency
+JSON and final gate logs use final/r3 names; older r1/r2 attempts are not closeout.
+
+Read docs/native_inutsuka_pullback_repair_2026_11_09.md for exact original four
+node IDs, broad 19-profile baseline failures, independent equations, additional
+inherited signed-width/HLLC-floor defects, branch semantics and overhead.
+Raw evidence pending/retained at the new a1-cpu-r1 receipt (no old finalizers).
+1,152 ordinary primals are bitwise equal; 270 frozen controls preserve literal
+primals/categories and tested singular/cutoff gradients. CPU VJP/JVP overhead
+17%/21%; saved tensor bytes unchanged; no tuning campaign.
+
+NEXT: inspect /tmp/native-ad-gpu-queue.log before any GPU work. The single queue
+is waiting on the shared lock and will compile and test both precisions. Do not
+stop peer processes or send messages. After owner checks, add CUDA Core scalar
+capture, independent floor/consumer checks, final full-library/source consistency,
+separate source launch/import/installed-no-Warp gates and changed-input graph
+controls. A1 must not be labelled fully qualified until those gates pass.
+A2 may progress on CPU while the external CUDA gate waits, after this qualified
+CPU increment, using separate evidence and caches. Audit actual public MFM/MFV
+execution first; then geometry/reconstruction/flux/rates/temporal AD, then solve
+residual/transpose actions, convergence/nullspace/history and ACSPH reuse.
+No merge or push. Original main checkouts/Focus/boundaries remain unchanged.

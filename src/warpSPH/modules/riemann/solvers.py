@@ -106,7 +106,17 @@ def _hllcWaveSpeeds(rhoL: scalar_t, uL: scalar_t, pL: scalar_t, aL: scalar_t,
         qR = wp.sqrt(scalar_t(1.0) + k * (pStarEst / pR - scalar_t(1.0)))
     SL = uL - aL * qL
     SR = uR + aR * qR
-    Sstar, _ = hllcContact(SL, SR, rhoL, uL, pL, rhoR, uR, pR)
+    Sstar = scalar_t(0)
+    if ((pL == scalar_t(_FLOOR) or SL == uL) and aL * qL > scalar_t(0)) or ((pR == scalar_t(_FLOOR) or SR == uR) and aR * qR > scalar_t(0)):
+        dL = SL - uL
+        dR = SR - uR
+        if pL == scalar_t(_FLOOR) or SL == uL:
+            dL = -aL * qL
+        if pR == scalar_t(_FLOOR) or SR == uR:
+            dR = aR * qR
+        Sstar = uL + (pR - pL + rhoR * dR * (uL - uR)) / (rhoL * dL - rhoR * dR)
+    else:
+        Sstar, _ = hllcContact(SL, SR, rhoL, uL, pL, rhoR, uR, pR)
     return SL, SR, Sstar
 
 
@@ -153,7 +163,28 @@ def riemannStarState(
             pStar, uStar = _tsrsStar(rhoL, uL, pL, aL, rhoR, uR, pR, aR, gamma, pPVf)
     else:
         SL, SR, Sstar = _hllcWaveSpeeds(rhoL, uL, pL, aL, rhoR, uR, pR, aR, gamma)
-        pStar = pL + rhoL * (SL - uL) * (Sstar - uL)
+        dL = SL - uL
+        dR = SR - uR
+        # Preserve the known wave offsets if adding the base velocity has
+        # rounded them away. This bounded floor regime otherwise forms 0/0.
+        if ((pL == scalar_t(_FLOOR) or SL == uL) and aL > scalar_t(0)) or ((pR == scalar_t(_FLOOR) or SR == uR) and aR > scalar_t(0)):
+            estimate = wp.max(_pvrsPressure(rhoL, uL, pL, aL, rhoR, uR, pR, aR), scalar_t(0))
+            k = (gamma + scalar_t(1)) / (scalar_t(2) * gamma)
+            qL = scalar_t(1)
+            qR = scalar_t(1)
+            if estimate > pL:
+                qL = wp.sqrt(scalar_t(1) + k * (estimate / pL - scalar_t(1)))
+            if estimate > pR:
+                qR = wp.sqrt(scalar_t(1) + k * (estimate / pR - scalar_t(1)))
+            if pL == scalar_t(_FLOOR) or SL == uL:
+                dL = -aL * qL
+            if pR == scalar_t(_FLOOR) or SR == uR:
+                dR = aR * qR
+            relative = (pR - pL + rhoR * dR * (uL - uR)) / (rhoL * dL - rhoR * dR)
+            Sstar = uL + relative
+            pStar = pL + rhoL * dL * relative
+        else:
+            pStar = pL + rhoL * dL * (Sstar - uL)
         uStar = Sstar
     # a rarefaction strong enough to open a vacuum has p* = 0, not the (negative) value the linearised / shock formulas give
     return wp.max(pStar, scalar_t(0.0)), uStar

@@ -1,4 +1,5 @@
 #pragma once
+#include "nt_inutsuka_guard.h"
 #include "nt_inutsuka_pair.h"
 #include "math/pair_ad.h"
 #include "execution/atomic.h"
@@ -10,13 +11,30 @@ template<class T,int D,class Source,int Product>struct InutsukaRow{
  RowArgs<T,D> a;const T* f[FIELDS];Source source;Parameters p;int64_t row_start,rows,mask;bool deterministic;
  const T *bars[2],*directions[InutsukaSlots];T *gradients[InutsukaSlots],*out[2];
  SPH_HD void add(int k,int64_t at,T value)const{if(deterministic)gradients[k][at]+=value;else add_atomic(gradients[k]+at,value);}
+ template<class U>SPH_HD bool witness(int64_t i,int64_t j,InutsukaBranches& decisions)const{
+  using S=InutsukaChecked<U>;auto scalar=[&](T v){return S(U(v),&decisions);};
+  auto field=[&](int k,int64_t at){return scalar(f[k][at]);};
+  auto load=[&](int64_t at,bool ref){InutsukaParticle<S,D> q{};q.h=scalar(ref?a.rh[at]:a.qh[at]);q.mass=ref?scalar(a.mass[at]):S(0);q.rho=field(ref?RRHO:QRHO,at);q.pressure=field(ref?RP:QP,at);q.gaussian_h=field(ref?RH:QH,at);
+   for(int d=0;d<D;++d){q.velocity[d]=field(ref?RVEL:QVEL,at*D+d);q.grad_rho[d]=field(ref?RGRHO:QGRHO,at*D+d);if(!ref&&p.centred&&p.half_dt>0)q.acceleration[d]=field(QACC,at*D+d);}
+   if(p.order>=2){for(int d=0;d<D*D;++d)q.jacobian[d]=field(ref?RJ:QJ,at*D*D+d);for(int d=0;d<2*D;++d)q.grad[d]=field(ref?RG:QG,at*2*D+d);}return q;};
+  T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],r2(0);
+  for(int d=0;d<D;++d){U exact=U(a.qx[i*D+d])-U(a.rx[j*D+d]);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(!std::isfinite(winding)||std::abs(winding)>T(1<<24))return false;exact+=U(winding)*(U(a.lo[d])-U(a.hi[d]));}dx[d]=S(sizeof(U)==sizeof(T)?U(raw[d]):exact,&decisions);r2+=dx[d]*dx[d];}
+  const auto q=load(i,false),r=load(j,true);
+  // Bounded ordinary regimes only. Singular/range controls retain literal AD.
+  if(!(q.rho.v>U(1e-10)&&r.rho.v>U(1e-10)&&q.pressure.v>U(1e-10)&&r.pressure.v>U(1e-10)&&std::abs(q.gaussian_h.v)>U(1e-10)&&std::abs(r.gaussian_h.v)>U(1e-10)&&q.h.v>U(1e-10)&&r2.v>U(1e-20)))return false;
+  GsphPair<S,D> result{};const bool active=inutsuka_pair<S,D>(q,r,dx,r2,p,result);return active&&decisions.finite;
+ }
  SPH_HD void pair(int64_t i,int64_t j,T (&value)[D+1])const{
-  constexpr bool Reverse=Product==1;using Trace=pair_ad::Trace<T,3072>;using Storage=std::conditional_t<Reverse,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Reverse)trace=&storage;
-  using S=std::conditional_t<Product==0,T,pair_ad::Number<T,Reverse,3072>>;
-  auto leaf=[&](T z,int k,int64_t at)->S{if constexpr(Product==0)return z;else return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
+  if constexpr(sizeof(T)==4&&Product!=0){InutsukaBranches literal{},wide{};if(witness<T>(i,j,literal)&&witness<double>(i,j,wide)&&literal.same(wide)){pair_impl<double>(i,j,value);return;}}
+  pair_impl<T>(i,j,value);
+ }
+ template<class U>SPH_HD void pair_impl(int64_t i,int64_t j,T (&value)[D+1])const{
+  constexpr bool Reverse=Product==1;constexpr int Nodes=sizeof(U)>sizeof(T)?1024:3072;using Trace=pair_ad::Trace<U,Nodes>;using Storage=std::conditional_t<Reverse,Trace,char>;Storage storage;Trace* trace=nullptr;if constexpr(Reverse)trace=&storage;
+  using S=std::conditional_t<Product==0,U,pair_ad::Number<U,Reverse,Nodes>>;
+  auto leaf=[&](U z,int k,int64_t at)->S{if constexpr(Product==0)return z;else return S::leaf(z,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
   auto field=[&](int k,int64_t at)->S{return leaf(f[k][at],OUTPUT+k,at);};
   T raw[D];warp_compat::displacement(a,i,j,raw);S dx[D],r2(0);
-  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else dx[d].v=raw[d];r2+=dx[d]*dx[d];}
+  for(int d=0;d<D;++d){dx[d]=leaf(a.qx[i*D+d],QX,i*D+d)-leaf(a.rx[j*D+d],RX,j*D+d);if(a.periodic[d]){const T winding=std::round((a.qx[i*D+d]-a.rx[j*D+d]-raw[d])/(a.hi[d]-a.lo[d]));if(winding!=T(0))dx[d]+=S(winding)*(leaf(a.lo[d],LO,d)-leaf(a.hi[d],HI,d));}if constexpr(Product==0)dx[d]=raw[d];else if constexpr(sizeof(U)==sizeof(T))dx[d].v=raw[d];r2+=dx[d]*dx[d];}
   auto load=[&](int64_t at,bool ref){InutsukaParticle<S,D> q{};q.h=leaf(ref?a.rh[at]:a.qh[at],ref?sph_native::RH:sph_native::QH,at);q.mass=ref?leaf(a.mass[at],MASS,at):S(0);q.rho=field(ref?RRHO:QRHO,at);q.pressure=field(ref?RP:QP,at);q.gaussian_h=field(ref?RH:QH,at);
    for(int d=0;d<D;++d){q.velocity[d]=field(ref?RVEL:QVEL,at*D+d);q.grad_rho[d]=field(ref?RGRHO:QGRHO,at*D+d);if(!ref&&p.centred&&p.half_dt>0)q.acceleration[d]=field(QACC,at*D+d);}
    if(p.order>=2){for(int d=0;d<D*D;++d)q.jacobian[d]=field(ref?RJ:QJ,at*D*D+d);for(int d=0;d<2*D;++d)q.grad[d]=field(ref?RG:QG,at*2*D+d);}return q;};

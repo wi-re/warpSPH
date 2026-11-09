@@ -11,7 +11,7 @@ No performance campaign, production ACSPH behavior change, merge or push.
 | Phase | State | Gate / next action |
 |---|---|---|
 | A0 isolated baseline | Complete | Frontend 23de8c7c, Core c2b8aaf, boundaries 5ac7bf1 verified. New paired codex/native-meshless-solve-ad branches. Boundaries unchanged. |
-| A1 Godunov/Inutsuka | CPU products qualified; final guards/runtime/CUDA pending | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
+| A1 Godunov/Inutsuka | **CPU increment qualified; CUDA queued** | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
 | A2 actual meshless AD | Pending A1 | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
 | A3 solve-level adjoints | Pending A2 | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
 | A4 composition / ACSPH foundation | Pending A3 | Composed steps/short trajectories; concrete DualTimeProblem integration path and isolated feasibility if practical, production behavior unchanged. |
@@ -84,3 +84,22 @@ NEXT: final FP64, ordinary bitwise primal comparison, branch/fallback controls,
 source launch/import and installed-no-Warp owner gates, complete-library final
 provenance, bounded runtime/memory overhead, then CUDA and commit A1. A2/A3 have
 not begun. No main edits, merges, pushes or sealed finalizers.
+
+### A1 qualified CPU increment — 9 November
+
+Final complete-library owners: FP32 579 pass/27 skip, FP64 594 pass/12 skip;
+one redundant precision subprocess excluded. Independent new regressions fail
+both old pullbacks; final ordinary primal comparison is 1,152 bitwise tensors.
+270 frozen controls preserve primals/categories and tested literal fallbacks.
+Core 45fb9e8 repairs live mutable scalar structs in delayed Warp tapes, with an
+independent composed-map regression passing both CPU precisions and failing c2b8aaf.
+Final source launch/import/real installed-no-Warp gates pass four checks each
+per precision. Fresh normal resolver/pip check and all 1,490 packaged source
+files/463 native input hashes pass. Local CPU VJP/JVP overhead 17%/21%, saved
+tensor storage unchanged. [Full diagnosis and scope](docs/native_inutsuka_pullback_repair_2026_11_09.md).
+
+Evidence: frontend-native-meshless-solve-ad-20261109/a1-cpu-r1. No prior sealed
+receipt/finalizer changed. CUDA remains queued on the shared GPU lock. A2/A3
+remain unqualified. NEXT: finish A1 CUDA gates, then actual public meshless AD;
+independent CPU implementation may proceed while the external GPU gate waits,
+preserving the sequential capability order and separate phase evidence.
