@@ -107,3 +107,15 @@ hashes, CPU/CUDA negative probes, public old/new results, exact commands/build
 flags, focused libraries, test XML and source snapshots. Entry commits: Core
 348fcbf, frontend b108978, boundaries 5ac7bf1. The paired Core's preexisting pinv
 wrapper dispatch patch/test and all unrelated frontend changes remain untouched.
+
+
+## Qualified follow-up — 9 November 2026
+
+Periodic geometry is integrated and qualified. The bounded shared quotient AD,
+acoustic weighting and native large-matrix spectrum counterexamples above are
+repaired and qualified on CPU/CUDA in the
+[range follow-up](native_fp32_range_repairs_2026_11_09.md), preserving ordinary
+arithmetic, numerical defaults and tolerances. The original screen remains the
+historical failed control. Its unused/legacy cases, manual derivative quotients,
+general conditioning and separate Torch spectral AD ranges are not silently
+included in that repair. Strict inherited reference-accuracy merge gates remain.

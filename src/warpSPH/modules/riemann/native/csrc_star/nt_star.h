@@ -1,12 +1,32 @@
 #pragma once
 #include "config.h"
 #include <cmath>
+#include <limits>
+#include <type_traits>
+#include "math/pair_ad.h"
 namespace sph_native::frontend::riemann {
 using std::sqrt;using std::pow;
 template<class T> SPH_HD T min(T a,T b){return a<b?a:b;}
 template<class T> SPH_HD T max(T a,T b){return a>b?a:b;}
 template<class T>struct Star{T pressure,velocity;};
-template<class T>SPH_HD Star<T> acoustic(T ul,T pl,T ur,T pr,T zl,T zr){return {(zr*pl+zl*pr+zl*zr*(ul-ur))/(zl+zr),(zl*ul+zr*ur+pl-pr)/(zl+zr)};}
+template<class T>SPH_HD T acoustic_scalar(T x){return x;}
+template<class T,bool R,int C>SPH_HD T acoustic_scalar(pair_ad::Number<T,R,C> x){return x.v;}
+template<class T>SPH_HD Star<T> acoustic(T ul,T pl,T ur,T pr,T zl,T zr){
+ using V=decltype(acoustic_scalar(zl));
+ if constexpr(std::is_same_v<V,float>){
+  const V l=acoustic_scalar(zl),r=acoustic_scalar(zr),p=acoustic_scalar(pl),q=acoustic_scalar(pr),u=acoustic_scalar(ul),v=acoustic_scalar(ur);
+  const auto unsafe=[](V a,V b){const V product=a*b;return !std::isfinite(product)||(a!=V(0)&&b!=V(0)&&std::abs(product)<std::numeric_limits<V>::min());};
+  if(l>V(0)&&r>V(0)&&p>=V(0)&&q>=V(0)&&std::isfinite(l)&&std::isfinite(r)&&std::isfinite(p)&&std::isfinite(q)&&std::isfinite(u)&&std::isfinite(v)&&
+     (unsafe(r,p)||unsafe(l,q)||unsafe(l,r)||unsafe(l*r,u-v)||unsafe(l,u)||unsafe(r,v)||!std::isfinite(l+r)||!std::isfinite(r*p+l*q+l*r*(u-v))||!std::isfinite(l*u+r*v+p-q))){
+   // A fixed normalization constant leaves the exact function and its derivatives unchanged.
+   const T scale(l>r?l:r),left=zl/scale,right=zr/scale,den=left+right,wl=left/den,wr=right/den,h=zl*wr;
+   const T pressure_velocity=std::isfinite(u-v)?h*(ul-ur):h*ul-h*ur;
+   const T pressure_jump=std::isfinite(p-q)?((pl-pr)/den)/scale:((pl/den)/scale-(pr/den)/scale);
+   return {wr*pl+wl*pr+pressure_velocity,wl*ul+wr*ur+pressure_jump};
+  }
+ }
+ return {(zr*pl+zl*pr+zl*zr*(ul-ur))/(zl+zr),(zl*ul+zr*ur+pl-pr)/(zl+zr)};
+}
 template<class T>SPH_HD T pvrs(T rl,T ul,T pl,T al,T rr,T ur,T pr,T ar){return T(.5)*(pl+pr)-T(.125)*(ur-ul)*(rl+rr)*(al+ar);}
 template<class T>SPH_HD Star<T> trrs(T ul,T pl,T al,T ur,T pr,T ar,T gamma){
  const T z=(gamma-T(1))/(T(2)*gamma),ratio=pow(pl/pr,z);
