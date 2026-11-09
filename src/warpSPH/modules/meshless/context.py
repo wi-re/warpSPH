@@ -31,7 +31,8 @@ def wrap(pos, domain):
     """Wrap positions into the domain (periodic axes only)."""
     L = domain.max - domain.min
     per = domain.periodic
-    return torch.where(per, domain.min + torch.remainder(pos - domain.min, L), pos)
+    from warpSPHCore.math.periodic import periodic_positions
+    return periodic_positions(pos, per, domain.min, domain.max)
 
 
 # --------------------------------------------------------------------------------------------------------- the step's context

@@ -137,4 +137,5 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
 
 
 def wrapPositions(positions, domain):
-    return torch.where(domain.periodic, torch.remainder(positions-domain.min, domain.max-domain.min)+domain.min, positions)
+    from warpSPHCore.math.periodic import periodic_positions
+    return periodic_positions(positions, domain.periodic, domain.min, domain.max)

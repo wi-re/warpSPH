@@ -42,7 +42,7 @@ coverage, source/library provenance and the retained standard-checkpoint limit.
 | N2: optional Warp runtime | **Qualified declared source matrix; inherited checkpoint limitation recorded** | Native import and complete runs with Warp imports blocked; optional Warp reference remains usable. |
 | N3: packaging/stack closure | **Qualified declared CPU/CUDA32/64 source/native-JIT matrix** | Isolated installed native environments without Warp pass the representative configuration matrix, with inherited checkpoint xfail explicit. |
 | M0: merge-readiness CompSPH AD | **Five CPU failures repaired; CUDA FP32 gate open** | Fresh full CPU FP32 863 pass/52 skip; FP64 899 pass/16 skip. CUDA force/heating FP32 541 pass/26 skip/3 inherited failures, exactly reproduced by pre-repair libraries; FP64 568 pass/2 skip. Core 40 AD and 6 standalone checks pass. Installed without Warp CPU 8 / CUDA 6 owner checks per precision. 5,400 primal tensors bitwise unchanged. [Repair and remaining blocker](docs/native_compsph_ad_stabilization_2026_11_09.md). |
-| M1: periodic-distance integration | **NEXT, before final merge** | Reconcile uncommitted `codex/stable-periodic-distance` changes with the newer native/Core import guards and existing distance repair. Preserve the source worktree. Qualify native CUDA, frontend copies, search cutoff/rebuild, periodic consumers and distinct launch/import/no-Warp-install gates, then reassess the three strict CUDA AD discrepancies. No combined-build qualification or merge yet. |
+| M1: periodic-distance integration | **CPU qualified; CUDA qualification running** | Reconcile uncommitted `codex/stable-periodic-distance` changes with the newer native/Core import guards and existing distance repair. Preserve the source worktree. Qualify native CUDA, frontend copies, search cutoff/rebuild, periodic consumers and distinct launch/import/no-Warp-install gates, then reassess the three strict CUDA AD discrepancies. No combined-build qualification or merge yet. |
 | M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. Generic quotient AD and acoustic Riemann range issues confirmed; general spectrum scaling remains open. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Continue M1 before final merge. |
 | Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
 | ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
@@ -1440,3 +1440,25 @@ and the separate launch/import/installed-no-Warp gates before final merge.
 The screen is complete; its confirmed quotient/Riemann/spectrum follow-up queue
 remains explicit. No merge, performance run or simulation was performed.
 Evidence: `frontend-native-fp32-screen-20261109-r1`; finalizer runs once.
+
+
+### M1 CPU qualification — 2026-11-09
+
+Reconciled stable-periodic-distance in paired `codex/native-periodic-integration`
+branches, preserving native backend/import selection and the original source
+worktree. First installed build exposed the CRK AD caller of a removed helper;
+it now uses both original coordinates. Source operator checks then exposed 24
+wrapped-bound derivative failures: Warp remainder omits period derivatives.
+Explicit fixed-image Warp pullbacks restore bounds products while skipping
+unused local bounds. CPU operator/grid/periodic AD checks now pass both precisions;
+new source-import guards pass 26 frontend geometry checks, and complete source
+launch rejection passes four representative runs per precision. Installed native
+CPU without Warp passes 49 complete-run checks/2 skips per precision, plus Scene
+checks, normal resolver and pip check. Seven standalone CPU checks pass; native
+cutoff/grid-layout and coverage renewal checks pass. CUDA builds/checks continue.
+Existing native runtime files in the installed build match the final sources;
+the later Warp-only custom pullback is qualified separately on the Warp runtime.
+NEXT: finish CUDA/direct-prepared geometry and all three distinct runtime gates,
+retain a bounded M1 checkpoint, then repair the confirmed FP32 range issues.
+
+Core M1 CPU checkpoint `e16abb4`; [integration report](docs/native_periodic_integration_2026_11_09.md) records 645/669 owner passes and final-wheel CPU gates. CUDA qualification remains in progress.

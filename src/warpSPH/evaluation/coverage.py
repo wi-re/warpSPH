@@ -16,10 +16,8 @@ from ..configurations.compute import neighborSearchOptions
 
 
 def _motion(positions, anchors, domain):
-    delta = positions - anchors
-    extent = domain.max - domain.min
-    wrapped = torch.remainder(delta + extent / 2, extent) - extent / 2
-    delta = torch.where(domain.periodic.reshape(1, -1), wrapped, delta)
+    from warpSPHCore.math.periodic import periodic_difference
+    delta = periodic_difference(positions, anchors, domain.periodic, domain.max - domain.min)
     return 2 * torch.linalg.vector_norm(delta, dim=-1).amax()
 
 

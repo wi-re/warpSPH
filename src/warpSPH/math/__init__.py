@@ -9,12 +9,8 @@ so warpSPH doesn't depend on it.
 import torch
 
 def getPeriodicPositions(x, domain):
-    minD = domain.min.detach().to(x.device)
-    maxD = domain.max.detach().to(x.device)
-    periodicity = domain.periodic.to(device = x.device, dtype = torch.bool)
-    wrapped = torch.remainder(x - minD, maxD - minD) + minD
-    modPos = torch.where(periodicity, wrapped, x)
-    return modPos
+    from warpSPHCore.math.periodic import periodic_positions
+    return periodic_positions(x, domain.periodic, domain.min.detach(), domain.max.detach())
 
 from .noise import generateNoise, generateOctaveNoise
 from .interpolation import RegularGridInterpolator

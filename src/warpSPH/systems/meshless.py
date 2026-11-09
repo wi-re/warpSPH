@@ -113,11 +113,9 @@ class MeshlessSystem(BaseIntegrationSystem):
         # wrap into the domain (periodic axes): the drift can cross a periodic edge, and the
         # core driver wraps at every move
         if self.domain is not None:
-            self.state.positions = torch.where(
-                self.domain.periodic,
-                self.domain.min + torch.remainder(self.state.positions - self.domain.min,
-                                                  self.domain.max - self.domain.min),
-                self.state.positions)
+            from warpSPHCore.math.periodic import periodic_positions
+            self.state.positions = periodic_positions(self.state.positions, self.domain.periodic,
+                                                      self.domain.min, self.domain.max)
         return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
