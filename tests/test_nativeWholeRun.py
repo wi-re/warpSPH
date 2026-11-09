@@ -24,6 +24,84 @@ pytestmark = pytest.mark.skipif(OPERATORS != 'native' or backend() != 'native',
 DEVICE = os.environ.get('WARPSPH_TEST_DEVICE', 'cpu')
 
 
+class _KnownCheckpointHistoryMismatch(AssertionError):
+    pass
+
+
+# Exact committed-baseline negative control; all other fields retain their tolerances.
+_INHERITED_MONAGHAN_CUDA_FP32_RESTART = {
+    "alpha0s": {
+        "indices": [
+            [
+                141
+            ]
+        ],
+        "actual": [
+            0.0
+        ],
+        "expected": [
+            0.0009118517627939582
+        ]
+    },
+    "alphas": {
+        "indices": [
+            [
+                141
+            ]
+        ],
+        "actual": [
+            0.0
+        ],
+        "expected": [
+            0.0009118517627939582
+        ]
+    },
+    "entropyRates": {
+        "indices": [
+            [
+                5
+            ],
+            [
+                29
+            ],
+            [
+                30
+            ],
+            [
+                31
+            ],
+            [
+                113
+            ],
+            [
+                130
+            ],
+            [
+                141
+            ]
+        ],
+        "actual": [
+            4.438527685124427e-05,
+            0.0004921333165839314,
+            0.000581601110752672,
+            0.0004900063504464924,
+            0.0006263395771384239,
+            4.4385160435922444e-05,
+            4.43851386080496e-05
+        ],
+        "expected": [
+            0.0,
+            0.0004473939479794353,
+            0.0006263395771384239,
+            0.0005345524405129254,
+            0.0007158166845329106,
+            0.0,
+            0.00013315537944436073
+        ]
+    }
+}
+
+
 def reject_warp(monkeypatch):
     if wp is None:
         import sys
@@ -280,7 +358,8 @@ def test_complete_fixed_support_grid_run(tmp_path, guarded, scheme):
 @pytest.mark.parametrize('scheme', [
     pytest.param('Monaghan', marks=pytest.mark.xfail(
         condition=DEVICE.startswith('cuda') and os.environ.get('warpSPHCore_PRECISION', 'float32') == 'float32',
-        strict=True, reason='Existing CUDA FP32 standard-checkpoint alpha0 history discrepancy; reproduced at c161379')),
+        strict=True, raises=_KnownCheckpointHistoryMismatch,
+        reason='Existing CUDA FP32 standard-checkpoint viscosity/entropy history discrepancy; exact c161379 profile')),
     'CompSPH', 'CRKSPH', 'PESPH', 'GSPH', 'InutsukaGSPH', 'deltaSPH',
     'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
 def test_sph_complete_checkpoint_restart(tmp_path, guarded, scheme):
@@ -305,6 +384,10 @@ def test_sph_complete_checkpoint_restart(tmp_path, guarded, scheme):
     path = Path(first.exportPath) / 'trajectory' / 'finalState.h5'
     assert path.is_file()
     resumed = trajectory(2, path)
+    for label, result in (('full', full), ('first', first), ('resumed', resumed)):
+        print(json.dumps(dict(scheme=scheme, execution=label, wall_seconds=result.wallTime,
+            step_ms=result.series('stepTime_ms').tolist())), flush=True)
+    known_errors = {}
     assert not full.diverged and not resumed.diverged
     assert float(full.state.t) == float(resumed.state.t)
     for name, value in vars(full.state.state).items():
@@ -313,9 +396,18 @@ def test_sph_complete_checkpoint_restart(tmp_path, guarded, scheme):
             # derived support/pressure fields; managed chunk restarts above
             # retain the separate bitwise contract.
             tolerance = (4e-5 if value.dtype == torch.float32 else 5e-10) if value.is_floating_point() else 0
-            torch.testing.assert_close(getattr(resumed.state.state, name), value,
-                                       rtol=tolerance, atol=tolerance, equal_nan=True,
-                                       msg=lambda detail: name + "\n" + detail)
-    for label, result in (('full', full), ('first', first), ('resumed', resumed)):
-        print(json.dumps(dict(scheme=scheme, execution=label, wall_seconds=result.wallTime,
-            step_ms=result.series('stepTime_ms').tolist())), flush=True)
+            actual = getattr(resumed.state.state, name)
+            try:
+                torch.testing.assert_close(actual, value, rtol=tolerance, atol=tolerance,
+                    equal_nan=True, msg=lambda detail: name + "\n" + detail)
+            except AssertionError:
+                if not (scheme == 'Monaghan' and DEVICE.startswith('cuda') and
+                        value.dtype == torch.float32):
+                    raise
+                mismatch = ~torch.isclose(actual, value, rtol=tolerance, atol=tolerance, equal_nan=True)
+                known_errors[name] = dict(indices=mismatch.nonzero().tolist(),
+                    actual=actual[mismatch].detach().cpu().tolist(),
+                    expected=value[mismatch].detach().cpu().tolist())
+    if known_errors:
+        assert known_errors == _INHERITED_MONAGHAN_CUDA_FP32_RESTART
+        raise _KnownCheckpointHistoryMismatch(json.dumps(known_errors, sort_keys=True))

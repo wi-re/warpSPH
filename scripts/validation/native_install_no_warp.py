@@ -141,6 +141,8 @@ def main():
     for name in ('test_nativeWholeRun.py', 'test_nativeParticleOrder.py', 'test_chunkedMeshless.py'):
         shutil.copy2(frontend / 'tests' / name, probe / name)
     shutil.copy2(Path(__file__).with_name('native_installed_runtime.py'), probe / 'runtime.py')
+    shutil.copy2(roots['warpsphboundaries'] / 'tests/native/scene_import_probe.py',
+                 probe / 'scene.py')
     gpu = args.device.startswith('cuda')
     env.update(WARPSPHCORE_BACKEND='native', WARPSPHCORE_OPERATORS='native',
         WARPSPH_FRONTEND_OPERATORS='native', WARPSPHBOUNDARIES_BACKEND='native',
@@ -159,6 +161,12 @@ def main():
         if args.gpu_lock is not None:
             command = ['flock', str(args.gpu_lock), *command]
         run(command, 'execution-' + precision,
+            environment=env | dict(warpSPHCore_PRECISION=precision))
+        scene = [str(python), '-I', str(probe / 'scene.py'), '--device', args.device,
+                 '--output', str(output / ('scene-' + precision + '.pt'))]
+        if args.gpu_lock is not None:
+            scene = ['flock', str(args.gpu_lock), *scene]
+        run(scene, 'scene-' + precision,
             environment=env | dict(warpSPHCore_PRECISION=precision))
     (output / 'receipt.json').write_text(json.dumps(dict(
         device=args.device, wheels={path.name: hashlib.sha256(path.read_bytes()).hexdigest()

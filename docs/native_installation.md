@@ -54,17 +54,14 @@ legacy case combinations are not implied by a headless run.
 
 ## Qualification — 9 November 2026
 
-CPU installation without Warp is qualified in FP32/FP64: 49 passes and two
-expected skips each, including complete 2D/3D periodic, sampled/modern analytic
-walls, fixed-support grid, managed and standard checkpoints, body-pose restore,
-final H5 and real installed CLI help. Both source/native-JIT wheels and their
-native libraries are built fresh under isolated installed paths. The ordinary
-offline pip resolver and pip check pass with 102 explicitly resolved shared
-dependencies, no system site-packages/editables/source PYTHONPATH and no Warp
-package. Import origins resolve inside the venv; actual C++ dispatch is observed.
-CUDA installation is still compiling separately; this CPU gate does not certify it.
+The declared N0–N3 native frontend matrix is qualified on CPU/CUDA FP32/FP64.
+Kernel-launch freedom, source import freedom and real installation without Warp
+have distinct evidence. The installed complete-run matrix has 49 passes and two
+expected skips on both CPU precisions; CUDA FP32 has 49 passes, one skip and one
+strict inherited checkpoint xfail; CUDA FP64 has 50 passes and one skip.
+Installed mixed box/conditioned-triangle Scene components match the qualified
+source outputs bitwise in both precisions, including actual changed-query/body
+CUDA graph replay. Legacy full-channel tables remain non-blocking/deferred.
 
-Initial harness failure and repaired complete-run receipts are retained in
-frontend-native-installed-cpu-20261109-r1. Four wheel product payloads are checked
-byte-for-byte against the installed files. No import blocker substitutes for
-physical Warp absence in this installation gate.
+See [the installed report](native_installed_stack_2026_11_09.md) for exact
+provenance, first-use compiler requirements, costs and retained limitations.
