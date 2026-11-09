@@ -3,6 +3,87 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Native primal and performance checkpoint — 9 November
+
+Local ACSPH is integrated on frontend main at `d702dd35`, with merged Core
+`c2b8aaf`; native implementation is committed at `b2513c04`. It carries the retained
+closure/residual, frozen-cell cone, independent shift/remap counts, cohesion/
+projection/limiter controls, source BDF/RK arithmetic and stable CSR compaction.
+The fully native host imports and executes with Warp imports blocked. Reference
+declarations stay available on the Warp host; no model term or stopping target
+has changed. Original worktrees/notebooks, frozen r2 oracle and paused FP64
+context remain intact.
+
+| Full-resolution captured FP32 solve | Warm solve cost |
+|---|---:|
+| Integrated Warp, existing stable compaction | 120–121 ms |
+| Initial native kernels | 98–99 ms |
+| Retained native implementation | about 92–95 ms |
+
+All use the same original 320,000-fluid-particle Lobovsky input and naturally
+exit at eight iterations, with five graph replays. This is about 1.3x over the
+current optimized Warp path; earlier uncompacted control on this state was
+344 ms. It is a fixed-solve measurement, not a new 2 s trajectory or a promise
+of 20 minutes per case. First native solve costs roughly 0.55–0.60 s including
+loading/first graph validation. The diagnostic separately measures bootstrap,
+entry I/O, device restore, solve and result export; restore/export of a captured
+input are not recurring simulation-step costs.
+
+Retained tuning removes repeated cell predicates already certified by native
+stable compaction and uses lossless int32 scratch neighbor IDs when both row
+and reference counts fit. Offsets stay wide; larger domains retain int64 IDs.
+Candidate order, duplicates and physical support are unchanged. GPU candidate
+selection falls 26.4→20.4 ms. Precomputing frozen cell coordinates and hoisting
+query arithmetic gave no reliable total-cost benefit and are omitted. The
+remaining main GPU costs are selected traversal and closure/residual loops;
+per-iteration convergence reads are preserved. Profiling labels distinguish
+physical warmup, candidate build, graph capture/replay and reductions/readback.
+
+Cold Warp context/stream interop inside capture had silently forced eager
+fallback in five native cases. Initializing interop before capture repairs it.
+All 646 hydrostatic and 509 TGV numerical histories and 22 complete checkpoints
+match native eager controls bitwise. Graph capture itself is not faster in the
+small hydrostatic probe: warmed eager about 67 ms, graph 70–73 ms.
+
+Seven-case native-kernel and integrated-Warp screening reaches every endpoint.
+Native TGV velocity L2 is 0.584%, energy error −0.225%; hydrostatic pressure-slope
+error +0.114%. Wedge retains 25 poststartup caps in both backends. Sloshing
+retains its first paired deviation flag before an unchanged observation reaches
+7 s. Native Marrone peaks 9.11 versus Warp 7.95 m/s; final maximum pressure is
+18.4 versus 3.86 in solver units. Centered pressure p99 rises 2.30→9.86; total
+kinetic energy is about 3% higher. Stronger pressure fluctuations remain a
+qualification issue before scheme ablations.
+
+Same-input full-resolution native/Warp differences: positions max 1.19e-7 m,
+velocity 5.13e-6 m/s, pressure 0.0333 (RMS 0.000301 versus pressure RMS 2163);
+surface flags match exactly. A separate strict hydrostatic auxiliary comparison
+fails: 2/8192 fluid flags change when tiny moment-normal rounding interacts with
+the inherited exact-collinearity cone exclusion. Identical-input cone logic
+matches exactly. Do not label the native/Warp trajectories bitwise equivalent
+or add a numerical correction to force agreement.
+
+The retained optimization matches every native output bit and numerical history
+on the captured solve. Two forced coverage failures retain the same trigger
+iterations, widening decisions and final accepted fields/history as ordinary
+coverage. Native-host fresh hydrostatic/Marrone/wedge and a nine-step TGV restart
+also match native control state/BDF/auxiliary fields and numerical histories.
+Restart restores complete state; its subsequently rebuilt neighbor cache is
+allowed to differ and is reported separately. Fresh native-host TGV/decay/bounded cases and sloshing through its first flag
+match the original native controls. Its final unchanged continuation is queued
+behind another native job's CPU compilation, which holds the shared GPU lock.
+
+CPU: 257 Warp/control tests pass with 3 CUDA skips; 50 focused native/interface
+checks pass with 2 CUDA skips. CUDA: 43 native/arithmetic/compaction checks pass;
+3 graph regressions include a fresh-process cold-interoperability failure/pass
+control. Trimmed exits and cap behavior are exercised by complete Marrone and
+wedge comparisons, preserving all residual samples and first-converged counts.
+
+Evidence is in ignored `.tmp/acsph-newmark/native-primal-2026-11-09/`; concise
+results and actual videos are in `SUMMARY.md` and `review-videos/all-cases.mp4`.
+Raw strict failures, first numerical flags, rejected tuning runtimes, complete
+checkpoints and profiler traces remain intact. No FP64 campaign, new numerical
+default or scheme ablation has started in this phase.
+
 User-approved order: integrate the qualified local ACSPH work with merged native
 main, derive primal C++/CUDA execution, compare with the November8–9 best-Warp
 matched-viscosity trajectories, then profile/tune before numerical ablations.

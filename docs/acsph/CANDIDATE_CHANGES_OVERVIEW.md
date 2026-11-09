@@ -1,5 +1,13 @@
 # ACSPH: every candidate change vs the authors' code, side by side
 
+**Native implementation work — November9:** the qualified local controls are
+integrated on main. C++/CUDA primal execution and performance checks are in
+[ACSPH_REFACTOR_PLAN.md](../../ACSPH_REFACTOR_PLAN.md). This changes execution,
+not the retention status of the 44 numerical choices below. Seven endpoints
+are reached on the new native path, with sloshing deviations, Marrone pressure
+differences and shared wedge caps still explicit; no new numerical default is
+promoted.
+
 **November9 comparison update:** the best combined variant with explicit matched
 viscosity reaches all seven supported fluid-row endpoints, as does actual external
 dynGPUSPH. Wedge retains26/234poststartup caps (Warp FP32/native FP64) in quiet
