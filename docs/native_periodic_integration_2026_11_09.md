@@ -4,8 +4,8 @@ Core `e16abb4` and the paired `codex/native-periodic-integration` frontend branc
 reconcile the uncommitted stable-periodic-distance work with the newer native
 runtime, FP32 determinant repair and existing operator contracts. The original
 `codex/stable-periodic-distance` worktree is preserved; no main-branch merge or
-performance work has been performed. CPU qualification is complete; CUDA
-qualification is still running at this checkpoint.
+performance work has been performed. CPU and CUDA qualification are complete for the declared geometry/runtime
+matrix; the inherited AD discrepancies remain separate merge-readiness issues.
 
 ## Changes and observed blockers
 
@@ -60,6 +60,35 @@ installation/execution without the Warp package are separate evidence gates.
 Do not infer them from quiet timesteps. Existing deferred ACSPH/dynGPUSPH,
 meshless/solve-AD and legacy full-table scopes remain unchanged.
 
+## CUDA evidence
+
+The combined force/heating/periodic-AD/borrowed-grid matrix has 650 passes,
+26 skips and the same three exact inherited failures in FP32; FP64 has 677
+passes and two skips. The raw-11, crk-1 and renorm-11 components retain their
+pre-integration discrepancies of 1.811981201171875e-4, 6.40869140625e-4 and
+2.562999725341797e-4. No tolerance or failure policy was changed.
+
+Both precisions pass 49 Warp geometry/search/motion checks, including the repaired
+box-bound products. All ten standalone native CPU/CUDA checks pass; a separate
+expanded direct/prepared GPU executable covers non-unit spans and large images.
+Native cutoff checks pass both dtypes. Source launch rejection passes four
+complete runs per precision; source import rejection passes 26 geometry tests.
+Final-wheel installed CUDA execution passes 49 checks/one skip/one strict
+inherited checkpoint xfail in FP32, and 50 checks/one skip in FP64.
+The cold installed CUDA matrix has the same results, with both Scene precisions
+also passing.
+
+A broader 99-test follow-up selection found four CPU FP32 Inutsuka reference
+VJP mismatches (77 passes, 18 skips); FP64 has 81 passes and 18 skips. All four
+reproduce with identical failure messages in the pre-distance checkpoint,
+the frozen distance libraries and the isolated range-repair candidates.
+They are additional inherited merge-readiness findings, not attributed to the
+distance or range repairs. In the sampled order-1 reference-position component,
+native FP32 gives 1.6217231750, Warp FP32 1.6218528748 and native FP64 1.6216776344;
+a central FP64 primal difference gives 1.6216755228. The strict Warp comparison
+remains failed; baseline reproduction does not waive it. The full mathematical
+AD diagnosis belongs to the follow-up queue.
+
 ## Build and package provenance
 
 Cold source/native-JIT installs own fresh CPU/CUDA caches under
@@ -87,17 +116,22 @@ r1 names; the completed text logs were renamed r2. Original failing r1 XML,
 including all 24 failure messages, is preserved. No earlier immutable receipt
 was overwritten.
 
-## Remaining qualification
+## Scope and next work
 
 CUDA direct/prepared geometry, Warp bound products/search, complete installed
-runs, source launch/import gates and the owner matrix are queued under the shared
-GPU lock. The cold CUDA assembler is active; no numerical conclusion is inferred
-from compilation progress. Reassess the three inherited CompSPH CUDA FP32
-failures against the combined build at unchanged tolerances. The source branch's
+runs, source launch/import gates and the owner matrix are now recorded above.
+All GPU work used the shared lock; no performance campaign was run. The three
+inherited CompSPH CUDA discrepancies are exactly unchanged. The source branch's
 large-image pair oracle is distinct from any grid-index range limitations; this
 increment does not claim unlimited image counts in every search representation.
 
-After closing this geometry checkpoint, continue the confirmed FP32 quotient,
+Continue the confirmed FP32 quotient,
 acoustic-Riemann and spectrum-scaling queue from the
 [stability screen](native_fp32_stability_screen_2026_11_09.md). Preserve deliberate
 reference-replay policies rather than rewriting every division or reduction.
+
+CPU receipt: `frontend-native-periodic-integration-cpu-20261109-r1`, finalized and verified once. Frontend CPU checkpoint `2737857`.
+
+CUDA receipt: `frontend-native-periodic-integration-cuda-20261109-r1`; the finalizer is single-use. CPU receipt remains unchanged.
+
+Immutable CUDA receipt finalized and SHA-verified (772 files); never rerun `/tmp/finalize-native-periodic-cuda-r1.py`.
