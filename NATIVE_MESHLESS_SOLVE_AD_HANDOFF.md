@@ -351,3 +351,49 @@ fixture had an exact periodic half-box contact; remove that nonsmooth point
 from its smooth directional test. VJP/JVP and three-step composed gradients
 already agree at identical branch, numerical direction must be rechecked.
 No solve CPU increment committed or fully qualified yet. A4 integration stillpending.
+
+## Solve CPU increment and CUDA qualification follow-up
+
+Core8c65553 committed residual/solve foundation (9CPU pass,1capture skip).
+Frontend actual native IISPH Dirichlet residual API, tests and ACSPH integration
+path are committing in this increment. Bothprecision native root independent
+dense/directional/VJP/JVP and three composed pressure-step VJP/JVP pass.
+Actual BDF helper feasibility now checks VJP/JVP bothprecisions with spatial
+stand-in, all histories, positionOrigin/Low, previousStep, dt/gauge dependencies.
+No production ACSPH or projection changes. Detailed scope in
+docs/native_meshless_solve_ad_2026_11_09.md and
+docs/native_acsph_ad_integration_path_2026_11_09.md.
+
+Final source CPU gates /tmp/native-ad-a3-{imports,launches}-cpu-*-r3.*:
+31pass1CUDAcapture skip; installed /tmp/native-ad-a3-installed-cpu-*-r2.* same.
+Prefix /tmp/native-ad-a3-installed-cpu-r3/environment; fresh JIT
+extensions-cpu-r1 underneath, Core05c373... /frontend2766f8... .
+Normal resolver, pip check, python-I noWarp and origins checked. Immutable
+external receipt a3-cpu-r1 verified102files. Includes exact installed sources
+and source/tests. New native scalar-gamma capture helper edit is AFTER receipt.
+A1 final CPU benchmark VJP/JVP overhead30%/28%, saved1850bytes unchanged.
+A3 tiny pressure timings FP32 3.116/7.262/10.501ms primal/VJP/JVP;
+FP64 3.184/6.989/10.214ms; saved974/1706bytes including backward graphs.
+
+GPU r3 current Core built1aa2afef5a4a28277348edb6330eb597fb3ae3e23171f9bb207baa7a348ae354,
+frontend sameaafec497... fromr1. Active worker session15037, retains sharedlock.
+Its core test invocation code4 (missing copied pytest project config), NOT
+product failure. Output filenames still expanded-gpu-*-r2 despite source/cache
+r3; logs print exact actual libraryhashes. Frontfloat32:6failed110passed.
+Four actual material/time weighted products differ (MFM/MFV with/without
+materials); separate diagnosis needed. Legacy fused Warp stream test assumed
+Warp backend under globalnative; now explicitWarpowner. Native scalar gamma
+new_tensor attemptedCPU->GPU copy duringcapture; changedto new_full, samevalue
+andprimal arithmetic, native changed-input graph regression added (CPUskip).
+Do not widen tolerances. These frontend fixes notyetGPUqualified/committed.
+
+Queued final gates worker session16215 /tmp/native-ad-final-gpu-gates-r1.log
+(source31+capture, launch, expandedCorelaunch, BDF, bitwiseA1primal, installedGPU
+execution using verified matching CUDA binaries and normal noWarp prefix).
+Queued per-input diagnostic/currentCore139 selection session3606,
+/tmp/native-ad-a2-current-gpu-diagnostic-r1.log. Both use sharedlock, no peer
+messages/process stops. It saves /tmp/native-ad-a2-actual-cuda-rounded-r1.pt.
+Inspect GPUworker status before any next GPU task. Current frontend source
+fixes can be picked up by queued gate child processes; frozen r3 owner tests
+retain earlier sources. After diagnosis, requalify changed source/installed
+package and record exact supported scope; CUDA/graph/timing closeout outstanding.

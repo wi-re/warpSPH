@@ -80,3 +80,52 @@ and accepts separate transpose solve/preconditioner callbacks. fixedIterations
 retains finite-algorithm and warm-start derivatives. A separate opt-in native
 IISPH residual solve is being checked against independent dense pressure
 equations and short composed steps. Production Jacobi/clamping is unchanged.
+
+## Solve CPU increment
+
+Core8c65553 exports AdjointOptions/Report, ResidualActions, implicitSolve and
+fixedIterations. Nine CPU tests pass with one CUDA-only capture skip. A separate
+opt-in `modules.iisph.adjoint.solveIISPHImplicit` solves the real native C F(q)
+operator with prescribed Dirichlet pressure coordinates. It differentiates
+positions, supports, domain lengths, masses/densities, predicted velocity,
+timestep, rest density, supplied wall gradient/acceleration and pressure data.
+Independent dense gather-kernel equations, numerical directions, weighted
+VJP/JVP and three composed position/velocity/density-history steps pass in both
+precisions. A smooth fixture deliberately avoids exact half-box contacts;
+periodic contact conventions are separately owned by the established kernel tests.
+No production Jacobi, pressure clamp or timestep default changed. Closed periodic
+singular pressure systems are not silently pinned by this opt-in API.
+
+Distinct current CPU source import, source launch and real installed-without-Warp
+gates each pass31 checks with one CUDA capture skip per configured precision.
+Normal offline wheel installation, pip check, isolated interpreter, module-origin
+checks and fresh native source JIT were used. Installed native library hashes:
+Core05c373e70d4b2dbab8235cf5a5c685aa617f10c3a82118cd799bee691c4bb9fc;
+frontend2766f8083a95f6449e15caf871023606dc6a552a332219fdf2ac5db895e08079.
+Verified immutable external receipt a3-cpu-r1 contains exact packaged source,
+maintained code/tests, raw checks and native libraries. It does not claim CUDA.
+
+For the five-particle real pressure solve, CPU FP32 primal/VJP/JVP medians are
+3.116/7.262/10.501ms; FP64 3.184/6.989/10.214ms. Unique saved tensor storage
+including the backward linearization graphs is974/1706 bytes respectively.
+The residual actions cache a state reverse graph and use O(N*restart) GMRES
+workspace; they do not store the whole primal iteration history.
+
+Updated A1 CPU overhead (same small ordinary FP32 fixture): baseline primal/
+VJP/JVP .0703/.3593/.3003ms; refined .0758/.4667/.3834ms. VJP/JVP overhead is
+about30%/28%, with unchanged saved tensor storage1850 bytes. The initial17%/21%
+receipt predates the final wide accumulation and is superseded for this comparison.
+
+The isolated coupled BDF feasibility control passes VJP/JVP in both precisions.
+See [the ACSPH integration path](native_acsph_ad_integration_path_2026_11_09.md)
+for physical residual blocks, histories, incremental precision, gauge/contact,
+wall closure and surface-flag requirements. Its spatial stand-in does not qualify
+production ACSPH spatial kernels or the epsilonV-only stop test.
+
+CUDA qualification exposed further meshless product differences after the stream
+repair and a legacy Warp-only test being run under a global native frontend
+setting. The latter now explicitly selects its owner. Scalar native gamma
+construction is made capturable and gets a separate native graph regression.
+Remaining differential differences are under per-input diagnosis; tolerances
+are unchanged. The Core frozen test harness also omitted its pytest project
+configuration; current owner paths are being rerun with the proper configuration.

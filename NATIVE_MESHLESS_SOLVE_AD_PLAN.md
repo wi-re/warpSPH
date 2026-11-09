@@ -13,8 +13,8 @@ No performance campaign, production ACSPH behavior change, merge or push.
 | A0 isolated baseline | Complete | Frontend 23de8c7c, Core c2b8aaf, boundaries 5ac7bf1 verified. New paired codex/native-meshless-solve-ad branches. Boundaries unchanged. |
 | A1 Godunov/Inutsuka | **Refined CPU qualified; focused CUDA passes; full gates active** | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
 | A2 actual meshless AD | **Expanded CPU qualified; repaired CUDA gates active** | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
-| A3 solve-level adjoints | **CPU implementation/qualification active** | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
-| A4 composition / ACSPH foundation | Pending A3 | Composed steps/short trajectories; concrete DualTimeProblem integration path and isolated feasibility if practical, production behavior unchanged. |
+| A3 solve-level adjoints | **CPU qualified; CUDA active** | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
+| A4 composition / ACSPH foundation | **CPU composition/BDF feasibility qualified; CUDA active** | Composed steps/short trajectories; concrete DualTimeProblem integration path and isolated feasibility if practical, production behavior unchanged. |
 
 ## Qualification contract
 
@@ -157,3 +157,15 @@ A1 full CUDA owners and scalar snapshot pass bothprecisions. Sandboxed r2
 driver failure was access isolation, not a hardware blocker. A3 residual/implicit
 foundation and actual IISPH residual solve are now in implementation.
 See docs/native_meshless_solve_ad_2026_11_09.md and the latest handoff.
+
+### Solve CPU increment
+
+Core8c65553: reusable residual products, explicit transposes and independently
+verified implicit/tangent/adjoint solves; finite-iteration rule remains distinct.
+CPU9pass1CUDA-capture skip; actual native IISPH Dirichlet solve and three
+composed steps pass bothprecisions. Distinct import/launch/installed-no-Warp
+gates31pass1skip eachprecision; fresh normal offline installation and native
+source JIT. Verified immutable receipt a3-cpu-r1. Actual BDF helper coupled
+feasibility VJP/JVP passes bothprecisions; concrete ACSPH path documented.
+CUDA qualification continues: current Core owner harness rerun and remaining
+meshless per-input differential diagnosis; no tolerance changes or GPU claims.
