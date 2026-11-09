@@ -51,5 +51,14 @@ def _inutsuka(ctx,e):return _launch(ctx,e,2)
 
 
 def native_spec(original,mode=0):
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_gsph,_inutsuka)[mode]),tiledKernel=None,
+    key = original.kernel.key if isinstance(original.kernel,Kernel) else 'frontend.native.'+original.kernel.key
+    return replace(original,kernel=Kernel(key,(_launch,_gsph,_inutsuka)[mode]),tiledKernel=None,
         outputs=(output(lambda ctx,e:(ctx.domain.dim,)),output()),rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    name = ('gaussianDensity_Kernel', 'computeGodunov_Kernel', 'computeInutsuka_Kernel')[mode]
+    return OperatorSpec(kernel=Kernel('frontend.native.' + name, (_launch, _gsph, _inutsuka)[mode]),
+        outputs=(output(lambda ctx, e: (ctx.domain.dim,)), output()),
+        extras=extras, rowChunked=True, queryOnlyCRK=True)

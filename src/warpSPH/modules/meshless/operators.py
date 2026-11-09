@@ -2,9 +2,10 @@
 import torch
 from warpSPHCore.profiling import record_function
 from warpSPHCore.type_config import scalar_t, get_torch_precision
+from warpSPHCore._backend import BACKEND
+if BACKEND == 'native':
+    scalar_t = float
 from ...utils.syncFree import deviceConstant
-from ..reconstruction.meshless import _LIMITER_SPEC
-from .flux import fluxSpec
 
 
 def deviceTimestep(dt, device):
@@ -48,6 +49,7 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
                 beta = conditionBeta(geometry.cond, beta_min, beta_max, cond_crit)
                 aRho,aVel,aP=launcher.launch(native_limiter,rho=rho,vel=vel,pres=pres,gRho=gRho,gVel=gVel,gP=gP,beta=beta,rowStart=0)
             else:
+                from ..reconstruction.meshless import _LIMITER_SPEC
                 aRho, aVel, aP = geometry._fast.launch(_LIMITER_SPEC, rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel,
                                                    gP=gP, cond=geometry.cond, betaMin=scalar_t(beta_min),
                                                    betaMax=scalar_t(beta_max), condCrit=scalar_t(cond_crit), rowStart=0)
@@ -58,6 +60,8 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
             aRho, aP = torch.ones_like(rho), torch.ones_like(rho)
             aVel = torch.ones_like(vel)
     with record_function('[warpSPH] - [meshless rates - 02] Riemann flux'):
+        if not native:
+            from .flux import fluxSpec
         declaration=native_flux if native else fluxSpec(geometry._fast.useAdjacency)
         dm, dp, de = launcher.launch(
             declaration, rho=rho, vel=vel, pres=pres, gRho=gRho, gVel=gVel, gP=gP, aRho=aRho, aVel=aVel, aP=aP,

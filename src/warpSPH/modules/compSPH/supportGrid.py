@@ -7,6 +7,8 @@ the grid cannot become invalid; `info['outgrown']` says when that limit was bind
 makes a grid for a larger radius (the only host decision, read together with the step's other end-of-stage flag).
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Any, List, Optional
 
@@ -14,8 +16,7 @@ import torch
 from ...configurations.compute import neighborSearchBackend
 
 from warpSPHCore import CapacityPolicy, SupportScheme
-from warpSPHCore.dataTypes.adjacency_t import DEFAULT_CAPACITY
-from warpSPHCore.radiusSearch.compactHash import GraphedBuild, makeHashMapSlots
+from warpSPHCore import DEFAULT_CAPACITY
 
 __all__ = ['solvesOnGrid', 'pairListCapacity', 'SupportGrid', 'ensureSupportGrid', 'refreshSupportGrid', 'noteOutgrown', 'growIfOutgrown',
            'pairListGridFactory', 'takeListGridFlags', 'rebuildNeeded']
@@ -68,6 +69,7 @@ def ensureSupportGrid(holder: SupportGrid, state, config, scale: float = 1.0,
     if holder.build is not None and holder.particles == n and holder.radius >= holder.minRadius and holder.backend == backend:
         return holder
     radius = max(RADIUS_HEADROOM * scale * float(state.supports.max()), holder.minRadius)
+    from warpSPHCore.radiusSearch.compactHash import GraphedBuild, makeHashMapSlots
     slots = makeHashMapSlots(n, config.domain, radius, device=state.positions.device, dtype=state.positions.dtype,
                              mode=mode, hashMapLength=n + 1)
     holder.build, holder.radius, holder.particles = GraphedBuild(slots, backend=backend), radius, n

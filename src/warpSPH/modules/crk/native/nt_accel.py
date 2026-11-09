@@ -90,3 +90,18 @@ def work_spec(original):
                    if e.name == 'materialTable' else e for e in original.extras)
     return replace(original, kernel=Kernel('frontend.native.crk.work', _work), tiledKernel=None,
                    outputs=(output(),), extras=extras, queryOnlyCRK=False)
+
+
+def force_declaration(extras):
+    from warpSPHCore.autograd import OperatorSpec
+    vector = output(lambda ctx, e: (ctx.domain.dim,))
+    scratch = replace(vector, shape=1, chunkScratch=True)
+    return OperatorSpec(kernel=Kernel('frontend.native.crk.force', _launch),
+        outputs=(vector, scratch, scratch, output()), extras=extras, queryOnlyCRK=False)
+
+
+def work_declaration(extras):
+    from warpSPHCore.autograd import OperatorSpec
+    return work_spec(OperatorSpec(kernel=Kernel('frontend.native.crk.work', _work),
+        blockDim=128, rowChunked=True, defaultNeighborLanes=1, extras=extras,
+        outputs=(output(),), queryOnlyCRK=False))

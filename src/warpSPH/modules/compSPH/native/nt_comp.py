@@ -99,3 +99,13 @@ def native_spec(original,mode=0):
     outs=(vector,scratch,scratch,output()) if mode==0 else (output(),)
     return replace(original,kernel=Kernel('frontend.native.comp.'+('force','work','heating')[mode],(_force,_work,_heating)[mode]),
         tiledKernel=None,outputs=outs,rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    vector = output(lambda ctx, e: (ctx.domain.dim,))
+    scratch = replace(vector, shape=1, chunkScratch=True)
+    outputs = (vector, scratch, scratch, output()) if mode == 0 else (output(),)
+    return OperatorSpec(kernel=Kernel('frontend.native.comp.' + ('force', 'work', 'heating')[mode],
+                                     (_force, _work, _heating)[mode]),
+                        outputs=outputs, extras=extras, rowChunked=True, queryOnlyCRK=True)

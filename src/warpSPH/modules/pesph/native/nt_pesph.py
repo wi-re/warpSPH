@@ -47,5 +47,14 @@ def _force(ctx,e):return _launch(ctx,e,1)
 
 
 def native_spec(original,mode=0):
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_force)[mode]),tiledKernel=None,
+    key = original.kernel.key if isinstance(original.kernel,Kernel) else 'frontend.native.'+original.kernel.key
+    return replace(original,kernel=Kernel(key,(_launch,_force)[mode]),tiledKernel=None,
         outputs=tuple(output() for _ in range(5)) if mode==0 else (output(lambda ctx,e:(ctx.domain.dim,)),output()),rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    name = ('_pressureSums', '_pressureForce')[mode]
+    return OperatorSpec(kernel=Kernel('frontend.native.' + name, (_launch, _force)[mode]),
+        outputs=tuple(output() for _ in range(5)) if mode == 0 else (output(lambda ctx, e: (ctx.domain.dim,)), output()),
+        extras=extras, rowChunked=True, queryOnlyCRK=True)

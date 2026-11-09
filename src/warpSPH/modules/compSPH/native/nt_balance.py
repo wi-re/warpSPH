@@ -26,3 +26,11 @@ def _launch(ctx,e):
 
 def balance_spec(original):
     return replace(original,kernel=Kernel('frontend.native.compatible.balance',_launch),tiledKernel=None)
+
+
+def declaration(extras):
+    from warpSPHCore.autograd import OperatorSpec, OutputSpec
+    return OperatorSpec(kernel=Kernel('frontend.native.compatible.balance', _launch),
+        outputs=(OutputSpec(dtype=lambda ctx, e: ctx.query.densities.dtype,
+                            shape=lambda ctx, e: ctx.adjacency.paddedJ.shape[0]),),
+        numThreads=lambda ctx, e: ctx.query.positions.shape[0], extras=extras)

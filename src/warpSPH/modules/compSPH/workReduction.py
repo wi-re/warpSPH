@@ -5,48 +5,16 @@ The Torch path retains automatic differentiation when inputs need a tape.
 """
 from ...utils.adjacency import cooRows
 import torch
-import warp as wp
-from warpSPHCore import scalar_t, index_t, offset_t, get_torch_precision
+from warpSPHCore import get_torch_precision
 from ...math.scatter import segment_sum
 from warpSPHCore.radiusSearch import ChunkedAdjacency, ChunkedPairField
-from warpSPHCore.autograd.stream import torchWarpStream
 
 
 
-@wp.func
-def _pairDot(velocity: wp.array2d(dtype=scalar_t), work: wp.array2d(dtype=scalar_t),
-             i: int, j: int, at: offset_t):
-    dot = scalar_t(0.)
-    for axis in range(velocity.shape[1]):
-        dot += (velocity[j, axis] - velocity[i, axis]) * work[at, axis]
-    return dot
 
 
-@wp.kernel
-def _pairWorkRows(velocity: wp.array2d(dtype=scalar_t), work: wp.array2d(dtype=scalar_t),
-                  counts: wp.array(dtype=wp.int32), offsets: wp.array(dtype=offset_t),
-                  neighbors: wp.array(dtype=index_t), output: wp.array(dtype=scalar_t)):
-    i = wp.tid()
-    total = scalar_t(0.)
-    for edge in range(counts[i]):
-        at = offsets[i] + offset_t(edge)
-        j = wp.int32(neighbors[at])
-        total += _pairDot(velocity, work, i, j, at)
-    output[i] = total
 
 
-@wp.kernel
-def _chunkPairWorkRows(velocity: wp.array2d(dtype=scalar_t), work: wp.array2d(dtype=scalar_t),
-                      counts: wp.array(dtype=wp.int32), offsets: wp.array(dtype=offset_t),
-                      neighbors: wp.array(dtype=index_t), rowStart: wp.int32,
-                      output: wp.array(dtype=scalar_t)):
-    local = wp.tid()
-    total = scalar_t(0.)
-    for edge in range(counts[local]):
-        at = offsets[local] + offset_t(edge)
-        j = wp.int32(neighbors[at])
-        total += _pairDot(velocity, work, local + rowStart, j, at)
-    output[local + rowStart] = total
 
 
 def _reduceChunkedPairWork(adjacency, velocity, work):
@@ -83,6 +51,9 @@ def _reduceChunkedLocal(adjacency, velocity, work):
             out[m.rowStart:m.rowStop] = reduce_rows(chunk.adjacency, velocity, buffer, m.rowStart)
         return out
     out = torch.empty(len(velocity), dtype=velocity.dtype, device=velocity.device)
+    import warp as wp
+    from warpSPHCore.autograd.stream import torchWarpStream
+    from ._warp_workReduction import _chunkPairWorkRows
     w = lambda t: wp.from_torch(t.contiguous())
     with torchWarpStream(velocity.device):
         v, output = w(velocity), w(out)
@@ -108,6 +79,9 @@ def reducePairWork(adjacency, velocity, work):
         i, j = cooRows(adjacency)[:count], adjacency.paddedJ[:count]
         return segment_sum(torch.einsum('ij,ij->i', velocity[j] - velocity[i], work[:count]), adjacency.numNeighbors)
     out = torch.empty(velocity.shape[0], dtype=velocity.dtype, device=velocity.device)
+    import warp as wp
+    from warpSPHCore.autograd.stream import torchWarpStream
+    from ._warp_workReduction import _pairWorkRows
     w = lambda t: wp.from_torch(t.contiguous())
     with torchWarpStream(velocity.device):
         wp.launch(_pairWorkRows, dim=len(out), device=wp.device_from_torch(out.device),
@@ -116,25 +90,6 @@ def reducePairWork(adjacency, velocity, work):
     return out
 
 
-@wp.kernel
-def _referenceEntropyRows(velocity: wp.array2d(dtype=scalar_t), work: wp.array2d(dtype=scalar_t),
-                  entropy: wp.array(dtype=scalar_t), tiny: scalar_t,
-                  counts: wp.array(dtype=wp.int32), offsets: wp.array(dtype=offset_t),
-                  neighbors: wp.array(dtype=index_t), output: wp.array(dtype=scalar_t)):
-    i = wp.tid()
-    total = scalar_t(0.)
-    si = entropy[i]
-    for edge in range(counts[i]):
-        at = offsets[i] + offset_t(edge)
-        j = wp.int32(neighbors[at])
-        sj = entropy[j]
-        dot = _pairDot(velocity, work, i, j, at)
-        fraction = scalar_t(.5)
-        if wp.abs(dot) > scalar_t(1.e-15) and wp.abs(si - sj) > scalar_t(1.e-15):
-            numerator = wp.abs(sj) if dot > scalar_t(0.) else wp.abs(si)
-            fraction = numerator / wp.max(wp.abs(si) + wp.abs(sj), tiny)
-        total += fraction * dot
-    output[i] = total
 
 
 def reduceReferenceEntropyWork(adjacency, velocity, work, entropy):
@@ -161,9 +116,19 @@ def reduceReferenceEntropyWork(adjacency, velocity, work, entropy):
         fraction = torch.where((dot.abs() > 1.e-15) & ((si - sj).abs() > 1.e-15), fraction, .5)
         return segment_sum(fraction * dot, adjacency.numNeighbors)
     out = torch.empty(len(velocity), dtype=velocity.dtype, device=velocity.device)
+    import warp as wp
+    from warpSPHCore.autograd.stream import torchWarpStream
+    from ._warp_workReduction import _referenceEntropyRows
     w = lambda t: wp.from_torch(t.contiguous())
     with torchWarpStream(velocity.device):
         wp.launch(_referenceEntropyRows, dim=len(out), device=wp.device_from_torch(out.device),
                   inputs=[w(velocity), w(work), w(entropy), tiny, w(adjacency.numNeighbors),
                           w(adjacency.edgeOffsets), w(adjacency.paddedJ), w(out)])
     return out
+
+
+def __getattr__(name):
+    if name not in ('_pairDot', '_pairWorkRows', '_chunkPairWorkRows', '_referenceEntropyRows'):
+        raise AttributeError(name)
+    from . import _warp_workReduction
+    return getattr(_warp_workReduction, name)

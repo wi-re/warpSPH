@@ -47,7 +47,13 @@ result = run(greshoVortexCase, device=a.device, scheme=a.scheme, nx=12, nSteps=3
 assert result.nSteps == 3 and not result.diverged
 state = result.state.state
 fields = ('positions', 'velocities', 'supports', 'masses', 'densities', 'pressures',
-          'internalEnergies', 'entropies', 'alphas', 'alpha0s', 'UIDs', 'kinds', 'materials')
+          'UIDs', 'kinds', 'materials')
+optional = ('internalEnergies', 'entropies', 'alphas', 'alpha0s', 'Q', 'volumes')
+if a.scheme == 'Monaghan':
+    assert all(isinstance(getattr(state, name), torch.Tensor) for name in optional[:4])
+if a.scheme in ('MFM', 'MFV'):
+    assert isinstance(state.Q, torch.Tensor)
+fields += tuple(name for name in optional if isinstance(getattr(state, name, None), torch.Tensor))
 values = {name: getattr(state, name).detach().cpu().clone() for name in fields}
 assert all(value.isfinite().all() for value in values.values())
 assert (values['densities'] > 0).all() and (values['supports'] > 0).all()

@@ -109,3 +109,11 @@ def mean(state,ratio,adjacency,domain):
     declaration=spec('frontend.native.shock.wadsleyMean',_mean,(output(),),{'ratio':RowRole.REFERENCE})
     ctx=SPHContext(state,OperationProperties(kernel=KernelFunctions.Wendland2),domain,adjacency,corrections=Corrections())
     return launchOperator(declaration,ctx,ratio=ratio)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    shape = output(lambda ctx, e: (ctx.domain.dim, ctx.domain.dim)) if mode == 0 else output()
+    result = OperatorSpec(kernel=Kernel('frontend.native.shock.' + str(mode), (_matrix, _vsig, _vmax, _entropy)[mode]),
+                          outputs=(shape,), extras=extras, rowChunked=True, queryOnlyCRK=True)
+    return native_spec(result, mode)

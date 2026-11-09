@@ -7,29 +7,10 @@ the legacy pressure floor so negative thermal energy remains visible.
 """
 import torch
 import torch.autograd.forward_ad as fwAD
-import warp as wp
-from warpSPHCore.autograd.stream import torchWarpStream
-from warpSPHCore.type_config import scalar_t, get_torch_precision
-
-wp.set_module_options({'enable_backward': False, 'fuse_fp': False})
+from warpSPHCore.type_config import get_torch_precision
 
 
-@wp.kernel
-def _primitives(Q: wp.array2d(dtype=scalar_t), volume: wp.array(dtype=scalar_t), gamma: scalar_t,
-                rho: wp.array(dtype=scalar_t), vel: wp.array2d(dtype=scalar_t), pressure: wp.array(dtype=scalar_t),
-                energy: wp.array(dtype=scalar_t)):
-    i = wp.tid()
-    m = Q[i, 0]
-    density = m / volume[i]
-    speed2 = scalar_t(0.)
-    for c in range(vel.shape[1]):
-        v = Q[i, c + 1] / m
-        vel[i, c] = v
-        speed2 += v * v
-    kinetic = scalar_t(.5) * speed2
-    rho[i] = density
-    pressure[i] = wp.max((gamma - scalar_t(1.)) * density * (Q[i, Q.shape[1] - 1] / m - kinetic), scalar_t(1.e-30))
-    energy[i] = Q[i, Q.shape[1] - 1] / wp.max(m, scalar_t(1.e-30)) - kinetic
+
 
 
 def idealGasPrimitives(Q, volume, gamma, *, returnEnergy=False, floorPressure=True):
@@ -53,6 +34,10 @@ def idealGasPrimitives(Q, volume, gamma, *, returnEnergy=False, floorPressure=Tr
             pressure = pressure.clamp_min(1.e-30)
         energy = Q[:, -1] / mass.clamp_min(1.e-30) - kinetic
         return (rho, vel, pressure, energy) if returnEnergy else (rho, vel, pressure)
+    import warp as wp
+    from warpSPHCore.type_config import scalar_t
+    from warpSPHCore.autograd.stream import torchWarpStream
+    from ._warp_conserved import _primitives
     n, dim = Q.shape[0], Q.shape[1] - 2
     rho, pressure, energy = (torch.empty(n, dtype=Q.dtype, device=Q.device) for _ in range(3))
     vel = torch.empty((n, dim), dtype=Q.dtype, device=Q.device)
@@ -62,3 +47,10 @@ def idealGasPrimitives(Q, volume, gamma, *, returnEnergy=False, floorPressure=Tr
             inputs=[w(Q), w(volume), scalar_t(gamma), w(rho), w(vel), w(pressure), w(energy)])
     return (rho, vel, pressure, energy) if returnEnergy else (rho, vel, pressure)
 
+
+
+def __getattr__(name):
+    if name != '_primitives':
+        raise AttributeError(name)
+    from ._warp_conserved import _primitives
+    return _primitives

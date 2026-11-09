@@ -42,8 +42,10 @@ def test_native_support_owner_contracts_without_warp(tmp_path, precision):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize('scheme', ['Monaghan', 'CompSPH', 'CRKSPH', 'PESPH',
+    'GSPH', 'InutsukaGSPH', 'MFM', 'MFV'])
 @pytest.mark.parametrize('precision', ['float32', 'float64'])
-def test_native_complete_run_preserves_runtime_independent_state(tmp_path, precision):
+def test_native_complete_run_preserves_runtime_independent_state(tmp_path, precision, scheme):
     import torch
     probe = Path(__file__).with_name('native_run_probe.py')
     snapshots = {}
@@ -54,7 +56,7 @@ def test_native_complete_run_preserves_runtime_independent_state(tmp_path, preci
             warpSPHCore_PRECISION=precision, CUDA_VISIBLE_DEVICES='', OMP_NUM_THREADS='1',
             NUMBA_CACHE_DIR=str(tmp_path / 'numba'), MPLCONFIGDIR=str(tmp_path / 'matplotlib'))
         result = subprocess.run([sys.executable, str(probe), '--output',
-            str(tmp_path / runtime), '--result', str(target)],
+            str(tmp_path / runtime), '--result', str(target), '--scheme', scheme],
             env=env, capture_output=True, text=True)
         assert result.returncode == 0, result.stdout + result.stderr
         assert 'QUALIFIED ' in result.stdout

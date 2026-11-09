@@ -20,87 +20,12 @@ with fewer than two neighbours, an absolute determinant below 1e-14, or a
 nonfinite/nonpositive scale-degenerate Schur complement gets the identity
 correction (A = 1, the rest 0).
 """
-
 import torch
-import warp as wp
-
-from warpSPHCore import scalar_t
-from warpSPHCore.crk import computeCRKTermsWarp as computeCRKTermsTorch
-from warpSPHCore.autograd.stream import torchWarpStream
-
-from ...linalg import loadPadded3x3, symmetricPinv3
+from warpSPHCore._backend import BACKEND
+if BACKEND == "warp":
+    from ._warp_terms import wp, computeCRKTermsTorch, torchWarpStream, _crkTermsKernel
 
 __all__ = ['computeCRKTerms', 'crkFactors']
-
-
-@wp.func
-def _det(M: wp.mat33f if scalar_t == wp.float32 else wp.mat33d, dim: int):
-    d = M[0, 0]
-    if dim == 2:
-        d = M[0, 0] * M[1, 1] - M[0, 1] * M[1, 0]
-    elif dim == 3:
-        d = wp.determinant(M)
-    return d
-
-
-@wp.kernel
-def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t), m2: wp.array2d(dtype=scalar_t),
-                    dm0: wp.array2d(dtype=scalar_t), dm1: wp.array2d(dtype=scalar_t), dm2: wp.array2d(dtype=scalar_t),
-                    numNeighbors: wp.array(dtype=wp.int32), dim: int, rtol: scalar_t,
-                    A: wp.array(dtype=scalar_t), B: wp.array2d(dtype=scalar_t), gradA: wp.array2d(dtype=scalar_t),
-                    gradB: wp.array2d(dtype=scalar_t)):
-    i = wp.tid()
-    M2 = loadPadded3x3(m2, i, dim)
-    Minv = symmetricPinv3(M2, rtol)
-    mv = wp.vector(scalar_t(0.0), scalar_t(0.0), scalar_t(0.0))
-    for a in range(3):
-        if a < dim:
-            for b in range(3):
-                if b < dim:
-                    mv[a] = mv[a] + Minv[a, b] * m1[i, b]
-    projection = scalar_t(0.0)
-    for a in range(3):
-        if a < dim:
-            projection = projection + m1[i, a] * mv[a]
-    denom = m0[i] - projection
-    tolerance = scalar_t(32.0) * (rtol / scalar_t(dim)) * (wp.abs(m0[i]) + wp.abs(projection))
-    singular = wp.abs(_det(M2, dim)) < scalar_t(1.0e-14) or not wp.isfinite(denom) or denom <= tolerance
-    if singular or numNeighbors[i] < 2:
-        A[i] = scalar_t(1.0)
-        for k in range(3):
-            if k < dim:
-                B[i, k] = scalar_t(0.0)
-                gradA[i, k] = scalar_t(0.0)
-                for a in range(3):
-                    if a < dim:
-                        gradB[i, k * dim + a] = scalar_t(0.0)
-        return
-    Ai = scalar_t(1.0) / denom
-    A[i] = Ai
-    for a in range(3):
-        if a < dim:
-            B[i, a] = -mv[a]
-    for k in range(3):
-        if k < dim:
-            t2 = scalar_t(0.0)
-            t4 = scalar_t(0.0)
-            for a in range(3):
-                if a < dim:
-                    t2 = t2 + dm1[i, k * dim + a] * mv[a]
-                    for b in range(3):
-                        if b < dim:
-                            t4 = t4 + mv[a] * dm2[i, (k * dim + a) * dim + b] * mv[b]
-            gradA[i, k] = -Ai * Ai * (dm0[i, k] - scalar_t(2.0) * t2 + t4)
-            for a in range(3):
-                if a < dim:
-                    g = scalar_t(0.0)
-                    for b in range(3):
-                        if b < dim:
-                            g = g - Minv[a, b] * dm1[i, k * dim + b]
-                            for c in range(3):
-                                if c < dim:
-                                    g = g + Minv[a, b] * dm2[i, (k * dim + b) * dim + c] * mv[c]
-                    gradB[i, k * dim + a] = g
 
 
 def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports):
@@ -130,9 +55,8 @@ def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs,
 def crkFactors(queryParticles, domain, kernel, adjacency=None, *, densityPolicy='legacy', volumes=None, computeDensity=True):
     """`warpSPHCore.crk.computeCRKFactors` with the terms from the kernel: `(apparentVolume, crkDensity, CRKState)`."""
     from warpSPHCore import CRKState, OperationDirection, OperationProperties, SupportScheme
-    from warpSPHCore.crk.crk_density import _computeCRKDensity_stateBackend
-    from warpSPHCore.crk.crk_moments import _computeCRKMoments_stateBackend
-    from warpSPHCore.crk.crk_volume import _computeCRKVolume_stateBackend
+    from warpSPHCore.crk import (_computeCRKDensity_stateBackend,
+        _computeCRKMoments_stateBackend, _computeCRKVolume_stateBackend)
     mode = OperationDirection.AllToAll
     apparentArea = volumes if volumes is not None else _computeCRKVolume_stateBackend(
         queryParticles, OperationProperties(kernel=kernel, supportMode=SupportScheme.Gather, operationMode=mode), domain,
