@@ -11,7 +11,6 @@ from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties
 
 from ...enumTypes import PressureForceScheme
 from ..surfaceDetection import detectIsolated
-from ..incompressible.wallPressure import wallPressureExtrapolation
 from ..pressure import computePressureForceSurfaceAware
 from .workingState import workingState
 
@@ -44,6 +43,7 @@ def wallPressures(view, config, adjacency, bodyForce, clampNonNeg=False,
     D1).
     """
     fluid = view.kinds == 0
+    from ..incompressible.wallPressure import wallPressureExtrapolation
     return wallPressureExtrapolation(view, config, adjacency, view.pressures,
                                      fluid, mode='shepard',
                                      clampNonNeg=clampNonNeg, bodyForce=bodyForce,

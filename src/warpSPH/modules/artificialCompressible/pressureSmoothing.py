@@ -73,7 +73,6 @@ from ...configurations.simulationConfig import SimulationConfig
 from ...enumTypes import DensityDiffusionScheme, PressureSmoothingScheme
 from ..deltaSPH import computeScalarFieldDiffusion
 from ..density.gradRhoL import computeGradRhoL
-from .wp_jstSwitch import computeJstSwitchWarp
 
 __all__ = ['computePressureSmoothing']
 
@@ -159,6 +158,7 @@ def _jst(currentState, config, schemeConfig, adjacency, renormalizationState, p)
     `currentState` -- `None`/absent (surface detection inactive) means no
     particle is in `V`, so every particle uses the interior blend.
     """
+    from .wp_jstSwitch import computeJstSwitchWarp
     acParams = schemeConfig.acParams
     biLap = _biLaplacian(currentState, config, schemeConfig, adjacency,
                          renormalizationState, p)

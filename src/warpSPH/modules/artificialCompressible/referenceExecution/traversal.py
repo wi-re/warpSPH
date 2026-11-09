@@ -48,13 +48,21 @@ def _select(positions:wp.array(dtype=vec2),supports:wp.array(dtype=scalar_t),
         out_counts[i]=accepted
 
 class StageTraversal:
-    def __init__(self,candidate):
+    def __init__(self,candidate,*,narrow_indices=True):
+        from ....native import backend
+        if narrow_indices and backend()=='native':
+            from ..native.nt_runtime import compact_indices
+            candidate=compact_indices(candidate)
         self.candidate=candidate
         self.selected=replace(candidate,paddedI=None,
             paddedJ=torch.empty_like(candidate.paddedJ),
             numNeighbors=torch.empty_like(candidate.numNeighbors))
 
     def select(self,positions,supports,kinds,cells,*,source_cells=True):
+        from ....native import backend
+        if backend()=='native':
+            from ..native.nt_runtime import select_rows
+            return select_rows(positions,supports,kinds,cells,self.candidate,self.selected,source_cells)
         args=[wp.from_torch(positions,dtype=vec2),wp.from_torch(supports,dtype=scalar_t),
             wp.from_torch(kinds),wp.from_torch(cells,dtype=vec2),source_cells,
             wp.from_torch(self.candidate.edgeOffsets),wp.from_torch(self.candidate.numNeighbors),

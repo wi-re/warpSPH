@@ -8,8 +8,9 @@ from warpSPHCore.autograd import ExtraKind,ExtraSpec,RowRole,launchOperator as _
 from ....native import backend
 from ....native._build import build
 
-_MODES={'_closures':0,'_moments':1,'_residual':2,'_kernel':3,'_surface_fields':4,'_surface_cone':5,'_surface_vicinity':6}
-_SHAPES=((0,2,2,0,2),(0,2,2,0),(0,2,2,2,2,2,0,0,0,0),(2,2,0,2,0,2,2,0),(0,2),(0,),(0,))
+_MODES={'_closures':0,'_moments':1,'_residual':2,'_kernel':3,'_surface_fields':4,'_surface_cone':5,'_surface_vicinity':6,
+        '_surface_cone_source_arithmetic':7}
+_SHAPES=((0,2,2,0,2),(0,2,2,0),(0,2,2,2,2,2,0,0,0,0),(2,2,0,2,0,2,2,0),(0,2),(0,),(0,),(0,))
 
 def _launch(ctx,e,mode):
     q=ctx.query;r=q if ctx.reference is None else ctx.reference
@@ -22,8 +23,16 @@ def _launch(ctx,e,mode):
     if ctx.properties.calibrateNormalization:
         from warpSPHCore.util.latticeDensity import latticeDensityFactor
         normalization=latticeDensityFactor(ctx.properties.kernel,float(ctx.properties.n_h),ctx.domain.dim)
-    origin=e.get('cellOrigin',(-.05,-.05));params=[normalization,float(e.get('dx',0.)),float(e.get('dt',0.)),float(e.get('pairMultiplicity',1.)),float(origin[0]),float(origin[1])]
-    flags=[int(e.get('nx',1024)),int(e.get('ny',512)),int(e['rowStart']),bool(e.get('cells',e.get('useSourceCells',False))),bool(e.get('freezeSwitch',False)),mode]
+    origin=e.get('cellOrigin',(-.05,-.05))
+    params=[normalization,float(e.get('dx',0.)),float(e.get('dt',0.)),
+            float(e.get('pairMultiplicity',1.)),float(origin[0]),float(origin[1]),
+            float(e.get('remapMultiplicity',e.get('pairMultiplicity',1.)))]
+    flags=[int(e.get('nx',1024)),int(e.get('ny',512)),int(e['rowStart']),
+           bool(e.get('cells',e.get('useSourceCells',e.get('sourceCells',False)))),
+           bool(e.get('freezeSwitch',False)),mode,bool(e.get('stableDistance',False)),
+           bool(e.get('normalizedAngles',False)),bool(e.get('projectionClamp',False)),
+           bool(e.get('cohesionAngles',False)),bool(e.get('cohesionTerm',True)),
+           bool(e.get('regularizationTerm',True)),bool(e.get('adjustedLimiter',False))]
     result=tuple(build().ac_reference_rows(inputs,fields,params,list(map(int,flags)),ctx.properties.kernel.value,ctx.properties.supportMode.value,ctx.properties.operationMode.value))
     return result[0] if len(result)==1 else result
 

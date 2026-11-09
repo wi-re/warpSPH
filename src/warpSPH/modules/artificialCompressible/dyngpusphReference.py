@@ -10,7 +10,11 @@ from dataclasses import replace
 import torch
 from warpSPHCore import buildVerletList, SupportScheme
 from ...configurations.compute import neighborSearchOptions
-from . import dyngpusphOperators as ops
+from warpSPHCore._backend import BACKEND
+if BACKEND=='native':
+    from .native import reference as ops
+else:
+    from . import dyngpusphOperators as ops
 from .workingState import workingState
 from .surfaceFlags import diffusionTaper
 from .wallClosure import bounceVelocities
@@ -230,7 +234,10 @@ def solve(problem,x0,v0,p0,verbose=False):
 
 
 def external_shift(state,config,scheme,dt):
-    from .dyngpusphShifting import shift_and_remap
+    if BACKEND=='native':
+        from .native.reference import shift_and_remap
+    else:
+        from .dyngpusphShifting import shift_and_remap
     lam,norm,edges=scheme._dyngpusphSurface
     execution=getattr(scheme,'_dyngpusphExecution',None)
     source_count=scheme._dyngpusphShiftPairMultiplicity

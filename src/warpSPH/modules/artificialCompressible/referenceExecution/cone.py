@@ -89,7 +89,7 @@ def _surface_cone_source_arithmetic(query: Any, reference: Any, domain: domainDa
                     outEdge[i]=scalar_t(0.0)
 
 from warpSPH.modules.artificialCompressible import dyngpusphOperators as ops
-from warpSPHCore.autograd import launchOperator as launch_operator
+from ..native.nt_reference import launch_operator
 
 CONE_SPEC = replace(ops._CONE_SPEC, kernel=_surface_cone_source_arithmetic,
     extras=ops._CONE_SPEC.extras+(ExtraSpec('cellPositions',ExtraKind.TENSOR),ExtraSpec('normalizedAngles',ExtraKind.SCALAR),ExtraSpec('sourceCells',ExtraKind.SCALAR),ExtraSpec('stableDistance',ExtraKind.SCALAR)))

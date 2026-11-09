@@ -26,6 +26,13 @@ def _rk_three(base:wp.array(dtype=scalar_t),a:wp.array(dtype=scalar_t),b:wp.arra
 
 
 def launch(kernel,inputs,out):
+    from ....native import backend
+    if backend()=='native':
+        from ..native.nt_runtime import arithmetic
+        modes={_rk:0,_bdf:1,_bdf_differences:2,_bdf_increment:3,_rk_three:4}
+        tensors=[a for a in inputs if isinstance(a,torch.Tensor)]
+        coefficients=[float(a) for a in inputs if not isinstance(a,torch.Tensor)]
+        return arithmetic(tensors,coefficients,modes[kernel],out)
     flat=[wp.from_torch(a.reshape(-1),dtype=scalar_t) if isinstance(a,torch.Tensor) else scalar_t(a) for a in inputs]
     if not out.is_cuda:
         wp.launch(kernel,dim=out.numel(),inputs=[*flat,wp.from_torch(out.reshape(-1),dtype=scalar_t)],device=str(out.device))

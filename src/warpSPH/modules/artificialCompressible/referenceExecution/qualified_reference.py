@@ -12,16 +12,23 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 import torch
+from warpSPHCore.profiling import record_function
 from warpSPHCore import buildVerletList, SupportScheme
 from warpSPH.configurations.compute import neighborSearchOptions
-from warpSPH.modules.artificialCompressible import dyngpusphOperators as ops
+from warpSPHCore._backend import BACKEND
+if BACKEND=='native':
+    from ..native import reference as ops
+    from ..native import nt_runtime as arithmetic
+    from ..native.reference import source_raw_surface as raw_surface
+else:
+    from warpSPH.modules.artificialCompressible import dyngpusphOperators as ops
+    from . import arithmetic
+    from .cone import raw_surface
 from warpSPH.modules.artificialCompressible.workingState import workingState
 from warpSPH.modules.artificialCompressible.surfaceFlags import diffusionTaper
 from warpSPH.modules.artificialCompressible.wallClosure import bounceVelocities
 from warpSPH.modules.artificialCompressible.referenceMotion import referenceMotionBudget
 from warpSPH.modules.artificialCompressible.dyngpusphReference import validate
-from . import arithmetic
-from .cone import raw_surface
 from .point_implicit import point_implicit_factors, POINT_IMPLICIT_POLICIES
 
 @dataclass(frozen=True)
@@ -95,6 +102,9 @@ class QualifiedReference:
         self.lastTraversal=None
 
     def solve(self, problem, x0, v0, p0, verbose=False):
+        from ....native import backend
+        if backend()=='native' and self.pressure_balance!='source':
+            raise NotImplementedError('Native ACSPH pressure-rounding diagnostics are not implemented')
         if problem.positionOrigin is not None:
             raise ValueError('Reference entry must carry physical world coordinates')
         if bool(problem.schemeConfig.acParams.incrementalPositions)!=(self.position_form=='incremental'):
@@ -185,6 +195,8 @@ class QualifiedReference:
         frozen_diffusion=None
         factors,final_factors=point_implicit_factors(tab,dtau,dt,problem.bdf[0],self.point_implicit)
         motion=x.new_zeros(()) if track_motion else None
+        from ....native import backend
+        preselected_native=backend()=='native' and workspace.traversal is not None
         for s in range(stages):
             xs,vs,ps=x,v,p
             for l in range(s):
@@ -208,18 +220,23 @@ class QualifiedReference:
             stage_adjacency=(workspace.traversal.select(coords,view.supports,view.kinds,cell_positions,
                 source_cells=self.cell_membership=="source")
                 if workspace.traversal is not None else adjacency)
+            # Native compaction has already applied this exact frozen-cell
+            # predicate, preserving order and duplicates. Avoid its four floor
+            # divisions again in each closure/moment/residual interaction.
+            # Keep explicit frozen cells for the separate cone classification.
+            pair_membership_positions=None if preselected_native else membership_positions
             # Native closes walls before refreshing stage-zero lambda/raw flags.
             closed,wall_normal,average,divF,lapV=ops.closures(view,problem.config,stage_adjacency,
-                lam,edges,problem.bodyForce,cell_positions=membership_positions,stable_distance=self.stable_distance)
+                lam,edges,problem.bodyForce,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
             if self.field_rounding in ('pressure32','fields32'):closed=closed.float().double()
             view.pressures=closed
             if s==0:
-                lam,norm,pressure_grad,pressure_lap=ops.moments(view,problem.config,stage_adjacency,cell_positions=membership_positions,stable_distance=self.stable_distance)
+                lam,norm,pressure_grad,pressure_lap=ops.moments(view,problem.config,stage_adjacency,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
                 norm=torch.where((view.kinds==1)[:,None],wall_normal,norm)
                 edges=raw_surface(view,problem.config,stage_adjacency,lam,norm,cell_positions=cell_positions,normalized_angles=self.cone_angles=="normalized",source_cells=self.cell_membership=="source",stable_distance=self.stable_distance)
             terms=ops.residual_terms(view,problem.config,stage_adjacency,wall_normal,average,divF,lapV,
                 pressure_grad,pressure_lap,edges,
-                frozen_switch=None if initialize_switch and s==0 else switch,cell_positions=membership_positions,stable_distance=self.stable_distance)
+                frozen_switch=None if initialize_switch and s==0 else switch,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
             edges=terms[9]
             if initialize_switch and s==0:switch=terms[8]
             if s==0:
@@ -254,8 +271,9 @@ class QualifiedReference:
         # Native writes the last-stage closure into accepted P_np1, without a wall
         # pressure increment. Preserve it for the external Taylor remap.
         pN=torch.where(problem.state.kinds==1,closed,pN)
-        metric=self.residual_metrics(workspace,slopes[0][-1],slopes[2][-1],vN,problem.fluidIndex,problem.nFluid,
-            dt,float(problem.schemeConfig.fluid.restDensity),float(problem.schemeConfig.fluid.fixedSoundSpeed))
+        with record_function('[ACSPH] residual reductions'):
+            metric=self.residual_metrics(workspace,slopes[0][-1],slopes[2][-1],vN,problem.fluidIndex,problem.nFluid,
+                dt,float(problem.schemeConfig.fluid.restDensity),float(problem.schemeConfig.fluid.fixedSoundSpeed))
         # T8 changes only the position-row stopping sample. RK updates and the
         # original last-stage pressure gate remain fixed. Both metrics are kept.
         position_sample=slopes[0][-1]
@@ -286,12 +304,17 @@ class QualifiedReference:
         # Rebuild once per physical step. The actual CSR cutoff includes the
         # configured Verlet margin; certify every RK geometry against that list.
         search=copy.copy(problem.state);search.supports=candidate_scale*search.supports
-        adjacency=buildVerletList(search,problem.config.domain,verletScale=problem.config.verletScale,
-            supportMode=SupportScheme.Gather,verbose=False,**neighborSearchOptions(problem.config))
+        with record_function('[ACSPH] candidate build'):
+            adjacency=buildVerletList(search,problem.config.domain,verletScale=problem.config.verletScale,
+                supportMode=SupportScheme.Gather,verbose=False,**neighborSearchOptions(problem.config))
         if self.capture_first_iteration:self.diagnostic_candidate=adjacency
         if self.compact:
-            from .traversal import StageTraversal
+            if BACKEND=='native':
+                from ..native.nt_runtime import StageTraversal
+            else:
+                from .traversal import StageTraversal
             workspace.traversal=StageTraversal(adjacency)
+            adjacency=workspace.traversal.candidate
             self.lastTraversal=workspace.traversal
         cells=x0.clone()
         support=float(problem.state.supports.min())
@@ -331,12 +354,14 @@ class QualifiedReference:
         for m in range(ac.maxPseudoIterations):
             inputs=(x,v,p,lam,norm,edges,switch)
             if m<3:
-                out=self.iteration(problem,*inputs,warmup=m<2,initialize_switch=m==0,cell_positions=cells,adjacency=adjacency,workspace=workspace,track_motion=True)
+                with record_function('[ACSPH] physical warmup'):
+                    out=self.iteration(problem,*inputs,warmup=m<2,initialize_switch=m==0,cell_positions=cells,adjacency=adjacency,workspace=workspace,track_motion=True)
             else:
                 if graph is None and getattr(scheme,'cudaGraph',False) and x.is_cuda and getattr(scheme,'_acsphGraphDisabled',None) is None:
                     graph=GraphedTensorFunction(normal,'dynGPUSPH reference pseudo-iteration',
                         validate=not getattr(scheme,'_dyngpusphGraphValidated',False));graphs.append(graph)
-                out=graph(*inputs) if graph is not None else normal(*inputs)
+                with record_function('[ACSPH] capture or replay' if graph is not None else '[ACSPH] eager iteration'):
+                    out=graph(*inputs) if graph is not None else normal(*inputs)
                 if graph is not None:
                     if graph.disabled is not None:scheme._acsphGraphDisabled=graph.disabled
                     else:scheme._dyngpusphGraphValidated=True
@@ -346,7 +371,8 @@ class QualifiedReference:
             # Share the existing convergence read; motion tracking stays graphable.
             observed=(metric,motion.reshape(1).to(metric.dtype))
             if self.convergence_sample=="combined-position":observed=(*observed,out[11])
-            values=torch.cat(observed).detach().cpu().tolist()
+            with record_function('[ACSPH] convergence read'):
+                values=torch.cat(observed).detach().cpu().tolist()
             full=values[:2];maximum_motion=max(maximum_motion,values[2])
             scheme._dyngpusphMotionDiagnostics=dict(maximumMotion=maximum_motion,
                 limit=budget.limit,pairLimit=budget.pair,coneLimit=None,bounceLimit=budget.bounce,

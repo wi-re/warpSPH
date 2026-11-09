@@ -1,10 +1,12 @@
 {
   "cpu": [
     "csrc_residual/nt_ac_forward.cpp",
-    "csrc_reference/nt_reference_forward.cpp"
+    "csrc_reference/nt_reference_forward.cpp",
+    "csrc_runtime/nt_runtime.cpp"
   ],
   "gpu": [
     "csrc_residual/nt_ac_forward.cu",
-    "csrc_reference/nt_reference_forward.cu"
+    "csrc_reference/nt_reference_forward.cu",
+    "csrc_runtime/nt_runtime.cu"
   ]
 }

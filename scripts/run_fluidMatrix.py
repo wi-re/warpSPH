@@ -254,12 +254,12 @@ def worker(root, row):
     bootstrap(precision=row['precision'])
     import numpy as np
     import torch
-    from warpSPH.cases import importAll
+    from warpSPH.cases import importCase
     from warpSPH.runner import run
     from warpSPH.runner.case import getCase
     sys.path.insert(0, str(REPO.parent / 'warpSPHRemote' / 'python'))
     from warpsph_remote.publisher import SimulationPublisher
-    importAll()
+    importCase(row['case'])
     torch.manual_seed(1234)
     np.random.seed(1234)
     out = root / row['id']
