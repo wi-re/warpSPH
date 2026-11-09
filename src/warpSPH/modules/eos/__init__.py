@@ -2,12 +2,16 @@
 (Tait/Murnaghan-family) pressure closures.
 """
 
-from .idealGas import idealGasEOS
-from .weaklyCompressible import weaklyCompressibleEOS
-from .materials import evaluateEOS, refreshEOS, validateMaterialState
-from ...enumTypes import EquationOfState
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['idealGasEOS', 'weaklyCompressibleEOS', 'EquationOfState', 'evaluateEOS', 'refreshEOS', 'validateMaterialState']
+if not _install_native_namespace(globals(), __name__):
 
-from .conserved import idealGasPrimitives
-__all__ += ['idealGasPrimitives']
+    from .idealGas import idealGasEOS
+    from .weaklyCompressible import weaklyCompressibleEOS
+    from .materials import evaluateEOS, refreshEOS, validateMaterialState
+    from ...enumTypes import EquationOfState
+
+    __all__ = ['idealGasEOS', 'weaklyCompressibleEOS', 'EquationOfState', 'evaluateEOS', 'refreshEOS', 'validateMaterialState']
+
+    from .conserved import idealGasPrimitives
+    __all__ += ['idealGasPrimitives']

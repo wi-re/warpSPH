@@ -4,7 +4,11 @@ The frontend (terms / update / step hook) is `switch.py`; this package re-export
 `from warpSPH.modules.shockCapturing.Sphenix2022 import ...` is the one import path.
 """
 
-from .switch import *
-from .switch import computeSphenix2022Terms, computeSphenix2022Update, advanceSphenix2022, sphenixShockIndicator, sphenixLocalAlpha, sphenixAlphaUpdate
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .switch import __all__
+if not _install_native_namespace(globals(), __name__):
+
+    from .switch import *
+    from .switch import computeSphenix2022Terms, computeSphenix2022Update, advanceSphenix2022, sphenixShockIndicator, sphenixLocalAlpha, sphenixAlphaUpdate
+
+    from .switch import __all__

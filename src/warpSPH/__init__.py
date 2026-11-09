@@ -13,51 +13,68 @@ __version__ = "0.7.1"
 # from .casefile import argparse_defaults_from_casefile, build_configs_from_casefile, load_casefile
 # from .shape_generation import populateSourceObstacleGridsStructured, sampleShapeStructured
 
-__all__ = []
-from .math import *
-__all__.extend(math.__all__)
-# from .utils import *
-# __all__.extend(utils.__all__)
+from warpSPHCore._backend import BACKEND as _runtime_backend
 
-from .configurations import *
-from .systems import *
-from .schemes import *
-from .modules import *
-from .utils import *
-from .enumTypes import EnergyScheme, AdaptiveSupportScheme, ViscositySwitch, CompressibleSPHScheme, PESPHVariant, WeaklyCompressibleSPHScheme, DensityDiffusionScheme, PressureForceScheme, IncompressibleSPHScheme, ArtificialCompressibleSPHScheme, PressureSmoothingScheme
-from .sample import *
+if _runtime_backend == 'native':
+    from ._native_exports import PUBLIC_NAMES as __all__, EXPORTS as _native_exports
+    from importlib import import_module as _import_module
 
-__all__.extend(configurations.__all__)
-__all__.extend(systems.__all__)
-__all__.extend(schemes.__all__)
-__all__.extend(modules.__all__)
-__all__.extend(utils.__all__)
-# __all__.extend(enumTypes.__all__)
-__all__.extend(sample.__all__)
+    def __getattr__(name):
+        if name not in _native_exports:
+            raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+        module, attribute = _native_exports[name]
+        value = getattr(_import_module(module), attribute)
+        globals()[name] = value
+        return value
 
-from .geometry import *
-__all__.extend(geometry.__all__)
+    def __dir__():
+        return sorted(set(globals()) | set(__all__))
+else:
+    __all__ = []
+    from .math import *
+    __all__.extend(math.__all__)
+    # from .utils import *
+    # __all__.extend(utils.__all__)
 
-__all__.extend(['EnergyScheme', 'AdaptiveSupportScheme', 'ViscositySwitch', 'CompressibleSPHScheme', 'PESPHVariant', 'WeaklyCompressibleSPHScheme', 'DensityDiffusionScheme', 'PressureForceScheme', 'IncompressibleSPHScheme', 'ArtificialCompressibleSPHScheme', 'PressureSmoothingScheme'])
+    from .configurations import *
+    from .systems import *
+    from .schemes import *
+    from .modules import *
+    from .utils import *
+    from .enumTypes import EnergyScheme, AdaptiveSupportScheme, ViscositySwitch, CompressibleSPHScheme, PESPHVariant, WeaklyCompressibleSPHScheme, DensityDiffusionScheme, PressureForceScheme, IncompressibleSPHScheme, ArtificialCompressibleSPHScheme, PressureSmoothingScheme
+    from .sample import *
+
+    __all__.extend(configurations.__all__)
+    __all__.extend(systems.__all__)
+    __all__.extend(schemes.__all__)
+    __all__.extend(modules.__all__)
+    __all__.extend(utils.__all__)
+    # __all__.extend(enumTypes.__all__)
+    __all__.extend(sample.__all__)
+
+    from .geometry import *
+    __all__.extend(geometry.__all__)
+
+    __all__.extend(['EnergyScheme', 'AdaptiveSupportScheme', 'ViscositySwitch', 'CompressibleSPHScheme', 'PESPHVariant', 'WeaklyCompressibleSPHScheme', 'DensityDiffusionScheme', 'PressureForceScheme', 'IncompressibleSPHScheme', 'ArtificialCompressibleSPHScheme', 'PressureSmoothingScheme'])
 
 
-from .io.parsers import parseKernelFunctions, parseIntegrationScheme, parseViscositySwitch, parseCompressibleSPHScheme, parseAdaptiveSupportScheme
-__all__.extend(['parseKernelFunctions', 'parseIntegrationScheme', 'parseViscositySwitch', 'parseCompressibleSPHScheme', 'parseAdaptiveSupportScheme'])
+    from .io.parsers import parseKernelFunctions, parseIntegrationScheme, parseViscositySwitch, parseCompressibleSPHScheme, parseAdaptiveSupportScheme
+    __all__.extend(['parseKernelFunctions', 'parseIntegrationScheme', 'parseViscositySwitch', 'parseCompressibleSPHScheme', 'parseAdaptiveSupportScheme'])
 
 
-from .sample.compressible import setupBasicCompressibleInitialState, sampleShockRegions1D
+    from .sample.compressible import setupBasicCompressibleInitialState, sampleShockRegions1D
 
-__all__.extend(['setupBasicCompressibleInitialState', 'sampleShockRegions1D'])
+    __all__.extend(['setupBasicCompressibleInitialState', 'sampleShockRegions1D'])
 
-from .sample.weaklyCompressible import setupBasicWeaklyCompressibleInitialState
-__all__.extend(['setupBasicWeaklyCompressibleInitialState'])
+    from .sample.weaklyCompressible import setupBasicWeaklyCompressibleInitialState
+    __all__.extend(['setupBasicWeaklyCompressibleInitialState'])
 
-from .initializers import *
-from .rigidBody import *
-from .regions import *
-__all__.extend(initializers.__all__)
-__all__.extend(rigidBody.__all__)
-__all__.extend(regions.__all__)
+    from .initializers import *
+    from .rigidBody import *
+    from .regions import *
+    __all__.extend(initializers.__all__)
+    __all__.extend(rigidBody.__all__)
+    __all__.extend(regions.__all__)
 
-from .io import *
-__all__.extend(io.__all__)
+    from .io import *
+    __all__.extend(io.__all__)

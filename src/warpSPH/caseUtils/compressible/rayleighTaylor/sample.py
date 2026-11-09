@@ -15,7 +15,6 @@ pressure via `idealGasEOS`.
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -30,6 +29,7 @@ __all__ = ['sampleRayleighTaylor']
 
 
 def sampleRayleighTaylor(rho_b, rho_t, delta, g, L, dx, aspect, nx, config, schemeConfig, SimulationState, SimulationSystem):
+    from warpSPH.modules import enforceDirichlet, evaluateOptimalSupport, idealGasEOS, refreshEOS
     compressibleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem)
 
     gamma = schemeConfig.gamma

@@ -4,12 +4,6 @@ from warpSPHIntegrators.schemes import ProjectedStep, IntegrationSchemeType
 from dataclasses import dataclass, replace
 from typing import Callable, Union
 
-from ..systems import (
-    CompSPHState, CompSPHSystem, CompressibleState,
-    CompressibleSystem, CompressibleSystemUpdate, MeshlessState,
-    MeshlessSystem, MeshlessSystemUpdate, WeaklyCompressibleState,
-    WeaklyCompressibleSystem, WaveSystemStatev3, WaveSystemUpdatev3, WaveSystemv3,
-)
 from ..configurations import (
     CRKSPHConfig, CompSPHConfig, CompressibleSPHConfig, GSPHConfig, InutsukaGSPHConfig,
     IncompressibleSPHConfig, MFMConfig, MFVConfig, MeshlessConfig,
@@ -21,14 +15,6 @@ from ..configurations import (
     dictToWaveEquationConfig, incompressibleConfigToDict, meshlessConfigToDict,
     waveEquationConfigToDict, weaklyCompressibleConfigToDict,
 )
-from .compressible.compSPH import compSPH_step
-from .weaklyCompressible.deltaSPH import deltaSPH_step
-from .compressible.crkSPH import crkSPH_step
-from .compressible.monaghan import compressibleSPH_Monaghan
-from .compressible.gsph import compressibleSPH_GSPH
-from .compressible.gsphInutsuka import compressibleSPH_InutsukaGSPH
-from .compressible.meshless import mfmStep, mfvStep
-from .pde.waveEquation import f_wave_equation
 from ..enumTypes import (
     ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
     WeaklyCompressibleSPHScheme, IncompressibleSPHScheme, WaveEquationScheme,
@@ -89,6 +75,8 @@ class SchemeBundle:
 
 
 def _monaghan() -> SchemeBundle:
+    from ..systems import CompressibleState, CompressibleSystem, CompressibleSystemUpdate
+    from .compressible.monaghan import compressibleSPH_Monaghan
     return SchemeBundle(
         SimulationSystem=CompressibleSystem,
         SimulationState=CompressibleState,
@@ -110,6 +98,8 @@ def _pesph() -> SchemeBundle:
 
 
 def _gsph() -> SchemeBundle:
+    from ..systems import CompressibleState, CompressibleSystem, CompressibleSystemUpdate
+    from .compressible.gsph import compressibleSPH_GSPH
     return SchemeBundle(
         SimulationSystem=CompressibleSystem,
         SimulationState=CompressibleState,
@@ -122,6 +112,8 @@ def _gsph() -> SchemeBundle:
 
 
 def _inutsukaGSPH() -> SchemeBundle:
+    from ..systems import CompressibleState, CompressibleSystem, CompressibleSystemUpdate
+    from .compressible.gsphInutsuka import compressibleSPH_InutsukaGSPH
     return SchemeBundle(
         SimulationSystem=CompressibleSystem,
         SimulationState=CompressibleState,
@@ -134,6 +126,8 @@ def _inutsukaGSPH() -> SchemeBundle:
 
 
 def _mfm() -> SchemeBundle:
+    from ..systems import MeshlessState, MeshlessSystem, MeshlessSystemUpdate
+    from .compressible.meshless import mfmStep
     return SchemeBundle(
         SimulationSystem=MeshlessSystem,
         SimulationState=MeshlessState,
@@ -146,6 +140,8 @@ def _mfm() -> SchemeBundle:
 
 
 def _mfv() -> SchemeBundle:
+    from ..systems import MeshlessState, MeshlessSystem, MeshlessSystemUpdate
+    from .compressible.meshless import mfvStep
     return SchemeBundle(
         SimulationSystem=MeshlessSystem,
         SimulationState=MeshlessState,
@@ -158,6 +154,8 @@ def _mfv() -> SchemeBundle:
 
 
 def _compSPH() -> SchemeBundle:
+    from ..systems import CompSPHState, CompSPHSystem, CompressibleSystemUpdate
+    from .compressible.compSPH import compSPH_step
     return SchemeBundle(
         SimulationSystem=CompSPHSystem,
         SimulationState=CompSPHState,
@@ -170,6 +168,8 @@ def _compSPH() -> SchemeBundle:
 
 
 def _crkSPH() -> SchemeBundle:
+    from ..systems import CompSPHState, CompSPHSystem, CompressibleSystemUpdate
+    from .compressible.crkSPH import crkSPH_step
     return SchemeBundle(
         SimulationSystem=CompSPHSystem,
         SimulationState=CompSPHState,
@@ -182,6 +182,8 @@ def _crkSPH() -> SchemeBundle:
 
 
 def _deltaSPH() -> SchemeBundle:
+    from ..systems import WeaklyCompressibleState, WeaklyCompressibleSystem
+    from .weaklyCompressible.deltaSPH import deltaSPH_step
     from ..systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
     return SchemeBundle(
         SimulationSystem=WeaklyCompressibleSystem,
@@ -195,6 +197,8 @@ def _deltaSPH() -> SchemeBundle:
 
 
 def _sun2017DeltaSPH() -> SchemeBundle:
+    from ..systems import WeaklyCompressibleState, WeaklyCompressibleSystem
+    from .weaklyCompressible.deltaSPH import deltaSPH_step
     from ..systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
     # Same state/update/step/codecs as `deltaSPH` -- Sun et al. 2017's
     # prescription is a parameter choice (`freezeDiffusionAcrossStages=True`),
@@ -271,6 +275,8 @@ def _artificialCompressible() -> SchemeBundle:
 
 
 def _waveEquation() -> SchemeBundle:
+    from ..systems import WaveSystemStatev3, WaveSystemUpdatev3, WaveSystemv3
+    from .pde.waveEquation import f_wave_equation
     return SchemeBundle(
         SimulationSystem=WaveSystemv3,
         SimulationState=WaveSystemStatev3,

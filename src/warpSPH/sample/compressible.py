@@ -11,9 +11,7 @@ re-derives the internal energy/timestep from the patched state.
 """
 
 import torch
-from ..modules.timestep.compressible import computeTimestep
 from .regular import sampleRegularParticles
-from ..modules import *
 from ..configurations import CompressibleSPHConfig
 from ..enumTypes import *
 from warpSPHCore import *
@@ -27,6 +25,7 @@ def setupBasicCompressibleInitialState(
         jitter=0.0,
         *, neighborhoodFactory=None,
 ):
+    from warpSPH.modules import computeTimestep, evaluateOptimalSupport, idealGasEOS
     particles_l = sampleRegularParticles(nx, config.domain, config.targetNeighbors, jitter = jitter)
     Pinitial = torch.zeros_like(particles_l.densities)
     rhoInitial = torch.ones_like(particles_l.densities)
@@ -90,6 +89,7 @@ def setupBasicCompressibleInitialState(
 
 
 def sampleShockRegions1D(nx, config, schemeConfig, SimulationState, SimulationSystem, initialRegions):
+    from warpSPH.modules import computeTimestep, idealGasEOS
     particleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem)
 
     for region in initialRegions:

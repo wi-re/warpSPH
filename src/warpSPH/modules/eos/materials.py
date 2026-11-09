@@ -6,9 +6,9 @@ an absolute value on the explicit-material path: sound speed becomes NaN.
 """
 import math
 from contextlib import nullcontext
+from dataclasses import dataclass
+from warpSPHCore._backend import BACKEND
 import torch
-import warp as wp
-from warpSPHCore import scalar_t
 from warpSPHCore.type_config import get_torch_precision
 
 from ...configurations.moduleConfigurations.materials import normalizeMaterials
@@ -18,39 +18,46 @@ __all__ = ['EOSParameters', 'MaterialTable', 'materialRuntime', 'evaluateEOS',
            'validateMaterialState', 'validateMaterialOptions', 'refreshEOS']
 
 
-@wp.struct
-class EOSParameters:
-    eosType: wp.int32
-    gamma: scalar_t
 
 
-@wp.struct
-class MaterialTable:
-    entries: wp.array(dtype=EOSParameters)
-    count: wp.int32
 
 
-_uniformTables = {}
+
+
+
+
+@dataclass
+class _NativeMaterialTable:
+    """Native material metadata backed by the actual device gamma tensor."""
+    gammas: torch.Tensor
+    count: int
 
 
 def uniformMaterialTable(device):
-    """Count-zero sentinel with a real array for Warp's struct adjoint walker.
+    from ._warp_materials import uniformMaterialTable as prepare
+    return prepare(device)
 
-    A null array field is valid for forward-only use, but Warp 1.17's Tape
-    visits array fields even when the count-zero branch never reads them.
-    """
-    key = str(device)
-    if key not in _uniformTables:
-        table = MaterialTable()
-        table.entries = wp.zeros(1, dtype=EOSParameters, device=key)
-        table.count = 0
-        _uniformTables[key] = table
-    return _uniformTables[key]
+
+def __getattr__(name):
+    if name in ('EOSParameters', 'MaterialTable'):
+        from . import _warp_materials
+        return getattr(_warp_materials, name)
+    raise AttributeError(name)
 
 
 class _MaterialRuntime:
     def __init__(self, entries, device, dtype):
         self.key = (tuple(entries), torch.device(device), dtype)
+        if BACKEND == 'native':
+            for material in entries:
+                gamma = float(material.eos.gamma)
+                if not math.isfinite(gamma) or gamma <= 1:
+                    raise ValueError('materials.eos.gamma: must remain finite and greater than 1 in the selected precision')
+            self.gammas = torch.tensor([m.eos.gamma for m in entries], device=device, dtype=dtype)
+            self.table = _NativeMaterialTable(self.gammas, len(entries))
+            return
+        import warp as wp
+        from ._warp_materials import EOSParameters, MaterialTable
         records = []
         for material in entries:
             record = EOSParameters()
@@ -120,45 +127,6 @@ def validateMaterialState(state, config):
     materialRuntime(config, state.densities)
 
 
-@wp.kernel
-def _evaluate(rho: wp.array(dtype=scalar_t), ids: wp.array(dtype=wp.int32),
-              values: wp.array(dtype=scalar_t), table: MaterialTable, source: wp.int32,
-              entropy: wp.array(dtype=scalar_t), energy: wp.array(dtype=scalar_t),
-              pressure: wp.array(dtype=scalar_t), sound: wp.array(dtype=scalar_t)):
-    i = wp.tid()
-    m = ids[i]
-    a = scalar_t(wp.nan)
-    u = scalar_t(wp.nan)
-    p = scalar_t(wp.nan)
-    c = scalar_t(wp.nan)
-    if m >= 0 and m < table.count and rho[i] > scalar_t(0.0):
-        g = table.entries[m].gamma
-        r = rho[i]
-        v = values[i]
-        if source == 0:
-            u = v
-            p = (g - scalar_t(1.0)) * r * u
-            a = u * (g - scalar_t(1.0)) * wp.pow(r, scalar_t(1.0) - g)
-            c = wp.sqrt(u * g * (g - scalar_t(1.0)))
-        elif source == 1:
-            p = v
-            u = p / r / (g - scalar_t(1.0))
-            a = p / wp.pow(r, g)
-            c = wp.sqrt(g * p / r)
-        elif source == 2:
-            a = v
-            u = a * wp.pow(r, g - scalar_t(1.0)) / (g - scalar_t(1.0))
-            p = a * wp.pow(r, g)
-            c = wp.sqrt(g * wp.pow(r, g - scalar_t(1.0)) * a)
-        else:
-            c = wp.where(v >= scalar_t(0.0), v, scalar_t(wp.nan))
-            p = c * c * r / g
-            u = p / r / (g - scalar_t(1.0))
-            a = p / wp.pow(r, g)
-    entropy[i] = a
-    energy[i] = u
-    pressure[i] = p
-    sound[i] = c
 
 
 def evaluateEOS(rho, materials, config, *, u=None, P=None, A=None, c=None):
@@ -203,6 +171,8 @@ def evaluateEOS(rho, materials, config, *, u=None, P=None, A=None, c=None):
         from ...native._build import build
         return tuple(build().material_eos([rho.contiguous(), materials.contiguous(),
             value.contiguous(), runtime.gammas.contiguous()], source))
+    import warp as wp
+    from ._warp_materials import _evaluate
     outputs = tuple(torch.empty_like(rho) for _ in range(4))
     if rho.numel():
         inputs = [

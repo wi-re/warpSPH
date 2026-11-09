@@ -6,7 +6,11 @@ divergence; `incompressible` uses a fixed rest density and intermediate
 advection velocities instead of the current velocity field.
 """
 
-from .consistent import computeMomentumConsistent_warp as computeMomentumConsistent
-from .inconsistent import computeMomentum 
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeMomentumConsistent', 'computeMomentum']
+if not _install_native_namespace(globals(), __name__):
+
+    from .consistent import computeMomentumConsistent_warp as computeMomentumConsistent
+    from .inconsistent import computeMomentum
+
+    __all__ = ['computeMomentumConsistent', 'computeMomentum']

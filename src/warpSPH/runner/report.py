@@ -424,7 +424,8 @@ def quietedWarp(quiet: bool):
     -- this is a third-party global, and a library caller may well have set it
     deliberately.
     """
-    if not quiet:
+    from warpSPHCore._backend import BACKEND
+    if not quiet or BACKEND == 'native':
         yield
         return
 

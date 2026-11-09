@@ -6,8 +6,6 @@ common local-consistency indicator that drops near boundaries and free
 surfaces): computes its SPH gradient and, from that, a unit surface normal.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

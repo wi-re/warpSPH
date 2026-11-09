@@ -3,7 +3,11 @@ potential-field), selected and dispatched by `wrapper.computeGravity` based
 on `schemeConfig.gravityConfig`.
 """
 
-from .wrapper import computeGravity
-from .bodyForce import computeBodyForce, bodyForceVector
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeGravity', 'computeBodyForce', 'bodyForceVector']
+if not _install_native_namespace(globals(), __name__):
+
+    from .wrapper import computeGravity
+    from .bodyForce import computeBodyForce, bodyForceVector
+
+    __all__ = ['computeGravity', 'computeBodyForce', 'bodyForceVector']

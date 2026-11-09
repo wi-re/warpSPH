@@ -12,19 +12,23 @@ Part 5.1), Michel et al. 2022's consistent, Mach-free law -- the only one of
 these usable by ACSPH, which has no sound speed.
 """
 
-from .delta import computeDeltaShiftWarp
-from .implicitShifting import computeImplicitShift, computeDynamicImplicitShift
-from .michel import computeMichelShift
-from .wp_michelUChar import computeUCharWarp
-from .wp_deltaShiftRaw import computeDeltaShiftRawWarp
-from .wrapper import solveShifting
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = [
-    'computeDeltaShiftWarp',
-    'computeImplicitShift',
-    'computeDynamicImplicitShift',
-    'computeMichelShift',
-    'computeUCharWarp',
-    'computeDeltaShiftRawWarp',
-    'solveShifting'
-]
+if not _install_native_namespace(globals(), __name__):
+
+    from .delta import computeDeltaShiftWarp
+    from .implicitShifting import computeImplicitShift, computeDynamicImplicitShift
+    from .michel import computeMichelShift
+    from .wp_michelUChar import computeUCharWarp
+    from .wp_deltaShiftRaw import computeDeltaShiftRawWarp
+    from .wrapper import solveShifting
+
+    __all__ = [
+        'computeDeltaShiftWarp',
+        'computeImplicitShift',
+        'computeDynamicImplicitShift',
+        'computeMichelShift',
+        'computeUCharWarp',
+        'computeDeltaShiftRawWarp',
+        'solveShifting'
+    ]

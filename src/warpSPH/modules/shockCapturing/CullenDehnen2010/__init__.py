@@ -4,7 +4,11 @@ The frontend (terms / update / step hook) is `switch.py`; this package re-export
 `from warpSPH.modules.shockCapturing.CullenDehnen2010 import ...` is the one import path.
 """
 
-from .switch import *
-from .switch import computeSecondOrderV, computeR, computeXi, compute_vsig, computeCullenTerms, computeCullenUpdate
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .switch import __all__
+if not _install_native_namespace(globals(), __name__):
+
+    from .switch import *
+    from .switch import computeSecondOrderV, computeR, computeXi, compute_vsig, computeCullenTerms, computeCullenUpdate
+
+    from .switch import __all__

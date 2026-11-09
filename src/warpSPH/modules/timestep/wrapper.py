@@ -16,24 +16,28 @@ the ideal-gas sound speed the compressible branch measures -- the kernel-xi
 fallback would step on a speed the meshless flux does not carry.
 """
 
+from __future__ import annotations
+
+import sys
 from warpSPH.utils.support import volumeToSupport
 
-from ...systems.artificialCompressible import ArtificialCompressibleSystem
-from ...systems.weaklyCompressible import WeaklyCompressibleState, WeaklyCompressibleSystem, WeaklyCompressibleSystemUpdate
-from ...systems.meshless import MeshlessSystem
 from ...configurations.weaklyCompressible import WeaklyCompressibleSPHConfig
 from ...configurations.simulationConfig import SimulationConfig
 from typing import Any, Optional
 from warpSPHCore import *
 from ...modules.eos import idealGasEOS
 import torch
-import warp as wp
 
-from .compressible import computeTimestep as computeTimestepCompressible
-from .artificialCompressible import computeTimestep as computeTimestepArtificialCompressible
-from .weaklyCompressible import computeTimestep as computeTimestepWeaklyCompressible
 
 __all__ = ['computeTimestep', 'defaultTimestep']
+
+
+def _isSystem(system, owner, name):
+    # A constructed system already loaded its defining module. Resolve the
+    # actual class there, preserving subclass dispatch without importing every
+    # optional scheme (including the deferred ACSPH implementation).
+    module = sys.modules.get('warpSPH.systems.' + owner)
+    return module is not None and isinstance(system, getattr(module, name, ()))
 
 
 def computeTimestep(
@@ -43,11 +47,13 @@ def computeTimestep(
     dt: Optional[float] = None,
     systemUpdate: Optional[WeaklyCompressibleSystemUpdate] = None,
 ):
-    if isinstance(system, ArtificialCompressibleSystem):
+    if _isSystem(system, 'artificialCompressible', 'ArtificialCompressibleSystem'):
+        from .artificialCompressible import computeTimestep as computeTimestepArtificialCompressible
         return computeTimestepArtificialCompressible(
             system=system, config=config, compParams=compParams, dt=dt,
             systemUpdate=systemUpdate)
-    if isinstance(system, WeaklyCompressibleSystem):
+    if _isSystem(system, 'weaklyCompressible', 'WeaklyCompressibleSystem'):
+        from .weaklyCompressible import computeTimestep as computeTimestepWeaklyCompressible
         return computeTimestepWeaklyCompressible(
             system = system,
             config = config,
@@ -55,13 +61,14 @@ def computeTimestep(
             dt = dt,
             systemUpdate = systemUpdate
         )
-    if isinstance(system, MeshlessSystem):
+    if _isSystem(system, 'meshless', 'MeshlessSystem'):
         # Imported here: `.meshless` pulls in the `warpSPHCore.mfm` backend,
         # which a compressible / ACSPH / weakly-compressible dt never needs.
         from .meshless import computeTimestep as computeTimestepMeshless
         return computeTimestepMeshless(
             system=system, config=config, compParams=compParams, dt=dt)
     else:
+        from .compressible import computeTimestep as computeTimestepCompressible
         return computeTimestepCompressible(
             system = system,
             config = config,

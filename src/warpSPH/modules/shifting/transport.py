@@ -2,7 +2,6 @@
 import torch
 from warpSPHCore import OperationProperties, WarpOperation, SupportScheme, OperationDirection, GradientScheme, warpOperation
 from warpSPHCore.profiling import record_function
-from .wrapper import solveShifting
 from ..boundaryConditions.pinned import pinnedKeepWeight
 
 
@@ -35,6 +34,7 @@ def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=T
 def shiftTransport(self, dt, config, schemeConfig):
     dx = drhodt_shift = dudt = duCross = None
     if schemeConfig.shiftProperties.active:
+        from .wrapper import solveShifting
         with record_function("[warpSPH] - [deltaSPH] - solve shifting"):
             dx = solveShifting(
                 systemState = self.state,

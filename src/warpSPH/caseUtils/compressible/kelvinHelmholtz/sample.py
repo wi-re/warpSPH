@@ -13,7 +13,6 @@ at 2.5.
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -31,6 +30,7 @@ def vy(ri, sigma, freq, w0  ):
 
 def sampleKHH(rho1, rho2, v1, v2, delta, sigma, freq, w0, nx, config, schemeConfig, SimulationState, SimulationSystem,
               smoothDensity=False, jitter=0.0):
+    from warpSPH.modules import idealGasEOS
     compressibleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem, jitter=jitter)
 
     v_y = vy(compressibleSystem.state.positions, sigma, freq, w0)

@@ -17,7 +17,6 @@ from warpSPH.configurations.compute import neighborSearchOptions
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -28,6 +27,7 @@ __all__ = ['sampleYeeVortex']
 
 
 def sampleYeeVortex(nr, nx, buffer_rings, config, schemeConfig, extraData, SimulationState, SimulationSystem):
+    from warpSPH.modules import evaluateOptimalSupport, idealGasEOS
     xc = extraData['xc']
     yc = extraData['yc']
     beta = extraData['beta']

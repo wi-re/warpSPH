@@ -6,6 +6,6 @@ here (shell sampling, Monaghan adaptive support). Core now dispatches on
 ``isinstance(volume, torch.Tensor)`` internally, so this is a plain re-export.
 """
 
-from warpSPHCore.util.support import n_h_to_nH, nH_to_n_h, volumeToSupport
+from warpSPHCore.util.support_common import n_h_to_nH, nH_to_n_h, volumeToSupport
 
 __all__ = ['n_h_to_nH', 'nH_to_n_h', 'volumeToSupport']

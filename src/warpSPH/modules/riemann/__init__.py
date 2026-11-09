@@ -10,9 +10,13 @@ loop (the Riemann dissipation term, a future MFM / MFV flux):
 The exact (iterative) solution is the test reference only (`tests/test_riemann.py`).
 """
 
-from .solvers import riemannStarState, hllcFlux, RiemannSolver
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['riemannStarState', 'hllcFlux', 'RiemannSolver']
+if not _install_native_namespace(globals(), __name__):
 
-from .meshless import hllcStar as movingFaceHLLCStar, faceFluxPair as movingFaceFlux
-__all__ += ['movingFaceHLLCStar', 'movingFaceFlux']
+    from .solvers import riemannStarState, hllcFlux, RiemannSolver
+
+    __all__ = ['riemannStarState', 'hllcFlux', 'RiemannSolver']
+
+    from .meshless import hllcStar as movingFaceHLLCStar, faceFluxPair as movingFaceFlux
+    __all__ += ['movingFaceHLLCStar', 'movingFaceFlux']

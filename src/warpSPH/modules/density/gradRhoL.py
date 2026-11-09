@@ -14,8 +14,6 @@ is De Courcy et al. 2024's Eq. (34) renormalized pressure gradient
 is exactly their `L_i` (ACSPH_PLAN.md Sec. 4.3).
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

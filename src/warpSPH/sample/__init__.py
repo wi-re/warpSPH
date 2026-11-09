@@ -7,21 +7,25 @@ re-exported here) is a separate dispatcher used only by
 the wave-equation system and is documented separately.
 """
 
-from ..geometry import PointCloud, ParticleSet
-from ..utils.domain import DomainDescription
-from ..utils.support import volumeToSupport
-from ..math import getPeriodicPositions
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .regular import sampleRegularParticles
-from .optimal import sampleOptimal
-from .densest import sampleDensestParticles
-from .shell import sampleShell, sampleShellv2
-from .regions2D import sampleRegionSystem
+if not _install_native_namespace(globals(), __name__):
 
-__all__ = [
-    'sampleRegularParticles', 'sampleOptimal', 'sampleDensestParticles',
-    'sampleShell', 'sampleShellv2',
+    from ..geometry import PointCloud, ParticleSet
+    from ..utils.domain import DomainDescription
+    from ..utils.support import volumeToSupport
+    from ..math import getPeriodicPositions
 
-    'PointCloud', 'ParticleSet',
+    from .regular import sampleRegularParticles
+    from .optimal import sampleOptimal
+    from .densest import sampleDensestParticles
+    from .shell import sampleShell, sampleShellv2
+    from .regions2D import sampleRegionSystem
 
-    'DomainDescription', 'volumeToSupport', 'getPeriodicPositions', 'sampleRegionSystem']
+    __all__ = [
+        'sampleRegularParticles', 'sampleOptimal', 'sampleDensestParticles',
+        'sampleShell', 'sampleShellv2',
+
+        'PointCloud', 'ParticleSet',
+
+        'DomainDescription', 'volumeToSupport', 'getPeriodicPositions', 'sampleRegionSystem']

@@ -2,6 +2,10 @@
 scheme (pressure-velocity-divergence work term).
 """
 
-from .dudt import compute_dudt_warp as computeDudtMonaghan
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeDudtMonaghan']
+if not _install_native_namespace(globals(), __name__):
+
+    from .dudt import compute_dudt_warp as computeDudtMonaghan
+
+    __all__ = ['computeDudtMonaghan']

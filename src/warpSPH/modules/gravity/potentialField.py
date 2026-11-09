@@ -5,8 +5,6 @@ with a `1e-7` epsilon guarding points at the origin; periodic images of
 position are used via `getPeriodicPositions`.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

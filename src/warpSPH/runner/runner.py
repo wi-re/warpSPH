@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
+from warpSPHCore._backend import BACKEND as _runtime_backend
 from warpSPHCore import callAudit
 from warpSPHCore.profiling import record_function
 from warpSPHIntegrators.state import deferHostTime
@@ -112,8 +113,9 @@ def buildContext(case: Case, spec: CaseSpec) -> RunContext:
     # Idempotent, and cheap once done. Running a case module directly imports
     # warpSPH without going through warpSPHBootstrap, so warp would otherwise
     # still be uninitialized here and every kernel launch would fail.
-    import warp as wp
-    wp.init()
+    if _runtime_backend == 'warp':
+        import warp as wp
+        wp.init()
 
     from warpSPHCore.type_config import get_torch_precision
     from warpSPHIntegrators.schemes import IntegrationSchemeType
@@ -975,11 +977,14 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
     produced; a step that ends the run is diagnosed and plotted before the
     loop stops, as there. Only used with a whole-step graph (no storing).
     """
-    import warp as wp
     # highest priority: the outputs' many small kernels are what the loop
     # waits on, while the step replaying alongside has slack
     side = torch.cuda.Stream(device=ctx.device, priority=torch.cuda.Stream.priority_range()[1])
-    wside = wp.stream_from_torch(side)
+    warp_scope = contextlib.nullcontext
+    if _runtime_backend == 'warp':
+        import warp as wp
+        wside = wp.stream_from_torch(side)
+        warp_scope = lambda: wp.ScopedStream(wside, sync_enter=False, sync_exit=False)
     dtAtFloorStreak = 0
     stepResult = None
     handle = None
@@ -990,7 +995,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         observed=ctx if outputCtx is None else outputCtx
         from ..utils.cudaGraph import applyWallLoadSnapshot
         applyWallLoadSnapshot(stepRes)                     # this step's wall loads (a later replay has been launched: the bodies' own tensors may already hold the next step's)
-        with torch.cuda.stream(side), wp.ScopedStream(wside, sync_enter=False, sync_exit=False):
+        with torch.cuda.stream(side), warp_scope():
             if ready is not None:
                 side.wait_event(ready)
             row = {'step': absStep, 't': _scalar(state.t), 'stepTime_ms': stepMs}
@@ -1396,7 +1401,6 @@ def _counting(steps, bar):
         yield i
         bar.update(1)
 
-import warp as wp
 def _describeStep(i: int, nSteps: Optional[int], row: Dict[str, float],
                   tLimit: float) -> str:
     # A time-limited run has no meaningful step total, so it counts time.
@@ -1408,7 +1412,10 @@ def _describeStep(i: int, nSteps: Optional[int], row: Dict[str, float],
     current_memory_allocated = torch.cuda.memory_allocated() / (1024 ** 2)  # in MB
     current_memory_reserved = torch.cuda.memory_reserved() / (1024 ** 2)
 
-    warp_memory = wp.get_mempool_used_mem_current() / (1024 ** 2) if wp.get_device().is_cuda else 0.0
+    warp_memory = 0.0
+    if _runtime_backend == 'warp':
+        import warp as wp
+        warp_memory = wp.get_mempool_used_mem_current() / (1024 ** 2) if wp.get_device().is_cuda else 0.0
 
     if i % 100 == 0 and torch.cuda.is_available():
         torch.cuda.empty_cache()

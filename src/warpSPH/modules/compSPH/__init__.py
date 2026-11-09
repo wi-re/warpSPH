@@ -8,10 +8,14 @@ Runge-Kutta stage's pair work into one running sum (`pairWork`). `operators` is 
 functions are the low-level launchers underneath.
 """
 
-from .accel import computeCompSPHAccelWarp
-from .dudt import computeCompSPHdudtWarp
-from .balance import computeCompSPHBalanceTermWarp
-from .operators import computeCompSPHAccel, computeCompSPHdudt, computeCompSPHBalanceTerm
-from .pairWork import PairWork, beginPairWork, accumulateStage, energyIncrement
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeCompSPHAccel', 'computeCompSPHdudt', 'computeCompSPHBalanceTerm', 'computeCompSPHAccelWarp', 'computeCompSPHdudtWarp', 'computeCompSPHBalanceTermWarp', 'PairWork', 'beginPairWork', 'accumulateStage', 'energyIncrement']
+if not _install_native_namespace(globals(), __name__):
+
+    from .accel import computeCompSPHAccelWarp
+    from .dudt import computeCompSPHdudtWarp
+    from .balance import computeCompSPHBalanceTermWarp
+    from .operators import computeCompSPHAccel, computeCompSPHdudt, computeCompSPHBalanceTerm
+    from .pairWork import PairWork, beginPairWork, accumulateStage, energyIncrement
+
+    __all__ = ['computeCompSPHAccel', 'computeCompSPHdudt', 'computeCompSPHBalanceTerm', 'computeCompSPHAccelWarp', 'computeCompSPHdudtWarp', 'computeCompSPHBalanceTermWarp', 'PairWork', 'beginPairWork', 'accumulateStage', 'energyIncrement']

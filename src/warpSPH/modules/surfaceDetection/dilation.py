@@ -3,8 +3,6 @@ over kernel-supported neighbors (`dilateSurfaceMaskWarp`),
 `surfaceConfig.expansionIterations` times unless `overrideIterations` is given.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

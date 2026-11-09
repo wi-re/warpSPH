@@ -4,8 +4,6 @@ count is below `targetNeighbors * surfaceConfig.colorFieldThreshold`. Recomputes
 `computeColorField` internally when not passed in.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

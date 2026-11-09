@@ -15,7 +15,7 @@ __all__ = ['ViscosityTerms', 'BetaMode', 'VelocityPairPolicy', 'LimiterType', 'S
 from typing import Dict, Any
 from warpSPHCore import *
 from dataclasses import dataclass, field
-import warp as wp
+from .._scalar_record import scalar_record, scalar_t, int32_t, bool_t
 from enum import Enum
 
 
@@ -146,7 +146,7 @@ class LimiterType(Enum):
     Ospre = 6
 
 
-@wp.struct
+@scalar_record
 class DiffusionParameters:
     c_s: scalar_t = field(default=scalar_t(1.0)) # Speed of sound, used in some formulations to compute the signal velocity
     C_l: scalar_t = field(default=scalar_t(1.0)) # Linear viscosity coefficient, also referred to as alpha in some formulations
@@ -156,27 +156,27 @@ class DiffusionParameters:
     
     K: scalar_t = field(default=scalar_t(1.0)) # Overall viscosity scaling factor
     thermalConductivity: scalar_t = field(default=scalar_t(0.5)) # Overall thermal conductivity scaling factor
-    viscosityTerm: wp.int32 = field(default=ViscosityTerms.Price2012_98.value) # Viscosity formulation to use, e.g. Monaghan1992, Monaghan1997, Cleary1998 etc.
-    thermalConductivityTerm: wp.int32 = field(default=ViscosityTerms.Price2012_98.value) # Thermal conductivity formulation to use, e.g. Monaghan1997 thermal conductivity term, Cleary1998 thermal conductivity term etc.
-    betaMode: wp.int32 = field(default=BetaMode.Coupled.value) # `BetaMode`: Coupled (beta = alpha_bar * C_q, the default) or Fixed (beta = C_q, independent of the switched alpha).
-    scaleBeta: wp.bool = field(default=False) # LEGACY, `Coupled` mode only: historically `beta = alpha_bar^2 * C_l * C_q` (a second alpha factor -- the comment here used to describe only the first half). Matches no paper; kept so stored configs reproduce.  # If true then the quadratic viscosity term is scaled by the linear viscosity term, as suggested in some papers to reduce excessive viscosity in certain scenarios. This is only relevant for formulations that use a quadratic term, such as Monaghan1992 and Monaghan1997.
-    monaghanSwitch: wp.bool = field(default=True) # Whether to apply the Monaghan switch that turns off viscosity for diverging particles, i.e. particles that are moving away from each other. This is a common technique to reduce excessive viscosity in expanding flows and is used in many formulations such as Monaghan1992 and Monaghan1997.
-    correctXi: wp.bool = field(default=True) # Divide the viscosity by the kernel-dependent length factor `sphKernel_xi` (packing ratio x kernel scale) so the coefficients are comparable across kernels. Unrelated to Cullen & Dehnen's limiter Xi (`ViscositySwitchConfig.limitXi`). The name is kept because it is serialised in stored configs.
-    riemannSolver: wp.int32 = field(default=RiemannSolver.Adaptive.value) # `RiemannSolver` used by `ViscosityTerms.RiemannDissipation`
+    viscosityTerm: int32_t = field(default=ViscosityTerms.Price2012_98.value) # Viscosity formulation to use, e.g. Monaghan1992, Monaghan1997, Cleary1998 etc.
+    thermalConductivityTerm: int32_t = field(default=ViscosityTerms.Price2012_98.value) # Thermal conductivity formulation to use, e.g. Monaghan1997 thermal conductivity term, Cleary1998 thermal conductivity term etc.
+    betaMode: int32_t = field(default=BetaMode.Coupled.value) # `BetaMode`: Coupled (beta = alpha_bar * C_q, the default) or Fixed (beta = C_q, independent of the switched alpha).
+    scaleBeta: bool_t = field(default=False) # LEGACY, `Coupled` mode only: historically `beta = alpha_bar^2 * C_l * C_q` (a second alpha factor -- the comment here used to describe only the first half). Matches no paper; kept so stored configs reproduce.  # If true then the quadratic viscosity term is scaled by the linear viscosity term, as suggested in some papers to reduce excessive viscosity in certain scenarios. This is only relevant for formulations that use a quadratic term, such as Monaghan1992 and Monaghan1997.
+    monaghanSwitch: bool_t = field(default=True) # Whether to apply the Monaghan switch that turns off viscosity for diverging particles, i.e. particles that are moving away from each other. This is a common technique to reduce excessive viscosity in expanding flows and is used in many formulations such as Monaghan1992 and Monaghan1997.
+    correctXi: bool_t = field(default=True) # Divide the viscosity by the kernel-dependent length factor `sphKernel_xi` (packing ratio x kernel scale) so the coefficients are comparable across kernels. Unrelated to Cullen & Dehnen's limiter Xi (`ViscositySwitchConfig.limitXi`). The name is kept because it is serialised in stored configs.
+    riemannSolver: int32_t = field(default=RiemannSolver.Adaptive.value) # `RiemannSolver` used by `ViscosityTerms.RiemannDissipation`
     gaussianEta: scalar_t = field(default=scalar_t(1.0)) # Inutsuka scheme: the Gaussian's smoothing length is `eta (m / rho)^(1/d)`, the local particle spacing times eta (Inutsuka 2002 Eq. 81 with C_smooth = 1: ~6 neighbours inside 3h in 1D, ~100 in 3D). A Gaussian wider than the spacing has its gradient still rising at the neighbours: the pairing instability
-    cubicVolume: wp.bool = field(default=True) # Inutsuka scheme: cubic Hermite interpolant of the specific volume 1/rho along the pair axis (else linear)
-    interfaceClamp: wp.bool = field(default=False) # Inutsuka scheme: keep the interface `s*` between the two particles, |s*| <= s_ij / 2
-    timeCentredEnergy: wp.bool = field(default=False) # Standalone Godunov pair-operator experiment only: v_i + a_i dt/2. Rejected by registered Godunov stage RHSs.
-    stateLimiter: wp.int32 = field(default=StateLimiter.PairRatio.value) # `StateLimiter`: the limiter of the Godunov scheme's second-order states
+    cubicVolume: bool_t = field(default=True) # Inutsuka scheme: cubic Hermite interpolant of the specific volume 1/rho along the pair axis (else linear)
+    interfaceClamp: bool_t = field(default=False) # Inutsuka scheme: keep the interface `s*` between the two particles, |s*| <= s_ij / 2
+    timeCentredEnergy: bool_t = field(default=False) # Standalone Godunov pair-operator experiment only: v_i + a_i dt/2. Rejected by registered Godunov stage RHSs.
+    stateLimiter: int32_t = field(default=StateLimiter.PairRatio.value) # `StateLimiter`: the limiter of the Godunov scheme's second-order states
     shockSwitchC: scalar_t = field(default=scalar_t(0.0)) # Godunov scheme: first-order states for a pair with `C (v_j - v_i) . n > min(c_i, c_j)` (Inutsuka 2002 Eq. 75, C = 3); 0 = off
-    riemannReconstruction: wp.bool = field(default=False) # `RiemannDissipation`: left / right states of rho and P are the limited midpoint extrapolations (GODUNOV_SPH_PLAN layer 1; needs the (rho, P) gradients, `reconstruction.computeStateGradients`), not the particle values
-    limiterType: wp.int32 = field(default=LimiterType.VanLeerFrontiere.value) # `LimiterType`: the slope limiter of a `Limited` / `BalsaraLimited` pair velocity (VanLeerFrontiere = CRKSPH's own)
-    velocityPairPolicy: wp.int32 = field(default=VelocityPairPolicy.Raw.value) # `VelocityPairPolicy`: the pair velocity the viscosity sees (Raw, Linear, Limited, BalsaraLimited)
+    riemannReconstruction: bool_t = field(default=False) # `RiemannDissipation`: left / right states of rho and P are the limited midpoint extrapolations (GODUNOV_SPH_PLAN layer 1; needs the (rho, P) gradients, `reconstruction.computeStateGradients`), not the particle values
+    limiterType: int32_t = field(default=LimiterType.VanLeerFrontiere.value) # `LimiterType`: the slope limiter of a `Limited` / `BalsaraLimited` pair velocity (VanLeerFrontiere = CRKSPH's own)
+    velocityPairPolicy: int32_t = field(default=VelocityPairPolicy.Raw.value) # `VelocityPairPolicy`: the pair velocity the viscosity sees (Raw, Linear, Limited, BalsaraLimited)
     reconstructionEtaCrit: scalar_t = field(default=scalar_t(-1.0)) # `Limited` / `BalsaraLimited` close-pair taper eta_crit in units of r/H (H = support radius); <= 0: 1/n_h, resolved per step like CRKSPH's (`resolveReconstructionLimiter`)
     reconstructionEtaFold: scalar_t = field(default=scalar_t(-1.0)) # `Limited` taper width eta_fold, r/H units; <= 0: 0.2/n_h
-    correctReconstructionGradient: wp.bool = field(default=True) # host-side: reconstruct with the M^-1-corrected velocity Jacobian (exact for linear fields) instead of the plain SPH gradient
+    correctReconstructionGradient: bool_t = field(default=True) # host-side: reconstruct with the M^-1-corrected velocity Jacobian (exact for linear fields) instead of the plain SPH gradient
     reconstructionBalsaraPower: scalar_t = field(default=scalar_t(2.0)) # `BalsaraLimited`: p in phi_ij (1 - Bbar_ij^p) (Garcia-Senz & Cabezon 2026 Eqs. 18-19)
-    balsaraPairLimiter: wp.bool = field(default=False) # multiply the viscous Pi by Bbar_ij = (B_i + B_j)/2 (Balsara 1995 as a pair limiter, Garcia-Senz & Cabezon 2026 Eq. 7; with `C_q` coupled it is Sphenix's alpha_ij = alpha_bar Bbar, Borrow et al. 2022 Eq. 19)
+    balsaraPairLimiter: bool_t = field(default=False) # multiply the viscous Pi by Bbar_ij = (B_i + B_j)/2 (Balsara 1995 as a pair limiter, Garcia-Senz & Cabezon 2026 Eq. 7; with `C_q` coupled it is Sphenix's alpha_ij = alpha_bar Bbar, Borrow et al. 2022 Eq. 19)
 
     
 def buildDefaultDiffusionParamsCompressibleSPH():

@@ -23,7 +23,6 @@ from .regular import sampleRegularParticles
 from ..geometry import ParticleSet
 import torch
 from warpSPHCore import *
-from .wp_deltaShift import computeDeltaShiftWarp
 
 __all__ = ['sampleOptimal']
 
@@ -59,6 +58,7 @@ def _wrapPeriodic(pos, domain):
 
 
 def sampleOptimal(nx, domain, targetNeighbors, kernel, jitter = 0.1, shiftIters = 128, shiftScheme = 'Delta', seed = None, *, config=None):
+    from .wp_deltaShift import computeDeltaShiftWarp
     dim = domain.dim
     device = domain.min.device
 

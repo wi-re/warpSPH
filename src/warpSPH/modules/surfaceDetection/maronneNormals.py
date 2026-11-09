@@ -31,8 +31,6 @@ renormalization matrix `L`, then negated and normalized.
 
 
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

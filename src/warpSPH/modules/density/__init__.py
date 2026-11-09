@@ -5,8 +5,12 @@ Plain SPH kernel-summation density (`density`) and density gradient
 (`gradRhoL`) used by delta-SPH's density diffusion term.
 """
 
-from .density import computeDensities
-from .gradRho import computeGradRho
-from .gradRhoL import computeGradRhoL
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeDensities', 'computeGradRho', 'computeGradRhoL']
+if not _install_native_namespace(globals(), __name__):
+
+    from .density import computeDensities
+    from .gradRho import computeGradRho
+    from .gradRhoL import computeGradRhoL
+
+    __all__ = ['computeDensities', 'computeGradRho', 'computeGradRhoL']

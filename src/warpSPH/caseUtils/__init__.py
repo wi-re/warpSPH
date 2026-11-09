@@ -5,10 +5,14 @@ weakly-compressible domain/obstacle/forcing helpers from `weaklyCompressible.py`
 so `cases/*.py` can import everything it needs from `warpSPH.caseUtils` directly.
 """
 
-from .compressible import *
-from .weaklyCompressible import *
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = []
+if not _install_native_namespace(globals(), __name__):
 
-__all__.extend(compressible.__all__)
-__all__.extend(weaklyCompressible.__all__)
+    from .compressible import *
+    from .weaklyCompressible import *
+
+    __all__ = []
+
+    __all__.extend(compressible.__all__)
+    __all__.extend(weaklyCompressible.__all__)

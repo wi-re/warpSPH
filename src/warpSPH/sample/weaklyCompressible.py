@@ -7,9 +7,7 @@ top-level `warpSPH` package; used by the TGV cases (`cases/periodic/tgv.py`,
 """
 
 import torch
-from ..modules.timestep.compressible import computeTimestep
 from .regular import sampleRegularParticles
-from ..modules import *
 from ..configurations import CompressibleSPHConfig
 from ..enumTypes import *
 from warpSPHCore import *

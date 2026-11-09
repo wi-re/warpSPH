@@ -5,8 +5,6 @@ enough angular gap uncovered, as computed by
 doubles as the surface normal.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

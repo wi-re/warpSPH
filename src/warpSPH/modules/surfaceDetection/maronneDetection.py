@@ -20,8 +20,6 @@ unrelated (`ColorFieldGradient`) commented-out predecessor, left in place.
 
 #         fs = torch.linalg.norm(colorGrad, dim = -1) > colorFieldGradientThreshold * particles.supports / xi
 #         return fs
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

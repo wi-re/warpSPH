@@ -4,7 +4,11 @@ The frontend (terms / update / step hook) is `switch.py`; this package re-export
 `from warpSPH.modules.shockCapturing.Rosswog2020 import ...` is the one import path.
 """
 
-from .switch import *
-from .switch import computeRosswog2020Terms, computeRosswog2020Update, advanceRosswog2020, smoothStep, entropyRate, desiredAlpha, decayAlpha
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .switch import __all__
+if not _install_native_namespace(globals(), __name__):
+
+    from .switch import *
+    from .switch import computeRosswog2020Terms, computeRosswog2020Update, advanceRosswog2020, smoothStep, entropyRate, desiredAlpha, decayAlpha
+
+    from .switch import __all__

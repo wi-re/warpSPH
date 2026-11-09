@@ -18,8 +18,6 @@ where `xi` is the kernel's characteristic support ratio
         
 #         fs = torch.linalg.norm(colorGrad, dim = -1) > colorFieldGradientThreshold * particles.supports / xi
 #         return fs
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

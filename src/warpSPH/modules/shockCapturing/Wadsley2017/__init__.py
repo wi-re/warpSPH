@@ -4,7 +4,11 @@ The frontend (terms / update / step hook) is `switch.py`, its warp kernels are `
 `from warpSPH.modules.shockCapturing.Wadsley2017 import ...` is the one import path.
 """
 
-from .switch import *
-from .switch import computeWadsley2017Terms, computeWadsley2017Update, advanceWadsley2017, wadsleyD, wadsleyXi, wadsleyLocalAlpha, wadsleyDetector, wadsleyDetectorReference, WADSLEY_PREFACTOR
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .switch import __all__
+if not _install_native_namespace(globals(), __name__):
+
+    from .switch import *
+    from .switch import computeWadsley2017Terms, computeWadsley2017Update, advanceWadsley2017, wadsleyD, wadsleyXi, wadsleyLocalAlpha, wadsleyDetector, wadsleyDetectorReference, WADSLEY_PREFACTOR
+
+    from .switch import __all__

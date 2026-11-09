@@ -13,7 +13,6 @@ from warpSPH.configurations.compute import neighborSearchOptions
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 
 __all__ = ['buildHydrostaticInitialState']
@@ -21,6 +20,7 @@ __all__ = ['buildHydrostaticInitialState']
 
 def buildHydrostaticInitialState(rho_low, rho_high, nx, config, schemeConfig, SimulationState, SimulationSystem,
                                *, shape='box', boost=0.0):
+    from warpSPH.modules import crkFactors, evaluateEOS, evaluateOptimalSupport
     compressibleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem)
     L = config.domain.max[0] - config.domain.min[0]
     dim = config.dim

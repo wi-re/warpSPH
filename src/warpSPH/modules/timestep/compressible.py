@@ -20,7 +20,6 @@ from typing import Optional, Union
 from warpSPHCore import *
 from ...modules.eos import evaluateEOS
 import torch
-import warp as wp
 
 __all__ = ['computeTimestep']
 

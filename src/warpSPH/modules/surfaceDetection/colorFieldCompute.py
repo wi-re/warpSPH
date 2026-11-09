@@ -4,8 +4,6 @@ shared input to several free-surface detection schemes. Uses
 convention noted inline. Contains a commented-out `torch.jit.script`
 predecessor of `computeColorField`, left in place (tracked separately)."""
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

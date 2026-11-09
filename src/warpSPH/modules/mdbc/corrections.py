@@ -1,7 +1,6 @@
 """Existing post-integration contact policies, separate from RK staging."""
 import torch
 from warpSPHCore.profiling import record_function
-from . import computeMdbcNoPenShift
 from ._util import stateHasBoundaryParticles
 from ..gravity import computeGravity
 
@@ -35,6 +34,7 @@ def noPenShift(self, config, schemeConfig):
     provider = getattr(schemeConfig, 'boundaryProvider', None)
     shift = None
     if provider is None or stateHasBoundaryParticles(self.state, config):
+        from . import computeMdbcNoPenShift
         shift = computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
     if provider is not None:
         from ..analyticBoundary import analyticNoPenShift

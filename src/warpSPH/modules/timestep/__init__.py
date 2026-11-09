@@ -8,11 +8,15 @@ additionally back-solves the weakly-compressible EOS sound speed from a
 target dt/dx/neighbor-count.
 """
 
-from .wrapper import computeTimestep, defaultTimestep
-from .weaklyCompressible import setupWeaklyCompressibleTimestep
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = [
-    "computeTimestep",
-    "defaultTimestep",
-    "setupWeaklyCompressibleTimestep"
-]
+if not _install_native_namespace(globals(), __name__):
+
+    from .wrapper import computeTimestep, defaultTimestep
+    from .weaklyCompressible import setupWeaklyCompressibleTimestep
+
+    __all__ = [
+        "computeTimestep",
+        "defaultTimestep",
+        "setupWeaklyCompressibleTimestep"
+    ]

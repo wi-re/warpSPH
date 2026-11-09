@@ -16,7 +16,6 @@ from warpSPH.configurations.compute import neighborSearchOptions
 
 import numpy as np
 from ..configurations import *
-from warpSPH.modules import *
 import torch
 from warpSPHCore import *
 from ..enumTypes import *
@@ -253,6 +252,7 @@ def sampleRegionSystem(
     SimulationState: type,
     SimulationSystem: type,
 ):
+    from warpSPH.modules import evaluateOptimalSupport, idealGasEOS
     device = config.device
     # splitLineX = 1
     # splitLineY = -1.5

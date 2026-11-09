@@ -11,7 +11,11 @@ step hook) and, where it has them, its warp kernels in `kernels.py`; the package
 divergence), `wp_computeM.py`, `wp_vsig.py`, `switchState.py`, `switchRelaxation.py`, and the registry `wrapper.py`.
 """
 
-from .wrapper import computeViscositySwitchTerms, updateViscositySwitch
-from .switchState import ViscositySwitchState
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computeViscositySwitchTerms', 'updateViscositySwitch', 'ViscositySwitchState']
+if not _install_native_namespace(globals(), __name__):
+
+    from .wrapper import computeViscositySwitchTerms, updateViscositySwitch
+    from .switchState import ViscositySwitchState
+
+    __all__ = ['computeViscositySwitchTerms', 'updateViscositySwitch', 'ViscositySwitchState']

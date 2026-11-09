@@ -23,7 +23,6 @@ from typing import Optional
 from warpSPHCore import *
 from ...modules.eos import idealGasEOS
 import torch
-import warp as wp
 
 __all__ = ['computeTimestep', 'setupWeaklyCompressibleTimestep']
 

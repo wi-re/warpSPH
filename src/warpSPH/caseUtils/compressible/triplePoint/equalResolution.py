@@ -11,7 +11,6 @@ state is derived via `idealGasEOS`.
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -28,6 +27,7 @@ def sampleTriplePointEqualResolution(
         rho_III, p_III,
         nx, config, schemeConfig, extraData, SimulationState, SimulationSystem
 ):
+    from warpSPH.modules import evaluateOptimalSupport, idealGasEOS
     compressibleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem)
     # print(f"Number of particles: {compressibleSystem.state.positions.shape[0]}")
     particles = compressibleSystem.state

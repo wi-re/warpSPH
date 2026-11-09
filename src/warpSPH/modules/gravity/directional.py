@@ -3,8 +3,6 @@
 particle; ignores particle positions entirely.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from ...utils.syncFree import deviceConstant

@@ -9,8 +9,12 @@ thermal-dissipation modules of `modules/dissipation`:
 * `oneSided.py`     -- `computeFrontiereQ`, CRKSPH's `Q_i` / `Q_j` from the `Frontiere2017` term.
 """
 
-from .coefficients import switchedCoefficients
-from .dispatch import computePi_actual, computePi_pair, computePi_term
-from .oneSided import computeFrontiereQ
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['computePi_actual', 'computePi_pair', 'computePi_term', 'computeFrontiereQ', 'switchedCoefficients']
+if not _install_native_namespace(globals(), __name__):
+
+    from .coefficients import switchedCoefficients
+    from .dispatch import computePi_actual, computePi_pair, computePi_term
+    from .oneSided import computeFrontiereQ
+
+    __all__ = ['computePi_actual', 'computePi_pair', 'computePi_term', 'computeFrontiereQ', 'switchedCoefficients']

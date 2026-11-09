@@ -73,7 +73,7 @@ def bootstrap(
     filterWarnings: bool = True,
     verbose: bool = False,
 ) -> Runtime:
-    """Configure precision, initialize warp, and report the active runtime.
+    """Configure precision, initialize the selected runtime, and report it.
 
     This is the ~35-line boilerplate cell that opened every notebook and script,
     in one place. Calling it twice is safe as long as the precision matches what
@@ -103,7 +103,8 @@ def bootstrap(
 
     from warpSPHCore.type_config import get_type_config, get_torch_precision
 
-    if initWarp:
+    from warpSPHCore._backend import BACKEND
+    if initWarp and BACKEND == 'warp':
         import warp as wp
         wp.init()
 

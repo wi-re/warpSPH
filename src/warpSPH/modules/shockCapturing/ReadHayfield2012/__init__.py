@@ -4,7 +4,11 @@ The frontend (terms / update / step hook) is `switch.py`, its warp kernels are `
 `from warpSPH.modules.shockCapturing.ReadHayfield2012 import ...` is the one import path.
 """
 
-from .switch import *
-from .switch import computeReadHayfieldTerms, computeReadHayfieldUpdate
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .switch import __all__
+if not _install_native_namespace(globals(), __name__):
+
+    from .switch import *
+    from .switch import computeReadHayfieldTerms, computeReadHayfieldUpdate
+
+    from .switch import __all__

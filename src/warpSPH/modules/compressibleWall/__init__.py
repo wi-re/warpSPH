@@ -19,7 +19,11 @@ Use from a scheme's right-hand side:
     wall.finishUpdate(update)
 """
 
-from .wall import CompressibleWall, beginCompressibleWall, wallRiemannState
-from .supportClamp import clampSupportsToVolume
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['CompressibleWall', 'beginCompressibleWall', 'wallRiemannState', 'clampSupportsToVolume']
+if not _install_native_namespace(globals(), __name__):
+
+    from .wall import CompressibleWall, beginCompressibleWall, wallRiemannState
+    from .supportClamp import clampSupportsToVolume
+
+    __all__ = ['CompressibleWall', 'beginCompressibleWall', 'wallRiemannState', 'clampSupportsToVolume']

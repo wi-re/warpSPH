@@ -3,7 +3,11 @@
 accumulated forcing, and update-tensor overrides.
 """
 
-from .bcs import enforceDirichlet, computeForcing, enforceUpdates
-from .pinned import PinnedBand, pinnedBandBC, pinnedKeepWeight, applyPinnedVelocity
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['enforceDirichlet', 'computeForcing', 'enforceUpdates', 'PinnedBand', 'pinnedBandBC', 'pinnedKeepWeight', 'applyPinnedVelocity']
+if not _install_native_namespace(globals(), __name__):
+
+    from .bcs import enforceDirichlet, computeForcing, enforceUpdates
+    from .pinned import PinnedBand, pinnedBandBC, pinnedKeepWeight, applyPinnedVelocity
+
+    __all__ = ['enforceDirichlet', 'computeForcing', 'enforceUpdates', 'PinnedBand', 'pinnedBandBC', 'pinnedKeepWeight', 'applyPinnedVelocity']

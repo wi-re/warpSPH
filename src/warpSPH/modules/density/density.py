@@ -13,8 +13,6 @@ see the warpSPHCore replication's renorm_eps_design_note.md) hooks here
 rather than at each scheme call site.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

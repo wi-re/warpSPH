@@ -47,8 +47,6 @@ For a stationary wall (`u_body = 0`), `noSlip` is bit-for-bit what this module
 computed before; `freeSlip` is not, by design.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

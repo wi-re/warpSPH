@@ -3,6 +3,10 @@ field values (and their gradients) to query points that lack a full
 neighborhood, e.g. across a boundary.
 """
 
-from .interp import interpolateLiuLiu, liuExtend, liuMirror, determinantThresholdFor
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['interpolateLiuLiu', 'liuExtend', 'liuMirror', 'determinantThresholdFor']
+if not _install_native_namespace(globals(), __name__):
+
+    from .interp import interpolateLiuLiu, liuExtend, liuMirror, determinantThresholdFor
+
+    __all__ = ['interpolateLiuLiu', 'liuExtend', 'liuMirror', 'determinantThresholdFor']

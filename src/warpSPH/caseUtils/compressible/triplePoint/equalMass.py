@@ -14,7 +14,6 @@ region layout if a caller passed different split values.
 from ....sample import *
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -31,6 +30,7 @@ def sampleTriplePointEqualMass(
     rho_III, p_III,
     nxs, config, schemeConfig, extraData, SimulationState, SimulationSystem
     ):
+    from warpSPH.modules import idealGasEOS
     compressibleSystem = sampleRegionSystem(
         nxs = nxs,
         splitLineX = splitX,

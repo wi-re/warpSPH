@@ -12,21 +12,20 @@ harmless since Python doesn't enforce it, but confusing to a reader who trusts i
 __all__ = ['CRKViscosity', 'CRKSPHConfig', 'crkSPHConfigToDict', 'dictToCRKSPHConfig']
 
 from dataclasses import dataclass
-import warp as wp
 import torch
 
-import warp as wp
 from enum import Enum
 from warpSPHCore import *
-import warp as wp
-from warp.types import vector, matrix
 # from wp_tensor import tensor
 from typing import Any, Optional
 import torch
 from dataclasses import dataclass, field
 
 
-@wp.struct
+from ._scalar_record import scalar_record, scalar_t, int32_t
+
+
+@scalar_record
 class CRKViscosity:
     # Limiter constants in units of r/H (H = support radius). A value <= 0 means "derive from n_h" and is
     # resolved per step by `resolveCRKLimiter`: eta_crit = 1/n_h, eta_fold = 0.2/n_h, i.e. one and 0.2 nominal
@@ -41,7 +40,7 @@ class CRKViscosity:
     enableCRKLimiter: bool = field(default = True)
     enableVanLeerLimiter: bool = field(default = True)
     # `LimiterType`: which slope limiter `enableVanLeerLimiter` switches on (VanLeerFrontiere = 0, the one CRKSPH has always used)
-    limiterType: wp.int32 = field(default = 0)
+    limiterType: int32_t = field(default = 0)
 
     forceVanLeerOff: bool = field(default = False)
     forceVanLeerOn: bool = field(default = False)

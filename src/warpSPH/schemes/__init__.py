@@ -9,15 +9,19 @@ demo scheme (see `cases/demos/waveEquation.py` for its registered `Case`), but i
 follows the same `SchemeBundle`/`buildScheme` contract as the rest.
 """
 
-from .compressible.monaghan import compressibleSPH_Monaghan
-from .compressible.gsph import compressibleSPH_GSPH
-from .compressible.gsphInutsuka import compressibleSPH_InutsukaGSPH
-from .compressible.compSPH import compSPH_step
-from .compressible.crkSPH import crkSPH_step
-from .incompressible.dfsph import dfsph_step
-from .pde.waveEquation import f_wave_equation
-from .compressible.meshless import meshlessStep
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-from .builder import buildScheme, CompressibleSPHScheme
+if not _install_native_namespace(globals(), __name__):
 
-__all__ = ['f_wave_equation', 'compressibleSPH_Monaghan', 'compressibleSPH_GSPH', 'compressibleSPH_InutsukaGSPH', 'compSPH_step', 'crkSPH_step', 'buildScheme', 'CompressibleSPHScheme', 'dfsph_step', 'meshlessStep']
+    from .compressible.monaghan import compressibleSPH_Monaghan
+    from .compressible.gsph import compressibleSPH_GSPH
+    from .compressible.gsphInutsuka import compressibleSPH_InutsukaGSPH
+    from .compressible.compSPH import compSPH_step
+    from .compressible.crkSPH import crkSPH_step
+    from .incompressible.dfsph import dfsph_step
+    from .pde.waveEquation import f_wave_equation
+    from .compressible.meshless import meshlessStep
+
+    from .builder import buildScheme, CompressibleSPHScheme
+
+    __all__ = ['f_wave_equation', 'compressibleSPH_Monaghan', 'compressibleSPH_GSPH', 'compressibleSPH_InutsukaGSPH', 'compSPH_step', 'crkSPH_step', 'buildScheme', 'CompressibleSPHScheme', 'dfsph_step', 'meshlessStep']

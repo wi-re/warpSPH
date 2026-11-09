@@ -5,8 +5,6 @@ gradient-renormalized) SPH divergence estimator, all-to-all with
 super-symmetric support.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity

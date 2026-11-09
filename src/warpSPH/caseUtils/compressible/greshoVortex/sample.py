@@ -16,7 +16,6 @@ import numpy as np
 from scipy.signal import fftconvolve
 import torch
 from ....sample.compressible import setupBasicCompressibleInitialState
-from ....modules import *
 from warpSPHCore import *
 from ....modules.timestep.compressible import computeTimestep
 import math
@@ -79,6 +78,7 @@ def greshoProfile(r, cuspWidth=0.0):
 
 
 def sampleGreshoVortex(nx, config, schemeConfig, SimulationState, SimulationSystem, cuspWidth=0.0, jitter=0.0):
+    from warpSPH.modules import idealGasEOS
     compressibleSystem = setupBasicCompressibleInitialState(nx, config, schemeConfig, SimulationState, SimulationSystem, jitter=jitter)
     
 

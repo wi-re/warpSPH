@@ -2,7 +2,11 @@
 counting and a generic (unweighted) neighbor-value sum.
 """
 
-from .wp_numNeighbors import countNeighborsWarp, countNeighbors
-from .wp_sum import warpSum, sumOverNeighbors
+from warpSPH._lazy_namespace import install as _install_native_namespace
 
-__all__ = ['countNeighborsWarp', 'warpSum', 'sumOverNeighbors', 'countNeighbors']
+if not _install_native_namespace(globals(), __name__):
+
+    from .wp_numNeighbors import countNeighborsWarp, countNeighbors
+    from .wp_sum import warpSum, sumOverNeighbors
+
+    __all__ = ['countNeighborsWarp', 'warpSum', 'sumOverNeighbors', 'countNeighbors']

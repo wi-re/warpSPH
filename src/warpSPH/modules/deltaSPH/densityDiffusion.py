@@ -18,8 +18,6 @@ smoothing operators carry a `k2 = 0.1 h beta` prefactor, not delta-SPH's
 `computeDensityDiffusion` is the delta-SPH specialisation of it.
 """
 
-import warp as wp
-from warp.types import vector, matrix
 from typing import Any
 import torch
 from ...utils.syncFree import deviceConstant
