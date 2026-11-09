@@ -264,8 +264,8 @@ class GraphedStateFunction:
             staticIn = _tensorAttrs(staticSys.state)
             graph = torch.cuda.CUDAGraph()
             with _captureGuard(), \
-                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    _runtimeStream(stream):
+                    _runtimeStream(stream), \
+                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
                 update, _, _ = self.fn(staticSys, *args, **kwargs)
             torch.cuda.synchronize()
         except Exception as e:  # noqa: BLE001 -- any capture failure -> eager
@@ -368,14 +368,17 @@ class GraphedTensorFunction:
                       stacklevel=3)
 
     def _capture(self, inputs) -> bool:
+        # Establish optional Warp CUDA context/stream interop before capture.
+        # A native-only tensor map may never have launched a Warp kernel; its
+        # first get_context_info call is forbidden inside an active capture.
         try:
             stream = torch.cuda.Stream()
             torch.cuda.synchronize()
             self.staticIn = [t.clone() for t in inputs]
             graph = torch.cuda.CUDAGraph()
             with _captureGuard(), \
-                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    _runtimeStream(stream):
+                    _runtimeStream(stream), \
+                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
                 out = self.fn(*self.staticIn)
             torch.cuda.synchronize()
         except Exception as e:  # noqa: BLE001 -- any capture failure -> eager
@@ -749,8 +752,8 @@ class GraphedIntegratorStep:
             config.dt = staticDt
             _OUTER_CAPTURE[0] = True
             with _captureGuard(), deferHostTime(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
-                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    _runtimeStream(stream):
+                    _runtimeStream(stream), \
+                    torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
                 result = self._eager(staticSys, staticDt, config, schemeConfig, False)
                 if self.afterStep is not None:self.afterStep(result.state,config)
                 flag = (torch.stack([f.reshape(()) for f in flags]).any() if flags
