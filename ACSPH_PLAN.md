@@ -3,6 +3,80 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### FP32 stage sensitivity ablation — 9 November (complete)
+
+All 15 fresh native runs reach 4 s / 5 s / 2.45 s, with graph replay, unchanged −5.5/−4.5
+stopping targets and matched actual viscosity; no poststartup caps or hard stops.
+This is an arithmetic diagnostic. FP32 remains the implementation target; no
+mixed-precision default or new physical term is selected. Candidate CSR/order
+are prepared in FP32 and reused within each promoted call. The kernel's internal
+distance/angle predicates can respond to arithmetic precision. FP32 gradient
+regularization is retained explicitly, avoiding the usual FP64 floor change.
+Fields, BDF/RK, residual recombination, shift application and persisted histories
+remain FP32. Closures include fluid divergence/laplacian plus wall closures;
+moments/surface includes pressure-gradient reconstruction, normals and the cone.
+
+| Temporary arithmetic diagnostic | Hydrostatic RMS at 4 s (mm/s) | TGV pressure L2 at 5 s | Marrone peak speed (m/s) | Fluid pressure min/max at own Marrone speed peak |
+|---|---:|---:|---:|---:|
+| All FP32 | 3.035 | 6.2156% | 9.480 | -16.71 / 70.49 |
+| Closures FP64 | 3.006 | 6.2305% | 5.541 | -3.98 / 39.52 |
+| Moments/surface FP64 | 1.612 | 6.2164% | 10.930 | -1.86 / 240.32 |
+| Residual pair sums FP64 | 3.072 | 6.2052% | 6.160 | -5.91 / 45.22 |
+| Shift/remap FP64 | 3.155 | 6.2303% | 10.485 | -10.28 / 166.89 |
+
+Moments/surface is the clearest hydrostatic sensitivity: endpoint RMS decreases
+47%, vorticity 0.1074 → 0.04964 /s, while the earlier transient grows (maximum RMS
+in 0.5–1.5 s: 1.049 → 1.703 mm/s). This is not uniformly quieter evolution. TGV's
+analytic pressure discrepancy persists. Every intervention changes Marrone's
+late local peaks/phase; none is an accuracy verdict from endpoint completion.
+First paired flags: closures speed at 1.88435 s; surface speed at 1.80814 s; residual
+iterations at 1.75584 s; shift speed at 1.95848 s. Preserve them as trajectory-change
+flags, distinct from blow-up or the earlier native qualification failure.
+Pressure ranges above are sampled at each run's peak-speed state, not guaranteed
+run-wide pressure extrema. Surface/moment promotion has lower endpoint pressure
+p99 (5.76 → 2.00), but its peak-state maximum rises 70.49 → 240.32. Shift/remap
+promotion reaches 166.89. Endpoint tails alone would hide those collapse spikes.
+
+Fixed-input initial Marrone probes: 564 nonzero normals become zero, 80 reverse,
+and 47 composed surface flags change. The same-normal cone comparison changes 49
+flags; this does not isolate its distance versus angle predicates. Immediate
+accepted high+low position difference is 80.15 µm for moments/surface versus 44 nm
+for shift/remap promotion. Pressure reconstruction and normal/classification
+outputs still need separate FP32 tracing. Do not select permanent FP64 parts.
+
+A separate shared matrix-wrapper issue is traced: periodic wrapping does not
+carry its own rounding into positionLow. With identical solved TGV positions,
+a 13.13 nm pre-wrap perturbation becomes 476.59 nm afterward; each trajectory's
+wrap error reaches 238.42 nm. RC-05 records the local adapter issue; it is not an
+external dynGPUSPH defect. Wrapping stays unchanged throughout this ablation.
+
+Validation: 21 CUDA checks pass, including explicit FP32 regularization and dtype
+promotion regressions. All three fresh FP32 controls reproduce previous numerical
+histories and checked state/BDF/auxiliary tensors bitwise. Four first-flag and
+five peak observation replays each reproduce 50 histories and the next complete
+checkpoint bitwise; full flagged/peak states are retained. No cross-policy late
+restart or smaller-step recovery. Viewer, complete checkpoints and VisPy video
+are retained; original paused FP64 journals remain unchanged. Videos include 1 s,
+first flags and actual peak states, with common scales and decoded-frame checks.
+
+| Diagnostic evolution/output | Hydrostatic s (ms/step) | TGV s (ms/step) | Marrone s (ms/step) |
+|---|---:|---:|---:|
+| All FP32 | 49.52 (76.66) | 65.98 (129.62) | 49.54 (46.65) |
+| Closures FP64 | 73.98 (114.52) | 125.34 (246.24) | 58.20 (55.27) |
+| Moments/surface FP64 | 58.66 (90.80) | 82.51 (162.10) | 53.61 (49.50) |
+| Residual pair sums FP64 | 108.49 (167.94) | 155.96 (306.40) | 66.63 (63.40) |
+| Shift/remap FP64 | 51.61 (79.89) | 73.63 (144.65) | 53.61 (49.64) |
+
+These costs include conversion, diagnostics and output; GPU sharing is allowed,
+so they are not isolated performance benchmarks. Evidence: ignored native-primal
+root, `stage-precision-v14/`: comparison.json, fixed-input/, first-step-differences.json,
+first-step-periodic-wrap-audit.json, runtime-verification.json,
+first-flag-replay-verification.json, peak-replay-verification.json,
+peak-state-fields.json, trajectory-sensitivity.png and comparison-videos-r2/. Runtime v14 preserves the
+frozen oracle. Next: FP32 moment/normal/classifier tracing and a separate tested
+repair of accepted wrapping, then requalify before performance/scheme changes.
+
+
 ### User-requested FP64 hydrostatic/TGV comparison — 9 November
 
 All four fresh runs complete: hydrostatic to 4 s (646 steps), TGV to 5 s

@@ -41,31 +41,31 @@ def cell_arguments(state,cell_positions=None,origin=(-.05,-.05),grid=(1024,512),
         cells=cell_positions is not None,cellOrigin=origin,nx=int(grid[0]),ny=int(grid[1]),stableDistance=stable_distance)
 
 
-def closures(state,config,adjacency,prior_lambda,prior_edges,body_force,**cell_args):
-    return launch_operator(_CLOSURES,context(state,config,adjacency),
+def closures(state,config,adjacency,prior_lambda,prior_edges,body_force,*,compute_precision='source',**cell_args):
+    return launch_operator(_CLOSURES,context(state,config,adjacency),compute_precision=compute_precision,
         velocities=state.velocities,pressures=state.pressures,priorLambda=prior_lambda,
         priorEdges=prior_edges,bodyForce=body_force,**cell_arguments(state,**cell_args))
 
 
-def moments(state,config,adjacency,**cell_args):
-    return launch_operator(_MOMENTS,context(state,config,adjacency),pressures=state.pressures,
+def moments(state,config,adjacency,*,compute_precision='source',**cell_args):
+    return launch_operator(_MOMENTS,context(state,config,adjacency),compute_precision=compute_precision,pressures=state.pressures,
         **cell_arguments(state,**cell_args))
 
 
-def raw_surface(state,config,adjacency,lambdas,normals):
-    return launch_operator(_CONE,context(state,config,adjacency),lambdas=lambdas,normals=normals)
+def raw_surface(state,config,adjacency,lambdas,normals,*,compute_precision='source'):
+    return launch_operator(_CONE,context(state,config,adjacency),compute_precision=compute_precision,lambdas=lambdas,normals=normals)
 
 
 def source_raw_surface(state,config,adjacency,lambdas,normals,*,cell_positions,
-                       normalized_angles=False,source_cells=True,stable_distance=False):
-    return launch_operator(_SOURCE_CONE,context(state,config,adjacency),
+                       normalized_angles=False,source_cells=True,stable_distance=False,compute_precision='source'):
+    return launch_operator(_SOURCE_CONE,context(state,config,adjacency),compute_precision=compute_precision,
         lambdas=lambdas,normals=normals,cellPositions=cell_positions,
         normalizedAngles=normalized_angles,sourceCells=source_cells,stableDistance=stable_distance)
 
 
 def residual_terms(state,config,adjacency,wall_normal,wall_average,fluid_div,velocity_lap,
-                   pressure_grad,pressure_lap,edges,frozen_switch=None,**cell_args):
-    return launch_operator(_RESIDUAL,context(state,config,adjacency),velocities=state.velocities,
+                   pressure_grad,pressure_lap,edges,frozen_switch=None,*,compute_precision='source',**cell_args):
+    return launch_operator(_RESIDUAL,context(state,config,adjacency),compute_precision=compute_precision,velocities=state.velocities,
         pressures=state.pressures,wallNormal=wall_normal,wallAverage=wall_average,
         fluidDiv=fluid_div,velocityLap=velocity_lap,pressureGrad=pressure_grad,
         pressureLap=pressure_lap,edges=edges,
@@ -105,7 +105,7 @@ def reference_surface(stage0,accepted,config,*,stage_adjacency=None,accepted_adj
 def shift_and_remap(state,config,*,dt,lambdas,edges,normals,pair_multiplicity=1,
                    cell_positions=None,projection_clamp=False,remap_multiplicity=None,
                    cohesion_angles=False,allow_periodic=False,cohesion_term=True,
-                   regularization_term=True,adjusted_limiter=False):
+                   regularization_term=True,adjusted_limiter=False,compute_precision='source'):
     if state.positions.shape[1]!=2 or (bool(config.domain.periodic.any()) and not allow_periodic):
         raise ValueError('dynGPUSPH shift compatibility is a closed/free-surface 2D reference path')
     if remap_multiplicity is None:remap_multiplicity=pair_multiplicity
@@ -117,7 +117,7 @@ def shift_and_remap(state,config,*,dt,lambdas,edges,normals,pair_multiplicity=1,
     wall=state.kinds==1
     lambdas=torch.where(wall,torch.ones_like(lambdas),lambdas)
     edges=torch.where(state.kinds==0,edges.to(torch.int32),torch.zeros_like(state.kinds))
-    return launch_operator(_SHIFT,context(search,config,adjacency),
+    return launch_operator(_SHIFT,context(search,config,adjacency),compute_precision=compute_precision,
         velocities=state.velocities,pressures=state.pressures,lambdas=lambdas,
         edges=edges,normals=normals,dx=float(config.dx),dt=float(dt),
         pairMultiplicity=float(pair_multiplicity),remapMultiplicity=float(remap_multiplicity),

@@ -7,7 +7,7 @@
 #include "math/small.h"
 namespace sph_native::frontend::ac_reference {
 enum Field{QRHO,RRHO,QMAS,VELOCITY,PRESSURE,LAMBDA,EDGE,NORMAL,PRIOR_LAMBDA,PRIOR_EDGE,BODY,WALL_NORMAL,WALL_AVERAGE,FLUID_DIV,VELOCITY_LAP,PRESSURE_GRAD,PRESSURE_LAP,FROZEN,CELL_POS,RAW,FIELDS};
-struct Parameters{double normalization,dx,dt,multiplicity,origin_x,origin_y,remap_multiplicity;int64_t nx,ny,row_start;bool cells,freeze;int mode;bool stable,normalized,projection_clamp,cohesion_angles,cohesion_term,regularization_term,adjusted_limiter;};
+struct Parameters{double normalization,dx,dt,multiplicity,origin_x,origin_y,remap_multiplicity,gradient_epsilon;int64_t nx,ny,row_start;bool cells,freeze;int mode;bool stable,normalized,projection_clamp,cohesion_angles,cohesion_term,regularization_term,adjusted_limiter;};
 struct Buffers{Tensors fields,outputs;Parameters p;};
 template<class T>using V=SmallVector<T,2>;template<class T>using M=SmallMatrix<T,2>;
 // Warp's 2D dot expression contracts the first product on CUDA. A loop
@@ -53,7 +53,7 @@ template<class T,int Mode>struct Operator{
    const T q=radius/h;if(q>T(1))return {};
    const T t=std::clamp(T(1)-q,T(0),T(1)),C=T(7)/T(3.141592653589793);
    const T derivative=(-T(20)*q)*((t*t)*t),normalization=C/((h*h)*h);
-   const T epsilon=sizeof(T)==4?T(1e-7):T(1e-15);
+   const T epsilon=T(p.gradient_epsilon);
    return ((dx/std::max(radius,epsilon))*(derivative*normalization))*T(p.normalization);
   }
   T w,g;kernel_pair_value<T,2>(radius,h,a.kernel,w,g);return dx*(g*T(p.normalization)*warp_compat::gradient_scale(radius));

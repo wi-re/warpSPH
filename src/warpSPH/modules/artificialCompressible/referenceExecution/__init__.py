@@ -42,8 +42,11 @@ class ExecutionOptions:
     geometry_rounding: str = "source"
     shift_limiter: str = "source"
     field_rounding: str = "source"
+    native_precision_stage: str = "source"
 
     def __post_init__(self):
+        if self.native_precision_stage not in ("source","closures","surface","residual","shift"):
+            raise ValueError("Unknown native precision stage")
         if self.convergence_sample not in ("last-stage", "combined-position"):
             raise ValueError("Unknown convergence sample")
         if self.pair_distance not in ('source','stable-periodic'):raise ValueError('Unknown pair-distance arithmetic')
@@ -83,5 +86,5 @@ class ExecutionOptions:
             raise ValueError("Unknown pressure-trim selection")
 
     def solve(self, problem, x0, v0, p0, verbose=False):
-        return QualifiedReference(self.output,self.coverage,capture_coverage_failure=self.capture_coverage_failure,compact=self.compact,pressure_trim=self.pressure_trim,cone_angles=self.cone_angles,point_implicit=self.point_implicit,shift_history=self.shift_history,cell_membership=self.cell_membership,position_bdf=self.position_bdf,position_update=self.position_update,position_form=self.position_form,pressure_balance=self.pressure_balance,geometry_rounding=self.geometry_rounding,field_rounding=self.field_rounding,pair_distance=self.pair_distance,convergence_sample=self.convergence_sample).solve(
+        return QualifiedReference(self.output,self.coverage,capture_coverage_failure=self.capture_coverage_failure,compact=self.compact,pressure_trim=self.pressure_trim,cone_angles=self.cone_angles,point_implicit=self.point_implicit,shift_history=self.shift_history,cell_membership=self.cell_membership,position_bdf=self.position_bdf,position_update=self.position_update,position_form=self.position_form,pressure_balance=self.pressure_balance,geometry_rounding=self.geometry_rounding,field_rounding=self.field_rounding,pair_distance=self.pair_distance,convergence_sample=self.convergence_sample,native_precision_stage=self.native_precision_stage).solve(
             problem,x0,v0,p0,verbose)

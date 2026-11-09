@@ -58,8 +58,13 @@ class SolveWorkspace:
         return cls(physical.index_select(0,fluid_positions))
 
 class QualifiedReference:
-    def __init__(self, output, coverage=CoverageControl(), *, capture_coverage_failure=False, compact=False, pressure_trim="source", cone_angles="source", point_implicit="source", shift_history="source", cell_membership="source", position_bdf="source", position_update="source", position_form="absolute", pressure_balance="source", geometry_rounding="source", field_rounding="source", capture_first_iteration=False,pair_distance="source",capture_last_iteration=False,capture_iteration_states=False,capture_stage_zero=False,convergence_sample="last-stage"):
+    def __init__(self, output, coverage=CoverageControl(), *, capture_coverage_failure=False, compact=False, pressure_trim="source", cone_angles="source", point_implicit="source", shift_history="source", cell_membership="source", position_bdf="source", position_update="source", position_form="absolute", pressure_balance="source", geometry_rounding="source", field_rounding="source", capture_first_iteration=False,pair_distance="source",capture_last_iteration=False,capture_iteration_states=False,capture_stage_zero=False,convergence_sample="last-stage",native_precision_stage="source"):
         if pair_distance not in ('source','stable-periodic'):raise ValueError('Unknown pair-distance arithmetic')
+        if native_precision_stage not in ("source","closures","surface","residual","shift"):
+            raise ValueError("Unknown native precision stage")
+        if native_precision_stage!="source" and BACKEND!="native":
+            raise ValueError("Stage precision ablation requires native host")
+        self.native_precision_stage=native_precision_stage
         self.stable_distance=pair_distance=='stable-periodic'
         if convergence_sample not in ("last-stage", "combined-position"):
             raise ValueError("Unknown convergence sample")
@@ -197,6 +202,7 @@ class QualifiedReference:
         motion=x.new_zeros(()) if track_motion else None
         from ....native import backend
         preselected_native=backend()=='native' and workspace.traversal is not None
+        precision=lambda stage: ({"compute_precision":"float64"} if self.native_precision_stage==stage else {})
         for s in range(stages):
             xs,vs,ps=x,v,p
             for l in range(s):
@@ -227,16 +233,16 @@ class QualifiedReference:
             pair_membership_positions=None if preselected_native else membership_positions
             # Native closes walls before refreshing stage-zero lambda/raw flags.
             closed,wall_normal,average,divF,lapV=ops.closures(view,problem.config,stage_adjacency,
-                lam,edges,problem.bodyForce,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
+                lam,edges,problem.bodyForce,cell_positions=pair_membership_positions,stable_distance=self.stable_distance,**precision("closures"))
             if self.field_rounding in ('pressure32','fields32'):closed=closed.float().double()
             view.pressures=closed
             if s==0:
-                lam,norm,pressure_grad,pressure_lap=ops.moments(view,problem.config,stage_adjacency,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
+                lam,norm,pressure_grad,pressure_lap=ops.moments(view,problem.config,stage_adjacency,cell_positions=pair_membership_positions,stable_distance=self.stable_distance,**precision("surface"))
                 norm=torch.where((view.kinds==1)[:,None],wall_normal,norm)
-                edges=raw_surface(view,problem.config,stage_adjacency,lam,norm,cell_positions=cell_positions,normalized_angles=self.cone_angles=="normalized",source_cells=self.cell_membership=="source",stable_distance=self.stable_distance)
+                edges=raw_surface(view,problem.config,stage_adjacency,lam,norm,cell_positions=cell_positions,normalized_angles=self.cone_angles=="normalized",source_cells=self.cell_membership=="source",stable_distance=self.stable_distance,**precision("surface"))
             terms=ops.residual_terms(view,problem.config,stage_adjacency,wall_normal,average,divF,lapV,
                 pressure_grad,pressure_lap,edges,
-                frozen_switch=None if initialize_switch and s==0 else switch,cell_positions=pair_membership_positions,stable_distance=self.stable_distance)
+                frozen_switch=None if initialize_switch and s==0 else switch,cell_positions=pair_membership_positions,stable_distance=self.stable_distance,**precision("residual"))
             edges=terms[9]
             if initialize_switch and s==0:switch=terms[8]
             if s==0:

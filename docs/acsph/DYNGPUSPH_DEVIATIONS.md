@@ -23,6 +23,22 @@ at matched physical times; do not require reference step-count, clock or
 iteration-history equality after this intentional change. Keep the first
 numerical flag and any restart transient visible.
 
+## Local comparison wrapper RC-05 — 9 November (traced; repair pending)
+
+The shared Warp/native matrix helper `wrap_histories` changes the high position
+and BDF images using FP32 remainder/addition, while leaving `positionLow` unchanged.
+The low component therefore omits rounding introduced by the wrap itself. This
+is our comparison adapter, not a defect in external dynGPUSPH or native kernels.
+
+On the first TGV step, the FP32 and shift-promoted runs have bitwise identical
+solved positions. Reconstructing their shift application and wrapping matches
+the saved checkpoints exactly: maximum high+low difference grows from 13.13 to 476.59 nm
+across wrapping, with individual wrap error up to 238.42 nm. This does not establish
+that wrapping causes the persistent TGV pressure-shape gap. It remains unchanged
+in all 15 stage-precision ablations; a compensated-wrap repair and regression are
+next FP32 work. Evidence: ignored native-primal root, `stage-precision-v14/`
+`first-step-periodic-wrap-audit.json` and complete first-step captures/checkpoints.
+
 ## Comparison setup repair RC-02 — November9
 
 The Warp fluid-row wrapper now uses each explicitly declared matched sound

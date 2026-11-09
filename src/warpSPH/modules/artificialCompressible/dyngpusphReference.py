@@ -243,6 +243,10 @@ def external_shift(state,config,scheme,dt):
     source_count=scheme._dyngpusphShiftPairMultiplicity
     shift_count=1 if getattr(execution,'shift_count','source')=='single' else source_count
     remap_count=1 if getattr(execution,'remap_count','source')=='single' else source_count
+    precision={}
+    if getattr(execution,"native_precision_stage","source")=="shift":
+        if BACKEND!="native":raise ValueError("Stage precision ablation requires native host")
+        precision["compute_precision"]="float64"
     # These are physical wall velocities and the accepted last-RK wall pressure.
     shift,recorded,p,v,active,*_=shift_and_remap(state,config,dt=dt,lambdas=lam,edges=edges,
         normals=norm,pair_multiplicity=shift_count,remap_multiplicity=remap_count,
@@ -253,7 +257,7 @@ def external_shift(state,config,scheme,dt):
         allow_periodic=getattr(execution,'allow_periodic',False),
         cohesion_term=getattr(execution,'shift_cohesion',True),
         regularization_term=getattr(execution,'shift_regularization',True),
-        adjusted_limiter=getattr(execution,'shift_limiter','source')=='adjusted-beta')
+        adjusted_limiter=getattr(execution,'shift_limiter','source')=='adjusted-beta',**precision)
     previous=getattr(scheme,'_dyngpusphShift',torch.zeros_like(shift))
     old=getattr(scheme,'_dyngpusphShiftBDF',torch.zeros_like(shift))
     alpha=scheme._dyngpusphBDFAlpha
