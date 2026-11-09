@@ -3,6 +3,68 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Dam-break parity investigation — 9 November
+
+The user rejects the native dam-break result: the late free surface is visibly
+worse than the Warp control. Reaching endpoints and isolated kernel tests do not
+qualify it. Native trajectory qualification remains failed; further performance
+tuning and scheme ablations wait for the remaining parity work.
+
+Fresh FP32 Marrone cross-controls reach 2.45 s with exact initial particle
+fields. Generic Core operators are held on Warp. A separate wide-CSR Warp control
+matches the ordinary Warp numerical histories/state/auxiliary fields exactly;
+native kernels/search with Core operators Warp reproduce the old native control.
+Thus neither CSR width nor generic Core operators explain this discrepancy.
+Native search returns identical membership and multiplicity in all 17,568 initial
+rows, but changes traversal order in 9,200 rows.
+
+A concrete native arithmetic mismatch is repaired: a loop dot product contracts
+the opposite product from Warp's CUDA 2D expression. Explicit matching contraction
+makes all 4,080 sampled pair gradients exact; the old library differs in 163
+components. On identical initial inputs, normal component error falls from 0.998
+to 1.19e-7. With Warp search held fixed, first accepted position error falls from
+8.02e-5 to 2.98e-8 m. The regression passes the repair and fails the frozen old
+library. This is an implementation repair, not a paper/model change.
+
+The amplification mechanism is the retained cohesion angle cutoff: nearly
+cancelled bulk color gradients become unit normals whose directions can vary
+substantially with rounding/order, turning cohesion on or off. Identical-input
+shift kernels differ by only 2.4e-8 m; changed upstream normals explain the much
+larger first-step shift differences. This does not establish that all late
+free-surface deterioration has been explained or repaired.
+
+| Fresh Marrone path | Peak speed (m/s) | Final centered pressure p99 | Final KE |
+|---|---:|---:|---:|
+| Warp arithmetic/search | 7.95 | 2.30 | 0.26968 |
+| Original native arithmetic/search | 9.11 | 9.86 | 0.27787 |
+| Repaired native arithmetic, Warp search | 5.86 | 2.13 | 0.26922 |
+| Repaired native arithmetic/search | 9.48 | 5.92 | 0.27119 |
+
+Both repaired trajectories reach 2.45 s without poststartup caps. First paired
+flags remain: speed at 1.7353 s with Warp search; iteration increase at 1.9491 s
+with native search. The latter's final absolute pressure maximum is 12.01 versus
+Warp 3.86. Strict captured hydrostatic comparison still fails auxiliary fields;
+full-resolution comparison still fails pressure/normal tolerances, despite matching
+iteration counts, exit decisions and residual-history tolerances. Do not promote
+the repaired native path as numerically qualified or infer success from lower KE.
+Next: isolate the remaining near-zero normal and traversal-order dependence with
+matched ordering before changing any numerical term or convergence target.
+
+The last native-host sloshing continuation now reaches 7 s: all 1,683 continuation
+histories and 16 shared complete checkpoints match its native control exactly.
+Its first earlier numerical flag is preserved. This completes the old native-host
+row, not the repaired implementation's entire seven-case qualification. Current
+repair checks: 42 CUDA operator/execution tests pass; focused CPU/restart tests
+pass; the original-library negative regression fails as intended.
+
+The user authorizes concurrent diagnostic simulations; performance benchmarks
+still require an uncontended GPU. No new throughput claim is drawn from these
+runs. Earlier 92–95 ms timings below describe the pre-repair native library.
+Evidence: ignored `.tmp/acsph-newmark/native-primal-2026-11-09/`, frozen runtime
+v12, `parity-factorial-assessment-v12.json`, `neighbor-order-probe-v12/` and
+`rounding-review-v12/`. The first wide-CSR diagnostic setup failures are retained;
+reruns declare supported 64-bit roles. No model, tolerance or timestep change.
+
 ### Native primal and performance checkpoint — 9 November
 
 Local ACSPH is integrated on frontend main at `d702dd35`, with merged Core
@@ -69,8 +131,8 @@ coverage. Native-host fresh hydrostatic/Marrone/wedge and a nine-step TGV restar
 also match native control state/BDF/auxiliary fields and numerical histories.
 Restart restores complete state; its subsequently rebuilt neighbor cache is
 allowed to differ and is reported separately. Fresh native-host TGV/decay/bounded cases and sloshing through its first flag
-match the original native controls. Its final unchanged continuation is queued
-behind another native job's CPU compilation, which holds the shared GPU lock.
+match the original native controls. Its final unchanged continuation now reaches 7 s; exact comparison and the final
+video are being completed.
 
 CPU: 257 Warp/control tests pass with 3 CUDA skips; 50 focused native/interface
 checks pass with 2 CUDA skips. CUDA: 43 native/arithmetic/compaction checks pass;

@@ -2,8 +2,11 @@
 
 **New user priority — 9 November:** ACSPH local work is integrated on main at
 `d702dd35`. Native primal implementation `b2513c04` covers its retained execution controls;
-both backends reach the seven fluid-row endpoints. Numerical pressure/trajectory
-limits and performance qualification are recorded at the top of
+both backends reach the seven fluid-row endpoints. The user rejects the native
+dam-break late free surface; qualification is failed pending parity work. A native
+CUDA dot/length contraction mismatch is repaired, but fresh runs and strict
+comparisons retain failures; neighbor-order/cohesion sensitivity remains. Prior
+performance timings precede this repair. Numerical pressure/trajectory limits and performance qualification are recorded at the top of
 [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md). Native eager/graph hydrostatic
 and TGV histories/checkpoints match bitwise. Profiling/tuning comes before scheme
 ablations; older ACSPH deferral text below is historical.

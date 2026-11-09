@@ -22,7 +22,7 @@ def saved_pair():
 def test_restart_allows_observers_but_rejects_frame_model_precision_or_missing_history():
     saved,row=saved_pair();row['acsph_diagnostic']['capture_steps']=[501]
     validate_restart(saved,row,torch.float32)
-    for name,value in [('acsph_variant',dict(position_form='absolute')),('precision','float64'),('case','sloshingTank')]:
+    for name,value in [('acsph_variant',dict(position_form='absolute')),('precision','float64'),('case','sloshingTank'),('acsph_neighbor_backend','native')]:
         altered=deepcopy(row);altered[name]=value
         with pytest.raises(ValueError,match='Restart changes'):validate_restart(saved,altered,torch.float32)
     with pytest.raises(ValueError,match='precision differs'):validate_restart(saved,row,torch.float64)

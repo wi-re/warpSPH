@@ -6,7 +6,10 @@ integrated on main. C++/CUDA primal execution and performance checks are in
 not the retention status of the 44 numerical choices below. Seven endpoints
 are reached on the new native path, with sloshing deviations, Marrone pressure
 differences and shared wedge caps still explicit; no new numerical default is
-promoted.
+promoted. The user rejects the native dam-break surface. A local dot/length
+contraction repair is tested, but the repaired native path remains unqualified;
+remaining ordering/normal sensitivity is implementation work, not a new scheme
+choice or a change to the retention table.
 
 **November9 comparison update:** the best combined variant with explicit matched
 viscosity reaches all seven supported fluid-row endpoints, as does actual external

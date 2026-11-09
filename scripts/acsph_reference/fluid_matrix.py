@@ -103,7 +103,10 @@ def configure(ctx, row, out):
     sc=ctx.schemeConfig; p=sc.acParams
     periodic=bool(ctx.config.domain.periodic.any())
     from warpSPH.native import backend
-    ctx.config.compute.neighborBackend=backend()
+    neighbor_backend=row.get('acsph_neighbor_backend',backend())
+    if neighbor_backend not in ('warp','native'):
+        raise ValueError('ACSPH neighbor backend must be warp or native')
+    ctx.config.compute.neighborBackend=neighbor_backend
     p.referenceModel='dyngpusph-static-2d'; p.incrementalPositions=row['acsph_variant'].get('position_form','absolute')=='incremental'
     p.rkStages=3; p.cflTau=.75*float(sphKernel_xi(ctx.config.kernel.value,2))/2
     p.cflT=.4; p.dtOverDtau=2.; p.epsilonV=-5.5
@@ -142,7 +145,7 @@ def validate_restart(saved, row, dtype):
     if saved.get('schema')!='reference-motion-1' or 'matrixRow' not in saved:
         raise ValueError('Complete matrix reference-motion-1 checkpoint required')
     source=saved['matrixRow']
-    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity'):
+    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity','acsph_neighbor_backend'):
         if source.get(key)!=row.get(key):raise ValueError(f'Restart changes {key}')
     clean=lambda spec:{k:v for k,v in spec.items() if k not in ('resumeStepOffset','nSteps')}
     if clean(source['spec'])!=clean(row['spec']):raise ValueError('Restart changes case specification')

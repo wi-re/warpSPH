@@ -20,6 +20,27 @@ def no_warp(*args,**kwargs):
     raise AssertionError('native ACSPH dispatched a Warp kernel')
 
 
+@pytest.mark.skipif(DEVICE!='cuda',reason='CUDA contraction-order regression')
+def test_native_pair_gradient_preserves_warp_squared_distance_rounding(monkeypatch):
+    if get_torch_precision()!=torch.float32:
+        pytest.skip('FP32 cancellation regression')
+    ctx,_,cfg=prepare(2);q=ctx.query
+    cfg.domain=replace(cfg.domain,periodic=torch.zeros_like(cfg.domain.periodic))
+    q.kinds.fill_(2);q.kinds[:2]=0
+    q.masses.fill_(.0001);q.densities.fill_(1)
+    q.supports.fill_(0.039997588843107224)
+    q.positions.zero_();q.pressures.zero_();q.pressures[1]=1
+    # One neighbor exposes the pair gradient directly, without a matrix inverse.
+    # These nearly symmetric displacements distinguish the two FMA orders.
+    for sx,sy in [(1,1),(-1,1),(1,-1),(-1,-1)]:
+        q.positions[1]=q.positions.new_tensor([-sx*0.029996395111083984,-sy*0.009999997913837433])
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','warp')
+        expected=dyn.moments(q,cfg,ctx.adjacency,stable_distance=True)[2][0]
+        monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
+        actual=dyn.moments(q,cfg,ctx.adjacency,stable_distance=True)[2][0]
+        torch.testing.assert_close(actual,expected,rtol=0,atol=0)
+
+
 def test_native_scratch_indices_are_lossless_with_a_wide_reference_fallback():
     from warpSPH.modules.artificialCompressible.native.nt_runtime import compact_indices
     ids=torch.tensor([2,0,2,-1],dtype=torch.int64)
