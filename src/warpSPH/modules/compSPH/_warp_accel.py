@@ -25,6 +25,7 @@ from warpSPHCore.radiusSearch import ChunkedAdjacency
 from dataclasses import replace
 
 from ..dissipation import DiffusionParameters, computePi_actual
+from ._warp_precise_pair import wide,keep_vector,keep_scalar,shadow_pair,regular_scale
 
 __all__ = ['computeCompSPHAccelWarp']
 
@@ -130,6 +131,44 @@ def computeCompSPHPair(
         pTerm = -apparentVolume * pressureTerm_i * rhoj * dot
         vTerm = -scalar_t(0.5) * apparentVolume * pi_i * mu_ij * dot
         heating += pTerm + vTerm
+    # Preserve every primal output. Only the smooth local differential of
+    # these conditioned inverse-radius laws uses wider working precision.
+    if wp.static(scalar_t==wp.float32):
+        if kernelProperties.kernelFunction==0 and (viscosityParams.viscosityTerm==1 or viscosityParams.viscosityTerm==11):
+            regular=regular_scale(r_ij,hi,hj,rhoi,rhoj,dim)
+            regular=regular and wp.isfinite(mj) and wp.isfinite(apparentVolume) and wp.isfinite(omega_i) and wp.isfinite(omegaj) and wp.isfinite(P_i) and wp.isfinite(Pj)
+            regular=regular and wp.isfinite(cs_i) and wp.isfinite(access_optional(referenceCs,j,individual_cs,viscosityParams.c_s)) and wp.isfinite(alpha_i) and wp.isfinite(access_optional(referenceAlphas,j,viscositySwitch,scalar_t(1)))
+            regular=regular and wp.isfinite(viscosityParams.c_s) and wp.isfinite(viscosityParams.C_l) and wp.isfinite(viscosityParams.C_q) and wp.isfinite(heating)
+            for c in range(wp.static(len(xi))):
+                regular=regular and wp.isfinite(vel_i[c]) and wp.isfinite(vel_j[c]) and wp.isfinite(pressureTerm_ij[c]) and wp.isfinite(viscosityTerm_ij[c])
+                if useCRK:
+                    regular=regular and wp.isfinite(Ai) and wp.isfinite(Bi[c]) and wp.isfinite(gradAi[c])
+                    for e in range(wp.static(len(xi))):regular=regular and wp.isfinite(gradBi[c,e])
+                if useGradientRenormalization:
+                    for e in range(wp.static(len(xi))):regular=regular and wp.isfinite(Li[c,e])
+            if regular:
+                dx=wide(xi)-wide(xj)
+                for d in range(wp.static(len(xi))):
+                    if domainState.periodicity[d]:
+                        winding=wp.round((xi[d]-xj[d]-x_ij[d])/(domainState.domainMax[d]-domainState.domainMin[d]))
+                        if wp.isfinite(winding) and wp.abs(winding)<=scalar_t(16777216):
+                            dx[d]+=wp.float64(winding)*(wp.float64(domainState.domainMin[d])-wp.float64(domainState.domainMax[d]))
+                        else:regular=False
+                    regular=regular and wp.isfinite(dx[d]) and wp.abs(dx[d]-wp.float64(x_ij[d]))<=wp.float64(9.5367431640625e-7)*wp.float64(r_ij)
+                if viscosityParams.monaghanSwitch:
+                    regular=regular and ((wp.dot(wide(vel_i)-wide(vel_j),dx)>wp.float64(0))==(wp.dot(vel_i-vel_j,x_ij)>scalar_t(0)))
+                if regular:
+                    sap,sav,st=shadow_pair(
+                        dx,hi,hj,rhoi,rhoj,mj,
+                        wp.float64(apparentVolume) if useVolume else wp.float64(mj)/wp.float64(rhoj),
+                        P_i,Pj,omega_i if useGradHTerms else scalar_t(1),omegaj,vel_i,vel_j,
+                        cs_i,access_optional(referenceCs,j,individual_cs,viscosityParams.c_s),
+                        alpha_i,access_optional(referenceAlphas,j,viscositySwitch,scalar_t(1)),
+                        viscosityParams,resolveNormalization(kernelProperties),
+                        sphKernel_xi(kernelProperties.kernelFunction,dim) if viscosityParams.correctXi else scalar_t(1),
+                        useCRK,Ai,Bi,gradAi,gradBi,useGradientRenormalization,Li,calculateDudt,
+                        viscosityParams.monaghanSwitch and wp.dot(vel_i-vel_j,x_ij)>scalar_t(0))
+                    return keep_vector(pressureTerm_ij,sap),keep_vector(viscosityTerm_ij,sav),keep_scalar(heating,st)
     return pressureTerm_ij,viscosityTerm_ij,heating
 
 

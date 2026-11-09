@@ -2,7 +2,7 @@
 
 ## Current priority — merge readiness (9 November 2026)
 
-The five CPU FP32 CompSPH AD failures and the bounded native FP32 range repairs are qualified at unchanged tolerances. Stable periodic-distance integration is qualified across the declared CPU/CUDA geometry/runtime matrix, with separate launch/import/installed-no-Warp gates. M3 quotient/acoustic/native-spectrum repairs pass fresh CPU/CUDA and installed checks. Main integration remains blocked by three inherited CUDA FP32 CompSPH products and four inherited CPU FP32 Inutsuka comparisons; one CompSPH Warp/independent acceptance pair is disjoint. Preserve that strict reference-accuracy issue; no native result or tolerance was tuned to hide it. Performance, permeability coupling and deferred solver/AD work remain separate. This priority supersedes all historical NEXT entries below.
+User priority (9 November): repair and qualify the three CompSPH CUDA FP32 AD failures first, including the Warp reference pullbacks where needed. Preserve primal arithmetic, numerical defaults and tolerances. Godunov/Inutsuka AD repairs are deferred with later meshless work after merging; retain their four known CPU FP32 failures explicitly without making them a prerequisite for this CompSPH checkpoint. M1 periodic integration and M3 bounded range repairs remain qualified. No cross-session status messages are needed.
 
 ## Current status — 9 November 2026
 
@@ -48,7 +48,8 @@ coverage, source/library provenance and the retained standard-checkpoint limit.
 | M0: merge-readiness CompSPH AD | **Five CPU failures repaired; CUDA FP32 gate open** | Fresh full CPU FP32 863 pass/52 skip; FP64 899 pass/16 skip. CUDA force/heating FP32 541 pass/26 skip/3 inherited failures, exactly reproduced by pre-repair libraries; FP64 568 pass/2 skip. Core 40 AD and 6 standalone checks pass. Installed without Warp CPU 8 / CUDA 6 owner checks per precision. 5,400 primal tensors bitwise unchanged. [Repair and remaining blocker](docs/native_compsph_ad_stabilization_2026_11_09.md). |
 | M1: periodic-distance integration | **Qualified declared CPU/CUDA geometry and runtime matrix** | Core `e16abb4`, frontend `2737857`, preserved source worktree. Warp CUDA 49 passes per precision; standalone native 10 passes; launch rejection 4 runs per precision; source import rejection 26; cold/final installed FP32 49 pass/one skip/strict inherited checkpoint xfail and FP64 50 pass/one skip. Three exact inherited CompSPH CUDA discrepancies retained; four broader Inutsuka CPU comparisons also reproduce before integration. [Integration and evidence](docs/native_periodic_integration_2026_11_09.md). No main merge. |
 | M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. The screen confirmed quotient AD, acoustic Riemann and native spectrum range issues; their bounded repairs are qualified in M3. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Bounded native helper repairs are qualified in M3; remaining general conditioning, Torch fallback and manual derivative ranges stay explicit. |
-| M3: finite-range FP32 repairs | **Bounded repair qualified; strict merge gate remains open** | Shared quotient AD, normalized acoustic weighting and large finite native spectrum scaling implemented. Maintained scalar Core/frontend C++/CUDA 12/2 pass; Core existing CPU 44 pass/one skip, CUDA 45 pass plus four new public cases per device. GPU Godunov/Inutsuka/dissipation 99 pass per precision; CPU four exact inherited Inutsuka failures retained. CompSPH profiles CPU 180 each; CUDA 177/180 with three exact inherited FP32 failures. Final installed no-Warp CPU 49 each, CUDA 49/50 with prior skips/strict checkpoint xfail. [Repair and limits](docs/native_fp32_range_repairs_2026_11_09.md). |
+| M3: finite-range FP32 repairs | **Bounded repair qualified; CompSPH follow-up in M4** | Shared quotient AD, normalized acoustic weighting and large finite native spectrum scaling implemented. Maintained scalar Core/frontend C++/CUDA 12/2 pass; Core existing CPU 44 pass/one skip, CUDA 45 pass plus four new public cases per device. GPU Godunov/Inutsuka/dissipation 99 pass per precision; CPU four exact inherited Inutsuka failures retained. CompSPH profiles CPU 180 each; CUDA 177/180 with three exact inherited FP32 failures. Final installed no-Warp CPU 49 each, CUDA 49/50 with prior skips/strict checkpoint xfail. [Repair and limits](docs/native_fp32_range_repairs_2026_11_09.md). |
+| M4: CompSPH CUDA FP32 pullback repair | **Paired products qualified; full runtime closeout active** | Reuse the three frozen failing profiles and independent equations. Separate local Jacobian, reverse accumulation and final reduction error; repair native and Warp pullbacks together at unchanged tolerances. Qualify CPU/CUDA32/64, weighted products, JVP/VJP, singular/switch controls and unchanged primals before integration. |
 | Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
 | ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
 
@@ -1530,3 +1531,37 @@ ACSPH/dynGPUSPH, permeability coupling and meshless/solve AD remain deferred.
 Evidence receipt: `frontend-native-fp32-ranges-20261109-r1`; finalize once and
 never rerun the finalizer after success. Earlier periodic CPU/CUDA receipts and
 `frontend-native-pinv-selection-20261109-r1` are finalized and immutable.
+
+User steering, 9 November: M4 CompSPH first. Godunov/Inutsuka AD issues join meshless work after merging and are not a prerequisite to M4. Preserve their known failures and already qualified primal routes. Do not send cross-session progress messages.
+
+
+### M4 implementation progress — 9 November
+
+Pair/output decomposition locates the three CUDA FP32 errors inside smooth
+inverse-radius force differentials, before neighbor reduction. A bounded
+Wendland2/Monaghan–Gingold1983 and DeltaSPH-viscosity differential now recomputes
+local values/Jacobians/cotangents in double while returning original FP32 primal
+values and FP32 tensors. The original epsilon Hessian, fixed periodic image and
+singular/cutoff/switch replay remain explicit. This is local AD working precision,
+not an FP64 simulation default or a tolerance change. Both native and Warp are
+repaired; independent Warp checks are added because reference agreement alone
+hid the error.
+
+The first CUDA candidate passes all 180 force/heating formulation checks. The
+guarded candidate passes the complete CPU owner selection: 537 pass/33 skip FP32,
+561 pass/9 skip FP64. Eighty-four CUDA backend/case controls with six reverse
+seeds preserve pre-repair finite values and exact NaN/Inf categories. Final
+maintained-source refactor, CUDA broad checks, fresh full extension builds and
+installed-no-Warp changed-owner qualification continue. No final merge yet.
+Scratch evidence uses `/tmp/compsph-m4-*`; final archival receipt pending.
+
+M4 maintained source owner result: CPU FP32/FP64 546/567 passes (33/12
+skips), CUDA FP32/FP64 553/574 passes (26/5 skips); zero failures in 579
+cases per device/precision. The three inherited CompSPH CUDA FP32 failures
+are repaired without tolerance changes. Independent Warp regressions reproduce
+two old reference failures; the old CRK Warp result already lay within the
+independent tolerance, while the native result missed it. The guarded candidate
+also preserves 84 backend/case controls across six cotangent selections. Full
+fresh CPU extension and normal installed-no-Warp changed-owner checks pass 14
+checks per precision. Full CUDA build, runtime/import/launch closeout and final
+receipt remain pending.

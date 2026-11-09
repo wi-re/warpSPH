@@ -122,6 +122,39 @@ def test_all_pi_models_and_corrections(term,correction):
     compare(v,run,independent=independent)
 
 
+@pytest.mark.parametrize('term,correction',[(11,'raw'),(11,'renorm'),(1,'crk')])
+def test_conditioned_warp_force_pullback_has_independent_accuracy(term,correction):
+    # Native/reference agreement alone hid a reference-side FP32 error after
+    # cancellation of large pair cotangents. Check Warp against the equation
+    # directly, at the same rounded inputs and unchanged tolerance.
+    ctx,v,_,run=case(1+term%3,term=term,correction=correction)
+    if v[0].dtype!=torch.float32:pytest.skip('FP32 intermediate-precision regression')
+    p=run.parameters;p.betaMode=term%2;p.scaleBeta=term%3==0;p.correctXi=term%2==0;p.riemannSolver=term%6;p.monaghanSwitch=term%2==1
+    for weighted in (False,True):
+        y=run(v,backend='warp');iv=tuple(x.detach().double().requires_grad_() for x in v)
+        z=equation(iv,ctx,correction=correction,p=p)
+        seed=tuple(torch.linspace(-.2,.8,t.numel(),device=t.device,dtype=t.dtype).reshape(t.shape) if weighted else torch.ones_like(t) for t in y)
+        for actual,expected in zip(bars(y,v,seed),bars(z,iv,tuple(t.double() for t in seed))):close(actual,expected.to(actual.dtype))
+
+
+@pytest.mark.parametrize('dim',[1,2,3])
+@pytest.mark.parametrize('term',[1,11])
+def test_inverse_radius_force_native_products_in_all_dimensions(dim,term):
+    # This independent path also runs in an installation with no Warp package.
+    ctx,v,_,run=case(dim,term=term,correction='all')
+    for weighted in (False,True):
+        y=run(v);iv=tuple(x.detach().double().requires_grad_() for x in v) if v[0].dtype==torch.float32 else v
+        z=equation(iv,ctx,p=run.parameters)
+        for actual,expected in zip(y,z):close(actual,expected.to(actual.dtype))
+        seed=tuple(torch.linspace(-.2,.8,t.numel(),device=t.device,dtype=t.dtype).reshape(t.shape) if weighted else torch.ones_like(t) for t in y)
+        gy=bars(y,v,seed);gz=bars(z,iv,tuple(t.to(z[0].dtype) for t in seed))
+        for actual,expected in zip(gy,gz):close(actual,expected.to(actual.dtype))
+        direction=tuple(x.detach().cos()*(k+1)*.001 for k,x in enumerate(v))
+        with torch.autograd.forward_ad.dual_level():
+            tangent=tuple(torch.autograd.forward_ad.unpack_dual(t).tangent for t in run(tuple(torch.autograd.forward_ad.make_dual(x,d) for x,d in zip(v,direction))))
+        close(sum((t*b).sum() for t,b in zip(tangent,seed)),sum((g*d).sum() for g,d in zip(gy,direction)))
+
+
 @pytest.mark.parametrize('dim',[1,2,3])
 @pytest.mark.parametrize('term',[0,7,13])
 def test_actual_all_output_reverse_forward_gradcheck(dim,term):
@@ -176,9 +209,10 @@ def test_kind_masks_and_normalization(direction,calibration):
 
 @pytest.mark.parametrize('dim',[1,2,3])
 @pytest.mark.parametrize('retain',[False,True])
-def test_capture_primal_reverse_and_jvp(dim,retain,capture_without_device_gc):
+@pytest.mark.parametrize('term',[7,1,11])
+def test_capture_primal_reverse_and_jvp(dim,retain,term,capture_without_device_gc):
     if os.environ.get('WARPSPH_TEST_DEVICE','cpu')!='cuda':pytest.skip('CUDA execution contract')
-    ctx,v,states,run=case(dim);direction=tuple(x.detach().cos()*(k+1)*.001 for k,x in enumerate(v))
+    ctx,v,states,run=case(dim,term=term);direction=tuple(x.detach().cos()*(k+1)*.001 for k,x in enumerate(v))
     def outputs():
         y=run(v,retain=retain);g=bars(y,v,tuple(torch.ones_like(t) for t in y))
         with torch.autograd.forward_ad.dual_level():tangent=tuple(torch.autograd.forward_ad.unpack_dual(t).tangent for t in run(tuple(torch.autograd.forward_ad.make_dual(x,d) for x,d in zip(v,direction)),retain=retain))

@@ -12,10 +12,10 @@ template<class T,int D>SPH_HD void density_gradient_value(const T (&dx)[D],T r,T
  const T weight=density_first<T,D>(r/h)*(normalization<T,D>(kernel)/power<T,D>(h,D+1)),eps=sizeof(T)==4?T(1e-7):T(1e-15),den=r>eps?r:eps;
  for(int d=0;d<D;++d)g[d]=dx[d]/den*weight;
 }
-template<class T,int D>SPH_HD void density_gradient_partials(const T (&dx)[D],T r,T h,int kernel,T (&gx)[D*D],T (&gh)[D]){
+template<class T,int D,class Regularization=T>SPH_HD void density_gradient_partials(const T (&dx)[D],T r,T h,int kernel,T (&gx)[D*D],T (&gh)[D]){
  T w=0,g[D]={},wx[D]={},wh=0;warp_compat::kernel_derivatives<T,D>(dx,r,h,kernel,w,g,wx,wh,gx,gh);
  if(kernel!=0||h<=T(0)||r>h)return;
- const T q=r/h,first=density_first<T,D>(q),second=density_second<T,D>(q),C=normalization<T,D>(kernel),hd=power<T,D>(h,D),k1=C*first/(hd*h),k2=C*second/(hd*h*h),eps=sizeof(T)==4?T(1e-7):T(1e-15),den=r>eps?r:eps;
+ const T q=r/h,first=density_first<T,D>(q),second=density_second<T,D>(q),C=normalization<T,D>(kernel),hd=power<T,D>(h,D),k1=C*first/(hd*h),k2=C*second/(hd*h*h),eps=sizeof(Regularization)==4?T(1e-7):T(1e-15),den=r>eps?r:eps;
 #if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
  T support_shape;if constexpr(sizeof(T)==4)support_shape=__fadd_rn(__fmul_rn(q,second),__fmul_rn(T(D+1),first));else support_shape=__dadd_rn(__dmul_rn(q,second),__dmul_rn(T(D+1),first));
 #else
