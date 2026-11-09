@@ -224,6 +224,7 @@ def test_gridAndNeighborFluxUseTheSamePairPhysics(mode, order):
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA stream ownership')
 @pytest.mark.parametrize('capture', [False, True])
 def test_fusedPrimitivesFollowCallerStream(capture, monkeypatch):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','warp')
     import warp as wp
     from warpSPHCore.autograd.stream import torchWarpCapture, torchWarpStream
     from warpSPH.modules.eos import idealGasPrimitives

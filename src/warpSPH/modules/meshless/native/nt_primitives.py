@@ -5,7 +5,7 @@ from ....native._build import build
 
 
 def _gamma(gamma,like):
-    return gamma.to(like).reshape(-1).contiguous() if isinstance(gamma,torch.Tensor) else like.new_tensor([gamma])
+    return gamma.to(like).reshape(-1).contiguous() if isinstance(gamma,torch.Tensor) else like.new_full((1,),gamma)
 
 
 def conserved(Q,volume,gamma,floor_pressure):

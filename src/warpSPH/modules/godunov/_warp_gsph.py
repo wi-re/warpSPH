@@ -142,8 +142,10 @@ def godunov_Func_i(
         gradWi = sphKernelGradient(xi, xj, hi, hi, kernelProperties, domainState)
         gradWj = sphKernelGradient(xi, xj, hj, hj, kernelProperties, domainState)
         F = gradWi / (rhoi * rhoi) + gradWj / (rhoj * rhoj)
-        pair_acc=-mj*pStar*F
-        pair_work=-mj*pStar*(uStar-wp.dot(vEnergy_i,n))*wp.dot(n,F)
+        previous_acc=acc
+        previous_work=work
+        acc -= mj * pStar * F
+        work -= mj * pStar * (uStar - wp.dot(vEnergy_i, n)) * wp.dot(n, F)
         if wp.static(scalar_t==wp.float32 and len(xi)==1):
             if kernelProperties.kernelFunction==35 or kernelProperties.kernelFunction==40:
                 jv=scalar_t(0);gr=scalar_t(0);gp=scalar_t(0)
@@ -162,15 +164,13 @@ def godunov_Func_i(
                     norm=resolveNormalization(kernelProperties)
                     ca,cw,cc,ce=_precise_pair(query,reference,x_ij[0],gamma,params,order,kernelProperties.kernelFunction,norm,False)
                     sa,sw,sc,se=_precise_pair(queryWide,Vec9d(reference),dx,wp.float64(gamma),params,order,kernelProperties.kernelFunction,wp.float64(norm),True)
-                    regular=wp.isfinite(ca) and wp.isfinite(cw) and wp.isfinite(sa) and wp.isfinite(sw) and wp.isfinite(pair_acc[0]) and wp.isfinite(pair_work)
+                    regular=wp.isfinite(sa) and wp.isfinite(sw) and wp.isfinite(acc[0]) and wp.isfinite(work)
                     regular=regular and cc[0]==sc[0] and cc[3]==sc[3]
                     regular=regular and ((cc[1]^sc[1])&~(ce[2]&se[2]))==0 and ((cc[2]^sc[2])&~(ce[3]&se[3]))==0
                     for c in range(2):regular=regular and ce[c]==se[c]
                     if regular:
-                        pair_acc=keep_vector(pair_acc,Vec1d(sa))
-                        pair_work=keep_scalar(pair_work,sw)
-        acc+=pair_acc
-        work+=pair_work
+                        acc=keep_vector(acc,Vec1d(wp.float64(previous_acc[0])+sa))
+                        work=keep_scalar(work,wp.float64(previous_work)+sw)
     return acc, work
 
 

@@ -87,3 +87,21 @@ def test_actual_stage_and_temporal_short_trajectory_products(monkeypatch,mode,te
     tol=4e-5 if DTYPE==torch.float32 else 5e-10
     torch.testing.assert_close(sum((t*s).sum() for t,s in zip(tangents,seed)),sum((a*b).sum() for a,b in zip(g,directions)),rtol=tol,atol=tol)
     if DTYPE==torch.float64:assert torch.autograd.gradcheck(lambda *v:run(v),values,fast_mode=True,check_forward_ad=True,atol=4e-5,rtol=1e-3)
+
+
+@pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA graph execution')
+def test_native_scalar_gamma_primitives_changed_input_graph(monkeypatch):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
+    Q=torch.tensor([[1.,.1,.2,3.],[2.,.3,.4,5.]],device=DEVICE,dtype=DTYPE)
+    volume=Q.new_full((2,),.9)
+    state=SimpleNamespace(Q=Q);geom=SimpleNamespace(volume=volume)
+    stream=torch.cuda.Stream();stream.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(stream):
+        for _ in range(3):refreshPrimitives(state,geom,1.4,32.,2)
+        graph=torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):refreshPrimitives(state,geom,1.4,32.,2)
+        Q[:,-1].add_(.25);volume.mul_(1.01);graph.replay()
+    stream.synchronize()
+    expected=primitives(Q,volume,1.4)
+    for a,b in zip((state.densities,state.velocities,state.pressures),expected):torch.testing.assert_close(a,b)
+    torch.testing.assert_close(state.soundspeeds,(1.4*expected[2]/expected[0]).sqrt())
