@@ -10,7 +10,11 @@ import os
 import h5py
 import pytest
 import torch
-import warp as wp
+from warpSPHCore._backend import BACKEND
+if BACKEND == "warp":
+    import warp as wp
+else:
+    wp = None
 from warpSPH.runner import RunConfiguration, run
 from warpSPH.native import backend
 from warpSPHCore._backend import OPERATORS
@@ -21,6 +25,10 @@ DEVICE = os.environ.get('WARPSPH_TEST_DEVICE', 'cpu')
 
 
 def reject_warp(monkeypatch):
+    if wp is None:
+        import sys
+        assert not any(name.split('.')[0] == 'warp' for name in sys.modules)
+        return
     def reject(*a, **k):
         kernel = a[0] if a else k.get('kernel')
         pytest.fail('complete native run attempted Warp execution: ' + str(getattr(kernel, 'key', kernel)))
@@ -121,9 +129,10 @@ def test_sampled_wall_complete_run(tmp_path, guarded, monkeypatch, scheme, repre
     if representation == 'analytic':assert any(key.startswith('boundaries.') for key in guarded)
 
 
+@pytest.mark.parametrize('dimension', [2, 3])
 @pytest.mark.parametrize('scheme', ['MFM', 'MFV'])
 @pytest.mark.parametrize('closure', ['none', 'project'])
-def test_meshless_complete_chunk_restart(tmp_path, guarded, monkeypatch, scheme, closure):
+def test_meshless_complete_chunk_restart(tmp_path, guarded, monkeypatch, scheme, closure, dimension):
     import test_chunkedMeshless as fixtures
     from warpSPH.io.chunkCheckpoint import writeChunkedCheckpoint
     original = fixtures.buildChunkedVerletList
@@ -131,7 +140,7 @@ def test_meshless_complete_chunk_restart(tmp_path, guarded, monkeypatch, scheme,
         return original(*args, **(kwargs | dict(backend='native')))
     monkeypatch.setattr(fixtures, 'buildChunkedVerletList', native_search)
     def configuration(steps=4, resume=None):
-        cfg = fixtures.configuration(scheme, closure, steps=steps, resume=resume)
+        cfg = fixtures.configuration(scheme, closure, steps=steps, resume=resume, dim=dimension)
         cfg.simulation.update(neighborBackend='native', progress=True)
         return cfg
     full = configuration().run(fixtures.chunkedCase())
@@ -158,8 +167,8 @@ def calls_native_search(calls):
 def test_complete_graph_recaptures_after_rebuild(guarded, monkeypatch):
     if not DEVICE.startswith('cuda'):
         pytest.skip('CUDA graph requires CUDA selection')
-    from test_nativeNeighborhood import configuration, case_for, equal
-    eager_case = case_for('sun2017DeltaSPH', 0, monkeypatch)
+    from warpSPH.cases.periodic.tgvWeaklyCompressible import tgvWeaklyCompressibleCase
+    eager_case = tgvWeaklyCompressibleCase
     identities = []
     def accepted(ctx, system, completed):
         identities.append(system.adjacency)
@@ -169,7 +178,12 @@ def test_complete_graph_recaptures_after_rebuild(guarded, monkeypatch):
     def tensor_clock(ctx, state):
         return torch.as_tensor(eager_case.timestep(ctx, state), device=ctx.device, dtype=ctx.dtype)
     case = replace(eager_case, acceptedStep=accepted, timestep=tensor_clock)
-    cfg = configuration('sun2017DeltaSPH', steps=5, graph=True)
+    cfg = RunConfiguration('tgv-wc', simulation=dict(device=DEVICE, nx=12,
+        nSteps=5, maxDt=.0001, neighborBackend='native', execution='graph',
+        plot=False, video=False, store=False, show=False, quiet=True, progress=True),
+        params=dict(shuffleIters=3, shuffleSeed=413, jitter=.01, initialPressure=True,
+                    machTarget=.1, referenceVelocity=1.),
+        solver=dict(scheme='sun2017DeltaSPH'))
     cfg.simulation.update(device=DEVICE, pipelineOutputs=False)
     result = cfg.run(case)
     graph = result.ctx.scratch['stepGraph']
@@ -179,13 +193,19 @@ def test_complete_graph_recaptures_after_rebuild(guarded, monkeypatch):
     identities.clear()
     cfg.simulation['execution'] = 'eager'
     control = cfg.run(case)
-    equal(control, result)
+    assert not result.diverged and not control.diverged
+    assert float(result.state.t) == float(control.state.t)
+    for name, value in vars(control.state.state).items():
+        if isinstance(value, torch.Tensor):
+            torch.testing.assert_close(getattr(result.state.state, name), value,
+                                       rtol=0, atol=0, msg=name)
     for label, value in (('graph', result), ('eager', control)):
         print(json.dumps(dict(execution=label, wall_seconds=value.wallTime,
             step_ms=value.series('stepTime_ms')[-value.nSteps:].tolist(),
             captures=graph.captures, replays=graph.replays, rebuild_fallbacks=graph.fallbacks)), flush=True)
 
 
+@pytest.mark.skipif(BACKEND == "native", reason="explicit reference inverse requires Warp host runtime")
 def test_sampled_wall_inverse_repair_preserves_run(monkeypatch):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPHCore.pinv import wrapper
@@ -216,3 +236,86 @@ def test_sampled_wall_inverse_repair_preserves_run(monkeypatch):
     for label, value in (('reference_inverse', control), ('native_inverse', result)):
         print(json.dumps(dict(inverse=label, wall_seconds=value.wallTime,
             step_ms=value.series('stepTime_ms')[-value.nSteps:].tolist())), flush=True)
+
+
+@pytest.mark.parametrize('scheme', ['Monaghan', 'CompSPH', 'CRKSPH', 'PESPH',
+    'GSPH', 'InutsukaGSPH', 'MFM', 'MFV'])
+def test_three_dimensional_complete_run(tmp_path, guarded, scheme):
+    from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase
+    solver = dict(scheme=scheme)
+    if scheme in ('MFM', 'MFV'):
+        solver['temporalScheme'] = 'ssprk'
+    result = RunConfiguration('drivenTurbulence', simulation=dict(device=DEVICE,
+        dim=3, nx=6, nSteps=3, maxDt=.0002, neighborBackend='native', execution='eager',
+        plot=False, video=False, store=True, storeMode='trajectory',
+        exportInterval=1e-5, storeInterval=1, exportRoot=str(tmp_path),
+        show=False, quiet=True, progress=True, cudaGraph=False, pipelineOutputs=False,
+        **({} if scheme in ('MFM', 'MFV') else dict(integrationScheme='rungeKutta2'))),
+        solver=solver).run(drivenTurbulenceCase)
+    check(result, guarded)
+    assert result.state.state.positions.shape[1] == 3
+    assert abs(result.trajectory[-1]['relativeEnergyBudgetResidual']) < 5e-6
+
+
+@pytest.mark.parametrize('scheme', ['CompSPH', 'CRKSPH'])
+def test_complete_fixed_support_grid_run(tmp_path, guarded, scheme):
+    from warpSPH.cases.compressible.greshoVortex import greshoVortexCase
+    cfg = RunConfiguration('gresho', simulation=dict(device=DEVICE, nx=12, nSteps=3,
+        maxDt=.0001, neighborBackend='native', execution='eager', plot=False, video=False,
+        store=True, storeMode='trajectory', exportInterval=1e-5, storeInterval=1,
+        exportRoot=str(tmp_path), show=False, quiet=True, progress=True,
+        cudaGraph=False, pipelineOutputs=False),
+        solver=dict(scheme=scheme))
+    def configure(ctx):
+        if greshoVortexCase.configureScheme is not None:
+            greshoVortexCase.configureScheme(ctx)
+        ctx.schemeConfig.supportSolveOnGrid = True
+    result = cfg.run(replace(greshoVortexCase, configureScheme=configure))
+    check(result, guarded)
+    assert result.ctx.schemeConfig.supportSolveOnGrid
+    energy = result.series('totalEnergy')
+    assert abs(energy[-1] - energy[0]) <= 4e-5 * abs(energy[0])
+
+
+@pytest.mark.parametrize('scheme', [
+    pytest.param('Monaghan', marks=pytest.mark.xfail(
+        condition=DEVICE.startswith('cuda') and os.environ.get('warpSPHCore_PRECISION', 'float32') == 'float32',
+        strict=True, reason='Existing CUDA FP32 standard-checkpoint alpha0 history discrepancy; reproduced at c161379')),
+    'CompSPH', 'CRKSPH', 'PESPH', 'GSPH', 'InutsukaGSPH', 'deltaSPH',
+    'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
+def test_sph_complete_checkpoint_restart(tmp_path, guarded, scheme):
+    gas = scheme in ('Monaghan', 'CompSPH', 'CRKSPH', 'PESPH', 'GSPH', 'InutsukaGSPH')
+    if gas:
+        from warpSPH.cases.compressible.greshoVortex import greshoVortexCase as case
+    else:
+        from warpSPH.cases.freeSurface.dambreak import dambreakCase as case
+    def trajectory(steps, resume=None):
+        return run(case, scheme=scheme,
+            device=DEVICE, nx=12 if gas else 8, nSteps=steps, maxDt=.0001,
+            neighborBackend='native', execution='eager', plot=False, video=False,
+            store=True, storeMode='states', storeInterval=1,
+            exportRoot=str(tmp_path / ('resumed' if resume else str(steps))),
+            show=False, quiet=True, progress=True,
+            cudaGraph=False, pipelineOutputs=False,
+            **(dict(dt=.0001, params=dict(targetDt=.0001)) if not gas else {}),
+            **(dict(resumeFrom=str(resume), resumeStepOffset=2) if resume else {}))
+    full = trajectory(4)
+    first = trajectory(2)
+    from pathlib import Path
+    path = Path(first.exportPath) / 'trajectory' / 'finalState.h5'
+    assert path.is_file()
+    resumed = trajectory(2, path)
+    assert not full.diverged and not resumed.diverged
+    assert float(full.state.t) == float(resumed.state.t)
+    for name, value in vars(full.state.state).items():
+        if isinstance(value, torch.Tensor):
+            # Standard PESPH restart deliberately refreshes finite-tolerance
+            # derived support/pressure fields; managed chunk restarts above
+            # retain the separate bitwise contract.
+            tolerance = (4e-5 if value.dtype == torch.float32 else 5e-10) if value.is_floating_point() else 0
+            torch.testing.assert_close(getattr(resumed.state.state, name), value,
+                                       rtol=tolerance, atol=tolerance, equal_nan=True,
+                                       msg=lambda detail: name + "\n" + detail)
+    for label, result in (('full', full), ('first', first), ('resumed', resumed)):
+        print(json.dumps(dict(scheme=scheme, execution=label, wall_seconds=result.wallTime,
+            step_ms=result.series('stepTime_ms').tolist())), flush=True)

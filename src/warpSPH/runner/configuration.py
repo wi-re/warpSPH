@@ -27,6 +27,10 @@ def _registeredCase(name):
     try:
         return getCase(name)
     except KeyError:
+        from warpSPHCore._backend import BACKEND
+        if BACKEND == 'native':
+            from ..cases import importCase
+            return importCase(name)
         from ..cases import importAll
         importAll()
         return getCase(name)

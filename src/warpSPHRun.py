@@ -39,13 +39,21 @@ def _buildParser() -> argparse.ArgumentParser:
 
 def _listCases() -> int:
     """Print the registry. Only reached on the help path, so the import is free."""
-    from warpSPH.cases import importAll
-    importAll()
-    from warpSPH.runner import getCase, listCases
-
+    from warpSPHCore._backend import BACKEND
+    if BACKEND == 'native':
+        from warpSPH.cases._catalog import CASE_DESCRIPTIONS
+        from warpSPH.runner import getCase, listCases
+        descriptions = dict(CASE_DESCRIPTIONS)
+        descriptions.update((name, getCase(name).description) for name in listCases())
+        entries = sorted(descriptions.items())
+    else:
+        from warpSPH.cases import importAll
+        from warpSPH.runner import getCase, listCases
+        importAll()
+        entries = ((name, getCase(name).description) for name in listCases())
     print('\ncases:')
-    for name in listCases():
-        print(f'  {name:<18} {getCase(name).description}')
+    for name, description in entries:
+        print(f'  {name:<18} {description}')
     return 0
 
 
@@ -97,11 +105,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         _listCases()
         return 0 if known.help else 2
 
-    from warpSPH.cases import importAll
-    importAll()
-
-    from warpSPH.runner import caseMain, getCase
-    case = getCase(known.case)
+    from warpSPHCore._backend import BACKEND
+    from warpSPH.runner import caseMain
+    if BACKEND == 'native':
+        from warpSPH.cases import importCase
+        case = importCase(known.case)
+    else:
+        from warpSPH.cases import importAll
+        from warpSPH.runner import getCase
+        importAll()
+        case = getCase(known.case)
     if known.help:
         rest = rest + ['--help']
     # Keep the precision the case sees consistent with what was bootstrapped.

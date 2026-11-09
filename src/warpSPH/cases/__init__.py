@@ -149,3 +149,19 @@ if not any(isinstance(f, _LegacyModuleFinder) for f in sys.meta_path):
     sys.meta_path.append(_LegacyModuleFinder())
 
 __all__ = ['CASE_MODULES', 'LEGACY_MODULES', 'importAll']
+
+
+def importCase(name):
+    """Register one named builtin without importing unrelated kernel owners."""
+    from ._catalog import CASE_OWNERS
+    from ..runner.case import getCase
+    try:
+        return getCase(name)
+    except KeyError:
+        module = CASE_OWNERS.get(name)
+        if module is None:
+            raise KeyError(f'Unknown case {name!r}. Known builtin cases: {sorted(CASE_OWNERS)}') from None
+        importlib.import_module(f'{__name__}.{module}')
+        return getCase(name)
+
+__all__.append('importCase')

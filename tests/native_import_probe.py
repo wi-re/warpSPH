@@ -26,6 +26,15 @@ assert CompactHashMap is GridDescriptor is SharedDescriptor
 from dataclasses import fields as data_fields
 values={'grid_descriptor_fields': [f.name for f in data_fields(CompactHashMap)], 'public_names':warpSPH.__all__,'raw_diffusion':record(d.DiffusionParameters(),d.DiffusionParameters),'raw_crk':record(c.CRKViscosity(),c.CRKViscosity)}
 for name,fn,cls in [('compressible',d.buildDefaultDiffusionParamsCompressibleSPH,d.DiffusionParameters),('comp',p.buildDefaultDiffusionParamsCompSPH,d.DiffusionParameters),('crk_diffusion',c.buildDefaultDiffusionParamsCRKSPH,d.DiffusionParameters),('crk',c.buildDefaultCRKViscosityParams,c.CRKViscosity)]:values[name]=record(fn(),cls)
+from warpSPH.io.continuation import portable
+for name, fn in [('diffusion',d.buildDefaultDiffusionParamsCompressibleSPH),
+                 ('crk',c.buildDefaultCRKViscosityParams)]:
+ r=fn()
+ values['portable_'+name]=portable(r)
+ vars(r)['undeclared']=1
+ try: portable(r)
+ except ValueError: pass
+ else: raise AssertionError('undeclared checkpoint parameter accepted')
 for value in [.123456789,1e-12,123456789.]:
  r=d.DiffusionParameters();r.c_s=value;values[str(value)]=float(r.c_s)
 if os.environ['WARPSPHCORE_BACKEND'] == 'native':

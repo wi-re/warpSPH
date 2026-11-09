@@ -39,11 +39,16 @@ def portable(value):
         return ['PinnedBandSdf',portable(value.band)]
     from ..configurations.moduleConfigurations.diffusionParameters import DiffusionParameters
     from ..configurations.crkSPH import CRKViscosity
+    from warpSPHCore._backend import BACKEND
     for schema in (DiffusionParameters,CRKViscosity):
-        if type(value) is schema.instance_type:
-            if set(vars(value)) != {'_ctype',*schema.vars}:
+        native = BACKEND == 'native'
+        if type(value) is (schema if native else schema.instance_type):
+            names = schema.__annotations__ if native else schema.vars
+            expected = set(names) if native else {'_ctype',*names}
+            if set(vars(value)) != expected:
                 raise ValueError('checkpoint has undeclared parameter fields')
-            return [schema.key,{name:portable(getattr(getattr(value,name),'value',getattr(value,name))) for name in schema.vars}]
+            key = schema.__name__ if native else schema.key
+            return [key,{name:portable(getattr(getattr(value,name),'value',getattr(value,name))) for name in names}]
     if is_dataclass(value):
         # Placement/execution policy and next dt are portable run controls.
         excluded = {'device','compute','dt','integrationScheme'} if type(value).__name__ == 'SimulationConfig' else set()

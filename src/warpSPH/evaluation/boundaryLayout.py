@@ -18,11 +18,15 @@ BASE_ROWS=frozenset('emitters bodyIDs positions velocities supports masses densi
 def _rows(state):
     from ..systems.weaklyCompressible import WeaklyCompressibleState
     from ..systems.incompressible import IncompressibleState,DFSPHState
-    from ..systems.artificialCompressible import ArtificialCompressibleState
     schemas={WeaklyCompressibleState:BASE_ROWS|{'boundaryAccelerations'},
              IncompressibleState:BASE_ROWS|{'boundaryAccelerations'},
              DFSPHState:BASE_ROWS|{'boundaryAccelerations','divergencePressures','densityPressureImpulse','divergencePressureImpulse'},
-             ArtificialCompressibleState:BASE_ROWS}
+             }
+    import sys
+    optional = sys.modules.get('warpSPH.systems.artificialCompressible')
+    artificial = getattr(optional, 'ArtificialCompressibleState', None)
+    if artificial is not None:
+        schemas[artificial] = BASE_ROWS
     if type(state) not in schemas:raise TypeError('ghost layout requires an audited boundary state schema')
     rows=schemas[type(state)]
     names={f.name for f in fields(state)}

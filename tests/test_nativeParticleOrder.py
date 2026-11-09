@@ -137,7 +137,8 @@ def test_native_uid_forcing_and_pinned_geometry_follow_rows():
 @pytest.mark.parametrize('solid',['inside','outside'])
 @pytest.mark.parametrize('box_mode',['table','polygon'])
 def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,monkeypatch):
-    if box_mode == 'polygon':
+    from warpSPHCore._backend import BACKEND
+    if box_mode == 'polygon' and BACKEND == 'warp':
         import warp as wp
         def reject(*args, **kwargs):
             pytest.fail('native polygon checkpoint path attempted Warp execution')
@@ -156,16 +157,18 @@ def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,
     from warpSPH.boundary.provider import bindBodies
     from warpSPHBoundaries.scene import Body,Scene,AnalyticBoundary
     from warpSPHBoundaries.scene.scene import BoxRep
-    ctx=prepareContext(tgvWeaklyCompressibleCase,CaseSpec(scheme='deltaSPH',device='cpu',nx=8,
+    import os
+    device = os.environ.get('WARPSPH_TEST_DEVICE', 'cpu')
+    ctx=prepareContext(tgvWeaklyCompressibleCase,CaseSpec(scheme='deltaSPH',device=device,nx=8,
         params=dict(tgvWeaklyCompressibleCase.params,shuffleIters=0,jitter=0,shifting=False)))
     system=tgvWeaklyCompressibleCase.buildSystem(ctx)
     geometry=Body(center=(.5,.5),reps=[BoxRep((-.1,-.1),(.1,.1),solid=solid)])
     if box_mode == 'polygon':
         monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
-    provider=AnalyticBoundary(Scene([geometry],'cpu'),box_mode=box_mode)
+    provider=AnalyticBoundary(Scene([geometry],device),box_mode=box_mode)
     body=buildAnalyticRigidBody(SimpleNamespace(sdf=AllParticles(),kind=BCType.constant,representation=geometry),0,system.state)
     ctx.schemeConfig.rigidBodies=[body];ctx.schemeConfig.boundaryProvider=provider
-    p=torch.arange(len(system.state.UIDs)-1,-1,-1)
+    p=torch.arange(len(system.state.UIDs)-1,-1,-1,device=system.state.UIDs.device)
     ordered=system_view(system,p)
     cfg,sc=config_view(ctx.config,ctx.schemeConfig,ordered.state)
     assert sc.boundaryProvider is not provider

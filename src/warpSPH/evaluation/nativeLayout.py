@@ -19,8 +19,13 @@ def native_system(system):
     from ..systems.compSPH import CompSPHSystem
     from ..systems.weaklyCompressible import WeaklyCompressibleSystem
     from ..systems.incompressible import IncompressibleSystem,IISPHSystem,ProjectedSystem,DFSPHSystem
-    from ..systems.artificialCompressible import ArtificialCompressibleSystem
-    if type(system) not in (CompSPHSystem,WeaklyCompressibleSystem,IncompressibleSystem,IISPHSystem,ProjectedSystem,DFSPHSystem,ArtificialCompressibleSystem):
+    import sys
+    optional = sys.modules.get('warpSPH.systems.artificialCompressible')
+    artificial = getattr(optional, 'ArtificialCompressibleSystem', None)
+    systems = (CompSPHSystem,WeaklyCompressibleSystem,IncompressibleSystem,IISPHSystem,ProjectedSystem,DFSPHSystem)
+    if artificial is not None:
+        systems += (artificial,)
+    if type(system) not in systems:
         raise TypeError('native layout requires an audited system family')
     if set(vars(system)) - {f.name for f in fields(system)} - {'stepDiagnostics'}:
         raise TypeError(f'undeclared native system memory needs an axis adapter: {set(vars(system)) - {f.name for f in fields(system)} - {"stepDiagnostics"}}')
@@ -241,10 +246,13 @@ def update_view(update,order):
     """Explicit native update axes, including exact-map diagnostic records."""
     from ..systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
     from ..systems.incompressible import IncompressibleSystemUpdate
-    from ..systems.artificialCompressible import ArtificialCompressibleSystemUpdate
     declared={WeaklyCompressibleSystemUpdate:{'dxdt','dvdt','drhodt','passive','drhodt_kin'},
-        IncompressibleSystemUpdate:{'dxdt','dvdt','drhodt','passive'},
-        ArtificialCompressibleSystemUpdate:{'dxdt','dvdt','dpdt','passive'}}
+        IncompressibleSystemUpdate:{'dxdt','dvdt','drhodt','passive'}}
+    import sys
+    optional = sys.modules.get('warpSPH.systems.artificialCompressible')
+    artificial = getattr(optional, 'ArtificialCompressibleSystemUpdate', None)
+    if artificial is not None:
+        declared[artificial] = {'dxdt','dvdt','dpdt','passive'}
     if type(update) not in declared or {f.name for f in fields(update)} != declared[type(update)]:
         raise ValueError('native update needs declared axes')
     row_extras={'positionStep','positionLow','positionTarget','positionDxdt'}
