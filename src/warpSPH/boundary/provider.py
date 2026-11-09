@@ -57,6 +57,12 @@ def buildBoundaryProvider(regions, device, domain=None, support=None):
         if support is not None:
             box.checkSupport(float(support))
         scene.setPeriodic(box, float(support or 0.0))
+    from ..native import backend
+    from warpSPHBoundaries.native.backend import is_native
+    # The declared native stack uses exact rectangle edges, avoiding the legacy
+    # box-table construction path. Warp/default provider selection is unchanged.
+    if backend() == 'native' and is_native():
+        return AnalyticBoundary(scene, box_mode='polygon')
     return AnalyticBoundary(scene)
 
 

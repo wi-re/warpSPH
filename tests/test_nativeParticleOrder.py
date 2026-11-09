@@ -135,7 +135,15 @@ def test_native_uid_forcing_and_pinned_geometry_follow_rows():
 
 
 @pytest.mark.parametrize('solid',['inside','outside'])
-def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid):
+@pytest.mark.parametrize('box_mode',['table','polygon'])
+def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,monkeypatch):
+    if box_mode == 'polygon':
+        import warp as wp
+        def reject(*args, **kwargs):
+            pytest.fail('native polygon checkpoint path attempted Warp execution')
+        for name in ('launch', 'launch_tiled', 'capture_launch', 'capture_begin'):
+            if hasattr(wp, name):monkeypatch.setattr(wp,name,reject)
+        monkeypatch.setattr(wp.Launch,'launch',reject)
     from types import SimpleNamespace
     from warpSPH.runner import prepareContext,CaseSpec
     from warpSPH.evaluation import AllParticles
@@ -152,20 +160,29 @@ def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid):
         params=dict(tgvWeaklyCompressibleCase.params,shuffleIters=0,jitter=0,shifting=False)))
     system=tgvWeaklyCompressibleCase.buildSystem(ctx)
     geometry=Body(center=(.5,.5),reps=[BoxRep((-.1,-.1),(.1,.1),solid=solid)])
-    provider=AnalyticBoundary(Scene([geometry],'cpu'))
+    if box_mode == 'polygon':
+        monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
+    provider=AnalyticBoundary(Scene([geometry],'cpu'),box_mode=box_mode)
     body=buildAnalyticRigidBody(SimpleNamespace(sdf=AllParticles(),kind=BCType.constant,representation=geometry),0,system.state)
     ctx.schemeConfig.rigidBodies=[body];ctx.schemeConfig.boundaryProvider=provider
     p=torch.arange(len(system.state.UIDs)-1,-1,-1)
     ordered=system_view(system,p)
     cfg,sc=config_view(ctx.config,ctx.schemeConfig,ordered.state)
     assert sc.boundaryProvider is not provider
+    assert sc.boundaryProvider.box_mode == box_mode
     assert sc.boundaryProvider.rigidBodies[0] is sc.rigidBodies[0]
     old=provider.signed_distance(system.state.positions)
     new=sc.boundaryProvider.signed_distance(ordered.state.positions)
     for a,b in zip(old,new):torch.testing.assert_close(b,a[p],rtol=0,atol=0)
+    if box_mode == 'polygon':
+        # Warm the original native cache before restoring a different pose.
+        provider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
     body=sc.rigidBodies[0]
     body.centerOfMass.add_(.03);body.orientation.add_(.2)
     bindBodies(sc.boundaryProvider,sc.rigidBodies)
+    if box_mode == 'polygon':
+        expected=sc.boundaryProvider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
+        expected={name:value.clone() for name,value in expected.out.items()}
     ordered.t=.1
     exportSimulationSystem(str(tmp_path),'analytic',ctx.scheme,ordered,config=cfg,
         schemeConfig=sc,integrator=ctx.integrator,next_dt=.001)
@@ -176,6 +193,11 @@ def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid):
     restored=ctx.schemeConfig.rigidBodies[0]
     torch.testing.assert_close(restored.centerOfMass,body.centerOfMass,rtol=0,atol=0)
     torch.testing.assert_close(restored.orientation,body.orientation,rtol=0,atol=0)
+    if box_mode == 'polygon':
+        assert ctx.schemeConfig.boundaryProvider.box_mode == box_mode
+        actual=ctx.schemeConfig.boundaryProvider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
+        for name,value in expected.items():
+            torch.testing.assert_close(actual.out[name],value,rtol=0,atol=0)
 
 
 def test_canonical_body_header_and_ghost_offsets_keep_declared_axes(tmp_path):
