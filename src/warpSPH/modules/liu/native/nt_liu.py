@@ -50,4 +50,9 @@ def _launch(ctx,e):
 
 def native_spec(original):
     extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name in ('queryPositions','queryVelocities','queryOffsets') else RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,_launch),tiledKernel=None,outputs=(output(),output(lambda ctx,e:(ctx.domain.dim+1,)),output(lambda ctx,e:(ctx.domain.dim+1,ctx.domain.dim+1)),output(dtype=torch.int32)),extras=extras,rowChunked=True,queryOnlyCRK=True)
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,_launch),tiledKernel=None,outputs=(output(),output(lambda ctx,e:(ctx.domain.dim+1,)),output(lambda ctx,e:(ctx.domain.dim+1,ctx.domain.dim+1)),output(dtype=torch.int32)),extras=extras,rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(extras):
+    from warpSPHCore.autograd import OperatorSpec
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.liu.matrices', _launch), outputs=(), extras=extras))

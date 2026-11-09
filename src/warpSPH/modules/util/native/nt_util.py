@@ -52,7 +52,7 @@ def _sum_output(ctx,e):
 def native_spec(original,mode=0):
     extras=tuple(replace(e,rowRole=RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
     outputs=(output(dtype=torch.int32),) if mode==0 else ((replace(original.outputs[0],dtype=_sum_output),) if mode==1 else (output(),output()))
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_sum,_distribution)[mode]),tiledKernel=None,outputs=outputs,extras=extras,rowChunked=True,queryOnlyCRK=True)
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,(_launch,_sum,_distribution)[mode]),tiledKernel=None,outputs=outputs,extras=extras,rowChunked=True,queryOnlyCRK=True)
 
 
 def mean_phi(state,config,params,adjacency,jacobian,balsara):
@@ -60,3 +60,10 @@ def mean_phi(state,config,params,adjacency,jacobian,balsara):
         **{name:None for name in ('crit','fold','power','policy','limiter')},'rowStart':RowRole.ROW_START})
     ctx=SPHContext(state,OperationProperties(kernel=config.kernel),config.domain,adjacency,corrections=Corrections())
     return launchOperator(declaration,ctx,jacobian=jacobian,balsara=balsara,crit=float(params.reconstructionEtaCrit),fold=float(params.reconstructionEtaFold),power=float(params.reconstructionBalsaraPower),policy=int(params.velocityPairPolicy),limiter=int(params.limiterType),rowStart=0)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    handler = (_launch, _sum, _distribution)[mode]
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.util.'+str(mode), handler),
+        outputs=(output(),), extras=extras, rowChunked=True), mode)

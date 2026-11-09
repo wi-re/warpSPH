@@ -116,8 +116,9 @@ def _velocity(ctx,e):
 def native_spec(original,mode):
     extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name=='queryVelocities' else RowRole.REFERENCE)
         if e.name in ('queryVelocities','referenceVelocities') else e for e in original.extras)
-    extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_raw,_sample,_velocity)[mode]),
+    if not any(e.name == 'rowStart' for e in extras):
+        extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,(_raw,_sample,_velocity)[mode]),
         tiledKernel=None,outputs=(output() if mode==2 else output(lambda ctx,e:(ctx.domain.dim,)),),
         extras=extras,rowChunked=True,queryOnlyCRK=True)
 
@@ -128,3 +129,9 @@ def pairs(state,domain,kernel,adjacency):
     fields=[state.positions,state.supports,domain.min,domain.max,domain.periodic,*ids]
     check_execution(*fields)
     return tuple(build().shifting_pairs([f.contiguous() for f in fields],kernel.value))
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.shift.'+str(mode), (_raw, _sample, _velocity)[mode]),
+        outputs=(), extras=extras, rowChunked=True), mode)

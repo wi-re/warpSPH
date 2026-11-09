@@ -52,8 +52,24 @@ from ..util.wp_numNeighbors import countNeighborsWarp
 from ..surfaceDetection import *
 from ..density import *
 from .delta import computeDeltaShift
-from .implicitShifting import computeImplicitShift, computeDynamicImplicitShift
-from .michel import computeMichelShift
+from warpSPHCore._backend import BACKEND
+if BACKEND == 'warp':
+    from .implicitShifting import computeImplicitShift, computeDynamicImplicitShift
+    from .michel import computeMichelShift
+
+
+def _selectedShift(name):
+    if name not in globals():
+        from importlib import import_module
+        owner = '.michel' if name == 'computeMichelShift' else '.implicitShifting'
+        globals()[name] = getattr(import_module(owner, __package__), name)
+    return globals()[name]
+
+
+def __getattr__(name):
+    if name in ('computeImplicitShift', 'computeDynamicImplicitShift', 'computeMichelShift'):
+        return _selectedShift(name)
+    raise AttributeError(name)
 from ..util import *
 
 from ...configurations.moduleConfigurations.shifting import ShiftProperties, ShiftingProjectionScheme, ShiftingScheme
@@ -265,11 +281,11 @@ def solveShifting(
 
             with record_function(f"[warpSPH] - (shift) - computeShift"):
                 if schemeConfig.shiftProperties.scheme == ShiftingScheme.implicit:
-                    update, adjacency = computeImplicitShift(systemState, config, schemeConfig, domain, adjacency, iters = 1)
+                    update, adjacency = _selectedShift('computeImplicitShift')(systemState, config, schemeConfig, domain, adjacency, iters = 1)
                 elif schemeConfig.shiftProperties.scheme == ShiftingScheme.dynamic:
-                    update, adjacency = computeDynamicImplicitShift(systemState, config, schemeConfig, domain, adjacency, iters = 1)
+                    update, adjacency = _selectedShift('computeDynamicImplicitShift')(systemState, config, schemeConfig, domain, adjacency, iters = 1)
                 elif schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022:
-                    update, adjacency = computeMichelShift(systemState, config, schemeConfig, domain, adjacency, beta = michelBeta, dt = dt, iters = 1)
+                    update, adjacency = _selectedShift('computeMichelShift')(systemState, config, schemeConfig, domain, adjacency, beta = michelBeta, dt = dt, iters = 1)
                 else:
                     update, adjacency = computeDeltaShift(systemState, config, schemeConfig, domain, adjacency, iters = 1)
             # print(f"Iteration {i} [inside solveShifting], max shift magnitude: {update.norm(dim=1).max().item()}")

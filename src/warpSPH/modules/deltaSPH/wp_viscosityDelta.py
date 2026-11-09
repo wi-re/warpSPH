@@ -37,311 +37,24 @@ Selected by `diffusionParams.viscousTerm = ViscosityTerm.morris1997`.
 `c_s`, `h`, `n=dim`, and vice versa) so a case can be configured in either
 unit system.
 """
-
-from warpSPHCore.type_config import index_t, offset_t
-
-import warp as wp
-from warp.types import vector, matrix
-from typing import Any
+from __future__ import annotations
+from typing import Any, Optional, Union, Tuple
 import torch
-from torch.profiler import profile, ProfilerActivity
-from warpSPHCore.profiling import record_function
-from typing import Optional, Union, Tuple
 from warpSPHCore import *
-from .._accumulation import wide, stored
-from warpSPHCore.autograd.operator_spec import RowRole
+from warpSPHCore._backend import BACKEND
+from warpSPHCore.profiling import record_function
+from ...enumTypes import *
 
 __all__ = ['computeVelocityDiffusionDeltaSPH', 'nuToAlpha', 'alphaToNu']
 
-
-from ...enumTypes import *
-
-@wp.func
-def computeVelocityDiffusionDeltaSPH_Func_i(
-    # General Shape Parameters and indices
-    i : wp.int32,  dim: wp.int32, 
-
-    # SPH properties for the query set (indexed by i)
-    xi: vector(dtype = scalar_t, length=Any), hi: scalar_t, mi: scalar_t, rhoi: scalar_t, # type: ignore
-
-    # SPH properties for the reference set (indexed by j in the neighbor loop)
-    referenceState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-
-    # Domain and kernel parameters
-    # periodicity : wp.array(dtype = wp.bool), domainMin : wp.array(dtype = scalar_t), domainMax : wp.array(dtype = scalar_t), # type: ignore
-    domainState: domainData,
-    kernelProperties: kernelState,
-    
-    # Operation specific parameters
-     # type: ignore
-            
-    beginIndex: offset_t, # type: ignore
-    numIndices: wp.int32, # type: ignore
-    offsetArray: wp.array(dtype = index_t), # type: ignore
-
-    # Operation Mode for masking certain kinds of interactions, e.g. for directional operations
-    ki : wp.int32, referenceKinds : wp.array(dtype = wp.int32), # type: ignore
-
-    # Optional Correction Terms:
-    # Gradient renormalization matrices for each query point, used for correcting the kernel gradient based on the local particle distribution.
-    useGradientRenormalization: wp.bool, Li: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
-    # Grad-h correction terms for each query and reference point, used for correcting the kernel gradient based on the local particle distribution and smoothing length variations.
-    useGradHTerms: wp.bool, omega_i: scalar_t, referenceOmegas: wp.array(dtype = scalar_t),  # type: ignore
-    # Whether to use actual volume (mass/density) or apparent volume for the gradient computation, and the corresponding volumes if needed.
-    useVolume: bool, Vi: scalar_t, referenceVolumes: wp.array(dtype = scalar_t), # type: ignore
-    # Whether to use CRK kernel correction for the computation, and the corresponding correction terms if needed.
-    useCRK: bool, Ai: scalar_t, Bi: vector(length=Any, dtype=scalar_t), gradAi: vector(length=Any, dtype=scalar_t), gradBi: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
-    
-    vel_i: vector(length=Any, dtype=scalar_t), # type: ignore
-    referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
-
-    inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
-
-    # Dummy value to allow allocation
-    outputValue: Any, # type: ignore
-):
-    # Initialize the output value
-    out     = wide(zero_like_warp(outputValue))
-    
-    # # Loop over neighbors to compute the gradient contribution from each neighbor    
-    for neighborIndex in range(numIndices):
-        jj = beginIndex + offset_t(neighborIndex)
-        j  = wp.int32(offsetArray[jj])
-        if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
-            if not checkDirectionality_j(referenceKinds[j], kernelProperties.operationMode):
-                continue
-        ##########################################################
-        #   The core particle-particle interaction starts here   #
-        ##########################################################
-        
-        xj, hj, mj, rhoj, kj = getParticle(referenceState, j)
-
-        apparentVolume = mj / rhoj if not useVolume else referenceVolumes[j]
-
-        gradw_ij = computeKernelGradientCRK(
-            xi, xj, 
-            hi, hj,
-            kernelProperties, domainState,
-            useCRK, Ai, Bi, gradAi, gradBi
-        )
-        if useGradientRenormalization:
-            gradw_ij = matmul(Li, gradw_ij)
-
-        
-        x_ij = computeDistanceVec(xi, xj, domainState)
-        r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
-        n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
-
-        kernelXi = sphKernel_xi(kernelProperties.kernelFunction, n)
-        factor = scalar_t(0.0)
-        if inviscid:
-            factor = alpha * c_s * hi / kernelXi
-        else:
-            factor = scalar_t(2 * (n + 2)) * nu
-            # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
-            # factor = scalar_t(2 * (n + 2)) * factor
-            # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
-
-        vel_ij = vel_i - referenceVelocities[j]
-
-        mu_ij = wp.dot(vel_ij, x_ij) / ((wp.dot(x_ij, x_ij)) + scalar_t(1.0e-14) * hi*hi)
-        if approachOnly and mu_ij > 0:
-            mu_ij = scalar_t(0.0)
-
-        # One contribution, chosen by an if/else rather than a `continue`:
-        # a `continue` in this loop broke the position adjoint (gradcheck).
-        contrib = apparentVolume * mu_ij * factor * gradw_ij / ( (rhoj + rhoi) / scalar_t(2.0)) # * hi
-        if morris and not inviscid:
-            # Morris et al. 1997 Eq. (8) with mu = rho nu:
-            # m_j (mu_i + mu_j)/(rho_i rho_j) = V_j nu (rho_i + rho_j)/rho_i.
-            # x_ij . gradW_ij < 0, so the term pulls v_i towards v_j along the
-            # full relative velocity -- shear included. eta^2 = 0.0025 H^2 ~
-            # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
-            morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
-            contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
-        out += wide(contrib)
-        
-    return out
-
-def alphaToNu(
-    alpha: float, c_s: float, h: float, n: int
-):
-    return alpha * c_s * h / (2 * (n + 2))
-def nuToAlpha(
-    nu: float, c_s: float, h: float, n: int
-):
-    return nu * (2 * (n + 2)) / (c_s * h)
-
-
-
-@wp.func
-def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
-    i : wp.int32, dim: wp.int32, lane: wp.int32, lanes: wp.int32, 
-
-    queryState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-    referenceState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-    correctionData: Any, # correctionData_1 or correctionData_2 or correctionData_3, containing all the optional correction terms and their usage flags
-
-    domainState: domainData,
-    useAdjacency: wp.bool,
-    adjacencyState: adjacencyData,
-    gridState: gridData,
-    numOffsets: wp.int32,
-
-    kernelProperties: kernelState, 
-    
-    queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
-    inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
-    
-    outputValue : Any, # type: ignore
-):
-    xi, hi, mi, rhoi, ki = getParticle(queryState, i)
-    if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
-        if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return wide(zero_like_warp(outputValue))
-        
-    useGradientRenormalization, Li = getL_i(correctionData, i)
-    useGradHTerms, omega_i = getGradH_i(correctionData, i)
-    useVolume, Vi = getVolume_i(correctionData, i)
-    useCRK, Ai, Bi, gradA_i, gradB_i = getCRK_i(correctionData, i)
-    
-    v_i = queryVelocities[i]
-
-    out = wide(zero_like_warp(outputValue))
-    for o in range(numOffsets):
-        # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
-        if not useAdjacency and (o % lanes) != lane:
-            continue
-        beginIndex = offset_t(0)
-        numIndices = wp.int32(0)
-        if useAdjacency:    
-            beginIndex = adjacencyState.neighborOffsets[i]
-            numIndices = adjacencyState.numNeighbors[i]
-        else:
-            gridBegin, numIndices = checkOffset(
-                i, queryState.positions, gridState.numCells, gridState.D, 
-                o, gridState.cellOffsets, gridState.hashTable, gridState.cellTable,
-                domainState.periodicity, gridState.qMin, gridState.qMax, gridState.hCell
-            )
-            beginIndex = offset_t(gridBegin)
-            if beginIndex < 0:
-                continue
-        
-        beginIndex, numIndices = laneSlice(beginIndex, numIndices, lane, lanes, useAdjacency)
-        out += computeVelocityDiffusionDeltaSPH_Func_i(
-            i, dim, 
-            xi, hi, mi, rhoi,
-            referenceState, domainState,
-            kernelProperties,
-
-            beginIndex, numIndices, adjacencyState.neighborList if useAdjacency else gridState.sortIndex,
-            ki, referenceState.kinds,
-
-            useGradientRenormalization, Li,
-            useGradHTerms, omega_i, correctionData.referenceOmegas,
-            useVolume, Vi , correctionData.referenceVolumes,
-            useCRK, Ai, Bi, gradA_i, gradB_i,
-            
-            v_i, referenceVelocities,
-            inviscid, alpha, c_s, nu, n,
-            approachOnly, morris,
-
-
-            outputValue,
-
-            # Viscosity function parameters
-        )
-    return out
-
-
-
-@wp.kernel
-def computeVelocityDiffusionDeltaSPH_Kernel(
-    queryState: Any,
-    referenceState: Any,
-    domainState: domainData,
-
-    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
-    correctionData: Any,
-    
-    kernelProperties: kernelState,
-    # Do not change the parameters above
-    queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
-    inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
-
-    # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
-):                                                                                    
-    i = wp.tid()
-    numParticles = queryState.positions.shape[0]
-    if i >= numParticles:
-        return
-
-    outputValues[i] = stored(computeVelocityDiffusionDeltaSPH_Func_Adjacency(
-        i, domainState.dim, 0, 1, 
-        queryState, referenceState, correctionData, domainState,
-        useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
-        kernelProperties,  #queryKinds, referenceKinds,
-        # The parameters above are default parameters and shold not be changed
-        queryVelocities, referenceVelocities,
-        inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris,
-
-
-        zero_like_warp(outputValues)
-    ))
-
-
-@wp.kernel
-def computeVelocityDiffusionDeltaSPH_KernelTiled(
-    queryState: Any,
-    referenceState: Any,
-    domainState: domainData,
-
-    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
-    correctionData: Any,
-    
-    kernelProperties: kernelState,
-    # Do not change the parameters above
-    queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
-    inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
-
-    # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
-):
-    # Multi-lane variant of computeVelocityDiffusionDeltaSPH_Kernel (warpSPHCore autograd/lanes.py):
-    # launched dim=[N, lanes]; each lane walks a slice of i's neighbours.
-
-    i, lane = wp.tid()
-    partial = computeVelocityDiffusionDeltaSPH_Func_Adjacency(
-        i, domainState.dim, lane, wp.block_dim(),
-        queryState, referenceState, correctionData, domainState,
-        useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
-        kernelProperties,
-        queryVelocities, referenceVelocities,
-        inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris,
-        zero_like_warp(outputValues)
-    )
-    total = laneSum(partial)
-    if lane == 0:
-        outputValues[i] = stored(total)
-
-
-def _velocityDiffusionDtype(ctx, extras):
-    return castTorchToWarpAsBuiltins(extras["queryVelocities"]).dtype
-
-
-_VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
-    rowChunked=True,
-    kernel=computeVelocityDiffusionDeltaSPH_Kernel,
-    tiledKernel=computeVelocityDiffusionDeltaSPH_KernelTiled,
-    outputs=(OutputSpec(dtype=_velocityDiffusionDtype, shape=ShapeOf.QUERY),),
-    extras=(
+if BACKEND == "warp":
+    from ._warp_viscosityDelta import _VELOCITY_DIFFUSION_DELTA_SPH
+    from warp import bool as _hostBool, int32 as _hostInt
+else:
+    scalar_t = float
+    _hostBool, _hostInt = bool, int
+    from .native.nt_diffusion import declaration
+    _VELOCITY_DIFFUSION_DELTA_SPH = declaration(1, (
         ExtraSpec("queryVelocities", ExtraKind.TENSOR, RowRole.QUERY),
         ExtraSpec("referenceVelocities", ExtraKind.TENSOR, RowRole.REFERENCE),
         ExtraSpec("inviscid", ExtraKind.SCALAR),
@@ -351,8 +64,27 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("dim", ExtraKind.SCALAR),
         ExtraSpec("approachOnly", ExtraKind.SCALAR),
         ExtraSpec("morris", ExtraKind.SCALAR),
-    ),
-)
+    ))
+
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from . import _warp_viscosityDelta
+    return getattr(_warp_viscosityDelta, name)
+
+
+def alphaToNu(
+    alpha: float, c_s: float, h: float, n: int
+):
+    return alpha * c_s * h / (2 * (n + 2))
+
+
+def nuToAlpha(
+    nu: float, c_s: float, h: float, n: int
+):
+    return nu * (2 * (n + 2)) / (c_s * h)
 
 
 def computeVelocityDiffusionDeltaSPH(
@@ -412,9 +144,9 @@ def computeVelocityDiffusionDeltaSPH(
             return launchOperator(
                 selected, ctx,
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
-                inviscid=wp.bool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
-                dim=wp.int32(domain.dim), approachOnly=wp.bool(approachOnly),
-                morris=wp.bool(morris),
+                inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
+                dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
+                morris=_hostBool(morris),
             )
 
 

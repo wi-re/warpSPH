@@ -4,253 +4,31 @@ for each particle, sums `freeSurfaceMask[j]` over kernel-supported neighbors
 correction-data plumbing being threaded through. `dilateSurfaceMaskWarp` is
 the torch-facing wrapper called (usually repeatedly) by `dilation.py`.
 """
-
-from warpSPHCore.type_config import index_t, offset_t
-
-import warp as wp
-from warp.types import vector, matrix
-from typing import Any
+from __future__ import annotations
+from typing import Any, Optional, Union, Tuple
 import torch
-from torch.profiler import profile, ProfilerActivity
-from warpSPHCore.profiling import record_function
-from typing import Optional, Union, Tuple
 from warpSPHCore import *
-
-
-
+from warpSPHCore._backend import BACKEND
+from warpSPHCore.profiling import record_function
 from ...enumTypes import *
 
 __all__ = ['dilateSurfaceMaskWarp']
 
-@wp.func
-def dilateSurfaceMask_Func_i(
-    # General Shape Parameters and indices
-    i : wp.int32,  dim: wp.int32, 
-
-    # SPH properties for the query set (indexed by i)
-    xi: vector(dtype = scalar_t, length=Any), hi: scalar_t, mi: scalar_t, rhoi: scalar_t, # type: ignore
-
-    # SPH properties for the reference set (indexed by j in the neighbor loop)
-    referenceState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-
-    # Domain and kernel parameters
-    # periodicity : wp.array(dtype = wp.bool), domainMin : wp.array(dtype = scalar_t), domainMax : wp.array(dtype = scalar_t), # type: ignore
-    domainState: domainData,
-    kernelProperties: kernelState,
-    
-    # Operation specific parameters
-     # type: ignore
-            
-    beginIndex: offset_t, # type: ignore
-    numIndices: wp.int32, # type: ignore
-    offsetArray: wp.array(dtype = index_t), # type: ignore
-
-    # Operation Mode for masking certain kinds of interactions, e.g. for directional operations
-    ki : wp.int32, referenceKinds : wp.array(dtype = wp.int32), # type: ignore
-
-    # Optional Correction Terms:
-    # Gradient renormalization matrices for each query point, used for correcting the kernel gradient based on the local particle distribution.
-    useGradientRenormalization: wp.bool, Li: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
-    # Grad-h correction terms for each query and reference point, used for correcting the kernel gradient based on the local particle distribution and smoothing length variations.
-    useGradHTerms: wp.bool, omega_i: scalar_t, referenceOmegas: wp.array(dtype = scalar_t),  # type: ignore
-    # Whether to use actual volume (mass/density) or apparent volume for the gradient computation, and the corresponding volumes if needed.
-    useVolume: bool, Vi: scalar_t, referenceVolumes: wp.array(dtype = scalar_t), # type: ignore
-    # Whether to use CRK kernel correction for the computation, and the corresponding correction terms if needed.
-    useCRK: bool, Ai: scalar_t, Bi: vector(length=Any, dtype=scalar_t), gradAi: vector(length=Any, dtype=scalar_t), gradBi: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
-    
-    # Dummy value to allow allocation
-    outputValue: Any, # type: ignore
-
-    # Viscosity function parameters
-    freeSurfaceMask: wp.array(dtype = scalar_t), # type: ignore
-):
-    # Initialize the output value
-    out     = zero_like_warp(outputValue)
-    
-    # # Loop over neighbors to compute the gradient contribution from each neighbor    
-    for neighborIndex in range(numIndices):
-        jj = beginIndex + offset_t(neighborIndex)
-        j  = wp.int32(offsetArray[jj])
-        if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
-            if not checkDirectionality_j(referenceKinds[j], kernelProperties.operationMode):
-                continue
-        ##########################################################
-        #   The core particle-particle interaction starts here   #
-        ##########################################################
-        
-        xj, hj, mj, rhoj, kj = getParticle(referenceState, j)
-
-        apparentVolume = mj / rhoj if not useVolume else referenceVolumes[j]
-
-        # gradw_ij = computeKernelGradientCRK(
-        #     xi, xj, 
-        #     hi, hj,
-        #     kernelProperties, domainState,
-        #     useCRK, Ai, Bi, gradAi, gradBi
-        # )
-        w_ij = computeKernelCRK(
-            xi, xj,
-            hi, hj,
-            kernelProperties, domainState,
-            useCRK, Ai, Bi
-        )
-
-        if w_ij > 0.0:
-            out += freeSurfaceMask[j]
-
-    return out
+if BACKEND == "warp":
+    from ._warp_dilate import _DILATE_SURFACE_MASK
+    from warp import int32 as _hostInt, bool as _hostBool
+else:
+    scalar_t = float
+    _hostInt, _hostBool = int, bool
+    from .native.nt_surface import declaration
+    _DILATE_SURFACE_MASK = declaration(2, (ExtraSpec("freeSurfaceMask", ExtraKind.TENSOR),))
 
 
-
-@wp.func
-def dilateSurfaceMask_Func_Adjacency(
-    i : wp.int32, dim: wp.int32, lane: wp.int32, lanes: wp.int32, 
-
-    queryState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-    referenceState: Any, # particleDataSoA with the exact type based on the dimensionality, e.g., particleDataSoA_2 for 2D, particleDataSoA_3 for 3D, etc.
-    correctionData: Any, # correctionData_1 or correctionData_2 or correctionData_3, containing all the optional correction terms and their usage flags
-
-    domainState: domainData,
-    useAdjacency: wp.bool,
-    adjacencyState: adjacencyData,
-    gridState: gridData,
-    numOffsets: wp.int32,
-
-    kernelProperties: kernelState, 
-    
-    freeSurfaceMask: wp.array(dtype = scalar_t), # type: ignore
-
-    outputValue : Any, # type: ignore
-):
-    xi, hi, mi, rhoi, ki = getParticle(queryState, i)
-    if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
-        if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return zero_like_warp(outputValue)
-        
-    useGradientRenormalization, Li = getL_i(correctionData, i)
-    useGradHTerms, omega_i = getGradH_i(correctionData, i)
-    useVolume, Vi = getVolume_i(correctionData, i)
-    useCRK, Ai, Bi, gradA_i, gradB_i = getCRK_i(correctionData, i)
-    
-    out = zero_like_warp(outputValue)
-    for o in range(numOffsets):
-        # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
-        if not useAdjacency and (o % lanes) != lane:
-            continue
-        beginIndex = offset_t(0)
-        numIndices = wp.int32(0)
-        if useAdjacency:    
-            beginIndex = adjacencyState.neighborOffsets[i]
-            numIndices = adjacencyState.numNeighbors[i]
-        else:
-            gridBegin, numIndices = checkOffset(
-                i, queryState.positions, gridState.numCells, gridState.D, 
-                o, gridState.cellOffsets, gridState.hashTable, gridState.cellTable,
-                domainState.periodicity, gridState.qMin, gridState.qMax, gridState.hCell
-            )
-            beginIndex = offset_t(gridBegin)
-            if beginIndex < 0:
-                continue
-        
-        beginIndex, numIndices = laneSlice(beginIndex, numIndices, lane, lanes, useAdjacency)
-        out += dilateSurfaceMask_Func_i(
-            i, dim, 
-            xi, hi, mi, rhoi,
-            referenceState, domainState,
-            kernelProperties,
-
-            beginIndex, numIndices, adjacencyState.neighborList if useAdjacency else gridState.sortIndex,
-            ki, referenceState.kinds,
-
-            useGradientRenormalization, Li,
-            useGradHTerms, omega_i, correctionData.referenceOmegas,
-            useVolume, Vi , correctionData.referenceVolumes,
-            useCRK, Ai, Bi, gradA_i, gradB_i,
-
-
-            outputValue,
-
-            # Viscosity function parameters
-            freeSurfaceMask
-        )
-    return out
-
-
-
-@wp.kernel
-def dilateSurfaceMask_Kernel(
-    queryState: Any,
-    referenceState: Any,
-    domainState: domainData,
-
-    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
-    correctionData: Any,
-    
-    kernelProperties: kernelState,
-    # Do not change the parameters above
-    freeSurfaceMask: wp.array(dtype = scalar_t), # type: ignore
-    # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = scalar_t) # type: ignore
-):                                                                                    
-    i = wp.tid()
-    numParticles = queryState.positions.shape[0]
-    if i >= numParticles:
-        return
-
-    outputValues[i] = dilateSurfaceMask_Func_Adjacency(
-        i, domainState.dim, 0, 1, 
-        queryState, referenceState, correctionData, domainState,
-        useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
-        kernelProperties,  #queryKinds, referenceKinds,
-        # The parameters above are default parameters and shold not be changed
-        freeSurfaceMask,
-
-        zero_like_warp(outputValues)
-    )
-
-
-@wp.kernel
-def dilateSurfaceMask_KernelTiled(
-    queryState: Any,
-    referenceState: Any,
-    domainState: domainData,
-
-    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
-    correctionData: Any,
-    
-    kernelProperties: kernelState,
-    # Do not change the parameters above
-    freeSurfaceMask: wp.array(dtype = scalar_t), # type: ignore
-    # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = scalar_t) # type: ignore
-):
-    # Multi-lane variant of dilateSurfaceMask_Kernel (warpSPHCore autograd/lanes.py):
-    # launched dim=[N, lanes]; each lane walks a slice of i's neighbours.
-
-    i, lane = wp.tid()
-    partial = dilateSurfaceMask_Func_Adjacency(
-        i, domainState.dim, lane, wp.block_dim(),
-        queryState, referenceState, correctionData, domainState,
-        useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
-        kernelProperties,
-        freeSurfaceMask,
-        zero_like_warp(outputValues)
-    )
-    total = laneSum(partial)
-    if lane == 0:
-        outputValues[i] = total
-
-
-def _dilateSurfaceMaskDtype(ctx, extras):
-    return castTorchToWarpAsBuiltins(ctx.query.densities).dtype
-
-
-_DILATE_SURFACE_MASK = OperatorSpec(
-    kernel=dilateSurfaceMask_Kernel,
-    tiledKernel=dilateSurfaceMask_KernelTiled,
-    outputs=(OutputSpec(dtype=_dilateSurfaceMaskDtype, shape=ShapeOf.QUERY),),
-    extras=(ExtraSpec("freeSurfaceMask", ExtraKind.TENSOR),),
-)
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from . import _warp_dilate
+    return getattr(_warp_dilate, name)
 
 
 def dilateSurfaceMaskWarp(

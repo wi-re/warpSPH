@@ -22,7 +22,11 @@ real error for anything else. The one genuine difference is ACSPH's
 import warnings
 import torch
 from ..configurations import *
-from ..systems import *
+from warpSPHCore._backend import BACKEND
+if BACKEND == "warp":
+    from ..systems import *
+else:
+    from ..systems.weaklyCompressible import WeaklyCompressibleState
 from ..rigidBody import *
 from ..regions import *
 from ..systems.identity import initialMaterialIDs, particleBodyIDs
@@ -161,8 +165,22 @@ from ..systems.incompressible import *
 #: Every state class `initializeState` knows how to build. They share a field
 #: layout by design (`systems/artificialCompressible.py` says so explicitly),
 #: which is what lets one construction serve all three.
-_SUPPORTED_STATES = (WeaklyCompressibleState, IncompressibleState, DFSPHState,
-                     ArtificialCompressibleState)
+_SUPPORTED_STATES = (WeaklyCompressibleState, IncompressibleState, DFSPHState)
+if BACKEND == 'warp':
+    _SUPPORTED_STATES += (ArtificialCompressibleState,)
+
+
+def _optionalArtificialState():
+    # Selected scheme owners load their own state; shared initialization must
+    # not import the deferred system merely to test an unrelated state's type.
+    import sys
+    owner = sys.modules.get(__package__.split('.')[0] + '.systems.artificialCompressible')
+    return getattr(owner, 'ArtificialCompressibleState', None)
+
+
+def _supportedStates():
+    optional = _optionalArtificialState()
+    return _SUPPORTED_STATES + ((optional,) if optional is not None and optional not in _SUPPORTED_STATES else ())
 
 
 def _defaultPressures(SimulationState, region, positions):
@@ -170,16 +188,16 @@ def _defaultPressures(SimulationState, region, positions):
     legal value there the way it is for the schemes that get theirs from an
     equation of state. Start it at zero -- the paper's cases all do."""
     explicit = getInitialValue(region, positions, 'pressures', None)
-    if explicit is not None or SimulationState is not ArtificialCompressibleState:
+    if explicit is not None or SimulationState is not _optionalArtificialState():
         return explicit
     return torch.zeros_like(region.particles.masses)
 
 
 def initializeState(regions, config, schemeConfig, SimulationState, verbose = True):
-    if SimulationState not in _SUPPORTED_STATES:
+    if SimulationState not in _supportedStates():
         raise ValueError(
             f"initializeState does not know how to build {SimulationState.__name__}; "
-            f"supported: {[c.__name__ for c in _SUPPORTED_STATES]}. Add it to "
+            f"supported: {[c.__name__ for c in _supportedStates()]}. Add it to "
             f"`_SUPPORTED_STATES` if it shares their field layout.")
 
     rho0 = schemeConfig.fluid.restDensity if isinstance(

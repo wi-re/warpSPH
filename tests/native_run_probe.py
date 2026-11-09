@@ -15,6 +15,8 @@ p.add_argument('--output', required=True)
 p.add_argument('--result', required=True)
 p.add_argument('--device', default='cpu')
 p.add_argument('--scheme', default='Monaghan')
+p.add_argument('--case', choices=('gresho', 'dambreak'), default='gresho')
+p.add_argument('--representation', choices=('particles', 'analytic'), default='particles')
 a = p.parse_args()
 if os.environ.get('WARPSPHCORE_BACKEND', 'warp') == 'native':
     class NoWarp(importlib.abc.MetaPathFinder):
@@ -36,10 +38,15 @@ bootstrap(precision=os.environ.get('warpSPHCore_PRECISION', 'float32'))
 import h5py
 import torch
 from warpSPH.runner import run
-from warpSPH.cases.compressible.greshoVortex import greshoVortexCase
+if a.case == 'gresho':
+    from warpSPH.cases.compressible.greshoVortex import greshoVortexCase as case
+    case_options = dict(nx=12)
+else:
+    from warpSPH.cases.freeSurface.dambreak import dambreakCase as case
+    case_options = dict(nx=8, tLimit=.002, params=dict(wallRepresentation=a.representation))
 
 torch.manual_seed(5871)
-result = run(greshoVortexCase, device=a.device, scheme=a.scheme, nx=12, nSteps=3,
+result = run(case, device=a.device, scheme=a.scheme, nSteps=3, **case_options,
     maxDt=.0001, neighborBackend='native', execution='eager', plot=False,
     video=False, store=True, storeMode='trajectory', exportInterval=1e-5,
     storeInterval=1, exportRoot=a.output, show=False, quiet=True, progress=True,
@@ -56,14 +63,19 @@ if a.scheme in ('MFM', 'MFV'):
 fields += tuple(name for name in optional if isinstance(getattr(state, name, None), torch.Tensor))
 values = {name: getattr(state, name).detach().cpu().clone() for name in fields}
 assert all(value.isfinite().all() for value in values.values())
-assert (values['densities'] > 0).all() and (values['supports'] > 0).all()
+fluid = values['kinds'] == 0
+assert fluid.any()
+assert (values['densities'][fluid] > 0).all() and (values['supports'][fluid] > 0).all()
 with h5py.File(result.exportPath + '/trajectory.h5', 'r') as f:
     assert len(f['times']) == 3
     last = f['times'][sorted(f['times'])[-1]][()].item()
     assert last == float(result.state.t)
-energy = result.series('totalEnergy')
-assert abs(energy[-1] - energy[0]) <= 4e-5 * abs(energy[0])
-values.update(t=float(result.state.t), totalEnergy=energy.tolist())
+energy_name = 'totalEnergy' if a.case == 'gresho' else 'kineticEnergy'
+energy = result.series(energy_name)
+assert torch.as_tensor(energy).isfinite().all()
+if a.case == 'gresho':
+    assert abs(energy[-1] - energy[0]) <= 4e-5 * abs(energy[0])
+values.update(t=float(result.state.t), **{energy_name: energy.tolist()})
 torch.save(values, a.result)
 if os.environ.get('WARPSPHCORE_BACKEND') == 'native':
     assert not any(name.split('.')[0] == 'warp' for name in sys.modules)

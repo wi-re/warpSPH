@@ -48,5 +48,12 @@ def _gravity(ctx,e):
 def native_spec(original,mode=0):
     extras=tuple(replace(e,rowRole=RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
     if not any(e.name=='rowStart' for e in extras):extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_wall,_rate,_force,_diagonal,_contact,_gravity)[mode]),tiledKernel=None,
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,(_launch,_wall,_rate,_force,_diagonal,_contact,_gravity)[mode]),tiledKernel=None,
         outputs=(output(lambda ctx,e:(ctx.domain.dim,)) if mode in (0,1,3,6) else output(),),extras=extras,rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    handler = (_launch, _wall, _rate, _force, _diagonal, _contact, _gravity)[mode]
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.projection.'+str(mode), handler),
+        outputs=(), extras=extras, rowChunked=True), mode)

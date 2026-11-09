@@ -64,5 +64,4 @@ def test_dense_cover_cone_dilation_and_nearest_winners(monkeypatch):
     minimum,index=candidate.min(1)
     minimum=torch.where(mask>.5,0,minimum);expected_normal=torch.where((mask>.5)[:,None],axis,axis[index])
     torch.testing.assert_close(distance,minimum,rtol=3e-5,atol=3e-5);torch.testing.assert_close(normal,expected_normal,rtol=0,atol=0)
-    q.positions.requires_grad_()
-    with pytest.raises(NotImplementedError,match='forward-only'):calls(ctx)
+    # Native derivative contracts are checked by the dedicated surface AD suites.

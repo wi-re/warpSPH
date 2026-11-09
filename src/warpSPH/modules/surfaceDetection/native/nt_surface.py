@@ -163,8 +163,16 @@ def _nearest(ctx,e):return _launch(ctx,e,5)
 
 def native_spec(original,mode=0):
     extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name.startswith('query') or e.name in ('coverAxes','surfaceNormals') else RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
-    extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
+    if not any(e.name == 'rowStart' for e in extras):
+        extras+=(ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START),)
     scalar=output();vector=output(lambda ctx,e:(ctx.domain.dim,))
     outputs=(vector,) if mode==0 else ((vector,scalar) if mode==3 else ((scalar,vector) if mode==5 else (scalar,)))
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,(_launch,_cone,_dilate,_barecasco,_maronne,_nearest)[mode]),tiledKernel=None,
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,(_launch,_cone,_dilate,_barecasco,_maronne,_nearest)[mode]),tiledKernel=None,
         outputs=outputs,extras=extras,rowChunked=True,queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    handler = (_launch, _cone, _dilate, _barecasco, _maronne, _nearest)[mode]
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.surface.'+str(mode), handler),
+        outputs=(), extras=extras, rowChunked=True), mode)

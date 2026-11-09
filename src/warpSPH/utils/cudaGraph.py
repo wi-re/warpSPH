@@ -244,11 +244,9 @@ class GraphedStateFunction:
     # ---------------------------------------------------------------- capture
     def _capture(self, system, args, kwargs) -> Optional[_Entry]:
         import time
-        import warp as wp
         t0 = time.perf_counter()
         try:
             stream = self._sideStream()
-            wstream = wp.stream_from_torch(stream)
             torch.cuda.synchronize()
 
             # warm-up (eager, on the capture stream) before the FIRST capture
@@ -257,7 +255,7 @@ class GraphedStateFunction:
             # (a rebuilt Verlet list -- every ~17 steps once a dam break is
             # violent) find all of that already in place.
             if not self._warm:
-                with torch.cuda.stream(stream), wp.ScopedStream(wstream, sync_enter=False, sync_exit=False):
+                with torch.cuda.stream(stream), _runtimeStream(stream):
                     self.fn(_cloneState(system), *args, **kwargs)
                 torch.cuda.synchronize()
                 self._warm = True
@@ -267,7 +265,7 @@ class GraphedStateFunction:
             graph = torch.cuda.CUDAGraph()
             with _captureGuard(), \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    wp.ScopedStream(wstream, sync_enter=False, sync_exit=False):
+                    _runtimeStream(stream):
                 update, _, _ = self.fn(staticSys, *args, **kwargs)
             torch.cuda.synchronize()
         except Exception as e:  # noqa: BLE001 -- any capture failure -> eager
@@ -370,16 +368,14 @@ class GraphedTensorFunction:
                       stacklevel=3)
 
     def _capture(self, inputs) -> bool:
-        import warp as wp
         try:
             stream = torch.cuda.Stream()
-            wstream = wp.stream_from_torch(stream)
             torch.cuda.synchronize()
             self.staticIn = [t.clone() for t in inputs]
             graph = torch.cuda.CUDAGraph()
             with _captureGuard(), \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    wp.ScopedStream(wstream, sync_enter=False, sync_exit=False):
+                    _runtimeStream(stream):
                 out = self.fn(*self.staticIn)
             torch.cuda.synchronize()
         except Exception as e:  # noqa: BLE001 -- any capture failure -> eager
@@ -413,6 +409,18 @@ class GraphedTensorFunction:
 
 
 @contextlib.contextmanager
+def _runtimeStream(stream):
+    """Enter optional Warp interop only for the selected Warp host runtime."""
+    from warpSPHCore._backend import BACKEND
+    if BACKEND == 'native':
+        yield
+        return
+    import warp as wp
+    with wp.ScopedStream(wp.stream_from_torch(stream), sync_enter=False, sync_exit=False):
+        yield
+
+
+@contextlib.contextmanager
 def forkedStream(scratch: Dict[str, Any], key: str, device=None):
     """Run the body on a stream of its own (created once, kept in `scratch`
     under `key`), ordered after everything already queued on the current
@@ -422,14 +430,13 @@ def forkedStream(scratch: Dict[str, Any], key: str, device=None):
     if device is not None and torch.device(device).type != 'cuda' or not torch.cuda.is_available():
         yield
         return
-    import warp as wp
     current = torch.cuda.current_stream(device)
     stream = scratch.get(key)
     if stream is None:
         stream = scratch[key] = torch.cuda.Stream(device=current.device, priority=current.priority)
     stream.wait_stream(current)
     with torch.cuda.stream(stream), \
-            wp.ScopedStream(wp.stream_from_torch(stream), sync_enter=False, sync_exit=False):
+            _runtimeStream(stream):
         yield
     current.wait_stream(stream)
 
@@ -727,7 +734,6 @@ class GraphedIntegratorStep:
 
     def _capture(self, state, dt, config, schemeConfig) -> bool:
         import time
-        import warp as wp
         from warpSPHCore import deferVerletChecks
         from warpSPHIntegrators.state import deferHostTime
         from .stepDecisions import collectStepDecisions
@@ -737,7 +743,6 @@ class GraphedIntegratorStep:
         staticDt = dt.detach().clone()
         prevDt = config.dt
         stream = torch.cuda.Stream()
-        wstream = wp.stream_from_torch(stream)
         graph = torch.cuda.CUDAGraph()
         try:
             torch.cuda.synchronize()
@@ -745,7 +750,7 @@ class GraphedIntegratorStep:
             _OUTER_CAPTURE[0] = True
             with _captureGuard(), deferHostTime(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE), \
-                    wp.ScopedStream(wstream, sync_enter=False, sync_exit=False):
+                    _runtimeStream(stream):
                 result = self._eager(staticSys, staticDt, config, schemeConfig, False)
                 if self.afterStep is not None:self.afterStep(result.state,config)
                 flag = (torch.stack([f.reshape(()) for f in flags]).any() if flags

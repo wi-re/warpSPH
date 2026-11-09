@@ -89,5 +89,12 @@ def _pressure(ctx,e):
 def native_spec(original,mode):
     functions=(_density,_velocity,_pressure)
     out=output() if mode==0 else output(lambda ctx,e:(ctx.domain.dim,))
-    return replace(original,kernel=Kernel('frontend.native.'+original.kernel.key,functions[mode]),
+    return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,functions[mode]),
                    tiledKernel=None,outputs=(out,),queryOnlyCRK=True)
+
+
+def declaration(mode, extras):
+    from warpSPHCore.autograd import OperatorSpec
+    functions = (_density, _velocity, _pressure)
+    return native_spec(OperatorSpec(kernel=Kernel('frontend.native.delta.'+str(mode), functions[mode]),
+        outputs=(), extras=extras, rowChunked=True), mode)
