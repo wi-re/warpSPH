@@ -37,6 +37,9 @@ from ..riemann import riemannStarState
 from .chunked import centredQueryRole,godunovInputs
 from warpSPHCore.radiusSearch import ChunkedAdjacency
 
+from warpSPHCore.kernels.properties import resolveNormalization
+from ._warp_gsph_precise import _pair as _precise_pair,Vec9f,Vec9d,keep_scalar,keep_vector,Vec1d
+
 __all__ = ['computeGodunovWarp']
 
 
@@ -110,6 +113,10 @@ def godunov_Func_i(
 ):
     acc = zero_like_warp(accelValue)
     work = workValue
+    if wp.static(scalar_t==wp.float32 and len(xi)==1):
+        query=Vec9f(hi,rhoi,vel_i[0],P_i,J_i[0,0],G_i[0,0],G_i[1,0],vEnergy_i[0],scalar_t(0))
+        queryWide=Vec9d(query)
+        xiWide=wp.float64(xi[0])
     for neighborIndex in range(numIndices):
         jj = beginIndex + offset_t(neighborIndex)
         j = wp.int32(offsetArray[jj])
@@ -135,8 +142,35 @@ def godunov_Func_i(
         gradWi = sphKernelGradient(xi, xj, hi, hi, kernelProperties, domainState)
         gradWj = sphKernelGradient(xi, xj, hj, hj, kernelProperties, domainState)
         F = gradWi / (rhoi * rhoi) + gradWj / (rhoj * rhoj)
-        acc -= mj * pStar * F
-        work -= mj * pStar * (uStar - wp.dot(vEnergy_i, n)) * wp.dot(n, F)
+        pair_acc=-mj*pStar*F
+        pair_work=-mj*pStar*(uStar-wp.dot(vEnergy_i,n))*wp.dot(n,F)
+        if wp.static(scalar_t==wp.float32 and len(xi)==1):
+            if kernelProperties.kernelFunction==35 or kernelProperties.kernelFunction==40:
+                jv=scalar_t(0);gr=scalar_t(0);gp=scalar_t(0)
+                if order>=2:
+                    jv=referenceVelocityTensor[j][0,0]
+                    if params.riemannReconstruction:
+                        gr=referenceStateGradients[j][0,0];gp=referenceStateGradients[j][1,0]
+                reference=Vec9f(hj,rhoj,vel_j[0],P_j,jv,gr,gp,scalar_t(0),mj)
+                dx=xiWide-wp.float64(xj[0])
+                regular=r>scalar_t(1e-7) and hi>scalar_t(1e-10) and hj>scalar_t(1e-10) and rhoi>scalar_t(1e-10) and rhoj>scalar_t(1e-10) and P_i>scalar_t(1e-10) and P_j>scalar_t(1e-10)
+                if domainState.periodicity[0]:
+                    winding=wp.round((xi[0]-xj[0]-x_ij[0])/(domainState.domainMax[0]-domainState.domainMin[0]))
+                    regular=regular and wp.isfinite(winding) and wp.abs(winding)<=scalar_t(16777216)
+                    dx+=wp.float64(winding)*(wp.float64(domainState.domainMin[0])-wp.float64(domainState.domainMax[0]))
+                if regular:
+                    norm=resolveNormalization(kernelProperties)
+                    ca,cw,cc,ce=_precise_pair(query,reference,x_ij[0],gamma,params,order,kernelProperties.kernelFunction,norm,False)
+                    sa,sw,sc,se=_precise_pair(queryWide,Vec9d(reference),dx,wp.float64(gamma),params,order,kernelProperties.kernelFunction,wp.float64(norm),True)
+                    regular=wp.isfinite(ca) and wp.isfinite(cw) and wp.isfinite(sa) and wp.isfinite(sw) and wp.isfinite(pair_acc[0]) and wp.isfinite(pair_work)
+                    regular=regular and cc[0]==sc[0] and cc[3]==sc[3]
+                    regular=regular and ((cc[1]^sc[1])&~(ce[2]&se[2]))==0 and ((cc[2]^sc[2])&~(ce[3]&se[3]))==0
+                    for c in range(2):regular=regular and ce[c]==se[c]
+                    if regular:
+                        pair_acc=keep_vector(pair_acc,Vec1d(sa))
+                        pair_work=keep_scalar(pair_work,sw)
+        acc+=pair_acc
+        work+=pair_work
     return acc, work
 
 

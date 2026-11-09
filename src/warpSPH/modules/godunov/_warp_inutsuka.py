@@ -208,6 +208,10 @@ def inutsuka_Func_Adjacency(
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
             return acc, work
     hGi = queryGaussianH[i]
+    if wp.static(scalar_t == wp.float32):
+        # Query width is shared by every pair in this row. Accumulate its
+        # shadow cotangent before converting back to the input precision.
+        hGiWide = wp.float64(hGi)
     vel_i = queryVelocities[i]
     # Riemann and energy velocities use particle i's sampled rest frame.
     vEnergy_i = zero_like_warp(queryVelocities[i])
@@ -338,7 +342,7 @@ def inutsuka_Func_Adjacency(
                     ca, cw, cc = _checked_pair(x_ij, hi, rhoi, rhoj, hGi, hGj, mj, P_i, P_j,
                         vel_i, vel_j, gradRho_i, referenceGradRho[j], J_i, referenceVelocityTensor[j], G_i, referenceStateGradients[j], queryAccelerations[i],
                         halfDt, gamma, params, order, cubic and params.cubicVolume)
-                    sa, sw, sc = _checked_pair(dx, wp.float64(hi), wp.float64(rhoi), wp.float64(rhoj), wp.float64(hGi), wp.float64(hGj), wp.float64(mj), wp.float64(P_i), wp.float64(P_j),
+                    sa, sw, sc = _checked_pair(dx, wp.float64(hi), wp.float64(rhoi), wp.float64(rhoj), hGiWide, wp.float64(hGj), wp.float64(mj), wp.float64(P_i), wp.float64(P_j),
                         wide(vel_i), wide(vel_j), wide(gradRho_i), wide(referenceGradRho[j]), J_i, referenceVelocityTensor[j], G_i, referenceStateGradients[j], wide(queryAccelerations[i]),
                         wp.float64(halfDt), wp.float64(gamma), params, order, cubic and params.cubicVolume)
                     regular = wp.isfinite(sw) and wp.isfinite(cw)

@@ -7,13 +7,16 @@ from dataclasses import replace
 import math
 import pytest
 import torch
+import warpSPHCore as sph
 from test_nativeInutsukaAD import case, bars
 from _liu_contract import close
 
 
-def equation(values, ctx, order=1, limiter=1, clamp=True, single=None):
+def equation(values, ctx, order=1, limiter=1, clamp=True, single=None, cubic=False, solver=1, shock=.5):
     v = values
     nquery, dim = v[0].shape
+    rounded=lambda z:float(torch.tensor(z,dtype=sph.get_torch_precision()))
+    gamma,dt=map(rounded,(1.4,.01))
     acceleration, work = [], []
     for i in range(nquery):
         force = torch.zeros_like(v[0][i])
@@ -31,8 +34,18 @@ def equation(values, ctx, order=1, limiter=1, clamp=True, single=None):
             vi, vj = 1 / v[6][i], 1 / v[7][j]
             mean, slope = (vi + vj) / 2, (vi - vj) / r
             def moment(h):
-                volume = mean.square() + slope.square() * h.square() / 4
-                interface = h.square() * mean * slope / (2 * volume)
+                di=-(normal*v[34][i]).sum()*vi.square()
+                dj=-(normal*v[35][j]).sum()*vj.square()
+                if cubic and bool((di*dj>=0).detach()):
+                    a=(-2*(vi-vj)+(di+dj)*r)/r**3
+                    b=(di-dj)/(2*r)
+                    c=(1.5*(vi-vj)-.25*(di+dj)*r)/r
+                    d=.5*(vi+vj)-.125*(di-dj)*r
+                    volume=d*d+h*h/4*(2*b*d+c*c)+3*h**4/16*(2*a*c+b*b)+15*h**6/64*a*a
+                    interface=(15*h**6/32*a*b+3*h**4/8*(a*d+b*c)+h*h/2*c*d)/volume
+                else:
+                    volume = mean.square() + slope.square() * h.square() / 4
+                    interface = h.square() * mean * slope / (2 * volume)
                 kernel = v[5][j] * (2 * math.pi * h.square()) ** (-dim / 2) * torch.exp(-r.square() / (2 * h.square())) * volume / h
                 return kernel, interface
             ki, si = moment(hi)
@@ -47,7 +60,7 @@ def equation(values, ctx, order=1, limiter=1, clamp=True, single=None):
             def states(qi, qj, di, dj):
                 def limited(delta):
                     diff = qi - qj
-                    if limiter == 3:
+                    if limiter in (0,3):
                         return delta
                     if not bool((diff * delta > 0).detach()):
                         return delta * 0
@@ -63,13 +76,18 @@ def equation(values, ctx, order=1, limiter=1, clamp=True, single=None):
                 ur, ul = states(ui, uj, (normal * (v[29][i] @ dx)).sum(), (normal * (v[30][j] @ dx)).sum())
                 rr, rl = states(rr, rl, (v[31][i, 0] * dx).sum(), (v[32][j, 0] * dx).sum())
                 pr, pl = states(pr, pl, (v[31][i, 1] * dx).sum(), (v[32][j, 1] * dx).sum())
-                if bool((.5 * uj > torch.minimum((1.4 * v[27][i] / v[6][i]).sqrt(), (1.4 * v[28][j] / v[7][j]).sqrt())).detach()):
+                if bool((shock * uj > torch.minimum((gamma * v[27][i] / v[6][i]).sqrt(), (gamma * v[28][j] / v[7][j]).sqrt())).detach()):
                     ur, ul, rr, rl, pr, pl = ui, uj, v[6][i], v[7][j], v[27][i], v[28][j]
-            impedance = (rl + rr) * ((1.4 * pl / rl).sqrt() + (1.4 * pr / rr).sqrt()) / 4
-            pressure = ((pl + pr) / 2 + impedance * (ul - ur) / 2).clamp_min(0)
-            speed = (ul + ur) / 2 + (pl - pr) / (2 * impedance)
+            if solver==0:
+                zl,zr=(gamma*pl*rl).sqrt(),(gamma*pr*rr).sqrt()
+                pressure=((zr*pl+zl*pr+zl*zr*(ul-ur))/(zl+zr)).clamp_min(0)
+                speed=(zl*ul+zr*ur+pl-pr)/(zl+zr)
+            else:
+                impedance = (rl + rr) * ((gamma * pl / rl).sqrt() + (gamma * pr / rr).sqrt()) / 4
+                pressure = ((pl + pr) / 2 + impedance * (ul - ur) / 2).clamp_min(0)
+                speed = (ul + ur) / 2 + (pl - pr) / (2 * impedance)
             force = force + pressure * (ki * dx / hi + kj * dx / hj)
-            energy = energy + pressure * (speed - .01 * (v[33][i] * normal).sum()) * (ki * r / hi + kj * r / hj)
+            energy = energy + pressure * (speed - dt * (v[33][i] * normal).sum()) * (ki * r / hi + kj * r / hj)
         acceleration.append(force)
         work.append(energy)
     return torch.stack(acceleration), torch.stack(work)
@@ -151,3 +169,20 @@ def test_godunov_delayed_vjp_keeps_forward_parameter_choices(backend):
     expected = bars(control, v, seed)
     for actual, reference in zip(delayed, expected):
         close(actual, reference)
+
+
+@pytest.mark.parametrize('backend',['native','warp'])
+def test_rarefaction_query_width_against_independent_cubic_acoustic(backend):
+    ctx,p,v,run=case(1,solver=0,limiter=1)
+    with torch.no_grad():
+        v[25].copy_(v[0]*20)
+        v[26].copy_(v[1]*20)
+    p.shockSwitchC=0
+    exact=tuple(x.detach().double().requires_grad_() for x in v)
+    for weighted in (False,True):
+        out=run(v,backend=backend)
+        ref=equation(exact,ctx,order=2,limiter=1,cubic=True,solver=0,shock=0)
+        seed=tuple(x.detach().sin()*.1+.2 if weighted else torch.ones_like(x) for x in out)
+        actual=bars(out,v,seed)[10]
+        expected=bars(ref,exact,tuple(x.double() for x in seed))[10]
+        close(actual,expected.to(actual))

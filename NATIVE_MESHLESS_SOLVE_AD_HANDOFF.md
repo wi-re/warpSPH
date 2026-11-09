@@ -92,3 +92,227 @@ CPU increment, using separate evidence and caches. Audit actual public MFM/MFV
 execution first; then geometry/reconstruction/flux/rates/temporal AD, then solve
 residual/transpose actions, convergence/nullspace/history and ACSPH reuse.
 No merge or push. Original main checkouts/Focus/boundaries remain unchanged.
+
+## Active working checkpoint — supersedes prior NEXT text
+
+Original checkouts/main refs remain excluded. Worktrees are the managed paired
+`native-meshless-solve-ad` / `native-meshless-solve-ad-core` paths above. Branches
+remain `codex/native-meshless-solve-ad`, frontend e971849e and Core 45fb9e8 before
+these uncommitted refinements. Do not merge/push. Use nbstripout clean=cat.
+
+A1 CPU refinement: preserve literal primal, certify wide local branches, now
+accumulate FP32 Inutsuka cotangents in double, coalesce actual Tensor-identity
+aliases before final rounding (native gradient_cast.h). Capture alias labels in
+forward, not reconstructed saved-Tensor Python identities. Warp query Gaussian
+width shadow is hoisted outside the neighbor loop. Wide scalar parameters use
+identical FP32-rounded gamma/dt/shock. Independent cubic/acoustic rarefaction
+regressions added; all 11 independent Inutsuka CPU tests pass.
+
+New CUDA evidence: `/tmp/native-ad-a1-accum-cuda-float32-r2.*`: 314 pass/9 skip;
+float64-r2: 323 pass. Includes changed-input capture and independent rarefaction
+width products. Focused GPU library accum-cache-gpu-r1 SHA256
+9c14a9184ef97decc695316814d5e02d11027f4f584c422e9d30ba884ed19358.
+The earlier r1 CUDA test preflight had a wrong cwd and ran no tests; not evidence.
+
+Two other inherited CUDA FP32 Godunov failures were proven on original baseline:
+HOCT4 position bar and viscosity JVP/VJP consistency. Independent 1D equations
+expose first inaccurate differentials: viscosity q*f''+2*f' cancels singular
+terms; Hessian B subtracts nearly equal 1/r terms. Paired Core native/Warp now
+use 6q(1-q) for 1D viscosity mixed support derivative and a factored equivalent
+regularized 1D FP32 Hessian B. Singular/near-origin convention is retained.
+CPU changed owners + independent equations: FP32 544 pass/27 skip, FP64 559
+pass/12 skip, zero failures (`native-ad-a1-kernel-cpu-*-r1`). Frozen A1 source:
+/tmp/native-ad-a1-kernel-source-r1. GPU queue **currently active**:
+/tmp/native-ad-a1-kernel-gpu-queue-r1.log (session 21176). It owns/waits on the
+shared GPU lock; do not start parallel GPU work. It finished Inutsuka both
+precisions and is building/testing Godunov both precisions. Latest full gates,
+current-source provenance, overhead and new receipt still required before A1
+final qualification/commit. Initial a1-cpu-r1 receipt remains immutable.
+
+A2 implementation is CPU-active after qualified A1 CPU increment. Actual native
+moments, gradients, selected-extrema limiter and full material-aware pair flux
+have VJP/JVP in Core. Literal primal passes retained. Bounded traces do not grow
+with neighborhood size. Geometry includes continuous x/h/domain/volume/inverse/
+condition dependencies; membership, extrema, floors, fallback/retry choices are
+frozen selected branches. Supported smooth kernels: Wendland2/4/6, Cubic,
+Quintic, B7. Initial public scope: full-rank single-population CSR, closure none;
+projected/distributed/chunked geometry and automatic timestep AD remain explicit
+forward-only. Native scalar math dispatch allows reuse of the same Riemann,
+reconstruction and conserved-flux algebra, including material gamma/device dt.
+
+Core CPU tests: 72 pass in `/tmp/native-ad-a2-flux-cpu-r2.*` (both precisions,
+1D/2D/3D, MFM/MFV, orders1/2; independent Torch and numerical products,
+conservation, geometry/limiter lifetimes). Independent Torch interfacePairs trusts
+CSR membership; test CSR must be radius-valid. Overwide CSR changed only Torch
+limiter membership in initial 3D controls; native re-admits by radius. Correct
+fixture has actual frozen membership, no tolerance edits.
+
+Frontend permits native rates in that scope and composes existing pointwise
+Torch EOS products/diagnostics. New test_nativeMeshlessAD.py runs actual
+prepareStage and package-owned advance for two-step Hancock/SSPRK/KDK, both
+MFM/MFV, material coefficients and device timestep. CPU FP32 first fixture10
+passed; FP64 fixture refinement (distinct sound speeds avoids max-wave ties in
+central differences) is running `/tmp/native-ad-a2-frontend-cpu64-r2.*`. Re-run
+final FP32 after that fixture edit. Frozen ties need selected-branch products,
+not central differences crossing branches.
+
+Complete fresh Core CPU library now built at
+/tmp/native-ad-a2-full-cache-cpu-r2/warpsph_native_stable_cpu/warpsph_native_stable_cpu.so;
+source hash manifest /tmp/native-ad-a2-full-cpu-sources-r2.json. Complete-library
+owner checks, import/launch/real installed gates, graph where supported, baseline
+primal comparisons, runtime/memory, docs and commits remain for A2. Earlier
+geometry-only source import and launch rejection each passed39 tests; they do
+not qualify new limiter/flux/frontend scope. Focused product cache is currently
+/tmp/native-ad-a2-cache-cpu-r1, full sources in paired Core worktree. Do not
+silently substitute old complete Core (it has no meshless_products).
+
+A3/A4 have not begun. Next after A2 qualification: inspect linalg/operator/
+nullspace and frontend real projection solve; generic residual/JVP/VJP/transpose
+foundation with convergence contracts; then coupled/trajectory/history cases and
+ACSPH dualTime feasibility. No production ACSPH or boundaries changes made.
+
+## Latest checkpoint — qualified CPU refinement; full CUDA build active
+
+This section supersedes the previous active checkpoint. No merge/push or main
+checkout edits. Branch HEADs are still frontend e971849e / Core45fb9e8; new work
+is not yet committed. Focus line unchanged. Original boundaries remains clean
+5ac7bf1; integrators dependency is clean33df9b9. No boundaries worktree needed.
+
+A1 focused CUDA is now passing both precisions:
+- Inutsuka314 pass/9 skip FP32 and323 pass FP64 in
+  /tmp/native-ad-a1-accum-cuda-{float32,float64}-r2.*.
+- Godunov incl new independent/exact-contact regressions: see
+  /tmp/native-ad-a1-gsph-wide-cuda-{float32,float64}-r2.*; queue r2 reports both0.
+  Source snapshot /tmp/native-ad-a1-gsph-wide-source-r2, cache
+  /tmp/native-ad-a1-gsph-wide-cache-gpu-r2 (Godunov-only library).
+
+Remaining viscosity diagnosis is resolved. Exact rounded CUDA pair1<->3 density
+reconstructions hit FP32 clamp endpoints although the double equation lies
+inside. Strict certificates correctly rejected wide replay, retaining inaccurate
+conditioned traces; JVP/VJP compilers also reconstructed different rounded
+contacts. New bounded convention allows ONLY scoped reconstruction clamps to
+resolve an exact FP32 contact by the wider equation if within4*eps32 relative to
+its endpoint. Other limiter/floor/solver/cutoff decisions must match. Genuine
+exact contacts keep the original right-operand tie. Literal primal is untouched.
+Guard records in nt_inutsuka_guard.h default to strict; Inutsuka does not opt in.
+New captured-input regression fails both pre-repair pullbacks (2fail/2 exact-tie
+controls pass). Details/logs: /tmp/native-ad-a1-gsph-cuda-diagnostic-r1.log and
+...rounded-case-r1.pt, /tmp/native-ad-a1-contacts-before-cpu32-r1.*.
+The all-kernel weighted test removes the exact translation null direction and
+uses double dot reductions, with original tolerances. Its prior FP32 reduction
+failed even rounded independent gradients. No native value was tuned to Warp.
+
+Native Float32 Godunov/Inutsuka work cotangents are double, true Function-input
+identity aliases combined before final Float32 cast. Alias labels are captured
+at forward. Source helpers: frontend native/csrc/gradient_cast.h. Godunov only
+1D HOCT4/viscosity local traces widen; remaining paths retain literal local AD.
+Native optional kernel_derivatives regularization parameter preserves FP32 eps
+in wide traces. Core stable mixed/Hessian evaluations are now AD-only private
+helpers used by gradient.py/kernelJVP.py; public hessian.py/gradH.py forward
+function bodies were verified text-identical to Core45fb9e8. This private-helper
+refactor occurred after the full GPU snapshot; current CPU owner tests qualify
+it. Frozen GPU AD equations are identical, but run current-source GPU checks
+before final closeout if needed.
+
+A1 final current complete CPU owners pass589/27skip FP32,604/12skip FP64,
+1 redundant precision subprocess excluded. Logs/XML:
+/tmp/native-ad-a1-final-current-owners-cpu-{float32,float64}-r2.*.
+Core library /tmp/native-ad-current-full-cache-cpu-r1/warpsph_native_stable_cpu/*.so
+SHA4c6996884c88a37c9eb39bdb4857db5a480d4f8ea6c281290b5f311c94e70660.
+Frontend /tmp/native-ad-a1-final-full-cache-cpu-r2/warpsph_frontend_stable_cpu/*.so
+SHA0a12e9bd1d7d74799e5dd79b2fcfa3f27b2aff8bd6b50bedac61e6c249faae62.
+Native manifest /tmp/native-ad-a1-final-full-cpu-sources-r2.json. Core manifest
+is /tmp/native-ad-current-full-cpu-sources-r1.json. Core now differs ONLY in the
+subsequent MFM fallback AD header described below; it is not a frontend native
+dependency (verified Ninja deps in native-ad-a2-fallback-frontend-dependency-r1.json).
+All120 Godunov ordinary primal tensors per CPU precision are bitwise baseline
+identical (240 total), see native-ad-a1-gsph-primal-cpu-r1.log. Initial Inutsuka
+1152 CPU primals and270 branch controls remain separate earlier evidence.
+
+Current distinct CPU gates: /tmp/native-ad-current-cpu-gates-r1.log reports0 for
+imports/launches/installed in both precisions. Each executes19 tests: new native
+independent Inutsuka/Godunov cases plus all10 actual frontend material/time and
+2-step temporal cases. Real installed prefix:
+/tmp/native-ad-a1-a2-installed-cpu-r2/environment; fresh wheels, normal offline
+resolver/pip-check, Warp absent, all loaded package modules verified under prefix.
+Installed JIT extensions freshly built from installed sources at that prefix's
+../extensions-cpu-r1, SHAs Core811a1306... / frontendbd455bf5... in gate logs.
+Installer r1 failed a missing build-backend overlay preflight; r2 uses
+PYTHONPATH=/tmp/warpsph-build-tools for wheel building only. Installed execution
+uses python-I, no source PYTHONPATH. Root installer script only installs; actual
+installed JIT build is in /tmp/native-ad-current-owner-gate.py.
+All these gates precede the new MFM-only fallback derivative fix; requalify that
+component/source package for expanded A2. Existing a1-cpu-r1 receipt is immutable.
+New receipts, updated report, bounded final timing and commits still needed.
+
+A2 initial complete CPU scope qualified77 tests incl existing consumers, source
+import rejection77, launch rejection36 FP32/40 FP64. Frontend mixed native/Warp
+CPU consumers113pass/3skip (native-ad-a2-frontend-owners-cpu32-r3); explicit
+native actual temporal10 each precision, FP64 numerical products. Hide CUDA
+for CPU legacy fixtures (some choose CUDA whenever visible). Mixed reference
+consumers require WARPSPHCORE_BACKEND=warp; import-free uses native.
+
+A2 expanded maintained tests now133pass/4 CUDA-graph skips using the focused
+product library (native-ad-a2-expanded-cpu-r2.*). Covers all six smooth kernels,
+active face fallback, active MFV mass cap, retry-off/frame/centering/cap controls,
+active robust retry and pressure floors. The forced fallback exposed a missing
+1/h in primitive radial-g derivative: gp[0] must use f.d2/(h*r), not f.d2/r.
+Fixed only mfm/native/csrc_mfm/nt_mfm_ad_math.h. Prior complete library4c fails
+four independent forced-fallback derivatives; r1 XML preserves this evidence.
+The retry fixture now has distinct rho/P (avoids true equal-wave-speed ties) and
+velocity4*(x-.7), with assertion that retry=True differs from False. New focused
+CPU product library SHA6fd44e7956c864d75e67f3128cb37aeb82b2767752ae6da2c5b64330f90702e2.
+Fresh complete Core CPU rebuild for expanded scope is RUNNING session15395:
+/tmp/native-ad-a2-full-build-cpu-r3.log, cache /tmp/native-ad-a2-full-cache-cpu-r3,
+manifest /tmp/native-ad-a2-full-cpu-sources-r3.json. After it finishes, run full
+expanded owners with NATIVE_AD_A2_FULL=1 and NATIVE_AD_A2_CORE_CACHE set to r3.
+Native cpp/python primal is unchanged. Source/launch/installed expanded gates
+and new source consistency must use repaired header/library. Don't call4c final
+for the expanded fallback scope. GPU full snapshot below contains the old
+fallback header; its initial scope checks are valid, expanded fallback requires
+rebuilding products in a new/requalified cache after that queue releases lock.
+
+Four new Core graph tests are test_fixed_rank_prepared_geometry_and_rates_changed_input_graph:
+all native moments/gradients/limiter/flux plus Torch inverse, full continuous
+geometry, fixed-rank precondition checked with public build outside capture;
+changed positions/h/rho replay, VJP/JVP. Public geometry builder still performs
+host rank checks and is not fully capturable; the prepared qualified chain is.
+No claim yet that graph tests pass CUDA.
+
+CPU bounded MFM/MFV timings (N27,D3,Float32,full geometry+order2 rates):
+MFM primal.428ms / VJP3.683ms / JVP2.772ms;
+MFV .440/3.887/2.833ms; saved unique tensor bytes13327 each.
+Logs/JSON /tmp/native-ad-a2-timing-cpu32-r1.*; these predate the fallback fix but
+benchmark ordinary full-rank flow, unaffected by that missing factor. Need final
+CUDA memory/runtime and updated A1 temporary-buffer/cast overhead. Not a tuning
+campaign. Trace capacity3072 means Float32 trace64520 bytes / Float64101384,
+plus local fields; report actual device allocation where practical.
+
+**One GPU worker is ACTIVE (session39642)**, holds shared lock:
+/tmp/native-ad-a1-a2-full-gpu-queue-r1.log and ...full-build-gpu-r1.log.
+Frozen source /tmp/native-ad-a1-a2-full-source-gpu-r1;
+cache /tmp/native-ad-a1-a2-full-cache-gpu-r1. Core compiled in768.9s; frontend
+still compiling (ptxas rates/heating etc can take minutes). Don't stop peers or
+start concurrent GPU jobs. It builds full Core+frontend with Warp import blocked,
+then A1 complete owners and scalar snapshot CPU/CUDA tests, Core81 initial
+meshless tests incl graphs with Warp imports rejected, frontend116 consumers
+both precisions and native frontend imports10 each. Stops on failure. Current
+source differs from this snapshot by the AD-only public-forward-preserving
+private helper refactor and the MFM fallback derivative fix / expanded tests.
+Do not overwrite this snapshot, its cache/libraries or evidence. Need final
+launch/import/installed GPU gates, primal bitwise checks, source provenance and
+new receipt after fixes. Reference peer PID979363 is untouched. No status messages.
+
+A3/A4 still not begun: after A2 qualification inspect existing linalg/operators/
+nullspaces, frontend pressure solves and dualTime.py; implement generic residual
+JVP/VJP/transposes with converged-root vs finite-iteration contracts and validated
+adjoint solves, then composition/history/ACSPH feasibility. No production ACSPH,
+boundaries or performance defaults changed. Continue implementation, not inventory.
+
+A1 refined CPU receipt verified at a1-cpu-r2 (75 files,78,068,033 bytes).
+Core shared AD-only kernel-partial increment committed504e56c; layout check
+passes. Frontend A1 refinement is being committed separately from MFM source
+edits. Updated report: docs/native_godunov_meshless_ad_refinement_2026_11_09.md.
+Fresh complete Core CPU r3 finished43.7s; rerun expanded133+4skip with that
+library and update expanded source/install gates. MFM fallback changes are still
+uncommitted and are not in the already-active frozen GPU source.

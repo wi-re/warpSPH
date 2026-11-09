@@ -11,8 +11,8 @@ No performance campaign, production ACSPH behavior change, merge or push.
 | Phase | State | Gate / next action |
 |---|---|---|
 | A0 isolated baseline | Complete | Frontend 23de8c7c, Core c2b8aaf, boundaries 5ac7bf1 verified. New paired codex/native-meshless-solve-ad branches. Boundaries unchanged. |
-| A1 Godunov/Inutsuka | **CPU increment qualified; CUDA queued** | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
-| A2 actual meshless AD | Pending A1 | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
+| A1 Godunov/Inutsuka | **Refined CPU qualified; focused CUDA passes; full gates active** | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
+| A2 actual meshless AD | **CPU products qualified; expanded fallback/CUDA gates active** | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
 | A3 solve-level adjoints | Pending A2 | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
 | A4 composition / ACSPH foundation | Pending A3 | Composed steps/short trajectories; concrete DualTimeProblem integration path and isolated feasibility if practical, production behavior unchanged. |
 
@@ -103,3 +103,45 @@ receipt/finalizer changed. CUDA remains queued on the shared GPU lock. A2/A3
 remain unqualified. NEXT: finish A1 CUDA gates, then actual public meshless AD;
 independent CPU implementation may proceed while the external GPU gate waits,
 preserving the sequential capability order and separate phase evidence.
+
+### A2 execution audit — 9 November
+
+The runner uses ConservedLagrangian stage lifecycle -> prepareStage -> native
+MeshlessWarp.build -> frontend StepContext.rates -> frontend computeRates ->
+Core PreparedLauncher -> actual native moments/gradients/limiter/material-aware
+flux passes. The historical exact-delta adapter is not the production RHS.
+Pointwise ideal-gas Torch AD exists; geometry/rates controllers and prepared
+native passes explicitly reject AD. Frozen topology must retain reference
+positions, supports, domain bounds, moments/inverse, number volume and condition
+beta dependencies. Initial implementation: closure=none, single-population CSR,
+smooth periodic full-rank geometry; moments and gradients first. Chunked/distributed
+and projected closure remain explicit until their own adjoint contracts qualify.
+Native primal passes are preserved. A1 GPU worker is still externally queued.
+
+### Current refinement checkpoint — 9 November
+
+Inutsuka CUDA owners now pass314 FP32/323 FP64 including independent cubic
+rarefaction width and graphs. Shared 1D viscosity/Hessian cancellations repaired
+in native and Warp after independent differential diagnosis; CPU owners544/559
+pass, CUDA Godunov queue active. Initial sealed a1-cpu-r1 receipt unchanged.
+A2 actual moments/gradients/limiter/material flux native products implemented.
+Core CPU72 pass with independent equations, numerical derivatives and conservation
+for MFM/MFV separately. Actual frontend prepareStage + two-step package-owned
+Hancock/SSPRK/KDK products are under qualification. Full-rank closure-none scope;
+automatic timestep, projected closure and distributed/chunked AD still explicit.
+See the latest handoff checkpoint for current caches, exact logs, source snapshots
+and remaining gates. No claim of A1/A2 full qualification; A3/A4 pending.
+
+### Refined CPU qualification and meshless expansion
+
+A1 complete current CPU owners589/604 pass (FP32/FP64), separate source import,
+source launch and real installed-no-Warp gates19 each per precision. Focused
+CUDA Inutsuka and Godunov owners pass both precisions; full-library CUDA is
+building/testing under the shared lock. New bounded reconstruction contact
+convention and stable weighted reductions are documented in
+[the refinement report](docs/native_godunov_meshless_ad_refinement_2026_11_09.md).
+The new verified a1-cpu-r2 receipt does not alter earlier sealed evidence.
+A2 expanded CPU products133 pass, four graph checks pending CUDA. A missing1/h
+in the fallback radial derivative was repaired; expanded complete-library and
+installation gates must use the repaired Core. A3/A4 remain pending. See the
+latest handoff for active workers and exact source/cache provenance.
