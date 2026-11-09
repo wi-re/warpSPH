@@ -1,6 +1,8 @@
 # Native frontend port: fresh-session handoff
 
-## Current priority — merge readiness (9 November 2026)
+## Current checkpoint — locally merged (9 November 2026)
+
+Current checkpoint (9 November): M4 CompSPH stabilization is qualified and integrated into local frontend, Core and boundaries mains. Source owner suites, full builds, three distinct runtime evidence gates, frozen branch controls and bitwise primals pass. The immutable r2 receipt is finalized. Godunov/Inutsuka AD remains deferred with later meshless work after merging; no performance branch was started.
 
 User priority (9 November): repair and qualify the three CompSPH CUDA FP32 AD failures first, including the Warp reference pullbacks where needed. Preserve primal arithmetic, numerical defaults and tolerances. Godunov/Inutsuka AD repairs are deferred with later meshless work after merging; retain their four known CPU FP32 failures explicitly without making them a prerequisite for this CompSPH checkpoint. M1 periodic integration and M3 bounded range repairs remain qualified. No cross-session status messages are needed.
 
@@ -49,7 +51,7 @@ coverage, source/library provenance and the retained standard-checkpoint limit.
 | M1: periodic-distance integration | **Qualified declared CPU/CUDA geometry and runtime matrix** | Core `e16abb4`, frontend `2737857`, preserved source worktree. Warp CUDA 49 passes per precision; standalone native 10 passes; launch rejection 4 runs per precision; source import rejection 26; cold/final installed FP32 49 pass/one skip/strict inherited checkpoint xfail and FP64 50 pass/one skip. Three exact inherited CompSPH CUDA discrepancies retained; four broader Inutsuka CPU comparisons also reproduce before integration. [Integration and evidence](docs/native_periodic_integration_2026_11_09.md). No main merge. |
 | M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. The screen confirmed quotient AD, acoustic Riemann and native spectrum range issues; their bounded repairs are qualified in M3. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Bounded native helper repairs are qualified in M3; remaining general conditioning, Torch fallback and manual derivative ranges stay explicit. |
 | M3: finite-range FP32 repairs | **Bounded repair qualified; CompSPH follow-up in M4** | Shared quotient AD, normalized acoustic weighting and large finite native spectrum scaling implemented. Maintained scalar Core/frontend C++/CUDA 12/2 pass; Core existing CPU 44 pass/one skip, CUDA 45 pass plus four new public cases per device. GPU Godunov/Inutsuka/dissipation 99 pass per precision; CPU four exact inherited Inutsuka failures retained. CompSPH profiles CPU 180 each; CUDA 177/180 with three exact inherited FP32 failures. Final installed no-Warp CPU 49 each, CUDA 49/50 with prior skips/strict checkpoint xfail. [Repair and limits](docs/native_fp32_range_repairs_2026_11_09.md). |
-| M4: CompSPH CUDA FP32 pullback repair | **Qualified — local integration next** | Three original failures repaired in native/Warp at unchanged tolerances. Final 592-case owner matrix: CPU 547/567 and CUDA 566/586 passes in FP32/64, no failures; skips explicit. Origin guard regression and frozen singular controls pass. Fresh full builds, separate launch/import gates and real installed-without-Warp owner/runtime matrices pass both devices/precisions. [Repair and scope](docs/native_compsph_pullback_repair_2026_11_09.md). Godunov/Inutsuka AD is deferred by user decision. |
+| M4: CompSPH CUDA FP32 pullback repair | **Qualified and integrated into local mains** | Final 592-case owner matrix: CPU 547/567 and CUDA 566/586 FP32/64 passes, no failures; explicit skips. Origin margin, frozen singular controls and 2,160 bitwise primal tensors qualified. Fresh full builds, separate source launch/import gates and installed-without-Warp owner/runtime matrices pass. Frontend source 0b71c03b, Core c2b8aaf and boundaries 5ac7bf1 merged locally. [Repair/scope](docs/native_compsph_pullback_repair_2026_11_09.md); immutable r2 receipt finalized/SHA-verified. Godunov/Inutsuka AD remains deferred. |
 | Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
 | ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
 
@@ -1598,3 +1600,27 @@ No implementation changes came from that reconciliation and unrelated working
 edits remain byte-identical. Next: local main integration, immutable receipt
 finalization and documentation closeout. Godunov/Inutsuka AD stays deferred
 with meshless work after merging; do not inform other sessions.
+
+### M4 merged closeout — 9 November
+
+Qualified frontend source `0b71c03b`, Core `c2b8aaf` and boundaries `5ac7bf1`
+are integrated into their local main branches. Frontend metadata reconciliation
+keeps the newer qualification snapshots and every old evidence run ID. All
+unrelated contents and staging were checked before/after fast-forwarding; the
+original periodic-distance worktree's 22 entry hashes are unchanged. No remote
+push or performance branch. The existing native isolation worktrees remain.
+
+Immutable receipt `frontend-compsph-pullback-repair-20261109-r2` is finalized:
+3,802 files/2,263,181,981 bytes, manifest SHA-verified. Never rerun its finalizer.
+The r1 directory is an unsealed failed administrative copy; its missing host
+build-tool metadata failure is preserved in r2, alongside failed numerical
+and guard controls. Final source/library/wheel consistency checks pass.
+Launch freedom, source import freedom and installed execution without Warp
+remain distinct receipts, including the unchanged strict checkpoint xfail.
+
+The selected pre-merge CompSPH stabilization/integration work is complete.
+Godunov/Inutsuka AD and later meshless work remain explicitly deferred; the four
+known CPU FP32 failures were not hidden, waived or converted to xfails. Keep
+ACSPH/dynGPUSPH wrappers, permeability coupling and meshless/solve-level adjoints
+deferred. Performance work should start from the merged checkpoint in a later
+isolated branch, preserving the user's Focus line and GPU coordination.

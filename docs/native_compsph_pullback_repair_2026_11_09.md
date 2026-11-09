@@ -2,7 +2,8 @@
 
 The three inherited CUDA FP32 CompSPH force failures are repaired in native and
 Warp. The equations, simulation precision, defaults and existing tolerances are
-unchanged. The checkpoint is qualified for local main integration.
+unchanged. The qualified checkpoint is integrated into the local frontend, Core and
+boundaries main branches.
 Godunov/Inutsuka AD remains deferred until after merging, with its four known
 CPU FP32 failures retained explicitly.
 
@@ -116,6 +117,15 @@ by user direction. ACSPH/dynGPUSPH wrappers, permeability coupling and
 meshless/solve-level adjoints remain deferred; qualified primal routes stay in
 scope. No performance branch or campaign was started.
 
-Baseline pins:frontend `627cf6d`, Core `c2b8aaf`, boundaries `5ac7bf1`. The final source
-commit, local integration and immutable evidence receipt are recorded in the
-phase table and handoff after closeout.
+Baseline frontend: `627cf6d`. Final qualified frontend source: `0b71c03b`;
+Core: `c2b8aaf`; boundaries: `5ac7bf1`. These code checkpoints are integrated
+into their local main branches. The frontend documentation closeout advances
+main separately without changing the qualified runtime sources. Unrelated
+working edits and staging remain intact, and the original periodic-distance
+source worktree's 22 entry hashes are unchanged.
+
+Immutable evidence: `frontend-compsph-pullback-repair-20261109-r2` under the
+shared development workspace's `core/experiments/` directory. Its manifest
+covers 3,802 files/2,263,181,981 bytes and is SHA-verified. Never rerun its
+finalizer. The separate r1 directory is an explicitly labelled, unsealed
+administrative finalization attempt; its failure is retained in r2.
