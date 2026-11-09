@@ -5,24 +5,44 @@
 
 ### User-requested FP64 hydrostatic/TGV comparison — 9 November
 
-Initial-state audit caught a precision-study confound: TGV's regenerated FP64
-random relaxation changes particle positions (RMS 0.140 m) and velocities, even
-with the same RNG seed. The preliminary unmatched TGV trial was stopped and
-retained; its completed hydrostatic run is also preserved. Primary comparisons
-now import the saved FP32 initial particle fields and domain exactly into FP64,
-with fresh time-zero BDF/shift/surface histories and rebuilt adjacency. The loader
-checks its declared checksum, case and particle ordering; complete restart rules
-still reject cross-precision promotion. Runtime v13 records this explicit IC
-control; compiled numerical kernels remain identical to v12.
+All four fresh runs complete: hydrostatic to 4 s (646 steps), TGV to 5 s
+(509 steps), with the same −5.5/−4.5 stopping targets and retained controls.
+Warp/native FP64 have identical timesteps, iteration counts and exit decisions;
+final maximum pressure differences are 2.82e−11 / 6.83e−8 respectively.
+No paired speed/iteration flags, velocity alarms or poststartup caps occur.
 
-Run fresh Warp and fully native FP64 hydrostatic/TGV cases with the current
-retained controls, viscosity and −5.5/−4.5 stopping tolerances unchanged. Compare
-both against the retained actual external dynGPUSPH FP64 controls and the FP32
-row. Assess the visible TGV pressure texture separately from mean-removed
-analytic field error; inspect mode/structure residuals before attributing them
-to precision. Preserve the original paused Lobovsky FP64 context. These are
-four diagnostic runs, serial within this queue; no new performance benchmark,
-model term, tolerance tightening or scheme ablation is introduced.
+Hydrostatic FP64 RMS residual speed is 1.772 mm/s on both backends, down from
+2.977/3.035 mm/s in FP32; external dynGPUSPH FP64 has 1.497 mm/s. Bulk vorticity
+falls to 0.04573 /s versus 0.03302 /s externally. Pressure-slope error is +0.124%
+versus +0.199%. FP64 improves residual motion without eliminating it.
+
+TGV pressure relative L2 after removing the mean remains 6.2155% on both
+backends (native FP32 6.2156%), versus external dynGPUSPH 2.9906%. Velocity L2
+is 0.5836% versus 0.5389%. Identical field reconstruction and periodic Fourier
+error decomposition distinguish visual texture from accuracy: the port retains
+larger smooth mixed-mode distortion in both precisions. Its smoother appearance
+does not establish lower pressure error; the reference's finer pattern persists.
+No particular numerical term is identified as the cause by these comparisons.
+
+IC control: regenerating TGV in FP64 changed its relaxed cloud (RMS 0.140 m),
+so that preliminary trial was stopped and retained. Primary runs import saved
+native FP32 initial fields/domain exactly into FP64, with fresh time-zero solver
+histories and rebuilt adjacency. Three valid 10-step FP32 identity controls
+(native hydro/TGV, Warp hydro) match all numerical histories and shared complete
+state/auxiliary checkpoints bitwise. Old Warp FP32 TGV and retained external TGV
+have slightly different relaxed ICs; external position RMS difference is 4.25 µm.
+External endpoint times are 4.0041/5.0010 s and analytics use actual timestamps.
+These limits prevent assigning the full reference gap to precision alone.
+
+Runtime v13 uses source fc2ac2a6 and the same compiled numerical kernels as v12.
+Four cases use graph replay, complete checkpoints, viewer registration and VisPy
+video. Comparison videos include the 1 s transition and fixed scales; all frames
+are decoded. Native/Warp evolution plus output: hydro 141.6/385.1 s, TGV
+242.4/330.3 s. Shared GPU allowed: these are diagnostic costs, not benchmarks.
+The original paused Lobovsky FP64 journals remain unchanged. Dam-break native
+qualification is still unresolved; no scheme/default change is promoted.
+Evidence: ignored native-primal root, `fp64-comparison-v13/SUMMARY.md`,
+`comparison-videos/`, initial-state audits and pressure/error figures.
 
 ### Current native hydrostatic/TGV versus external dynGPUSPH — 9 November
 
