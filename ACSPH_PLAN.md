@@ -1,6 +1,1557 @@
 # warpSPH — Artificial-Compressibility SPH (ACSPH) Implementation Plan
 
+
+## Main integration and native primal port — 2026-11-09
+
+User-approved order: integrate the qualified local ACSPH work with merged native
+main, derive primal C++/CUDA execution, compare with the November8–9 best-Warp
+matched-viscosity trajectories, then profile/tune before numerical ablations.
+The actual external dynGPUSPH reference remains a separate solver.
+
+Main frontend starts at23de8c7c; Core main isc2b8aaf. Local ACSPH changes come
+fromcodex/acsph-newmark at00061ed plus its qualified working-tree changes.
+Notebook/gallery edits and historical frozen sources/results are preserved.
+Existing native ACSPH operators predate the precision and execution controls;
+their static tests alone do not qualify the current combined candidate.
+
+Qualify integration before native changes: focused policy/restart/viscosity tests
+and a frozen captured-solve comparison. Port native pair operators and execution
+primitives with explicit routing; require FP32 fields, auxiliary histories,
+residuals, first-converged iterations, guards, graph replay and restart checks.
+Use the latest seven-case matched-viscosity row as the end-to-end reference;
+wedge's shared convergence limitation stays explicit. Only after primal parity
+measure fixed-workload solve and active case costs, separating setup/capture,
+allocations/copies, reductions/synchronization, traversal and output. No tolerance,
+physics, stage, clock or generic smaller-step changes for throughput.
+
+Evidence stays in ignored.tmp/acsph-newmark/native-primal-2026-11-09 in the
+frontend; Core research/evidence follows its external development-artifact rules.
+Original FP64 context remains paused; no old allocation is renewed.
+
 > **Progress marker:** this plan's row in [PLANS.md](PLANS.md). Update its *Last worked* date and *Where it stands* whenever you work on this plan.
+
+## Reference-first performance and ablation plan — 2026-11-07
+
+**Overnight result — November 8:** the authorized window closed at09:57 UTC; no further runs are authorized by that window.
+Full-resolution FP32 screening uses320,000 fluid particles, dx0.75mm, support3mm,
+BDF2/SSPRK3, absolute coordinates, actual maximum post-remap speed, and unchanged
+−5.5/−4.5 stopping targets. GPU jobs are serial. Products are under
+`.tmp/acsph-newmark/overnight-quirks-2026-11-07/`. No experimental default is promoted.
+
+### Full fluid-row matched-viscosity comparison — November8–9 (complete)
+
+**Final result:** all seven supported best-Warp FP32 cases and actual external
+FP64 cases reach their original endpoints. No blow-up in the reviewed fields;
+no tank/obstacle penetration in saved states. Six cases have no caps after
+step30 in either implementation. Wedge remains a shared convergence problem:
+26late caps in Warp versus234native (41/246total), with nearly identical small
+peak speeds .0341/.0337m/s. Do not treat endpoint completion as full qualification.
+
+TGV velocity L2 .583%/.539%, centered pressure L2 6.245%/2.991%. Marrone peaks
+7.946/9.329m/s; sloshing3.988/3.796m/s. At matched target times, KE differs2.48%
+for Marrone and9.04%for sloshing. Hydrostatic final KE2.327e-6/5.601e-7,
+pressure-slope errors+.105%/+.199%, bulk vorticity .1088/.0330s^-1.
+Native periodic geometry/forcing adapters pass independent qualification.
+Seventeen focused tests pass. Sloshing forcing restart repaired and replaced
+by a fresh uninterrupted7s run; ten restart steps match all fields/controller/
+clock/residual histories bitwise. No force/model term added.
+
+Retained active case totals15.82min Warp /20.96min native include setup,
+diagnostics and VisPy video, excluding GPU-lock waits/pauses. Different precision,
+clocks, iteration work and diagnostics make these case costs, not a fixed-work
+performance qualification. Eight unsupported slots remain unsupported. All
+frozen sources, original library, paused FP64 and unrelated notebooks preserved.
+Concise result, timing table and actual comparison video:
+`.tmp/acsph-newmark/fluid-matrix-matched-viscosity-2026-11-08/SUMMARY.md`.
+
+User requests all current ACSPH fluid-matrix paths using the current best solver,
+with matched viscosity, versus actual external dynGPUSPH on the same cases.
+Seven currently supported physical rows retain original resolution/endpoints;
+existing unsupported analytic/rotating-wall/shear adapters remain explicit slots.
+Use effective nu=max(case physical nu,.01*h*c0/8), h=actual uniform support/2,
+with explicit per-row physical nu/alpha/c0/support receipts shared by both solvers.
+Retain single remap/shift, validated cohesion, relabeled history, live cells,
+stable-ID trim, source cone/clamp/point/cache, compensated positions, stable pair
+geometry, last-stage controller, soft-fresh position bounce. FP32 Warp; actual
+external solver FP64 (no full Warp FP64 promotion). Original IC, −5.5/−4.5,
+existing guards, complete Warp checkpoints, serial GPU lock, viewer/progress,
+watchdogs and VisPy. Capture first flags without automatic recovery/tuning.
+Qualify native periodic-boundary/roll-forcing adapters separately before calling
+those same-case comparisons; do not replace them by free-boundary/static runs.
+Preserve original external library, frozen runtimes, paused FP64 and dirty notebooks.
+Products: `.tmp/acsph-newmark/fluid-matrix-matched-viscosity-2026-11-08/`.
+No new pressure term or generic numerical default changes.
+
+Screening update: hydrostatic4s, TGV5s, decaying-vortices5s and bounded-vortices3s
+finish. The three vortex final systems, controller tensors and adaptive clocks
+are bitwise equal to the previous runs (their effective viscosity is unchanged).
+All seven native physical input arrays match fresh Warp ICs exactly. Retain first
+comparison flags: Marrone peak5.309m/s at1.500447s versus4.033m/s control;
+sloshing24versus11iterations at2.376187s; wedge81versus13 at.036018s,
+with speed.0109m/s. These are comparison flags, not demonstrated blow-ups.
+Explicit observation-only continuations use complete checkpoints, identical
+viscosity/model/clock/tolerances and existing hard guards; only the paired stop
+is disabled. Their original screening flags remain. Native adapters must still
+pass their separate original-mode, seam/forcing and periodic-invariance gates.
+
+Checkpoint forcing defect found during this comparison: the observation restart
+restored particle/BDF/controller state but retained fresh-case gravity direction.
+At sloshing step704 the saved direction is[-.056005765,-.998430431], while the
+restart wrote[0,-1]. Preserve that affected continuation, restore saved gravity
+inputs explicitly, test the restore, and replace the sloshing measurement with
+an uninterrupted fresh-IC run. This is an implementation repair, not new physics;
+native trajectories remain uninterrupted and unaffected.
+
+### Marrone/sloshing viscosity audit — November8 (read-only; controls pending)
+
+User asks whether the viscosity issue extends to these cases. Both retained
+matrix runs resolve nu1e-6: matrix configure disables the case alphaNu=.01
+mapping by clearing referenceSoundSpeedForViscosity. Nominal source h=2dx with
+saved c0 gives .003032635Marrone/.000537277sloshing at alpha=.01; these are
+conditional coefficients, not new trajectories. Native matched comparisons and
+isolated Warp viscosity reruns have not been performed. Existing peak/cap flags
+and sloshing7s result remain evidence for their low-viscosity settings. Track this
+matrix override as RC-02 separately from the native adapter mismatch RC-01;
+no default/model/source change or GPU job in this audit.
+
+### Equal-viscosity hydrostatic comparison — November8 (complete)
+
+User accepts the wedge reference comparison for the current purpose and requests
+this hydrostatic check. Actual native alpha0/nu0 reaches4.004130s/670steps; no
+paired flags, caps or measured penetration. Median11iterations, max16after
+startup, one step2trim and no late trims. Warp FP32 retains2startup caps, no late
+caps; native original/updated controls both preserve every670accepted clock entry.
+Physical IC arrays (including Warp initial fields) and other native inputs/library
+are exact; only alpha changes. No new terms/defaults or full Warp FP64 candidate.
+
+Final native KE2.692e-6J versus Warp7.238e-6, bulk vorticity .1495/s versus .1947.
+Matching viscosity reduces prior KE ratio11.81→2.69 and vorticity5.36→1.30.
+Pressure-slope error+.2175% versus Warp+.1510%; pressure-fit RMS .004255versus
+.003535Pa at rho0=1. Residual motion remains in both; no blow-up. Other source,
+startup/clock/precision differences remain explicit, not causally assigned.
+New native66.12s/98.68ms perstep versus old62.70s/93.58ms including frontend/video;
+median iterations11versus10. Supervised total72.02s. These are case costs, not a
+matched-work performance qualification. Serial GPU/viewer/VisPy/watchdogs passed;
+no recovery, paused FP64 and old evidence preserved. Native arrays are observations,
+not complete restart checkpoints. Fixed-scale video includes the1s transition.
+Products: `.tmp/acsph-newmark/hydrostatic-viscosity-match-2026-11-08/`.
+
+
+### Active-source trace and equal-viscosity comparison — November8 (complete)
+
+The comparison adapter copied native alpha=.01 while replacing only raw nu.
+Wedge effective native viscosity .0027684m²/s versus Warp1e-6 explains the
+shared-input momentum discrepancy: maximum FP64 error2.5072→2.97e-13m/s² when
+that coefficient matches. Read-only native trace is exact170accepted rows and
+11saved states;30stage pairs reproduce actual position residuals bitwise through
+the original native bridge. No new pressure term or numerical default change.
+
+Fresh native alpha0/original-IC4s completes531steps. All native initial arrays,
+other input files/library and every accepted clock entry match old native; only
+alpha changes. Final KE2.963e-5J and bulk vorticity .1951/s exceed Warp by4.06×
+and1.71×. The earlier quieter-native inference used unequal viscosity. First
+iteration/cap flag at .674468s retained (200versus9);243late caps, no measured
+penetration/blow-up. This is an observation, not a convergence/accuracy pass.
+Bounded GPU job428s, serial lock/progress/viewer/VisPy, no restart/recovery.
+
+RC-01 is a comparison setup error; original Lobovsky already maps viscosity
+correctly. Reusable effective-viscosity audit and7CPU checks added. Old column
+comparison also differed (.000432563versus0m²/s); the completed equal-viscosity
+column result is recorded above. Source contact-normal cache changes2/30sampled stage position residuals
+(up to .06579m/s); distinguish this from softening. Native BDF2 startup versus
+Warp BDF1 remains explicit. Source-choice controls follow equal-viscosity setup;
+no new term, no controller/default promotion or full Warp FP64 candidate run.
+Products: `.tmp/acsph-newmark/wedge-source-trace-2026-11-08/` and
+`.tmp/acsph-newmark/wedge-viscosity-match-2026-11-08/` (summary/video).
+
+
+### Circulation causal trace — November8 (batch complete; remedy unresolved)
+
+User direction — November8: do not add a correction or term absent from both
+the paper and dynGPUSPH without a specific, strong evidence-based reason.
+Trying possible cures is insufficient. First explain why the active dynGPUSPH
+path is quieter using its existing equations. A measured pressure/shift force
+jump is diagnostic evidence, not justification to change the pressure operator.
+D16/PGTIC_2 exists as an optional native flag but is disabled in this reference;
+enabling it would change the model and is deferred from the current work order.
+
+
+Reporting convention (user, November8): give every experiment-table row a short
+purpose label and state the baseline setting. Distinguish source compatibility
+(including deliberately restored quirks), quirk repairs, paper consistency,
+local consistency interpretations, ablations and new-model experiments. Label
+partial source matches explicitly. Purpose and acceptance are separate columns.
+The current triple-count rows restore a source quirk against single-count control;
+they are compatibility experiments, not proposed counting repairs.
+
+Measured feedback: at step500,1.803µm RMS bulk shifting raises pressure/gravity
+imbalance0.01879→0.03472m/s² at fixed physical time. Geometry accounts for nearly
+all the0.02313m/s² force jump; pressure-remap contribution0.000356. Independent
+all-pair CPU reconstruction matches Warp pressure force within2.7e−5m/s² RMS.
+Analytic hydrostatic pressure still leaves0.039–0.078m/s² bulk imbalance, mainly
+zeroth-order error of the symmetric pressure sum (paperEq25 and native code).
+This localizes a consistency mechanism; it does not prove an implementation bug
+or the full cause of the native circulation gap. KE grows while K+PE falls.
+
+Fresh FP32 one-choice observations at4s: raw-regularization-off KE+126.6%,
+source-history+124.8%, source3×remap−4.1%, source3×shift+25.3%, reference-firstdt
+12µs+71.5%. First iteration flags retained for raw-off/history/shift; remap and
+startup have no paired flag. Hard-fresh bounce first flags a cap at0.268s and
+stops at2.972s after50consecutive caps; it is not exact native hard-lagged bounce.
+No diagnosed wall/obstacle penetration; raw-off improves nearest spacing but
+worsens circulation. None is an adopted accuracy improvement.
+
+Local configuration repair: AC dambreak ignored CaseSpec.dt in favor of targetDt.
+The ineffective spec-only test is exact511histories/48tensors/clock at500µs.
+The effective targetDt12µs control has identical physical IC/c0/nu and531steps.
+Maintained code now honors explicit CaseSpec.dt; targetDt fallback and later
+adaptive rule unchanged. Three real CPU case-setup regressions pass, including
+explicit precedence failing before repair. Frozen run sources remain intact.
+
+Late complete-state replay175→511 is exact48tensors/clock/336histories. Audited
+12source archives,283complete finite checkpoints,12viewer IDs,1316original
+runtime files and792decoded final-video frames. Paused FP64/native oracle intact.
+All choices start original IC; continuations preserve the same policy. No generic
+smaller-step recovery, renewed overnight allocation, full FP64 or default promotion.
+Next: establish a source-faithful wedge control alongside the mixed candidate,
+then use shared-input operator and RK-stage comparisons of actual external
+C++/CUDA and Warp to locate the first relevant divergence. Trace boundary-stage
+sampling, wall normals/closure, histories, neighbor membership and state handoff;
+separate arithmetic/precision effects and declared intentional departures. Use
+short causal checks before long trajectories. Preserve existing equations,
+first flags, frozen sources and the adopted timestep default. No new pressure
+correction is scheduled; source optional flags remain provenance, not remedies.
+Report, measured costs, first flags and fixed-scale VisPy movies spanning1s/4s:
+`.tmp/acsph-newmark/wedge-circulation-causality-2026-11-08/SUMMARY.md`.
+
+### Wedge controller / external circulation — November8 (screens complete; T8 held)
+
+Actual external dynGPUSPH FP64 wedge reaches4.002468s/531steps, with243caps
+(12startup/231later), first late cap0.786468s; peak0.03318/final0.01260m/s,
+zero measured wall/obstacle penetration. It retains circulation and particle
+rearrangement, but final KE4.331e−7J versus Warp7.304e−6J (~17×less); bulk
+vorticity RMS0.01528/s versus0.1139/s (~7.5×less). Retained column comparison
+also gives11.8×less KE and5.4×less bulk vorticity. Reference clustering persists
+(wedge independent NN P01 0.533dx versus Warp0.578dx). Native reference is
+quieter yet fails convergence frequently; do not call it uniformly qualified.
+Identical original physical coordinates/fluid pressure and actual c0/nu are
+verified. Public dx/rho FP64 mass differs from stored FP32 by2.526e−8relative.
+Clock/startup, precision, source shifting/history/bounce/trim/membership differ;
+reference lower circulation does not isolate a cause. Native observations cannot
+restart full history; one original-IC uninterrupted run only.
+
+Re-read/rendered DeCourcypp10–11/Eqs47–48. Retain1/N/currentpeak normalization,
+1e−5floor and−5.5/−4.5. Coherent accepted-equation observer matches actual source
+stage-zero slopes at firstpassing/final states in both precisions; source FP32/
+FP64 tensors/histories and graphs exact. Frozen step48first passes combined
+checks at8, versus40/39source; local momentum maximum3.2×larger than final.
+Explicit experimental `convergence_sample="combined-position"` changes only
+velocity-position sampling, keeping source pressure gate, trim and all updates.
+Its source fixture and predicted iteration8fields are exact. Fresh source4s
+matches511histories/48tensorbits/clock. Fresh candidate first differs atstep4,
+then flags newcap atstep8/t0.00824954:200versus11, low0.00294m/s. Hold T8,
+not a blow-up diagnosis. First3complete candidate states match source exactly.
+Same-policy cap replay is exact; identical failed input under BOTH controllers
+caps200with bitwise-identical physical fields. Earlier exits changed the later
+solve input. No default or full FP64 trajectory promotion.
+
+Observed full wedge cost: external397.25s/748.11ms per step, source38.39s/
+75.12ms, including frontend/video and different solve counts/models. Not a
+matched-work performance claim. Four CPU policy/guard contracts and retained
+source/checkpoint/video audits pass; no watchdog. Frozen oracle, library and old
+paused numerical journals unchanged. Next isolate shifting/history and bounce
+circulation drivers using stable geometry. Report, quantitative circulation,
+firstflag and fixed-range VisPy movies spanning1s and4s:
+`.tmp/acsph-newmark/wedge-reference-circulation-2026-11-08/SUMMARY.md`.
+
+### Wedge convergence investigation — November 8 (complete; controller follow-up open)
+
+The unchanged FP32 wedge now reaches4s/511steps after an observation-only
+continuation from the retained step48 iteration flag. Paired iteration stops were
+disabled after that flag; peak screen, sustained-cap guard and watchdogs remain.
+No physics, timestep or stopping target changed. Full path:10startup caps,
+zero afterstep30;8trimmed exits, maximum51iterations afterstartup. Peak0.04451m/s,
+final0.02088m/s; all saved primary fields finite; no diagnosed wall/obstacle
+penetration. Final pressure-slope error+0.0651%, residual KE7.30e−6J and particle
+rearrangement (nearest-neighbor P01 0.581dx) remain. Bounded evolution is not a
+hydrostatic-rest or universal full-convergence pass.
+
+Step30→48 replay matches48tensorbits, clock,18controller rows and firstflag.
+Exact frozen-input FP32 reload takes40/trimmed; FP64 takes39/trimmed with residual
+RMS only0.145% different. The actual last-stage kinematic residual is widespread,
+strongest near free-surface corners, not a localized wedge/bounce blow-up. RMS
+8.421µm/s exceeds7.910µm/s threshold by6.47%; the norm divides by current peak
+speed. Final combined-state kinematic εV−5.61905 passes while source last-stage
+εV−5.47279 misses; pressure−7.29315 passes. This is a sampling/quiet-flow issue
+to investigate, not evidence that FP64 is needed or permission to loosen targets.
+
+Optional maintained last-iteration observation preserves exact FP32/FP64 result
+and controller gates. Next isolate inventoryT8 sampling, checking accepted-state
+momentum/pressure as well as kinematics and first-converged iteration before a
+controller trajectory experiment. No model/default promotion or full FP64 run.
+All2584new archived source entries,1316frozen runtime files,28complete checkpoints
+and336final video frames verified; old paused FP64 numerical files unchanged.
+Compact report, residual/trajectory figures and fixed-range VisPy video spanning
+0–4s: `.tmp/acsph-newmark/wedge-convergence-2026-11-08/SUMMARY.md`.
+
+### Full ACSPH matrix rerun — November 8 (complete: five endpoints, two flags)
+
+User-requested FP32 cohort uses compensated positions and stable solver pair
+distances, retaining enabled regularization/shifting, original resolutions,
+viscosities/endpoints, BDF2/SSPRK3, −5.5/−4.5, cap 200 and the existing clock.
+Successful hydrostatic runtime is frozen; the wider Core patch remains separate.
+Seven supported cases ran serially; eight unsupported adapters remain explicit.
+
+| Case | Result | Caps: startup / after 30 | Max iterations after 30 |
+|---|---|---:|---:|
+| Hydrostatic | Completed 4 s; exact successful control repeat | 2 / 0 | 12 |
+| TGV | Completed 5 s; velocity/pressure L2 errors 0.583% / 6.245% | 0 / 0 | 14 |
+| Decaying vortices | Completed 5 s | 0 / 0 | 11 |
+| Bounded vortices | Completed 3 s | 0 / 0 | 13 |
+| Marrone | Paired speed flag at 1.812829 s | 2 / 0 | 13 |
+| Sloshing | Completed 7 s, replacing old 0.234669 s stop | 2 / 0 | 156 |
+| Wedge | Iteration flag at 0.299721 s | 10 / 0 | 40 |
+
+Marrone's first flag is 5.931 versus 4.436 m/s (+33.7%); only one of 7,200 fluid
+particles exceeds the control peak. It is a shallow-left-surface outlier, away
+from the main right curl; p99.9 speed 3.737 m/s, pressure −11.49 to +38.52, primary
+fields finite. Full targets pass in 11 iterations. Significant deviation, not an
+established blow-up; the row stops at the first flag as declared.
+
+Wedge step 48 takes 40 iterations versus control 12. Full εV −5.47279 misses the
+−5.5 target; trimmed −5.50075 passes. Pressure passes at −7.29315, and velocity
+is lower than control (0.02352 versus 0.03273 m/s). Its quiet convergence issue
+persists. Sloshing has two late trimmed solves at 5.05506/6.77219 s, full εV
+−5.27981/−5.43879. The 156-iteration solve at 5.66354 s does meet full targets,
+with pressure −4.50262. Completion is not universal full-residual convergence.
+
+Hydrostatic repeats all 48 endpoint tensors, 646 controller rows, clock and 32
+complete checkpoints exactly. Residual circulation remains; pressure slope error
++0.154%, final speed 0.02081 m/s. Saved-plane checks are zero for hydrostatic,
+bounded vortices and sloshing, and available per-step Marrone/wedge penetration
+diagnostics are zero. Paired screens use recorded physical-time overlap only;
+previously failed controls are not extrapolated into later evolution.
+
+All seven complete endpoint/flag checkpoints, 9,044 archived source entries,
+raw/review video decodes and viewer registrations pass. Three screening tests
+pass. No watchdog fired; no retry or smaller-step recovery. Old paused FP64 and
+external reference library unchanged. Queue 31.23 min elapsed / 14.96 min locked
+jobs; sloshing 506.20 s / 150.70 ms per step. No performance/default promotion.
+Report, comparison figures, all movies and first-flag fields:
+`.tmp/acsph-newmark/fluid-matrix-stable-distance-2026-11-08/SUMMARY.md`.
+
+### Framework-wide periodic-distance audit — November 8 (shared candidate prepared)
+
+The issue is shared geometry, not ACSPH-specific. An isolated Core candidate on
+`codex/stable-periodic-distance` preserves local pair differences, unifies native
+direct/prepared displacement arithmetic, repairs Torch Verlet motion, and avoids
+subtract-origin/add-origin round trips for in-domain search coordinates. Installed
+Core and frozen controls remain unchanged. Round-based helpers already preserve
+local bits and retain their existing half-box policies.
+
+A new negative control proves an actual missed neighbor: q=nextafter(.25,+inf),
+r=.375 and h=nextafter(.125,0), domain[-.5,.5]. Old compact search drops this
+inside-support pair after wrapping rounds q back to .25; corrected fused/split,
+small and naive search retain it. This can affect topology as well as gradients.
+
+Tensor/exact-rational/AD checks pass in both precisions. Focused search/validity/
+ordering CPU regressions:257passed; standalone native CPU geometry/hash/operators:
+3CTests passed. Serial Warp CUDA:8FP32checks pass including capture/replay and
+no motion host readbacks;5FP64geometry/derivative/cutoff fixtures pass. These are
+small correctness checks, not new full FP64 trajectories or performance results.
+
+Remaining before global rollout: native CUDA checks; migrate independent frontend
+coverage/position-wrapping/diagnostic copies; preserve explicit historical source
+controls when Core defaults change; then fresh/restart and cross-scheme trajectory
+qualification. The preceding four hydrostatic screens only changed solver geometry,
+so they do not qualify the shared shifting/setup combination. Core worktree:
+`/home/lu26029/.codex/worktrees/stable-periodic-distance/warpSPHCore`.
+Compact audit: `.tmp/acsph-newmark/framework-periodic-distance-2026-11-08/SUMMARY.md`.
+
+### FP32 periodic-distance repair — November 8 (screen complete)
+
+The actual quiet FP32 floor is traced to Warp/core periodic displacement
+arithmetic, not a need for FP64 physical fields. It recenters even local pair
+separations by half a box, discarding separation bits before gradient evaluation.
+An explicit solver-only stable minimum-image policy takes the direct difference
+and wraps only when needed. Shared core/defaults and frozen oracle remain intact;
+external shifting retains its original geometry for this isolation.
+
+On the identical slow step334input: source FP32 takes112/trimmed (fullεV−5.45192),
+stable FP32 takes11/full (−5.51704), source FP64 takes11/full (−5.55485).
+No target/physics/timestep change. Gradient64alone still stalls because it uses
+the already-rounded pair vector. Independent fixed-state FP64 quadrature isolates
+a distance-induced force-error RMS reduction5.860e−4→1.530e−6m/s² (~383×).
+All11policy probes validate fresh graphs; six operator-output comparisons repeat
+bitwise against final sources. Initial hand-built stage attempts were rejected
+before use; the valid capture comes through the exact qualified solver.
+
+Four fresh original-IC FP32 runs reach4s/646steps. Both source controls exactly
+match their respective prior48tensor fingerprints, clock and646solver rows.
+Both paired candidates use exactly the same accepted t/dt sequences as controls.
+
+| Case | Max iterations afterstep30 | Late trimmed solves | Final KE | Final max speed [m/s] | Wall seconds / ms per step |
+|---|---:|---:|---:|---:|---:|
+| Regularization on, source distance |12|0|7.13347e−6|0.0295863|87.92 /136.10|
+| Regularization on, stable distance |12|0|7.23810e−6|0.0208110|79.22 /122.64|
+| Raw regularization off, source distance |112|6|7.16789e−8|0.0049473|93.06 /144.05|
+| Raw regularization off, stable distance |11|0|7.18352e−8|0.0073095|77.62 /120.15|
+
+Every stable post-startup solve meets the full −5.5/−4.5 targets; no new speed/
+runtime/iteration flag or measured plane penetration. The source raw-off first
+iteration flagstep328/t2.013400s is preserved; its burst disappears under stable
+geometry. Final pressure-slope errors remain+0.154–0.168%. These are observed
+costs including output; no new Lobovsky or3×performance claim.
+
+Hydrostatic rest is not accepted. With regularization retained, KE still grows
+54.8× after1s; final KE changes+1.47%. Raw-off final KE changes only+0.22%, while
+local final speed increases47.7% (+0.00236m/s), below the screening absolute floor.
+Do not equate full convergence with physical accuracy or adopt regularizer removal.
+The solver geometry fix is retained experimentally; shifting geometry, cross-case
+and same-path restart qualification remain to be checked before promotion.
+
+The two known startup caps persist in all4runs. The actual stable first-step
+FP32 reload matches cap200/result/history exactly; same input/model/dt in FP64
+also caps200, εV−5.25245 versus−5.25218, both still decreasing. This first cap is
+startup convergence/budget behavior, not the repaired late FP32 noise floor.
+Second startup solve has not been separately precision-isolated. No budget or
+tolerance was loosened; cold frozen startup costs2.17s FP32/8.82s FP64 include setup.
+
+24FP32focused tests pass,5FP64helper checks pass,2CUDA-only units skip. All4full
+source archives/endpoints and decoded videos pass (5,168source entries); dense
+1s checkpoints retained. Paused original FP64 context and external library unchanged.
+Compact report, convergence plots and both paired videos:
+`.tmp/acsph-newmark/hydrostatic-fp32-operators-2026-11-08/SUMMARY.md`.
+
+### One-second transition video and residual-floor review — November 8 (complete)
+
+Both unchanged original-IC FP32 repeats reach4s/646steps and reproduce their
+prior48tensor fingerprints, clocks, all646controller rows and every phase-energy
+row exactly. Added full checkpoints cover0.75–1.30s every0.05s, plus0.25s spacing
+through4s; labels show actual accepted times (nearest1s frame is1.000900s).
+32frames per run replace the previous0.15→3.09s visual gap. Original products
+remain intact. Focused transition and full fixed-range comparisons are decoded
+and visually checked around1s; no interpolation or clock/model change.
+Costs including output:87.38s/135.26ms per step control,85.60s/132.51ms candidate;
+these are output repeats, not new performance claims.2,564source entries verified.
+Historical paused FP64 context and external library unchanged.
+
+The full norm in the slow FP32 solve remains1.117× target; FP64 pressure sums
+give1.111×. Neither reaches the full target. The five-sample plateau detector
+first triggers after iteration111 versus58 (pair arithmetic61), so the next
+iteration112/59/62passes the95% trimmed check. Lower counts reflect earlier
+plateau/trim activation; no full-system convergence improvement is accepted.
+FP64 on identical stored input reaches the full target at11iterations. The
+FP32 arithmetic floor and the source stop-rule sensitivity are separate open
+issues; remaining spatial-operator arithmetic needs isolation. Particle
+resolution is fixed in this comparison. Targets/defaults/oracle unchanged.
+User requests the1s transition remain visible and considers the precision
+sensitivity unresolved. Compact report and both videos:
+`.tmp/acsph-newmark/hydrostatic-transition-video-2026-11-08/SUMMARY.md`.
+
+### Pressure arithmetic and limiter result — November 8
+
+Both original-IC FP32 hydrostatic runs complete4s/646steps at unchanged
+−5.5/−4.5. The recompiled source control matches all48tensor fingerprints,
+clock and646solver rows exactly before the limiter-only candidate starts.
+
+| Quantity | Source limiter | Consistent adjusted-beta limiter |
+|---|---:|---:|
+| Final maximum speed [m/s] |0.0295863|0.0314642|
+| Sampled whole-run peak [m/s] |0.0367411|0.0330961|
+| Final kinetic energy |7.13347e−6|5.53401e−6 (−22.4%)|
+| Pressure-slope error |+0.1599%|+0.1409%|
+| Caps total / afterstep30 |2 /0|2 /0|
+| Maximum iterations afterstep30 |12|12|
+| Cost including output |89.88s /139.13ms per step|85.48s /132.32ms per step|
+
+No speed/runtime/iteration flag or measured plane penetration; no trimmed
+post-startup solve in either run. However corrected-limiter KE still grows42.9×
+after1s (control50.5×), and final paired fraction rises0.0732%→0.1831%.
+The consistency change passes this case's convergence screen but does not
+repair hydrostatic rest. Keep it experimental; no global/default acceptance,
+no full FP64 trajectory or Lobovsky qualification inferred. The source tests
+interior beta0 but emits surface-adjusted beta; atR/dx4,beta1 the emitted raw
+vector can jump64× across its branch before projection/other caps. The new
+policy tests/emits beta consistently. Coefficient0.2, velocity scale, cohesion,
+collision, projection, counts, remap and all temporal controls remain fixed.
+Paper coefficient0.5 and velocity-scale checks remain separate.
+
+The actual raw-off step334 fixed-input arithmetic controls remain exact:
+FP32 takes112iterations/trimmed; FP64 takes11/full. Native-gradient FP32
+pressure contributions summed with gravity in FP64 take59/trimmed; promoting
+pair coefficient arithmetic as well takes62/trimmed. Their full velocity
+metrics remain−5.4544/−5.4536 versus target−5.5. The full-residual floor is essentially unchanged: the existing plateau
+detector enables trimmed checking earlier. The lower count is not a convergence
+repair. In otherwise FP64 arithmetic, independently
+rounding stage world coordinates, RK pressure storage or RK velocity storage
+to FP32 each takes11/full. Each alone does not reproduce the slow solve;
+combinations and remaining spatial-operator arithmetic are unresolved. These
+are identical-input single solves, not drifting trajectories or restart tests.
+Existing trimmed checking excludes the largest5% of particle residual terms;
+the untrimmed metrics are retained. No stopping target or trim rule changed.
+
+26focused CPU tests pass,3CUDA-only units skip. Nine fresh-graph fixed solves,
+exact source gates, full source-enabled trajectory and original-IC limiter
+candidate are retained with complete checkpoints and viewer/VisPy recordings.
+Historical paused FP64 journals and external library remain unchanged. Costs
+above are observed hydrostatic wall times, not a Lobovsky performance claim;
+the local FP64 summation prototype adds a traversal and is not optimized.
+Compact table, plots and both videos:
+`.tmp/acsph-newmark/hydrostatic-arithmetic-limiter-2026-11-08/SUMMARY.md`.
+
+### Remaining quiet FP32 arithmetic sensitivity — November 8
+
+The actual raw-regularization-off slow solve is now captured atstep334,
+t2.0509004185344124s. A declared334step original-IC replay matches every
+controller row of the full trajectory. Reloading its fixed FP32 solve matches
+all result/auxiliary tensor bits and all112iterations exactly. Same quantized
+input/model/history/dt in FP64 converges in11iterations, checked/fullεV−5.55485,
+εP−7.60290, with fresh graph validation. FP32 exits through existing95% trimmed
+residuals: checkedεV−5.60728 but fullεV−5.45192 (target−5.5). No tolerance change.
+Maximum output differences:4.76e−8m,9.83e−6m/s,5.92e−4pressure units.
+
+This removes trajectory drift and model-switch relaxation as explanations for
+that solve. Compensated position bookkeeping repaired the broad cap failure,
+but does not remove all FP32 sensitivity in quiet coupled solves. Next isolate
+world-coordinate geometry/neighbor evaluation and nearly balanced pressure/
+gravity residual arithmetic while retaining FP32 physical storage. Separately,
+the source raw-shift limiter/strength still needs its paper-consistency control;
+raw-off is a diagnostic, not the adopted shifting law. No full FP64 trajectory
+or default promotion. Individual/combined cross-case qualification remains open.
+
+Prefix cost52.50s/157.20ms per step; fixed solves1.565s FP32 and1.190s FP64
+including cold setup/capture, not a precision-throughput benchmark. All334steps,
+full checkpoint, viewer/video, frozen source and exact reload are verified.
+The raw matrix reporter marks this prefix failed against4s; its manifest
+explicitly requested334steps, so this is not a failed full-case qualification. The reusable reporter now
+recognizes a declared step target; original products remain unchanged.
+Products: `.tmp/acsph-newmark/hydrostatic-regularization-slow-solve-2026-11-08/`.
+
+### Displacement-component result — November 8
+
+Enabled control remains bitwise exact after adding the explicit switches.
+Both individual removals complete original-IC4s/646steps at unchanged targets,
+with no post-startup caps, speed flags or measured plane penetration:
+
+| Removal | Final speed | Final KE | Pressure slope error | Post-startup max iterations | Cost incl output |
+|---|---:|---:|---:|---:|---:|
+| Cohesion only |0.011466m/s|9.477e−7|−0.3836%|123 atstep66/t0.375900s|90.08s /139.45ms per step |
+| Raw regularization only |0.004947m/s|7.168e−8|+0.1558%|112 atstep334/t2.050900s|92.02s /142.44ms per step |
+
+Raw-off reduces final KE99.5× and leaves almost no net KE growth after1s
+(+4.67e−9). It retains cohesion, wall collision and pressure/velocity remap.
+Cohesion-off reduces final KE7.53× but pressure-slope error drifts. This strongly
+implicates raw source regularization and its interaction with cohesion on this
+case; it does not establish a port-only bug or justify disabling a published
+regularizer globally. First substantial iteration flags are retained (raw-off
+step328/t2.013400s; cohesion-off step30/t0.150900s); some solves use unchanged
+95% trimmed residuals. They are not unconditional numerical screening passes.
+The actual raw-off slow input is now isolated:112FP32 versus11FP64iterations; see above.
+
+44focused tests pass,3CUDA-only units skip; two full enabled-source GPU controls
+are exact. Ten trajectory audits verify FP32 physical fields, original ICs or
+same-path restart, complete endpoints, finite states, no plane penetration,
+archived source hashes and decoded videos. Original paused numerical journals
+and external library unchanged. No default or full FP64 category promotion.
+Compact combined table, scientific plot and video index:
+`.tmp/acsph-newmark/hydrostatic-shift-components-2026-11-08/SUMMARY.md`.
+
+### Compensated hydrostatic restart / remap results — November 8
+
+Complete unchanged-path restart fromstep500through4s is exact:51tensor fingerprints, metadata, clock and all146controller rows. The phase observer also preserves the uninterrupted48tensor/646row result exactly. No restart transient is introduced on the same path. This does not clear a model/frame change at restart.
+
+All six original-IC FP32 rows complete4s/646steps at unchanged targets; complete checkpoints, viewer/video and guards retained. Values below are final-state values, not necessarily the run peak.
+
+| Change | Final speed [m/s] | Final KE | Caps total / after startup | Pressure-slope error | Wall seconds / ms per step |
+|---|---:|---:|---:|---:|---:|
+| selected-control | 0.0295863 | 7.13347e-06 | 2 / 0 | +0.1599% | 86.93 / 134.57 |
+| shift-off | 0.00282366 | 1.04033e-08 | 36 / 35 | +0.06847% | 275.40 / 426.32 |
+| velocity-remap-off | 0.0174166 | 6.93093e-06 | 2 / 0 | +0.1583% | 87.26 / 135.08 |
+| pressure-remap-off | 0.0309065 | 5.48447e-06 | 1 / 0 | +0.1328% | 88.11 / 136.40 |
+| source-remap | 0.0194967 | 7.01707e-06 | 2 / 0 | +0.1589% | 87.17 / 134.94 |
+| source-shift | 0.0236557 | 4.69209e-06 | 2 / 0 | +0.1202% | 88.26 / 136.62 |
+
+Disabling all shifting reduces final KE686×, but produces35post-startup caps; first large iteration flagstep28/t0.138400s (76vs11iterations). It is diagnostic, not an accepted replacement. Disabling velocity remap reduces final KE only2.84%; pressure remap off reduces it23.1%; source remap count changes little; source shift count lowers it34.2% but circulation remains. No defaults change.
+
+Phase accounting: control dual-time solves add7.154e−6KE over the run; immediate remap removes2.049e−8. After1s the corresponding changes are+7.017e−6 and−2.058e−8. Shifting can still change the next solve indirectly through geometry. Kinetic growth is not net mechanical-energy growth: control K+PE decreases3.259e−4 from its original state.
+
+First-step decomposition: minimum fluid/wall gap1dx exceeds collision target0.9dx, so initial collision displacement is zero. Actual mesh shift reaches62.7µm versus0.835µm physical displacement. Separate cohesion/raw-regularization4s controls are complete behind an exact enabled-control check; see the newer results above. Products: `.tmp/acsph-newmark/hydrostatic-compensated-followup-2026-11-08/` and `.tmp/acsph-newmark/hydrostatic-shift-components-2026-11-08/`.
+
+### Compensated hydrostatic follow-up — November 8 (declared sequence, complete)
+
+User authorizes continued investigation of the residual motion. First reproduce
+compensated FP32 control exactly, then restart its complete step500checkpoint
+through4s and compare fields, auxiliary histories, clocks and all solver rows.
+No precision/model/frame switch at restart. Preserve paused original FP64.
+After those checks, run original-IC4s FP32 controls: whole shift/remap off,
+velocity remap off only, pressure remap off only, source remap multiplicity and
+source shift multiplicity individually. Add phase-energy observations around
+the solve and external shift/remap without changing either. Same original ICs,
+−5.5/−4.5, adaptive post-remap-max clock, numerical guards, complete checkpoints,
+viewer/video and shared serial GPU lock. Bounded one-hour diagnostic ceiling,
+720s active/case,180s no progress; no recovery or renewed overnight allocation.
+The purpose is to locate the growing motion, not promote a converged endpoint.
+The early shift-off step30precision probe gives14FP32 versus13FP64iterations;
+it does not diagnose the later stiff interval. Capture the actual regularization-
+off slow solve334 (112iterations, t2.050900s) by a declared334step original-IC
+prefix replay. Require every prefix controller row and then fixed FP32 result/
+auxiliary tensor bits/history to match before a one-solve FP64 comparison.
+This ten-minute bounded capture includes video/viewer/guards and full checkpoint;
+no foreign-path restart or full FP64 category qualification.
+The cap-prone shift-off capturedstep30also receives an exact FP32 reload followed
+by a single FP64 arithmetic diagnostic, same quantized input/model/history and
+clock. This is a frozen solve (no trajectory/history roll), not a full FP64
+candidate or precision-promoted restart. FP64 is conditional on exact FP32
+result/auxiliary tensor bits and full iteration-history equality.
+Follow-up displacement isolation is declared: after the count controls finish,
+add separate cohesion-term and raw-regularization switches (collision stays on).
+First require the recompiled fully enabled control to exactly reproduce the
+existing4s tensors, clock and histories; only then run each component-off case
+from original ICs. Same4s FP32 controls, ceilings and guards. The first-step
+accepted shift is62.7µm versus0.835µm physical displacement, with no wall
+collision active (minimum gap1dx, target0.9dx), motivating this separation.
+
+### FP32 position arithmetic isolation — November 8
+
+**Compensated FP32 positions complete hydrostatic to4s from original ICs.**
+646steps, two startup caps and zero afterstep30; at most12iterations after
+startup, unchanged −5.5/−4.5 targets. All physical fields and saved displacement/
+low parts remain FP32. Final interior pressure-slope error+0.160%, no measured
+wall penetration. This repairs convergence on this case, not hydrostatic rest:
+peak speed0.03674m/s, final0.02959m/s, final KE7.133e−6. External FP64 ends
+at0.00659m/s and KE6.130e−7 with different source choices/startup/clock.
+The residual surface/side circulation grows: KE rises50.5× between1s and4s.
+Hydrostatic-rest quality is not accepted. After restart proof, repeat isolated
+shift/remap controls on the converging representation before cross-case transfer.
+
+Position-only fixed-input isolation at capturedstep30:
+
+| FP32 position arithmetic | Iterations | Checked velocity residual | Result |
+|---|---:|---:|---|
+| Source/default |200|−5.34409|Caps; exact saved result tensor bits and every iteration row. |
+| BDF difference form only |200|−5.33800|Caps. |
+| Combine final RK position increments |12|−5.50077|Converges on captured input. |
+| Difference BDF + combined RK |12|−5.50557|Converges on captured input. |
+| Compensated displacement unknowns |11|−5.64688|Converges on captured input. |
+
+Every fixed-input choice passes fresh graph validation. Source velocity BDF/RK
+and pressure arithmetic remain fixed. Small pseudo-time position increments
+are lost when added separately to FP32 world coordinates; compensated form
+solves for displacements and preserves low coordinate bits across real steps.
+For relabeled history, the saved physical displacement excludes mesh shifts;
+low coordinates retain the actual shift. Focused bookkeeping/algebra checks
+pass (36passed,3CUDA-only unit skips). The new fresh source/default trajectory
+also exactly matches all46saved tensors, clock and80controller histories.
+
+Fresh original-IC trajectory results:
+
+| Position arithmetic | Endpoint | Caps / steps | Verdict |
+|---|---:|---:|---|
+| Source/default repeat |0.463400s|69/80|Same quiet convergence failure, bitwise exact control. |
+| Combined RK position addition |0.532150s|64/91|Still fails sustained convergence. |
+| Difference BDF + combined RK |0.532150s|64/91|Still fails sustained convergence. |
+| Compensated displacements |4.000000s|2/646|Convergence pass, both caps in first30steps; accuracy remains open. |
+
+All four original ICs are bitwise equal. No paired peak-speed flags, nonfinite
+fields or measured plane penetration. Complete accepted endpoints include low
+parts and displacement history where enabled. Serial batch elapsed512.04s;
+compensated trajectory87.17s/134.94ms per accepted step including output,
+mean integrator114.62ms. Failed prefixes cost 128.4–135.2s/1411–1690ms per step;
+these cap-dominated costs are not equal-workload performance comparisons.
+Viewer registration, VisPy video and unchanged peak/cap watchdogs were active. No tolerance relaxation or default promotion. Full
+reference-path restart now matches exactly in the follow-up. Sloshing/wedge
+transfer and numerical-model qualification remain required before adoption. This local FP32 implementation
+issue is not an external dynGPUSPH defect. Historical paused FP64 is preserved.
+Products: `.tmp/acsph-newmark/hydrostatic-position-arithmetic-2026-11-08/`.
+
+### Hydrostatic ablation results — November 8
+
+First batch complete: selected-control repeat +9individual FP32 changes, fresh
+original ICs, nx128/support4dx, unchanged −5.5/−4.5 targets, cap200 and actual
+post-remap max-speed clock. **Every row stops at0.463400s/80steps on sustained
+velocity nonconvergence; none is a blow-up. All taken timesteps are exactly equal.**
+Pressure converges; final interior pressure-slope error+0.0876…+0.1170%, no
+measured plane penetration, no paired peak-speed flags. All observed peaks are
+0.01884…0.02129m/s. Full accepted checkpoints and first flags are preserved.
+
+| Change from selected combination | Capped steps /80 | Result |
+|---|---:|---|
+| Repeat selected combination |69|46saved tensor fields, clock and all80controller histories exactly reproduce prior failure. |
+| Restore source remap counting |69|Does not fix velocity convergence. |
+| Restore source shift counting |68|Does not fix velocity convergence. |
+| Restore source cohesion angles |69|All saved tensor bits and histories equal control; this quiet prefix does not distinguish the choice. |
+| Restore source history treatment |65|Some extra early convergence; later persistent caps remain. |
+| Restore legacy pressure-trim indexing |69|Physical/auxiliary tensor bits equal control; checked pressure norms change, already below target. This uses the port's Lobovsky-index emulation, not an exact external hydrostatic mask. |
+| Actual-BDF point coefficient, source placement |74|More caps; no repair. |
+| Hard rather than soft fresh bounce |69|All saved tensor bits and histories equal control; no informative activation here. |
+| Disable shift/remap |72|Lower motion, worse final velocity residual; no repair. |
+| Decay inactive shift cache |69|All saved tensor bits and histories equal control. Relabeled history does not consume that source derivative in its kinematic row. |
+
+**Precision isolated:** capturestep30before solve. Exact FP32 reload reproduces
+position/velocity/pressure bits and all200iteration rows, ending checkedεV−5.344 atcap200.
+The identical stored input, model choices, dt and histories evaluated in FP64
+converges in11iterations, checkedεV−5.657/εP−7.529. Fresh FP64 graph validation
+passes and reproduces the same result/history. This is one frozen solve,
+not a full FP64 candidate trajectory or a precision-promoted restart campaign.
+Its maximum field differences from the capped FP32 result are1.95e−7m,
+2.62e−5m/s and4.84e−4pressure units. Trajectory/clock drift is unnecessary to
+produce this specific convergence difference. It does not prove every quiet-case
+failure has the same cause or isolate position arithmetic from all other FP32
+operations by itself.
+
+Same-input arithmetic probes implicate absolute-position BDF cancellation and
+split RK rounding. In the interior atstep30, a position ULP maps to3.58e−6m/s
+of BDF rate, comparable to the3.63e−6m/s allowed whole-fluid RMS residual.
+BDF evaluation rounding contributes2.75e−6 in the normalized metric (target
+3.16e−6). With frozen rates, sequential position additions move155/6720bulk
+particles; one combined addition moves3771. These are diagnostics, not repaired
+trajectories. **Next isolate compensated/incremental position arithmetic while
+retaining FP32 velocities/pressure and unchanged stopping controls.** Then repeat
+hydrostatic from original ICs and transfer any repair to sloshing/wedge. Live-cell
+membership needs a separate nonperiodic control; no silent two-choice reversal.
+No new combined numerical-model or full FP64 category qualification is justified.
+
+Each failed-prefix screen costs129.8–145.7s (1622–1821ms/accepted step with
+caps, capture and output); serial queue elapsed24.82min including other shared-
+lock windows and diagnostics. These are not Lobovsky performance measurements.
+Seven focused CPU checks pass (one CUDA-only unit skip), exact control and input-
+reload checks pass, ten endpoint/clock/finite/pressure/energy/penetration audits
+pass. Ten VisPy videos use fixed ranges and include exact accepted endpoints;
+all frames decode, with a70scompilation and individual clips. Frozen oracle and
+historical paused FP64 numerical journals are unchanged; GPU lock released.
+Products: `.tmp/acsph-newmark/hydrostatic-ablation-2026-11-08/`.
+
+### Hydrostatic external-reference result — November 8
+
+The actual dynGPUSPH C++/CUDA wrapper completes **4.004130s / 670steps with
+zero capped solves**, using the matrix's exact physical coordinates, masses,
+density and fluid pressure seed and the same −5.5/−4.5 targets. Median10
+iterations; maximum161 at startup, at most11 afterstep30. One startup solve
+uses source trimming; all other solves exit on full residuals. Final printed
+εV−5.522 / εP−7.376 (native log precision three decimals).
+
+Peak speed0.024887m/s at0.079130s, final0.006589m/s; final pressure-slope error
++0.2003%, no measured penetration, no blow-up in sampled frames. Runtime62.70s
+including frontend/video (93.58ms/step; mean native solver90.79ms). These are
+small hydrostatic-case costs, not comparable to the320k Lobovsky timings.
+
+This establishes a working external control for the quiet-case convergence
+failure, **not its cause**: the external library is FP64 and retains its original
+startup/clock, repeated shifting/remap, hard lagged bounce, source history and
+trim choices. The external point-list parser seeds wall pressures at zero;
+fluid pressures match exactly. Matrix ghost samples are excluded, as they are
+from physical reference interactions. No numerical library/source change,
+tolerance tuning or restart. The first input assertion caught an incorrect
+expected boundary enum before any step; that initialization attempt is retained.
+External history stays complete in the live context but cannot be exported for
+restart by this wrapper; saved arrays are labeled observations. Historical paused
+FP64 journals and frozen library hashes remain unchanged; GPU lock released.
+
+Next: isolate FP32 arithmetic versus these declared implementation differences
+on the quiet-case controls before attributing the failure or promoting options.
+Products, residual histories and full-frame VisPy review video:
+`.tmp/acsph-newmark/dyngpusph-hydrostatic-2026-11-08/`.
+
+### Cross-case result — November 8
+
+The promising combination is **not unstable in every tested flow**, but it does
+**not pass the full matrix** at FP32/absolute positions and −5.5/−4.5 stopping
+controls. Four cases reach their full endpoints; three fail sustained convergence
+at low velocities. These three stops are not numerical blow-ups. Eight rows lack
+a supported port/case adapter and are not passes.
+
+| Case | Target / accepted endpoint | Result |
+|---|---|---|
+| TGV | 5s / 5s | Stability/convergence pass, no caps. Final velocity L2 error0.582%, energy-decay error−0.223%, gauge-adjusted pressure L2 error6.267%. |
+| Periodic decaying vortices | 5s / 5s | Stability/convergence screen passes, no caps; KE never exceeds its initial value. Accuracy has no analytic verdict here. |
+| Bounded vortices | 3s / 3s | Stability/convergence screen passes with physical wall bounce, no caps; KE never exceeds its initial value. |
+| Marrone dam break | 2.45s / 2.45s | Stability screen passes;7startup caps, none afterstep30. Peak7.848m/s, no diagnosed wall penetration. Quantitative impact accuracy remains open. |
+| Sloshing | 7s / 0.234669s | **Failed convergence:**80/80 capped steps; stop after50consecutive caps beyond30startup steps. Checked εV−5.249 vs−5.5; pressure passes. Quiet prefix, not a blow-up; driven impacts untested. |
+| Hydrostatic column | 4s / 0.463400s | **Failed convergence:**69/80 capped steps. Checked εV−5.010; pressure passes. Pressure-slope error+0.111%; peak speed0.0211m/s. |
+| Still pool with wedge | 4s / 0.715721s | **Failed convergence:**88/100 capped steps. Checked εV−5.351; pressure passes. Pressure-slope error+0.135%; peak speed0.0440m/s; no diagnosed wall/obstacle penetration. |
+
+Selection: single remap/shift counts, validated cohesion, history relabeling,
+live neighbors and stable-ID trim; source cone/clamp/point/cache choices retained.
+Shifting/remap is explicitly active in all runnable rows. This is a combined
+variant test; it does not individually clear these choices or overturn the
+rejected Lobovsky combinations. The quiet velocity-residual failure needs a
+same-state numerical/arithmetic diagnosis before calling it an instability or
+changing any tolerance. No default or FP64 promotion.
+
+Setup corrections and provenance: shift-off adapter attempts are retained as
+controls; padded periodic wall domains now retain physical wall bounce. Only
+three numerically unaffected completed rows were reused, with input/recorded-wall
+setting equivalence verified. Ten focused CPU/CUDA checks pass. Seven evidence
+audits verify complete histories, exact endpoint fields, video decoding and
+archived source hashes. A redundant generic timestep application was removed;
+clock checks show its shrink branch was inactive throughout these trajectories
+(minimum6.67% margin). Products and slowed original-frame videos:
+`.tmp/acsph-newmark/fluid-matrix-promising-r3-2026-11-08/`.
+The serial queue is finished and the shared GPU lock is released; historical
+paused FP64 remains unchanged. These are Warp-port experiments with analytic/case
+controls; no external dynGPUSPH matrix run is implied.
+
+### Cross-case fluid-matrix qualification — November 8
+
+User authorizes a second qualification perspective: run only ACSPH across the
+full existing fluid matrix, retaining failures and unsupported cases. Candidate:
+single remap/shift counts + validated cohesion + history relabeling + live
+membership; stable-ID pressure trim; retain source cone/clamp/point/cache. This combination is new,
+not an already qualified default. Full-resolution FP32, existing case endpoints,
+unchanged −5.5/−4.5 solves, serial GPU, viewer/video/progress/watchdogs and complete
+checkpoints. Preserve the paused historical FP64. No revived overnight ablation
+queue. Record periodic extension separately: existing port operators use minimum
+image distances, but its entry guard must explicitly admit the matrix experiment;
+periodic coordinate changes must translate both saved position histories too.
+Analytic/moving-wall and missing case adapters remain unsupported. Separate
+mechanical completion, stability, convergence and case accuracy in reporting.
+Products: `.tmp/acsph-newmark/fluid-matrix-promising-r3-2026-11-08/`.
+Shifting/remapping is explicitly active in every runnable row. The first adapter
+root without `r2` inherited shift-off generic defaults: its completed TGV/random
+runs are preserved only as unshifted controls, and its queue was stopped. Ten
+focused checks now include CPU/CUDA periodic shift/remap seam equivalence; every
+accepted matrix step verifies that external shift/remap actually ran.
+
+The r3 wall correction distinguishes actual sampled walls from periodic hashing
+in their padded outer domain. Reuse only unaffected r2 TGV, periodic random flow
+and dam break; repeat bounded flow/sloshing with wall bounce enabled. Before these
+corrected cases, declare failure after50consecutive capped solves beyond the
+first30startup steps, saving a full accepted checkpoint. This stops failed
+qualification without changing timestep, tolerance or physical equations. New
+wall-case videos show speed and pressure every20steps. Coordinate exclusive GPU
+use through `/tmp/warpsph-gpu-coordination/gpu.lock`.
+
+### Results
+
+Completed observations retain their first flags; completion is not acceptance.
+Peaks in stopped rows cover only the observed prefix. Penetration is the maximum
+at that row's endpoint, not a whole-trajectory bound. Active time excludes holds.
+
+| FP32 choice | Endpoint / status | Peak speed / pressure | Endpoint penetration | Active minutes |
+|---|---|---|---|---|
+| Adaptive control | 2.000179s | 34.08m/s / 3.33MPa | 0.118mm | 38.10 |
+| Cohesion-angle correction | 2.000088s, observed | 25.84 / 2.42 | 0.133mm | 39.04 |
+| History relabeling | 2.000092s, observed | 30.51 / 1.86 | 0.113mm | 38.57 |
+| Live membership | 2.000181s, observed | 23.22 / 2.28 | 0.144mm | 36.18 |
+| Joint single remap/shift counts | 2.000076s, observed | 24.15 / 2.03 | 0.119mm | 37.70 |
+| Counts + geometry/indexing repairs | 2.000145s, **rejected: stronger closing-wave blow-up** | 28.66 / 2.99 | 0.149mm | 38.91 |
+| Actual-BDF point coefficient, source placement | 2.000143s, **held: corner escape** | 26.26 / 3.85 | **5.272mm** | 41.04 |
+| Geometry/counts + history | **Stopped at1.578724s** | 27.67 / 5.19 | 0.118mm | 27.82 |
+| Coefficient + cache decay | **Stopped at1.628060s** | 26.41 / 3.26 | 0.143mm | 30.55 |
+| Geometry/counts + history + coefficient | 2.000211s, **rejected: numerical blow-up** | **44.79 / 4.98** | 0.133mm | 42.39 |
+
+Both stopped combinations exceed certified motion inside an unaccepted solve.
+Captured trials reach109 and264m/s respectively, with substantial trial-energy
+growth. These are rejected internal fields, not accepted physical blow-ups.
+Live membership does not stabilize the coefficient/cache failure; the history
+failure converges in9iterations when only the point coefficient is corrected.
+This motivated the final fresh-IC interaction run, rather than switching its
+history convention at a late checkpoint.
+
+**The final interaction is rejected as a numerical blow-up.** Its visibly degraded
+evolution and bulk energy injection make it a failed simulation despite reaching2s. It has no cap after the19known
+startup caps, but reaches44iterations at1.674086s. Nine exits use trimming.
+Its44.79m/s peak is one particle carrying0.782% of KE; checked pressure residual
+is−5.224 while full residual is−4.250. More seriously, KE subsequently rises
+68.55→153.79J and K+PE rises85.65J over1.85ms. The latter state passes full
+residuals and has only7.65m/s peak speed: this is a bulk transient, not the single
+fast particle. Exact uninterrupted/split event replays reproduce all67tensorbits,
+metadata, clocks and histories, so this transient is not a restart artifact. A read-only phase replay is also
+exact:85.231J of the kinetic gain occurs inside the dual-time solve, only0.011J
+in subsequent remapping, and zero in the initial guess. Next isolate the
+pressure/momentum and convergence path inside that solve.
+End-of-run KE integral is+4.06%, final K+PE+1.09%, final KE+12.91% versus control.
+Right-wall signed pressure integrals change+1.72–4.05%; lower-probe RMS rises
+9.38–14.14%. These normalized fluid probes are pressure proxies, not wall traction.
+
+### Video acceptance review — November 8
+
+User review finds the independent cohesion/history/live runs and joint single-count
+run reasonably behaved at collapse, but sees stronger blow-up after adding the
+geometry/indexing bundle and in subsequent combinations. Earlier completion-based
+admission of that bundle is withdrawn. Keep joint counts as the last acceptable
+combined FP32 screening reference; this is not a default promotion. The bundle
+adds cone normalization, cohesion validation, projection clamp and stable-ID trim
+simultaneously, so this comparison cannot reject any one of those repairs alone.
+Reject the unstable bundles for advancement. Individual video/numerical screening
+passes remain provisional; the tested point-coefficient variant also fails alone
+through corner escape, and cache repair has no successful active full-run result.
+The literal older-history-argument fix is still untested. Isolate added repairs
+against joint counts before rebuilding a cumulative combination; no quirk category
+has passed the combined FP32 requirement for FP64. Detailed verdict table:
+[change overview](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md#acceptance-after-video-review--november-8).
+The overnight window is closed; no new run starts from this review.
+
+### Cache defect and verification
+
+DG-11 is confirmed in the external source: a no-fluid-neighbor return leaves a
+cached shift derivative nonzero. A same-state late counterfactual prevents the
+coefficient case's corner escape, reducing maximum penetration5.272→0.172mm.
+That does not qualify the full repair: coefficient+cache fails earlier at1.628s.
+The first cache effect is isolated at1.432203s: one cached correction of about
+0.00056m/s is cleared; on the next step velocity differences are1.30e−6m/s across
+29particles. Both two-step replays reproduce their original trajectories.
+Details and source provenance: [separate defect track](docs/acsph/DYNGPUSPH_DEVIATIONS.md).
+
+Cache-only to2s matches all67tensorbits and all11,038numerical controller rows of
+the control; the repair is inactive there. Own startup restarts and the final
+late-event restart are exact, including metadata and every controller history.
+The CPU-profiled/unprofiled30-step source windows are also exact in all67tensors,
+metadata and histories. Focused CPU checks pass(19, two CUDA-specific skips);
+eight new fixed-input GPU checks qualify the point-factor policies and graph/eager
+maps. Frozen source, failed cases, complete checkpoints and VisPy videos remain.
+
+### Performance and next checks
+
+The numerically identical fixed-workload gain remains2.91–2.95×; the20-minute
+full-case objective is unmet. An exact control repeat costs50.54active minutes
+versus38.10, while solve time stays119.15 versus118.30ms. A bounded CPU operator
+profile now records allocations/copies, scalar reads and frontend stages; its
+instrumented timings are not a throughput benchmark. See ACSPH_REFACTOR_PLAN.md.
+
+The failed combination needs its bulk energy injection diagnosed before further
+qualification. Remaining category checks include a full
+combined live-membership check, and a literal older-history-argument control.
+History relabeling is a local consistency interpretation, not that literal fix.
+Full FP64 has not started because these individual/combined FP32 prerequisites
+are unresolved. The historical paused FP64 reference is preserved; it is not a
+clean adaptive-clock control. Tightening to−8, the paper changes and source-addition
+ablations remain separate later experiments. No smaller-step or looser-solve recovery.
+
+### Authorized overnight run schedule — 10 hours
+
+Times are elapsed budget blocks from campaign start, not idle appointments; early
+finishes roll forward. External contention consumes the overall window, while
+per-row active/stall budgets still suspend during holds. Stop at a complete
+accepted boundary before the hard deadline and reserve time for final reporting.
+
+| Elapsed budget | Work | Purpose |
+|---|---|---|
+| 0:00–0:15 | Preflight, source/queue freeze, process inspection | Preserve oracle and paused FP64; establish the 10-hour deadline. |
+| 0:15–1:05 | Cohesion-angle correction, original IC to 2 s, FP32 | Complete its individual trajectory qualification. |
+| 1:05–1:55 | History relabeling, original IC to 2 s, FP32 | Use only its own complete history-frame prefix. |
+| 1:55–2:45 | Live physical neighbors, original IC to 2 s, FP32 | Measure the accumulated dynamics/pressure/energy change. |
+| 2:45–4:15 | Point-implicit factor versus placement diagnosis | CPU derivation/preparation during earlier GPU rows; serial fixed/startup/impact checks, then one full FP32 candidate if justified. Hold the failed row-implicit design. |
+| 4:15–5:05 | Joint single-count remap + shift, FP32 to 2 s | First test their interaction with other source choices fixed. |
+| 5:05–5:55 | Add individually acceptable cone/cohesion/clamp repairs and stable-ID trim | Cumulative geometry/indexing comparison. |
+| 5:55–6:45 | Add acceptable history relabeling | Fresh original IC; no late source-history conversion. |
+| 6:45–7:35 | Add acceptable live membership | Full selected FP32 compatibility bundle. |
+| 7:35–8:25 | Add a qualified point-factor correction, or bisect a failed interaction | Keep unresolved source behavior explicit; do not force a bundle through failure. |
+| 8:25–9:10 | Review pressure, energy, penetration, residuals and video | Decide whether the combined FP32 candidate is acceptable for a precision check. |
+| 9:10–10:00 | FP64 execution/equivalence/restart/timing qualification if FP32 qualifies; otherwise interaction followup | The current runner is FP32-only. Do not promise a full FP64 control/candidate pair without measured cost. Final checkpoint/video/report within the same window. |
+
+Cumulative counting starts against the original adaptive control. Each subsequent
+bundle is screened against the preceding completed bundle, declaring that
+predecessor before launch so flags measure the added block. Reports also retain
+comparison with the original control. Every bundle starts from original ICs or
+its own complete startup prefix; history conventions are never switched late.
+
+The initial full FP32 cases use a50-minute whole-case active ceiling including
+their retained original-IC prefix. November8timing update: cache-only reaches
+1.991512s/10999steps at50.17active minutes with no numericalflag, so a same-policy
+complete-checkpoint continuation has a newly declared55-minute total ceiling.
+Subsequent cache/coefficient cases use55minutes from launch, based on this
+measured cost. The global09:57UTC deadline remains fixed; this changes wall-work
+allocation only, never dt, tolerances, iterations or physics. Existing 36–43-minute rates are estimates, not
+promises. A new cap, guard or persistent/spreading growth holds a candidate;
+a localized converged peak can receive a separately reviewed unchanged
+observation with its original flag retained. No smaller-dt or looser-solve recovery.
+Only acceptable individual and combined FP32 results admit the category's full
+FP64 candidate, initially at equal −5.5/−4.5 tolerances. A clean matching adaptive
+FP64 control is required; the historical paused source-clock prefix is not it.
+Tightening to −8 and paper/source-addition campaigns remain separate.
+
+**Previous completed batch:** five isolated original-IC FP32 observations reach 2 s after retained first flags, without caps after startup. Final K+PE differs −2.09 to −5.31% from the adaptive control; lower peaks are not an accuracy verdict. Remaining angle/live-neighbor startup, quiet and collapse screens are complete; three retained flags were reviewed and observed unchanged to their endpoints without a new cap/guard. Live first-collapse KE differs −6.87%. History relabeling passes fresh 40 steps and exact own-frame restart (all 67tensors, metadata, clock and controller histories). The bounded batch is finished, with no GPU queue. Remaining original-IC cases, joint counting and category combination/FP64 are pending; the failed row-implicit interpretation remains held out.
+
+Current implementation/check status and expected effects: [quick campaign table](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md#quick-campaign-status--2026-11-07). Remaining quirks are explicit; no category is yet fully repaired and qualified.
+
+**Implementation status (2026-11-07):** Phase P has started. Explicit private
+arithmetic/cone/trim/coverage execution passes four process-isolated FP32 r2
+fixed-input comparisons bitwise, including forced trim and candidate widening.
+Stable ordered candidate compaction reaches2.91x on repeated late8-iteration
+solves (344.37→118.30ms); full adaptive throughput is207.11ms/step (38.10active minutes to2s);>=3x full-case remains unqualified.
+The bounded startup/restart ladder is under
+`.tmp/acsph-newmark/performance-phase-2026-11-07/`; final P qualification remains
+unfinished; the subsequent user direction below authorizes bounded compatibility work now. Frozen r2/source/reference data and the paused original
+FP64 context are preserved. See the implementation entry in ACSPH_REFACTOR_PLAN.
+
+**Current user direction; supersedes the older investigation ordering below.**
+First make the qualified port fast enough for practical experiments. Next fix
+compatibility quirks, then test the retained paper/consistency improvements,
+then ablate the dynGPUSPH additions beyond the paper. Screen on FP32; after a
+whole category passes individually and in combination, check its cumulative
+candidate in FP64. This entry is a plan, not an implementation or a new GPU
+launch. The previous9.5h authorization has expired; no new time window is assumed.
+
+Detailed performance implementation/acceptance:
+[ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md#current-execution-plan--2026-11-07).
+Full scientific/source inventory:
+[44-choice matrix](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md#2026-11-07--reference-first-decision-matrix).
+The table below is the execution ledger, rather than another assertion that all
+choices are improvements.
+
+### Compatibility work resumed — user direction, 2026-11-07
+
+User authorizes continuing the remaining changes while watching local failures.
+Use the completed adaptive FP32 trajectory as the new numerical control; the
+historical replay comparison remains a performance/fidelity control. Strong
+peak sensitivity to timestep alone is now an observed limitation. Keep the
+first statistical flags, but distinguish localized collapse jets from persistent
+or spreading growth using saved fields, duration, energy, convergence and video.
+The unmet20minute performance objective is not a blocker to these bounded rows.
+
+Start Q2 pressure-trim indexing alone: the selected adaptive baseline activates
+trim at18startup steps and step7384 near1.474682s. Test analytic/permuted-ID
+selection, unchanged untrimmed behavior, forced trimmed fixed input, startup,
+quiet and collapse continuation screens before an original-IC FP32 trajectory.
+Keep the95%trim policy, pressure gate and tolerances fixed.
+Q1a separately implements safe cone normalization/clamped angles and includes
+exact aligned neighbors. It retains source frozen-cell membership, thresholds,
+closure schedule and every shift law. Other angle/clamp subrows stay separate.
+Q1c separately implements the intended clamp(1-distance/dx,0,1) projection
+weight; source behavior remains default. CPU endpoint/bound/linear-weight checks
+precede same-input and trajectory screens; Q1a/Q2 remain disabled for that row. Repair remains an
+explicit option, not a promoted default. Products:
+`.tmp/acsph-newmark/compatibility-screen-2026-11-07/`.
+
+### Original-IC results and current implementation checks — 2026-11-07
+
+| Isolated change | Peak speed (m/s) | Peak pressure (MPa) | Final K+PE vs control | End max penetration (mm) | Active minutes |
+|---|---:|---:|---:|---:|---:|
+| Adaptive control | 34.08 | 3.33 | — | 0.118 | 38.10 |
+| Cone angles | 28.75 | 2.65 | -2.09% | 0.129 | 40.02 |
+| Projection clamp | 22.51 | 1.45 | -3.45% | 0.169 | 38.67 |
+| Single-count remap gradients | 23.57 | 1.76 | -2.91% | 0.138 | 38.71 |
+| Single-count shift generation | 24.91 | 2.08 | -5.31% | 0.179 | 42.99 |
+| No point-implicit factor | 33.13 | 2.58 | -3.90% | 0.128 | 36.45 |
+| Cohesion angles | 25.84 | 2.42 | -2.46% | 0.133 | 39.04 |
+| History relabeling | 30.51 | 1.86 | -2.37% | 0.113 | 38.57 |
+| Live neighbors | 23.22 | 2.28 | +1.59% | 0.144 | 36.18 |
+
+All eight retain their original velocity flags and complete unchanged observations.
+No-factor has17startup caps; control/other rows have19; none adds a cap after
+startup. KE integrals differ−0.21to−0.52% over exactly0–2s. Final K+PE comparisons
+use the actual near2s endpoints and are not conservation/accuracy verdicts.
+Pressure, speed quantiles, negative-pressure fraction, momentum, penetration,
+residuals, exact clocks, graphs, complete checkpoints and videos are retained in
+compatibility-screen-2026-11-07/*-full-analysis.json. Lower peaks alone do not
+select a winner; endpoint energy and wall penetration also change materially.
+
+The original-IC projection first-collapse peak22.51m/s differs from the late-switch
+38.38m/s; no-factor gives33.13versus23.61m/s. The opposite ordering demonstrates
+history sensitivity. Accumulated differences and switch transients are not
+separated, so this does not identify restart relaxation as the sole cause.
+
+New GPU checks on runtime-q7-r2 pass: exact source fields/full histories/exits,
+source all8shift outputs, live graph/eager and compacted/full equality, plus two
+independent traversal order/multiplicity contracts. The real Q1b fixed input is
+unchanged; an actual synthetic GPU pair proves its veto activates. Q7 removes
+source-cell rejection from certified adjacency while retaining physical support
+and guards; older runtime-q7 is an unrun prototype. Angle/live-neighbor startup/
+quiet screens pass; their collapse screens/unchanged observations now finish
+without a new cap/guard, retaining first flags. Angle later-wave peak20.29m/s,
+endpointKE−1.04%; live first/later peaks17.87/22.35m/s and endpointKE−6.87/−0.68%.
+Angle first-collapse clock/controller histories match source exactly. Angle startup is
+exact for all 67tensors/histories; live startup changes x/v/p by at most
+5.96e−8m/3.80e−6m/s/0.00970Pa. Q4 fresh 40 steps and own 30 → 40 restart pass:
+all 67tensors, saved metadata, clock and controller histories exact. Q4 stays absolute
+FP32 and only uses original IC or a same-frame complete checkpoint. Category
+combination, original-IC remaining rows and category FP64 are still separate work.
+
+### Initial compatibility screens — 2026-11-07
+
+Q2 passes analytic/permuted-particle and forced-trim checks. Startup30, quiet30
+and collapse440steps cover all19trimmed steps in the completed adaptive control.
+Checked pressure changes, but all exits/counts/clocks/full residuals/physical
+scalar diagnostics and matching snapshots are exact; all 67startup checkpoint
+tensors match. This is branch-coverage evidence, not a separately rerun full2s
+Q2 trajectory. No new default or category combination is claimed.
+
+Q1a normalized/collinear cone repair changes raw flags on a fixed input with
+unchanged primary fields/counts. Startup and independent late windows through
+1.69s have no peak/iteration/new-cap/runtime flag. First-collapse peak18.165m/s
+and pressure2.003MPa differ substantially from the adaptive control34.079m/s /
+3.333MPa; lower peaks alone do not establish accuracy. Original-IC trajectory
+is the next bounded row, preserving this candidate's complete startup state.
+
+Q1c projection-clamp repair passes CPU weight/bound checks and unchanged-option
+bitwise comparison of all8shift outputs against the frozen implementation.
+Corrected fixed input changes2727shifts/pressure values and2682velocity rows;
+other intermediates remain exact. Its first-collapse screen stops atstep7358 /
+1.473659s (10.623vs8.169m/s, eight converged iterations). KE−0.491% at matched
+time; first flag and complete state/fastest-particle details retained. This is
+significant deviation before the known pocket collapse, not classified blow-up.
+The independent later collapse screen continues; the repair is unpromoted.
+
+Saved control-state inspection at1.474605s:15/320000fluid particles exceed10m/s,
+carrying1.19%ofKE, peak34.067m/s. At1.478112s max8.337m/s and no particles exceed10.
+Keep this localized transient context alongside peak thresholds. The external
+FP64 dynGPUSPH full-reference peak is47.050m/s at1.472370s on a200iteration-cap
+step; the historical Warp FP32 whole-run peak is21.944m/s at1.646813s.
+
+### Q3 preparation while serial trajectories run — 2026-11-07
+
+Re-read/rendered DeCourcy2024 p10, Fig1 and Eqs41–45. The printed factor is
+1+alpha_s*dtau*alpha_t with the variable-step leading BDF coefficient, and the
+paper applies it to all equations. Eq40 uses a single-slope notation while Fig1
+supplies general Butcher tableaus, so the general-RK placement is a declared
+interpretation rather than a uniquely specified author algorithm.
+
+An explicit experimental `point_implicit="row-implicit"` option solves the frozen
+leading BDF source at each destination: use sum(a[s,:])*dtau for an intermediate
+row and sum(b)*dtau for the final row. The final factor is common to all stored
+slopes. Keep the existing source factors exactly as `source`; `none` is a separate
+paper-discussed control. Analytic weighted-stage balance, constant-step midpoint
+limit and variable-dt/warmup tests precede GPU equivalence/screens. This is not
+merely a1→1.5replacement. Subsequent GPU equality passes, but this interpretation adds a nonconverged startup cap and remains held out; it is not enabled in other rows.
+
+### Q4 history-frame candidate prepared — 2026-11-07
+
+An explicit `shift_history="relabel"` consistency candidate now keeps the older
+position sample in the latest accepted mesh frame, using the actual displacement
+returned by shifting before history roll. It omits the source incremental-shift
+BDF subtraction; displacement generation and p/v remapping remain unchanged.
+This is a declared Eq59 interpretation, not a proven author algorithm. Six
+polynomial-motion/variable-step invariants, the actual finalize/history-roll
+wall-only applied-displacement test and late restart-frame rejection pass.
+A test import typo was corrected and the affected contract rerun successfully.
+Only original IC or same-frame complete restart is permitted. Source late
+histories cannot be converted by zero-seeding or guessing missing increments.
+The current frozen runtime-q7-r2 passes GPU source equivalence, fresh 40 steps
+and exact own checkpoint 30 → 40 restart (all 67tensors, saved metadata, clock and
+controller histories). Full evolving original-IC qualification remains pending.
+This supersedes the earlier no-code status below and does not promote a default.
+
+### Q4 history-entry audit — 2026-11-07
+
+Eq59 (paper p13) corrects the shifted-position derivative by the derivative of
+the shift. The old port checkpoint audit contains `_dyngpusphShift` and
+`_dyngpusphShiftBDF`, not a separate older-shift tensor. The source allocates
+nm2 but passes nm1 twice; the port intentionally reproduces its reduced form.
+Do not initialize missing older history to zero at a late repair switch or
+infer it by inverting rounded/source-mask-dependent arithmetic. Q4 requires a
+fresh-IC history path or explicitly qualified history acquisition/reinitialization
+before late comparisons. This is an entry-state requirement, not a blocker to
+independent Q1/Q2/Q3 screens. The relabel candidate above now implements and tests this requirement.
+
+Q4 follow-up: an exact-arithmetic zero-velocity/constant-imposed-shift toy,
+using the actual post-shift position-history lifecycle, gives a steady mesh
+increment1.5times the imposed increment when the increment-BDF correction is
+zero. Both repeated-history source and naive full three-increment BDF tend to
+zero for a constant increment. Relabeling position histories to the current
+mesh frame satisfies the imposed-increment invariant. This is a necessary
+bookkeeping test, not an SPH accuracy result or a qualified replacement.
+Q4 must establish derivative timing/meaning and frame alignment, rather than
+merely fill the older argument. Also the current port records zero shift for
+a wall-only collision while an actual displacement is applied; old recorded
+history is not always the complete applied-shift history. Cross-check the
+external source lifecycle before choosing the complete Q4 replacement. This audit preceded the explicit relabel implementation above.
+Toy and assumptions: compatibility-screen-2026-11-07/q4-history-toy.json.
+
+### Q5 counting split prepared — 2026-11-07
+
+Independent `remap_count="single"` and `shift_count="single"` controls separate
+pressure/diagonal-velocity gradient sums from displacement-generation sums,
+wide/self averages, normals/moments and mass-weighted wall collision. Both source
+counts remain3 for the qualified Lobovsky path. The generic pair_multiplicity
+API still selects both counts unless remap_multiplicity is explicitly supplied.
+No full Taylor cross terms are enabled. CPU physical-pair checks must demonstrate
+unchanged displacement when changing only remap counts, unchanged gradients
+when changing only shift counts, and the exact collision mass weighting.
+GPU default equivalence/activation and isolated FP32 windows remain required.
+This prepares the factor separation needed before interpreting full Taylor H1.
+
+### Completed cone original-IC and isolated factor screens — 2026-11-07
+
+Q1a reaches2.000149850s /11394steps from original IC, retaining its first
+statistical peak flag at1.344513s (5.882vs4.387m/s, one down-going right-wall
+particle, KE−0.043%, eight iterations). Subsequent unchanged observation logs
+repeated peak deviations while retaining iteration/new-cap/runtime stops.
+There are no new caps or terminal guards;19startup caps remain. Whole-run peak
+28.752m/s at1.474607s, maxpressure2.650MPa at1.830744s, minpressure−0.384MPa.
+Integrated KE differs−0.211% versus adaptive control; endpoint pressures and
+penetration still differ. This is completed stable observation with retained
+significant local differences, not a retrospective strict-screen pass or accuracy
+qualification. Complete checkpoint/clock and all graph/continuity checks pass.
+Case cost40.02active min plus19.59min competing-GPU holds;118.74ms mean solve,
+210.76ms active step. No pure optimization ratio is inferred across changed work.
+A complete0–2s VisPy-derived video with corrected BDF2/SSPRK3 subtitle is retained
+at compatibility-screen-2026-11-07/cone-original-ic-fp32.mp4; raw parts preserved.
+
+Q3 row-implicit source-default and corrected graph/eager fixed-input checks are
+exact. The row-implicit candidate flags atstartup20 (200vs9iterations) and first
+collapse1.474633s (25vs9iterations,6.529MPa); the later-wave peak also flags
+at1.642971s. Hold it out of combinations. The separate alphaPI=1 candidate uses
+the same−5.5/−4.5 tolerances; no smaller-step recovery.
+
+Q5 GPU fixed-input checks preserve all8outputs with both counts atsource3.
+Gradient-count-only leaves shift/mask/lambda-average exact; shift-count-only
+leaves both remap gradients exact. Gradient-only first collapse flags at
+1.469631s (8.589vs6.207m/s,eight iterations). All independent factor windows
+and unchanged observations are now complete. First-collapse alphaPI=1 and
+remap-only cost flags are converged39vs9 and18vs7iteration steps, not caps.
+With those cost deviations recorded, unchanged observations reach1.49s;
+all four projection/alphaPI=1/remap-only/shift-only candidates reach1.69s in
+independent wave windows. No new caps in these observations. Their first-collapse
+peaks are38.38/23.61/28.14/21.39m/s, falling to3.54/4.10/3.77/3.54m/s by1.49s.
+Corresponding endpoint KE differences are+8.08/+14.31/+3.00/−4.67%; lower peaks
+do not imply a better trajectory. Full pressure and later-wave data are in
+compatibility-screen-2026-11-07/event-summary.json and the short README.
+This demonstrates counting effects without adding full Taylor cross terms.
+These late switches may include relaxation transients; original-IC checks remain
+required. All first flags remain, choices are unpromoted, no combined/FP64 row.
+All35trajectory endpoint checkpoint/clock/policy/finite checks and decoded-video/
+viewer audits pass. All1471oracle and47external source/adapter hashes unchanged.
+No current campaign simulation or queue remains active; oldFP64 stays paused.
+
+### Adopted default and separate defect track — 2026-11-07
+
+User selects actual maximum fluid speed **after remapping** as the default for
+future Warp runs. This choice applies now; it does not wait for an individual
+pre-remap/reduction ablation. Other numerical changes retain the staged campaign.
+Source defects and deliberate departures are tracked separately in
+[DYNGPUSPH_DEVIATIONS.md](docs/acsph/DYNGPUSPH_DEVIATIONS.md), IDs DG-01/DG-02.
+
+The experiment driver defaults to `--clock-policy adaptive`. It uses each run's
+accepted remapped velocities, nominal physical h=R/2 and the existing timestep
+constraints/BDF ratio bounds. It can run to `--t-limit` independently of the
+number of recorded reference steps. Complete checkpoints record the policy,
+parameters and next dt; adaptive restart restores its own clock and histories.
+Drift from dynGPUSPH's times, counts and subsequent trajectory is expected.
+Compare accuracy and screen physical changes at matched physical times.
+
+Bounded validation passes: 20 adaptive continuation steps, exact complete-state
+adaptive restart (67 tensors plus histories/clock metadata), exact explicit
+replay and fresh three-step startup. Ten focused tests pass. No continuation
+caps; the three startup caps match the existing control. This implements the
+default; it does not claim full 2-second qualification. Results:
+`.tmp/acsph-newmark/adaptive-clock-default-2026-11-07/README.md`.
+
+`--clock-policy replay` preserves the historical numerical/performance control.
+The frozen oracle remains unchanged. Measure optimization speedup on identical
+workloads, and report adaptive full-case throughput separately from replay.
+
+### Full adaptive run completed — 2026-11-07
+
+The original-IC FP32 case reaches **2.0001789382s / 11,038 accepted steps**.
+The first statistical screen flag remains at1.061363s; after inspecting its
+localized ~2ms event shift, an explicitly declared unchanged diagnostic
+continuation reaches2s. Completion does not turn that screen into a pass.
+No later caps or terminal runtime guard; only the19known startup caps.
+
+Late excursions are larger than the historical Warp replay control: whole-run
+peak speed34.079vs21.944m/s and maximum pressure3.333vs0.508MPa, at different
+times. Sampled integrated KE differs+0.129%; endpointKE42.670vs40.355J.
+These are trajectory differences under the deliberately changed clock, not
+same-input optimization errors or proof of chaos. Larger local bursts remain
+unresolved; inspect those before claiming numerical qualification or promoting
+further choices. No category FP64 check is queued on the basis of completion.
+
+Total38.10active minutes plus6.41minutes contention holds; mean solve118.30ms,
+whole active step207.11ms. The20minute objective is unmet. Existing fixed-input
+2.91–2.95x measurements stand; no full-case speedup ratio is claimed across
+these different workloads. Complete clock/history checkpoints, graph/continuity/
+finite/hash checks and decoded/inspected VisPy videos are retained in
+`.tmp/acsph-newmark/full-adaptive-qualification-2026-11-07/README.md`.
+
+The paused original-IC FP64 run preserves the older replay-clock dynGPUSPH
+port-fidelity comparison through0.376s. It does not qualify the adaptive clock
+and is not required to proceed with FP32. Its expired allocation is not renewed.
+
+User visual review distinguishes two late collapse events: near1.635s a wave
+collapse squeezes and accelerates the remaining gap; near1.475s a smaller pocket
+closes, corresponding to the earlier unmatched port's local blow-up event.
+Current1.475s evolution appears closer to external dynGPUSPH in the user's
+assessment. This is qualitative evidence; peak magnitude alone is not a blow-up
+classification. Keep the events distinct when comparing local evolution.
+
+### Full qualification launched — 2026-11-07
+
+User explicitly requests the original-IC FP32 run to 2 physical seconds now.
+Runtime/output: `.tmp/acsph-newmark/full-adaptive-qualification-2026-11-07/`.
+Use the selected max post-remap speed clock, fixed −5.5/−4.5 tolerances and
+existing physics. Screen against the frozen Warp trajectory using the maximum
+of the two immediately bracketing physical-time samples for peak speed and
+iterations. The agreed 30%/+0.05 m/s and iteration/new-cap flags save the first
+complete boundary and stop; clock drift alone does not flag. This row has a
+2-hour active watchdog ceiling, not a renewed overnight campaign allocation.
+
+### First full-run flag and unchanged continuation — 2026-11-07
+
+The initial screening row stops at step4311 / 1.0613633807s: two surface particles
+exceed the immediate-bracket peak bound (3.284 versus control2.341m/s, +40.26%).
+All fields are finite, nine iterations converge, no new cap; bulk KE is −0.158%
+versus time-interpolated control. The old control develops a similar pressure/
+speed burst about2ms later. Local plot shows reconnecting free surfaces, so this
+is a significant local/timing change, not established blow-up or a code defect.
+The first flag, complete state and432-frame VisPy video are retained.
+
+Continue that exact checkpoint with the same adaptive policy/physics/tolerances
+to2s as an evolution diagnostic, preserving the original screening verdict.
+The statistical paired screen is not used to terminate this separate continuation;
+existing physical/runtime guards remain unchanged. No timestep recovery, state
+reset or retrospective criterion/window tuning is allowed. Total active budget
+remains2hours including the first831.5seconds. Products and rationale are in
+`.tmp/acsph-newmark/full-adaptive-qualification-2026-11-07/continuation-policy.json`.
+
+### Baselines and interpretation
+
+- **Untouched reference:** actual external dynGPUSPH C++/CUDA build. Preserve it
+  as the scientific/code oracle, including source quirks. This is different from
+  warpSPH's native C++/CUDA backend, which is not used in this campaign.
+- **Port oracle:** corrected r2 Warp/frontend implementation with frozen sources
+  and private arithmetic/trim/coverage controls. It has a completed original-IC
+  FP32 trajectory through2.000210s. The original-IC FP64 prefix matches all1507
+  logged reference iteration counts, max peak-speed difference0.0394%, but stops
+  at the time budget near0.376s. Full clean FP64 parity is unverified.
+- **P:** performance-qualified version of that port with the same equations,
+  controller and arithmetic contracts. Do not use the rejected first coverage
+  continuation, or the un-overlaid generic source tree, as P's numerical oracle.
+- **Q:** P plus accepted quirk repairs. **H:** Q plus accepted retained
+  enhancements. **D:** H plus accepted removals/alternatives of source-only
+  additions. Freeze every category control and record the exact option vector.
+
+The port already has h=R/2, source support-quality lambda, correct physical wall
+inputs to remapping, direct accepted-field/static-geometry handling, and qualified
+candidate coverage repair. Verify/preserve these; do not count fixing an older
+generic-path defect as a new numerical ablation. Soft/fresh position-only bounce
+with ramp0.5 is also already on. It remains a declared departure from source
+hard/lagged bounce, not an enhancement to enable a second time.
+
+All production screening uses the original full-resolution Lobovsky problem:
+320000fluid+32176physicalwalls (plus the port's derived ghosts excluded from
+reference operators), dx0.75mm, physicalsupport3mm, BDF2/SSPRK3, constant density,
+same mass/viscosity/gravity/ICs. Default FP32 screening target remains−5.5 with
+pressure gate−4.5. No resolution, viscosity or tolerance adjustment buys a pass.
+
+For future numerical comparisons, calculate each run's timestep from its own
+accepted remapped fluid velocities. Compare at matched physical times and report
+step-count/clock differences; clock divergence alone is not a failure. Exact
+recorded clocks are reserved for explicit replay/equivalence/performance controls.
+Changing the timestep policy is not credited as an optimization speedup.
+
+### Timestep investigation — findings and correction, 2026-11-07
+
+Measured optimization remains ~2.9× on tested solve windows. The full optimized
+2-second performance run and numerical experiment categories remain unfinished.
+
+**The early stop was unnecessary.** At 0.403284 s, Warp's peak is 3.120 ppm above
+the reference; this explains almost all of the 2.91 ppm timestep discrepancy.
+Same-input FP32/FP64 norm arithmetic contributes only 0.00079 ppm. The 2 ppm
+stop was not a demonstrated stability criterion and is removed. The driver now
+logs diagnostic estimates and preserves exact recorded timesteps. A complete
+restart continues 20 steps to 0.406895 s, matching historical Warp clocks,
+controller scalars and peak speeds exactly, with checkpoint/viewer/VisPy output.
+
+**Actual source issues are separate.** `getCFL` uses signed component maxima
+with a zero seed, not max particle speed. Identical saved reference velocities
+near 1.640 s give 13.39 m/s true versus 3.95 m/s under that reduction. The source
+also samples a sorted PRE-remap buffer, unlike the earlier POST-remap checker.
+Seven calls to the unchanged external C++/CUDA function validate the formula;
+two fixed Warp solve/remap probes reproduce their accepted states exactly.
+The generic Warp timestep helper is bypassed here and has another length
+convention; it is not a drop-in adaptive replacement. Eight focused tests pass.
+
+Different dynamics can amplify small perturbations through timestep/BDF,
+pseudo-time convergence, shifting and neighbor/surface decisions. A changed
+method can also undergo a restart transient as old histories/pressure/particle
+arrangement adjust. Preserve complete history and previous dt; capture that
+transient and first flag. Compare fresh-IC runs and several restart windows
+before judging long-run effects. An equivalent performance path should not
+relax to a new state: complete restart already matches 659 steps exactly.
+
+**Subsequent user decision:** actual maximum post-remap fluid speed is adopted
+as the default (see above). The unchanged-clock performance control remains
+available explicitly; the new clock is a declared baseline choice, not recovery.
+Original FP64 remains paused. Short findings and evidence are in
+`.tmp/acsph-newmark/timestep-investigation-2026-11-07/README.md`.
+
+### Phase P — performance without numerical changes
+
+1. Consolidate the actual matched helpers into an explicit experimental code
+   path; qualify its bindings, full-state restore, auxiliary history and graph
+   state against the frozen oracle before speeding it up.
+2. Profile eager operations and ordinary graph execution on identical startup,
+   quiet, impact and late saved-state workloads. Separate host issue/sync,
+   kernel/device time, neighbor work, capture/copies, controller, shifts and I/O.
+3. Remove measured overhead: persistent workspace, invariant setup, fused
+   elementwise/reduction work, safe graph reuse, specialized neighbor traversal,
+   and device-controlled stopping if supported. Preserve source sampling,
+   arithmetic grouping, first-converged iteration, trim and guard semantics.
+4. Qualify exact/fixed-input behavior, repeated graph/eager execution,
+   trim/cap paths, changing dt/topology, complete restart and coverage widening;
+   finish one clean original-IC FP32 case through2s with ordinary output policy.
+5. Freeze P and price the numerical campaign from measured active throughput.
+   Initial target is≥3x lower active solve cost; approximately20min per full FP32
+   case is an engineering objective, not a promised rate. Current observations
+   are~361–402ms/FP32 solve and~1863–1872ms/promoted-FP64 solve in the late suffix.
+
+Scheduling/allocation changes should be bitwise equivalent. Arithmetic-order
+optimizations must be declared and separately qualified rather than smuggled
+into the performance baseline. Do not start the large matrix on a path still
+changing underneath it. Numerical option work remains experimental until a
+candidate is qualified and intentionally integrated.
+
+### Phase Q — compatibility repairs
+
+Each row initially branches from P. A row with several closely related changes
+is a declared chunk; split that chunk on its first meaningful flag. Once the
+individual rows pass, construct a cumulative sequence and full Q combination.
+An already qualified implementation correction is audited, not rerun as a
+pretend option.
+
+| ID | Current deviation / proposed repair | Origin and reason | Isolation requirement |
+|---|---|---|---|
+| Q1 | Normalize/validate angle inputs, handle collinear cone direction, correctly order the surface-projection clamp | **Compatibility defects** with geometric/algebraic fixes; source can ignore antiparallel normals and returns sigma=1 from a misordered clamp call. | Separate cone/angle/clamp subrows if the geometry chunk flags. Keep the source hard cohesion veto itself unchanged here. |
+| Q2 | Stable-ID fluid selection in pressure trim | **Compatibility indexing defect**: sorted boundary mask applied to unsorted pressure residual. | Force the trim path in fixed-input qualification; ordinary−5.5 runs may not activate it. Retain full/trimmed diagnostics. |
+| Q3 | Consistent point-implicit factor and stage placement | **Source integer-division quirk plus paper-derived correction**, Eqs41–45. | Correct the declared factor/placement together; changing1→1.5 alone is not the variable-step paper discretization. Compare with alphaPI=1 separately if needed. |
+| Q4 | Consistent position/shift history frames; experimental relabel interpretation | **Source-history quirk plus declared deduction from Eq59**, not a uniquely prescribed author algorithm. Merely filling the older argument fails the imposed-shift invariant. | Analytic zero-drift/constant-shift/variable-dt and actual history-roll checks; fresh IC and exact own-frame restart. Same displacement generator and field remaps. Never guess missing late history or change the Michel law in this row. |
+| Q5 | Remove triple visits in extended remap/shift sums | **2D hash/stencil aliasing quirk**, not a physical factor3. | Keep diagonal remap initially. Record which linear sums, averages and displacement terms change; use gradient-count-only and shift-count-only subrows before their combined repair if the whole chunk flags. |
+| Q6 | Actual max fluid speed after remapping | **Adopted user default, 2026-11-07**; source findings DG-01/DG-02. | Same-input formula checks complete. The adaptive default deliberately combines correct speed and accepted-state sampling. Further separation is optional diagnosis, not a prerequisite. Keep historical replay for performance/equivalence; compare future fields at matched time and preserve adaptive histories/next dt. |
+| Q7 | Complete intended live-neighbor coverage rather than stale source cell selection | **Reference implementation convention / numerical-neighborhood change**, less trivial than an arithmetic typo. | Own row with complete pair-membership controls. Distinguish live physical interactions from enlarging candidate storage; keep physical support fixed. Test after simpler defects, not inside the performance refactor. |
+
+Q5 must specify the affected operator: reducing the whole extended-stencil
+multiplicity changes more than velocity transport. Q1 does not smooth the hard
+cohesion cutoff; that is a separate model alternative in Phase D. The adopted Q6 policy supplies the future-run baseline; historical replay is an
+explicit control rather than the default for other numerical rows.
+
+Qualify the cumulative Q FP32 trajectory, then run its category-boundary FP64
+comparison. Keep a failed quirk repair flagged rather than undoing it silently
+to produce a good-looking trajectory. A numerically significant change can be
+the consequence of correcting a defect; classify the result before deciding
+which code behavior to carry forward.
+
+### Phase H — retained paper and consistency candidates
+
+Start from frozen Q. Test each candidate alone against Q, then enable the passing
+ones cumulatively and run the full combination. Do not repeat Q4 as a new BDF
+enhancement. If a quirk is unresolved, its literal behavior stays in the named
+control with a clear limitation, or the affected branch is held; do not claim a
+fully repaired Q baseline.
+
+| ID | Candidate | Origin / implementation observation | Planned change |
+|---|---|---|---|
+| H1 | Full velocity Taylor tensor | **Paper Eq58**; source diagonal-only correction omits cross derivatives. | Add cross terms with single-count gradients already isolated in Q5. Retain pressure remap, displacement and history. |
+| H2 | Literal paper-oriented Michel law | **Paper Eqs55–57 / Michel2022**; source uses0.2, altered limiter inputs/caps and surface rules. | Split main coefficient/limiter/velocity-scale inputs from free-surface projection. Keep cohesion/collision extras unchanged initially so this isolates the Michel component. |
+| H3 | Paper surface projection | **Paper Eq57**, distinct from merely repairing the source clamp arguments. | Use the published distance weighting and projection on an explicit detector/band. Keep the displacement coefficient and extra source shifts fixed. |
+| H4 | Wall mirror and diffusion closure alternatives | **Paper Eq62 / boundary consistency deductions**, not a proven improvement over pair-dependent DAMPING_SLIP and one-sided diffusion. | Separate viscosity mirror/close-pair regularization from pressure-diffusion wall-gradient closure. Use hydrostatic/linear-field and wall-dissipation controls. |
+| H5 | Consistent fresh closure/detection | **Reasonable numerical deduction**; the paper does not specify the source prior-flag/union schedule. | Change refresh timing without also changing detector thresholds, geometry kernel or bounce timing. |
+| H6 | Accurate/compensated position arithmetic | **Algebraic/precision improvement**; absolute BDF cancellation changes branch decisions. | Keep the position-representation block distinct from model terms; compare to absolute coordinates at the same dtype/tolerance. Earlier promoted suffixes show sensitivity, not superiority. |
+| H7 | Soft/fresh position bounce assessment | **Empirical regularization**, with historical convergence benefit and penetration tradeoff; already enabled in P/Q. | Reuse the exact unchanged control where applicable. If reassessing, compare hard versus soft at matched normals/timing, then test normals/lag separately near active contact. Do not label hard/fresh as exact source bounce. |
+
+Do not add gradient renormalization to H1 implicitly: raw versus corrected
+gradients are another independently declared operator choice. The earlier
+full-Taylor wrapper ablation also changed3x→1x counting, so it is not evidence
+against isolated H1. A complete Taylor correction can violate momentum/energy
+conservation; more complete algebra does not guarantee improved hydrodynamics.
+
+### Phase D — ablate dynGPUSPH additions beyond the paper
+
+Start from the accepted H combination after its FP64 gate. The direction here is
+usually **remove one addition**, not turn every source stabilizer on: these
+terms are already present in the port. Keep an H control and independent rows;
+then build a cumulative removal candidate from the acceptable choices.
+
+| ID | Addition / alternate behavior | Origin | Trial |
+|---|---|---|---|
+| D1 | Momentum JST | **dynGPUSPH enhancement**, absent from final paper Eq25; established strong local influence. | Remove only momentum JST. Retain pressure diffusion/JST settings, physical viscosity and acoustic damping. Prior+31.7%/56-step result is a warning/control to reproduce, not permission to skip testing it on the new base. |
+| D2 | Acoustic divergence damper | **dynGPUSPH enhancement**, related literature rationale, absent from final momentum equation. | Remove only beta*h*grad(div(v)); do not conflate with paper k3. |
+| D3 | Lambda taper on AC-2L pressure diffusion | **Source support-aware stabilization**, not prescribed by Eq33. | Remove taper with the same support-quality diagnostic and moment policy. |
+| D4 | Negative wall-edge pressure attenuation | **Source boundary safeguard** beyond Eq61. | Use ordinary Adami extrapolation; keep broader pressure projections off. |
+| D5 | Cohesion/lambda-restoring shift and hard angular veto | **Source empirical extra**, not the published Michel law. | Remove cohesion while retaining Michel and collision. A smooth weighted-veto alternative is a separate subrow if worthwhile; do not combine its new model with removal. |
+| D6 | Wall collision displacement | **Source empirical extra** beyond the paper. | Remove wall repulsion while retaining other shifts/bounce. Fluid-fluid collision sum is computed but not added in this source, so it is not an active term to ablate. |
+| D7 | Post-remap pressure guards | **Source empirical outlier/sparse-surface repair**. | Separate large-ratio replacement from sparse/isolated zeroing if the combined row flags. Keep the Taylor remap itself on. |
+
+Controller extras (pressure gate, trim/plateau and warmup) are a separate
+**D-control** subcategory after spatial/shift additions: test each policy with
+the same tolerances, report full residuals, and bundle only after qualification.
+Their provenance is source-only solver policy, not additional physical terms.
+Keep each category's strict control so reduced iteration counts are not reported
+as a pure implementation speedup. No-bounce is a separate boundary-device
+ablation if revisited; the historical failure is retained. Newmark, alternative
+pressure operators, broad cavitation clamps, moving walls/FSI and adaptive
+supports are outside this first campaign.
+
+### Run ladder, stop conditions and category gates
+
+Every numerical row has a declared parent, one factor/chunk, complete option
+receipt and prediction. Carry out the following stages serially:
+
+1. **Fixed-input qualification:** formula/invariant checks (including analytic
+   fields for Taylor/viscosity), actual branch activation and identical untouched
+   outputs; graph/eager/full auxiliary state equality where applicable.
+2. **Short FP32 screens:** startup and a few complete saved-state impact/late
+   windows. These are same-state sensitivity screens, not a substitute for an
+   original-IC trajectory. If the branch is inactive, report unexercised, not pass.
+3. **Original-IC FP32 to2s:** only after screens, same physical case and ordinary
+   video/progress/viewer/checkpoint policy. Save a complete preceding boundary
+   and trial information when the first meaningful flag occurs.
+4. **Category combination:** test the independently passing choices cumulatively
+   and all together to2s in FP32. If the bundle fails, bisect interactions with
+   saved complete states; no entire power-set matrix unless evidence needs it.
+5. **FP64 category check:** only then run the cumulative candidate from original
+   ICs against the matching frozen FP64 category control. Reuse an already
+   qualified identical control. Start with equal−5.5/−4.5 thresholds to isolate
+   dtype/model interactions; a tighter−8 controller check is separately labeled
+   and budgeted. Promoting a late FP32 checkpoint is a local precision experiment,
+   not a clean FP64 original-IC trajectory.
+
+Initial preregistered **screening flags**, evaluated every accepted step:
+
+- First global peak speed greater than
+  `max(1.30*controlPeak, controlPeak+0.05m/s)` at the common physical clock.
+  For different valid adaptive clocks, use a predeclared bracketing/time-window
+  reference envelope and retain the exact clocks. Do not cherry-pick a later
+  endpoint. Stop the row at the first flag and save the accepted boundary.
+- Iterations at least `max(2*controlIterations, controlIterations+10)`, or a new
+  cap outside the control's corresponding capped startup/impact interval.
+  Established capped controls are recorded, not retrospectively called converged.
+- Nonfinite fields, existing physical velocity/motion/coverage guards, invalid
+  physical timesteps, stalled physical time or runtime failure stop immediately.
+  Qualified geometry-only discard/widen/replay from identical numerical inputs
+  remains allowed; there is no smaller-dt recovery or guard relaxation to pass.
+
+Also record max same-ID velocity-vector difference, speed quantiles, pressure
+min/max/quantiles and negative-pressure fractions, wall-probe traces, KE and
+momentum histories, mass/volume, wall penetration, residuals, exit reasons,
+iteration totals/caps, and solve/device/end-to-end cost. Same-ID distances can
+grow in a sensitive flow without proving instability. A single-particle peak or
+shifted impact can trigger the30% flag; inspect p99/p99.9, local fields and the
+video before labeling it a blow-up. Negative pressure alone is not failure.
+Substantial energy/pressure changes remain explicit review findings even if
+the velocity gate passes; passing here is stability screening, not accuracy
+or conservation validation.
+
+Use explicit outcomes: **pass**, **significant deviation**, **numerical stop**,
+**runtime failure**, **unexercised**, or **incomplete**. No successful process
+exit substitutes for the numerical verdict. An independent stopped row does
+not invalidate or cancel a separately qualified next row; the failed evidence
+and option remain visible. Flagged choices are held out of the promoted bundle
+pending explanation, rather than silently tuned until they pass.
+
+### Resource and delivery policy
+
+One tracked GPU row at a time; pause ours on external contention, suspend stall
+budgets during intentional holds and report active versus held wall time. Use
+bounded durable output: scalar diagnostics every step, scheduled VisPy frames,
+complete checkpoints at selected boundaries/flags, no thousands of complete
+trajectories. Register long runs with the viewer daemon. Frozen numerical
+sources cannot be edited under a running row. Batch CPU analysis separately.
+
+First produce a measured budget after Phase P: number of full FP32 rows,
+reusable controls, cumulative/interaction rows and FP64 category checks.
+The ledger has roughly20–30 potential FP32 full rows before subdivision;
+short screens should eliminate expensive failures, and existing identical
+controls can be reused. At20min/full FP32 case,20full rows already cost6h40;
+FP64 checks are additional and may remain several times slower. Do not promise
+the entire sequence in one overnight window, or schedule every FP32 trial with
+its own FP64 twin. Queue one category at a time with an explicit time budget.
+
+Deliver a matrix with provenance class, actual option vector, parent, activation,
+endpoint/first flag, physical/solver metrics, video and cost. Each category ends
+with an FP32 bundle, FP64 check and keep/hold/reject verdict. Reaching2s does not
+promote a default; paper/derivation claims and observed stability remain separate.
 
 **Priority checkpoint — 2026-10-27 (user):** merge the current `dev` path
 into `main`, then make ACSPH the next target. Before choosing the next
@@ -8,6 +1559,7 @@ implementation change, reconcile the current numerical baseline, retained
 matrix failures and the remaining work in [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md).
 The older TODO list below is historical and needs that reconciliation; this
 priority decision does not start new runs or change numerical defaults.
+
 
 ## Lobovsky comparison — 2026-10-27 (active)
 
@@ -3352,3 +4904,83 @@ This displaces `docs/historic_plans/DFSPH_IMPROVEMENT_PLAN.md` as the active pri
 current decision. `COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md` remains queued behind
 both. Steps 2 and 3 above are shared infrastructure that benefit the DFSPH work
 regardless of ordering, so they are not sunk cost if priorities shift back.
+
+
+### 2026-11-06 — reference-model control before reverse ablation
+
+User direction: match the fully enabled reference-model Warp path against the
+actual dynGPUSPH C++/CUDA reference first, then replace one reference choice at
+a time with its generic Warp counterpart. The generic all-Warp endpoint is a
+different control; warpSPH's native C++/CUDA backend is not used here.
+
+Bounded FP64 Lobovsky qualification covers 30 original-IC steps to 8.052 ms.
+Private controls match source cone arithmetic, BDF/RK expression grouping and
+literal pressure-trim indexing. Thirteen arithmetic probes match original
+CUDA primitives bitwise; identical-input cone flag mismatches fall 31 to 0.
+Every accepted clock and per-step iteration count matches the clean reference
+(3,945 total iterations, 17 startup caps).
+
+The untouched-reference tight field bounds remain failed. A one-ULP reference
+perturbation reproduces the first local jump. A reference seeded once with the
+measured Warp first-step rounding differences closely reproduces the later
+field-error distribution. Corrected Warp versus that control passes the same
+endpoint bounds: maxima 1.45 nm, 0.575 micrometres/s and 0.000206 Pa, with
+identical final raw surface flags. This qualifies the bounded startup
+comparison, not full-duration equivalence. The selected smooth/fresh bounce
+remains an explicit difference requiring later hard/lagged-bounce qualification.
+
+First reverse probe omits only momentum JST for one physical step (12 us):
+peak speed +0.0341%, maximum particle pressure difference 0.0750 Pa, both at
+200 iterations. It detects the term's effect before trajectory sensitivity;
+it does not establish the cause of later instability. All changes remain
+private, with unchanged numerical guards and generic defaults. GPU runs were
+serial; other CUDA tests triggered a completed-step hold with preserved
+context. Timings are shared-system correctness-harness costs.
+
+[Full experiment and reproduction notes](.tmp/acsph-newmark/reference-path-parity-2026-11-06/README.md).
+
+### 2026-11-06 — matched-path performance and 2 s precision trial
+
+User requests a short performance check followed by full original-resolution FP32 then FP64 trajectories. Private precision-typed source arithmetic overlays preserve the qualified reference-model Warp baseline. Iteration caps and parity departures are recorded; guards/runtime failures stop with no numerical recovery. Smooth/fresh bounce remains a known difference. Runs serialize and pause for unrelated GPU occupancy. [Campaign](.tmp/acsph-newmark/matched-trajectory-2026-11-06/README.md).
+
+Performance sanity passes: corrected FP64 two-step clocks/counts/residuals reproduced,197 graph replays each. Uncontended second solve37.327s versus39.434s prior. First solve contended;124.3s hold excluded from110.3s active campaign time. Full FP32 now running; early200-iteration solves~7s with velocity residual~1e-3, versus target1e-8. Caps recorded; FP64 remains next, no numerical recovery. [Timing interpretation](.tmp/acsph-newmark/matched-trajectory-2026-11-06/performance-interpretation.json).
+
+First30 FP32 steps to8.052ms: all200capped (6,000 iterations vs3,945 reference), graph replay active;7.393s/step solve/234.55s startup wall. Atstep30 peak speed−0.344%, endpoint maxvelocity-vector gap6.556mm/s, pressure314.03Pa. Checked velocity residual remainsabove target. No guard/runtime failure; requested t2 run continues, then FP64. Capped-throughput estimate21.5hFP32+~13hFP64, exclusive GPU and assuming no earlier stop. [Startup plot](.tmp/acsph-newmark/matched-trajectory-2026-11-06/startup-first30.png).
+
+### 2026-11-06 — FP32 stopping tolerance correction (user)
+
+User notes -8 is impractical for FP32 and requests -5 or -5.5. Selected -5.5. Explicitly superseded/stopped the old FP32 -8 campaign and its queued FP64 before starting a new clean FP32 -5.5 then FP64 -8 sequence. Source pressure gate remains epsilonV+1 (-4.5/-7). Physical model, ICs/resolution, timestep replay, guards and caps policy unchanged. Old 21.5h estimate described pathological capping and is superseded, not a healthy-performance forecast. Existing FP64 performance sanity retained. [Revised campaign](.tmp/acsph-newmark/matched-trajectory-eps55-2026-11-06/README.md).
+
+Correction confirmed: effective initial/config audit -5.5; first3fields bitwise oldFP32. By~0.082s FP32 converges in8iterations/~0.30s,5graphreplays, full residual exit. Pathological21.5h projection superseded; early current rate suggests~1hFP32 subject to later flow. FP64 -8 remains next. [Correction evidence](.tmp/acsph-newmark/matched-trajectory-eps55-2026-11-06/tolerance-correction-check.json).
+
+### 2026-11-07 — long-run status
+
+FP32 -5.5 stopped on certified candidate-motion guard atstep8398/pseudoiteration4 (2.25101411mm>=2.25000002mm). Lastaccepted8397/t1.6377894444s,19caps,total75,182iterations;83.0min wall/67.5active,15.5contention hold. No numerical recovery/retry. Failure tensors and164-framevideo throughlastscheduled1.63012035s saved; final decodedframe visually inspected. Guard certifies neighbor coverage; not itself proof of nonfinite fields/physical blow-up. FP64 -8 started automatically, reached415accepted/t0.150184s,15iterationsmatchingreference,peakdifference+0.00664%; currently paused atcompleted416forunrelatedGPUjobs, livecontroller/solver verified. [Status evidence](.tmp/acsph-newmark/matched-trajectory-eps55-2026-11-06/update-2026-11-07.json).
+
+### 2026-11-07 — authorized coverage repair / saved-state continuation
+
+User requests fix FP32 coverage stop and finish from last saved state, then targeted ablations within9-10GPUh. FP64 paused atcompleted440/t0.15654, old auto-resume supervisor stopped; context retained. Investigate explicit source-cone cell restriction vs geometric certificate before broadening/rebuilding physical candidates. Qualify exact old guarded trial restoration and full BDF/shift history. Retain all guards, epsilonV=-5.5, dt, physical model and output policy. [Campaign](.tmp/acsph-newmark/coverage-continuation-2026-11-07/README.md).
+
+Coverage fix qualified: FP32/FP64 geometric counterexample passes; actual reference first-stage identical-input cone flags allmatch. Complete saved-entry restore reproduces rejected trial bitwise (x/v/p/coordinates/lambda/normal/flags/residuals). Explicit source cell restriction removes only the implicit cone certificate; pair/wall finite-motion guards remain. Geometry-only candidate widening discards unaccepted trials and recaptures from identical inputs if later margins expire; no dt/model/tolerance changes. Repaired first step8398 completes8iterations. Full FP32 tail now running. Planned same-state 2x2 precision/position-representation controls at fixed -5.5 target: FP32 abs(control),FP32 increments,FP64 abs,FP64 increments. Restored increments seeded from stored history with zero low part; F64 promotes the exact FP32 checkpoint. Independent exact-rational BDF identity passes. Each new row gets one-step preflight then tail; original FP64 context resumes with remaining9.5h window and pauses at expiry. [Ablation scope](.tmp/acsph-newmark/coverage-ablations-2026-11-07/README.md).
+
+Coverage harness revision: rejected first continuation trial because copied solver globals captured pre-overlay iteration/metric functions (temporal arithmetic and explicit cone argument were not wired through). Original saved checkpoint and old-guard bitwise reproduction remain valid. New r2 dynamically dispatches to installed matched iteration/trim metrics; frozen cone coordinates now mandatory (legacy caller fails fast). Independent direct-original-solver versus coverage-copy same-entry solve passes bitwise primary and auxiliary fields/counts; original guarded trial requalified bitwise. Restarting original8397 boundary under r2; rejected trial not used for control/stitched trajectory. Original9.5hbudget preserved. [Corrected campaign](.tmp/acsph-newmark/coverage-continuation-r2-2026-11-07/README.md).
+
+### 2026-11-07 — verified FP32 completion and early ablation result
+
+Corrected r2 completes the original saved8397 boundary through10479/t2.0002102582228174s,2082newacceptedsteps. Repaired cone stencil retains source frozen-cell semantics and physical3mmkernel support;16physicalsteps widen candidate padding2x→3x after discarding unaccepted trials, with all pair/wall finite-motion guards retained. Direct-original solver equality, old-guard replay, forced-trim200-iteration metric histories and adaptive-versus-fixed-wide trial all pass bitwise.13provenance/clock/graph/media checks pass; all10479acceptedsolves havegraphreplay,19startupcaps. Tail29.71min wall/16.34active;13.37min contention hold.202-frame full movie and final decodedframe/comparisonplot visually inspected. Rejected r1 trial excluded.
+
+This does not establish native-reference field agreement. FP32 finalKE40.3594J vsdynGPUSPH37.5557J (+7.465%); finalpeak4.3323vs2.3054m/s. Smooth/fresh bounce remains declared departure. No-JST late same-state screen first flags step8453/t1.645234s,56steps/7.445ms afterrestart:peak20.5463vs15.5961m/s (+31.74%),both7iterations. Stopped atfirst>25%pairedpeak deviation, not a numerical guard. Firststepmaxsame-IDΔv0.3662m/s andΔP2543.9Pa (~800xlargerΔv thanposition-representation probe). Hard/fresh ramp0vs0.5 screen200steps hasidenticalcounts/peakandsampledprimaryfields atthis interval; no globalexoneration. Allprecision/representation GPUpreflightspass. FP32incremental tail nowrunning; FP64same-state absolute/incremental tails and bounded equal-precision -8tolerance screen queued, thenpreservedoriginalFP64 usesremaining9.5hwindow. [Verified result](.tmp/acsph-newmark/coverage-continuation-r2-2026-11-07/turn-summary-2026-11-07.json).
+
+
+### 2026-11-07 — overnight campaign results
+
+The9.5h window expired at09:58:52UTC/London; campaign completed all queued experiments and paused the preserved original-IC FP64 context. All four common-state tails (8397→10479,t1.637789→2.000210s,target−5.5) finish without guard/runtime failure or capped solves. Final peak/KE: FP32 absolute4.3323m/s/40.3594J; FP32 incremental2.8661/41.4952; promoted FP64 absolute2.5524/43.3150; promoted FP64 incremental3.0758/42.8178. Actual dynGPUSPH original-IC endpoint2.3054m/s/37.5557J. Thus closer endpoint peak does not establish better agreement: KE errors+7.47%,+10.49%,+15.34%,+14.01%. Average tail counts7.99,7.92,8.14,8.09 respectively. Candidate coverage repair remains qualified; long-time fields remain sensitive to arithmetic/precision. FP64 rows promote the saved FP32 state/history, not clean FP64 trajectories.
+
+Equal-precision tolerance screen: tightening promoted FP64 absolute target−5.5→−8 (pressure gate−4.5→−7) over200steps raises mean counts7.915→50.625;16caps,184pressure-plateau exits versus zero caps/full-residual exits for loose control. Maximum paired peak-speed difference4.3829m/s. It measures the stopping-controller block; it does not isolate pressure gate from velocity target or prove a single cause. Mean solve cost12.964s vs approximately1.87s/step for the full loose FP64 tail (different sampled interval). Full-tail mean solves: FP32absolute361ms,increment402ms; FP64absolute1872ms,increment1863ms. External contention added substantial wall holds.
+
+Original-IC FP64−8 separately reaches completed daemonstep1508/t0.3757968439s and pauses atbudgetexpiry. All1507logged accepted-step iteration counts and clocks match actual dynGPUSPH; maximum absolute peak-speed difference0.039423%,latest−0.003378%. This supports early reference-model parity but leaves full clean FP64 trajectory unverified. No new simulations authorized beyond the expired window. No numerical-model/default promotion. [Campaign report](.tmp/acsph-newmark/coverage-continuation-r2-2026-11-07/campaign-report.json), [consistent-color plot with actual reference](.tmp/acsph-newmark/coverage-continuation-r2-2026-11-07/campaign-results.png), [tolerance screen](.tmp/acsph-newmark/coverage-continuation-r2-2026-11-07/tolerance-screen.png). Existing no-JST/hard-fresh outcomes remain as recorded above; exact no-JST stopping-state control replay is bitwise qualified.
+
+
+### 2026-11-07 — reference-first choice inventory
+
+User direction: use the close dynGPUSPH port as the anchor, inventory reference-only additions and Warp deviations, identify paper versus mathematical versus empirical support, and decide which deserve retention as experimental options. No new GPU runs requested or launched. Re-read full De Courcy2024/Michel2022 PDFs and audited frozen source; updated [candidate matrix](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md#2026-11-07--reference-first-decision-matrix), superseding the historical October12 recommendations without deleting them. Retain full Taylor remap, single-count gradients, consistent Eq59 history and published Michel law as strong consistency candidates; soft position-only bounce, momentum JST, acoustic damping and targeted wall/support treatments as explicit robustness candidates. Do not promote these to defaults or imply stronger conservation/accuracy merely from formula completeness. Correct versus preserve-for-compatibility: h convention, repeated-neighbor gradients, source integer division, sorted/unsorted pressure trim, angle/cone corner cases, misordered surface sigma clamp, and field-handoff/static-wall rounding. Paper Eq58 itself can violate momentum conservation. Earlier full-Taylor trajectory also changed3x→1x counting; hard/fresh is not source hard/lagged. Source fluid-fluid collision sum is computed but not added in the active kernel; wall collision is active. No automatic claim that undocumented source additions postdate the paper. Literature/source hashes: .tmp/acsph-newmark/choice-audit-2026-11-07/source-evidence.json.

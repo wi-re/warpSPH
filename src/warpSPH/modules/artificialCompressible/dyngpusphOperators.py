@@ -4,6 +4,7 @@ These are explicit reference-code choices, not generic ACSPH defaults. Pair
 closures keep physical wall velocity separate from its Shepard average. No
 shared boundary or inverse policy is changed. See DYNGPUSPH_COMPARISON.md.
 """
+from .pairGeometry import pair_displacement
 from typing import Any
 import torch
 import warp as wp
@@ -36,7 +37,7 @@ def context(state, config, adjacency):
 def _closures(query: Any, reference: Any, domain: domainData,
         useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData,
         correction: Any, properties: kernelState,
-        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32,
+        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32, stableDistance:wp.bool,
         velocities: Any, pressures: Any, priorLambda: Any, priorEdges: Any, bodyForce: Any, outP: Any, outNormal: Any, outAverage: Any, outDiv: Any, outLap: Any):
     i = wp.tid()
     xi, R, mi, rhoi, ki = getParticle(query, i)
@@ -78,7 +79,7 @@ def _closures(query: Any, reference: Any, domain: domainData,
                 continue
             if cells and not source_cell_pair(xi, cellPositions[j], R, cellOrigin, nx, ny, 1):
                 continue
-            r = computeDistanceVec(xi, xj, domain)
+            r = pair_displacement(xi,xj,domain,stableDistance)
             d2 = wp.dot(r,r)
             if d2 >= R*R:
                 continue
@@ -123,7 +124,7 @@ def _closures(query: Any, reference: Any, domain: domainData,
 def _moments(query: Any, reference: Any, domain: domainData,
         useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData,
         correction: Any, properties: kernelState,
-        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32,
+        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32, stableDistance:wp.bool,
         pressures: Any, outLambda: Any, outNormal: Any, outGrad: Any, outLap: Any):
     i = wp.tid()
     xi, R, mi, rhoi, ki = getParticle(query, i)
@@ -166,7 +167,7 @@ def _moments(query: Any, reference: Any, domain: domainData,
                 continue
             if cells and not source_cell_pair(xi, cellPositions[j], R, cellOrigin, nx, ny, 1):
                 continue
-            r = computeDistanceVec(xi, xj, domain)
+            r = pair_displacement(xi,xj,domain,stableDistance)
             d2 = wp.dot(r,r)
             if d2 >= R*R:
                 continue
@@ -197,7 +198,7 @@ def _moments(query: Any, reference: Any, domain: domainData,
 def _residual(query: Any, reference: Any, domain: domainData,
         useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData,
         correction: Any, properties: kernelState,
-        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32,
+        cellPositions: Any, cells: wp.bool, cellOrigin: vec2, nx: wp.int32, ny: wp.int32, stableDistance:wp.bool,
         velocities: Any, pressures: Any, wallNormal: Any, wallAverage: Any, fluidDiv: Any, velocityLap: Any, pressureGrad: Any, pressureLap: Any, edges: Any, frozenSwitch: Any, freezeSwitch: wp.bool, outDiv: Any, outPressure: Any, outVisc: Any, outAcoustic: Any, outSecond: Any, outFourth: Any, outWallDistance: Any, outDiffusion: Any, outSwitch: Any, outEdges: Any):
     i = wp.tid()
     xi, R, mi, rhoi, ki = getParticle(query, i)
@@ -240,7 +241,7 @@ def _residual(query: Any, reference: Any, domain: domainData,
                 continue
             if cells and not source_cell_pair(xi, cellPositions[j], R, cellOrigin, nx, ny, 1):
                 continue
-            r = computeDistanceVec(xi, xj, domain)
+            r = pair_displacement(xi,xj,domain,stableDistance)
             d2 = wp.dot(r,r)
             if d2 >= R*R:
                 continue
@@ -291,7 +292,7 @@ def _residual(query: Any, reference: Any, domain: domainData,
 
 _COMMON = tuple(ExtraSpec(n, ExtraKind.TENSOR) for n in ('cellPositions',)) + (
     ExtraSpec('cells',ExtraKind.SCALAR),ExtraSpec('cellOrigin',ExtraKind.SCALAR),
-    ExtraSpec('nx',ExtraKind.SCALAR),ExtraSpec('ny',ExtraKind.SCALAR))
+    ExtraSpec('nx',ExtraKind.SCALAR),ExtraSpec('ny',ExtraKind.SCALAR),ExtraSpec('stableDistance',ExtraKind.SCALAR))
 
 def _spec(kernel, tensors, outputTypes, scalarExtras=()):
     return OperatorSpec(kernel=kernel,
@@ -308,9 +309,9 @@ _RESIDUAL = _spec(_residual,('velocities','pressures','wallNormal','wallAverage'
     ('freezeSwitch',))
 
 
-def cell_arguments(state, cell_positions=None, origin=(-.05,-.05), grid=(1024,512)):
+def cell_arguments(state, cell_positions=None, origin=(-.05,-.05), grid=(1024,512),stable_distance=False):
     return dict(cellPositions=state.positions if cell_positions is None else cell_positions,
-        cells=cell_positions is not None,cellOrigin=vec2(*origin),nx=wp.int32(grid[0]),ny=wp.int32(grid[1]))
+        cells=cell_positions is not None,cellOrigin=vec2(*origin),nx=wp.int32(grid[0]),ny=wp.int32(grid[1]),stableDistance=stable_distance)
 
 
 def closures(state,config,adjacency,prior_lambda,prior_edges,body_force,**cell_args):

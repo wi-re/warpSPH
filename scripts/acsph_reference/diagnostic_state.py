@@ -92,3 +92,79 @@ def equation_residuals(problem, x0, result):
     report['metricWithoutBounce']=float(dualTime.convergenceMetricDevice(v-bx,v,problem.fluidIndex,problem.nFluid,problem.schemeConfig))
     report['metricWithBounce']=float(dualTime.convergenceMetricDevice(position,v,problem.fluidIndex,problem.nFluid,problem.schemeConfig))
     return report
+
+
+def tensor_fingerprints(value):
+    """Hash every saved tensor's exact bits, including scalars and signed zero.
+
+    Walk dataclass fields and dynamic attributes (including slot-based owners).
+    Non-tensor metadata is intentionally outside this comparison; controllers,
+    physical clocks and exit reasons need their own exact comparison as well.
+    """
+    import hashlib
+    import torch
+    result = {}
+    active = set()
+
+    def visit(item, path):
+        if isinstance(item, torch.Tensor):
+            host = item.detach().cpu().contiguous()
+            result[path] = dict(shape=list(host.shape), dtype=str(host.dtype),
+                sha256=hashlib.sha256(host.reshape(-1).view(torch.uint8).numpy().tobytes()).hexdigest())
+            return
+        if id(item) in active:
+            return
+        active.add(id(item))
+        try:
+            if isinstance(item, dict):
+                children = item.items()
+            elif isinstance(item, (list, tuple)):
+                children = enumerate(item)
+            elif is_dataclass(item) and not isinstance(item, type) or isinstance(item, SimpleNamespace):
+                names = {f.name for f in fields(item)} if is_dataclass(item) else set()
+                names.update(getattr(item, '__dict__', {}))
+                children = ((name, getattr(item, name)) for name in sorted(names))
+            else:
+                return
+            for name, child in children:
+                visit(child, path + '/' + str(name))
+        finally:
+            active.remove(id(item))
+
+    visit(value, '')
+    return result
+
+
+def checkpoint_metadata(value):
+    """Normalize complete saved metadata; compare tensor bits separately.
+
+    This is the metadata walk qualified on the same-frame Q4 restart. Preserve
+    enum, NumPy and Warp scalar types, since plain JSON coercion hides changes.
+    """
+    import hashlib
+    from enum import Enum
+    import numpy as np
+    import torch
+    if isinstance(value, torch.Tensor):
+        return {'tensor': 'compared separately'}
+    if isinstance(value, Enum):
+        return {'enum': type(value).__module__+'.'+type(value).__qualname__, 'value': checkpoint_metadata(value.value)}
+    if isinstance(value, (torch.dtype, torch.device)):
+        return {'type': type(value).__name__, 'value': str(value)}
+    if isinstance(value, np.generic):
+        return {'numpyScalar': str(value.dtype), 'value': checkpoint_metadata(value.item())}
+    if isinstance(value, np.ndarray):
+        return {'numpyArray': str(value.dtype), 'shape': list(value.shape), 'sha256': hashlib.sha256(np.ascontiguousarray(value).tobytes()).hexdigest()}
+    if isinstance(value, dict):
+        return {str(k): checkpoint_metadata(v) for k,v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [checkpoint_metadata(v) for v in value]
+    if is_dataclass(value) and not isinstance(value,type) or isinstance(value,SimpleNamespace):
+        names={f.name for f in fields(value)} if is_dataclass(value) else set()
+        names.update(getattr(value,'__dict__',{}))
+        return {k: checkpoint_metadata(getattr(value,k)) for k in sorted(names)}
+    if type(value).__module__.startswith('warp.') and hasattr(value,'value'):
+        return {'type': type(value).__module__+'.'+type(value).__qualname__, 'value': checkpoint_metadata(value.value)}
+    if value is None or isinstance(value,(str,int,float,bool)):
+        return value
+    raise TypeError(type(value))

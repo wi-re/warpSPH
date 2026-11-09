@@ -43,6 +43,7 @@ Three things separate it from `weaklyCompressible.py`'s:
 """
 
 from typing import Optional
+import math
 
 import torch
 from warpSPHCore import sphKernelScale, sphKernel_xi
@@ -51,7 +52,7 @@ from ...configurations.artificialCompressible import ArtificialCompressibleSPHCo
 from ...configurations.simulationConfig import SimulationConfig
 from ...systems.artificialCompressible import ArtificialCompressibleSystem
 
-__all__ = ['computeTimestep', 'CFL_T_CEILING']
+__all__ = ['computeTimestep', 'matchedTimestepEstimate', 'CFL_T_CEILING']
 
 #: Sec. 4.3 / Tables 1-2. Above this the BDF2 error rises sharply; the paper
 #: operates at ~0.2.
@@ -69,6 +70,23 @@ REFERENCE_VELOCITY = 1.0
 _warnedCfl = False
 
 
+def matchedTimestepEstimate(speed, previous_dt, *, h, nu, cfl, min_dt, max_dt):
+    """Qualified source constraint set, using a supplied *actual* max speed.
+
+    h is physical support/2, without generic kernel-length conversion. Keep
+    the source absolute-then-BDF-ratio clamp order. The caller samples accepted
+    remapped velocities; reproducing source component reduction is diagnostic.
+    """
+    if not all(math.isfinite(x) for x in (speed, previous_dt, h, nu, cfl, min_dt, max_dt)):
+        raise ValueError('Nonfinite timestep input')
+    if speed < 0 or previous_dt <= 0 or h <= 0 or nu < 0 or cfl <= 0 or not 0 < min_dt <= max_dt:
+        raise ValueError('Invalid timestep input')
+    velocity = cfl * h / speed if speed > 1e-8 else 1.0
+    viscosity = .125 * h * h / nu if nu > math.sqrt(2.220446049250313e-16) else float('inf')
+    raw = max(min_dt, min(max_dt, cfl * h, viscosity, velocity))
+    return dict(raw=raw, rampLimited=min(max(raw, .8 * previous_dt), 1.2 * previous_dt))
+
+
 def computeTimestep(
     system: ArtificialCompressibleSystem,
     config: SimulationConfig,
@@ -82,6 +100,8 @@ def computeTimestep(
     `schemes/artificialCompressible.acParameters`; the extra `/ kernelScale`
     both this and `weaklyCompressible.py` apply converts to the kernel's own
     length unit, which is what the published CFL constants are quoted in.
+    The qualified dyngpusph-static-2d model instead keeps physical h=R/2 and
+    the source constraint/clamp order, using actual accepted/remapped fluid speed.
     """
     global _warnedCfl
     if not config.adaptiveDt:
@@ -95,6 +115,20 @@ def computeTimestep(
               f"{CFL_T_CEILING} (De Courcy et al. 2024 Tables 1-2: the BDF2 error "
               f"jumps ~2.4x from 0.4 to 0.6). Proceeding, but the real-time "
               f"accuracy is not the paper's.")
+
+    if acParams.referenceModel == 'dyngpusph-static-2d':
+        # This model was qualified with physical h=R/2. Generic kernel length
+        # conversions would introduce a second, unrelated timestep change.
+        h = .5 * float(config.n_h) * float(config.dx)
+        fluid = system.state.kinds == 0
+        velocity = system.state.velocities[fluid]
+        maximum = float(velocity.norm(dim=-1).max()) if velocity.numel() else 0.0
+        previous = dt if dt is not None else system.dtPrev
+        if previous is None:
+            previous = config.minDt
+        nu = float(acParams.nu) if compParams.dt_viscosityConstraint else 0.0
+        return matchedTimestepEstimate(maximum, float(previous), h=h, nu=nu,
+            cfl=cflT, min_dt=float(config.minDt), max_dt=float(config.maxDt))['rampLimited']
 
     dtype, device = config.dtype, config.device
     state = system.state

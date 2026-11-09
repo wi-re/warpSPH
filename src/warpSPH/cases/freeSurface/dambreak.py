@@ -438,9 +438,9 @@ def initialConditions(ctx: RunContext, system) -> None:
     setupKolmogorov(system, ctx.config, ctx.schemeConfig, simSetup, args)
 
     if isArtificialCompressibleScheme(ctx.scheme):
-        # No sound speed to back-solve a `dt` from; seed `targetDt` and let
-        # `dambreakTimestep`'s Eq. (46) branch take over from step 2 on.
-        ctx.config.dt = ctx.param('targetDt')
+        # Respect an explicit startup step; otherwise retain targetDt.
+        # The adaptive Eq. (46) branch takes over from step 2 on.
+        ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else ctx.param('targetDt')
         return
 
     if isIncompressibleScheme(ctx.scheme):

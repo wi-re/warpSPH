@@ -15,8 +15,9 @@ User-approved order (8 November): return to the original general native port,
 then make Warp optional for native runs, then add meshless AD and solve-level
 adjoints. The completed operator AD checkpoint closes the agreed differentiable
 operator scope; it does **not** complete the whole simulation port or establish
-universal AD support. All ACSPH, including generic JST/residual and dynGPUSPH
-wrappers, remains deferred.
+universal AD support. ACSPH is now reopened by the user (9 November): integrate the qualified local
+Warp implementation, qualify native primal execution, then tune performance
+before returning to scheme ablations. See ACSPH_REFACTOR_PLAN.md.
 
 The target is complete supported non-ACSPH simulations with native numerical and
 search kernels plus Torch orchestration, followed by a native installation that
@@ -38,7 +39,7 @@ integrator semantics, neighbor/particle identities and existing defaults.
 | M4: CompSPH CUDA FP32 pullback repair | **Qualified and integrated into local mains** | Final 592-case owner matrix: CPU 547/567 and CUDA 566/586 FP32/64 passes, no failures; explicit skips. Origin margin, frozen singular controls and 2,160 bitwise primal tensors qualified. Fresh full builds, separate source launch/import gates and installed-without-Warp owner/runtime matrices pass. Frontend source 0b71c03b, Core c2b8aaf and boundaries 5ac7bf1 merged locally. [Repair/scope](docs/native_compsph_pullback_repair_2026_11_09.md); immutable r2 receipt finalized/SHA-verified. Godunov/Inutsuka AD remains deferred. |
 | Meshless AD | Later, separate capability work | Geometry/closure → reconstruction/fluxes → rates → accepted-step differentiation, initially on fixed neighbor topology. Use independent/Torch references and operator-sized closeouts. |
 | Linear solve AD | Later, separate capability work | Prefer a differentiable solve boundary for converged solves, using transpose actions/solves and operator-parameter products; retain inference workspaces internally. Fixed-iteration differentiation is a distinct replay/unrolling contract. |
-| All ACSPH / dynGPUSPH wrappers | **Deferred by user** | Existing capabilities and limitations retained; do not resume abandoned prototypes. |
+| ACSPH primal execution | **Active by user, 9 November** | Integrate qualified local ACSPH; port the current combined candidate and validate against the latest matched-viscosity row before performance tuning. AD and scheme ablations remain later work. |
 
 ### Start with a bounded, useful increment
 

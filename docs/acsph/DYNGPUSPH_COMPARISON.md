@@ -5,6 +5,8 @@
 > at the end supersedes their parity claims and includes executable fixed-state controls.
 > The recent first-ring trajectory is a partial-alignment experiment, not complete port parity.
 
+> **November 7 decision audit:** [current reference-first choice matrix](CANDIDATE_CHANGES_OVERVIEW.md#2026-11-07--reference-first-decision-matrix) separates paper formulas, empirical stabilizers and compatibility-only defects. Historical alignment recommendations below are not current adoption decisions.
+
 ## 0. Which code is "the original"
 
 `~/dev/dynGPUSPH` is checked out on `main`, **which contains no ACSPH**. The dual-time

@@ -1,5 +1,385 @@
 # ACSPH scheme refactor: modules, fused kernels, one graph per step
 
+
+## Main integration and native primal port — 2026-11-09
+
+User-approved order: integrate the qualified local ACSPH work with merged native
+main, derive primal C++/CUDA execution, compare with the November8–9 best-Warp
+matched-viscosity trajectories, then profile/tune before numerical ablations.
+The actual external dynGPUSPH reference remains a separate solver.
+
+Main frontend starts at23de8c7c; Core main isc2b8aaf. Local ACSPH changes come
+fromcodex/acsph-newmark at00061ed plus its qualified working-tree changes.
+Notebook/gallery edits and historical frozen sources/results are preserved.
+Existing native ACSPH operators predate the precision and execution controls;
+their static tests alone do not qualify the current combined candidate.
+
+Qualify integration before native changes: focused policy/restart/viscosity tests
+and a frozen captured-solve comparison. Port native pair operators and execution
+primitives with explicit routing; require FP32 fields, auxiliary histories,
+residuals, first-converged iterations, guards, graph replay and restart checks.
+Use the latest seven-case matched-viscosity row as the end-to-end reference;
+wedge's shared convergence limitation stays explicit. Only after primal parity
+measure fixed-workload solve and active case costs, separating setup/capture,
+allocations/copies, reductions/synchronization, traversal and output. No tolerance,
+physics, stage, clock or generic smaller-step changes for throughput.
+
+Evidence stays in ignored.tmp/acsph-newmark/native-primal-2026-11-09 in the
+frontend; Core research/evidence follows its external development-artifact rules.
+Original FP64 context remains paused; no old allocation is renewed.
+
+## Current execution plan — 2026-11-07
+
+**November9 matched-viscosity fluid row:** seven endpoints in both best Warp
+FP32 and actual external FP64. Wedge has26/234poststartup caps despite quiet
+fields; no full convergence qualification or numerical-default promotion.
+Active seven-case totals15.82/20.96min include setup/diagnostics/video and differ
+in clocks, iterations and precision; they are not fixed-workload speedups or the
+320,000-particle Lobovsky target. Explicit viscosity and forcing-restart controls
+are maintained;17focused tests and a ten-step bitwise restart gate pass.
+Original numerical native objects and frozen oracles remain intact. Result/video:
+`fluid-matrix-matched-viscosity-2026-11-08/SUMMARY.md` under the ignored run root.
+
+**November8 hydrostatic comparison:** equal-viscosity actual native finishes4s/
+670steps with no flags/caps/penetration. Bulk vorticity gap5.36→1.30; KE ratio
+11.81→2.69 after matching nu0. Exact IC/native-clock/input/library gates pass.
+New native66.12s/98.68ms perstep versus old62.70s/93.58ms; more iterations,
+not a fixed-workload performance regression/qualification. No solver/default
+change; frozen oracle and paused FP64 preserved. See hydrostatic-viscosity-match-
+2026-11-08/SUMMARY.md under the ignored run root.
+
+**November8 shared-input trace:** read-only native170step/11state exact gate
+passes. Momentum kernels agree in FP64 to2.97e-13m/s² after matching effective
+viscosity; old native wedge/column comparisons accidentally retained alpha=.01
+and were more viscous than Warp. Their cost/circulation ratios do not establish
+a matched-model gap. Fresh equal-viscosity native wedge completes4s with KE4.06×Warp and243late
+caps; old quieter-native comparison reverses. Reusable input audit added; existing Lobovsky coefficient mapping/defaults remain unchanged.
+
+**November8 causal batch:** pressure/shift consistency is localized; independent
+force sums and exact replay pass, but no new accuracy candidate is promoted.
+Only maintained code repair is explicit startup-dt precedence (3CPU setup checks).
+Wedge control38.35s/75.05ms per step; changed model/clock observations are not
+matched-work speedups. Full-resolution performance target remains unchanged.
+See wedge-circulation-causality-2026-11-08/SUMMARY.md under the ignored run root.
+
+**November8 external/controller check:** dynGPUSPH wedge4.002s retains243caps
+and residual circulation; its KE is17×lower than selected Warp. T8 velocity-only
+combined sampling is held after a fresh step8newcap. Source4s remains exact511
+histories/48tensors; same failed input caps200under both controllers with identical
+physical fields. New option remains explicit, never a source/default speedup.
+Observed source38.39s/75.12ms per step versus external397.25s/748.11ms includes
+different iteration counts/models and frontend/video. Current numerical report:
+`.tmp/acsph-newmark/wedge-reference-circulation-2026-11-08/SUMMARY.md`.
+
+**November 8 wedge follow-up:** unchanged FP32 observation reaches4s/511steps
+with no late caps;8trim exits and residual circulation remain. Exact restart and
+frozen-input controls pass. Same-input FP64 still takes39/trimmed versus40FP32;
+last-stage versus combined-state residual sampling is the next numerical question.
+This does not alter source-equivalent performance controls or qualify a controller.
+
+**November 8 cross-case screen:** compensated FP32 positions plus stable solver
+geometry complete five matrix endpoints; Marrone flags a local speed outlier and
+the wedge flags 40 versus 12 iterations. Sloshing reaches 7 s but retains two
+late trimmed exits and a 156-iteration full solve. This is numerical evidence,
+not full-resolution performance qualification; see ACSPH_PLAN.md's current table.
+
+**November8 numerical arithmetic result:** stable periodic pair differences remove
+the captured quiet FP32 floor without FP64 physical operators (112/trimmed→11/full).
+Fresh4s enabled/raw-off screens and exact source controls are complete; both stable
+rows meet full targets after startup. This numerical-repair candidate is tracked
+in ACSPH_PLAN.md. Existing performance-control/oracle behavior remains source mode;
+observed hydrostatic costs are not a new full-resolution performance qualification.
+
+**November8 arithmetic/limiter isolation:** the extended explicit switches retain
+an exact48tensor/646row original-IC source control. The limiter-only4s candidate
+is numerically convergent but leaves growing residual motion. Local FP64 pressure
+summation prototypes add a traversal and only partially reduce the frozen slow
+solve; they are diagnostics, not retained speedups. Hydrostatic observed costs
+89.88s control/85.48s candidate include output and do not establish a performance
+improvement. Full results and remaining arithmetic work are at the top of ACSPH_PLAN.md.
+
+**November8repeat timing:** cache-only control reaches2s with all67tensorbits
+and11038numerical controller rows exactly equal to the adaptive control. Mean
+solve119.15ms stays near118.30ms, while total active cost rises38.10→50.54min
+(207.11→274.74ms/step). Extra observed cost is outside the measured solve;
+frontend/setup/output and host contention need separate attribution. This is
+not a demonstrated numerical or kernel regression and not a3×active-cost win.
+Existing accepted-step timestamps also show the extra outside-solve cost on
+ordinary steps, not only at the10-step plotting cadence. Median outside-solve
+interval:69.9→120.6ms overall; after1.5s, ordinary phase3 is110.4→208.2ms,
+while the interval following a plotted step is147.9→297.2ms. These cohorts
+include frontend work, copies/reductions, snapshots, publication and collection;
+they do not isolate a specific function. The generic runner/media source hashes
+match. Next profile the external shift/setup and output paths separately;
+source-policy conditionals in the enlarged shift kernel are one untested cost
+hypothesis, not an attribution. Raw data: overnight-quirks-2026-11-07/
+outside-solve-cadence-analysis.json.
+
+The original50min row budget stops at1.991512s; an unchanged full-checkpoint
+continuation finishes within a newly declared55min allocation. Global10hdeadline
+is fixed. Numerical histories, first-converged iterations and tolerances remain exact.
+
+
+**Final host profile (November 8):** a30-step source-control replay with CPU
+operator/stage profiling matches its unprofiled counterpart in all67tensors,
+metadata, clock and every controller row. The window records9,098copy calls,
+11,020empty-strided allocations and1,375local-scalar reads, including setup and
+capture. Three neighbor-list build calls occur per physical step. CPU scope
+averages include122.2ms in the dual-time loop and11.0ms in the runner's explicit
+synchronization. These times include host waits and nested scopes; they are
+not CUDA kernel durations or uninstrumented throughput. Asynchronous rendering
+needs its own measurement. Allocation/copy reuse and redundant host readbacks
+are concrete next profiling targets. Native video/progress/watchdogs remained on.
+
+### Implementation started — 2026-11-07
+
+**Overnight continuation, November 7–8:** a new user-authorized 10-hour elapsed
+window has completed its compatibility observations and is closed. Existing 2.91–2.95× fixed-workload
+performance is retained; numerical variants remain separate from performance
+claims. CPU point-factor isolation passes 13 algebra checks. Explicit FP64
+selection and checkpoint-precision guards are implemented and reject precision promotion; FP64 execution
+qualification is still pending. See the live schedule in ACSPH_PLAN.md.
+
+Private explicit execution now lives in
+`src/warpSPH/modules/artificialCompressible/referenceExecution/`, selected
+through `_dyngpusphExecution` at the existing dual-time dispatch boundary.
+Typed serializable policy is separate from per-solve trim/candidate scratch;
+no inspect/exec/string rewriting or solver-module rebinding occurs on this path.
+Absolute positions are the performance-control default; generic defaults and
+the frozen oracle remain unchanged. November8position-only experimental controls
+add difference BDF, combined RK position updates and compensated displacements.
+The compensated FP32 hydrostatic case now reaches4s without post-startup caps;
+this is numerical implementation evidence, not a source-equivalent speedup.
+See ACSPH_PLAN.md for the arithmetic isolation and remaining accuracy/restart work.
+
+Process-isolated FP32 P0 checks against corrected r2 pass bitwise: ordinary graph,
+eager, forced -8/200-iteration trim fixture (not a trajectory tolerance change),
+and adaptive candidate widening from scale1 through1.5 to2.25. Primary/surface
+fields, frozen cells, residual histories, exact counts, exit reasons, motion and
+coverage decisions agree. These are fixed-input checks, not full restart or
+complete-trajectory qualification.
+
+P1 traces identify enlarged candidate traversal as the principal kernel cost.
+The late fixture has142237154candidate pairs and17381163retained stage pairs.
+P2 stable row compaction applies only existing self/ghost/source-cell/physical
+cutoff rejection, preserving retained order and multiplicity. Cooperative
+32-lane prefix scans preserve order across chunks without atomic append.
+Repeated unprofiled8-iteration solves (first/cold solve excluded) measure
+344.37ms control,153.49ms scalar filtering,118.30ms cooperative filtering:
+2.91x for this fixed late workload, not a full-case rate or a>=3x qualification.
+Cached frozen-cell integers measured154.0ms versus153.49ms scalar filtering;
+that added complexity is not retained. Instrumented traces are not timing data.
+
+Receipts/frozen candidate runtimes:
+`.tmp/acsph-newmark/performance-phase-2026-11-07/`.
+Bounded original-IC startup control/candidate, complete restart, trim/widening
+checks of final integration and targeted traversal tests are the current ladder.
+The adaptive original-IC control completes2s in38.10active minutes; the20minute
+objective and>=3x full-case target remain unmet. The user authorizes bounded
+compatibility work while performance qualification remains open. Q/H/D category
+qualification still requires individual and combined FP32 before FP64. Original FP64
+PID979363 remains paused; no renewed overnight allocation is assumed.
+
+User direction: optimize the qualified dynGPUSPH-model Warp port first, then
+screen compatibility repairs, retained improvements, and source-only additions
+in that order. Use FP32 to screen individual choices and combinations; pay for
+FP64 only after a category passes its FP32 gates. This supersedes the historical
+generic-solver priorities below for the current Lobovsky investigation. It does
+not start a new GPU campaign or extend the expired overnight allocation.
+
+The numerical experiment sequence and deviation ledger are in
+[ACSPH_PLAN.md](ACSPH_PLAN.md#reference-first-performance-and-ablation-plan--2026-11-07).
+The 44-choice paper/source audit is
+[CANDIDATE_CHANGES_OVERVIEW.md](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md#2026-11-07--reference-first-decision-matrix).
+
+### Measured results and remaining work
+
+The explicit implementation matches the frozen oracle exactly in fixed-input,
+startup, auxiliary-history and complete-checkpoint restart comparisons. Late
+fixed-input solves improve from 344.37 to 118.30 ms (2.91×); the first 30 steps
+improve from 126.55 to 42.91 s of solver time (2.95×). Four targeted tests pass.
+A 659-step restart reproduces all 67 endpoint tensors and controller histories.
+These results do not yet establish full-case throughput or the 20-minute target.
+Measured repeated-harness peak memory increases from 2.39 to 4.42 GB, including
+overlapping retained results; candidate-index scratch is about 626 MB.
+
+The old diagnostic stopped at 0.403284 s on a 2.91 ppm timestep difference.
+Same-input investigation shows the paired velocities differ by 3.120 ppm; norm
+arithmetic contributes only 0.00079 ppm. This was not evidence of instability.
+The arbitrary stop is removed; diagnostic estimates are logged without changing
+recorded timesteps. A bounded complete restart crosses the old cutoff, matching
+20 historical Warp steps exactly to 0.406895 s. Frontend 9.03 s / 451.5 ms per
+step includes setup/output; mean solve 165.3 ms, median 107.4 ms, not a paired
+benchmark. The full 2-second performance comparison remains to be finished.
+
+Actual source signed-component speed reduction and pre-remap buffer sampling
+are separate numerical issues, verified on identical saved inputs. Actual maximum post-remap speed has subsequently been selected by the user as
+the future-run default; explicit replay preserves the old performance control. It does not block measuring
+the unchanged recorded-clock port. The original FP64 run remains paused.
+Findings: `.tmp/acsph-newmark/timestep-investigation-2026-11-07/README.md`.
+
+Results, complete checkpoints and video are under
+`.tmp/acsph-newmark/performance-phase-2026-11-07/`; its README is the short
+status account and RECOVERY contains operational instructions.
+
+### Current clock policy — user decision, 2026-11-07
+
+Future campaign runs default to actual maximum **post-remap fluid speed**.
+This is a declared numerical baseline change, not part of the measured ~2.9×
+optimization gain. Explicit `--clock-policy replay` retains identical historical
+workloads for performance/equivalence measurements. The adaptive driver supports
+physical-time limits and clock-aware complete restart; source arithmetic and
+solver/traversal behavior on fixed inputs remain unchanged. Drift from external
+dynGPUSPH clocks/counts is expected. Source defects have their own ledger:
+[DYNGPUSPH_DEVIATIONS.md](docs/acsph/DYNGPUSPH_DEVIATIONS.md).
+
+The bounded default/adaptive-restart/replay/startup checks pass, with ten focused
+tests. Adaptive restart reproduces all 67 tensors and histories exactly; explicit
+replay preserves the old control. Validation costs are reported separately in
+`.tmp/acsph-newmark/adaptive-clock-default-2026-11-07/README.md`; they do not
+replace the existing fixed-workload performance measurements.
+
+### Full adaptive run completed — 2026-11-07
+
+The original-IC FP32 case reaches **2.0001789382s / 11,038 accepted steps**.
+The first statistical screen flag remains at1.061363s; after inspecting its
+localized ~2ms event shift, an explicitly declared unchanged diagnostic
+continuation reaches2s. Completion does not turn that screen into a pass.
+No later caps or terminal runtime guard; only the19known startup caps.
+
+Late excursions are larger than the historical Warp replay control: whole-run
+peak speed34.079vs21.944m/s and maximum pressure3.333vs0.508MPa, at different
+times. Sampled integrated KE differs+0.129%; endpointKE42.670vs40.355J.
+These are trajectory differences under the deliberately changed clock, not
+same-input optimization errors or proof of chaos. Larger local bursts remain
+unresolved; inspect those before claiming numerical qualification or promoting
+further choices. No category FP64 check is queued on the basis of completion.
+
+Total38.10active minutes plus6.41minutes contention holds; mean solve118.30ms,
+whole active step207.11ms. The20minute objective is unmet. Existing fixed-input
+2.91–2.95x measurements stand; no full-case speedup ratio is claimed across
+these different workloads. Complete clock/history checkpoints, graph/continuity/
+finite/hash checks and decoded/inspected VisPy videos are retained in
+`.tmp/acsph-newmark/full-adaptive-qualification-2026-11-07/README.md`.
+
+The paused original-IC FP64 run preserves the older replay-clock dynGPUSPH
+port-fidelity comparison through0.376s. It does not qualify the adaptive clock
+and is not required to proceed with FP32. Its expired allocation is not renewed.
+
+### Subsequent user direction — 2026-11-07
+
+Continue compatibility changes on the completed adaptive control while monitoring
+collapse-localized versus persistent/spreading excursions. The20minute objective
+remains unmet; it does not block these bounded isolated experiments. Numerical
+progress and the Q2 pressure-trim repair are tracked in ACSPH_PLAN.md.
+
+### P0. Establish the actual implementation being optimized
+
+The authoritative baseline is the corrected November7 r2 campaign and its
+frozen dependencies/private controls, not merely the current generic
+`src/warpSPH` implementation. The successful run installs explicit frozen-cell
+cone membership, matched typed BDF/RK arithmetic, literal source trim indexing
+and geometry-only candidate widening through private helpers. A prior copied
+namespace captured stale functions and produced a rejected trajectory.
+
+Reconcile those helpers into a small, explicit experimental implementation
+with typed configuration, an explicit problem/workspace/controller boundary,
+and complete state ownership. Remove inspect/string-rewrite/dynamic-global
+dependencies from the new execution path. Preserve the old runtime as an
+immutable oracle. Do not add supported public flags or alter generic models
+before qualification; reusable behavior-preserving kernel improvements can
+subsequently be integrated through existing module/backend interfaces.
+
+Baseline: original Lobovsky ICs, 320000 fluid/32176 physical walls, dx0.75mm,
+physical support3mm, BDF2/SSPRK3, FP32 absolute coordinates, epsilonV=-5.5,
+pressure gate=-4.5, existing source warmup/trim/plateau/cap behavior, replayed
+reference clocks and all active source stabilization/shifting. Preserve the
+existing soft/fresh position-only bounce0.5 as an explicit comparison departure.
+It is already enabled, not a later enhancement to turn on again. Exact static
+walls, physical remap inputs and h=R/2 are already qualified corrections.
+
+Restore full states/history/auxiliary fields, not just exported x/v/p snapshots.
+Retain graph/eager and original-solver equality controls, the forced-trim test,
+the original8397 failure/restart, and adaptive-versus-fixed-wide coverage tests.
+No ignored rejected trial becomes a control. First establish exact equivalence
+of the consolidated path before optimizing it.
+
+### P1. Profile representative costs before selecting optimizations
+
+Read the real call path in both eager and graph mode. Use a short eager call
+audit/profiler to expose operations and syncs, then measure actual graph replay
+and end-to-end case throughput with instrumentation disabled. Existing graphs
+remain the ordinary-run default; the historical eager-first principle means
+understanding/removing work before hiding it in captures, not running all
+qualification trajectories eagerly.
+
+Use original-IC capped startup plus complete saved-state windows covering quiet
+flow, wall impact, late negative-pressure activity and the repaired1.638s
+region. Generate a missing complete checkpoint rather than pretending a movie
+snapshot is restartable. Freeze each window's step/count/input workload for
+timing; repeated identical control windows establish timing noise. Run GPU work
+serially and pause at completed steps during external contention.
+
+Measure CPU issue time, CUDA event span/GPU kernel time, launches, host syncs,
+bytes allocated/copied, scratch high-water mark, pair counts/overcoverage,
+graph capture/recapture/replay and eager warmup, and per-step subdivision into:
+frontend setup, neighbor/contact work, RK/residuals, reductions/controller,
+shifting/finalization, diagnostics/viewer, checkpoints and rendering.
+
+Observed old full-tail solve means are approximately361ms FP32 absolute,
+402ms FP32 incremental and1863–1872ms promoted FP64. These are case observations,
+not an isolated profile or proof of the dominant bottleneck. Capped-startup
+timings must not be extrapolated to the whole run. Paused wall time and external
+contention are reported separately from active solver/device time.
+
+### P2. Optimize unchanged numerical work, in measured order
+
+| Area | Concrete source observation / candidate | Contract |
+|---|---|---|
+| Persistent workspace | Iteration constructs stage tensors and parameters; graph wrapper clones inputs/outputs. Replace avoidable allocation/copy with fixed buffers and explicit ping-pong ownership. | Do not alias accepted histories, previous-stage values, saved failures or auxiliary fields. Qualify repeated replay and restart, not one call only. |
+| Warmup, capture and graph reuse | Current solver executes its first3 iterations eagerly and constructs a normal graph per physical solve. Supply evolving dt/BDF parameters and state through buffers; cache only with valid topology/shape/dtype keys. | Keep both warmup numerical iterations, switch initialization and the original first-converged iteration. Recapture on capacity/shape/ownership changes. |
+| Controller / reductions | Full metric uses several Torch gathers, FP64 temporaries and reductions plus a host read each iteration; trimmed mode adds sorting/another read. | Fuse compatible reductions and motion/finite flags, retaining source precision, full norms and exact stop/plateau/trim semantics. Sorting optimization must retain source mask and selected percentile until the quirk phase. |
+| RK/JST/bounce arithmetic | Matched RK has typed kernels, but JST weighting, masks, bounce and state composition still issue elementwise work. | Fuse elementwise passes while preserving the established scalar arithmetic/grouping and stage dependencies. Never recompute a changed field earlier just to fuse it. |
+| Neighbor traversal | The port constructs enlarged CSR candidates per solve; source-cell membership/hash predicates are evaluated in pair loops. Profile overscan versus rebuild cost. | Precompute invariant cell metadata; assess narrower specialized traversals or indexed source buckets while retaining exact source-cell membership, physical cutoffs, multiplicity and coverage. A smaller unchecked radius is not an optimization. |
+| Frontend setup | Generic preparation may duplicate checks, boundary/surface work, constants or copying already owned by the reference path. | Move invariant validation to setup; remove only demonstrably unused work. Preserve direct accepted fields, rigid/static geometry, histories and remap wall inputs. |
+| Device-controlled solve | If the installed stack supports it, use a device controller/conditional graph so convergence does not drain the pipeline every iteration. | Device termination must latch the first accepted iteration, apply no subsequent updates, and retain exit reasons, coverage recovery and completed-step pause/stop control. If unsupported, retain the measured host-controller fallback. |
+| Diagnostics and output | Python history/JSON per iteration and synchronous exports may add overhead. Batch scalar records and use bounded output staging; render VisPy from retained frames. | Keep per-step progress, watchdogs, viewer, requested video and enough diagnostic state for the gates. Do not use reduced resolution, less physics or fewer pseudo-iterations as a speedup. |
+
+Optimize lower-level eager work and state ownership before attempting larger
+graph reuse/device control. Graph captures already replay in the successful
+baseline: simply enabling graphs is not a new performance improvement.
+
+### P3. Performance acceptance and exit
+
+Pure scheduling/allocation changes must reproduce fixed-input primary and
+auxiliary fields, masks, histories, coverage decisions, exit reasons and exact
+iteration counts. Prefer bitwise equality. A fusion/reduction/traversal that
+changes arithmetic order requires its own recorded numerical qualification;
+do not silently relax tolerances because its long trajectory looks similar.
+Preserve a strict-arithmetic control if a faster arithmetic variant is retained.
+
+Qualify startup, trim-active/capped solves, ordinary solves, evolving dt, topology
+renewal, graph/eager equality, repeated graph reuse, full restart and coverage
+widening. Then complete one original-IC FP32 trajectory to2s with the ordinary
+output/viewer policy. Keep both frozen baseline and fast outputs for comparison.
+Run focused kernel/operator/gradient checks where the edited operations need
+them; do not substitute a whole-repository sweep for these numerical contracts.
+
+Report throughput at fixed iteration workload, complete-case active time and
+ms/accepted step, and a projected cost per ablation. Initial engineering target:
+at least3x lower active solver cost, with an aspirational full FP32 case around
+20minutes rather than roughly an hour; this is a target to test, not a promised
+hardware result. Establish the measured cost floor and best achieved speedup
+before deciding whether another complex optimization is worth delaying the
+experiments. Do not weaken any numerical guard or controller to meet the target.
+
+Freeze the qualified fast baseline, write the measured campaign budget, then
+begin the numerical categories in ACSPH_PLAN. Performance qualification is not
+numerical-model promotion. No performance work is implemented by this planning
+entry.
+
+## Historical refactor plan
+
 > **Progress marker:** this plan's row in [PLANS.md](PLANS.md). Opened 2026-10-13 on the user's instruction ("clean up the scheme
 > first": the ACSPH run is at 25-40 % GPU utilisation and every comparison is impractical). Related: OPEN_PROBLEMS §33,
 > [ACSPH_PLAN.md](ACSPH_PLAN.md), `docs/acsph/DYNGPUSPH_COMPARISON.md` ("Launch overhead").

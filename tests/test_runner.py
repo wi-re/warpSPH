@@ -507,3 +507,28 @@ def test_stokes_array_respects_default_support():
     case = getCase('stokesArray')
     ctx = prepareContext(case, CaseSpec(scheme='dfsphPredictor', n_h=4.0, params=dict(case.params)))
     assert ctx.spec.n_h == ctx.config.n_h == 4.0
+
+
+@pytest.mark.parametrize('requested_dt,target_dt,expected', [
+    (None, 5e-4, 5e-4),
+    (None, 3e-4, 3e-4),
+    (1.2e-5, 3e-4, 1.2e-5),
+])
+def test_dambreak_acsph_startup_dt_precedence(requested_dt, target_dt, expected):
+    """The real AC case setup must preserve an explicit startup dt.
+
+    Case initialisation only: no solve or physical step. The case parameter is
+    the legacy fallback when the caller did not request a timestep.
+    """
+    from warpSPH.cases import importAll
+    from warpSPH.runner import getCase
+    importAll()
+    case = getCase('dambreak')
+    spec = CaseSpec(caseName='dambreak', scheme='artificialCompressible',
+                    nx=12, device='cpu', dt=requested_dt,
+                    params={**case.params, 'targetDt': target_dt})
+    ctx = buildContext(case, spec)
+    case.configureScheme(ctx)
+    system = case.buildSystem(ctx)
+    case.initialConditions(ctx, system)
+    assert float(ctx.config.dt) == pytest.approx(expected)

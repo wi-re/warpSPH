@@ -251,12 +251,16 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
                         adjacency=self.adjacency,
                         dt=dt,
                     )
+                history_relabel = (
+                    schemeConfig.acParams.referenceModel == 'dyngpusph-static-2d'
+                    and getattr(getattr(schemeConfig, '_dyngpusphExecution', None),
+                                'shift_history', 'source') == 'relabel')
                 if self.positionLow is not None:
                     high = self.state.positions
                     total = self.positionLow + dx
                     self.state.positions = high + total
                     self.positionLow = (high - self.state.positions) + total
-                    if not schemeConfig.acParams.bdfShiftCorrection:
+                    if not schemeConfig.acParams.bdfShiftCorrection and not history_relabel:
                         self.positionStep = self.positionStep + dx
                 else:
                     self.state.positions = self.state.positions + dx
@@ -266,7 +270,10 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
                 # real motion. Moving x^n (about to become x^{n-1}) by the same
                 # dx cancels it -- a shift is a relabelling of where the
                 # particle sits, not a displacement of the fluid.
-                if schemeConfig.acParams.bdfShiftCorrection and self.positionsPrev is not None:
+                if history_relabel:
+                    from ..modules.artificialCompressible.referenceExecution.shift_history import relabel_position_history
+                    relabel_position_history(self, dx)
+                elif schemeConfig.acParams.bdfShiftCorrection and self.positionsPrev is not None:
                     self.positionsPrev = self.positionsPrev + dx
 
         # The qualified reference path has static walls. Reconstructing their

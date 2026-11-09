@@ -45,6 +45,14 @@ def write_json(path, value):
     tmp.replace(path)
 
 
+def numeric_series(rows):
+    """Keep numeric NPZ data pickle-free; strings remain in JSON/CSV journals."""
+    import numpy as np
+    keys=sorted(set().union(*(r.keys() for r in rows)))
+    return {k:np.asarray([np.nan if r.get(k) is None else r[k] for r in rows])
+            for k in keys if all(r.get(k) is None or isinstance(r[k],(int,float,bool,np.number)) for r in rows)}
+
+
 def make_plan(schemes=SCHEMES):
     rows = []
     # Periodic decay controls and the extra bounded-vortex wall check.
@@ -196,6 +204,7 @@ def snapshot(root):
     roots = [REPO / 'src', REPO / 'scripts' / 'run_fluidMatrix.py',
              REPO / 'scripts' / 'analyze_fluidMatrix.py',
              REPO / 'scripts' / 'prepared_fluidMatrix.py',
+             REPO / 'scripts' / 'acsph_reference',
              root / 'manifest.json',
              REPO / 'examples/sloshingTank/SPHERIC_TestCase10/data_files/lateral_water_1x.txt']
     for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHBoundaries', 'warpSPHPlotting'):
@@ -269,6 +278,10 @@ def worker(root, row):
         case = prepared_case(case, root, row)
     original_config, original_diag = case.configureScheme, case.diagnostics
     original_post, original_initial = case.postStep, case.initialConditions
+    original_accept = case.acceptedStep
+    ac_variant = row.get('acsph_variant')
+    if ac_variant:
+        from acsph_reference import fluid_matrix as ac_matrix
     # Preserve case choices; the runner caps every projection step with its
     # physical advection/viscosity limits, including formerly fixed cases.
     original_dt = case.timestep
@@ -286,6 +299,8 @@ def worker(root, row):
             original_config(ctx)
         for key, value in row.get('scheme_settings', {}).items():
             setattr(ctx.schemeConfig, key, value)
+        if ac_variant:
+            ac_matrix.configure(ctx,row,out)
 
     def initialize(ctx, system):
         if original_initial:
@@ -293,7 +308,10 @@ def worker(root, row):
         if inc:
             from warpSPH.caseUtils.projection import initializeProjectionDensity
             write_json(out / 'initial_calibration.json', initializeProjectionDensity(ctx, system))
+        if ac_variant:
+            ac_matrix.initialize(ctx,system,row,out)
         st = system.state
+        diffusion = getattr(ctx.schemeConfig,'diffusionParams',None)
         initial.update(particles=len(st.positions), fluid_particles=int((st.kinds == 0).sum()),
                        mass=float(st.masses[st.kinds == 0].double().sum()),
                        nominal_dt=float(ctx.config.dt),
@@ -302,7 +320,9 @@ def worker(root, row):
                        actual_step=ctx.stepFunction.__module__+'.'+ctx.stepFunction.__qualname__,
                        pressure_seed=ctx.scratch.get('initialPressureCalibration'),
                        band_viscosity=bool(getattr(ctx.schemeConfig, 'bandViscosity', False)),
-                       **viscosity_metadata(ctx.schemeConfig),
+                       **(viscosity_metadata(ctx.schemeConfig) |
+                          (dict(actual_reference_sound_speed=float(ctx.schemeConfig.fluid.fixedSoundSpeed),
+                                actual_viscosity_term='reference-two-sided') if ac_variant else {})),
                        viscosity_calibration=ctx.scratch.get('matrixViscosityCalibration'),
                        numerical_preset=row.get('numerical_preset'),
                        analytic_bodies=len(ctx.schemeConfig.boundaryProvider.scene.bodies)
@@ -366,6 +386,8 @@ def worker(root, row):
                         result[prefix+'Error']=res.error
                         result[prefix+'PressureMean']=float(res.pressure[f].mean())
             assert torch.equal(st.masses,ctx.scratch['matrixInitialMasses']), 'Particle mass changed during evolution'
+        if ac_variant:
+            result.update(ac_matrix.diagnostic(ctx,state,row))
         t = float(state.t)
         if row['test'] == 'tgv':
             result['analyticEnergyRatio'] = math.exp(-4.0 * 0.01 * (2.0 / 2.0) ** 2 * t)
@@ -393,14 +415,19 @@ def worker(root, row):
         return result
 
     def timestep(ctx, state):
-        if original_dt:
+        if ac_variant:
+            from warpSPH.modules.timestep.artificialCompressible import computeTimestep
+            dt = computeTimestep(state,ctx.config,ctx.schemeConfig,dt=float(ctx.config.dt))
+        elif original_dt:
             dt = original_dt(ctx, state)
         elif inc:
             from warpSPH.modules.timestep.projection import fixedProjectionRequest
             dt = fixedProjectionRequest(ctx)
         else:
             dt = ctx.config.dt
-        if not inc:
+        if not inc and not ac_variant:
+            # The matched AC profile already applies its complete clock once.
+            # Reapplying the ratio limiter could double-shrink a future step.
             # Case hooks and fixed initial choices are ceilings too: evaluate
             # the WCSPH / ACSPH physical constraints even without a native hook.
             from warpSPH.modules.timestep import computeTimestep
@@ -437,10 +464,23 @@ def worker(root, row):
             from prepared_fluidMatrix import wrap
             state.state.positions=wrap(state.state.positions,ctx.config.domain)
 
+    def accepted(ctx,state,step):
+        if original_accept:
+            original_accept(ctx,state,step)
+        if ac_variant:
+            ac_matrix.accepted(ctx,state,step,row,out)
+
     case = replace(case, configureScheme=configure, initialConditions=initialize,
-                   diagnostics=diagnostics, postStep=post, timestep=timestep)
+                   diagnostics=diagnostics, postStep=post, timestep=timestep,
+                   acceptedStep=accepted if ac_variant or original_accept else None)
+    if ac_variant:
+        from warpSPH.cases.common.plotting import particlePlot,Field
+        setup_plot,update_plot=particlePlot([
+            Field('velocities','speed',mapping='L2Norm'),
+            Field('pressures','pressure',colorMap='coolwarm',colorMapKind='diverging')])
+        case=replace(case,setupPlot=setup_plot,updatePlot=update_plot)
     case = publisher.bind_case(case)
-    interval = 50 if inc else 200
+    interval = 20 if ac_variant else 50 if inc else 200
     params = dict(row['params'])
     spec = dict(row['spec'])
     scale = 1.0
@@ -464,6 +504,8 @@ def worker(root, row):
                      velocityAlarmPlotInterval=1, velocityScale=scale,
                      velocityAlarmFactor=20.0, velocityAlarmStopRatio=20.0,
                      stallProgress=1e-3, stallDtSteps=100)
+        if ac_variant:
+            ac_matrix.checkpoint(result.ctx,result.state,result.nSteps+int(row['spec'].get('resumeStepOffset',0)),row,out)
         st = result.state.state
         final_fields={k:v.detach().cpu() for k,v in vars(st).items() if isinstance(v,torch.Tensor) and not k.startswith('_')}
         u=result.ctx.scratch.get('lastStageUpdate')
@@ -478,14 +520,18 @@ def worker(root, row):
             writer = csv.DictWriter(handle, keys)
             writer.writeheader()
             writer.writerows(trajectory)
-        np.savez_compressed(out / 'series.npz', **{
-            k: np.asarray([r.get(k, float('nan')) for r in trajectory]) for k in keys})
+        np.savez_compressed(out / 'series.npz', **numeric_series(trajectory))
         times = [r['stepTime_ms'] for r in trajectory[11:] if 'stepTime_ms' in r]
         graph = result.ctx.scratch.get('stepGraph')
-        complete = not result.diverged and float(result.state.t) >= end-1e-10*max(1.0, end)
+        requested_steps = row['spec'].get('nSteps')
+        # A declared diagnostic prefix completes at its step target; it need
+        # not reach the unchanged physical-time ceiling used by its clock.
+        reached_target = (result.nSteps >= requested_steps if requested_steps is not None
+                          else float(result.state.t) >= end-1e-10*max(1.0, end))
+        complete = not result.diverged and reached_target
         data = dict(id=row['id'], status='completed' if complete else 'failed',
                     diverged=bool(result.diverged), stop_reason=result.stopReason,
-                    time=float(result.state.t), target_time=end, steps=result.nSteps,
+                    time=float(result.state.t), target_time=end, target_steps=requested_steps, steps=result.nSteps,
                     wall_seconds=result.wallTime,
                     preparation_seconds_this_run=result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
                     evolution_and_output_seconds=result.wallTime-result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
@@ -666,7 +712,7 @@ def main():
     parser.add_argument('--root', type=Path, default=DEFAULT_ROOT)
     parser.add_argument('--manifest', type=Path, help='Defaults to ROOT/manifest.json.')
     parser.add_argument('--row')
-    parser.add_argument('--profile', choices=('classic','prepared'), default='prepared')
+    parser.add_argument('--profile', choices=('classic','prepared','acsph-promising'), default='prepared')
     parser.add_argument('--scale', choices=('full','screen'), default='full', help='Screen uses nx<=64; endpoints unchanged, never pooled with full scale.')
     parser.add_argument('--prepared-revision',choices=('original','stability-v1','consistency-v1','sampling-recovery-v1'),default='sampling-recovery-v1',
                         help='Prepared preset revision; existing saved manifests retain their own explicit overrides.')
@@ -675,7 +721,10 @@ def main():
     args = parser.parse_args()
     args.manifest = args.manifest or args.root / 'manifest.json'
     if args.action == 'plan':
-        if args.profile == 'prepared':
+        if args.profile == 'acsph-promising':
+            from acsph_reference.fluid_matrix import make_plan as make_acsph_plan
+            plan=make_acsph_plan(make_plan)
+        elif args.profile == 'prepared':
             from prepared_fluidMatrix import make_prepared_plan, METHODS
             plan = make_prepared_plan(make_plan, args.schemes or METHODS, args.scale, args.prepared_revision)
         else:

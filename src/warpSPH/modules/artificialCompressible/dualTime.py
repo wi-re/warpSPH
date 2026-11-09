@@ -255,6 +255,12 @@ def solveDualTime(problem: DualTimeProblem, x0, v0, p0, verbose=False) -> DualTi
     """Iterate to `eps_v < acParams.epsilonV` or `maxPseudoIterations`. `eps_v` stays on the device
     and is read back only at the check schedule's checkpoints (each read is a sync)."""
     if problem.schemeConfig.acParams.referenceModel == 'dyngpusph-static-2d':
+        # Private, serializable matched-port execution policy. The ordinary
+        # reference solver remains the default; experimental controls do not
+        # mutate module functions or capture a copied global namespace.
+        execution = getattr(problem.schemeConfig, '_dyngpusphExecution', None)
+        if execution is not None:
+            return execution.solve(problem, x0, v0, p0, verbose)
         from .dyngpusphReference import solve
         return solve(problem, x0, v0, p0, verbose)
     schemeConfig = problem.schemeConfig

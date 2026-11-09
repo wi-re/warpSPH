@@ -17,7 +17,7 @@ def volume_ghost_initializer(audit):
     original_place = geometry._gridSnapGhostOffsets
     original_hybrid = geometry._hybridGhostOffsets
 
-    def add(regions, state):
+    def add(regions, state, *, persistent_ids=False):
         mode = geometry._ghostPlacementMode()
         if mode not in ('gridsnap', 'hybrid'):
             raise ValueError('Volume-spacing Lobovsky control requires gridsnap/hybrid ghost placement')
@@ -39,7 +39,7 @@ def volume_ghost_initializer(audit):
         geometry._gridSnapGhostOffsets = place
         geometry._hybridGhostOffsets = hybrid
         try:
-            return original_add(regions, state)
+            return original_add(regions, state, persistent_ids=persistent_ids)
         finally:
             geometry._gridSnapGhostOffsets = original_place
             geometry._hybridGhostOffsets = original_hybrid

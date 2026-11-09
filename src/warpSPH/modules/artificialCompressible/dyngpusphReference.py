@@ -20,7 +20,12 @@ from .referenceMotion import referenceMotionBudget
 def validate(problem):
     from ...enumTypes import PressureSmoothingScheme
     p=problem.schemeConfig.acParams
-    if (problem.state.positions.shape[1]!=2 or bool(problem.config.domain.periodic.any())
+    execution=getattr(problem.schemeConfig,'_dyngpusphExecution',None)
+    periodic_allowed=(getattr(execution,'allow_periodic',False)
+        and getattr(execution,'cell_membership','source')=='live'
+        and not getattr(execution,'compact',False))
+    if (problem.state.positions.shape[1]!=2
+            or (bool(problem.config.domain.periodic.any()) and not periodic_allowed)
             or getattr(problem.schemeConfig,'boundaryProvider',None) is not None):
         raise ValueError('dyngpusph-static-2d requires nonperiodic sampled 2D walls')
     if p.pressureSmoothing is not PressureSmoothingScheme.renormalizedBiLaplacian or p.rkStages!=3:
@@ -227,14 +232,29 @@ def solve(problem,x0,v0,p0,verbose=False):
 def external_shift(state,config,scheme,dt):
     from .dyngpusphShifting import shift_and_remap
     lam,norm,edges=scheme._dyngpusphSurface
+    execution=getattr(scheme,'_dyngpusphExecution',None)
+    source_count=scheme._dyngpusphShiftPairMultiplicity
+    shift_count=1 if getattr(execution,'shift_count','source')=='single' else source_count
+    remap_count=1 if getattr(execution,'remap_count','source')=='single' else source_count
     # These are physical wall velocities and the accepted last-RK wall pressure.
     shift,recorded,p,v,active,*_=shift_and_remap(state,config,dt=dt,lambdas=lam,edges=edges,
-        normals=norm,pair_multiplicity=scheme._dyngpusphShiftPairMultiplicity,
-        cell_positions=scheme._dyngpusphCellPositions)
+        normals=norm,pair_multiplicity=shift_count,remap_multiplicity=remap_count,
+        cell_positions=(None if getattr(execution,'cell_membership','source')=='live'
+                        else scheme._dyngpusphCellPositions),
+        projection_clamp=getattr(execution,'projection_clamp','source')=='distance',
+        cohesion_angles=getattr(execution,'cohesion_angles','source')=='validated',
+        allow_periodic=getattr(execution,'allow_periodic',False),
+        cohesion_term=getattr(execution,'shift_cohesion',True),
+        regularization_term=getattr(execution,'shift_regularization',True),
+        adjusted_limiter=getattr(execution,'shift_limiter','source')=='adjusted-beta')
     previous=getattr(scheme,'_dyngpusphShift',torch.zeros_like(shift))
     old=getattr(scheme,'_dyngpusphShiftBDF',torch.zeros_like(shift))
     alpha=scheme._dyngpusphBDFAlpha
-    scheme._dyngpusphShiftBDF=torch.where((active>0)[:,None],alpha*(recorded-previous),old)
+    from .referenceExecution.shift_history import source_shift_bdf
+    scheme._dyngpusphShiftBDF=source_shift_bdf(recorded,previous,old,alpha,active,state.kinds,
+        getattr(execution,'shift_cache','source'))
     scheme._dyngpusphShift=recorded
-    state.pressures=p;state.velocities=v
+    # Explicit field-only ablations leave displacement/history generation intact.
+    if getattr(execution,'remap_pressure',True):state.pressures=p
+    if getattr(execution,'remap_velocity',True):state.velocities=v
     return shift

@@ -4,6 +4,20 @@ The comparison tools run declared cases sequentially and keep measurements,
 source snapshots and failure evidence beside each run. Generated output is
 local work under the Git-ignored `.tmp/` directory; it is not documentation.
 
+## Explicit ACSPH reference controls
+
+The experimental ACSPH row can declare `acsph_viscosity` with `physicalNu`,
+`alpha`, `h`, `soundSpeed`, and `effectiveNu`. The last value must equal
+`max(physicalNu,alpha*h*soundSpeed/8)`; initialization checks actual uniform
+support=2h and c0. An absent field retains the historical profile behavior.
+This avoids silently comparing native's viscosity floor with Warp's raw nu.
+
+Complete matrix restarts restore gravity inputs as well as particle, BDF,
+shift and controller state. `nSteps` may bound an observation prefix; physical
+case settings and stopping tolerances must still match. A particle snapshot
+alone is not a complete checkpoint. Native observations do not export full
+restart histories.
+
 ## Generate and run a comparison
 
 ```bash
@@ -31,6 +45,30 @@ The runner respects physical timestep limits from the first step. Fixed-step
 requests provide a ceiling. The velocity stop is 20 times the case's declared
 reference scale. Unsupported combinations and failed or partial attempts
 remain visible in the results.
+
+## Qualified-port ACSPH experiment
+
+```bash
+python scripts/run_fluidMatrix.py plan --profile acsph-promising --root .tmp/acsph-matrix
+python scripts/run_fluidMatrix.py run --root .tmp/acsph-matrix
+```
+
+This opt-in profile runs the promising combined Warp port, rather than generic
+ACSPH: single remap/shift counts, validated cohesion, relabeled history, live
+neighbors and stable-ID pressure trim. Source cone/projection/point/cache choices
+remain. It uses full classic-matrix resolutions/endpoints and FP32, BDF2/SSPRK3,
+velocity/pressure targets −5.5/−4.5. Shifting/remapping is explicitly active in every runnable case, including
+periodic/rest cases whose generic presets disable it. Case viscosity and initialization remain;
+reference velocity/c0 and effective controls are saved per case. This is a new
+combined experiment, not a default or an already qualified method.
+
+Periodic cases explicitly enable minimum-image pair traversal and consistent
+coordinate/BDF-history wrapping; nonperiodic CSR compaction is disabled there.
+Missing shear-channel, analytic-wall and rotating-wall adapters remain visible
+as unsupported. No alternate solver is silently substituted. Controller exits,
+complete checkpoints, VisPy video and viewer records accompany runnable rows.
+Completion, cap-limited convergence, numerical stability and analytic accuracy
+must be reported separately. Failures remain in the matrix without tuned retries.
 
 ## Read the results
 

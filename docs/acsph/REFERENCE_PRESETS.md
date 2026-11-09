@@ -90,6 +90,20 @@ damper, wall position bounce and external shifting. They must be accounted for
 in a reference comparison; matching only the published equations is insufficient.
 A positive viscosity also remains when input `nu=0` if `alpha>0`:
 `nu_eff=max(nu, alpha*h*c0/8)` in 2D (`kernel.cuh:283–288`).
+Always compare this effective coefficient with Warp's resolved coefficient,
+including when raw native nu is zero. The November8 wedge/column comparisons
+accidentally retained preset alpha=.01 while setting only raw nu; their quieter
+native circulation is not evidence at equal viscosity. Audit copied inputs before
+launching a comparison (DOF2 builds only):
+
+```bash
+python scripts/acsph_reference/viscosity_diagnostics.py /path/to/input_values.dat \
+  --dx 0.01 --warp-nu 1e-6 --require-match
+```
+
+The Lobovsky comparison already mapped the effective coefficient correctly;
+it now also writes `viscosity-inputs.json`. No numerical default changes.
+
 
 ## Runs, output and interpretation
 

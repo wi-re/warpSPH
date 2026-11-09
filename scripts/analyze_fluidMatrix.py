@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from run_fluidMatrix import DEFAULT_ROOT, REPO, write_json
+from run_fluidMatrix import DEFAULT_ROOT, REPO, write_json, numeric_series
 from plot_sloshingOverlay import smooth, WINDOWS, ROLL
 
 
@@ -106,7 +106,7 @@ def analyze(root):
             if partial:
                 csv_write(out / 'diagnostics.csv', partial)
                 keys = set().union(*(r.keys() for r in partial))
-                np.savez_compressed(series, **{k: np.asarray([r.get(k, np.nan) for r in partial]) for k in keys})
+                np.savez_compressed(series, **numeric_series(partial))
                 write_json(out / 'partial_data.json', dict(reason=data.get('error'), rows=len(partial), complete=False))
         if series.exists():
             with np.load(series) as z:

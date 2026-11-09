@@ -21,13 +21,14 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from render import read_snapshot
 from fixture_geometry import lobovsky_tank_sdf, audit_flat_wall_normals, volume_ghost_initializer
+from viscosity_diagnostics import audit_viscosity
 
 
 def write_json(path, data):
     path.write_text(json.dumps(data,indent=2,default=lambda x:getattr(x,'name',str(x)))+'\n')
 
 
-def main():
+def main(argv=None, *, case_transform=None, run_callable=None):
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--reference',type=Path,required=True)
     ap.add_argument('--out',type=Path,required=True)
@@ -51,8 +52,9 @@ def main():
     ap.add_argument('--ghost-spacing',choices=('legacy-mass','volume'),default='legacy-mass',help='Explicit ghost-init unit control; volume uses (m/rho)^(1/dim)')
     ap.add_argument('--shifting',choices=('warpsph-michel','dyngpusph-reference'),default='warpsph-michel',help='External shift/field-transport model; reference includes compiled-code history and velocity-remap quirks')
     ap.add_argument('--solver-model',choices=('warpsph','dyngpusph-static-2d'),default='warpsph',help='Complete static-2D compiled-reference AC-2L solve; legacy comparison hooks stay separate')
+    ap.add_argument('--epsilon-v',type=float,help='Explicit convergence target for matched screening')
     ap.add_argument('--eager',action='store_true',help='Explicit complete-state graph qualification control')
-    args=ap.parse_args()
+    args=ap.parse_args(argv)
     if args.solver_model=='dyngpusph-static-2d':
         args.coefficients='mapped';args.history='source';args.shifting='dyngpusph-reference'
         args.wall_velocity='source-consistent';args.wall_diffusion='source'
@@ -96,7 +98,9 @@ def main():
         snapshot_steps=reference_snapshot_steps(args.reference,ref_rows)
         snapshot_steps.add(args.steps)
     dx=.00075; support=4*dx; rho0=controls[6]; h_ref=controls[10]*dx
-    nu=max(controls[3],controls[4]*h_ref*controls[2]/8)
+    viscosity_inputs=audit_viscosity(args.reference/'input_values.dat',dx)
+    nu=viscosity_inputs['effectiveNu']
+    write_json(args.out/'viscosity-inputs.json',viscosity_inputs)
     state_info={}; rows=[]; fields=[Field('velocities','Speed',mapping='L2Norm'),Field('pressures','Pressure [Pa]',colorMap='coolwarm',colorMapKind='diverging')]
     (args.out/'snapshots').mkdir()
 
@@ -123,7 +127,7 @@ def main():
             if grid_z<1 or grid_z&(grid_z-1):raise ValueError('Reference hash grid z size must be a power of two')
             cell_z=math.floor(-controls[23]/(2*h_ref))
             sc._dyngpusphShiftPairMultiplicity=sum(((cell_z+offset)&(grid_z-1))==(cell_z&(grid_z-1)) for offset in range(-2,3))
-        p.epsilonV=controls[11];p.maxPseudoIterations=int(controls[13]);p.convergenceCheckSchedule='every'
+        p.epsilonV=controls[11] if args.epsilon_v is None else args.epsilon_v;p.maxPseudoIterations=int(controls[13]);p.convergenceCheckSchedule='every'
         if args.pseudo_iterations is not None:p.maxPseudoIterations=args.pseudo_iterations
         p.referenceSoundSpeedForViscosity=None;p.nu=nu;p.uChar=.1*controls[2]
         p.wallPressureEdgeRelax='lambda';p.diffusionLambdaTaper=True;p.redetectSurfacePerIteration=True
@@ -265,6 +269,8 @@ def main():
         timestep=timestep,postStep=post,diagnostics=diagnostics,
         setupPlot=lambda ctx,st:buildFieldPlotter(ctx,st,fields,figsize=(12,6)),
         updatePlot=lambda ctx,st,plot,step:refreshFieldPlotter(ctx,st,plot,fields,step=step))
+    if case_transform is not None:case=case_transform(case)
+    run=run if run_callable is None else run_callable
     start=time.monotonic()
     result=run(case,precision=args.precision,device='cuda:0',nx=800,L=.6,n_h=4,kernel='Wendland2',periodic=False,
         integrationScheme='forwardEuler',calibrateNormalization=False,densityCorrection=False,
