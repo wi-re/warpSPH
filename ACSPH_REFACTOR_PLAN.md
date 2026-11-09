@@ -3,6 +3,30 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Current native hydrostatic/TGV versus external dynGPUSPH — 9 November
+
+Fresh repaired native-host FP32 runs reach 4 s / 5 s without poststartup caps or
+paired flags, using the retained matched-viscosity external dynGPUSPH FP64 controls.
+Hydrostatic pressure-slope error is +0.105% versus +0.199%; RMS residual velocity
+is 0.003035 versus 0.001497 m/s; bulk vorticity RMS 0.1074 versus 0.0330 /s.
+Pressure ranges closely match and both final hydrostatic fields are positive.
+
+TGV analytic velocity L2 is 0.583% versus 0.539%, mean-removed pressure L2 6.22%
+versus 2.99%, energy error −0.225% versus −0.488%. Raw means differ (0.465/0.380),
+while centered pressure 1st/99th percentiles are close (−0.394/+0.399 versus
+−0.397/+0.398). The analytic periodic pressure datum is arbitrary; raw negative fractions alone
+do not measure shape error. The uncorrected discrete SPH pressure force can still
+respond to a constant on disordered particles, so retain the raw mean as well. Native stays close to updated Warp on both
+cases, so remaining motion/pressure gaps against dynGPUSPH predate this kernel
+port. The separate dam-break qualification failure remains unresolved.
+
+External field endpoints are 4.0041/5.0010 s; analytics use actual timestamps.
+Matched inputs/viscosity do not erase precision, clock or retained variant choices.
+No new cause is assigned from this comparison. Complete restart observations
+around 1 s match all 90/35 numerical histories; videos use fixed scales and actual
+panel timestamps. Evidence: existing ignored native-primal root,
+`native-hydro-tgv-dyn-v12/SUMMARY.md` and `comparison-videos/`.
+
 ### Dam-break parity investigation — 9 November
 
 The user rejects the native dam-break result: the late free surface is visibly
@@ -64,6 +88,16 @@ Evidence: ignored `.tmp/acsph-newmark/native-primal-2026-11-09/`, frozen runtime
 v12, `parity-factorial-assessment-v12.json`, `neighbor-order-probe-v12/` and
 `rounding-review-v12/`. The first wide-CSR diagnostic setup failures are retained;
 reruns declare supported 64-bit roles. No model, tolerance or timestep change.
+
+Signed-pressure follow-up: at sloshing t=7 s, Warp has much stronger negative
+excursions than the old native-host control: minimum −9.62 versus −1.52, first
+percentile −0.805 versus −0.113, and negative fractions 10.0% versus 3.83%.
+Positive excursions are also stronger; means remain close (0.514 versus 0.506).
+This is distinct from Marrone t=2.45 s, where the repaired native path has larger
+negative and positive tails. Do not generalize the Marrone pressure verdict to
+sloshing or use a mean-centered absolute percentile as the sole pressure metric.
+Both signs, negative fraction and the mean must be reported separately. Evidence:
+`pressure-signed-endpoints-2026-11-09.json` in the existing ignored run root.
 
 ### Native primal and performance checkpoint — 9 November
 
