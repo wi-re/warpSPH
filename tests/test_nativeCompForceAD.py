@@ -155,6 +155,28 @@ def test_inverse_radius_force_native_products_in_all_dimensions(dim,term):
         close(sum((t*b).sum() for t,b in zip(tangent,seed)),sum((g*d).sum() for g,d in zip(gy,direction)))
 
 
+def test_inverse_radius_force_native_products_near_origin_threshold():
+    ctx,v,_,run=case(3,term=11,correction='raw')
+    if v[0].dtype!=torch.float32:pytest.skip('FP32 threshold-rounding regression')
+    ctx.domain.periodic.zero_();a=ctx.adjacency
+    displacement=v[0].new_tensor([9.325096471002325e-6,-6.011327400301525e-7,3.561069206625689e-6])
+    # The stored FP32 and wider norms straddle the declared q<epsilon branch.
+    assert displacement.norm()/100>=displacement.new_tensor(1e-7)
+    assert displacement.double().norm()/100<1e-7
+    with torch.no_grad():
+        v[0].zero_();v[1].zero_();v[1][1]=-displacement
+        v[2].fill_(100);v[3].fill_(100);v[4].fill_(1);v[5].fill_(1);v[6].fill_(1);v[7].fill_(1)
+        v[8].zero_();v[9].zero_();v[8][:,0]=1
+        v[24].fill_(1);v[25].fill_(1);v[26].fill_(1);v[27].fill_(1);v[28].zero_();v[29].zero_()
+        a.numNeighbors.zero_();a.numNeighbors[0]=1;a.paddedJ[0]=1
+    run.parameters.monaghanSwitch=False
+    y=run(v);z=equation(v,ctx,correction='raw',p=run.parameters)
+    gy=bars(y,v,tuple(torch.ones_like(t) for t in y));gz=bars(z,v,tuple(torch.ones_like(t) for t in z))
+    # Use the FP32 declared Hessian here: the FP64 equation intentionally
+    # selects the other side of this non-smooth regularization threshold.
+    for role in (0,1):close(gy[role],gz[role])
+
+
 @pytest.mark.parametrize('dim',[1,2,3])
 @pytest.mark.parametrize('term',[0,7,13])
 def test_actual_all_output_reverse_forward_gradcheck(dim,term):

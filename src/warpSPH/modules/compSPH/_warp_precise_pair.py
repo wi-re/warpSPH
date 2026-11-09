@@ -245,6 +245,7 @@ def regular_scale(r: wp.float32, h: wp.float32, hj: wp.float32,
                   ri: wp.float32, rj: wp.float32, dim: wp.int32):
     eps = wp.float32(1.e-7)
     margin = wp.float32(8) * wp.float32(1.1920928955078125e-7)
+    origin = eps * (wp.float32(1) + margin)
     qi = r / h
     qj = r / hj
     si = ri * ri
@@ -254,7 +255,7 @@ def regular_scale(r: wp.float32, h: wp.float32, hj: wp.float32,
     # Leave uncertain cutoffs and exceptional FP32 intermediate ranges on
     # their existing literal replay. The margin is eight FP32 machine epsilons.
     return (h > wp.float32(0) and hj > wp.float32(0) and ri > wp.float32(0) and rj > wp.float32(0)
-            and r > eps and qi > eps and qj > eps
+            and r > origin and qi > origin and qj > origin
             and wp.abs(qi - wp.float32(1)) > margin * (wp.float32(1) + wp.abs(qi))
             and wp.abs(qj - wp.float32(1)) > margin * (wp.float32(1) + wp.abs(qj))
             and wp.isfinite(si) and wp.isfinite(sj) and wp.isfinite(hi_power) and wp.isfinite(hj_power)

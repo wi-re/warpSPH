@@ -49,7 +49,7 @@ coverage, source/library provenance and the retained standard-checkpoint limit.
 | M1: periodic-distance integration | **Qualified declared CPU/CUDA geometry and runtime matrix** | Core `e16abb4`, frontend `2737857`, preserved source worktree. Warp CUDA 49 passes per precision; standalone native 10 passes; launch rejection 4 runs per precision; source import rejection 26; cold/final installed FP32 49 pass/one skip/strict inherited checkpoint xfail and FP64 50 pass/one skip. Three exact inherited CompSPH CUDA discrepancies retained; four broader Inutsuka CPU comparisons also reproduce before integration. [Integration and evidence](docs/native_periodic_integration_2026_11_09.md). No main merge. |
 | M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. The screen confirmed quotient AD, acoustic Riemann and native spectrum range issues; their bounded repairs are qualified in M3. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Bounded native helper repairs are qualified in M3; remaining general conditioning, Torch fallback and manual derivative ranges stay explicit. |
 | M3: finite-range FP32 repairs | **Bounded repair qualified; CompSPH follow-up in M4** | Shared quotient AD, normalized acoustic weighting and large finite native spectrum scaling implemented. Maintained scalar Core/frontend C++/CUDA 12/2 pass; Core existing CPU 44 pass/one skip, CUDA 45 pass plus four new public cases per device. GPU Godunov/Inutsuka/dissipation 99 pass per precision; CPU four exact inherited Inutsuka failures retained. CompSPH profiles CPU 180 each; CUDA 177/180 with three exact inherited FP32 failures. Final installed no-Warp CPU 49 each, CUDA 49/50 with prior skips/strict checkpoint xfail. [Repair and limits](docs/native_fp32_range_repairs_2026_11_09.md). |
-| M4: CompSPH CUDA FP32 pullback repair | **Paired products qualified; full runtime closeout active** | Reuse the three frozen failing profiles and independent equations. Separate local Jacobian, reverse accumulation and final reduction error; repair native and Warp pullbacks together at unchanged tolerances. Qualify CPU/CUDA32/64, weighted products, JVP/VJP, singular/switch controls and unchanged primals before integration. |
+| M4: CompSPH CUDA FP32 pullback repair | **Qualified — local integration next** | Three original failures repaired in native/Warp at unchanged tolerances. Final 592-case owner matrix: CPU 547/567 and CUDA 566/586 passes in FP32/64, no failures; skips explicit. Origin guard regression and frozen singular controls pass. Fresh full builds, separate launch/import gates and real installed-without-Warp owner/runtime matrices pass both devices/precisions. [Repair and scope](docs/native_compsph_pullback_repair_2026_11_09.md). Godunov/Inutsuka AD is deferred by user decision. |
 | Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
 | ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
 
@@ -1511,7 +1511,7 @@ CPU owners retain four exact inherited Inutsuka failures (77/81 passes FP32/64,
 18 skips each). CompSPH profiles:CPU 180 passes each precision; CUDA 177 passes with
 three exact inherited FP32 failures,180 passes FP64. Real installed no-Warp wheels
 pass CPU 49/two skips each precision, CUDA 49/one skip/strict inherited checkpoint
-xfail FP32 and50/one skip FP64. Source launch/import gates remain separately
+xfail FP32 and 50/one skip FP64. Source launch/import gates remain separately
 qualified at M1; Python routing/runtime files are unchanged by M3.
 
 Read [the range report](docs/native_fp32_range_repairs_2026_11_09.md) for the rare
@@ -1565,3 +1565,36 @@ also preserves 84 backend/case controls across six cotangent selections. Full
 fresh CPU extension and normal installed-no-Warp changed-owner checks pass 14
 checks per precision. Full CUDA build, runtime/import/launch closeout and final
 receipt remain pending.
+
+M4 guard refinement: a frozen 3D pair has FP32 q=1.00000008e−7 but wider
+q=9.99999993e−8. The initial guard admitted a native wider Hessian on the
+other side of the declared near-origin branch, changing position cotangents
+by 1.39e6; frozen native/Warp baselines agree. Preserve that literal threshold
+with an eight-machine-epsilon margin at both the absolute norm floor and
+normalized origin threshold, as already done at the support cutoff. A new
+independent FP32 declared-Hessian regression passes the original library and
+fails the initial candidate. Initial complete fresh CPU/CUDA libraries are
+frozen under `/tmp/compsph-m4-before-origin-margin-r5`; rebuild only dependent
+units in those newly created caches, then qualify the final guarded sources
+and installed wheels. The original three smooth CompSPH failures remain repaired.
+
+### M4 final qualification — 9 November
+
+The origin-threshold margin is qualified. The full 592-case owner suite passes
+CPU 547/567 and CUDA 566/586 in FP32/64 with no failures and explicit skips.
+Final full native builds reject Warp imports; wheel/source/native-input hashes
+match. Separate source launch and import gates pass; installed without Warp
+passes CPU 49/two skips per precision, CUDA 49/one skip/one unchanged strict
+checkpoint xfail FP32 and 50/one skip FP64. Installed owner AD/graph checks pass
+CPU 15/14 and CUDA 34/33 with their explicit skips. Original three CompSPH
+failures are repaired; no tolerance or new xfail was introduced. Defined sparse
+outputs and all gradients retain frozen singular/threshold classifications;
+2,160 ordinary primal tensors are bitwise unchanged.
+
+Current main integration is fast-forward-ready. The frontend's only divergent
+main commit contained nine older metadata snapshots, reconciled with the newer
+port snapshots in b6b274f0; all 283 old evidence run IDs are retained within 638.
+No implementation changes came from that reconciliation and unrelated working
+edits remain byte-identical. Next: local main integration, immutable receipt
+finalization and documentation closeout. Godunov/Inutsuka AD stays deferred
+with meshless work after merging; do not inform other sessions.

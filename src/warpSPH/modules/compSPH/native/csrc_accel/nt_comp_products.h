@@ -19,7 +19,7 @@ template<class T,int D,class Source,int Product>struct ForceRow{
   if(a.kernel!=0||(p.pi.term!=1&&p.pi.term!=11))return false;
   const T h=a.qh[i],hj=a.rh[j],ri=f[QRHO][i],rj=f[RRHO][j],eps=T(1e-7),margin=T(8)*std::numeric_limits<T>::epsilon();
   T dx[D];const T r=warp_compat::displacement(a,i,j,dx);
-  if(!(h>T(0)&&hj>T(0)&&ri>T(0)&&rj>T(0)&&r>eps&&r/h>eps&&r/hj>eps))return false;
+  if(!(h>T(0)&&hj>T(0)&&ri>T(0)&&rj>T(0)&&r>eps*(T(1)+margin)&&r/h>eps*(T(1)+margin)&&r/hj>eps*(T(1)+margin)))return false;
   if(!(std::abs(r/h-T(1))>margin*(T(1)+std::abs(r/h))&&std::abs(r/hj-T(1))>margin*(T(1)+std::abs(r/hj))))return false;
   auto scale=[](T v){return std::isfinite(v)&&v>=std::numeric_limits<T>::min();};
   if(!scale(ri*ri)||!scale(rj*rj)||!scale(power<T,D>(h,D+2))||!scale(power<T,D>(hj,D+2)))return false;
