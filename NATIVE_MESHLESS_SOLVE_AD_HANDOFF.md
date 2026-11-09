@@ -316,3 +316,38 @@ edits. Updated report: docs/native_godunov_meshless_ad_refinement_2026_11_09.md.
 Fresh complete Core CPU r3 finished43.7s; rerun expanded133+4skip with that
 library and update expanded source/install gates. MFM fallback changes are still
 uncommitted and are not in the already-active frozen GPU source.
+
+## Expanded CPU increment and solve implementation checkpoint
+
+Core MFM increment committed b2aef22, frontend MFM committing separately.
+Final complete CPU library r4 (/tmp/native-ad-a2-full-cache-cpu-r4) after
+CUDA stream/parentheses fix:135pass4skip, source manifest
+/tmp/native-ad-a2-full-cpu-sources-r4.json. Installed r3 source had identical
+CPU numerical math;135pass4skip. Expanded source imports135pass4skip;
+Warp launch rejection65FP32/69FP64. Front consumers113pass3skip perprecision.
+288 primal tensors bitwise baseline: /tmp/native-ad-a2-primal-{before,after}-r1.pt.
+Comparison used contiguous byte views (first probe errored on noncontiguous
+view; no numerical mismatch). Verified external immutable receipt a2-cpu-r1,
+56 files. Source archive restricts to meshless; no A3 qualification implied.
+
+GPU first full run: A1 owners/scalar capture bothprecision passed; CoreMFM
+57failed24pass, traced to ProductGpuLauncher defaultstream, repaired currentstream
++DeviceGuard. Earlier frozen source also lacks fallback1/h repair. CUDA graph
+failures not qualified. Preserve /tmp/native-ad-full-gpu-a2-core-r1.*.
+Sandboxed r2 worker stopped via its own session94763: no GPU access inside
+sandbox, driver healthy outside. NO hardware blocker. Active r3 worker session15037:
+/tmp/native-ad-a2-full-gpu-queue-r3.log, ...full-build-gpu-r3.log;
+/tmp/native-ad-a2-full-source-gpu-r3, ...full-cache-gpu-r3. Uses sharedGPUlock,
+Core fresh build, unchanged full frontend libraryaafec... fromr1, current
+Python helpers and expanded tests. Do not start simultaneousGPUwork. Peer untouched.
+
+A3 current uncommitted Core linalg/adjoint.py + test_adjoint.py:6CPU tests pass
+/tmp/native-ad-a3-core-cpu-r2.* (bothdtypes, actual transpose, independent analytic
+Jacobian/directional differences, controlled unroll, alias/warmstart/control
+lifetimes, primal/budget/adjoint failure rejection and root tolerance sensitivity).
+Frontend modules/iisph/adjoint.py is separate opt-in fluid/fixedCSR/Dirichlet
+unclamped residual solve, not production Jacobi. Current independent dense
+fixture had an exact periodic half-box contact; remove that nonsmooth point
+from its smooth directional test. VJP/JVP and three-step composed gradients
+already agree at identical branch, numerical direction must be rechecked.
+No solve CPU increment committed or fully qualified yet. A4 integration stillpending.

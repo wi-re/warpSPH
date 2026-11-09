@@ -1,6 +1,6 @@
 """Conserved-to-primitive conversion and diagnostic refresh without Torch op chains.
 
-This is forward-only, like MeshlessWarp. The separate pressure and diagnostic
+Native AD reuses the shared pointwise Torch products. The separate pressure and diagnostic
 mass floors retain the reference's behavior even below the mass floor.
 """
 import math
@@ -14,7 +14,9 @@ BALL = {1: 2.0, 2: math.pi, 3: 4.0 * math.pi / 3.0}
 
 
 def primitives(Q, volume, gamma, *, returnEnergy=False):
-    _forwardOnly(Q, volume, gamma if isinstance(gamma, torch.Tensor) else None)
+    from ...native import backend
+    if backend() != 'native':
+        _forwardOnly(Q, volume, gamma if isinstance(gamma, torch.Tensor) else None)
     return idealGasPrimitives(Q, volume, gamma, returnEnergy=returnEnergy,
                               floorPressure=not isinstance(gamma, torch.Tensor))
 

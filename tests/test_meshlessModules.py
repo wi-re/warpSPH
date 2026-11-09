@@ -124,16 +124,23 @@ def test_stateOwnedHandoverCannotConsumeLegacyGlobalTicket(monkeypatch):
     assert takeGeometry(positions, supports, dom, KernelFunctions.B7, cfg) is geometry
 
 
-def test_forwardOnlyBoundary(flow):
+def test_meshless_derivative_scope(flow):
+    from warpSPH.native import backend
     geom, Q, rho, vel, pressure = flow
-    with pytest.raises(NotImplementedError, match='forward-only'):
-        primitives(Q.clone().requires_grad_(), geom.volume, 1.4)
-    with pytest.raises(NotImplementedError, match='forward-only'):
-        computeRates(geom, rho, vel, pressure, 1.4, dt=torch.tensor(.001, device=DEVICE, dtype=DTYPE, requires_grad=True))
-    with torch.autograd.forward_ad.dual_level():
-        q = torch.autograd.forward_ad.make_dual(Q, torch.ones_like(Q))
-        with pytest.raises(NotImplementedError, match='forward-only'):
-            primitives(q, geom.volume, 1.4)
+    if backend() == 'native':
+        assert primitives(Q.clone().requires_grad_(), geom.volume, 1.4)[0].requires_grad
+        with torch.autograd.forward_ad.dual_level():
+            q=torch.autograd.forward_ad.make_dual(Q,torch.ones_like(Q))
+            assert torch.autograd.forward_ad.unpack_dual(primitives(q,geom.volume,1.4)[0]).tangent is not None
+    else:
+        with pytest.raises(NotImplementedError,match='forward-only'):
+            primitives(Q.clone().requires_grad_(),geom.volume,1.4)
+    dt=torch.tensor(.001,device=DEVICE,dtype=DTYPE,requires_grad=True)
+    if backend() == 'native' and geom.execution_backend == 'native':
+        assert computeRates(geom,rho,vel,pressure,1.4,dt=dt).requires_grad
+    else:
+        with pytest.raises(NotImplementedError,match='forward-only'):
+            computeRates(geom,rho,vel,pressure,1.4,dt=dt)
 
 
 @pytest.mark.parametrize('guard', [0, 1, 2, 3, 4])
@@ -356,8 +363,12 @@ def test_explicit_material_primitive_refresh_does_not_hide_negative_energy():
     assert torch.isnan(state.soundspeeds[0])
 
 
-def test_material_gamma_inputs_retain_the_forward_only_contract(flow):
-    geom, Q, rho, vel, pressure = flow
-    gamma = torch.full_like(rho, 1.4, requires_grad=True)
-    with pytest.raises(NotImplementedError, match='forward-only'):
-        computeRates(geom, rho, vel, pressure, gamma)
+def test_material_gamma_derivative_scope(flow):
+    from warpSPH.native import backend
+    geom,Q,rho,vel,pressure=flow
+    gamma=torch.full_like(rho,1.4,requires_grad=True)
+    if backend() == 'native' and geom.execution_backend == 'native':
+        assert computeRates(geom,rho,vel,pressure,gamma).requires_grad
+    else:
+        with pytest.raises(NotImplementedError,match='forward-only'):
+            computeRates(geom,rho,vel,pressure,gamma)

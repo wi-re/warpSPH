@@ -12,8 +12,8 @@ No performance campaign, production ACSPH behavior change, merge or push.
 |---|---|---|
 | A0 isolated baseline | Complete | Frontend 23de8c7c, Core c2b8aaf, boundaries 5ac7bf1 verified. New paired codex/native-meshless-solve-ad branches. Boundaries unchanged. |
 | A1 Godunov/Inutsuka | **Refined CPU qualified; focused CUDA passes; full gates active** | Reproduce four CPU FP32 linear-volume position VJP failures (solvers 1/4, orders 1/2); isolate inaccurate differential against independent equations at identical rounded inputs. Preserve primal, thresholds, tolerances. |
-| A2 actual meshless AD | **CPU products qualified; expanded fallback/CUDA gates active** | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
-| A3 solve-level adjoints | Pending A2 | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
+| A2 actual meshless AD | **Expanded CPU qualified; repaired CUDA gates active** | Audit public MFM/MFV route; dependency-ordered native VJP/JVP, smooth periodic fixed topology first, separate MFM/MFV qualifications. |
+| A3 solve-level adjoints | **CPU implementation/qualification active** | Real supported residual/JVP/transpose actions, converged-root and finite-iteration contracts, nullspace/gauge, primal/adjoint residual gates and independent derivatives. |
 | A4 composition / ACSPH foundation | Pending A3 | Composed steps/short trajectories; concrete DualTimeProblem integration path and isolated feasibility if practical, production behavior unchanged. |
 
 ## Qualification contract
@@ -145,3 +145,15 @@ A2 expanded CPU products133 pass, four graph checks pending CUDA. A missing1/h
 in the fallback radial derivative was repaired; expanded complete-library and
 installation gates must use the repaired Core. A3/A4 remain pending. See the
 latest handoff for active workers and exact source/cache provenance.
+
+### Expanded meshless CPU increment
+
+Core b2aef22 implements actual moments/gradients/limiter/flux native products.
+Final CPU135 pass/4 graph skips; source imports135/4skip, launch rejection65/69,
+real installed-no-Warp135/4skip. Front consumers113/3skip eachprecision. All288
+sampled primal tensors bitwise baseline. Verified receipt a2-cpu-r1. CUDA
+default-stream defect repaired; fresh r3 GPU worker is active under lock.
+A1 full CUDA owners and scalar snapshot pass bothprecisions. Sandboxed r2
+driver failure was access isolation, not a hardware blocker. A3 residual/implicit
+foundation and actual IISPH residual solve are now in implementation.
+See docs/native_meshless_solve_ad_2026_11_09.md and the latest handoff.
