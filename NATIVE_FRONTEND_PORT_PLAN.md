@@ -31,6 +31,8 @@ integrator semantics, neighbor/particle identities and existing defaults.
 | N3: installation and final stack qualification | **Qualified declared source/native-JIT matrix CPU/CUDA FP32/FP64; inherited CUDA FP32 Monaghan checkpoint xfail retained** | Real isolated wheel installs without Warp, normal resolver/pip check, installed origins/CLI, complete representative runs, rebuild/checkpoints/graphs/final output and bitwise mixed Scene parity. |
 | M0: merge-readiness CompSPH AD | **Five CPU failures repaired; CUDA FP32 gate open** | Fresh full CPU FP32 863 pass/52 skip; FP64 899 pass/16 skip. CUDA force/heating FP32 541 pass/26 skip/3 inherited failures, exactly reproduced by pre-repair libraries; FP64 568 pass/2 skip. Core 40 AD and 6 standalone checks pass. Installed without Warp CPU 8 / CUDA 6 owner checks per precision. 5,400 primal tensors bitwise unchanged. [Repair and remaining blocker](docs/native_compsph_ad_stabilization_2026_11_09.md). |
 | M1: periodic-distance integration | **NEXT, before final merge** | Reconcile uncommitted `codex/stable-periodic-distance` changes with the newer native/Core import guards and existing distance repair. Preserve the source worktree. Qualify native CUDA, frontend copies, search cutoff/rebuild, periodic consumers and distinct launch/import/no-Warp-install gates, then reassess the three strict CUDA AD discrepancies. No combined-build qualification or merge yet. |
+| M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. Generic quotient AD and acoustic Riemann range issues confirmed; general spectrum scaling remains open. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Continue M1 before final merge. |
+| M2: native FP32 stability screen | **In progress, user 2026-11-09** | Source-wide Core/frontend/boundaries review for cancellation, AD quotient/products, reductions, small linear algebra and geometry. Use independent FP64 at identical stored inputs and scale-aware identities; distinguish confirmed defects from conditional risks. Preserve FP32 defaults, qualified contracts and tolerances. Then continue M1 integration. |
 | Meshless AD | Later, separate capability work | Geometry/closure → reconstruction/fluxes → rates → accepted-step differentiation, initially on fixed neighbor topology. Use independent/Torch references and operator-sized closeouts. |
 | Linear solve AD | Later, separate capability work | Prefer a differentiable solve boundary for converged solves, using transpose actions/solves and operator-parameter products; retain inference workspaces internally. Fixed-iteration differentiation is a distinct replay/unrolling contract. |
 | All ACSPH / dynGPUSPH wrappers | **Deferred by user** | Existing capabilities and limitations retained; do not resume abandoned prototypes. |
@@ -3911,3 +3913,32 @@ or performance branch until the combined checkpoint passes its stated gates.
 Permeability coupling, ACSPH/dynGPUSPH wrappers, meshless/solve AD remain deferred.
 
 Evidence receipt: `frontend-compsph-ad-stabilization-20261109-r1`.
+
+
+## Native FP32 source screen — 2026-11-09
+
+User requested a quick source-wide pass for similar FP32 problems. Screened 488
+Core/frontend/boundaries native files plus generated-arithmetic support. A
+production 2D renormalization inverse loses determinant bits at ordinary unit
+scale for anisotropic retained directions. Core `e52b1b7` repairs that subtraction
+using two FP32 FMAs, preserving rank/neighbor/cutoff/eigenvalue/FP64 contracts.
+The old library fails the new inverse regression; repaired CPU 3 pass/1 skip and
+CUDA 4 pass include positive/indefinite matrices, VJP/JVP and changed-matrix 2D
+graph replay. Sampled inverse error falls from 7.4e-4 to below 1e-7 without FP64
+execution or tolerance changes. Conditioned-system residuals still have their
+FP32 storage/error limits.
+
+[Screen report](docs/native_fp32_stability_screen_2026_11_09.md) records confirmed
+shared quotient-AD and acoustic-Riemann intermediate-range failures, unscaled
+general symmetric spectrum risks, and lower-priority unused/legacy helpers.
+These are bounded reproductions, not new complete simulation failures. Do not
+rewrite literal-reference traces or all reductions globally. Existing three
+CUDA FP32 CompSPH discrepancies remain open. Modern boundary protected arithmetic
+was reviewed separately from deferred legacy monomial/table channels.
+
+**NEXT remains M1:** integrate periodic geometry and current repositories, include
+this determinant repair, qualify combined periodic/rebuild/trajectory/AD behavior
+and the separate launch/import/installed-no-Warp gates before final merge.
+The screen is complete; its confirmed quotient/Riemann/spectrum follow-up queue
+remains explicit. No merge, performance run or simulation was performed.
+Evidence: `frontend-native-fp32-screen-20261109-r1`; finalizer runs once.

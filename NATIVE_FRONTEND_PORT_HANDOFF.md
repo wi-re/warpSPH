@@ -43,6 +43,7 @@ coverage, source/library provenance and the retained standard-checkpoint limit.
 | N3: packaging/stack closure | **Qualified declared CPU/CUDA32/64 source/native-JIT matrix** | Isolated installed native environments without Warp pass the representative configuration matrix, with inherited checkpoint xfail explicit. |
 | M0: merge-readiness CompSPH AD | **Five CPU failures repaired; CUDA FP32 gate open** | Fresh full CPU FP32 863 pass/52 skip; FP64 899 pass/16 skip. CUDA force/heating FP32 541 pass/26 skip/3 inherited failures, exactly reproduced by pre-repair libraries; FP64 568 pass/2 skip. Core 40 AD and 6 standalone checks pass. Installed without Warp CPU 8 / CUDA 6 owner checks per precision. 5,400 primal tensors bitwise unchanged. [Repair and remaining blocker](docs/native_compsph_ad_stabilization_2026_11_09.md). |
 | M1: periodic-distance integration | **NEXT, before final merge** | Reconcile uncommitted `codex/stable-periodic-distance` changes with the newer native/Core import guards and existing distance repair. Preserve the source worktree. Qualify native CUDA, frontend copies, search cutoff/rebuild, periodic consumers and distinct launch/import/no-Warp-install gates, then reassess the three strict CUDA AD discrepancies. No combined-build qualification or merge yet. |
+| M2: native FP32 stability screen | **Screen complete; production determinant repair qualified** | 488 native files and 20 generator/support inputs screened. Core `e52b1b7` repairs 2D FP32 renormalization determinant cancellation using FP32 FMA; CPU 3 pass/1 skip and CUDA 4 pass include AD and changed-matrix graphs; old-library regression fails. Generic quotient AD and acoustic Riemann range issues confirmed; general spectrum scaling remains open. Unused small-pinv and legacy-edge issues lower priority. [Findings and scope](docs/native_fp32_stability_screen_2026_11_09.md). Continue M1 before final merge. |
 | Meshless AD / solve-level adjoints | Later | Separate capability projects; not prerequisites to native primal execution. |
 | ACSPH / dynGPUSPH | Deferred | Preserve current implementation and limitations. |
 
@@ -1410,3 +1411,32 @@ or performance branch until the combined checkpoint passes its stated gates.
 Permeability coupling, ACSPH/dynGPUSPH wrappers, meshless/solve AD remain deferred.
 
 Evidence receipt: `frontend-compsph-ad-stabilization-20261109-r1`.
+
+
+## Native FP32 source screen — 2026-11-09
+
+User requested a quick source-wide pass for similar FP32 problems. Screened 488
+Core/frontend/boundaries native files plus generated-arithmetic support. A
+production 2D renormalization inverse loses determinant bits at ordinary unit
+scale for anisotropic retained directions. Core `e52b1b7` repairs that subtraction
+using two FP32 FMAs, preserving rank/neighbor/cutoff/eigenvalue/FP64 contracts.
+The old library fails the new inverse regression; repaired CPU 3 pass/1 skip and
+CUDA 4 pass include positive/indefinite matrices, VJP/JVP and changed-matrix 2D
+graph replay. Sampled inverse error falls from 7.4e-4 to below 1e-7 without FP64
+execution or tolerance changes. Conditioned-system residuals still have their
+FP32 storage/error limits.
+
+[Screen report](docs/native_fp32_stability_screen_2026_11_09.md) records confirmed
+shared quotient-AD and acoustic-Riemann intermediate-range failures, unscaled
+general symmetric spectrum risks, and lower-priority unused/legacy helpers.
+These are bounded reproductions, not new complete simulation failures. Do not
+rewrite literal-reference traces or all reductions globally. Existing three
+CUDA FP32 CompSPH discrepancies remain open. Modern boundary protected arithmetic
+was reviewed separately from deferred legacy monomial/table channels.
+
+**NEXT remains M1:** integrate periodic geometry and current repositories, include
+this determinant repair, qualify combined periodic/rebuild/trajectory/AD behavior
+and the separate launch/import/installed-no-Warp gates before final merge.
+The screen is complete; its confirmed quotient/Riemann/spectrum follow-up queue
+remains explicit. No merge, performance run or simulation was performed.
+Evidence: `frontend-native-fp32-screen-20261109-r1`; finalizer runs once.
