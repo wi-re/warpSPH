@@ -1,131 +1,179 @@
-# Native meshless and solve AD follow-up
+# Native meshless and solve AD qualification — 9 November 2026
 
-This work follows the completed native port; its evidence gates remain separate.
-The user Focus line and the original checkouts are unchanged. Paired isolated
-branches start at frontend23de8c7c / Core c2b8aaf. Nothing is merged or pushed.
+This is a separate follow-up to the completed native port. Isolated frontend and
+Core branches start at 23de8c7c and c2b8aaf respectively. Boundaries 5ac7bf1 and
+integrators 33df9b9 are unchanged. Original checkout changes, the user's Focus
+line and prior sealed receipts are preserved. No merge or push occurred.
 
-## Actual meshless execution and supported derivative
+## Godunov/Inutsuka
 
-The production route is ConservedLagrangian stage lifecycle -> frontend
-prepareStage -> native Meshless.build -> StepContext.rates -> frontend
-computeRates -> Core PreparedLauncher -> moments, gradients, limiter and flux.
-The historical exact-delta adapter is not this route. Native VJP/JVP now covers
-continuous positions, supports, periodic domain bounds, number volumes, moment
-inverse/conditioning, reconstruction, selected limiter, material gamma, prescribed
-timestep, MFM/MFV fluxes, conserved updates and the package-owned Hancock,
-SSPRK and KDK compositions. Native fused primal arithmetic is preserved.
+The inherited CPU FP32 failures were inaccurate local differentials followed by
+cancellation, with a less accurate Warp reference. Independent equations at
+identical rounded inputs establish the correction; matching an inaccurate
+reference was not the objective. Certified wide local products, wide native
+cotangent reduction and the Warp scalar-record snapshot repair qualify both
+precisions/devices. Shared 1D viscosity/Hessian products and reconstruction
+contact controls have focused independent regressions. See the detailed
+[initial diagnosis](native_inutsuka_pullback_repair_2026_11_09.md) and
+[refinement](native_godunov_meshless_ad_refinement_2026_11_09.md).
 
-Initial scope: closure=none, full-rank geometry, one population, fixed CSR,
-orders1/2, W2/W4/W6/cubic/quintic/B7. MFM has exactly zero mass rate;
-MFV mass exchange and its active mass cap are differentiated separately.
-Projected closure, deficient-rank geometry, chunks/distributed execution,
-automatic timestep selection and other kernels explicitly reject AD.
+The final Warp update keeps the original `acc += expression` / `acc -=
+expression` statements and replaces only their differential. Materializing a
+pair temporary for a finite check otherwise prevents CUDA FMA contraction.
+An independent cold HLLC control checks unfloored collapsed wave offsets as well
+as the separately qualified pressure-floor case. Native HLLC formulas remain
+those already qualified in the A1 increment; unsuccessful literal-expression
+probes were not promoted. No numerical settings/defaults/tolerances or xfails
+were changed.
 
-CSR membership, support admission and periodic winding are fixed discrete
-choices; positions/supports/domain lengths remain continuous. Extrema use the
-literal last selected sample on ties, and scalar min/max select their second
-operand on equality. Reconstruction, fallback, caps, positivity, pressure floors
-and retry choices use their selected primal branch. A retry differentiates its
-selected arithmetic, not the discrete decision. Timestep is externally supplied;
-there is no derivative through automatic selection. These are first-order products.
-Public rank checking is eager; a separately prepared full-rank chain supports
-capture subject to its own CUDA qualification.
+Final complete owners: CPU 590 FP32/605 FP64 pass (27/12 skips); CUDA 602/617 pass
+(15/0 skips). One redundant FP64 subprocess is deselected. Eight affected shared
+HLLC CompSPH consumer cases pass per dtype/device; unchanged owners reuse their
+existing closeout.
 
-Expanded fallback tests found a missing1/h in the radial-g derivative. The
-original complete library fails four independent forced-fallback checks; the
-repaired CPU library passes. Retry finite differences use distinct sound speeds;
-an independent tie equation separately checks second-operand selection.
+### Primal evidence is not conflated with numerical agreement
 
-## CPU qualification checkpoint
+CPU sampled ordinary primals were bitwise unchanged in the preceding A1 receipts.
+The final CUDA Warp captures keep all sampled non-HLLC primals bitwise: 52
+Godunov and 240 Inutsuka tensors per precision. Bounded HLLC stabilization changes
+CUDA code generation by a few ulps even when ordinary expressions are restored.
+For Warp, 8/60 Godunov tensors differ in either precision; 41/288 FP32 and 46/288
+FP64 Inutsuka tensors differ, exclusively solver 5. Maximum absolute differences
+are 9.54e-7/1.78e-15 for Godunov and .001953125/1.46e-11 for Inutsuka (the largest
+absolute difference is on a large force). Every comparison passes the original
+unchanged primal tolerances; the largest fraction of its tolerance budget is
+.0164. There is **no claim of bitwise preservation for CUDA HLLC**. Fresh native
+forward probes also retain small ordinary HLLC code-generation differences; those
+receipts are diagnostic, not independent physical oracles. Stable floor values
+and their products have independent-equation tests.
 
-Core b2aef22:135 pass /4 CUDA graph skips with both dtypes, three dimensions,
-six kernels, independent Torch equations, numerical reverse/forward checks,
-weighted products, conservation, branch controls and input/topology lifetime.
-Frontend consumers113 pass /3 skips per configured precision; actual AD owners10
-per precision include stage preparation, tensor gamma/timestep and temporal maps.
-All288 sampled primal tensors are bitwise equal to the merged baseline.
-Separate expanded source-import gate135 pass /4 skip, Warp-launch rejection65
-FP32 /69 FP64, and actual isolated installed-without-Warp gate135 pass /4 skip.
-Installed wheels predate the CUDA-only stream fix and equivalent parentheses
-cleanup; final source CPU build was repeated after those changes.
+## Actual meshless execution
 
-Final complete Core CPU cache /tmp/native-ad-a2-full-cache-cpu-r4;
-source hashes /tmp/native-ad-a2-full-cpu-sources-r4.json. Frontend library
-0a12e9bd1d7d74799e5dd79b2fcfa3f27b2aff8bd6b50bedac61e6c249faae62
-has no dependency on the changed MFM AD header (Ninja dependency audit).
-Immutable verified receipt: frontend-native-meshless-solve-ad-20261109/a2-cpu-r1
-under the external development experiments root. Earlier receipts are unchanged.
+The production route is ConservedLagrangian stage lifecycle -> prepareStage ->
+native Meshless.build -> StepContext.rates -> computeRates -> Core
+PreparedLauncher -> moments, gradients, selected limiter and material-aware flux.
+The historical exact-delta adapter is not the production RHS.
 
-N27,D3,FP32 full geometry+order2: MFM primal.428ms,VJP3.683ms,JVP2.772ms;
-MFV .440/3.887/2.833ms. Saved unique tensor storage13327 bytes each. Pair traces
-are bounded (3072 nodes for flux), with Float32/Float64 trace storage64520/101384
-bytes plus local fields. These are local overhead measurements, not tuning.
+Native first-order VJP/JVP covers continuous positions, supports, periodic domain
+bounds, number volumes, moment inverse/conditioning, reconstruction, limiter,
+material gamma, prescribed timestep, MFM/MFV fluxes, conserved updates and the
+package-owned Hancock/SSPRK/KDK compositions. MFM's mass rate is exactly zero;
+MFV mass exchange, including its active mass cap, is qualified separately.
 
-## CUDA status
+Supported: full-rank single-population fixed CSR; default closure=none;
+orders 1/2; W2/W4/W6/cubic/quintic/B7. Tests cover forced face fallback, area cap,
+centred/uncentred choices, mass cap, pressure floors, retry selection, true input
+aliases, and two-step temporal maps. Projected closure, deficient-rank geometry,
+chunks/distributed execution, automatic timestep selection and other kernels
+explicitly reject AD. Public geometry rank checking is eager; graph coverage is
+a prepared fixed-rank moments/inverse/gradients/limiter/flux chain.
 
-Full A1 owners and delayed scalar-capture regressions passed both precisions in
-the first complete build. Initial MFM CUDA tests exposed a new product launcher
-using the default stream instead of Torch's current stream. The repaired source
-uses the current stream and device guard. New full Core CUDA build/qualification
-is active under the shared lock; no claim of repaired CUDA/graph qualification.
-A sandboxed build attempt could not access the GPU; driver health was verified
-outside the sandbox. It is not a hardware blocker. No peer process was stopped.
+CSR membership, support admission, periodic winding, extrema, fallback, floors,
+positivity and retry selections have selected-branch derivatives. Discrete choices
+have no derivative; their continuous arguments remain attached. Extrema retain
+the literal last selected sample on ties; scalar min/max retain their second
+operand. Timestep is externally supplied, with a continuous tensor derivative;
+automatic selection is outside scope.
 
-## Solve foundation
+Expanded tests found a missing 1/h in the fallback radial-g derivative. A separate
+CUDA defect came from nested default-initialized AD arrays: NVCC 13.0.48 produced
+node indices [-1,0,0] for `Number values[3][1] = {}`. Spurious node-zero adjoints
+attached velocity/pressure-gradient accumulators to a position leaf. Explicit
+element construction gives [-1,-1,-1]. The maintained constant-field regression
+fails all six dtype/dimension cases before repair. Both repairs preserve primals.
+The product launcher also uses Torch's current stream and a device guard.
 
-Implementation is in progress in a separate increment. ResidualActions supplies
-state/parameter JVP/VJP and a real transpose action; implicitSolve independently
-checks primal, tangent and adjoint residuals, rejects budget/unconverged solves,
-and accepts separate transpose solve/preconditioner callbacks. fixedIterations
-retains finite-algorithm and warm-start derivatives. A separate opt-in native
-IISPH residual solve is being checked against independent dense pressure
-equations and short composed steps. Production Jacobi/clamping is unchanged.
+Core 145 pass /4 CUDA graph skips on CPU; 149 pass on CUDA, including aliases.
+Frontend consumers 113 pass /4 skips on CPU and 117 pass on CUDA per configured
+precision. Actual frontend AD owners 10 CPU/11 CUDA include stage preparation,
+tensor gamma/timestep and temporal maps. All 288 sampled native MFM/MFV primal
+tensors are bitwise baseline on each device. Scalar-gamma fused primitives have
+a separate changed-input stream/capture regression.
 
-## Solve CPU increment
+## Solve adjoints and ACSPH reuse
 
-Core8c65553 exports AdjointOptions/Report, ResidualActions, implicitSolve and
-fixedIterations. Nine CPU tests pass with one CUDA-only capture skip. A separate
-opt-in `modules.iisph.adjoint.solveIISPHImplicit` solves the real native C F(q)
-operator with prescribed Dirichlet pressure coordinates. It differentiates
-positions, supports, domain lengths, masses/densities, predicted velocity,
-timestep, rest density, supplied wall gradient/acceleration and pressure data.
-Independent dense gather-kernel equations, numerical directions, weighted
-VJP/JVP and three composed position/velocity/density-history steps pass in both
-precisions. A smooth fixture deliberately avoids exact half-box contacts;
-periodic contact conventions are separately owned by the established kernel tests.
-No production Jacobi, pressure clamp or timestep default changed. Closed periodic
-singular pressure systems are not silently pinned by this opt-in API.
+Core exports AdjointOptions/Report, ResidualActions, implicitSolve and
+fixedIterations. State/parameter JVP/VJP provide explicit transpose actions.
+The primal callback is unchanged by the generic adapter. Independently measured
+root, tangent and adjoint residuals and negative solver statuses gate the result;
+an iteration cap is never a certificate. Transpose solves have their own callback
+and preconditioner policy. Default general GMRES does not assume symmetry.
 
-Distinct current CPU source import, source launch and real installed-without-Warp
-gates each pass31 checks with one CUDA capture skip per configured precision.
-Normal offline wheel installation, pip check, isolated interpreter, module-origin
-checks and fresh native source JIT were used. Installed native library hashes:
-Core05c373e70d4b2dbab8235cf5a5c685aa617f10c3a82118cd799bee691c4bb9fc;
-frontend2766f8083a95f6449e15caf871023606dc6a552a332219fdf2ac5db895e08079.
-Verified immutable external receipt a3-cpu-r1 contains exact packaged source,
-maintained code/tests, raw checks and native libraries. It does not claim CUDA.
+`fixedIterations` differentiates the exact finite algorithm and its initial state.
+The implicit rule instead differentiates a sufficiently converged, locally unique
+root and has zero warm-start derivative. Nine Core CPU checks pass with one
+CUDA-capture skip; all ten pass on CUDA. They cover nonlinear nonsymmetric
+Jacobians, directional differences, controlled unrolling, aliases/control
+lifetimes, failed primal/adjoint/budget cases, distinct left/right nullspaces,
+RHS compatibility, gauges and root/adjoint tolerance sensitivity.
 
-For the five-particle real pressure solve, CPU FP32 primal/VJP/JVP medians are
-3.116/7.262/10.501ms; FP64 3.184/6.989/10.214ms. Unique saved tensor storage
-including the backward linearization graphs is974/1706 bytes respectively.
-The residual actions cache a state reverse graph and use O(N*restart) GMRES
-workspace; they do not store the whole primal iteration history.
+A separate opt-in `modules.iisph.adjoint.solveIISPHImplicit` solves the real native
+C F(q) pressure operator with explicit fixed Dirichlet data. It differentiates
+geometry, masses/densities, velocity, timestep, rest density, supplied wall
+gradient/acceleration and pressure data. Independent dense equations, FP64
+directional differences, weighted products and three composed position/velocity/
+density-history steps pass both precisions/devices. Production Jacobi and its
+clamping are unchanged. Closed periodic singular pressure systems are not
+silently treated as constant-gauge problems. Whole-solve capture is unsupported;
+convergence verification is eager. Higher derivatives and moving nullspace/rank
+contracts are outside this first-order API.
 
-Updated A1 CPU overhead (same small ordinary FP32 fixture): baseline primal/
-VJP/JVP .0703/.3593/.3003ms; refined .0758/.4667/.3834ms. VJP/JVP overhead is
-about30%/28%, with unchanged saved tensor storage1850 bytes. The initial17%/21%
-receipt predates the final wide accumulation and is superseded for this comparison.
+The isolated feasibility check uses actual DualTimeProblem/bdfSource/
+positionCoordinates with a small coupled spatial stand-in, pressure gauge and
+compatibility multiplier. Both products pass CPU/CUDA FP32/64 for timestep,
+body force, histories, previous position step, origin/low part and gauge. It also
+shows a small position block can coexist with a large momentum residual.
+[The concrete integration path](native_acsph_ad_integration_path_2026_11_09.md)
+accounts for all physical residual blocks, BDF history/precision, pressure/contact,
+wall closures and surface flags. Full ACSPH/dynGPUSPH spatial-wrapper porting is
+outside scope; production behavior and epsilonV stopping are unchanged.
 
-The isolated coupled BDF feasibility control passes VJP/JVP in both precisions.
-See [the ACSPH integration path](native_acsph_ad_integration_path_2026_11_09.md)
-for physical residual blocks, histories, incremental precision, gauge/contact,
-wall closure and surface-flag requirements. Its spatial stand-in does not qualify
-production ACSPH spatial kernels or the epsilonV-only stop test.
+## Distinct evidence gates and provenance
 
-CUDA qualification exposed further meshless product differences after the stream
-repair and a legacy Warp-only test being run under a global native frontend
-setting. The latter now explicitly selects its owner. Scalar native gamma
-construction is made capturable and gets a separate native graph regression.
-Remaining differential differences are under per-input diagnosis; tolerances
-are unchanged. The Core frozen test harness also omitted its pytest project
-configuration; current owner paths are being rerun with the proper configuration.
+Source Warp-launch rejection, source Warp-import rejection and real normal
+installed-without-Warp execution are separate gates: 31 pass /2 CUDA-only skips
+per CPU precision and 33 pass per CUDA precision. Expanded Core import checks
+cover 145 pass / 4 skips CPU and 149 CUDA; matching-scalar launch checks 65 FP32/69 FP64.
+The installed interpreter uses isolation, has no Warp distribution, passes pip
+check, and verifies every loaded package module origin. Fresh CPU native JIT was
+performed from the installed source. The final normal wheel installation reuses
+only verified byte-identical native binaries; CUDA is installed execution with
+source-verified artifacts, not a claim of installed-source CUDA recompilation.
+All 469 native inputs and 59 frontend transitive Core dependencies are checked.
+
+Fresh complete source builds and hashes are recorded in the handoff. Final GPU
+Core f2a8acbbfc32ade08941b5cb9834f421cf2723337b8624e58c211c9eb6a9edce;
+frontend aafec49744aca084951f0b15a7199267ffaa1e3cf5e89fda882fb8062ebdbb50.
+CPU installed-source binaries: Core b2768f4ab967953263fd28f4fc99e7db9701a4ecfaf7ea229b5ea32391fce51a;
+frontend 70fef7a7790e0e50596e759ea8ab27a29413fcf8a3c0f21017ae305809ae6903.
+The final verified external receipt is
+frontend-native-meshless-solve-ad-20261109/qualification-r1. Earlier a1-cpu-r1,
+a1-cpu-r2, a2-cpu-r1 and a3-cpu-r1 receipts/finalizers are untouched. Failed
+counterfactuals and abandoned primal probes remain identified as such.
+
+## Bounded overhead measurements
+
+FP32 medians in milliseconds, including primal execution in each product:
+
+| Fixture | Device | Primal | VJP | JVP |
+|---|---|---:|---:|---:|
+| Inutsuka, small ordinary pair fixture | CPU | .0758 | .4667 | .3834 |
+| Same baseline before A1 | CPU | .0703 | .3593 | .3003 |
+| Inutsuka | CUDA | .1225 | 12.5320 | 1.3090 |
+| Same baseline before A1 | CUDA | .1076 | 6.8617 | .4105 |
+| MFM, N=27 D=3 full geometry/order2 | CPU | .4209 | 3.4960 | 2.6279 |
+| MFV, same | CPU | .4438 | 3.6650 | 2.7261 |
+| MFM, same | CUDA | .5670 | 12.6351 | 2.5086 |
+| MFV, same | CUDA | .5592 | 13.7024 | 2.6073 |
+| Native IISPH, N=5 | CPU | 3.1163 | 7.2621 | 10.5011 |
+| Native IISPH, N=5 | CUDA | 6.5359 | 16.2866 | 16.7854 |
+
+A1 CPU VJP/JVP overhead is 30%/28%; CUDA 1.83x/3.19x. GPU reverse remains costly;
+these are local measurements with peer occupancy recorded, not throughput claims
+or a tuning campaign. A1 saved tensor storage 1850 bytes is unchanged; CUDA VJP
+peak Torch allocation increment 20.0 -> 24.5 KiB. MFM/MFV save 13327 bytes; CUDA
+primal/VJP/JVP peak Torch increments 12.5/34.5/48 KiB. Flux traces are bounded at
+3072 nodes: 64520/101384 bytes per FP32/FP64 trace, plus local fields; device local
+storage is not counted by Torch allocator measurements. IISPH CPU saved storage
+including backward graphs 974/1706 bytes (FP32/64); CUDA increments 33.5/43/34 KiB.
+GMRES workspace is O(N*restart), without retaining every primal iteration.
