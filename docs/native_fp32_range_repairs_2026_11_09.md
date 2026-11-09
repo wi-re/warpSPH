@@ -110,3 +110,5 @@ Final H5 and checkpoint outputs are retained with the receipt.
 The two periodic-integration receipts and separate native-pinv-selection receipt
 remain immutable. The original periodic worktree and unrelated frontend edits
 are preserved.
+
+Qualified implementation checkpoints: Core `c2b8aaf`, frontend `97e14bf`. The immutable receipt is finalized and SHA-verified; never rerun its finalizer.
