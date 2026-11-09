@@ -20,8 +20,13 @@ from dataclasses import replace
 
 import torch
 
-from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties, RenormalizationState, SupportScheme, WarpOperation, scalar_t, warpOperation)
+from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties, RenormalizationState, SupportScheme, WarpOperation, warpOperation)
 from warpSPHCore.type_config import get_torch_precision
+from warpSPHCore._backend import BACKEND
+if BACKEND == "native":
+    scalar_t = float
+else:
+    from warpSPHCore.type_config import scalar_t
 
 from ..gravity import computeGravity
 from ..surfaceDetection.dilation import dilateSurface

@@ -52,6 +52,9 @@ result = run(case, device=a.device, scheme=a.scheme, nSteps=3, **case_options,
     storeInterval=1, exportRoot=a.output, show=False, quiet=True, progress=True,
     cudaGraph=False, pipelineOutputs=False)
 assert result.nSteps == 3 and not result.diverged
+if a.case == 'dambreak' and a.representation == 'analytic':
+    provider = result.ctx.schemeConfig.boundaryProvider
+    assert provider.box_mode == 'polygon' and provider.bodies
 state = result.state.state
 fields = ('positions', 'velocities', 'supports', 'masses', 'densities', 'pressures',
           'UIDs', 'kinds', 'materials')
