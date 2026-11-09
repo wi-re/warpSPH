@@ -59,3 +59,21 @@ def test_complete_restart_rejects_viscosity_model_change():
         validate_restart(saved,row,torch.float32)
     saved['matrixRow']['acsph_viscosity']=deepcopy(row['acsph_viscosity'])
     validate_restart(saved,row,torch.float32)
+
+
+def test_explicit_comparison_pins_sound_speed_before_noise_initialization(tmp_path):
+    from types import SimpleNamespace
+    from test_acsphReferenceSolver import fixture
+    from warpSPH.configurations import ArtificialCompressibleSPHConfig
+    from scripts.acsph_reference.fluid_matrix import configure,VARIANT
+    _,config,_=fixture([[0.,0.]],[0])
+    sc=ArtificialCompressibleSPHConfig();ctx=SimpleNamespace(config=config,schemeConfig=sc)
+    assert sc.acParams.uChar is None
+    row=dict(boundary='periodic',acsph_variant=VARIANT,
+        acsph_viscosity=dict(physicalNu=.01,alpha=.01,h=.0015,soundSpeed=10.,effectiveNu=.01))
+    configure(ctx,row,tmp_path)
+    assert sc.acParams.nu==.01 and sc.acParams.uChar==1.
+    # randomFlow derives its scale only when no explicit value was supplied.
+    measured_unit_max=.9999999403953552
+    if sc.acParams.uChar is None:sc.acParams.uChar=measured_unit_max
+    assert 10*sc.acParams.uChar==row['acsph_viscosity']['soundSpeed']

@@ -23,6 +23,17 @@ at matched physical times; do not require reference step-count, clock or
 iteration-history equality after this intentional change. Keep the first
 numerical flag and any restart transient visible.
 
+## Comparison setup repair RC-02 — November9
+
+The Warp fluid-row wrapper now uses each explicitly declared matched sound
+speed before case initialization. Recomputing it from the measured maximum of
+a unit-normalized FP32 noise field produced c0 = 9.99999945 instead of the
+declared 10, triggering the strict viscosity-input guard before evolution.
+Pinning the declared physical input fixes setup without loosening validation,
+rescaling velocity or changing solver tolerances. This is our comparison-wrapper
+repair, not a defect in external dynGPUSPH. The original failed preflight is
+retained beside the fresh completed runs.
+
 ## Comparison setup error RC-01 — November8 (corrected and tested)
 
 The native wedge/column adapters copied a preset artificial-viscosity alpha=.01

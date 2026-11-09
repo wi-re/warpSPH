@@ -79,3 +79,19 @@ def test_complete_restart_allows_a_short_observation_prefix_only():
     row['spec']['tLimit']=2.
     with pytest.raises(ValueError,match='case specification'):
         validate_restart(saved,row,torch.float32)
+
+
+def test_legacy_adjacency_defaults_restore_without_inventing_particle_state():
+    from warpSPHCore import AdjacencyList
+    from acsph_reference.diagnostic_state import map_tensors, tensor_fingerprints
+    adjacency = AdjacencyList(None, torch.tensor([0],dtype=torch.int32),
+        torch.tensor([1],dtype=torch.int32),torch.tensor([0],dtype=torch.int32),1,1)
+    before = tensor_fingerprints(adjacency)
+    del adjacency.searchBackend
+    del adjacency.searchContext
+    restored = map_tensors(adjacency,device='cpu')
+    assert restored.searchBackend == 'warp' and restored.searchContext is None
+    assert tensor_fingerprints(adjacency) == tensor_fingerprints(restored) == before
+    del adjacency.paddedJ
+    with pytest.raises(ValueError,match='required field AdjacencyList.paddedJ'):
+        map_tensors(adjacency,device='cpu')

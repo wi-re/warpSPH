@@ -271,7 +271,9 @@ def worker(root, row):
         (out / 'analysis_harness.py').write_bytes(analysis_script.read_bytes())
     snapshot(out)
     write_json(out / 'environment.json', {k: os.environ.get(k) for k in
-               ('WARPSPH_COMPILE_WALLS', 'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS')})
+               ('WARPSPH_COMPILE_WALLS', 'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS',
+                'WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS',
+                'WARPSPHCORE_NATIVE_BUILD','WARPSPHCORE_NATIVE_LOAD','WARPSPH_FRONTEND_NATIVE_LOAD')})
     case = getCase(row['case'])
     if row.get('initialization'):
         from prepared_fluidMatrix import prepared_case

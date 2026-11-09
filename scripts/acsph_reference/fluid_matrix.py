@@ -102,14 +102,20 @@ def configure(ctx, row, out):
     from warpSPH.modules.artificialCompressible.referenceExecution import ExecutionOptions
     sc=ctx.schemeConfig; p=sc.acParams
     periodic=bool(ctx.config.domain.periodic.any())
-    ctx.config.compute.neighborBackend='warp'
+    from warpSPH.native import backend
+    ctx.config.compute.neighborBackend=backend()
     p.referenceModel='dyngpusph-static-2d'; p.incrementalPositions=row['acsph_variant'].get('position_form','absolute')=='incremental'
     p.rkStages=3; p.cflTau=.75*float(sphKernel_xi(ctx.config.kernel.value,2))/2
     p.cflT=.4; p.dtOverDtau=2.; p.epsilonV=-5.5
     p.maxPseudoIterations=200; p.minPseudoIterations=1; p.convergenceCheckSchedule='every'
     p.referenceSoundSpeedForViscosity=None
     viscosity=matched_viscosity(row)
-    if viscosity is not None:p.nu=viscosity['effectiveNu']
+    if viscosity is not None:
+        p.nu=viscosity['effectiveNu']
+        # The declared c0 is a physical comparison input. Do not rederive it
+        # from a unit-normalized FP32 noise field whose max can round below 1.
+        p.uChar=viscosity['soundSpeed']/10
+
     p.cavitationProjection='off'; p.isolatedZeroPressure=False; p.bdfShiftCorrection=False
     p.wallBounceBack=row['boundary']=='particles'; p.wallBounceTarget='position'; p.wallBounceRamp=.5
     p.wallPressureEdgeRelax='lambda'; p.diffusionLambdaTaper=True; p.redetectSurfacePerIteration=True
@@ -197,11 +203,13 @@ def initialize(ctx, system, row, out):
         if not bool((half_support==half_support[0]).all()) or not math.isclose(float(half_support[0]),viscosity['h'],rel_tol=1e-7):
             raise ValueError('Actual initial support differs from declared matched viscosity')
         if not math.isclose(10*u,viscosity['soundSpeed'],rel_tol=1e-12) or p.nu!=viscosity['effectiveNu']:
-            raise ValueError('Actual c0/viscosity differs from declared matched viscosity')
+            raise ValueError(f'Actual c0/viscosity differs from declared matched viscosity: c0={10*u:.17g}, nu={p.nu:.17g}; declared c0={viscosity["soundSpeed"]:.17g}, nu={viscosity["effectiveNu"]:.17g}')
 
     ctx.scratch['acsphMatrixSystem']=system
     ctx.scratch['acsphMatrixInitialKE']=float((.5*system.state.masses[system.state.kinds==0].double()*system.state.velocities[system.state.kinds==0].double().square().sum(-1)).sum())
+    from warpSPH.native import backend
     (Path(out)/'variant.json').write_text(json.dumps(dict(options=row['acsph_variant'],
+        executionBackend=backend(),neighborBackend=ctx.config.compute.neighborBackend,
         periodicExtension=bool(ctx.config.domain.periodic.any()),
         referenceVelocity=u, referenceSoundSpeed=10*u, nu=float(p.nu), matchedViscosity=viscosity,
         cflT=p.cflT, dtOverDtau=p.dtOverDtau,

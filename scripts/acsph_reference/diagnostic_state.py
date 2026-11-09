@@ -6,8 +6,29 @@ already materialized wall/ghost state, forces and contact/bounce topology.
 The immediate reloaded-input control must reproduce the original solve.
 """
 import copy
-from dataclasses import fields, is_dataclass, replace
+from dataclasses import MISSING, fields, is_dataclass, replace
 from types import SimpleNamespace
+
+
+def _saved_attributes(value):
+    """Read additive dataclass defaults from checkpoints predating new slots.
+
+    Required fields have no fallback: missing physical state must still fail.
+    Existing stored values always win, including explicit None and signed zero.
+    """
+    defaults = {f.name: f for f in fields(value)} if is_dataclass(value) else {}
+    names = defaults.keys() | getattr(value, '__dict__', {}).keys()
+    for name in sorted(names):
+        if hasattr(value, name):
+            yield name, getattr(value, name)
+        else:
+            field = defaults[name]
+            if field.default is not MISSING:
+                yield name, field.default
+            elif field.default_factory is not MISSING:
+                yield name, field.default_factory()
+            else:
+                raise ValueError(f'Checkpoint lacks required field {type(value).__name__}.{name}')
 
 
 def map_tensors(value, *, device, dtype=None, memo=None):
@@ -33,10 +54,8 @@ def map_tensors(value, *, device, dtype=None, memo=None):
         return result
     if is_dataclass(value) and not isinstance(value,type) or isinstance(value,SimpleNamespace):
         result=copy.copy(value);memo[id(value)]=result
-        names={f.name for f in fields(value)} if is_dataclass(value) else set()
-        names.update(getattr(value,'__dict__',{}))
-        for name in names:
-            object.__setattr__(result,name,map_tensors(getattr(value,name),device=device,dtype=dtype,memo=memo))
+        for name, child in _saved_attributes(value):
+            object.__setattr__(result,name,map_tensors(child,device=device,dtype=dtype,memo=memo))
         return result
     return value
 
@@ -121,9 +140,7 @@ def tensor_fingerprints(value):
             elif isinstance(item, (list, tuple)):
                 children = enumerate(item)
             elif is_dataclass(item) and not isinstance(item, type) or isinstance(item, SimpleNamespace):
-                names = {f.name for f in fields(item)} if is_dataclass(item) else set()
-                names.update(getattr(item, '__dict__', {}))
-                children = ((name, getattr(item, name)) for name in sorted(names))
+                children = _saved_attributes(item)
             else:
                 return
             for name, child in children:
@@ -160,9 +177,7 @@ def checkpoint_metadata(value):
     if isinstance(value, (list, tuple)):
         return [checkpoint_metadata(v) for v in value]
     if is_dataclass(value) and not isinstance(value,type) or isinstance(value,SimpleNamespace):
-        names={f.name for f in fields(value)} if is_dataclass(value) else set()
-        names.update(getattr(value,'__dict__',{}))
-        return {k: checkpoint_metadata(getattr(value,k)) for k in sorted(names)}
+        return {k: checkpoint_metadata(v) for k,v in _saved_attributes(value)}
     if type(value).__module__.startswith('warp.') and hasattr(value,'value'):
         return {'type': type(value).__module__+'.'+type(value).__qualname__, 'value': checkpoint_metadata(value.value)}
     if value is None or isinstance(value,(str,int,float,bool)):
