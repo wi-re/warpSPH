@@ -99,3 +99,18 @@ numerical/timing/optimization evaluations deliberately omit individual media;
 representative long/initial/final and physical controls register and record.
 Plots in analysis-initial-r1 use saved states. Old sealed receipts/writers are
 untouched. Read NATIVE_INVERSE_VALIDATION_HANDOFF.md for live status and next gates.
+
+## Long adjoint capacity checkpoint
+
+The16384/H8192CUDA32 adjoint completes425.57199s,129saved states/128replayed
+chunks, all accepted Tensor replays bitwise. Additional peak live Torch
+allocations9,551,660,544bytes; this is not process GPU reservation/total VRAM.
+Gradient norm248.84094 is unexpectedly large. One cosine direction gives
+reverse dot−15.23964 versus JVP absolute15.23994 (the benchmark stored only the
+JVP norm; the separate signed audit is required). Primal39.76770s, oneJVP
+158.33517s. A144-column sweep is an EXTRAPOLATION of6.333hours, about53.6times
+the measured adjoint cost. A complete small24-column comparison is running.
+Do not interpret a capacity result or this cost extrapolation as long-gradient
+accuracy or successful optimization. New independent signed products and
+perturbations are gated before any optimizer. No time/memory comparison is an
+idle-hardware certificate.

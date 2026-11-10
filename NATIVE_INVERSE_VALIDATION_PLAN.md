@@ -7,7 +7,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 
 | Phase | State | Scope / evidence required |
 |---|---|---|
-| I9 long-horizon solve-adjoint control | Active | Select a real supported flow solve with many independent controls; qualify long-run primal/adjoint residuals, independent gradients, checkpointing, optimization and particle/horizon scaling. A longer scalar pose task does not establish adjoint necessity. |
+| I9 long-horizon solve-adjoint control | Capacity/pilot qualified; long-gradient gate active | Select a real supported flow solve with many independent controls; qualify long-run primal/adjoint residuals, independent gradients, checkpointing, optimization and particle/horizon scaling. A longer scalar pose task does not establish adjoint necessity. |
 | I0 harness/reference | Qualified | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
 | I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
 | I2 inverse tasks | Qualified constrained scope | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
@@ -140,3 +140,5 @@ User rejects another small baffle proof of concept and requests more particles, 
 I9 first qualified increment: implemented exact-replay manual segment adjoint and fixed-spectrum phase design in the external research repository. Small CPU/CUDA FP32/FP64 gates pass: full unrolling, uninterrupted field parity, two weighted directions and independent scalar differences. Long 144-control validation and 16,384-particle/8192-step recorded scaling are running; no long-gradient or optimization claim yet. Fresh handoff records source, arguments, metrics and active jobs.
 
 I9 second checkpoint: 144-control4096/H512FP64 independent derivatives pass;16384/H8192 recorded forward passes saved-field/conservation checks. Long adjoint and independent gate remain active; unexpectedly large tangent requires investigation before optimizer use. See docs/native_long_adjoint_2026_11_10.md.
+
+I9 third checkpoint:16384/H8192 complete bitwise checkpoint adjoint in425.57s/9.55GB extra live Torch, versus158.34s per JVP;144basis cost6.33h is extrapolated. Long gradient norm248.84 requires the active independent signed/difference gate before optimization. Do not call this physical/gradient qualification.
