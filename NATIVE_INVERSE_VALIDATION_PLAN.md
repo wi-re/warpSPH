@@ -7,10 +7,10 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 
 | Phase | State | Scope / evidence required |
 |---|---|---|
-| I0 harness/reference | In progress | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
-| I1 compressible gradients | Pending | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
-| I2 inverse tasks | Pending | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
-| I3 practical scaling | Pending | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
+| I0 harness/reference | Qualified | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
+| I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
+| I2 inverse tasks | Numerical tasks qualified; media closeout active | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
+| I3 practical scaling | In progress | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
 | I4 fixed obstacle | Pending | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
 | I5 moving obstacle | Pending | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
 
@@ -29,3 +29,27 @@ stated and target/initial/final trajectories recorded. Keep timing separate from
 media/registration overhead. Do not detach continuous geometry or use a toy RHS.
 
 Progress and exact blockers/checkpoints belong in NATIVE_INVERSE_VALIDATION_HANDOFF.md.
+
+Checkpoint: actual public CompSPH + package RK2, native search and force paths.
+CPU/CUDA FP32/FP64 source import-free and launch-free gates pass (8 tests per
+selection: frontend trajectory/contact 2, Core Verlet 6). Fresh isolated normal
+installation with no Warp passes all four device/precision selections. Core
+2054c77 repairs forward-dual handling only at discrete search/control boundaries;
+continuous geometry remains live. No compiled arithmetic or model changed.
+
+At N=1600, H=50, gamma recovery 1.95 -> 1.66790295 (truth5/3), normalized loss
+.131609 -> 3.03736e-6, held-out H=100 error4.25965e-6 (CPU FP32).
+CUDA FP32 mass-basis task loss5.04130e-5 ->2.86727e-6, heldout3.08986e-6.
+CUDA FP32 tracked-position task loss.00485614 ->2.89645e-6, heldout4.63224e-7.
+These are separate constrained synthetic inverse tasks, not unconstrained joint
+per-particle identification. Velocity/density-only position attempt did not
+identify displacements and is retained as a failed control. Masses stay positive
+and total mass fixed; positions bounded by.15dx without crossing.
+
+The exact-rest compression-only viscosity has a kink: selected native derivative
+is the declared compression-side slope, twice the symmetric difference. Preserve
+that convention. Smooth ordinary-regime FP64 directional checks converge; N1600
+H16 CPU best relative errors1.26e-6 positions/1.38e-7 masses/1.92e-7 gamma.
+Do not infer a unique smooth derivative at compression contacts. Representative
+Vispy/viewer trajectories are separate from timing; original r1 video layout was
+superseded by inspected equal-height r2 panels, never overwritten.
