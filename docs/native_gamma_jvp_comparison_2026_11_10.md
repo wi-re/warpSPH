@@ -59,3 +59,50 @@ Frozen research source99cae7c is in the separate native-backend research Git,
 experiments/native_gamma_jvp_comparison_20261110. New evidence is exclusively at
 /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-gamma-jvp-comparison-20261110.
 Old sealed receipts are untouched. No merge or push.
+
+## Completed CPU cost and convergence controls
+
+Warmed medians of3samples after1warmup, one Torch/BLAS thread, N1600/H400:
+
+| Precision | Primal seconds | Reverse forward+backward seconds | Forward JVP seconds |
+|---|---:|---:|---:|
+| FP32 |2.3713 |24.2875 |14.9114 |
+| FP64 |3.2381 |26.7367 |19.2223 |
+
+Observed ranges are tight: FP32 reverse24.2664–24.3071/JVP14.8829–14.9140,
+FP64 reverse26.7000–26.7958/JVP19.2154–19.2382. JVP is1.63x/1.39x faster here.
+This one-parameter result does not imply a JVP advantage for thousands of
+independent initial-position or mass unknowns; each tangent direction has a cost.
+
+CPU64 state sensitivities at gamma1.72 independently match central differences:
+with epsilon1e-7, relative norm errors for positions/velocity/density/pressure/u
+are1.88e-7/7.00e-7/9.20e-7/1.45e-7/8.69e-7. Coarser1e-5/1e-6 perturbations are
+branch/conditioning sensitive, and1e-8/1e-9 show roundoff growth. All are retained.
+The plotted tangent is a material-particle sensitivity, not an Eulerian remap.
+
+An additional scalar Gauss–Newton experiment uses the full velocity-residual JVP
+column (unit theta direction), normal curvature sum(j*j), theta step cap.5 and
+Armijo1e-4 backtracking. This is a different optimizer from matched Adam; its
+convergence improvement is not an intrinsic difference between AD derivatives.
+CPU64 reaches the declared loss1e-14 target after5accepted updates/6JVPs:
+gamma1.6666666666636623, train4.80376e-23, held-out8.07675e-23. Total147.02s
+includes trials and held-out validation, excluding initial target construction.
+CPU32 makes5accepted updates, gamma1.6666661500930786, train1.84324e-9,
+held-out1.68924e-8, then fails the line search. It does NOT meet1e-14 and is kept
+as a stalled result (146.51s). No tolerance was changed to label it converged.
+All recorded endpoint masses/energies are positive, mass drift zero; endpoint
+energy relative drift is5.40e-7 or smaller inFP32,1.89e-15 or smaller inFP64.
+
+A local FP32 grid at gamma=rounded5/3 plus/minus4ULPs shows nonmonotone losses
+1.16e-9–5.08e-9 for nonzero offsets and exact zero at the target. At the stalled
+point and+4ULPs, JVP/reverse gradients agree within2.92e-11 absolute. A derivative
+of the selected floating arithmetic is not a derivative of its rounding jumps;
+these tiny objective values cannot support arbitrary FP64 stopping targets.
+This explains the observed local numerical plateau without changing AD owners.
+The new target uses direct rounded5/3; the older70update harness rounded truth
+through bounded theta to the adjacent FP32 gamma. Compare70vs200 within the new
+runs, not their tiny cross-study loss difference. FP64 truth agrees in both.
+
+These completed controls use researchbffd1db. Matched200-update CUDA experiments
+are still active; their final curves and comparison must be completed before
+I6closeout. The physical dam-break blocker and fixed-before-motion order persist.
