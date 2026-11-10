@@ -6,6 +6,23 @@ blocked by independent checks. All own jobs are joined. No optimizer update was
 started. Read PLANS.md, NATIVE_INVERSE_VALIDATION_PLAN.md and
 [the report](docs/native_long_adjoint_2026_11_10.md). Preserve Focus (ACSPH).
 
+## I11 Quartz design assessment — 10 November 2026
+
+Read [the proposed experiments](docs/native_quartz_solver_loop_design_2026_11_10.md).
+User asked what would be interesting next, suggesting pressure warm starts and
+neural shock/limiter detection. Recommendation: warm start as controlled engineering
+experiment; limiter as subsequent physical-correction experiment. These are proposed,
+not selected or implemented. No training/test/simulation or production change.
+Quartz read-only HEAD785c57c has substantial unrelated uncommitted graph/Sod-surrogate
+work; preserve it and pin actual sources before integration. Its existing Sod task
+is autonomous, not a native solver correction. Pressure warm-start gradients must
+come through finite iterations: the unique converged-root gradient wrt initializer
+is zero. Production clamped Jacobi differs from the qualified Dirichlet root adapter.
+Native meshless has a factor seam but no existing learned-factor callback. Preserve
+conservation and explicit admissibility limits; no automatic positivity/entropy claim.
+See note for architectures, losses, scales, held-out cases and full overhead baselines.
+Focus and original implementation/qualification gates unchanged; no merge/push.
+
 ## I10 literature checkpoint — 10 November 2026
 
 Read [the primary-source literature assessment](docs/native_chaotic_sensitivity_2026_11_10.md).
