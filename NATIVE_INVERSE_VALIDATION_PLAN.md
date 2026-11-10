@@ -11,8 +11,8 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 | I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
 | I2 inverse tasks | Qualified constrained scope | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
 | I3 practical scaling | Qualified bounded ladder | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
-| I4 fixed obstacle | Gradients qualified; energy/optimization controls active | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
-| I5 moving obstacle | Pending | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
+| I4 fixed obstacle | AD/checkpoint qualified; physical optimization blocked | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
+| I5 moving obstacle | Work feasibility qualified; full optimization blocked | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
 
 User decision: fixed placement first, then motion. Do not score low kinetic
 energy alone as dissipation; retain gravitational/internal/compressibility and
@@ -64,3 +64,17 @@ See docs/native_inverse_validation_2026_11_10.md for exact costs and scope.
 Dam-break placement fine FD and VJP/JVP pass, but mechanical budget closure is
 unqualified; physical dissipation/motion claims await controls. No model defaults
 changed. Fixed placement remains before motion.
+
+
+Final bounded qualification checkpoint: changed-input pose CUDA graphs pass;
+installed matrix52passes/4CPU graph skips,1496package files byte-identical.
+Actual boundary/work contexts also pass distinct import/launch/no-Warp-install
+products gates (CPU64/CUDA32). The800-step900-fluid backward now fits2.814GB
+additional Torch memory with exact-state chunk replay; no production solver or
+C++ arithmetic changed. Modeled viscous placement score improves8.82%, then
+backtracking stalls; an invalid higher-score density-collapse trial is rejected
+by every-step guards. Independent grid disproves a global optimum claim.
+Halfdt/finer/no-obstacle energy controls and work-accounted fixed/moving replays
+leave a concrete energy/stability blocker for physical maximum-dissipation design.
+Full moving optimization remains open after that dependency. User decision still
+fixed placement before motion. See public report for equations, numbers and scope.

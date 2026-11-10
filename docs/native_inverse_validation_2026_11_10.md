@@ -42,6 +42,15 @@ Smooth ordinary-regime FP64 trajectory checks converge independently (N1600,
 H16 CPU relative errors1.26e-6 positions/1.38e-7 masses/1.92e-7 gamma).
 No viscosity convention or tolerance was changed to match a central kink average.
 
+The longer400-step gamma derivative independently matches an FP64 difference to
+2.89e-8 relative error. Smooth N1600/H50 position/mass/gamma differences converge
+at4.82e-6/2.10e-6/1.80e-6. Recorded trajectories retain positive mass, density and
+specific internal energy, zero mass drift, energy drift at most6.65e-7 and
+absolute momentum drift2.26e-7. Cyclic particle spacing, measured in the initial
+spatial order, stays positive (minimum1.40e-4); raw array order is block ordered
+and cannot be used as a crossing test. The incorrect first gap-analysis control
+is retained beside the corrected analysis.
+
 ## Necessary implementation repairs
 
 Core2054c77 accepts forward dual geometry at native radius/Verlet boundaries,
@@ -58,11 +67,16 @@ one-element orientation in both precisions on CPU/CUDA. Each old implementation
 fails its isolated regression control. Ten-step primal transform sequences are
 bitwise identical to the old code for both shapes/precisions. The body object
 still receives its updated fields; saved tensor fields retain their old values.
+Changed-input CUDA graphs replay forward, VJP and classic JVP pose products in
+both precisions under source import/launch guards and the no-Warp installation.
+This graph claim covers the pose path, not an arbitrary dynamic-CSR trajectory.
 
 The trajectory/contact regression and Core Verlet suite pass distinct source
 import-free and launch-free gates on CPU/CUDA FP32/FP64 (2+6 tests per selection).
 Pose regressions add4 tests per device under each source gate. Fresh normal
-installation without Warp passes12 tests per device/precision selection. All
+installation without Warp passes52 tests with4 expected CPU-only CUDA-graph
+skips across the four device/precision selections (12 passes per CPU row,
+14 per CUDA row). All
 970 frontend and526 Core tracked package files match installed bytes. The new
 repairs are Python-only: verified existing native libraries were reused; no
 new compiled arithmetic or fresh C++ build is claimed. Failed install attempts
@@ -93,24 +107,100 @@ these are occupied-device measurements, not an idle-device hardware certificate.
 CUDA time stays flat over this range, indicating substantial launch overhead.
 This result does not generalize to IISPH or to every boundary owner.
 
-## Dam-break checkpoint
+## Dam-break: derivative and memory qualification, physical blocker
 
-The actual deltaSPH/mDBC path now supports a live sampled rigid obstacle pose
-without resampling. The study holds the fluid IC fixed and translates a sampled
-radius.12 circle resting on the floor; it uses the public integrator and default
-wall/pressure/diffusion models. At400 fluid particles and200 steps, the placement
-VJP matches a fine FP64 central difference to1.36e-8 relative error; the weighted
-placement/motion VJP/JVP dot check agrees to1.34e-15. Coarser perturbations crossed
-branches; their failed comparisons and branch traces are retained.
+The actual deltaSPH/mDBC path uses a sampled radius.12 circle resting on the floor,
+with a live rigid translation and no resampling of its rest particle/ghost
+stencil. The fluid IC stays identical. This is a derivative of that discretized
+public kinematic path, not a continuum shape derivative or an independently
+qualified moving-contact wall model. Topology, surface/contact/fallback choices,
+search decisions and ghost construction are selected discrete controls;
+continuous positions, density, volumes, pose and body velocities stay live.
+The EOS is the case's isothermal closure; no numerical defaults were changed.
 
-The 900-fluid-particle,800-step recorded control reaches t=.269237 with no mass
-loss or obstacle penetration in that run. Its mechanical/viscous/density-diffusion
-energy budget does not close: defect -.057413 against initial energy.613125.
-This is materially larger than the viscous production.009286. Timestep,
-resolution, no-obstacle controls and a bounded optimization of the declared
-viscous functional are active. This checkpoint does not qualify a physical
-maximum-dissipation obstacle or a moving-body actuator-work objective.
+At400 fluid particles/200steps, the placement VJP matches an independent fine
+FP64 central difference to1.36e-8 relative error; the weighted placement/motion
+VJP/JVP agrees to1.34e-15. Coarser perturbations crossed branches and failed;
+the complete perturbation ladder and branch traces are retained.
 
-Progress, current sources and exact pending actions are in the paired plan and
-fresh-session handoff. Retained research/evidence receipt will be added at the
-next closeout; no merge or push.
+At900 fluid particles (5782 total) and800steps, direct unrolling exhausts a95GB
+GPU during backward (failed process84.28GiB total;58.60GiB Torch allocated plus
+reserved buffers). Temporal chunks of20steps reduce **additional peak Torch
+allocation to2.814GB**, with8.63s forward/77.15s backward. These memory metrics
+have different definitions; no unsupported precise memory ratio is claimed.
+Checkpoint replay preserves all17 accepted tensor fields bitwise. The discrete
+Verlet state must cross chunk boundaries too: rebuilding it changed summation
+order slightly. Checkpointed FP64 products match direct unrolling and streaming
+JVP to roundoff; the long FP32 dot discrepancy is1.06e-5 relative. JVP streams
+directly; it does not differentiate PyTorch's reentrant checkpoint function.
+Snapshots are control data, not detached physical geometry.
+
+A bounded gradient search improves normalized modeled viscous production from
+.01514468 at x=-.32 to.01648078 at x=-.3125 (+8.82%). It then stalls under
+backtracking. A seemingly better trial x=-.311250001 briefly reaches
+rho_min=.490542 at t=.261496, then recovers before coarse progress samples.
+Every-step guards reject this trial; it is not a successful design. An
+independent five-point grid finds larger modeled values, so no global optimum
+is claimed even for this functional.
+
+The physical maximum-dissipation task is **blocked by an unqualified primal
+energy/stability regime**, not by a demonstrated pullback error:
+
+| Control at t=.269237 | Fluid count | Viscous production | Unclosed mechanical–viscous–density-diffusion residual / initial energy |
+|---|---:|---:|---:|
+| Original placement |900 |.009286 |−9.36% |
+| Half timestep |900 |.010138 |−9.02% |
+| Finer spacing |2025 |.009932 |−5.76% |
+| No obstacle, same fluid IC |900 |.002141 |−1.58% |
+
+These rows precede additional contact-energy bookkeeping; they already fail
+closure. The refined row also has a small obstacle penetration(.000368).
+The source of the residual is not fully isolated. Boundary pressure/continuity,
+free-surface pressure switching, discrete contact and stencil construction are
+numerical-model dependencies to investigate before physical optimization.
+Do not optimize these defects, relax guards or promote a wall-model default.
+
+## Moving-wall work feasibility
+
+After the fixed-placement experiments, an isolated constant-horizontal-velocity
+observer attributes pressure/viscous pair forces and no-penetration impulses to
+the obstacle. Actuator work is the obstacle velocity dotted with its reaction
+on the fluid, including contact impulse work. The viscous objective uses wall
+viscous work minus fluid viscous kinetic power; it does not count actuator
+extraction as dissipation. Constant body kinetic energy cancels over this window;
+startup actuation is outside it. General acceleration, torque, free-body dynamics
+and an optimized motion schedule are not qualified here.
+
+At U=.03, short CPU/CUDA FP64 differences validate placement and velocity
+partials of both relative viscous production and actuator work (best relative
+errors below8e-9), with weighted dots at roundoff. Developed FP32 force partitions
+match full production force calls bitwise; adding disjoint parts incurs at most
+about1.2e-7 relative roundoff. Active contact numerator/count attribution also
+matches. Short real boundary trajectories/products pass distinct source import-
+free/launch-free and normal no-Warp installed gates on CPU FP64 and CUDA FP32.
+These complement the four-way public API matrix; they are not full installed
+800-step campaigns.
+
+At the retained x=-.3125, recorded fixed/moving controls give:
+
+| Quantity | Fixed | U=.03 |
+|---|---:|---:|
+| Actuator work |0 |−.006349 |
+| Fluid mechanical-energy loss |.003498 |.016399 |
+| Relative viscous production |.010105 |.010121 |
+| Contact dissipation |.011148 |.004296 |
+| Remaining energy-budget defect |−.073066 |−.061213 |
+
+The moving trial extracts energy through the actuator. Its lower fluid energy
+therefore cannot be scored as pure dissipation. Including this work and contact
+bookkeeping still leaves a large residual. Full physical fixed-placement and
+motion optimization remain unqualified; no solver-in-the-loop learning claim is
+made. The next dependency is a separate numerical wall/pressure-energy and
+stability qualification with timestep/resolution controls. The AD repairs and
+constrained CompSPH inverse tasks are independently qualified.
+
+All representative runs have Vispy videos and viewer registration;23 videos
+were fully decoded and checked against recorded frame counts, with sampled
+frames inspected. Superseded layouts, failed installs, OOM and invalid trials
+remain evidence. Retained sources/evidence are outside the maintained checkouts.
+No merge or push. The plan and fresh-session handoff record the final receipt.
