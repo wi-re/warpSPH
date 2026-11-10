@@ -7,7 +7,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 
 | Phase | State | Scope / evidence required |
 |---|---|---|
-| I9 long-horizon solve-adjoint control | Capacity/pilot qualified; long-gradient gate active | Select a real supported flow solve with many independent controls; qualify long-run primal/adjoint residuals, independent gradients, checkpointing, optimization and particle/horizon scaling. A longer scalar pose task does not establish adjoint necessity. |
+| I9 long-horizon solve-adjoint control | Capacity/pilot qualified; long independent derivatives failed | Select a real supported flow solve with many independent controls; qualify long-run primal/adjoint residuals, independent gradients, checkpointing, optimization and particle/horizon scaling. A longer scalar pose task does not establish adjoint necessity. |
 | I0 harness/reference | Qualified | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
 | I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
 | I2 inverse tasks | Qualified constrained scope | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
@@ -142,3 +142,5 @@ I9 first qualified increment: implemented exact-replay manual segment adjoint an
 I9 second checkpoint: 144-control4096/H512FP64 independent derivatives pass;16384/H8192 recorded forward passes saved-field/conservation checks. Long adjoint and independent gate remain active; unexpectedly large tangent requires investigation before optimizer use. See docs/native_long_adjoint_2026_11_10.md.
 
 I9 third checkpoint:16384/H8192 complete bitwise checkpoint adjoint in425.57s/9.55GB extra live Torch, versus158.34s per JVP;144basis cost6.33h is extrapolated. Long gradient norm248.84 requires the active independent signed/difference gate before optimization. Do not call this physical/gradient qualification.
+
+I9 concrete long-gradient blocker: cuda32-n128-h8192-audit-r5 exits1. Seed171 VJP/JVP−4.04980/−4.04962 versus FD+.003840/+.012517/−.016823 at eps.01/.003/.001; seed391+37.98570/+37.98569 versus+.008047/+.025101/+.028975. Both weighted products pass, both independent scalar criteria fail around100% relative, unchanged5% criterion. Queue refuses to start optimizer. Native defect/conditioning/branch cause not yet isolated; common-state diagnostics and physical controls remain active.

@@ -1,5 +1,9 @@
 # Long-horizon many-control adjoint qualification — 10 November 2026
 
+The long run fits and replays exactly, but its independent gradient checks fail.
+The optimizer was correctly blocked before its first update. Small/pilot
+derivatives remain qualified; long sensitivity diagnostics are active.
+
 This follows the user's request for a substantially larger, longer useful task. It
 is separate from the completed native port and from I7/I8's bounded wall cases.
 Work remains in the existing isolated codex worktrees. Core2054c77, frontend
@@ -114,3 +118,27 @@ Do not interpret a capacity result or this cost extrapolation as long-gradient
 accuracy or successful optimization. New independent signed products and
 perturbations are gated before any optimizer. No time/memory comparison is an
 idle-hardware certificate.
+
+## Independent long-gradient failure
+
+The saved-gradient auditor exits1 before the queued optimizer. Both signed
+reverse/JVP identities pass (relative4.33e-5 and3.01e-7), while ALL independent
+central differences fail the predeclared5% relative criterion:
+
+| Direction seed | Reverse | JVP | FD epsilon.01 | FD.003 | FD.001 |
+|---|---:|---:|---:|---:|---:|
+|171|−4.049799|−4.049623|+.003840|+.012517|−.016823|
+|391|+37.985703|+37.985691|+.008047|+.025101|+.028975|
+
+The differences themselves are not converged or independent physical oracles.
+They establish that the current products do not resolve a useful finite phase
+perturbation at this longFP32 horizon. Agreement between two AD modes alone did
+not qualify it. No optimizer/trial update was performed or rescued by widening
+criteria. The cause remains under investigation: prefix differences, same-rounded
+local step products, uninterrupted cache control, no-dissipation and half-dt
+forward statistics are separate tests. Do not assert a native derivative defect
+or a chaos diagnosis from this table alone.
+
+The completeCPU64 small24-column gradient costs306.363s, versus23.784s for one
+checkpointed adjoint (12.88x); gradients agree7.32e-15 relative. This is an actual
+full-column measurement, distinct from the long144-column extrapolation.
