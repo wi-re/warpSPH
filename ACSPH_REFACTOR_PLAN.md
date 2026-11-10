@@ -3,6 +3,102 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Surface arithmetic isolation — 10 November (screen complete)
+
+The main hydrostatic sensitivity is traced to the inherited source cone quirk,
+not cured by normal-sum compensation. The external source's `abs(cosine)<1`
+excludes a forward neighbor at exactly cosine=1. In six saved-input probes,
+CPU emulation of CUDA's FMA/normalization matches both native GPU decisions on
+all 52 changed rows. All 52 require the angular precision change and have a
+source cosine=1 rejection; changing only the distance predicate explains none.
+This attribution is specific to these saved probes, not every future state.
+
+Existing Q1a/N5 robust normalization/clamped-acos includes the collinear forward
+neighbor in FP32. It exactly reproduces the cone-only FP64 intervention through
+all 509 TGV and 1052 Marrone numerical histories and final state/BDF/auxiliary
+fields. Hydrostatic differs from step 2 but ends at 0.315 versus 0.314 mm/s. Whole
+FP64 retains the literal source quirk, explaining why it need not match this
+repair. Full double is a directional comparator, not an accuracy oracle.
+
+| Path / purpose | Hydrostatic RMS at 4 s (mm/s) | TGV pressure L2 at 5 s | Marrone peak speed (m/s) | Marrone floor pressure p99 at 2.45 s |
+|---|---:|---:|---:|---:|
+| All FP32 — control | 3.035 | 6.2156% | 9.480 | 9.702 |
+| All FP64 — control | 1.772 | 6.2155% | 7.029 | 2.812 |
+| Moment/normal FP64 — arithmetic diagnostic | 2.959 | 6.2023% | 5.660 | 2.696 |
+| Pressure reconstruction FP64 — arithmetic diagnostic | 3.103 | 6.2103% | 6.004 | 3.106 |
+| Cone FP64 — arithmetic diagnostic | 0.314 | 6.2156% | 5.759 | 3.934 |
+| Compensated normal FP32 — arithmetic candidate | 3.131 | 6.2156% | 5.650 | 3.772 |
+| Normalized cone FP32 — existing Q1a/N5 quirk repair | 0.315 | 6.2156% | 5.759 | 3.934 |
+
+All cases use the same saved physical initial fields, fresh histories, matched
+actual viscosity, adaptive actual-max/post-remap clock and −5.5/−4.5 targets.
+All 21 fresh primary runs (including source/full-double controls) reach 4 / 5 / 2.45 s,
+with graph replay, no poststartup caps or recorded penetration. Pressure numbers
+use solver rho0=1; floor band is fluid within 2dx above the floor and |x|<1.5m.
+The bundled surface-FP64 result remains separately retained (hydro 1.612 mm/s,
+Marrone peak 10.930 m/s and pressure 240.32 at that speed peak).
+
+The FP32 cone repair reduces hydrostatic integrated KE 97.0% relative to source.
+In Marrone, integrated KE changes +0.367% and final K+PE +2.78%; its first paired
+speed flag remains at 1.962018 s (3.895 versus 2.942 m/s). Its pressure min/max at its
+own peak-speed state are −8.32 / 56.05, versus source −16.71 / 70.49 and full-double
+−9.68 / 76.96. These are not guaranteed run-wide pressure extrema. Endpoint fluid
+velocity RMS distance to full-double is 0.650 m/s, versus source 0.608 m/s: lower
+peaks/pressure tails do not imply convergence of the collapse trajectory.
+No new hard guard or bulk energy-growth failure is observed. TGV pressure error
+remains about 6.22%; this repair does not resolve that shared discrepancy.
+
+Normal-sum compensation is a separate, optional local arithmetic candidate.
+It removes 730 / 564 initial false normals in hydro/Marrone against the fixed-input
+double operator, and reduces raw-normal error in saved later states. It changes
+no matrix, pressure reconstruction or threshold. It leaves hydrostatic RMS at
+3.131 mm/s, and its pressure minimum at its own Marrone peak is −23.71; retain the
+local cancellation repair as diagnostic evidence, without a general adoption
+verdict. The implementation target remains FP32 throughout.
+
+Validation: 25 CUDA checks pass, including a direct forward-axis cone regression,
+centrosymmetric zero-normal,
+partial-output isolation and raw-observer identity; 15 CPU contract checks pass
+with two CUDA-only skips. Fresh FP32 source controls
+reproduce all 2217 original numerical histories and final state/BDF/auxiliary
+fields bitwise. Same-policy FP64 observation continuations reproduce 1,141 histories
+bitwise, including the 1 s transition and first flag; five extrema continuations
+reproduce 377 histories and next complete states bitwise. First flags and actual
+peak-speed states are complete checkpoints, not particle-only snapshots. Videos
+include all-FP64: exact shared times for hydro/TGV, at most 2.56 ms panel spread for
+Marrone, no field interpolation. Every encoded frame is decoded and checked.
+Historical paused FP64 numerical journals remain unchanged.
+
+Diagnostic evolution/output costs (conversion/video/checkpoints included; not
+isolated performance benchmarks):
+
+| Path | Hydrostatic s (ms/step) | TGV s (ms/step) | Marrone s (ms/step) |
+|---|---:|---:|---:|
+| All FP32 — control | 50.35 (77.95) | 70.52 (138.55) | 51.53 (48.53) |
+| All FP64 — control | 141.76 (219.44) | 246.41 (484.11) | 94.93 (89.38) |
+| Moment/normal FP64 — arithmetic diagnostic | 58.26 (90.18) | 87.34 (171.60) | 53.56 (50.96) |
+| Pressure reconstruction FP64 — arithmetic diagnostic | 58.31 (90.26) | 88.33 (173.54) | 55.27 (52.54) |
+| Cone FP64 — arithmetic diagnostic | 54.42 (84.24) | 73.72 (144.82) | 52.29 (49.70) |
+| Compensated normal FP32 — arithmetic candidate | 50.43 (78.07) | 70.26 (138.03) | 51.26 (48.78) |
+| Normalized cone FP32 — existing Q1a/N5 quirk repair | 52.49 (81.26) | 70.29 (138.10) | 51.32 (48.79) |
+
+Evidence: ignored
+`.tmp/acsph-newmark/native-primal-2026-11-09/surface-arithmetic-v15-2026-11-10/`,
+especially comparison.json,
+cone-predicate-audit.json, cone-policy-equivalence.json, source-verification.json,
+fixed-input/, extrema-verification.json, peak-state-fields.json and
+comparison-videos/. Frozen v14 oracle preserved; v15 runtime/source/binary hashes
+are retained. Executed observation schedules and exact restart checks are
+retained with the evidence. No numerical control changed during any run.
+
+Verdict: Q1a/N5 passes the local geometry proof and this three-case completion
+screen, with Marrone trajectory flags retained. It is not a default change or
+full category qualification. Previous rejected geometry combinations remain
+rejected. Next: full supported fluid-row and combination checks before selecting
+the repaired cone; only then a combined-candidate FP64 qualification. The local
+RC-05 periodic wrapping repair remains separate. Future comparisons include a
+full-FP64 control; tightening tolerances to −8 is a separate experiment.
+
 ### Review of stage-ablation videos — 10 November
 
 The all-FP32 Marrone final frame has a real floor-pressure concentration: at

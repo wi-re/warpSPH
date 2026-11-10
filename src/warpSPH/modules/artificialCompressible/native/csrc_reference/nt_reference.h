@@ -7,7 +7,7 @@
 #include "math/small.h"
 namespace sph_native::frontend::ac_reference {
 enum Field{QRHO,RRHO,QMAS,VELOCITY,PRESSURE,LAMBDA,EDGE,NORMAL,PRIOR_LAMBDA,PRIOR_EDGE,BODY,WALL_NORMAL,WALL_AVERAGE,FLUID_DIV,VELOCITY_LAP,PRESSURE_GRAD,PRESSURE_LAP,FROZEN,CELL_POS,RAW,FIELDS};
-struct Parameters{double normalization,dx,dt,multiplicity,origin_x,origin_y,remap_multiplicity,gradient_epsilon;int64_t nx,ny,row_start;bool cells,freeze;int mode;bool stable,normalized,projection_clamp,cohesion_angles,cohesion_term,regularization_term,adjusted_limiter;};
+struct Parameters{double normalization,dx,dt,multiplicity,origin_x,origin_y,remap_multiplicity,gradient_epsilon;int64_t nx,ny,row_start;bool cells,freeze;int mode;bool stable,normalized,projection_clamp,cohesion_angles,cohesion_term,regularization_term,adjusted_limiter,compensated_normal;};
 struct Buffers{Tensors fields,outputs;Parameters p;};
 template<class T>using V=SmallVector<T,2>;template<class T>using M=SmallMatrix<T,2>;
 // Warp's 2D dot expression contracts the first product on CUDA. A loop
@@ -36,7 +36,7 @@ template<class T>SPH_HD T minimum_eigenvalue(const M<T>& m){const T diagonal=m(0
 template<class T,int Mode>struct Operator{
  RowArgs<T,2> a;const T* f[FIELDS];T* out[10];Parameters p;
  struct Query{int64_t index,global;V<T> x;T R,mass,rho;int kind;};
- struct Accumulator{T scalar[12]{};V<T> vector[12]{};M<T> moment{};int64_t total=0,fluid=0;bool surface=false,vicinity=false;template<class R>SPH_HD void reduce(const R&)const{}};
+ struct Accumulator{T scalar[12]{};V<T> vector[12]{};M<T> moment{};V<T> normal_error{};int64_t total=0,fluid=0;bool surface=false,vicinity=false;template<class R>SPH_HD void reduce(const R&)const{}};
  SPH_HD bool allowed(int64_t i)const{if constexpr(Mode==1||Mode>=3)return a.qkind[i]==0;return true;}
  SPH_HD Query prepare(int64_t i)const{return {i,i+p.row_start,load_vector<T,2>(a.qx,i),a.qh[i],f[QMAS][i],f[QRHO][i],a.qkind[i]};}
  SPH_HD T W(T radius,T h)const{
@@ -78,12 +78,19 @@ template<class T,int Mode>struct Operator{
   const auto i=q.index,qi=q.global;if(qi==j||a.rkind[j]==2)return;V<T> dx{};const T distance=displacement(i,j,dx),d2=reference_dot(dx,dx);const auto xj=load_vector<T,2>(a.rx,j);const T rhoj=f[RRHO][j],volume=a.mass[j]/rhoj;const int kind=a.rkind[j];
   if constexpr(Mode==7){if(p.cells&&!source_pair(q.x,load_vector<T,2>(f[CELL_POS],j),q.R,T(-.05),T(-.05),1024,512,1))return;}
   if constexpr(Mode==3){if(p.cells&&!source_pair(q.x,load_vector<T,2>(f[CELL_POS],j),q.R/T(2),T(-.05),T(-.05),1024,512,2))return;}
-  else if constexpr(Mode<=2){if(p.cells&&!source_pair(q.x,load_vector<T,2>(f[CELL_POS],j),q.R,T(p.origin_x),T(p.origin_y),p.nx,p.ny,1))return;}
+  else if constexpr(Mode<=2||Mode==8){if(p.cells&&!source_pair(q.x,load_vector<T,2>(f[CELL_POS],j),q.R,T(p.origin_x),T(p.origin_y),p.nx,p.ny,1))return;}
   if constexpr(Mode==0){if(d2>=q.R*q.R)return;const auto g=gradient(dx,distance,q.R)*volume;const auto vi=load_vector<T,2>(f[VELOCITY],qi),vj=load_vector<T,2>(f[VELOCITY],j);
    if(kind==0){const T weight=W(distance,q.R)*volume;s.scalar[0]+=weight;s.scalar[1]+=(f[PRESSURE][j]+rhoj*reference_dot(load_vector<T,2>(f[BODY],qi),dx))*weight;s.vector[0]+=vj*weight;s.vector[1]+=xj*weight;const T l=T(2)*(f[PRIOR_LAMBDA][j]-T(.5));s.scalar[2]+=(l>T(0)?l:T(0))*weight;s.surface=s.surface||f[PRIOR_EDGE][j]==T(1);s.scalar[3]+=reference_dot(vj-vi,g);s.vector[3]+=g*(reference_dot(vi-vj,dx)/(d2+T(.01)*(q.R/T(2))*(q.R/T(2))));}
    if(kind==1)s.vector[2]=s.vector[2]-g/volume;
-  }else if constexpr(Mode==1||Mode==4){if(d2>=q.R*q.R)return;const auto g=gradient(dx,distance,q.R)*volume;subtract_outer(s.moment,dx,g);s.vector[0]=s.vector[0]-g;
-   if constexpr(Mode==1){s.vector[1]+=(f[PRESSURE][j]-f[PRESSURE][qi])*g;if(distance>T(.01)*(q.R/T(2)))s.scalar[0]+=T(2)*(f[PRESSURE][qi]-f[PRESSURE][j])*reference_dot(dx,g)/d2;}
+  }else if constexpr(Mode==1||Mode==4||Mode==8){if(d2>=q.R*q.R)return;const auto g=gradient(dx,distance,q.R)*volume;subtract_outer(s.moment,dx,g);if constexpr(Mode==8){
+    if(p.compensated_normal){
+     // Neumaier summation of the same FP32 pair gradients. The correction is
+     // also FP32; no normal threshold or matrix/pressure arithmetic changes.
+     for(int d=0;d<2;++d){const T value=-g[d],old=s.vector[0][d],next=old+value;
+      s.normal_error[d]+=std::abs(old)>=std::abs(value)?(old-next)+value:(value-next)+old;s.vector[0][d]=next;}
+    }else s.vector[0]=s.vector[0]-g;
+   }else s.vector[0]=s.vector[0]-g;
+   if constexpr(Mode==1||Mode==8){s.vector[1]+=(f[PRESSURE][j]-f[PRESSURE][qi])*g;if(distance>T(.01)*(q.R/T(2)))s.scalar[0]+=T(2)*(f[PRESSURE][qi]-f[PRESSURE][j])*reference_dot(dx,g)/d2;}
   }else if constexpr(Mode==2){if(d2>=q.R*q.R)return;const auto g=gradient(dx,distance,q.R)*volume,vi=load_vector<T,2>(f[VELOCITY],qi);auto vj=load_vector<T,2>(f[VELOCITY],j),physical=vj;
    if(kind==1){const auto n=load_vector<T,2>(f[WALL_NORMAL],j),t=V<T>{{n[1],-n[0]}},average=load_vector<T,2>(f[WALL_AVERAGE],j);physical=n*reference_dot(vj,n)+t*reference_dot(vi,t);vj=n*(T(2)*reference_dot(load_vector<T,2>(f[VELOCITY],j),n)-reference_dot(average,n))+t*reference_dot(average,t);if(distance<s.scalar[0])s.scalar[0]=distance;}
    const auto vab=vi-physical;s.scalar[2]+=reference_dot(vj-vi,g);s.vector[0]=s.vector[0]-(f[PRESSURE][qi]+f[PRESSURE][j])*g/q.rho;
@@ -109,7 +116,7 @@ template<class T,int Mode>struct Operator{
   const auto i=q.index,qi=q.global;
   if constexpr(Mode==0){out[0][i]=f[PRESSURE][qi];store_vector(out[1],i,V<T>{});store_vector(out[2],i,V<T>{});out[3][i]=q.kind==0?s.scalar[3]:T(0);store_vector(out[4],i,s.vector[3]);
    if(q.kind==1){auto normal=s.vector[2];if(reference_length(normal)>T(1e-6)){normal=unit(normal);if(s.scalar[0]>T(0)&&reference_dot(normal,s.vector[1]/s.scalar[0]-q.x)<T(0))normal=-normal;store_vector(out[1],i,normal);}T pressure=T(0);if(s.scalar[0]>T(0)){pressure=s.scalar[1]/s.scalar[0];if(s.surface&&pressure<T(0))pressure*=s.scalar[2]/s.scalar[0];store_vector(out[2],i,s.vector[0]/s.scalar[0]);}out[0][i]=pressure;}
-  }else if constexpr(Mode==1||Mode==4){T lambda=q.kind==0?T(0):T(1);auto normal=s.vector[0],grad=s.vector[1];if(q.kind==0&&std::abs(determinant(s.moment))>T(1e-6)){lambda=minimum_eigenvalue(s.moment);const auto inv=inverse(s.moment);normal=inv*normal;grad=inv*grad;}out[0][i]=lambda;store_vector(out[1],i,reference_length(normal)>T(1e-6)?unit(normal):V<T>{});if constexpr(Mode==1){store_vector(out[2],i,grad);out[3][i]=s.scalar[0];}
+  }else if constexpr(Mode==1||Mode==4||Mode==8){T lambda=q.kind==0?T(0):T(1);auto normal=s.vector[0],grad=s.vector[1];if constexpr(Mode==8){normal+=s.normal_error;store_vector(out[4],i,normal);store_vector(out[5],i,V<T>{{s.moment(0,0),s.moment(0,1)}});store_vector(out[6],i,V<T>{{s.moment(1,0),s.moment(1,1)}});store_vector(out[7],i,grad);}if(q.kind==0&&std::abs(determinant(s.moment))>T(1e-6)){lambda=minimum_eigenvalue(s.moment);const auto inv=inverse(s.moment);normal=inv*normal;grad=inv*grad;}out[0][i]=lambda;store_vector(out[1],i,reference_length(normal)>T(1e-6)?unit(normal):V<T>{});if constexpr(Mode==1||Mode==8){store_vector(out[2],i,grad);out[3][i]=s.scalar[0];}
   }else if constexpr(Mode==2){out[0][i]=s.scalar[2];for(int k=0;k<5;++k)store_vector(out[k+1],i,s.vector[k]);out[6][i]=s.scalar[0];out[7][i]=s.scalar[3];out[8][i]=p.freeze?f[FROZEN][qi]:s.scalar[4]*T(.1)*(q.R/T(2))*(q.R/T(2));out[9][i]=s.scalar[1];
   }else if constexpr(Mode==3){
    store_vector(out[0],i,V<T>{});store_vector(out[1],i,V<T>{});out[2][i]=f[PRESSURE][qi];store_vector(out[3],i,load_vector<T,2>(f[VELOCITY],qi));out[4][i]=T(0);store_vector(out[5],i,s.vector[3]);store_vector(out[6],i,s.vector[4]);out[7][i]=T(1);if(q.kind!=0)return;if(s.total==0){out[2][i]=T(0);return;}
@@ -123,5 +130,5 @@ template<class T,int Mode>struct Operator{
  }
 };
 struct Loader{SPH_HD bool allowed(int64_t)const{return true;}SPH_HD int64_t load(int64_t j)const{return j;}};
-struct Rows{const Buffers& b;template<class T,int Mode,class Launch>void typed(int64_t n,RowArgs<T,2> a,const Launch& launch)const{Operator<T,Mode> op{};op.a=a;op.p=b.p;for(int k=0;k<FIELDS;++k)op.f[k]=ptr<T>(b.fields[k]);for(size_t k=0;k<b.outputs.size();++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();neighborhood::launch_serial_csr(n,op,Loader{},a,launch);}template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D> a,const Launch& launch)const{if constexpr(D==2)switch(b.p.mode){case 0:typed<T,0>(n,a,launch);break;case 1:typed<T,1>(n,a,launch);break;case 2:typed<T,2>(n,a,launch);break;case 3:typed<T,3>(n,a,launch);break;case 4:typed<T,4>(n,a,launch);break;case 5:typed<T,5>(n,a,launch);break;case 6:typed<T,6>(n,a,launch);break;case 7:typed<T,7>(n,a,launch);break;}}};
+struct Rows{const Buffers& b;template<class T,int Mode,class Launch>void typed(int64_t n,RowArgs<T,2> a,const Launch& launch)const{Operator<T,Mode> op{};op.a=a;op.p=b.p;for(int k=0;k<FIELDS;++k)op.f[k]=ptr<T>(b.fields[k]);for(size_t k=0;k<b.outputs.size();++k)op.out[k]=b.outputs[k].mutable_data_ptr<T>();neighborhood::launch_serial_csr(n,op,Loader{},a,launch);}template<class T,int D,class Launch>void operator()(int64_t n,RowArgs<T,D> a,const Launch& launch)const{if constexpr(D==2)switch(b.p.mode){case 0:typed<T,0>(n,a,launch);break;case 1:typed<T,1>(n,a,launch);break;case 2:typed<T,2>(n,a,launch);break;case 3:typed<T,3>(n,a,launch);break;case 4:typed<T,4>(n,a,launch);break;case 5:typed<T,5>(n,a,launch);break;case 6:typed<T,6>(n,a,launch);break;case 7:typed<T,7>(n,a,launch);break;case 8:typed<T,8>(n,a,launch);break;}}};
 }

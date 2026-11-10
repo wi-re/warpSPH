@@ -329,7 +329,11 @@ def accepted(ctx, system, step, row, out):
                 firstPostStartupCapStep=step-count+1,stopStep=step,t=float(system.t),epsilonV=d['epsilonV'],epsilonP=d['epsilonP'],
                 checkedV=d['checkedV'],checkedP=d['checkedP']),indent=2)+'\n')
             raise RuntimeError('ACSPH matrix qualification failed: sustained post-startup iteration caps')
-    if step in (1,2,3,10,30) or step%500==0 or step in row.get('acsph_checkpoint_steps',()):
+    # Observation times never alter dt: retain the first accepted complete
+    # state crossing each requested time, including on same-policy restarts.
+    crossed_time=any(float(system.t)-float(system.dtPrev)<float(t)<=float(system.t)
+        for t in row.get('acsph_checkpoint_times',()))
+    if crossed_time or step in (1,2,3,10,30) or step%500==0 or step in row.get('acsph_checkpoint_steps',()):
         checkpoint(ctx,system,step,row,out)
     # Preserve a decisive periodic-domain instability rather than wait for NaNs.
     initial=ctx.scratch['acsphMatrixInitialKE']

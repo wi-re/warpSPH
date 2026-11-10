@@ -11,6 +11,20 @@ contraction repair is tested, but the repaired native path remains unqualified;
 remaining ordering/normal sensitivity is implementation work, not a new scheme
 choice or a change to the retention table.
 
+**November10 native precision diagnosis:** Q1a/N5's inherited collinear-cone
+exclusion is now isolated in saved inputs: all 52 observed source/FP64 classifier
+flips are angular, with source cosine=1 rejections. The existing normalized/clamped
+FP32 cone repair exactly reproduces the cone-only FP64 intervention for full TGV
+and Marrone trajectories, and reduces native hydrostatic RMS 3.035 → 0.315 mm/s.
+Whole native FP64 gives 1.772 mm/s and retains the literal source cone quirk. All
+three endpoints complete without poststartup caps/recorded penetration; Marrone's
+first paired speed flag at 1.962 s remains. This is an additional individual/native
+screen, not acceptance of the previously rejected geometry bundle or a new
+default. Normal-sum compensation is a separate local arithmetic diagnostic and
+does not cure circulation. Full results, purpose labels and costs are in
+[ACSPH_REFACTOR_PLAN.md](../../ACSPH_REFACTOR_PLAN.md). Future comparisons include
+full-FP64 controls with equal stopping tolerances.
+
 **November9 comparison update:** the best combined variant with explicit matched
 viscosity reaches all seven supported fluid-row endpoints, as does actual external
 dynGPUSPH. Wedge retains26/234poststartup caps (Warp FP32/native FP64) in quiet

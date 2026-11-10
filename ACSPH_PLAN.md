@@ -3,6 +3,49 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Surface arithmetic isolation — 10 November (screen complete)
+
+The hydrostatic circulation is primarily sensitive to the inherited source cone
+quirk: `abs(cosine)<1` rejects an exactly forward collinear neighbor. All 52
+classification changes in six saved-input probes are explained by angular
+arithmetic; changing the distance predicate alone explains none. The existing
+Q1a/N5 normalized/clamped cone repair includes that direction using FP32.
+
+| Native path / purpose | Hydrostatic RMS at 4 s (mm/s) | Marrone peak speed (m/s) |
+|---|---:|---:|
+| All FP32 — control | 3.035 | 9.480 |
+| All FP64 — control | 1.772 | 7.029 |
+| Cone decision FP64 — arithmetic diagnostic | 0.314 | 5.759 |
+| Normalized cone FP32 — existing source-quirk repair | 0.315 | 5.759 |
+
+The FP32 cone repair exactly reproduces cone-only FP64 for the complete TGV and
+Marrone numerical histories and final state/BDF/auxiliary fields. Hydrostatic
+integrated KE falls 97%. Whole FP64 still retains the source cone quirk; it is a
+directional comparator, not exact truth. Moment/normal promotion alone gives
+2.959 mm/s, pressure reconstruction alone 3.103 mm/s. FP32 normal compensation
+removes 730 / 564 initial false normals in hydro/Marrone but leaves hydro RMS at
+3.131 mm/s; that separate arithmetic candidate is unpromoted.
+
+All three cases reach 4 / 5 / 2.45 s without poststartup caps or recorded
+penetration, using identical saved physical ICs, fresh histories, matched actual
+viscosity and unchanged −5.5/−4.5 targets. Marrone's first paired speed flag at
+1.962018 s is retained; lower peaks do not imply a trajectory closer to full
+FP64. TGV pressure error remains about 6.22%. No new default or acceptance of the
+previously rejected geometry combination follows from this screen.
+
+25 CUDA checks and 15 CPU contract checks pass (two CUDA-only CPU skips).
+Fresh source controls reproduce 2,217 histories and final complete states
+bitwise; same-policy observation replays preserve first flags, actual peak
+states and the 1 s transition. All comparison videos include full FP64; panel
+times are identical for hydro/TGV and within 2.56 ms for Marrone. Frozen oracle
+and historical paused FP64 context remain intact. Detailed results, run costs
+and evidence paths: [surface diagnosis](ACSPH_REFACTOR_PLAN.md).
+
+Next: full supported fluid-row and combination checks for the repaired cone,
+then combined-candidate FP64 qualification. RC-05 periodic wrapping remains a
+separate repair. Future comparisons include full-FP64 controls; tightening to
+−8 remains a separate experiment.
+
 ### Review of stage-ablation videos — 10 November
 
 The all-FP32 Marrone final frame has a real floor-pressure concentration: at

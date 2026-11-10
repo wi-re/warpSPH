@@ -22,6 +22,7 @@ _CELL_TENSORS=('cellPositions',)
 _CELL_SCALARS=('cells','cellOrigin','nx','ny','stableDistance')
 _CLOSURES=_spec('_closures',_CELL_TENSORS+('velocities','pressures','priorLambda','priorEdges','bodyForce'),_CELL_SCALARS)
 _MOMENTS=_spec('_moments',_CELL_TENSORS+('pressures',),_CELL_SCALARS)
+_MOMENT_DIAGNOSTICS=_spec('_moment_diagnostics',_CELL_TENSORS+('pressures',),_CELL_SCALARS+('compensatedNormal',))
 _RESIDUAL=_spec('_residual',_CELL_TENSORS+('velocities','pressures','wallNormal','wallAverage','fluidDiv','velocityLap','pressureGrad','pressureLap','edges','frozenSwitch'),_CELL_SCALARS+('freezeSwitch',))
 _FIELDS=_spec('_surface_fields')
 _CONE=_spec('_surface_cone',('lambdas','normals'))
@@ -47,9 +48,37 @@ def closures(state,config,adjacency,prior_lambda,prior_edges,body_force,*,comput
         priorEdges=prior_edges,bodyForce=body_force,**cell_arguments(state,**cell_args))
 
 
-def moments(state,config,adjacency,*,compute_precision='source',**cell_args):
-    return launch_operator(_MOMENTS,context(state,config,adjacency),compute_precision=compute_precision,pressures=state.pressures,
-        **cell_arguments(state,**cell_args))
+def moments(state,config,adjacency,*,compute_precision='source',promote_channels='all',normal_sum='source',**cell_args):
+    """Select diagnostic output channels without promoting persistent state.
+
+    Partial promotion evaluates both arithmetics on the same candidate CSR;
+    only the named outputs feed the solver. Normal-sum compensation changes
+    no moment matrix, pressure reconstruction, threshold or physical formula.
+    """
+    if promote_channels not in ('all','surface','pressure'):
+        raise ValueError('Unknown promoted moment channels')
+    if normal_sum not in ('source','compensated'):
+        raise ValueError('Unknown normal sum')
+    if promote_channels!='all' and compute_precision!='float64':
+        raise ValueError('Partial moment promotion requires float64 arithmetic')
+    if normal_sum!='source' and (compute_precision!='source' or promote_channels!='all'):
+        raise ValueError('Normal compensation is a separate source-precision diagnostic')
+    def evaluate(precision):
+        spec=_MOMENTS if normal_sum=='source' else _MOMENT_DIAGNOSTICS
+        extra={} if normal_sum=='source' else {'compensatedNormal':True}
+        return launch_operator(spec,context(state,config,adjacency),compute_precision=precision,
+            pressures=state.pressures,**extra,**cell_arguments(state,**cell_args))[:4]
+    promoted=evaluate(compute_precision)
+    if promote_channels=='all':return promoted
+    original=evaluate('source')
+    return (promoted[:2]+original[2:]) if promote_channels=='surface' else (original[:2]+promoted[2:])
+
+
+def moment_diagnostics(state,config,adjacency,*,compute_precision='source',normal_sum='source',**cell_args):
+    """Return ordinary fields followed by raw normal, matrix rows and raw grad."""
+    if normal_sum not in ('source','compensated'):raise ValueError('Unknown normal sum')
+    return launch_operator(_MOMENT_DIAGNOSTICS,context(state,config,adjacency),compute_precision=compute_precision,
+        pressures=state.pressures,compensatedNormal=normal_sum=='compensated',**cell_arguments(state,**cell_args))
 
 
 def raw_surface(state,config,adjacency,lambdas,normals,*,compute_precision='source'):

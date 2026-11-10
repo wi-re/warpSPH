@@ -10,8 +10,8 @@ from ....native import backend
 from ....native._build import build
 
 _MODES={'_closures':0,'_moments':1,'_residual':2,'_kernel':3,'_surface_fields':4,'_surface_cone':5,'_surface_vicinity':6,
-        '_surface_cone_source_arithmetic':7}
-_SHAPES=((0,2,2,0,2),(0,2,2,0),(0,2,2,2,2,2,0,0,0,0),(2,2,0,2,0,2,2,0),(0,2),(0,),(0,),(0,))
+        '_surface_cone_source_arithmetic':7,'_moment_diagnostics':8}
+_SHAPES=((0,2,2,0,2),(0,2,2,0),(0,2,2,2,2,2,0,0,0,0),(2,2,0,2,0,2,2,0),(0,2),(0,),(0,),(0,),(0,2,2,0,2,2,2,2))
 
 def _launch(ctx,e,mode,compute_precision='source'):
     q=ctx.query;r=q if ctx.reference is None else ctx.reference
@@ -35,6 +35,7 @@ def _launch(ctx,e,mode,compute_precision='source'):
            bool(e.get('normalizedAngles',False)),bool(e.get('projectionClamp',False)),
            bool(e.get('cohesionAngles',False)),bool(e.get('cohesionTerm',True)),
            bool(e.get('regularizationTerm',True)),bool(e.get('adjustedLimiter',False))]
+    if mode==8:flags.append(bool(e.get('compensatedNormal',False)))
     if compute_precision=='float64':
         # Promote only after topology preparation: retain the original CSR,
         # row order and integer fields. No particle/domain object is mutated.

@@ -45,7 +45,10 @@ def test_policyContainsNoRuntimeScratch():
     assert pickle.loads(pickle.dumps(sampled))==sampled
     with pytest.raises(ValueError,match='convergence sample'):
         replace(policy,convergence_sample='unknown')
-    assert set(vars(policy))=={'output','coverage','compact','pressure_trim','cone_angles','projection_clamp','point_implicit','remap_count','shift_count','cohesion_angles','shift_history','cell_membership','shift_cache','capture_coverage_failure','allow_periodic','position_bdf','position_update','position_form','remap_velocity','remap_pressure','shift_cohesion','shift_regularization','pressure_balance','geometry_rounding','field_rounding','shift_limiter','pair_distance','convergence_sample'}
+    assert policy.native_precision_stage==policy.native_normal_sum=='source'
+    with pytest.raises(ValueError,match='tested separately'):
+        replace(policy,native_precision_stage='cone',native_normal_sum='compensated')
+    assert set(vars(policy))=={'output','coverage','compact','pressure_trim','cone_angles','projection_clamp','point_implicit','remap_count','shift_count','cohesion_angles','shift_history','cell_membership','shift_cache','capture_coverage_failure','allow_periodic','position_bdf','position_update','position_form','remap_velocity','remap_pressure','shift_cohesion','shift_regularization','pressure_balance','geometry_rounding','field_rounding','shift_limiter','pair_distance','convergence_sample','native_precision_stage','native_normal_sum'}
 
 
 def test_frozenConeCoordinatesAreRequired():
