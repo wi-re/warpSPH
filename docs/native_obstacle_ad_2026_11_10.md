@@ -39,3 +39,7 @@ No maintained package source, compiled arithmetic, defaults or tolerances change
 CPU FP64 nx40H40 passes: loss/weighted gradient errors1.12e-16/2.48e-16, exact accepted fields, independent full-field difference best5.15e-9 and loss difference1.86e-9 relative. CPU FP32 same selection gives1.20e-7/3.32e-7 product errors and exact fields. CUDA FP32 nx60H800 (900fluid/5782total,t=.2692366379797) gives8.14e-6 loss-gradient and1.81e-7 weighted error, exact residuals/all17 fields. First single-sample reverse/JVP totals88.826/29.245s, extra Torch allocations2,819,097,088/83,582,464bytes.
 
 CUDA FP64 JVP recovery completes11 derivative evaluations/10accepted updates in238.14s excluding case/target setup; best x=-.32000000001761125,loss8.44966772348e-21,declared1e-16 target met. Matched reverse, long FP32 conditioning, early-time control and larger capacity runs remain active.
+
+## Matched FP64 recovery
+
+Both CUDA FP64 optimizers reach the declared1e-16 loss target after11 derivative evaluations and10accepted updates. JVP best x=-.32000000001761125,loss8.44966772348e-21; reverse x=-.3200000000176118,loss8.45089255716e-21. Maximum paired pose difference6.66e-16m and loss difference4.57e-19; all initial and target Tensor arrays match exactly. JVP/reverse optimization loops take238.14/597.16s, including identical line-search procedure, excluding initial case/target generation and final best verification. These are sequential observed timings; repeated matched-state benchmarks remain pending.
