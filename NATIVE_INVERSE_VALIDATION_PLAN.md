@@ -102,3 +102,5 @@ Library code/defaults/tolerances and Focus unchanged. I4/I5 physical blocker and
 fixed-placement-before-motion order remain; no merge/push or old finalizer rerun.
 
 I7 entry (10 November2026): user requests the analogous obstacle task with scaling. Start with a known stationary horizontal pose recovery, allowing optimizer/gradient and memory scaling validation without claiming the unresolved modeled dissipation score is a physical design optimum. Compare identical objectives/updates and independent differences; carry exact checkpoint/search state and retain energy/stability diagnostics. Motion remains after fixed placement.
+
+I7 second checkpoint: CPU/CUDA FP32/FP64 products and exact17-field checkpoint replay pass. Independent FP64 residual differences converge (CPU best5.15e-9; CUDA8.05e-8). CUDA FP32 nx60H800 loss-gradient error8.14e-6, weighted1.81e-7. FP64 JVP recovery reaches strict1e-16 target at x=-.32000000001761125 (loss8.45e-21). Reverse and capacity runs remain active. Long-window initial gradient points away from truth despite product agreement; retain that attempt and add an early-time recovery control.

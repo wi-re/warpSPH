@@ -2,7 +2,7 @@
 
 Active follow-up I7 (10November2026): delta-SPH fixed-obstacle JVP/reverse optimization and particle/horizon scaling. Register under existing inverse plan; controlled pose recovery first, physical maximum dissipation remains blocked by the budget defect. New evidence only; no old receipt/finalizer changes.
 
-I7 first qualified increment: CUDA FP64 nx40/H200 matches all17 checkpoint fields bitwise; loss and weighted JVP/VJP agree to3e-15; fine independent field differences converge below1e-7. See docs/native_obstacle_ad_2026_11_10.md. Research4e05de5 freezes r2/r3 and queues. r1 failed the reentrant checkpoint autograd.grad API; failed outputs preserved; r2 uses backward(). CPU checks, matched optimization and larger capacity ladder remain running/pending.
+I7 first qualified increment: CUDA FP64 nx40/H200 matches all17 checkpoint fields bitwise; loss and weighted JVP/VJP agree to3e-15; fine independent field differences converge below1e-7. See docs/native_obstacle_ad_2026_11_10.md. Research4e05de5 freezes r2/r3 and queues. r1 failed the reentrant checkpoint autograd.grad API; failed outputs preserved; r2 uses backward(). CPU checks now pass. CUDA FP32 nx60H800 gradient error8.14e-6, weighted1.81e-7, all17 fields exact. FP64 JVP recovery reaches loss8.45e-21 at x=-.32000000001761125 after11 derivative evaluations. Reverse, full-window FP32 attempts, early-time controls, capacity, repeated timing and media remain pending/running. Queues wait on the GPU lock; inspect logs before restarting. Sources frozen in researchc2f3622; no package changes.
 
 Latest completed closeout:10November2026. Read PLANS.md,NATIVE_INVERSE_VALIDATION_PLAN.md,
 [practical report](docs/native_inverse_validation_2026_11_10.md) and the new

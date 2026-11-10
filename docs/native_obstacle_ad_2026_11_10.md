@@ -33,3 +33,9 @@ Research repository: `/home/lu26029/dev/warpSPHDevelopment/core/research/native-
 The driver accepts --nx, --steps, --precision, --device, --checkpoint, --action check/scale/optimize/benchmark/record, --method jvp/reverse/primal and a new --output directory. GPU queues use `/tmp/warpsph-gpu-coordination/gpu.lock`, inspect occupancy and execute sequentially. Repeated short optimization/difference evaluations omit individual videos; representative trajectories use Vispy/native viewer and receive media QA. All development evidence stays outside maintained checkouts.
 
 No maintained package source, compiled arithmetic, defaults or tolerances changed. The pinned qualified CPU/CUDA frontend/Core libraries are reused with explicit hashes; no fresh C++ build is claimed. Separate source import-free, launch-free and installed-without-Warp owner gates remain inherited unchanged-source evidence. Original port, AD and gamma receipts/finalizers are not modified or rerun.
+
+## Second checkpoint
+
+CPU FP64 nx40H40 passes: loss/weighted gradient errors1.12e-16/2.48e-16, exact accepted fields, independent full-field difference best5.15e-9 and loss difference1.86e-9 relative. CPU FP32 same selection gives1.20e-7/3.32e-7 product errors and exact fields. CUDA FP32 nx60H800 (900fluid/5782total,t=.2692366379797) gives8.14e-6 loss-gradient and1.81e-7 weighted error, exact residuals/all17 fields. First single-sample reverse/JVP totals88.826/29.245s, extra Torch allocations2,819,097,088/83,582,464bytes.
+
+CUDA FP64 JVP recovery completes11 derivative evaluations/10accepted updates in238.14s excluding case/target setup; best x=-.32000000001761125,loss8.44966772348e-21,declared1e-16 target met. Matched reverse, long FP32 conditioning, early-time control and larger capacity runs remain active.
