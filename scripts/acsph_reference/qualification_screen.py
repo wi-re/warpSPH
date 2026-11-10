@@ -2,6 +2,20 @@
 from bisect import bisect_left
 import hashlib
 import json
+from pathlib import Path
+
+
+def record_first_observation(out, step, time, detail, checkpoint):
+    """Retain the first warning even when its configured action is to continue."""
+    path=Path(out)/'first-screen-observation.json'
+    if path.exists() or not detail['flags']:
+        return False
+    checkpoint()
+    pending=path.with_suffix('.pending')
+    pending.write_text(json.dumps(dict(step=step,t=time,pairing=detail,
+        reason='First paired warning; complete state retained, not a blow-up verdict'),indent=2)+'\n')
+    pending.replace(path)
+    return True
 
 
 class QualificationScreen:

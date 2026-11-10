@@ -9,13 +9,40 @@ from pathlib import Path
 from dataclasses import fields, replace
 import argparse, hashlib, json, math, os, sys, time
 
-def main():
+
+def validate_restart_execution(saved, backend, position_form, pair_distance):
+    """A saved trajectory cannot silently switch arithmetic or representation."""
+    if saved is None:
+        return
+    if saved.get('executionBackend','warp') != backend:
+        raise ValueError('Restart execution backend differs; use fresh ICs for a native/Warp comparison')
+    controls=saved.get('experiments',{})
+    for key,value,default in [('positionForm',position_form,'absolute'),
+                              ('pairDistance',pair_distance,'source')]:
+        if controls.get(key,default)!=value:
+            raise ValueError('Restart changes '+key+'; use fresh ICs for this experiment')
+
+def main(*, accepted_observer=None):
+    """Run the declared policy; an optional read-only observer sees accepted steps.
+
+    The observer runs after controller/guard recording and checkpoint handling.
+    It must not modify state, histories, the clock or numerical configuration.
+    """
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--runtime',type=Path,required=True)
     ap.add_argument('--reference',type=Path,required=True)
     ap.add_argument('--precision',choices=('float32','float64'),default='float32',
         help='Fresh original ICs use this precision; checkpoint promotion is rejected')
+    ap.add_argument('--backend',choices=('warp','native'),default='warp',
+        help='Explicit host/operator/neighbor backend; default preserves historical controls')
+    ap.add_argument('--source-root',type=Path,
+        help='Frozen common source root when dependency checkouts are siblings of --runtime')
+    ap.add_argument('--position-form',choices=('absolute','incremental'),
+        help='Fresh-IC position arithmetic experiment; inherit a complete restart choice')
+    ap.add_argument('--pair-distance',choices=('source','stable-periodic'),
+        help='Explicit pair displacement arithmetic; inherit a complete restart choice')
     ap.add_argument('--out',type=Path,required=True)
+    ap.add_argument('--label',help='Explicit local viewer label for a control or candidate')
     limit=ap.add_mutually_exclusive_group()
     limit.add_argument('--steps',type=int,help='Absolute accepted-step limit; defaults to 30')
     limit.add_argument('--t-limit',type=float,help='Physical end time; adaptive runs only')
@@ -65,23 +92,26 @@ def main():
     if args.cpu_profile:os.environ['WARPSPHCORE_PROFILING']='1'
     runtime=args.runtime.resolve();out=args.out.resolve()
     sys.path[:0]=[str(runtime/'src'),str(runtime/'scripts/acsph_reference')]
-    for k in ['WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS']:os.environ[k]='warp'
+    for k in ['WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS']:os.environ[k]=args.backend
     for k,v in dict(VISPY_APP='egl',PYOPENGL_PLATFORM='egl',MPLCONFIGDIR='/tmp/acsph-performance-mpl').items():os.environ.setdefault(k,v)
     from warpSPHBootstrap import bootstrap
-    bootstrap(precision=args.precision)
+    bootstrap(precision=args.precision,initWarp=args.backend=='warp')
     import torch
     import warpSPH.runner as runner
-    from diagnostic_state import map_tensors
+    from diagnostic_state import map_tensors,load_checkpoint
     from warpSPH.modules.artificialCompressible.referenceExecution import ExecutionOptions
     import compare_lobovsky
     from timestep_diagnostics import compare_recorded_timestep, source_timestep_estimate
     from live_run import run_published
     torch.set_num_threads(4)
-    restored=torch.load(args.checkpoint,map_location='cpu',weights_only=False) if args.checkpoint else None
+    restored=load_checkpoint(args.checkpoint,map_location='cpu') if args.checkpoint else None
     if restored is not None and restored.get('schema')!='reference-motion-1':raise ValueError('Complete reference-motion-1 checkpoint required')
     if restored is not None and restored['system']['state'].positions.dtype!=getattr(torch,args.precision):
         raise ValueError('Checkpoint precision differs; a clean precision check requires original ICs or a same-precision checkpoint')
     saved_experiments=restored.get('experiments',{'pressureTrim':'source'}) if restored else {'pressureTrim':'source'}
+    position_form=args.position_form or saved_experiments.get('positionForm','absolute')
+    pair_distance=args.pair_distance or saved_experiments.get('pairDistance','source')
+    validate_restart_execution(restored,args.backend,position_form,pair_distance)
     pressure_trim=args.pressure_trim or saved_experiments['pressureTrim']
     cone_angles=args.cone_angles or saved_experiments.get('coneAngles','source')
     projection_clamp=args.projection_clamp or saved_experiments.get('projectionClamp','source')
@@ -94,7 +124,7 @@ def main():
     cohesion_angles=args.cohesion_angles or saved_experiments.get('cohesionAngles','source')
     remap_count=args.remap_count or saved_experiments.get('remapCount','source')
     shift_count=args.shift_count or saved_experiments.get('shiftCount','source')
-    experiments=dict(shiftCache=shift_cache,cellMembership=cell_membership,shiftHistory=shift_history,cohesionAngles=cohesion_angles,pressureTrim=pressure_trim,coneAngles=cone_angles,projectionClamp=projection_clamp,pointImplicit=point_implicit,remapCount=remap_count,shiftCount=shift_count)
+    experiments=dict(shiftCache=shift_cache,cellMembership=cell_membership,shiftHistory=shift_history,cohesionAngles=cohesion_angles,pressureTrim=pressure_trim,coneAngles=cone_angles,projectionClamp=projection_clamp,pointImplicit=point_implicit,remapCount=remap_count,shiftCount=shift_count,positionForm=position_form,pairDistance=pair_distance)
     clocks=json.loads((args.reference/'result.json').read_text())['steps']
     controls=[float(line.split('#')[0]) for line in (args.reference/'input_values.dat').read_text().splitlines()]
     h=.00075*controls[10]
@@ -111,22 +141,24 @@ def main():
         if restored and float(restored['system']['t'])!=expected:ap.error('Replay requires a checkpoint on the reference clock; use adaptive for an adaptive checkpoint')
     fixture_steps=min(args.steps or len(clocks),len(clocks))
     if args.first_entry is not None and restored is None:ap.error('--first-entry requires --checkpoint')
-    first_entry=torch.load(args.first_entry,map_location='cpu',weights_only=False) if args.first_entry else None
-    from qualification_screen import QualificationScreen
+    first_entry=load_checkpoint(args.first_entry,map_location='cpu') if args.first_entry else None
+    from qualification_screen import QualificationScreen,record_first_observation
     screen=QualificationScreen(args.screen_control) if args.screen_control else None
     rows=[];started=time.perf_counter()
     # Verify the frozen Python source set, then record imported codebase paths.
     import warpSPH,warpSPHCore,warpSPHIntegrators,warpSPHPlotting
     imports={m.__name__:str(Path(m.__file__).resolve()) for m in [warpSPH,warpSPHCore,warpSPHIntegrators,warpSPHPlotting]}
-    assert all(Path(path).is_relative_to(runtime) for path in imports.values()),imports
-    source_manifest={str(f.relative_to(runtime)):hashlib.sha256(f.read_bytes()).hexdigest() for f in runtime.rglob('*.py')}
-    expected_manifest=runtime/'SOURCE_MANIFEST.json'
+    source_root=args.source_root.resolve() if args.source_root else runtime
+    assert all(Path(path).is_relative_to(source_root) for path in imports.values()),imports
+    source_manifest={str(f.relative_to(source_root)):hashlib.sha256(f.read_bytes()).hexdigest() for f in source_root.rglob('*.py')}
+    expected_manifest=source_root/'SOURCE_MANIFEST.json'
     if expected_manifest.exists():assert json.loads(expected_manifest.read_text())==source_manifest,'Frozen runtime source manifest differs'
     receipt=dict(traceEnergy=args.trace_energy,cpuProfile=args.cpu_profile,captureCoverageFailure=args.capture_coverage_failure,runtime=str(runtime),pythonSources=source_manifest,imports=imports,compact=args.compact,precision=args.precision,epsilonV=-5.5,pressureGate=-4.5,clockPolicy=args.clock_policy,clockParameters=clock_parameters,requestedSteps=args.steps,requestedTime=args.t_limit,experiments=experiments,parentExperiments=saved_experiments)
+    receipt.update(executionBackend=args.backend,sourceRoot=str(source_root))
     if screen:receipt['screening']=dict(sources=screen.sources,envelope='maximum over adjacent bracketing control times; no step-index matching',peak='max(1.30*control, control+0.05 m/s)',iterations='max(2*control, control+10); new caps')
     if screen:receipt['screening']['peakAction']=args.peak_screen
     if screen:receipt['screening']['iterationAction']=args.iteration_screen
-    options=ExecutionOptions(out,capture_coverage_failure=args.capture_coverage_failure,shift_cache=shift_cache,cell_membership=cell_membership,shift_history=shift_history,cohesion_angles=cohesion_angles,compact=args.compact,pressure_trim=pressure_trim,cone_angles=cone_angles,projection_clamp=projection_clamp,point_implicit=point_implicit,remap_count=remap_count,shift_count=shift_count)
+    options=ExecutionOptions(out,capture_coverage_failure=args.capture_coverage_failure,shift_cache=shift_cache,cell_membership=cell_membership,shift_history=shift_history,cohesion_angles=cohesion_angles,compact=args.compact,pressure_trim=pressure_trim,cone_angles=cone_angles,projection_clamp=projection_clamp,point_implicit=point_implicit,remap_count=remap_count,shift_count=shift_count,position_form=position_form,pair_distance=pair_distance)
     def trace_particle(phase,step,state,scheme,x=None,v=None,p=None,**extra):
         if args.track_uid is None:return
         matches=(state.UIDs==args.track_uid).nonzero().reshape(-1)
@@ -152,6 +184,7 @@ def main():
         with (out/'phase-energy.jsonl').open('a') as log:
             log.write(json.dumps(dict(step=step,phase=phase,kineticEnergy=values[0],potentialEnergy=values[1],mechanicalEnergy=sum(values)))+'\n')
     class RecordedExecution:
+        def __getattr__(self,name):return getattr(options,name)
         @property
         def shift_cache(self):return options.shift_cache
         @property
@@ -194,7 +227,7 @@ def main():
             return result
     execution=RecordedExecution()
     def checkpoint(ctx,system,step):
-        data=dict(schema='reference-motion-1',step=step,experiments=experiments,
+        data=dict(schema='reference-motion-1',step=step,experiments=experiments,executionBackend=args.backend,
             clock=dict(policy=args.clock_policy,parameters=clock_parameters,nextDt=float(ctx.config.dt),
                 sample='accepted-post-remap' if args.clock_policy=='adaptive' else 'recorded-reference'),
             system={name:getattr(system,name) for name in ('state','adjacency','domain','t',
@@ -208,7 +241,7 @@ def main():
     def transform(case):
         old_config=case.configureScheme;old_init=case.initialConditions;old_accept=case.acceptedStep;old_dt=case.timestep
         def configure(ctx):
-            old_config(ctx);ctx.config.compute.neighborBackend='warp'
+            old_config(ctx);ctx.config.compute.neighborBackend=args.backend
             ctx.schemeConfig._dyngpusphExecution=execution
             ctx.config.adaptiveDt=args.clock_policy=='adaptive'
             (out/'runtime-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
@@ -281,6 +314,8 @@ def main():
                 state=system.state;fluid=state.kinds==0
                 velocity=state.velocities[fluid];pressure=state.pressures[fluid]
                 paired=screen.check(float(system.t),float(velocity.norm(dim=-1).max()),diag['iterations'],diag['exitReason'])
+                record_first_observation(out,step,float(system.t),paired,
+                    lambda:checkpoint(ctx,system,step))
                 if args.peak_screen=='record' and 'paired peak speed' in paired['flags']:
                     with (out/'peak-observations.jsonl').open('a') as log:
                         log.write(json.dumps(dict(step=step,t=float(system.t),pairing=paired))+'\n')
@@ -290,7 +325,8 @@ def main():
                         log.write(json.dumps(dict(step=step,t=float(system.t),pairing=paired))+'\n')
                     paired['flags'].remove('iteration increase')
                 if paired['flags']:
-                    checkpoint(ctx,system,step)
+                    if not (out/f'checkpoint-{step:06d}.pt').exists():
+                        checkpoint(ctx,system,step)
                     x=state.positions[fluid].double();v=velocity.double();mass=state.masses[fluid].double()
                     penetration=torch.maximum(-x,x-x.new_tensor([1.61,1.4])).clamp_min(0).max(dim=-1).values
                     flag=dict(outcome='significant deviation',reason=', '.join(paired['flags']),step=step,t=float(system.t),
@@ -312,6 +348,7 @@ def main():
             reached_time=args.clock_policy=='adaptive' and float(system.t)>=target_time
             if step in {*args.checkpoint_steps,args.steps} or reached_time or (out/'stop-at-boundary').exists():checkpoint(ctx,system,step)
             if (out/'stop-at-boundary').exists() or args.steps is not None and step>=args.steps:ctx.spec.tLimit=float(system.t)
+            if accepted_observer is not None:accepted_observer(ctx,system,step)
         return replace(case,configureScheme=configure,initialConditions=initialize,acceptedStep=accepted,timestep=timestep)
     def run(case,**kw):
         # The fixture builds exact geometry; its historical clock does not set
@@ -319,7 +356,7 @@ def main():
         kw.update(nSteps=None,resumeStepOffset=offset,
             tLimit=target_time if args.clock_policy=='adaptive' else sum(c['dt'] for c in clocks[:args.steps]))
         def published():
-            return run_published(runner.run,case,name='Matched explicit '+('FP32' if args.precision=='float32' else 'FP64')+' '+args.clock_policy+' '+('compact' if args.compact else 'control'),out=out,**kw)
+            return run_published(runner.run,case,name=args.label or ('Matched explicit '+args.backend+' '+('FP32' if args.precision=='float32' else 'FP64')+' '+args.clock_policy+' '+('compact' if args.compact else 'control')),out=out,**kw)
         if not args.cpu_profile:return published()
         with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU],
                 record_shapes=True,profile_memory=True) as profile:
@@ -335,7 +372,7 @@ def main():
         return result
     argv=['--reference',str(args.reference.resolve()),'--out',str(out),'--steps',str(fixture_steps),
         '--precision',args.precision,'--long-run','--solver-model','dyngpusph-static-2d',
-        '--position-form','absolute','--wall-bounce-ramp','.5','--ghost-spacing','volume',
+        '--position-form','increment' if position_form=='incremental' else 'absolute','--wall-bounce-ramp','.5','--ghost-spacing','volume',
         '--epsilon-v','-5.5','--plot-interval','10']
     error=None
     try:

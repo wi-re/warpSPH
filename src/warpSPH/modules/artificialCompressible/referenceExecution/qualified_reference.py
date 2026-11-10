@@ -58,7 +58,7 @@ class SolveWorkspace:
         return cls(physical.index_select(0,fluid_positions))
 
 class QualifiedReference:
-    def __init__(self, output, coverage=CoverageControl(), *, capture_coverage_failure=False, compact=False, pressure_trim="source", cone_angles="source", point_implicit="source", shift_history="source", cell_membership="source", position_bdf="source", position_update="source", position_form="absolute", pressure_balance="source", geometry_rounding="source", field_rounding="source", capture_first_iteration=False,pair_distance="source",capture_last_iteration=False,capture_iteration_states=False,capture_stage_zero=False,convergence_sample="last-stage",native_precision_stage="source",native_normal_sum="source"):
+    def __init__(self, output, coverage=CoverageControl(), *, capture_coverage_failure=False, compact=False, pressure_trim="source", cone_angles="source", point_implicit="source", shift_history="source", cell_membership="source", position_bdf="source", position_update="source", position_form="absolute", pressure_balance="source", geometry_rounding="source", field_rounding="source", capture_first_iteration=False,pair_distance="source",capture_last_iteration=False,capture_iteration_states=False,capture_stage_zero=False,convergence_sample="last-stage",native_precision_stage="source",native_normal_sum="source",acoustic_damping=True,stage_observer=None):
         if pair_distance not in ('source','stable-periodic'):raise ValueError('Unknown pair-distance arithmetic')
         if native_precision_stage not in ("source","closures","surface","residual","shift","moments","reconstruction","cone"):
             raise ValueError("Unknown native precision stage")
@@ -67,6 +67,12 @@ class QualifiedReference:
         if native_normal_sum not in ("source","compensated"):raise ValueError("Unknown native normal sum")
         if native_normal_sum!="source" and (BACKEND!="native" or native_precision_stage!="source"):
             raise ValueError("Normal compensation requires source-precision native execution")
+        if type(acoustic_damping) is not bool:
+            raise ValueError("Acoustic damping must be an explicit boolean")
+        # D2: inherited dynGPUSPH momentum addition, absent from final paper
+        # Eq. 25. Default-on preserves the qualified source arithmetic.
+        self.acoustic_damping=acoustic_damping
+        self.stage_observer=stage_observer
         self.native_normal_sum=native_normal_sum
         self.native_precision_stage=native_precision_stage
         self.stable_distance=pair_distance=='stable-periodic'
@@ -114,6 +120,8 @@ class QualifiedReference:
         from ....native import backend
         if backend()=='native' and self.pressure_balance!='source':
             raise NotImplementedError('Native ACSPH pressure-rounding diagnostics are not implemented')
+        if self.stage_observer is not None and getattr(problem.schemeConfig,'cudaGraph',False):
+            raise ValueError('Read-only stage observation requires eager diagnostic execution')
         if problem.positionOrigin is not None:
             raise ValueError('Reference entry must carry physical world coordinates')
         if bool(problem.schemeConfig.acParams.incrementalPositions)!=(self.position_form=='incremental'):
@@ -240,6 +248,8 @@ class QualifiedReference:
             # Keep explicit frozen cells for the separate cone classification.
             pair_membership_positions=None if preselected_native else membership_positions
             # Native closes walls before refreshing stage-zero lambda/raw flags.
+            if self.stage_observer is not None:
+                closure_lambda,closure_edges=lam,edges
             closed,wall_normal,average,divF,lapV=ops.closures(view,problem.config,stage_adjacency,
                 lam,edges,problem.bodyForce,cell_positions=pair_membership_positions,stable_distance=self.stable_distance,**precision("closures"))
             if self.field_rounding in ('pressure32','fields32'):closed=closed.float().double()
@@ -256,20 +266,31 @@ class QualifiedReference:
             if s==0:
                 frozen_diffusion=(.1*view.supports/2*beta)*terms[7]*diffusionTaper(lam)
             rP=-beta.square()*view.densities*terms[0]+frozen_diffusion
+            acoustic=(beta*view.supports/2)[:,None]*terms[3] if self.acoustic_damping else torch.zeros_like(vs)
             if self.pressure_balance=='source':
-                rV=terms[1]+problem.nu[:,None]*terms[2]+problem.bodyForce+(
-                    beta*view.supports/2)[:,None]*terms[3]+ops.momentum_jst(view,terms,lapV,beta)
+                rV=terms[1]+problem.nu[:,None]*terms[2]+problem.bodyForce+acoustic+ops.momentum_jst(view,terms,lapV,beta)
             else:
                 from .precision import pressure_balance
                 balanced=pressure_balance(view,problem.config,stage_adjacency,problem.bodyForce,
                     self.pressure_balance,cell_positions=membership_positions,stable_distance=self.stable_distance)
-                rV=balanced+problem.nu[:,None]*terms[2]+(
-                    beta*view.supports/2)[:,None]*terms[3]+ops.momentum_jst(view,terms,lapV,beta)
+                rV=balanced+problem.nu[:,None]*terms[2]+acoustic+ops.momentum_jst(view,terms,lapV,beta)
             vposition=bounceVelocities(problem.bounce,coords,vs)
             kx=torch.where(problem.fluidRows,vposition-dx_bdf,0.)
             kv=torch.where(problem.fluidRows,rV-dv_bdf,0.)
             kp=torch.where(problem.fluid,rP,0.)
             if s==0 and self.capture_stage_zero:self.stage_zero=(kx,kv,kp)
+            if self.stage_observer is not None:
+                # Read-only diagnostics own their copies. Never run host observers
+                # during graph capture; ordinary execution has no observer.
+                self.stage_observer(problem=problem,stage=s,positions=coords,
+                    velocities=vs,input_pressures=ps,closed_pressures=closed,
+                    closure_lambda=closure_lambda,closure_edges=closure_edges,
+                    lambdas=lam,normals=norm,edges=edges,
+                    wall_normals=wall_normal,wall_average=average,
+                    fluid_divergence=divF,velocity_laplacian=lapV,
+                    pressure_gradient=pressure_grad,pressure_laplacian=pressure_lap,
+                    terms=terms,beta=beta,frozen_diffusion=frozen_diffusion,
+                    slopes=(kx,kv,kp),adjacency=stage_adjacency)
             slopes[0].append(kx);slopes[1].append(kv);slopes[2].append(kp)
         xN,vN,pN=x,v,p
         for s in range(stages):

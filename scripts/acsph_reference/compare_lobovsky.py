@@ -277,8 +277,10 @@ def main(argv=None, *, case_transform=None, run_callable=None):
         nSteps=args.steps,tLimit=sum(dt),dt=dt[0],minDt=controls[7],maxDt=controls[8],
         plot=True,video=True,plotBackend='vispy',plotInterval=args.plot_interval,show=False,exportRoot=str(args.out/'recording'),
         cudaGraph=not args.eager,progress=True,quiet=False,store=False,velocityAlarmPlotInterval=1,velocityAlarmStopRatio=100/(2*9.81*.3)**.5,stallProgress=1e-3)
-    if result.ctx.scratch.get('last_snapshot_step') != result.nSteps:
-        snapshot(result.ctx,result.state,result.nSteps)
+    # nSteps counts this invocation; completed includes any restored prefix.
+    completed=result.ctx.scratch.get('completed',result.nSteps)
+    if result.ctx.scratch.get('last_snapshot_step') != completed:
+        snapshot(result.ctx,result.state,completed)
     if args.long_run:write_json(args.out/'progress.json',rows)
     write_json(args.out/'result.json',{'reference':str(args.reference.resolve()),'solver_model':args.solver_model,'mode':args.coefficients,'history':args.history,'wall_diffusion':args.wall_diffusion,'acoustic_damper':args.acoustic_damper,'rk_treatment':args.rk_treatment,'wall_velocity':args.wall_velocity,'shifting':args.shifting,'trajectory':result.trajectory,
         'nSteps':result.nSteps,'wall_seconds':time.monotonic()-start,'reported_wall_seconds':result.wallTime,

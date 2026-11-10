@@ -10,6 +10,41 @@ from dataclasses import MISSING, fields, is_dataclass, replace
 from types import SimpleNamespace
 
 
+def load_checkpoint(path, *, map_location='cpu'):
+    """Read a complete checkpoint, including a losslessly archived ``.pt.zst``.
+
+    A logical .pt path also finds its .pt.zst archive when the raw file has
+    been removed after verification. Ordinary raw checkpoints need only Torch;
+    compressed checkpoints additionally require the optional zstd command.
+    """
+    from pathlib import Path
+    import io
+    import shutil
+    import subprocess
+    import torch
+    path=Path(path)
+    if not path.exists() and Path(str(path)+'.zst').exists():
+        path=Path(str(path)+'.zst')
+    if path.suffix!='.zst':
+        try:
+            return torch.load(path,map_location=map_location,weights_only=False)
+        except FileNotFoundError:
+            # An archiver may finish between the existence check and open.
+            archive=Path(str(path)+'.zst')
+            if not archive.exists():
+                raise
+            path=archive
+    executable=shutil.which('zstd')
+    if executable is None:
+        raise RuntimeError('Reading this archived checkpoint requires the optional zstd command')
+    try:
+        raw=subprocess.run([executable,'--decompress','--stdout','--quiet',str(path)],
+            check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).stdout
+    except subprocess.CalledProcessError as error:
+        raise ValueError('Cannot decode archived checkpoint '+str(path)) from error
+    return torch.load(io.BytesIO(raw),map_location=map_location,weights_only=False)
+
+
 def _saved_attributes(value):
     """Read additive dataclass defaults from checkpoints predating new slots.
 

@@ -66,15 +66,40 @@ class DiagnosticExecution:
         return result
 
 
-def wrap_histories(system, domain):
+def wrap_histories(system, domain, *, policy='source'):
     """Change periodic coordinate image consistently at an accepted boundary."""
     import torch
+    if policy not in ('source','compensated'):
+        raise ValueError('Unknown periodic wrap policy')
     x = system.state.positions
     span = domain.max-domain.min
     outside=domain.periodic & ((x<domain.min) | (x>=domain.max))
     wrapped = torch.where(outside, torch.remainder(x-domain.min,span)+domain.min,x)
     offset = wrapped-x
-    system.state.positions = wrapped
+    if policy=='compensated':
+        # Use a genuine box translation, rather than the rounded difference
+        # between the remainder-based image and x. Only single-image crossings
+        # are qualified: multiplying the span by arbitrary integers would need
+        # its own product-error accounting.
+        images=torch.round(offset/span)
+        if bool((images.abs()>1).any()):
+            raise ValueError('Compensated periodic wrap requires single-image crossings')
+        offset=images*span
+        def two_sum(a,b):
+            high=a+b
+            virtual_b=high-a
+            low=(a-(high-virtual_b))+(b-virtual_b)
+            return high,low
+        high,error=two_sum(x,offset)
+        low=getattr(system,'positionLow',None)
+        if low is None:
+            raise ValueError('Compensated periodic wrap requires incremental position history')
+        total_low=low+error
+        high,new_low=two_sum(high,total_low)
+        system.state.positions=torch.where(outside,high,x)
+        system.positionLow=torch.where(outside,new_low,low)
+    else:
+        system.state.positions = wrapped
     for name in ('positionsPrev','positionsPrev2'):
         value = getattr(system,name,None)
         if value is not None:
@@ -145,7 +170,7 @@ def validate_restart(saved, row, dtype):
     if saved.get('schema')!='reference-motion-1' or 'matrixRow' not in saved:
         raise ValueError('Complete matrix reference-motion-1 checkpoint required')
     source=saved['matrixRow']
-    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity','acsph_neighbor_backend','acsph_initial_fields'):
+    for key in ('case','scheme','boundary','precision','params','scheme_settings','acsph_variant','qualification_stop_policy','acsph_viscosity','acsph_neighbor_backend','acsph_initial_fields','acsph_wrap'):
         if source.get(key)!=row.get(key):raise ValueError(f'Restart changes {key}')
     clean=lambda spec:{k:v for k,v in spec.items() if k not in ('resumeStepOffset','nSteps')}
     if clean(source['spec'])!=clean(row['spec']):raise ValueError('Restart changes case specification')
@@ -226,8 +251,8 @@ def initialize(ctx, system, row, out):
         wallBounceRamp=float(p.wallBounceRamp),incrementalPositions=bool(p.incrementalPositions),diagnostic=row.get('acsph_diagnostic',{})),indent=2)+'\n')
     offset=0
     if row.get('acsph_restart'):
-        from acsph_reference.diagnostic_state import map_tensors,tensor_fingerprints
-        saved=torch.load(row['acsph_restart'],map_location='cpu',weights_only=False)
+        from acsph_reference.diagnostic_state import map_tensors,tensor_fingerprints,load_checkpoint
+        saved=load_checkpoint(row['acsph_restart'],map_location='cpu')
         validate_restart(saved,row,ctx.config.dtype)
         saved=map_tensors(saved,device=ctx.config.device)
         for name,value in saved['system'].items():setattr(system,name,value)
@@ -280,7 +305,7 @@ def checkpoint(ctx, system, step, row, out):
 def accepted(ctx, system, step, row, out):
     import torch
     if bool(ctx.config.domain.periodic.any()):
-        wrap_histories(system,ctx.config.domain)
+        wrap_histories(system,ctx.config.domain,policy=row.get('acsph_wrap','source'))
     shifted=hasattr(ctx.schemeConfig,'_dyngpusphShift')
     expected_shift=row.get('acsph_diagnostic',{}).get('shift_active',True)
     if shifted!=expected_shift:
@@ -298,6 +323,11 @@ def accepted(ctx, system, step, row, out):
         with (Path(out)/'phase-energy.jsonl').open('a') as handle:handle.write(json.dumps(phase)+'\n')
     with (Path(out)/'solver-history.jsonl').open('a') as handle:
         handle.write(json.dumps(d)+'\n')
+    ctx.scratch['acsphMatrixAcceptedStep']=step
+    ctx.scratch['acsphMatrixSystem']=system
+    if step>row['qualification_stop_policy']['startupSteps']:
+        count=ctx.scratch.get('acsphMatrixConsecutiveCaps',0)+1 if d['exitReason']=='iteration-cap' else 0
+        ctx.scratch['acsphMatrixConsecutiveCaps']=count
     control=row.get('acsph_peak_control')
     if control:
         from acsph_reference.qualification_screen import QualificationScreen
@@ -312,16 +342,14 @@ def accepted(ctx, system, step, row, out):
             detail['flags']=[]
         selected=detail['flags'] if row.get('acsph_screen_iterations') else [flag for flag in detail['flags'] if flag=='paired peak speed']
         if selected:
-            checkpoint(ctx,system,step,row,out)
-            first=Path(out)/'first-numerical-failure.json'
+            observe_only=row.get('acsph_screen_observe_only',False)
+            first=Path(out)/('first-paired-flag.json' if observe_only else 'first-numerical-failure.json')
             if not first.exists():
+                checkpoint(ctx,system,step,row,out)
                 first.write_text(json.dumps(dict(reason='Paired numerical screening flag; retain state for review, not proof of blow-up',step=step,t=float(system.t),**detail),indent=2)+'\n')
-            raise RuntimeError('ACSPH paired numerical screening flag: '+', '.join(selected))
-    ctx.scratch['acsphMatrixAcceptedStep']=step
-    ctx.scratch['acsphMatrixSystem']=system
+            if not observe_only:
+                raise RuntimeError('ACSPH paired numerical screening flag: '+', '.join(selected))
     if step>row['qualification_stop_policy']['startupSteps']:
-        count=ctx.scratch.get('acsphMatrixConsecutiveCaps',0)+1 if d['exitReason']=='iteration-cap' else 0
-        ctx.scratch['acsphMatrixConsecutiveCaps']=count
         if count>=row['qualification_stop_policy']['consecutivePostStartupCaps']:
             checkpoint(ctx,system,step,row,out)
             first=Path(out)/'first-numerical-failure.json'
