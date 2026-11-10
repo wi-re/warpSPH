@@ -11,7 +11,7 @@ from warpSPH.modules.iisph.adjoint import solveIISPHImplicit
 DEVICE=os.environ.get('WARPSPH_TEST_DEVICE','cpu');DTYPE=sph.get_torch_precision()
 
 
-def fixture():
+def fixture(linearSolver="gmres"):
     x=torch.tensor([[.12,.18],[.38,.24],[.71,.17],[.27,.66],[.79,.72]],device=DEVICE,dtype=DTYPE)
     n=len(x);t=torch.arange(n,device=DEVICE,dtype=DTYPE)
     values=(x,.88+.015*t,torch.zeros(2,device=DEVICE,dtype=DTYPE),torch.ones(2,device=DEVICE,dtype=DTYPE),.19+.013*t,1+.001*t.cos(),.03*(3*x).sin(),x.new_tensor(.1),x.new_tensor(1.),.002*(4*x).cos(),.001*(3*x).sin(),torch.cat((x.new_tensor([.003]),x.new_zeros(n-1))))
@@ -24,7 +24,7 @@ def fixture():
         state=sph.ParticleState(x,h,mass,torch.zeros(n,device=DEVICE,dtype=torch.int32),rho)
         if reference:return independent(v,free)
         tol=3e-5 if DTYPE==torch.float32 else 1e-10
-        result=solveIISPHImplicit(state,SimpleNamespace(kernel=sph.KernelFunctions.Wendland2,domain=domain),adj,vel,dt,rho0,freeIndices=free,prescribedPressure=prescribed,wallGradient=W,boundaryAcceleration=aW,options=AdjointOptions(rootAtol=tol,rootRtol=0,linearAtol=tol*.1,linearRtol=tol*.1,maxiter=24,restart=8))
+        result=solveIISPHImplicit(state,SimpleNamespace(kernel=sph.KernelFunctions.Wendland2,domain=domain),adj,vel,dt,rho0,freeIndices=free,prescribedPressure=prescribed,wallGradient=W,boundaryAcceleration=aW,options=AdjointOptions(rootAtol=tol,rootRtol=0,linearAtol=tol*.1,linearRtol=tol*.1,maxiter=24,restart=8),linearSolver=linearSolver)
         return result.normalizedPressure,result.acceleration,result.report
     return values,solve,adj
 
@@ -53,8 +53,9 @@ def gradient(out,v,seed):
     return tuple(torch.zeros_like(p) if g is None else g for p,g in zip(v,grads))
 
 
-def test_native_pressure_root_vjp_jvp_and_independent_direction(monkeypatch):
-    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,_=fixture()
+@pytest.mark.parametrize('linearSolver',['gmres','dense'])
+def test_native_pressure_root_vjp_jvp_and_independent_direction(monkeypatch,linearSolver):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,_=fixture(linearSolver)
     a,b=solve(v),solve(v,True);tol=2e-4 if DTYPE==torch.float32 else 2e-9
     for x,y in zip(a[:2],b[:2]):torch.testing.assert_close(x,y,atol=tol,rtol=tol)
     seed=tuple(torch.linspace(-.3,.7,x.numel(),device=DEVICE,dtype=DTYPE).reshape_as(x) for x in a[:2])
@@ -75,8 +76,9 @@ def test_native_pressure_root_vjp_jvp_and_independent_direction(monkeypatch):
         for t,p,m in zip(tangent,plus[:2],minus[:2]):torch.testing.assert_close(t,(p-m)/(2*eps),atol=2e-8,rtol=2e-6)
 
 
-def test_composed_pressure_steps_geometry_history_and_short_trajectory(monkeypatch):
-    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,_=fixture();tol=5e-4 if DTYPE==torch.float32 else 2e-8
+@pytest.mark.parametrize('linearSolver',['gmres','dense'])
+def test_composed_pressure_steps_geometry_history_and_short_trajectory(monkeypatch,linearSolver):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,_=fixture(linearSolver);tol=5e-4 if DTYPE==torch.float32 else 2e-8
     def trajectory(values,reference):
         fields=list(values)
         for _ in range(3):
@@ -98,8 +100,21 @@ def test_composed_pressure_steps_geometry_history_and_short_trajectory(monkeypat
     torch.testing.assert_close(sum((t*s).sum() for t,s in zip(tangent,seed)),sum((g*d).sum() for g,d in zip(gb,directions)),atol=tol,rtol=tol)
 
 
-def test_solve_topology_replacement_is_explicit(monkeypatch):
-    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,adj=fixture();result=solve(v)
+@pytest.mark.parametrize('linearSolver',['gmres','dense'])
+def test_solve_topology_replacement_is_explicit(monkeypatch,linearSolver):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native');v,solve,adj=fixture(linearSolver);result=solve(v)
     adj.paddedJ=adj.paddedJ.clone()
     with pytest.raises(RuntimeError,match='controls changed'):
         result[0].sum().backward()
+
+
+def test_dense_pressure_factor_rejects_singular_system(monkeypatch):
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
+    values,solve,_=fixture('dense')
+    values=list(values)
+    # Coincident particles and zero wall gradient give a zero pressure action,
+    # while the density defect still gives a nonzero physical RHS.
+    values[0]=torch.zeros_like(values[0]).requires_grad_()
+    values[9]=torch.zeros_like(values[9]).requires_grad_()
+    with pytest.raises(RuntimeError,match='singular'):
+        solve(tuple(values))
