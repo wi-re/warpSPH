@@ -3,6 +3,32 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+### Review of stage-ablation videos — 10 November
+
+The all-FP32 Marrone final frame has a real floor-pressure concentration: at
+2.45 s, fluid within 2dx above the floor and |x|<1.5 m has pressure p99 9.70,
+versus 3.20 / 3.55 / 3.47 / 3.73 for closures / moments-surface / residual /
+shift promotion (solver rho0=1). This is a trajectory observation, not proof
+that the wall closure itself is the source: all four interventions change it.
+Hydrostatic panels have identical times; moments/surface lowers final RMS speed
+47% and bulk vorticity 54%, with a stronger early transient. Its Marrone
+peak-speed state nevertheless has pressure maximum 240.32 versus 70.49 in the
+control. No promoted stage is accepted as a general improvement.
+
+The r2 Marrone video has up to 0.1102 s inter-panel timing mismatch from nearest
+sparse saved states, which confounds apparent wave leads. Its final frame is
+synchronized; hydrostatic and TGV panels have no such mismatch. Five unchanged-policy
+observation replays reproduce all 5,279 numerical histories and final complete
+state/BDF/auxiliary tensors bitwise. The corrected r3 video uses nearest accepted
+steps with at most 2.84 ms inter-panel mismatch (target error at most 2.88 ms);
+original trajectories and r2 evidence remain preserved. Evidence: ignored
+`stage-precision-v14/visual-observation-audit.json`,
+`time-aligned-observations-r3/verification.json` and `comparison-videos-r3/`.
+Next isolate moment/normal arithmetic from pressure reconstruction and cone
+predicates on identical inputs, before selecting FP32 arithmetic repairs. RC-05 periodic
+wrapping is a separate local adapter repair, not an explanation of the tank's
+nonperiodic floor-pressure pattern.
+
 ### FP32 stage sensitivity ablation — 9 November (complete)
 
 All 15 fresh native runs reach 4 s / 5 s / 2.45 s, with graph replay, unchanged −5.5/−4.5
