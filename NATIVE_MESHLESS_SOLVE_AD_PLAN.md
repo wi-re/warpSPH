@@ -6,6 +6,7 @@ N0–N3/M4 port. [Fresh-session handoff](NATIVE_MESHLESS_SOLVE_AD_HANDOFF.md).
 
 | Phase | State | Qualified result |
 |---|---|---|
+| Local-main integration, 10 November | Complete | User-authorized Core fast-forward and frontend merge preserving independent ACSPH main/Focus; 514pass/11skip scoped integration checks with explicit fresh/inherited binary provenance. Historical no-merge/pending entries superseded; scientific scope/blockers unchanged. See docs/native_ad_local_merge_2026_11_10.md. |
 | A0 isolated baseline | Complete | Frontend 23de8c7c / Core c2b8aaf / boundaries 5ac7bf1 verified; dedicated paired codex/native-meshless-solve-ad worktrees. |
 | A1 Godunov/Inutsuka | Qualified CPU/CUDA FP32/FP64 | Independent differential repairs in native and Warp, scalar-record snapshots, local kernel partials, floor/contact controls. Unchanged tolerances; CUDA HLLC rounding is disclosed separately from bitwise claims. |
 | A2 actual meshless | Qualified supported scope | Actual full-rank fixed-CSR closure-none MFM/MFV, six smooth kernels, reconstruction/limiter/material/time/flux/conserved temporal composition. Native CUDA accumulator defect fixed; true aliases and changed-input prepared graphs pass. |
@@ -64,3 +65,5 @@ qualification are explicit next performance tasks, not claims of this increment.
 External receipt native-ad-timing-audit-20261110/r1 is separate from sealed
 qualification-r1. Exploratory sources are committed only in the research repo
 (5afbfa6). Focus, previous receipts and unrelated changes are preserved.
+
+Local-main merge closeout: user authorization supersedes earlier no-merge restrictions. Continue from main checkouts and the local integration report; no push, scientific scope expansion or new neural training.

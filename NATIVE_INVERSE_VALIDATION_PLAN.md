@@ -1,12 +1,13 @@
 # Native inverse-simulation validation — 10 November 2026
 
 Separate practical follow-up to the qualified native AD port and timing audit.
-Work in the existing isolated paired codex/native-meshless-solve-ad worktrees.
+Originally developed in the isolated paired codex/native-meshless-solve-ad worktrees; after the authorized local merge, continue in the main checkouts.
 Frontend baseline 36b524dd, Core 0ad1b0b, boundaries 5ac7bf1. Preserve Focus,
-unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
+unrelated checkouts, numerical defaults and sealed receipts. Local merge is authorized; no push.
 
 | Phase | State | Scope / evidence required |
 |---|---|---|
+| Local-main integration, 10 November | Complete | User-authorized Core fast-forward and frontend merge preserving independent ACSPH main/Focus; 514pass/11skip scoped integration checks with explicit fresh/inherited binary provenance. Historical no-merge/pending entries superseded; scientific scope/blockers unchanged. See docs/native_ad_local_merge_2026_11_10.md. |
 | I11 Quartz solver-in-loop design | Assessment complete; proposed experiments only | User priority: trainability, physical behavior and resolution transfer; no speedup target. Operator-constrained limiting is proposed as the main physics candidate. Pressure finite-iteration learning remains a candidate; root-initializer gradient is zero. Pin local uncommitted Quartz sources before integration. |
 | I10 chaotic sensitivity literature | Assessment complete; no new derivative qualification | Primary turbulence/shadowing papers support a conditioning hypothesis, not proof of physical chaos or an AD defect. Distinguish transient IC design from stationary response to gamma/geometry. See literature note; I9 gate and I7/I8 blockers remain. |
 | I9 long-horizon many-control adjoint | Pilot/capacity qualified; long optimization blocked | 144-control16384/H8192 bitwise-replayed adjoint426s/9.55GB extra Torch. Both long products pass, both independent differences fail~100%; no optimizer started. Common-state local checks pass; half-dt objective-.01169% versus velocity6.270%. Report/checkpoint records scope and next conditioning/branch diagnostics. |
@@ -175,3 +176,5 @@ User requests interesting next setups, suggesting pressure warm starts and neura
 I11 closeout: read local Quartz/quartz_nn and native pressure/meshless seams; proposed a measured pressure warm-start experiment followed by a bounded learned-limiter physics experiment. No user selection, integration, training, new tests or production changes. Scope, dependencies, exact-gradient caveat and baselines are in docs/native_quartz_solver_loop_design_2026_11_10.md. Quartz main checkout untouched; new graph/Sod work is uncommitted and must be pinned explicitly for a future run.
 
 I11 user steering (supersedes acceleration-first ordering): particle-network training and resolution dependence are the immediate scientific questions. Do not require fair-compute speedup now. Proposed next design emphasizes coefficients of known conservative operators, explicit physical-versus-support scale semantics, quadrature/normalization, physical-time rollout losses and held-out resolutions. This is a proposal, not a user selection or a claim that nondimensionalization guarantees resolution independence. No training or production changes.
+
+Local-main merge closeout: user authorization supersedes earlier no-merge restrictions. Continue from main checkouts and the local integration report; no push, scientific scope expansion or new neural training.

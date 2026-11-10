@@ -1,5 +1,21 @@
 # Native meshless and solve AD — fresh-session handoff
 
+## Local-main integration — 10 November 2026
+
+User authorized local merges. Core2054c77 is integrated into main, with plan
+closeout02dfc282; frontend mergebfd56a39 combines ACSPH maina271a5bf and AD1f97bd4e.
+This entry supersedes historical no-merge/no-authorization and worktree-only
+status below. Current continuation roots: /home/lu26029/dev/warpSPH and
+/home/lu26029/dev/warpSPHCore. No push. Focus and all independent ACSPH source
+changes are preserved; boundaries/research/Quartz and old sealed archives unchanged.
+CPU/CUDA FP32/FP64 intended-owner checks (fresh CPU/Core CUDA; pinned previously
+qualified frontend CUDA binary with merged-main Python): 514pass/11skip;
+see [merge closeout](docs/native_ad_local_merge_2026_11_10.md) for exact selections,
+setup/unsupported-backend attempts and source/library provenance. No broader
+AD scope or resolution/chaotic-gradient/physical-design qualification is inferred.
+No neural training started. Earlier qualified results and blockers remain below.
+
+
 Index: [PLANS.md](PLANS.md). [Plan](NATIVE_MESHLESS_SOLVE_AD_PLAN.md).
 [Qualification, derivative semantics and overhead](docs/native_meshless_solve_ad_2026_11_09.md).
 
