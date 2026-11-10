@@ -13,7 +13,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 | I3 practical scaling | Qualified bounded ladder | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
 | I4 fixed obstacle | AD/checkpoint qualified; physical optimization blocked | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
 | I5 moving obstacle | Work feasibility qualified; full optimization blocked | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
-| I6 gamma forward/reverse comparison | Derivatives qualified; optimization active | Matched actual CompSPH trajectories, one-parameter streaming JVP versus reverse discrete adjoint; same loss/optimizer, >70updates, gradient agreement, time/memory and held-out convergence. |
+| I6 gamma forward/reverse comparison | FP32 comparison/CPU cost qualified; FP64 optimization active | Matched actual CompSPH trajectories, one-parameter streaming JVP versus reverse discrete adjoint; same loss/optimizer, >70updates, gradient agreement, time/memory and held-out convergence. |
 
 User decision: fixed placement first, then motion. Do not score low kinetic
 energy alone as dissipation; retain gravitational/internal/compressibility and

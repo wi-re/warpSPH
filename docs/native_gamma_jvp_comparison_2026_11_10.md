@@ -106,3 +106,28 @@ runs, not their tiny cross-study loss difference. FP64 truth agrees in both.
 These completed controls use researchbffd1db. Matched200-update CUDA experiments
 are still active; their final curves and comparison must be completed before
 I6closeout. The physical dam-break blocker and fixed-before-motion order persist.
+
+## Qualified FP32 matched200-update comparison
+
+Both CUDA FP32 Adam runs finish200updates with identical target, all18initial
+tensor fields, best terminal velocity and last terminal velocity arrays. Their
+largest gamma difference during optimization is4.768e-7; early floating point
+roundoff does not create a material convergence difference.
+
+| Method | Best loss in first70 | Best loss through200 | Best gamma | Held-out800 loss | Last loss after200 |
+|---|---:|---:|---:|---:|---:|
+| Reverse |4.32577e-8 |1.09826e-9 |1.66666674614 |1.45740e-8 |2.39068e-9 |
+| Forward JVP |4.43118e-8 |1.09826e-9 |1.66666674614 |1.45740e-8 |2.39068e-9 |
+
+The last gamma is1.66666436195 for both. Best and last are distinct iterates;
+loss does not decrease monotonically under Adam. Reverse/JVP cumulative measured
+derivative evaluation times1697.44/893.46s are not a valid speed ratio: GPU peer
+load changed between these independent runs. A quieter JVP window fell to3.4s,
+but peer activity later returned. The supplement repeats400-step timing blocks.
+CUDA64 long checks now pass: products2.14e-15 relative or better; independent
+loss differences3.05e-7 or better. Its two200-update optimizations are still
+required before the planned full precision closeout. No premature completion.
+
+The profile's gamma derivatives of total momentum and total energy are below
+2.76e-17 and9.62e-17 respectively for the three sampled CPU64 states, consistent
+with fixed initial masses/velocity/specific energy and the conservation structure.
