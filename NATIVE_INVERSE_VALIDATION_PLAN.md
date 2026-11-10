@@ -78,3 +78,9 @@ Halfdt/finer/no-obstacle energy controls and work-accounted fixed/moving replays
 leave a concrete energy/stability blocker for physical maximum-dissipation design.
 Full moving optimization remains open after that dependency. User decision still
 fixed placement before motion. See public report for equations, numbers and scope.
+
+Receipt closeout: research `55cb1a76`;7447 retained files,
+682926175bytes, independently verified manifest SHA-256
+`daa4cd01fe09acd94921790db99242b7d3dd4b6b03c568d3bcbe5ae7d21228ee`. Location and replay sources are in the report and
+handoff. All workers complete; no merge/push. I4/I5 physical blockers remain
+explicit, with qualified AD/checkpoint/work scope preserved.

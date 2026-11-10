@@ -25,11 +25,11 @@ At N=1600 the separate synthetic recovery tasks give:
 | Positive mass basis, CUDA FP32 |50 /40 |5.04130e-5 |2.86727e-6 |3.08986e-6 |
 | Tracked-position basis, CUDA FP32 |50 /60 |.00485614 |2.89645e-6 |4.63224e-7 |
 
-Gamma starts at1.95 and recovers1.66659093 in the 400-step task (truth5/3).
-The mass/position tasks use16 fixed smooth basis coefficients, with truth
+Gamma starts at 1.95 and recovers 1.66659093 in the 400-step task (truth 5/3).
+The mass/position tasks use 16 fixed smooth basis coefficients, with truth
 [.3,-.2,.1,.15,0,...]. Positive masses are renormalized to the same total mass;
 initial displacements are bounded by.15dx without crossings. Coefficient error
-falls from.40648 to.04084 for mass and.01118 for tracked position. These are
+falls from .40648 to .04084 for mass and .01118 for tracked position. These are
 separate identifiable tests, not joint unconstrained per-particle recovery.
 Velocity/density-only position observations did not identify the initial
 positions reliably; that failed attempt is retained, not counted as success.
@@ -53,7 +53,7 @@ is retained beside the corrected analysis.
 
 ## Necessary implementation repairs
 
-Core2054c77 accepts forward dual geometry at native radius/Verlet boundaries,
+Core commit `2054c77` accepts forward dual geometry at native radius/Verlet boundaries,
 then strips tangents locally for discrete membership/control snapshots.
 `no_grad()` alone does not disable forward AD. Live continuous input geometry
 still reaches the SPH operators. A maintained regression covers build, reuse,
@@ -73,11 +73,11 @@ This graph claim covers the pose path, not an arbitrary dynamic-CSR trajectory.
 
 The trajectory/contact regression and Core Verlet suite pass distinct source
 import-free and launch-free gates on CPU/CUDA FP32/FP64 (2+6 tests per selection).
-Pose regressions add4 tests per device under each source gate. Fresh normal
-installation without Warp passes52 tests with4 expected CPU-only CUDA-graph
+Pose regressions add 4 tests per device under each source gate. Fresh normal
+installation without Warp passes 52 tests with 4 expected CPU-only CUDA-graph
 skips across the four device/precision selections (12 passes per CPU row,
 14 per CUDA row). All
-970 frontend and526 Core tracked package files match installed bytes. The new
+970 frontend and 526 Core tracked package files match installed bytes. The new
 repairs are Python-only: verified existing native libraries were reused; no
 new compiled arithmetic or fresh C++ build is claimed. Failed install attempts
 missing build-tool overlays/ninja are retained beside the successful r4 install.
@@ -109,7 +109,7 @@ This result does not generalize to IISPH or to every boundary owner.
 
 ## Dam-break: derivative and memory qualification, physical blocker
 
-The actual deltaSPH/mDBC path uses a sampled radius.12 circle resting on the floor,
+The actual deltaSPH/mDBC path uses a sampled radius .12 circle resting on the floor,
 with a live rigid translation and no resampling of its rest particle/ghost
 stencil. The fluid IC stays identical. This is a derivative of that discretized
 public kinematic path, not a continuum shape derivative or an independently
@@ -118,17 +118,17 @@ search decisions and ghost construction are selected discrete controls;
 continuous positions, density, volumes, pose and body velocities stay live.
 The EOS is the case's isothermal closure; no numerical defaults were changed.
 
-At400 fluid particles/200steps, the placement VJP matches an independent fine
+At 400 fluid particles/200steps, the placement VJP matches an independent fine
 FP64 central difference to1.36e-8 relative error; the weighted placement/motion
 VJP/JVP agrees to1.34e-15. Coarser perturbations crossed branches and failed;
 the complete perturbation ladder and branch traces are retained.
 
-At900 fluid particles (5782 total) and800steps, direct unrolling exhausts a95GB
+At 900 fluid particles (5782 total) and800steps, direct unrolling exhausts a95GB
 GPU during backward (failed process84.28GiB total;58.60GiB Torch allocated plus
-reserved buffers). Temporal chunks of20steps reduce **additional peak Torch
-allocation to2.814GB**, with8.63s forward/77.15s backward. These memory metrics
+reserved buffers). Temporal chunks of 20 steps reduce **additional peak Torch
+allocation to 2.814 GB**, with 8.63 s forward/77.15 s backward. These memory metrics
 have different definitions; no unsupported precise memory ratio is claimed.
-Checkpoint replay preserves all17 accepted tensor fields bitwise. The discrete
+Checkpoint replay preserves all 17 accepted tensor fields bitwise. The discrete
 Verlet state must cross chunk boundaries too: rebuilding it changed summation
 order slightly. Checkpointed FP64 products match direct unrolling and streaming
 JVP to roundoff; the long FP32 dot discrepancy is1.06e-5 relative. JVP streams
@@ -204,3 +204,29 @@ were fully decoded and checked against recorded frame counts, with sampled
 frames inspected. Superseded layouts, failed installs, OOM and invalid trials
 remain evidence. Retained sources/evidence are outside the maintained checkouts.
 No merge or push. The plan and fresh-session handoff record the final receipt.
+
+## Retained receipt and reproduction
+
+Maintained code/tests: frontend `3f487ab2`, Core `2054c77`; independent research
+sources: `55cb1a769bb0bcf2c3e930377f2282eb6712d596`, branch
+`codex/native-inverse-validation-20261110`. The research README names the final
+scientific drivers, exact source hashes and superseded controls. It also retains
+the offline normal-wheel installer and one-use evidence-copy verifier.
+
+Under `$WARPSPH_DEVELOPMENT_ROOT` (here `/home/lu26029/dev/warpSPHDevelopment`):
+
+```text
+core/experiments/native-inverse-validation-20261110/qualification-r1/
+```
+
+The receipt contains **7447 files / 682926175 bytes**. Its manifest SHA-256 is
+`daa4cd01fe09acd94921790db99242b7d3dd4b6b03c568d3bcbe5ae7d21228ee`.
+Every retained file was independently rehashed after copying. Existing sealed
+native-library copies are referenced by matching SHA-256, without modifying
+those archives or rerunning their finalizers. No source files were removed.
+
+`runs/native-inverse-summary-figures-r2/` contains the inspected PNG/PDF summary;
+`runs/native-inverse-media-audit-r1/` contains decoded frame audits. The recorded
+research scenes support viewer inspection; restart from the stock case preset
+was not qualified. Ordinary imports/tests/builds remain independent of this
+external evidence/research workspace. No scientific run remains active.

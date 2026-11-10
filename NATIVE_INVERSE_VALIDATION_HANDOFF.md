@@ -54,8 +54,8 @@ across chunks as well as live continuous state/pose; otherwise summation order
 changes. Reverse chunks20 reduce additional peak Torch allocation to2.814GB
 for900fluid/5782total,H800 (8.63s forward/77.15s backward). Direct reverse OOM
 (84.28GiB process,58.60GiB Torch allocated). JVP streams directly, not through
-reentrant checkpoint. Failed r7 shared-empty-output cycle was stopped (only own
-CPU process); r9 rebuilt-search drift is retained; r10 fixes both. Selected
+reentrant checkpoint. Failed r7 repeated-recompute stall with aliased outputs was stopped (only own
+CPU process; independent output tensors resolved it); r9 rebuilt-search drift is retained; r10 fixes both. Selected
 FP64 H200 gradients match fine differences1.36e-8; long FP32 weighted dot1.06e-5.
 
 Placement r10 moves x-.32->-.3125, modeled score.01514468->.01648078 (+8.82%).
@@ -86,6 +86,25 @@ All GPU work sequential flock /tmp/warpsph-gpu-coordination/gpu.lock; peer979363
 Representative initial/target/final/control videos use Vispy and viewer adapter;
 23videos decoded, sampled frames inspected. Repeated short inverse/FD trials
 intentionally omit per-evaluation media, as declared before the campaign.
-Research source commit eca764c is being supplemented with final r13–r16 sources;
-external evidence receipt is the remaining bookkeeping closeout. No scientific
-run is pending. Final receipts/commits will replace this last paragraph.
+Research commit `55cb1a769bb0bcf2c3e930377f2282eb6712d596` on
+`codex/native-inverse-validation-20261110` retains101 exact sources plus manifest
+and README. Qualified maintained frontend code/tests are3f487ab2; Core2054c77.
+Final receipt (independently rehashed):
+`/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-inverse-validation-20261110/qualification-r1`
+7447files /682926175bytes, manifest SHA-256
+`daa4cd01fe09acd94921790db99242b7d3dd4b6b03c568d3bcbe5ae7d21228ee`.
+It includes passed and failed controls, exact wheel/package sources, logs,
+arguments, source/library provenance, states, videos, decoded audit frames and
+curated PNG/PDF figures. Existing sealed .so copies were hash-verified and are
+referenced read-only; originals and old archives were not modified or removed.
+No scientific run or GPU queue remains active. Both maintained worktrees and
+the research branch are clean after the receipt documentation commit.
+
+Resume at the concrete physical dependency: isolate discrete pressure/continuity
+and boundary/surface/contact work at frozen developed states, then qualify a
+stable energy-consistent dam-break base under dt/spacing controls. Preserve the
+current selected-branch AD proof and every-step guards. Only after fixed physical
+placement qualifies should full bounded motion optimization add actuator work,
+displacement/force budgets and general driven-body dependencies. Current constant
+translation is feasibility, not that completed task. ACSPH production behavior,
+full wrappers, numerical defaults and the old sealed AD receipts remain untouched.
