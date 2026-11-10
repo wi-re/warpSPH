@@ -1,3 +1,7 @@
+I6 derivative checkpoint: CPU32 H50/CUDA32 H400 identical JVP/reverse primal velocities, relative gradient max7.40e-7. CPU64 H400 products3.11e-15 and independent FD max best3.06e-7. Four200-update CUDA optimizations queued sequentially (32reverse,32JVP,64JVP,64reverse), plus CPU and horizon benchmarks; none should be claimed complete until summary.json exists. Parent sessions90350GPU/78120CPU, occupancy10289; all own jobs. GPU lock /tmp/warpsph-gpu-coordination/gpu.lock. /tmp/native-gamma-jvp-queue-{cuda,cpu}-r1.log and external study logs stream progress. GPU peer activity strongly contaminates timing; record ranges, do not rank based on first median. Research99cae7c; frozen script /tmp/native-gamma-jvp-r1.py. Public new comparison report records setup. Analysis/profile/occupancy scripts started in /tmp, must retain/commit them and finalize media/evidence after completion. Physical dam-break blocker unchanged.
+
+I6 ACTIVE follow-up (10 November): user requests gamma JVP versus reverse discrete-adjoint compute/memory/convergence, beyond70updates. Keep the existing physical dam-break blocker. Sources start under /tmp; evidence will be a new native-gamma-jvp-comparison study. No numerical/library changes intended.
+
 # Native inverse validation — fresh-session handoff
 
 10 November2026. This practical follow-up is distinct from the completed native

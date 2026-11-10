@@ -13,6 +13,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 | I3 practical scaling | Qualified bounded ladder | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
 | I4 fixed obstacle | AD/checkpoint qualified; physical optimization blocked | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
 | I5 moving obstacle | Work feasibility qualified; full optimization blocked | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
+| I6 gamma forward/reverse comparison | Derivatives qualified; optimization active | Matched actual CompSPH trajectories, one-parameter streaming JVP versus reverse discrete adjoint; same loss/optimizer, >70updates, gradient agreement, time/memory and held-out convergence. |
 
 User decision: fixed placement first, then motion. Do not score low kinetic
 energy alone as dissipation; retain gravitational/internal/compressibility and
@@ -84,3 +85,5 @@ Receipt closeout: research `55cb1a76`;7447 retained files,
 `daa4cd01fe09acd94921790db99242b7d3dd4b6b03c568d3bcbe5ae7d21228ee`. Location and replay sources are in the report and
 handoff. All workers complete; no merge/push. I4/I5 physical blockers remain
 explicit, with qualified AD/checkpoint/work scope preserved.
+
+I6 entry: extend the existing gamma task without changing primal arithmetic. A JVP is the forward tangent action, rather than a second reverse adjoint algorithm. Compare equivalent derivatives and identical optimizer settings before interpreting any convergence difference. Repeated optimization/FD evaluations omit individual videos; representative target/initial/final media remain required. New evidence has a separate run directory; old sealed receipts remain read-only.
