@@ -1,10 +1,27 @@
 # Native inverse validation — fresh-session handoff
 
-Latest bounded closeout: 10 November 2026, I7 obstacle task. Read PLANS.md,
+Latest bounded checkpoint: 10 November 2026, I8 downstream analytic square baffle.
+Forward setup is qualified in the scope below; design/analytic-AD requirements remain open.
+Prior bounded closeout: I7 circular obstacle task. Read PLANS.md,
 NATIVE_INVERSE_VALIDATION_PLAN.md and docs/native_obstacle_ad_2026_11_10.md.
-This supersedes older pending I7 entries. Preserve the user's Focus (ACSPH).
+I8 user correction supersedes the circular geometry for new work; I7 evidence remains preserved. Preserve the user's Focus (ACSPH).
 
-## Workspaces and source closure
+
+## I8 current checkpoint — supersedes its earlier active entries
+
+Read docs/native_baffle_ad_2026_11_10.md and the research README first. Canonical launcher/driver native-baffle-run-r4.py / native-baffle-forward-r4.py; final audit native-baffle-analysis-r2.py. Research source closure 1afeb13 (subsequent documentation-only/provenance updates may follow). Forward code uses unchanged Core2054c77, frontend packageb7664d42, boundaries5ac7bf1. No boundaries worktree/source edit was needed yet.
+
+Physical tank[-1,1]x[-.5,.5], cell-centred .5-square column, exact floor-mounted .2-square baffle at x=.25. Nominal initial dry gap .65. Analytic tank and baffle have no wall/ghost particles; off-grid .249/.251 poses preserve initial fluid fields in both precisions. Do not reuse r2/r3 failed fixed-geometry harnesses (immutable ParticleSet replacement, stale clipping, metadata access). R4 repairs only research setup/runtime copies and asserts counts. Earlier grid-aligned r1 trajectory is exploratory, not part of the fixed-geometry matrix.
+
+Evidence root: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-baffle-ad-20261110. Final fixed-*-t06-r4 runs: 900fluid/H1783 baseline, 900/H3566 half dt, 3600/H3566 finer, 900/H1783 no baffle; same t=.6000611569. All complete. Baseline support/contact .2732752/.2880832; fixed1cm .3153434. Every-step rho/speed guards and positive floor/baffle gaps; all1024 decoded saved frames finite, mass exact and inside tank. This is bounded forward evidence, not physical validation or a full every-step tank-containment proof. Videos/viewer IDs and inspected flow plots retained under analysis-r2.
+
+D_nu baseline .03316375 vs no baffle .00593292; half dt+.0524716 relative versus finalvelocity L2+.391950. Integrated statistic is promising, but pose-gradient conditioning has NOT been checked. Finer D_nu−18.57% retains alpha=.01 and changes support-dependent effective viscosity. Use the supported physical-nu parameter in a separately declared matched-viscosity case before interpreting resolution convergence. Density term .16074820 and pressure/continuity work+.14253587 are large; finalization ΔE−.00806570. Full RHS/finalization accounting residual small (~7.32e-5 baseline) does NOT qualify net physical dissipation or a unique defect cause. Split actual pressure/continuity/surface/wall work on common stages next; do not optimize numerical work.
+
+Actual CPU64 native AnalyticBoundary.aggregate with live body pose fails in BOTH reverse and JVP: native.fixed.FixedIndex.evaluate / Native fixed topology derivatives are not implemented. Exact tracebacks in ad-preflight-cpu64-r1/result.json. Additional guards: native.edge._fixed_channels, native.wall.evaluate_wall, native.contact.evaluate. Do not detach continuous geometry to bypass them. Necessary order: discrete topology/control primals only; live edge query/support and rigid-pose products; fused wall contractions; distance/normal/contact and shifting products; actual timestep and integrated-D qualification CPU/CUDA32/64 with independent differences/products and separate import/launch/installed-no-Warp gates. Create a new boundaries worktree from5ac7bf1 if implementation reaches it. No analytic-baffle optimizer has been run or qualified. Full ACSPH/dynGPUSPH production porting remains outside.
+
+All new CUDA runs sequential under gpu.lock; peers left alone. Warm recorded single-sample times include media/guards/viewer and are not performance rankings:63.96/72.41/70.59/30.30s for baseline/half/finer/no-baffle. No new AD-memory claim. Fresh unchanged-boundaries CUDA libraries copied/checksummed under libraries-cuda-r1; Core/frontend pinned libraries unchanged. Ninja/CUDA temporary overlays used for fresh boundary builds; exact build environment in command JSON. Native runs observe Warp not imported, distinct from launch rejection or real installed-without-Warp gates. Old receipts and finalizers untouched. All own queues/scientific/analysis jobs joined. Preserve Focus; no merge/push.
+
+## Earlier I7 workspaces and source closure
 
 Frontend: /home/lu26029/.codex/worktrees/native-meshless-solve-ad/warpSPH
 Core: /home/lu26029/.codex/worktrees/native-meshless-solve-ad-core/warpSPHCore
@@ -114,3 +131,4 @@ native-inverse-validation-20261110/qualification-r1, 7447 files/682926175 bytes,
 SHA daa4cd01fe09acd94921790db99242b7d3dd4b6b03c568d3bcbe5ae7d21228ee.
 Original native AD receipt remains frontend-native-meshless-solve-ad-20261109/
 qualification-r1. Never rerun their finalizers or alter their source/evidence.
+
