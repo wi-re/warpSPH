@@ -1,5 +1,7 @@
 # Native inverse simulations: practical checkpoint, 10 November 2026
 
+Latest gamma comparison: [200-update JVP versus backprop, cost and precision](native_gamma_jvp_comparison_2026_11_10.md).
+
 This follow-up uses the actual CompSPH RHS and package RK2, not a substitute
 particle model. The completed native port and original evidence remain sealed.
 The reference is the [diffSPH paper](https://arxiv.org/html/2507.21684v1) and its

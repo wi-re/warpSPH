@@ -1,133 +1,195 @@
-# Gamma forward sensitivity and reverse discrete adjoint
+# Gamma JVP and reverse backprop: qualified comparison
 
-Follow-up to [practical inverse validation](native_inverse_validation_2026_11_10.md).
-The comparison uses actual CompSPH + package RK2, 1600 particles, 400 prescribed
-steps (dt=0.000075), B7, NoScheme supports and expanded pairs. Target gamma is5/3,
-initial gamma1.95; initial specific internal energies are held fixed. Each
-trajectory starts with fresh native search state. Continuous geometry stays live;
-neighbor membership and other selected discrete branches follow the existing AD
-contract. No numerical model, default, native arithmetic or library code changes.
+10 November 2026. Follow-up to [practical inverse validation](native_inverse_validation_2026_11_10.md).
+Four matched CUDA optimizations complete **200 updates each**. Forward JVP and
+reverse backprop follow the same optimization path within rounding error. The
+choice changes memory and compute; it does not improve the gradient or intrinsic
+Adam convergence here. A separate scalar Gauss–Newton use of the residual JVP
+column reaches the FP64 target in five accepted updates.
 
-For z[n+1]=F(z[n],gamma), forward sensitivity propagates
-s[n+1]=F_z s[n]+F_gamma, with s[0]=0 in this experiment. The terminal loss contracts
-its state derivative with s[T]. Reverse mode instead propagates terminal loss
-cotangents using F_z transpose and accumulates the F_gamma transpose products.
-Both compute the derivative of the same finite timestep algorithm. This JVP is
-a forward tangent calculation; a separate continuous adjoint or converged-root
-implicit solve is not being substituted for the transient simulation.
+## Problem and derivative contract
 
-Both optimizers include gamma(theta)=1.1+1.1 sigmoid(theta), with unit theta tangent
-for JVP and the same chain rule in reverse. They use independent identical Adam
-states:200updates, lr .08 for100, .02 for50, .005 for50. Record pre-update loss and
-gamma together, plus post-update values, best and last iterates separately.
-Audits evaluate both derivatives at shared theta values. Held-out observations
-are at800steps. Repeated inverse/difference evaluations omit individual videos;
-representative final media are recorded separately and excluded from timings.
+Actual public CompSPH RHS and package RK2, 1600 particles, 400 fixed steps,
+`dt=.000075` (time .03), periodic mirrored Sod, B7, NoScheme supports and expanded
+pairs for derivatives and controls. Each evaluation resets native search state;
+real CSR build/reuse and evolving continuous geometry remain in the trajectory.
+Initial positions, masses and specific internal energies are fixed when gamma
+changes. Target is direct rounded 5/3; gamma starts at 1.95. This is a constrained,
+noiseless synthetic identification task with the other model inputs known.
 
-## Qualified derivative checkpoint
+For `z[n+1]=F(z[n],gamma)`, forward sensitivity propagates
+`s[n+1]=F_z s[n]+F_gamma`, with zero initial sensitivity here. Reverse discrete
+adjoints propagate loss cotangents with `F_z.T` and accumulate `F_gamma.T` products.
+Both differentiate the same finite trajectory. There is no additional adjoint
+linear solve in this explicit case. Neither a separate continuous adjoint nor the
+Core converged-root implicit solve rule is used.
 
-CPU FP32 H50 and CUDA FP32 H400 sampled gamma1.95/1.72/1.667 have identical
-terminal primal velocities in JVP and reverse. Maximum relative gradient
-difference is7.40e-7. CPU FP64 H400 products agree to3.11e-15; independent central
-differences converge within3.06e-7 relative at the same sampled gamma values.
-An initial disposable smoke attempt failed from an unbound temporary deletion in
-the primal-only measurement branch, corrected before the frozen research source;
-its successor passed. This was a harness error, not a differential/model repair.
+Classic Torch forward AD runs under `no_grad()`, streaming the tangent without a
+reverse history graph. Reverse uses `autograd.grad`. Both include
+`gamma(theta)=1.1+1.1 sigmoid(theta)` and its chain rule. Neighbor membership,
+rebuild decisions, selected compression/floor branches and timestep controls are
+discrete; continuous positions, density, volumes, geometry and EOS remain live.
+Prescribed dt and NoScheme avoid differentiating adaptive timestep/support policy.
+This does not qualify arbitrary switching surfaces, walls, retries or other schemes.
 
-## In progress
+## Controlled convergence
 
-The200-update CUDA FP32/FP64 independent optimizations and remaining timing
-controls are running. Do not infer their final convergence or speed ranking yet.
-The first CUDA benchmark is strongly contaminated: reverse total3.15–12.17s,
-JVP3.25–13.05s, primal1.07–7.72s. A median across changing peer activity is not an
-isolated performance comparison. Per-process occupancy confirms active peer work;
-no other process was stopped or messaged. Additional Torch allocation is stable:
-about335.7MB reverse versus3.15MB JVP for this1600-particle400-step derivative.
-CPU uses one Torch/BLAS thread; measured wall time includes the real native
-search/integration and excludes media. GPU jobs run sequentially under the shared
-/tmp/warpsph-gpu-coordination/gpu.lock; live memory and per-process activity are
-retained. CPU process RSS and additional GPU Torch allocation are distinct metrics.
+Same independent Adam states and schedule: .08 for 100 updates, .02 for 50,
+.005 for 50. Loss is normalized terminal velocity MSE. Best selection is among
+200 **pre-update training evaluations**; the final candidate after 200 updates is
+also evaluated and reported separately. Held-out loss uses the selected best at
+800 steps (time .06). An update cap does not certify an optimum or a residual root.
 
-## Sources and evidence
+| Precision | Method | Best in first 70 evaluations | Selected best of 200 | Selected gamma | Held-out 800 loss | Final after 200 loss |
+|---|---|---:|---:|---:|---:|---:|
+| float32 | reverse | 4.325772e-08 | 1.098258e-09 | 1.666666746139526 | 1.457397e-08 | 2.390678e-09 |
+| float32 | jvp | 4.431175e-08 | 1.098258e-09 | 1.666666746139526 | 1.457397e-08 | 2.390678e-09 |
+| float64 | reverse | 3.446624e-08 | 2.422835e-14 | 1.666666734151749 | 4.094137e-14 | 3.213587e-11 |
+| float64 | jvp | 3.446624e-08 | 2.422834e-14 | 1.666666734151749 | 4.094137e-14 | 3.213587e-11 |
 
-Core2054c77 and frontendb7664d42 Python implementation is unchanged. Existing
-native libraries are hash-verified and reused; no new compiled build is claimed.
-Distinct launch/import/installed-without-Warp gates remain the previously qualified
-owners' evidence, rather than new gates inferred from a benchmark. Runtime JSON
-records all package source hashes, library hashes, arguments and source origins.
-Frozen research source99cae7c is in the separate native-backend research Git,
-experiments/native_gamma_jvp_comparison_20261110. New evidence is exclusively at
-/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-gamma-jvp-comparison-20261110.
-Old sealed receipts are untouched. No merge or push.
+Final gamma is 1.6666643619537354 in FP32 and 1.6666642089024557 in FP64 for both
+methods. The paired initial 18 tensor fields and target velocities are bitwise
+identical. FP32 best and final terminal velocity arrays are bitwise identical
+between modes; its maximum gamma difference anywhere in the update histories is
+4.7684e-7. FP64 selected gamma differs by one double ULP; the loss curves overlap
+within rounding. Neither method has a material optimizer-convergence advantage.
 
-## Completed CPU cost and convergence controls
+Going beyond 70 helps: selected loss improves about 39–40x in FP32 and 1.42 million
+in FP64. The learning-rate schedule also changes after update 100, equally for both
+methods; do not attribute that improvement to AD mode. Adam is nonmonotone and the
+final iterate can be worse than an earlier selected best.
 
-Warmed medians of3samples after1warmup, one Torch/BLAS thread, N1600/H400:
+The new FP32 target is direct rounded 5/3. The older 70-update harness generated
+truth through bounded theta, rounding to the adjacent FP32 gamma. Comparisons
+above use the first 70 and all 200 evaluations **within these same new runs**.
 
-| Precision | Primal seconds | Reverse forward+backward seconds | Forward JVP seconds |
-|---|---:|---:|---:|
-| FP32 |2.3713 |24.2875 |14.9114 |
-| FP64 |3.2381 |26.7367 |19.2223 |
+## Compute and memory
 
-Observed ranges are tight: FP32 reverse24.2664–24.3071/JVP14.8829–14.9140,
-FP64 reverse26.7000–26.7958/JVP19.2154–19.2382. JVP is1.63x/1.39x faster here.
-This one-parameter result does not imply a JVP advantage for thousands of
-independent initial-position or mass unknowns; each tangent direction has a cost.
+Warmed medians of three repeats after one warmup; real search, integration and
+products. CPU uses one Torch/BLAS thread. Times exclude video/viewer overhead.
+Reverse time includes its forward pass and backward sweep; JVP time is the full
+primal+tangent sweep. These are single-parameter costs, not full IC Jacobians.
 
-CPU64 state sensitivities at gamma1.72 independently match central differences:
-with epsilon1e-7, relative norm errors for positions/velocity/density/pressure/u
-are1.88e-7/7.00e-7/9.20e-7/1.45e-7/8.69e-7. Coarser1e-5/1e-6 perturbations are
-branch/conditioning sensitive, and1e-8/1e-9 show roundoff growth. All are retained.
-The plotted tangent is a material-particle sensitivity, not an Eulerian remap.
+| Device / condition | Precision | Primal seconds | Reverse total seconds | JVP total seconds |
+|---|---|---:|---:|---:|
+| CPU, one thread | FP32 | 2.371 | 24.287 | 14.911 |
+| CPU, one thread | FP64 | 3.238 | 26.737 | 19.222 |
+| CUDA, observed co-run | FP32 | 1.895 | 4.784 | 5.267 |
+| CUDA, observed co-run | FP64 | 1.891 | 6.549 | 6.135 |
 
-An additional scalar Gauss–Newton experiment uses the full velocity-residual JVP
-column (unit theta direction), normal curvature sum(j*j), theta step cap.5 and
-Armijo1e-4 backtracking. This is a different optimizer from matched Adam; its
-convergence improvement is not an intrinsic difference between AD derivatives.
-CPU64 reaches the declared loss1e-14 target after5accepted updates/6JVPs:
-gamma1.6666666666636623, train4.80376e-23, held-out8.07675e-23. Total147.02s
-includes trials and held-out validation, excluding initial target construction.
-CPU32 makes5accepted updates, gamma1.6666661500930786, train1.84324e-9,
-held-out1.68924e-8, then fails the line search. It does NOT meet1e-14 and is kept
-as a stalled result (146.51s). No tolerance was changed to label it converged.
-All recorded endpoint masses/energies are positive, mass drift zero; endpoint
-energy relative drift is5.40e-7 or smaller inFP32,1.89e-15 or smaller inFP64.
+CPU JVP is 1.63x / 1.39x faster here. Under the recorded CUDA co-run conditions,
+FP32 JVP is about 10% slower and FP64 about 6% faster. An active compute peer was
+observed in both repeated GPU blocks (six/seven occupancy samples). These are
+**not idle-device rankings**. Earlier changing peer load gave reverse 3.15–12.17s,
+JVP 3.25–13.05s and primal 1.07–7.72s. The apparent FP32 training-time advantage
+(1697.44s reverse versus 893.46s JVP cumulative evaluations) is confounded by that
+changing load; it is not an AD speed ratio. The repeated blocks are steadier, with
+warmed maximum/minimum ratios at most 1.055. Raw ranges and per-process SM samples
+remain in the receipt. No peer was stopped or messaged.
 
-A local FP32 grid at gamma=rounded5/3 plus/minus4ULPs shows nonmonotone losses
-1.16e-9–5.08e-9 for nonzero offsets and exact zero at the target. At the stalled
-point and+4ULPs, JVP/reverse gradients agree within2.92e-11 absolute. A derivative
-of the selected floating arithmetic is not a derivative of its rounding jumps;
-these tiny objective values cannot support arbitrary FP64 stopping targets.
-This explains the observed local numerical plateau without changing AD owners.
-The new target uses direct rounded5/3; the older70update harness rounded truth
-through bounded theta to the adjacent FP32 gamma. Compare70vs200 within the new
-runs, not their tiny cross-study loss difference. FP64 truth agrees in both.
+Additional GPU peak **Torch allocation above the live baseline**, decimal MB:
 
-These completed controls use researchbffd1db. Matched200-update CUDA experiments
-are still active; their final curves and comparison must be completed before
-I6closeout. The physical dam-break blocker and fixed-before-motion order persist.
+| Precision / horizon | Reverse MB | JVP MB |
+|---|---:|---:|
+| FP32, 50 steps | 42.819 | 3.148 |
+| FP32, 400 steps | 335.689 | 3.148 |
+| FP32, 800 steps | 670.397 | 3.148 |
+| FP64, 400 steps | 623.851 | 5.330 |
 
-## Qualified FP32 matched200-update comparison
+JVP avoids storing the reverse time history. The 400-step incremental-allocation
+ratios are about 107x / 117x; these are **not total process-memory ratios**.
+Context, library, allocator reserve and baseline state memory are separate.
+CPU process peak RSS is cumulative and is not compared to GPU incremental bytes.
+For many independent initial-condition unknowns, one JVP per direction changes
+the compute tradeoff; this one-gamma result is not a universal JVP recommendation.
 
-Both CUDA FP32 Adam runs finish200updates with identical target, all18initial
-tensor fields, best terminal velocity and last terminal velocity arrays. Their
-largest gamma difference during optimization is4.768e-7; early floating point
-roundoff does not create a material convergence difference.
+## Full residual column: a more useful optimizer
 
-| Method | Best loss in first70 | Best loss through200 | Best gamma | Held-out800 loss | Last loss after200 |
-|---|---:|---:|---:|---:|---:|
-| Reverse |4.32577e-8 |1.09826e-9 |1.66666674614 |1.45740e-8 |2.39068e-9 |
-| Forward JVP |4.43118e-8 |1.09826e-9 |1.66666674614 |1.45740e-8 |2.39068e-9 |
+A separate scalar Gauss–Newton trial uses the full velocity residual JVP column:
+`step=-dot(residual,j)/dot(j,j)`, theta step cap .5, Armijo coefficient 1e-4,
+at most 12 trials/iterations, strict normalized-loss target 1e-14. This uses only
+first-order products; it is a different optimizer from the matched Adam runs.
+All four make five accepted updates with six JVP evaluations:
 
-The last gamma is1.66666436195 for both. Best and last are distinct iterates;
-loss does not decrease monotonically under Adam. Reverse/JVP cumulative measured
-derivative evaluation times1697.44/893.46s are not a valid speed ratio: GPU peer
-load changed between these independent runs. A quieter JVP window fell to3.4s,
-but peer activity later returned. The supplement repeats400-step timing blocks.
-CUDA64 long checks now pass: products2.14e-15 relative or better; independent
-loss differences3.05e-7 or better. Its two200-update optimizations are still
-required before the planned full precision closeout. No premature completion.
+| Device / precision | Gamma | Train loss | Held-out loss | Total seconds | Strict stopping result |
+|---|---:|---:|---:|---:|---|
+| cpu float32 | 1.666666150093079 | 1.84324e-09 | 1.68924e-08 | 146.51 | Line search stalled |
+| cpu float64 | 1.666666666663662 | 4.803763e-23 | 8.076748e-23 | 147.02 | Target met |
+| cuda float32 | 1.666666746139526 | 1.098258e-09 | 1.457397e-08 | 73.47 | Line search stalled |
+| cuda float64 | 1.666666666663662 | 4.804266e-23 | 8.072776e-23 | 53.11 | Target met |
 
-The profile's gamma derivatives of total momentum and total energy are below
-2.76e-17 and9.62e-17 respectively for the three sampled CPU64 states, consistent
-with fixed initial masses/velocity/specific energy and the conservation structure.
+Total includes line-search trials and held-out validation, excludes initial target
+construction. GPU times are co-run observations. The fast FP64 recovery is an
+advantage of using residual curvature, not a different derivative from backprop.
+No strict FP32 convergence is claimed: both FP32 line searches stall near 1e-9,
+with useful parameter recovery but without meeting 1e-14. Tolerances are unchanged.
+
+A local FP32 grid at rounded truth +/- four ULPs shows nonmonotone losses around
+1.16e-9–5.08e-9, with exact zero at the exact target. JVP/reverse gradients at the
+stalled and +4-ULP points agree within 2.92e-11 absolute. AD differentiates selected
+arithmetic, not its rounding jumps; this is local numerical roughness, not a hard
+positive loss floor or evidence that one AD mode converges better.
+
+## Qualification and physical checks
+
+Twelve sampled gamma product checks pass on CPU/CUDA FP32/FP64, plus five shared
+parameter audits per optimization. Sampled FP32 relative JVP/VJP discrepancy is
+at most 7.40e-7; FP64 at most 3.11e-15. Shared-point terminal velocities are bitwise
+identical. Independent FP64 scalar differences agree within 3.06e-7 relative.
+Full state JVPs at gamma 1.72 match independent central differences at epsilon 1e-7:
+relative norms x/v/rho/p/u = 1.88e-7/7.00e-7/9.20e-7/1.45e-7/8.69e-7.
+Coarser perturbations are branch/conditioning sensitive; smaller ones show
+roundoff growth. All perturbations are retained, without tolerance widening.
+The plotted field tangent is a material-particle sensitivity, not an Eulerian remap.
+
+For three CPU64 profile states, gamma derivatives of total momentum and energy
+are below 2.76e-17 and 9.62e-17, consistent with fixed initial mass/velocity/u.
+All six representative trajectories use Vispy and native viewer registration;
+all 2406 frames fully decode and initial/middle/final frames were inspected.
+Selected-best terminal velocities match optimizer outputs bitwise. Independent
+FP64 reductions over their recorded states give peak energy-relative drift
+6.713e-7, absolute momentum 9.744e-8, zero mass drift, positive density/u,
+minimum cyclic gap 1.44958e-4 and cyclic winding1 (no particle-order crossing).
+Endpoint checks also pass for selected train/held-out trajectories in all four
+optimizations. Videos show stored fields: initial pressure is the casebuilder
+field before the first RHS recomputes EOS with trial gamma. Repeated short
+optimization/FD evaluations omit individual media as declared; representative
+initial, target and four selected-best trajectories are retained separately.
+
+The initial disposable smoke failed from an unbound temporary deletion in a
+primal-only measurement branch, corrected before scientific source freeze.
+The successful smoke and failed log are retained. It was a harness error; no AD
+implementation repair or numerical model change was made in this follow-up.
+
+## Sources, gates and evidence
+
+Library source remains frontend b7664d42 / Core2054c77; integrators33df9b94,
+boundaries5ac7bf1 and remote531547ed are unchanged. Package Python hashes agree
+between all four matched runs; final tracked source differences from those
+qualified baselines are empty. Four reused native libraries match read-only
+archived hashes. This is not a fresh C++ build. Distinct source-import,
+Warp-launch and installed-without-Warp gates remain the unchanged owners' prior
+qualified evidence in the inverse-validation report; benchmark success is not
+substituted for those separate gates. Whole-trajectory CUDA graph capture and
+higher-order AD are not claimed here.
+
+Scientific owner frozen initially at research99cae7c; complete research sources
+and replay instructions are committed at **6c76b04** on
+`codex/native-inverse-validation-20261110`. All actual arguments, runtime,
+package source origins/hashes, library hashes, raw timings, states, plots/PDFs,
+video/viewer IDs, perturbation controls and logs are retained. GPU jobs were
+sequential under `/tmp/warpsph-gpu-coordination/gpu.lock`; all own workers/monitor
+are finished. Existing sealed archives/finalizers were not modified or rerun.
+No source/default/primal arithmetic/tolerance changes; no merge or push.
+
+New receipt:
+`/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-gamma-jvp-comparison-20261110/qualification-r1`
+
+256 payload files, 145959176 bytes; manifest SHA-256:
+`245467058c4b23d7cbff75b55e264bb195448f1fcb5dd11a11de86452dfbdb7f`.
+An independent process rehashed every payload file and the manifest successfully.
+Original run files remain in place. Figures are under receipt
+`runs/analysis-final-r1/` (compact convergence, per-precision curves, compute/memory,
+Gauss–Newton and FP32 ULP plot); full state sensitivities are under
+`runs/state-sensitivity-figures-r1/`. This is separate from the earlier completed
+port and the still-blocked physical dam-break placement/motion work.
