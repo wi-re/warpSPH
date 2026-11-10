@@ -1,28 +1,97 @@
 # Native inverse validation — fresh-session handoff
 
-Latest active checkpoint: 10 November 2026, I9 long many-control adjoint. Read docs/native_long_adjoint_2026_11_10.md.
-Previous bounded checkpoint: I8 downstream analytic square baffle.
-Forward setup is qualified in the scope below; design/analytic-AD requirements remain open.
-Prior bounded closeout: I7 circular obstacle task. Read PLANS.md,
-NATIVE_INVERSE_VALIDATION_PLAN.md and docs/native_obstacle_ad_2026_11_10.md.
-I8 user correction supersedes the circular geometry for new work; I7 evidence remains preserved. Preserve the user's Focus (ACSPH).
+Latest bounded closeout: 10 November 2026, I9 larger many-control adjoint.
+Capacity and bounded derivatives are qualified; useful long-run gradients are
+blocked by independent checks. All own jobs are joined. No optimizer update was
+started. Read PLANS.md, NATIVE_INVERSE_VALIDATION_PLAN.md and
+[the report](docs/native_long_adjoint_2026_11_10.md). Preserve Focus (ACSPH).
 
+## I9 final checkpoint — supersedes its earlier pending entries
 
-## I9 active — many-control long-horizon trajectory adjoint
+User requested substantially more particles/steps and enough controls to require
+a practical adjoint. Research task: periodic native CompSPH interacting-vortex
+phase design, 144 half-plane modes at fixed modal amplitudes/zero momentum /
+normalized initial K=.125 per mass. Actual public RHS/package RK2, B7, NoScheme,
+expanded compatible energy, gamma5/3,u0=3.6,dt=.04/nx. Scalar score is time-mean
+gas entropy increment; no wall, forcing or heat bath. This is the finite-algorithm
+checkpointed discrete adjoint, mathematically backprop, not a large implicit
+pressure root. All accepted Tensor fields reconnect; discrete CSR metadata is
+cloned and every chunk must replay bitwise. No new generic Core checkpoint API.
 
-User rejects another small geometry inverse proof and requests a substantially longer/larger useful adjoint task. Registered before investigation. Research owner experiments/native_long_adjoint_20261110/native-long-adjoint-r3.py (r1/r2 retained); research3486602/4c66d99, Core2054c77/frontend packageb7664d42 unchanged. Fixed-spectrum periodic CompSPH decay: 144 independent half-plane Fourier phases, fixed modal amplitudes, analytically divergence-free/zero-mean initial velocity, exactly normalized kinetic energy .125 per unit mass. No boundary geometry or actuator work. Real public native CompSPH and package RK2; NoScheme supports and expanded compatible energy. Time-mean dimensionless ideal-gas entropy increment is a modeled dissipation statistic, not a certified continuum viscosity objective. Fixed spectrum prevents adding energy or selecting shorter initial wavelengths.
+Worktrees: frontend /home/lu26029/.codex/worktrees/native-meshless-solve-ad/warpSPH;
+Core /home/lu26029/.codex/worktrees/native-meshless-solve-ad-core/warpSPHCore;
+both codex/native-meshless-solve-ad. Core2054c77 / frontend packageb7664d42 unchanged;
+boundaries5ac7bf1,integrators33df9b94,Remote531547ed unchanged. No boundaries worktree
+needed. Research /home/lu26029/dev/warpSPHDevelopment/core/research/native-backend,
+codex/native-inverse-validation-20261110, source closure8441068. No merge/push.
 
-Manual segment reverse is the exact finite-algorithm discrete trajectory adjoint (mathematically backprop), with all accepted continuous Tensor restart fields and immutable cloned native CSR metadata. Continuous geometry remains live within/reconnecting segments. Segment caches are rebuilt identically in primal/replay. Every replayed Tensor must be bitwise equal before its VJP is accepted. Root/pressure adjoints are not claimed; existing small Dirichlet IISPH residual does not justify a large closed pressure problem.
+Qualified: CPU/CUDA32/64 N1024/H64/24controls direct-gradient parity, uninterrupted
+Tensor parity, two weighted directions and independent scalar differences; GPU64
+N4096/H512/144controls best FD4.48e-7/2.31e-6 and products~1e-14. CPU64 complete
+24-column JVP306.363s versus one adjoint23.784s, gradientrelative7.32e-15.
+Large CUDA32 N16384/H8192/T2.56: forward39.768s,oneJVP158.335s,fulladjoint425.572s;
+9.55166GB additional peak live Torch,129checkpoints,128bitwise chunk replays.
+This is capacity;144sequentialJVPs~6.33h is extrapolated, not a measured sweep.
+Active peers observed, no idle-GPU claim. Allocation is not total process VRAM.
 
-First gate: CPU/CUDA FP32/FP64,1024particles/24phases/H64,4chunks. Gradients agree with full unrolling and uninterrupted fields are bitwise equal. Two random weighted JVP/reverse identities per selection and independent differences pass the PREDECLARED 1e-3FP64/5e-2FP32 relative scalar criteria; FP32 differences resolve only percent accuracy and must not be presented as high-accuracy columns. CPU64/CUDA64 best FD errors below1.4e-5/2.6e-6. Initial 4096/H512 CUDA32 representative viewer/Vispy video complete; mediaQA not yet closed.
+Concrete blocker: cuda32-n128-h8192-audit-r5 child exits1. Seed171 VJP/JVP
+-4.049799/-4.049623 versus FD+.003840,+.012517,-.016823; seed391+37.985703/
++37.985691 versus+.008047,+.025101,+.028975 at eps.01/.003/.001. Products pass;
+independent errors~100% fail unchanged5% criterion. Queue returns normally after
+stopping at failure; NEVER call that a passing scientific check. Failure-analysis-r2
+records driver1/orchestrator0 and supersedes r1's ambiguous status label. No
+optimizer directory, accepted step, convergence result or best design exists.
 
-External evidence root core/experiments/native-long-adjoint-20261110. Active scale queue /tmp/long-adjoint-scale-queue-r1.py (session85475): CUDA64 4096/H512/144controls long derivative gate; only if passing, recorded CUDA32 16384/H8192 then primal/JVP/adjoint benchmark. Shared gpu.lock held sequentially; active peer observed (47–54%util at queue entry), no idle-GPU speed claim. CPU checks sessions30860/72934 complete; pilotGPU39944 complete. Tight repeated derivatives/optimization/timing omit individual media; representative long trajectories register and record separately. Do not rerun old sealed writers. Latest scope pending long gradients/physical statistics/optimization. Preserve Focus; no merge/push.
+Diagnostics: velocity tangent RMS .03176->2144.78 (67536x), position tangent RMS534
+in unit box. Prefix FD is already rounding-sensitive by step128; eps1e-5 worsens
+initial IC column error to.298 (versus.00316 at.001). Common FP32-rounded states
+at1024/4096/8192 have random/propagated fresh-search one-step checks in both
+precisions: best FD .00192–.03527FP32; random2.04e-5–5.98e-5 and propagated
+1.38e-9–3.70e-8FP64. Products pass. Evidence points toward composition conditioning
+plus rounding/branch sensitivity; no individual native defect/physical chaos
+proof. This is not all-owner or historical-CSR replay certification.
 
-I9 second checkpoint: 4096/H512/144phase FP64 weighted products and independent differences pass;16384/H8192CUDA32 forward and184decoded video frames qualified for finite/conservation scope (max saved energy drift1.86e-8). Long primal39.77s/JVP158.34s co-run observation. Its large tangent magnitude remains a concern. Active benchmark85475 is reversing128chunks; followup98651 waits for the same lock and MUST independently audit the saved long gradient before basis/12update optimization/halfdt media. Controls96372 waits to record uninterrupted and no-dissipation primals. Entry/source/function parity and constraints receipts retained externally; researchc66b3c5. CPU/pilot/mediaQA jobs joined. Detailed task, objective, first checks and limits in the new public report. Per-segment guards are not every-step field certification.
+Forward/statistic controls at same T: baselineJ=.1811302304; halfdt/H16384
+J=.1811090559 (-.01169%) versus terminalvelocity6.270% relativeL2 difference.
+Dissipation-disabledJ=-.0005377427 (.2969% baseline magnitude, numerical residual).
+Uninterrupted and segmented five stored fields are bitwise equal at all184frames;
+objective grouping differs2.98e-8. Thus stable aggregate VALUES do not qualify
+the long GRADIENT. No continuum/fixed-physical-viscosity convergence claim.
 
-I9 third checkpoint: large benchmark complete (session85475joined): primal39.7677s,oneJVP158.3352s,adjoint425.5720s,9.55166GB extra live Torch,129checkpoints/bitwise replay. Full-gradient norm248.84; NOT yet a usable optimization gradient. Signed independent audit98651 is active and remains a strict prerequisite for its12update optimizer. Conditioning61385 waits underlock to compare identical step prefixes and save common-state restarts; controls71470 waits for smoke-qualified r7 uninterrupted/no-dissipation videos. Own waiting controls96372 was terminated before acquiring lock after its scalar-record dataclass-copy smoke failed; no scientific job/peer was stopped. R7 uses copy.copy for the host value record, smoke passes; original failed smoke/source retained. CPU64full24column basis96873 active. Research8f1b0f0. Maintain these queued sources frozen; do not infer long-gradient validity from smooth forward/conservation.
+Final owners: native-long-adjoint-r8.py (scientific functions AST-identical to
+r3benchmark/r5audit); conditioning-r1.py; local-r1.py; final-analysis-r1.py;
+media-QA-r2.py; failure-analysis-r2.py; provenance-r1.py. R8 fixes exported copied
+solver context and explicit scalar settings, with final states bitwise matching
+prior r3/r7 records. Viewer scalar-record inspector still shows only type summary;
+full executed scalar settings are in entry/summary. R6 ablation dataclass-copy
+smoke failed before simulation; r7copy.copy repairs it. Only own waiting control/
+local queues were replaced, no running solver/peer stopped. Old sources remain.
 
-I9 fourth checkpoint: strict long audit98651completed/exit1; NO optimizer/best/halfdt-followup jobs started. Failure-analysis-r1 parses both exact directional cases from retained logs. Seed171 reverse/JVP−4.04980/−4.04962 versus FD+.003840,+.012517,−.016823; seed391+37.98570/+37.98569 versus+.008047,+.025101,+.028975, eps.01/.003/.001. Weighted identities pass; independent FD criterion5% fails~100%. A useful long gradient is concretely blocked; not a convergence/update-budget claim. Prefix conditioning61385 is now active;71470uninterrupted/no-dissipation and43618baselinehalfdt wait for GPU. Common-state local checks89975explicitly await conditioning summary outside GPUlock, then acquire it. Earlier own waiting local44643terminated beforeGPUlock only to add this dependency; no solver/peer stopped. CPU64basis96873joined:24columns306.3626s versus adjoint23.7843s,12.88x,gradientrelative7.32e-15. Research07028cb plus failure-analysis source pending retention. Continue diagnostic/physical gates, then record exact supported scope; do not run optimization around this failed gate.
+Evidence root core/experiments/native-long-adjoint-20261110. Final-r8 viewer IDs:
+baselinee83036d7549c4f4582fed216934403da; nodiss827bcaf8fc3748be92813679f07103a7;
+halfdt23ca577333f745d797095d4d42a23324; uninterruptedb74150c05cef4f11906bed7378bf7217.
+All9videos/1725frames fully decode; representative frames/plots inspected. Final
+saved fields finite,exact mass,energy drift<2.41e-8. Guards at segment endpoints,
+not every unsaved state. Repeated numerical loops omit individual media;
+representative controls register and record. All own queues/workers joined.
+
+Checkpoint-r1 is a new snapshot, not a sealed port archive:204payloadfiles /
+1229351567bytes,manifest546966126995c94f8d47f9f660437592af4d8d21a32f7b657394f395c0eb7d6d,
+independently rehashed. Listed files/source copies preserved; do not overwrite or
+rerun its writer. Old sealed receipts/finalizers untouched. No fresh native build
+or install; four pinned library bytes verified,20run origins checked. Separate
+launch/import/installed-no-Warp owner gates remain inherited. Core layout guard
+passes,frontend/Core src diffs empty and Focus byte-exact.
+
+Next actions: isolate first amplification/rounding and selection changes using
+common states and complete validated CSR schedules; establish usable precision /
+horizon before long optimization. Do not bypass the failed gate with clipping,
+detached geometry or a finite-difference optimizer. Fix two continuum translation
+phase gauges before claiming identifiable physical designs. Large implicit
+pressure adjoints separately need nullspace/restriction and transpose-solver
+qualification; the current small Dirichlet adapter is insufficient. Preserve I8
+analytic geometry and physical-objective limits below; full ACSPH/dynGPUSPH
+wrapper porting remains outside scope.
 
 ## I8 current checkpoint — supersedes its earlier active entries
 
