@@ -289,3 +289,50 @@ def test_meshless_material_face_uses_each_sides_caloric_eos(velocity, mode):
         expected = [rho*velocity, rho*velocity**2+1.,
                     (gamma/(gamma-1.)+.5*rho*velocity**2)*velocity]
     np.testing.assert_allclose(out.numpy(), expected, rtol=EXACT_TOL, atol=EXACT_TOL)
+
+
+def test_hllc_pressure_floor_keeps_wave_offsets_and_coefficient_products():
+    """A floor-active expanding pair has an impedance-weighted contact speed."""
+    import torch
+    from warpSPHCore.type_config import get_torch_precision
+    device = os.environ.get('WARPSPH_TEST_DEVICE', 'cpu')
+    dtype = get_torch_precision()
+    states = torch.tensor([[.7, shift, -.01, 1.3, shift + .25, -.02]
+                           for shift in (.3, 8., 1000.)], dtype=dtype, device=device, requires_grad=True)
+    values = wp.from_torch(states, dtype=scalar_t, requires_grad=True)
+    p = wp.zeros(3, dtype=scalar_t, device=device, requires_grad=True)
+    u = wp.zeros_like(p)
+    with wp.Tape() as tape:
+        wp.launch(_starKernel, dim=3, inputs=[RiemannSolver.HLLC.value, values, scalar_t(1.4)], outputs=[p, u], device=device)
+    tape.backward(grads={u: wp.ones_like(u), p: wp.full_like(p, .37)})
+    exact = states.detach().double().requires_grad_()
+    zl, zr = exact[:, 0].sqrt(), exact[:, 3].sqrt()
+    speed = (zl * exact[:, 1] + zr * exact[:, 4]) / (zl + zr)
+    expected = torch.autograd.grad(speed.sum(), exact)[0]
+    tol = 4e-5 if dtype == torch.float32 else 5e-10
+    assert not wp.to_torch(p).count_nonzero()
+    torch.testing.assert_close(wp.to_torch(u), speed.to(states), atol=tol, rtol=tol)
+    torch.testing.assert_close(wp.to_torch(values.grad), expected.to(states), atol=tol, rtol=tol)
+
+
+def test_hllc_unfloored_collapsed_offsets_keep_independent_contact_products():
+    """Cold common motion needs recovery without changing ordinary wave math."""
+    import torch
+    from warpSPHCore.type_config import get_torch_precision
+    device=os.environ.get('WARPSPH_TEST_DEVICE','cpu');dtype=get_torch_precision()
+    shift=1.e6 if dtype==torch.float32 else 1.e16
+    state=torch.tensor([[1.,shift,1.e-16,1.,shift,1.e-16]],device=device,dtype=dtype)
+    values=wp.from_torch(state,dtype=scalar_t,requires_grad=True)
+    p=wp.zeros(1,dtype=scalar_t,device=device,requires_grad=True);u=wp.zeros_like(p)
+    with wp.Tape() as tape:
+        wp.launch(_starKernel,dim=1,inputs=[RiemannSolver.HLLC.value,values,scalar_t(1.4)],outputs=[p,u],device=device)
+    tape.backward(grads={u:wp.ones_like(u),p:wp.full_like(p,.37)})
+    exact=state.double().requires_grad_();rl,ul,pl,rr,ur,pr=exact.unbind(1)
+    al=(1.4*pl/rl).sqrt();ar=(1.4*pr/rr).sqrt();dl=-al;dr=ar
+    relative=(pr-pl+rr*dr*(ul-ur))/(rl*dl-rr*dr)
+    pressure=pl+rl*dl*relative;speed=ul+relative
+    gradient=torch.autograd.grad((speed+.37*pressure).sum(),exact)[0]
+    tol=4e-5 if dtype==torch.float32 else 5e-10
+    torch.testing.assert_close(wp.to_torch(p),pressure.detach().to(state),rtol=tol,atol=0)
+    torch.testing.assert_close(wp.to_torch(u),speed.detach().to(state),rtol=tol,atol=0)
+    torch.testing.assert_close(wp.to_torch(values.grad),gradient.to(state),rtol=tol,atol=tol)

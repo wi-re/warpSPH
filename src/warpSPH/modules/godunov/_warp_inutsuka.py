@@ -38,6 +38,7 @@ from .chunked import centredQueryRole,godunovInputs
 from ...configurations.moduleConfigurations.diffusionParameters import DiffusionParameters, StateLimiter
 from ..reconstruction import reconstructPairIncrements, reconstructPair1D
 from ..riemann import riemannStarState
+from ._warp_inutsuka_precise import _pair as _checked_pair, wide, keep_vector, keep_scalar
 
 __all__ = ['computeGaussianDensityWarp', 'computeInutsukaWarp', 'inutsukaVolumes']
 
@@ -207,6 +208,10 @@ def inutsuka_Func_Adjacency(
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
             return acc, work
     hGi = queryGaussianH[i]
+    if wp.static(scalar_t == wp.float32):
+        # Query width is shared by every pair in this row. Accumulate its
+        # shadow cotangent before converting back to the input precision.
+        hGiWide = wp.float64(hGi)
     vel_i = queryVelocities[i]
     # Riemann and energy velocities use particle i's sampled rest frame.
     vEnergy_i = zero_like_warp(queryVelocities[i])
@@ -312,8 +317,46 @@ def inutsuka_Func_Adjacency(
             # although its force and conjugate work are representable.
             leftKernel = (mj * wi) * (V2i / hGi)
             rightKernel = (mj * wj) * (V2j / hGj)
+            previous_acc = acc
+            previous_work = work
+            # Keep the original accumulator expressions, including CUDA FMA
+            # contraction. The shadow replaces only the update's differential.
             acc += pStar * (leftKernel * (x_ij / hGi) + rightKernel * (x_ij / hGj))
             work += pStar * (uStar - wp.dot(vEnergy_i, n)) * (leftKernel * (r / hGi) + rightKernel * (r / hGj))
+            if wp.static(scalar_t == wp.float32):
+                regular = rhoi > scalar_t(1e-10) and rhoj > scalar_t(1e-10) and P_i > scalar_t(1e-10) and P_j > scalar_t(1e-10) and hi > scalar_t(1e-10) and wp.abs(hGi) > scalar_t(1e-10) and wp.abs(hGj) > scalar_t(1e-10) and r2 > scalar_t(1e-20)
+                regular = regular and wp.isfinite(rhoi) and wp.isfinite(rhoj) and wp.isfinite(P_i) and wp.isfinite(P_j) and wp.isfinite(hi) and wp.isfinite(hGi) and wp.isfinite(hGj) and wp.isfinite(mj) and wp.isfinite(halfDt) and wp.isfinite(gamma) and wp.isfinite(work)
+                dx = wide(xi) - wide(xj)
+                for d in range(wp.static(len(xi))):
+                    if domainState.periodicity[d]:
+                        winding = wp.round((xi[d] - xj[d] - x_ij[d]) / (domainState.domainMax[d] - domainState.domainMin[d]))
+                        if wp.isfinite(winding) and wp.abs(winding) <= scalar_t(16777216):
+                            dx[d] += wp.float64(winding) * (wp.float64(domainState.domainMin[d]) - wp.float64(domainState.domainMax[d]))
+                        else:
+                            regular = False
+                    regular = regular and wp.isfinite(dx[d]) and wp.isfinite(vel_i[d]) and wp.isfinite(vel_j[d]) and wp.isfinite(gradRho_i[d]) and wp.isfinite(referenceGradRho[j][d]) and wp.isfinite(acc[d])
+                    if params.timeCentredEnergy and halfDt > scalar_t(0):
+                        regular = regular and wp.isfinite(queryAccelerations[i][d])
+                    if order >= 2:
+                        for k in range(wp.static(len(xi))):
+                            regular = regular and wp.isfinite(J_i[d, k]) and wp.isfinite(referenceVelocityTensor[j][d, k])
+                        for k in range(2):
+                            regular = regular and wp.isfinite(G_i[k, d]) and wp.isfinite(referenceStateGradients[j][k, d])
+                if regular:
+                    ca, cw, cc = _checked_pair(x_ij, hi, rhoi, rhoj, hGi, hGj, mj, P_i, P_j,
+                        vel_i, vel_j, gradRho_i, referenceGradRho[j], J_i, referenceVelocityTensor[j], G_i, referenceStateGradients[j], queryAccelerations[i],
+                        halfDt, gamma, params, order, cubic and params.cubicVolume)
+                    sa, sw, sc = _checked_pair(dx, wp.float64(hi), wp.float64(rhoi), wp.float64(rhoj), hGiWide, wp.float64(hGj), wp.float64(mj), wp.float64(P_i), wp.float64(P_j),
+                        wide(vel_i), wide(vel_j), wide(gradRho_i), wide(referenceGradRho[j]), J_i, referenceVelocityTensor[j], G_i, referenceStateGradients[j], wide(queryAccelerations[i]),
+                        wp.float64(halfDt), wp.float64(gamma), params, order, cubic and params.cubicVolume)
+                    regular = wp.isfinite(sw)
+                    for d in range(wp.static(len(xi))):
+                        regular = regular and wp.isfinite(sa[d])
+                    for d in range(4):
+                        regular = regular and cc[d] >= 0 and cc[d] == sc[d]
+                    if regular:
+                        acc = keep_vector(acc, wide(previous_acc) + sa)
+                        work = keep_scalar(work, wp.float64(previous_work) + sw)
     return acc, work
 
 

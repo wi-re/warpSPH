@@ -35,9 +35,10 @@ def primal(options,flat):
     return tuple(build().gsph_rows(f[:17],f[17:32],*options.args(),f[32:],options.width,options.radius))
 
 
-def product(options,flat,bars,directions,mask,jvp):
+def product(options,flat,bars,directions,mask,jvp,aliases=None):
     f=contiguous(flat)
-    return tuple(build().gsph_product(f[:17],f[17:32],*options.args(),f[32:],options.width,options.radius,contiguous(bars),contiguous(directions[:32]),mask,jvp,torch.are_deterministic_algorithms_enabled()))
+    if aliases is None:aliases=[id(x) if x is not None else 0 for x in flat[:32]]
+    return tuple(build().gsph_product(f[:17],f[17:32],*options.args(),f[32:],options.width,options.radius,contiguous(bars),contiguous(directions[:32]),mask,jvp,torch.are_deterministic_algorithms_enabled(),aliases))
 
 
 class _Jvp(torch.autograd.Function):
@@ -54,6 +55,7 @@ class _Jvp(torch.autograd.Function):
 class _Gsph(torch.autograd.Function):
     @staticmethod
     def forward(ctx,options,*flat):
+        ctx.aliases=[id(x) if x is not None else 0 for x in flat[:32]]
         ctx.options=options;ctx.token=options.topology.token() if options.topology else None
         ctx.mask=sum(1<<k for k,v in enumerate(flat[:32]) if v is not None and v.is_floating_point() and ctx.needs_input_grad[k+1])
         ctx.set_materialize_grads(False);ctx.save_for_backward(*flat);ctx.save_for_forward(*flat)
@@ -63,7 +65,7 @@ class _Gsph(torch.autograd.Function):
     def backward(ctx,*bars):
         if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before Godunov reverse')
         if any(v is not None and forward_ad.unpack_dual(v).tangent is not None for v in (*ctx.saved_tensors,*bars)):raise NotImplementedError('Godunov reverse supports first-order AD only, matching Warp')
-        return None,*product(ctx.options,ctx.saved_tensors,bars,(None,)*32,ctx.mask,False),*((None,)*ctx.options.grids)
+        return None,*product(ctx.options,ctx.saved_tensors,bars,(None,)*32,ctx.mask,False,ctx.aliases),*((None,)*ctx.options.grids)
     @staticmethod
     def jvp(ctx,_options,*directions):
         if ctx.options.topology and ctx.options.topology.token()!=ctx.token:raise RuntimeError('CSR topology changed before Godunov JVP')

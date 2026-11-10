@@ -7,11 +7,12 @@ namespace sph_native::frontend::godunov {
 template<class T,int D>SPH_HD void gsph_gradient(const T (&dx)[D],T radius,T h,int kernel,T norm,T (&out)[D]){reference_gradient<T,D>(dx,radius,h,kernel,norm,out);}
 template<class T,int D>struct GsphParticle {T h,mass,rho,pressure,velocity[D],jacobian[D*D],grad[2*D],acceleration[D];};
 template<class T,int D>struct GsphPair {T acceleration[D]={},work=T(0);};
+template<class T>SPH_HD T gsph_clamp(T value,T lo,T hi){return riemann::min(riemann::max(value,lo),hi);}
 template<class T,int D>SPH_HD void scalar_states(T si,T sj,const T* gi,const T* gj,const T (&dx)[D],T taper,int limiter,T& right,T& left){
  using std::abs;T a(0),b(0);for(int d=0;d<D;++d){a+=gi[d]*dx[d];b+=gj[d]*dx[d];}
  const T ri=abs(b)>T(1e-30)?a/b:T(1),rj=abs(a)>T(1e-30)?b/a:T(1);
  const T phi=riemann::max(riemann::min(crk_force::limiter(riemann::min(ri,rj),limiter)*taper,T(1)),T(0));
- const T lo=riemann::min(si,sj),hi=riemann::max(si,sj);right=riemann::min(riemann::max(si-T(.5)*phi*a,lo),hi);left=riemann::min(riemann::max(sj+T(.5)*phi*b,lo),hi);
+ const T lo=riemann::min(si,sj),hi=riemann::max(si,sj);right=gsph_clamp(si-T(.5)*phi*a,lo,hi);left=gsph_clamp(sj+T(.5)*phi*b,lo,hi);
 }
 // Shared ordinary/AD equation. Gradient callback owns Warp's radial primitive
 // derivative, including its normalization floor, instead of differentiating a

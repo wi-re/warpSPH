@@ -21,13 +21,16 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
           cond_crit: float = 100.0, psi1: float = 0.5, psi2: float = 0.25, timeCentredFrame: bool = True,
           retry: bool = True, massFluxLimit: float = 0.1, faceGuard: int = 0, materials=None):
     """``dQ/dt`` of shape ``(N, 2 + dim)`` for ``Q = (m, m v, m e_tot)``, as ``scheme.mfmRates``."""
-    geometry._checkForwardOnly(rho, vel, pres, dt if isinstance(dt, torch.Tensor) else None,
-                               gamma if isinstance(gamma, torch.Tensor) else None)
+    from ...native import backend as frontend_backend
+    native = frontend_backend() == 'native'
+    from warpSPHCore.radiusSearch.chunked import ChunkedAdjacency
+    if (not native or geometry.execution_backend != 'native' or geometry._closure_mode != 'none'
+            or isinstance(geometry.adjacency, ChunkedAdjacency)):
+        geometry._checkForwardOnly(rho, vel, pres, dt if isinstance(dt, torch.Tensor) else None,
+                                   gamma if isinstance(gamma, torch.Tensor) else None)
     mode = mode.upper()
     if mode not in ("MFM", "MFV"):
         raise ValueError("mode must be 'MFM' or 'MFV'")
-    from ...native import backend as frontend_backend
-    native = frontend_backend() == 'native'
     launcher = geometry._fast
     if native:
         from warpSPHCore.mfm.native.nt_mfm import PreparedLauncher, _LIMITER_SPEC as native_limiter, _MATERIAL_FLUX_SPEC as native_flux

@@ -55,9 +55,14 @@ def compare(v,run,finite=True,**kw):
                 assert torch.equal(torch.isposinf(x),torch.isposinf(y))
                 assert torch.equal(torch.isneginf(x),torch.isneginf(y))
         direction=tuple(x.detach().cos()*.007 for x in v)
+        # Pair forces are invariant under a uniform translation. Removing that
+        # null direction avoids subtracting huge rounded position contributions
+        # when a singular radial kernel is sampled by close neighbors.
+        direction=(direction[0]-direction[0].mean(0,keepdim=True),*direction[1:])
         with torch.autograd.forward_ad.dual_level():
             tangents=tuple(torch.autograd.forward_ad.unpack_dual(x).tangent for x in run(tuple(torch.autograd.forward_ad.make_dual(x,t) for x,t in zip(v,direction)),**kw))
-        close(sum((t*s).sum() for t,s in zip(tangents,seed)),sum((g*t).sum() for g,t in zip(ga,direction)))
+        close(sum((t.double()*s.double()).sum() for t,s in zip(tangents,seed)).to(v[0]),
+              sum((g.double()*t.double()).sum() for g,t in zip(ga,direction)).to(v[0]))
 
 
 @pytest.mark.parametrize('solver',range(6))

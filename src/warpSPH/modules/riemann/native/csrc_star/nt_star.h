@@ -55,8 +55,20 @@ template<class T>SPH_HD Star<T> star(int solver,T rl,T ul,T pl,T rr,T ur,T pr,T 
   const T pe=max(pv,T(0)),k=(gamma+T(1))/(T(2)*gamma);
   const T ql=pe>pl?sqrt(T(1)+k*(pe/pl-T(1))):T(1),qr=pe>pr?sqrt(T(1)+k*(pe/pr-T(1))):T(1);
   const T sl=ul-al*ql,sr=ur+ar*qr;
-  const T speed=(pr-pl+rl*ul*(sl-ul)-rr*ur*(sr-ur))/(rl*(sl-ul)-rr*(sr-ur));
-  out={pl+rl*(sl-ul)*(speed-ul),speed};
+  // Floors can make a finite wave offset smaller than one velocity ulp.
+  // Keep ordinary arithmetic verbatim; recover the known offset only when
+  // a pressure floor is active or forming SL/SR rounded it away.
+  const T dl=(pl==T(1e-30)||sl==ul)&&al*ql>T(0)?-al*ql:sl-ul;
+  const T dr=(pr==T(1e-30)||sr==ur)&&ar*qr>T(0)? ar*qr:sr-ur;
+  if((pl==T(1e-30)||sl==ul)||(pr==T(1e-30)||sr==ur)){
+   // Work in the left velocity frame in this bounded floor/rounded-offset
+   // regime; a large common velocity must not destroy coefficient products.
+   const T relative=(pr-pl+rr*dr*(ul-ur))/(rl*dl-rr*dr);
+   out={pl+rl*dl*relative,ul+relative};
+  }else{
+   const T speed=(pr-pl+rl*ul*dl-rr*ur*dr)/(rl*dl-rr*dr);
+   out={pl+rl*dl*(speed-ul),speed};
+  }
  }
  out.pressure=max(out.pressure,T(0));return out;
 }

@@ -11,10 +11,10 @@ __all__ = ['integrateRigidBody']
 
 
 def integrateRigidBody(rigidBody, dudt, dwdt, dt):
-    rigidBody.angularVelocity += dwdt * dt
-    rigidBody.linearVelocity += dudt * dt
+    rigidBody.angularVelocity = rigidBody.angularVelocity + dwdt * dt
+    rigidBody.linearVelocity = rigidBody.linearVelocity + dudt * dt
     
-    rigidBody.orientation += rigidBody.angularVelocity * dt
-    rigidBody.centerOfMass += rigidBody.linearVelocity * dt
+    rigidBody.orientation = rigidBody.orientation + rigidBody.angularVelocity * dt
+    rigidBody.centerOfMass = rigidBody.centerOfMass + rigidBody.linearVelocity * dt
 
     return rigidBody

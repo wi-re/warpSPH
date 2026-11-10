@@ -3,6 +3,9 @@ from dataclasses import replace
 import math,os
 import pytest,torch
 import warpSPHCore as sph
+from warpSPHCore._backend import BACKEND
+
+scalar_input = float if BACKEND == 'native' else sph.scalar_t
 from warpSPH.modules.godunov.wp_inutsuka import _INUTSUKA,computeInutsukaWarp,computeGaussianDensityWarp
 from warpSPH.modules.godunov.native.nt_godunov import native_spec
 from warpSPHCore.autograd.operator_spec import launchOperator
@@ -35,7 +38,7 @@ def case(dim=2,alias=False,solver=0,limiter=1,order=2,cubic=True,clamp=True,prov
             finally:
                 if old is None:os.environ.pop('WARPSPH_FRONTEND_OPERATORS',None)
                 else:os.environ['WARPSPH_FRONTEND_OPERATORS']=old
-        extras=dict(params=param,gamma=sph.scalar_t(1.4),order=order,cubic=cubic,halfDt=sph.scalar_t(halfdt),queryVelocities=values[25],referenceVelocities=values[25] if alias else values[26],queryPressures=values[27],referencePressures=values[27] if alias else values[28],queryVelocityTensor=values[29],referenceVelocityTensor=values[29] if alias else values[30],queryStateGradients=values[31],referenceStateGradients=values[31] if alias else values[32],queryAccelerations=values[33],queryGaussianH=h,referenceGaussianH=rh,queryGradRho=values[34],referenceGradRho=values[34] if alias else values[35],rowStart=row_start)
+        extras=dict(params=param,gamma=scalar_input(1.4),order=order,cubic=cubic,halfDt=scalar_input(halfdt),queryVelocities=values[25],referenceVelocities=values[25] if alias else values[26],queryPressures=values[27],referencePressures=values[27] if alias else values[28],queryVelocityTensor=values[29],referenceVelocityTensor=values[29] if alias else values[30],queryStateGradients=values[31],referenceStateGradients=values[31] if alias else values[32],queryAccelerations=values[33],queryGaussianH=h,referenceGaussianH=rh,queryGradRho=values[34],referenceGradRho=values[34] if alias else values[35],rowStart=row_start)
         return launchOperator(native_spec(_INUTSUKA,2) if backend=='native' else _INUTSUKA,replace(ctx,query=q,reference=r,domain=d,properties=props,adjacency=a,corrections=sph.Corrections()),**extras)
     return ctx,p,v,run
 
