@@ -1,9 +1,124 @@
 # dynGPUSPH defects and intentional Warp departures
 
+**User review (10 November):** corrected corner footage shows a descending
+bubble rather than an explosion; user accepts it. The source-count/history
+configuration proceeds to the seven-case matched-viscosity native FP32 fluid
+row. This supersedes the prior unresolved corner-quality note, without changing
+any numerical operator or default.
+
 This is the defect/decision ledger for the **external dynGPUSPH C++/CUDA solver**
 (`FSI_devel@2dbc27a`), separate from the performance plan and the
 [44-choice method inventory](CANDIDATE_CHANGES_OVERVIEW.md). It does not describe
 warpSPH's own native backend. Frozen reference sources and results stay intact.
+
+## Restored-source fluid row and plotting adapter — 10 November
+
+All seven restored-count/history native FP32 cases reach their endpoints with
+zero caps after startup. Hydrostatic motion and wedge convergence improve, but
+TGV pressure accuracy worsens and wedge residual motion does not improve.
+These remain source-consistency controls, without a new operator/default.
+
+The archived external live TGV movie has a spatial field-pattern inconsistency.
+Original binary and NPZ fields agree and reproduce the retained analytical
+errors 0.539% velocity / 2.991% pressure. Current delivered reference panels are
+redrawn from those fields. The cause of the archived live-rendering mismatch remains untraced. It does
+not establish a defect in dynGPUSPH physics; frozen solver/evidence remain intact.
+Earlier live-recording composites in this new study are superseded. No new
+reference simulations were needed. Plan tops and the new row SUMMARY record
+configuration, warnings, complete states and corrected media.
+
+## Video-coverage correction — 10 November
+
+The first fresh-IC comparison skipped the final~0.1s in the native middle
+column. Exact unchanged replay restores it; complete final system/BDF state is
+bitwise equal. Native and historical external dynGPUSPH both show left-corner
+curling, with different timing/shape. This remains an unresolved behavior, not a
+new established external defect or a reason to add an operator/filter. Full
+convergence and endpoint completion remain valid; qualitative acceptance stays
+open. Corrected full and slowed corner videos are recorded at the plan tops.
+
+## Fresh original-IC restoration — 10 November
+
+The combined original-source shift/remap counts and cached-shift BDF history
+reach 2.000221292s from original ICs in native FP32: no caps/guards, all full
+residual targets met, maximum 44 iterations. Peak pressure
+falls 9.489→1.509MPa and speed 33.356→26.384m/s
+relative to the previous single-count/relabel native run. The −259kPa excursion
+and paired-speed warnings remain; the fresh start does not make spikes vanish.
+This removes local departures (Q4/Q5/S2); it is not a new external defect or
+a paper endorsement of inherited triple visits. Combined native FP64/matrix
+checks remain open. Evidence: `source-path-fresh-ic-v46-2026-11-10/` under the
+ignored native-primal study root; plan tops contain the configuration/results.
+
+## Original-source count/history restoration — 10 November
+
+The native FP32 control with single shift/remap counting and local mesh-relabeled
+history reaches 9.489 MPa / 383.664 J in the captured closing-wave burst. Restoring
+source shift count alone gives 4.230 MPa / 267.557 J; remap count alone gives
+2.638 MPa / 271.894 J; both counts give 3.585 MPa / 300.774 J. Restoring source
+history alone gives 5.229 MPa / 261.586 J. Their combined original-source path
+gives 3.277 MPa / 282.149 J, versus actual dynGPUSPH 2.289 MPa / 276.796 J.
+
+These are source-consistency controls. The triple visit remains the inherited
+2D traversal quirk (Q5/S2); original history remains distinct from the local
+relabel interpretation (Q4). Better behavior after restoring them is not a new
+external defect, a paper endorsement of triple counting or unique causality.
+The combined native continuation completes the old failing trial at1.641343s:
+11.346m/s,216.288J,−41.04/+66.24kPa; source11.903m/s,210.770J,−29.94/+64.28kPa.
+It meets full untrimmed velocity/pressure targets on every combined step, without
+caps. First paired-speed warnings remain recorded; no default is promoted.
+
+Current fields and clocks are shared. The source-history transfer uses exact
+physical state6999, preserves current state7000, and leaves the generic frame-
+switch rejection intact. Restart relaxation and remaining coverage/cohesion/
+boundary differences remain explicit. Evidence: ignored native-primal
+`source-path-ablations-v45-2026-11-10/`; plan tops contain the table and limits.
+
+## Backward restart evidence — 10 November (cause still unresolved)
+
+Actual external dynGPUSPH, restarted from native step 7310 (1.474454 s),
+reproduces a 9.362 MPa pressure burst and a 313.948 J mechanical-energy rebound.
+Native reaches 9.489 MPa and 383.664 J. Starting source earlier, at step 7000
+(1.435924 s), reduces the initial burst to 2.289 MPa / 276.796 J and completes
+native's failing trial at 1.641343 s without a cap. A brief 45.10 m/s spike remains;
+this is not a blanket stability pass. Initial mechanical energy is 264.208 J.
+
+This establishes different outcomes from a common saved native state under the
+same recorded clock, viscosity and stopping tolerances. It does not identify a
+new external defect or show which port departure is responsible. Original source
+shift/history/bounce behavior, coverage and cross-path history/contact transfer
+remain explicit. The source-to-source restart itself is bitwise qualified for
+all 97 numerical buffers, clock scalars and host probe locations. The matched-start native FP64 promotion still rebounds to 359.754 J and has a
+new pressure cap; a late promotion retains the full native rebound. These are
+promoted-state controls, not fresh all-double trajectories. No numerical default or extra stabilization is introduced.
+
+Evidence: ignored native-primal `backward-restarts-v44-2026-11-10/`; plan tops
+contain the comparison table and its limits.
+
+## D2 / R2 acoustic damper — 10 November (inherited addition, local instability isolated)
+
+The external source adds `beta*h*grad(div(v))` to momentum
+(`HashFunctions_cuda.cuh:2544`, pair sum `sph.cuh:717`). It is absent from final
+paper Eq25. This is an inherited stabilization option, not a newly proven
+external coding bug. Its explicit pseudo-time stability depends on particle
+geometry even though the spatial operator is dissipative.
+
+On the native source-cone step8700 captured input, default-on hits the coverage
+guard in both FP32 and FP64. Removing only D2 reaches full residual gates in8
+iterations in both. Independent divergence/gradient sums agree with native;
+the stiff mode is localized near x1.445m,y4mm, where a pair is separated by0.24dx.
+Frozen-geometry local damping amplification is about−1.97 without the BDF term
+(−3.86 including it), consistent with observed alternating growth. This is a
+restricted stiffness diagnostic, not the full moving-geometry Jacobian.
+
+The earlier1.477s accepted pressure rebound remains: energy rises to383.664J
+from264.208J initially. Exact phase accounting assigns144.622J of the captured
+increase to the solve and0.0234J to shift/remap. D2 removal barely changes saved
+inputs during that earlier event. Do not promote it as a full trajectory cure.
+The new explicit private control defaults on; unchanged-control outputs and
+terminal failure reproduce exactly. No guards or timesteps were relaxed.
+Evidence: ignored native-primal study `closure-mechanism-v27-2026-11-10/`;
+current numerical/refactor plans retain the unresolved pressure-path work.
 
 ## Adopted timestep defaults — user decision, 2026-11-07
 
@@ -23,7 +138,7 @@ at matched physical times; do not require reference step-count, clock or
 iteration-history equality after this intentional change. Keep the first
 numerical flag and any restart transient visible.
 
-## Local comparison wrapper RC-05 — 9 November (traced; repair pending)
+## Local comparison wrapper RC-05 — 9–10 November (periodic matrix qualification complete)
 
 The shared Warp/native matrix helper `wrap_histories` changes the high position
 and BDF images using FP32 remainder/addition, while leaving `positionLow` unchanged.
@@ -35,9 +150,49 @@ solved positions. Reconstructing their shift application and wrapping matches
 the saved checkpoints exactly: maximum high+low difference grows from 13.13 to 476.59 nm
 across wrapping, with individual wrap error up to 238.42 nm. This does not establish
 that wrapping causes the persistent TGV pressure-shape gap. It remains unchanged
-in all 15 stage-precision ablations; a compensated-wrap repair and regression are
-next FP32 work. Evidence: ignored native-primal root, `stage-precision-v14/`
+in all 15 stage-precision ablations; the subsequent compensated-wrap repair
+and focused regression retain that distinction. Evidence: ignored native-primal root, `stage-precision-v14/`
 `first-step-periodic-wrap-audit.json` and complete first-step captures/checkpoints.
+
+The optional matrix row `acsph_wrap='compensated'` now uses an exact one-box
+translation and FP32 TwoSum to retain the wrap's rounding in `positionLow`.
+BDF coordinate histories receive the same box translation; `positionStep`
+remains a physical displacement. This requires incremental positions and
+explicitly rejects multiple-box crossings, whose product error is not qualified.
+The source policy remains the default and stays frozen in the cone campaign.
+
+Focused tests distinguish a linear hydrostatic pressure profile from a one-row
+stripe, preserve the wrap's high+low coordinate and physical displacement, and
+ensure observational paired flags do not disable sustained-cap guards. A saved
+TGV first-step input with a deliberate 1 mm diagnostic translation gives
+133 nm maximum source-wrap loss versus zero measured double-reference error
+for the compensated path. This input experiment is not a trajectory result.
+Fresh FP32 TGV (509 steps) and decaying flow (934 steps) now complete with
+wrap-only and cone-plus-wrap policies, with no warnings or caps. Their numerical
+histories, physical/BDF fields and auxiliary tensors match exactly between the
+individual and combined paths. TGV pressure L2 changes only 6.2156% → 6.2221%.
+The declared combined candidate also completes the full seven-case FP64 matrix
+at equal tolerances, using compensated wrapping only in these physical periodic
+rows. This qualifies the adapter repair in that scope; it does not resolve the
+TGV model error, qualify multiple-box crossings or promote every experimental
+choice to a default.
+Evidence: ignored `fluid-cone-v16-2026-11-10/periodic-wrap-small-crossing-audit.json`.
+
+## Local restart observations RC-06/RC-07 — 10 November
+
+These concern our diagnostic adapters, not external dynGPUSPH.
+
+- **RC-06, unresolved metadata fidelity:** a rebuilt wall-coverage certificate
+  differs for 69 steps after a normalized-cone restart. Maximum motion and the
+  tighter effective pair guard stay exact; numerical histories, complete endpoint
+  system/auxiliary tensor bits and matching-time snapshots are exact. This window
+  does not show numerical relaxation, but all certificate metadata is not bitwise
+  restored. Preserve the discrepancy; do not call the strict metadata check passed.
+- **RC-07, output naming fixed:** final snapshot export used local invocation
+  nSteps after restart, producing an extra valid final state under an earlier
+  step filename. The maintained wrapper now uses absolute completed step. Frozen
+  products remain intact; existing analysis verifies snapshot time before matching
+  filenames. Complete checkpoints already had correct absolute step/time.
 
 ## Comparison setup repair RC-02 — November9
 

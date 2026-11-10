@@ -3,6 +3,507 @@
 
 ## Main integration and native primal port — 2026-11-09
 
+**Scope reaffirmed by the user (10 November):** match the actual external
+C++/CUDA dynGPUSPH implementation. Pressure texture, spikes and energy changes
+are indicators for locating implementation discrepancies and tracing causality.
+They do not authorize new schemes, filters, operators or refresh schedules.
+Compare corresponding source expressions, neighbor contributions and RK/pseudo-
+iteration timing; repair demonstrated port discrepancies. Record behavior shared
+with dynGPUSPH separately as inherited behavior, rather than modifying it to
+improve the picture. Preserve explicitly agreed deviations as named controls.
+
+### Merge preparation — 10 November
+
+Implementation and reusable diagnostics are committed as `88f112d1`.
+The original-IC and seven-case results below remain the numerical baseline;
+this checkpoint changes no numerical defaults. Focused validation passed
+35 CPU tests and both CUDA traversal/graph tests. Unrelated gallery work and
+historical worktree edits are preserved separately for recovery. Complete
+simulation evidence and frozen runtimes remain ignored and unchanged.
+
+### Source-count/history fluid-row rerun — 10 November (complete)
+
+User accepts the corrected Lobovsky corner sequence as a descending bubble.
+The requested seven-case native FP32 row reaches every original endpoint, with
+matched physical ICs and actual viscosity, source shift/remap counts and source
+BDF history. Source cone and other qualified controls stay fixed; the two
+physical periodic rows retain compensated wrapping. Targets −5.5/−4.5 unchanged.
+
+| Case | End s | Startup / later caps | Main result |
+|---|---:|---:|---|
+| hydrostatic | 4.000 | 2 / 0 | Lower residual motion; final RMS 0.641 mm/s vs old 3.035, external 1.497. Pressure slope error+0.094%. |
+| tgv | 5.000 | 0 / 0 | Velocity L2 0.452%; pressure L2 7.124% vs old 6.216 and external 2.991: pressure worsens. |
+| decayingVortices | 5.000 | 0 / 0 | Final KE +0.868% versus nearby external endpoint; no caps. |
+| boundedVortices | 3.000 | 0 / 0 | Final KE +4.218% versus nearby external endpoint; no caps. |
+| marrone31 | 2.450 | 2 / 0 | Peak 9.544 m/s vs external 9.329; final KE−5.203%. Paired peak warning at 1.485 s retained. |
+| sloshing | 7.000 | 2 / 0 | Peak 3.779 m/s vs external 3.796; final KE−5.137%. Iteration warning at 2.381 s; two trimmed exits. |
+| englishWedge | 4.000 | 12 / 0 | Poststartup caps 71→0 versus old native FP32; external 234. Twelve startup caps, 11 trimmed exits. Final RMS 1.273 mm/s vs old 1.190/external 0.782: residual motion not improved. |
+
+No runtime/coverage failures. Eighteen startup caps and 13 trimmed exits remain;
+completion is not a blanket accuracy verdict. First paired flags and complete
+states retained: Marrone peak at 1.485 s, sloshing iterations at 2.381 s, wedge new
+startup cap at0.06772s. Hydrostatic motion and wedge convergence improve, while
+TGV pressure error grows; wedge final residual RMS motion also rises slightly.
+No source default is promoted, and no new FP64 candidate run is implied.
+
+Zero sampled tank penetration in all four tank cases; Marrone/wedge also have
+zero per-step tank/obstacle diagnostic penetration. Complete initial/first-flag/
+periodic/final checkpoints are archived losslessly; final histories and option/
+viscosity/IC receipts verified. All seven movies decode and include all current
+recorded frames through the endpoint plus 1 s context. Native FP64 video control
+is the retained old setup; external comparison is actual dynGPUSPH, not the
+warpSPH native backend. Clocks remain independent.
+
+An archived external live TGV recording has a plotting inconsistency; reference
+panels are redrawn from original binary fields, which agree with retained NPZ
+fields/analytic errors. This does not change simulation measurements. The
+adapter issue is tracked separately in the deviations ledger. Earlier raw-
+recording comparison attempts are superseded, preserved as evidence.
+
+Performance: runner total 10.39min/88.13ms per step across
+7077 accepted steps; supervised 11.15min includes imports,
+archive checks and analysis. This is not a matched-workload speedup benchmark.
+Frozen runtime (2452 files) and historical paused FP64 numerical files unchanged.
+Evidence: `.tmp/acsph-newmark/native-primal-2026-11-09/source-counts-history-fluid-row-v48-2026-11-10/`;
+concise `SUMMARY.md`, curves and delivered `comparison-videos-r3-fields/`.
+
+### Video coverage correction — 10 November
+
+The first comparison export omitted the final approximately0.1s of motion in
+its middle column: reference-indexed particle snapshots end near1.90s, followed
+by the final2s state. The original recording includes the interval. That omission
+hid the development of a real left-wall curl; the previous qualitative claim
+about settled late behavior was too broad. Endpoint/convergence success stands,
+the user subsequently identifies the corner as a descending bubble and accepts it.
+
+An unchanged adaptive-clock replay from complete checkpoint10000 reproduces all
+1,093 timesteps, iterations and full residual histories exactly; all36 system/
+BDF tensor checks are bitwise equal at the original final state. Replay wall time
+185.9s/170.1ms per step includes dense field capture/video and is not a benchmark.
+Corrected fields are saved every10accepted steps; maximum final0.1s frame gap is
+2.23ms. No numerical settings or defaults changed. Frozen original run/checkpoints
+and incomplete export are preserved; the latter is superseded for viewing.
+
+Corrected full comparison: ignored study `comparison-video-r2-complete-tail/`.
+Slowed left-corner speed/pressure comparison: `left-corner-video-r2/`.
+Both videos decode completely and their beginning/middle/end were inspected.
+Native and historical external dynGPUSPH both show left-wall curling, with
+visibly different timing/shape; the latter remains a−8/original-clock reference,
+not a matched-tolerance attribution test. Do not dismiss the native corner effect
+or infer a new defect/operator from this video alone. Replay proof and source
+hashes are retained in `tail-replay-r1/` within the same ignored study.
+
+### Fresh original-IC source-control rerun — 10 November
+
+The requested original-IC native FP32 case reaches **2.000221292 s** in
+11,093 accepted steps, with 0 iteration caps and no runtime/coverage
+failure. Original dynGPUSPH shift/remap counts and cached-shift BDF history are
+restored together (Q5/S2 and Q4, original-code compatibility controls). This run
+has no restart, history conversion or cross-path relaxation.
+
+| Full-resolution FP32 result | Observation |
+|---|---|
+| Peak fluid speed | 26.384 m/s at 1.474415621 s; previous native 33.356 m/s |
+| Peak positive pressure | 1.509 MPa at 1.474784475 s; previous native 9.489 MPa |
+| Most negative pressure | -259.255 kPa |
+| Energy | Initial 264.208 J; final 153.249 J; peak in 1.43–1.68 s 256.518 J |
+| Convergence | Maximum 44 iterations; all full untrimmed targets met: True |
+
+The fresh trajectory survives both closing events. Near 1.65 s it lacks the
+large arches/curled ejecta of the old native path and is visibly closer to the
+external source trajectory. Pressure spikes remain; completing 2 s is not exact
+source parity or acceptance of every remaining numerical choice. The combined
+benefit survives original ICs; individual fresh-IC attribution, the combined
+native FP64 check and the fluid matrix with these restored controls remain open.
+No production default changes in this run.
+
+Unchanged controls: 320,000 fluid particles, dx0.75 mm/support3 mm, physical
+nu=0.0001608375, −5.5 velocity/−4.5 pressure, incremental compensated FP32
+positions/stable periodic distances, source cone, live coverage, validated
+cohesion, stable-ID trim, source projection/PI/cache and soft/fresh position-only
+bounce0.5. Adaptive clock uses actual maximum post-remap fluid speed.
+First paired warning: step21/t0.002700307 s,0.14578 versus0.09453 m/s in the
+older control, exceeding its0.05 m/s absolute floor. Complete first-warning,
+periodic and final states are retained, compressed with decoded SHA checks.
+
+Wall time is 52.12 min / 281.89 ms per accepted step,
+including video, diagnostics and checkpoint compression. Another session became
+active on the shared GPU; this is not a throughput benchmark. The comparison
+video includes the1 s transition, old native FP32 and historical actual-source
+FP64. That historical source used −8 and its original clock, so it is trajectory
+context, not equal-tolerance parity or a new native FP64 qualification.
+
+Evidence: `.tmp/acsph-newmark/native-primal-2026-11-09/source-path-fresh-ic-v46-2026-11-10/`.
+
+### Source-path ablations — 10 November
+
+Restoring original dynGPUSPH shift/remap counting and history handling lets the
+native FP32 path complete trial 8700 at 1.641343 s, where the previous native path
+fails. This isolates consequential provisional choices; it does not prove a new
+native kernel defect or qualify the restored combination from original ICs.
+
+All cases start from the complete state at step 7000 / 1.435924 s and use the
+same recorded timesteps, physical viscosity, −5.5/−4.5 targets and runtime guards.
+Current native uses single counts and mesh-relabeled history. Source counts are
+three visits in this external 2D build; source history is its cached-shift BDF
+path. These restore existing code behavior, not new stabilization or operators.
+
+| Native FP32 diagnostic | Purpose | Burst P peak | Burst E peak | Max iterations |
+|---|---|---:|---:|---:|
+| Unchanged control | Verify the frozen native path | 9.489 MPa | 383.664 J | 189 |
+| Source shift count only | Q5/S2 original-code compatibility | 4.230 MPa | 267.557 J | 109 |
+| Source remap count only | Q5/S2 original-code compatibility | 2.638 MPa | 271.894 J | 94 |
+| Both source counts | Combined Q5/S2 compatibility control | 3.585 MPa | 300.774 J | 170 |
+| Source history only | Q4 original-code behavior instead of local relabel interpretation | 5.229 MPa | 261.586 J | 50 |
+| Source counts + source history | Combined original-code control | 3.277 MPa | 282.149 J | 52 |
+
+Burst window ends at step 7420 / 1.481563 s. Initial mechanical energy is
+264.208 J; actual external dynGPUSPH reaches 2.289 MPa / 276.796 J over this
+window. Native FP64 from the same state reaches 5.969 MPa / 359.754 J with one
+new pressure cap. The FP64 controls promote saved FP32 state, not fresh double ICs.
+
+None of the six FP32 windows hit caps or runtime guards, but all retain paired-
+speed warnings and complete first-warning states. These are causal diagnostics,
+not passing qualifications. The count changes are nonadditive: their combination
+rebounds more than either isolated change. Restoring source history with them
+improves actual-source field agreement at step 7420: velocity RMS difference
+1.007→0.197 m/s, pressure RMS 35.63→6.58 kPa, position RMS 2.834→1.032 mm.
+
+The combined native continuation 7421–8700 also has no caps/runtime failure,
+maximum 12 iterations, and meets the full untrimmed residual targets on every
+step. The combined prefix also meets both full targets throughout. Final native
+speed/energy/pressure are 11.346 m/s, 216.288 J, −41.04/+66.24 kPa; actual source
+is 11.903 m/s, 210.770 J, −29.94/+64.28 kPa. The old native trial reaches
+250–475 m/s and fails. This is a useful source-compatible diagnostic baseline,
+not a default promotion, proof of unique causality, or full 2 s robustness.
+
+The unchanged control reproduces all 420 iteration histories and 128 overlapping
+particle observations bitwise, including the active coverage limit. History
+transfer uses the exact preceding complete state 6999, leaves current fields
+unchanged and reconstructs the physical BDF displacement. Initialization rounds
+that displacement once to FP32; all evolving kernels remain FP32. The generic
+history-restart rejection remains unchanged. Cross-path relaxation and earlier
+trajectory sensitivity still limit conclusions from restarted states.
+
+Observed 420-step wall times are 104.9/99.4/97.5/110.8/97.3/100.7 s in table
+order (249.7/236.6/232.2/263.9/231.6/239.7 ms/step). The late continuation takes
+251.8 s / 196.7 ms per step. These include diagnostics/output and differing
+iteration counts; they are not performance qualifications.
+
+Next isolate remaining source/native membership/coverage and cohesion/boundary
+handling on the source-count/history baseline. Keep stable position arithmetic
+and previously qualified controls explicit. Revisit provisional single counting
+and relabeling acceptance only after individual and combined original-IC checks.
+No new candidate FP64 qualification is claimed: restart warnings remain. Existing
+native FP64 and actual-source FP64 controls are included in the burst videos.
+
+Evidence: ignored native-primal `source-path-ablations-v45-2026-11-10/` (concise
+README, numerical/field comparisons, complete lossless checkpoints, first flags,
+VisPy videos, viewer registrations and pause-aware watchdogs). Frozen numerical
+sources, external solver library and paused FP64 journals verify unchanged.
+No maintained numerical code or default changed; unrelated edits preserved.
+
+### Backward restart comparison — 10 November
+
+The actual external dynGPUSPH solver can continue an earlier native state through
+native's failing trial. Complete source restart was first verified bitwise:
+97 GPU buffers, numerical clock scalars and host probe locations reproduce exactly.
+The isolated wrapper adds state bindings; no numerical expressions change.
+
+These runs use the original 320,000-fluid case, actual nu = 0.0001608375,
+−5.5/−4.5 stopping targets and identical recorded native timesteps. Source step
+8700 uses the same timestep native proposed for its rejected trial.
+
+| Path / restart | Burst pressure peak | Burst mechanical-energy peak | Result |
+|---|---:|---:|---|
+| Native FP32 original | 9.489 MPa | 383.664 J | Rejects trial 8700 after accepted t = 1.641300 s. |
+| Native FP64 from 7000 / 1.435924 s | 5.969 MPa | 359.754 J | New 200-iteration cap at 7386 / 1.478880 s; not a passing control. |
+| Native FP64 from 7345 / 1.476998 s | 2.018 MPa after restart | 383.664 J | Prefix through 7420 retains the native rebound. |
+| Actual dynGPUSPH from 7345 / 1.476998 s | 3.217 MPa after restart | 320.751 J | Strong rebound remains; short window only. |
+| Actual dynGPUSPH from 7310 / 1.474454 s | 9.362 MPa | 313.948 J | Moving before the burst does not remove it; short window only. |
+| Actual dynGPUSPH from 7000 / 1.435924 s | 2.289 MPa | 276.796 J | Continues through trial 8700 / 1.641343 s without caps or runtime failure. |
+
+Burst statistics cover evolution through step 7420; the two late restarts import
+the already existing 9.489 MPa peak. Initial mechanical energy is 264.208 J.
+The source restart from 7000 still has a brief 45.10 m/s spike and oscillations.
+Its later continuation peaks at 278.865 J, then falls to 210.770 J at the endpoint;
+final speed is 11.903 m/s and pressure is −29.94 to +64.28 kPa. Steps 7421–8700
+need at most 13 iterations. Native's rejected trial reaches 250–475 m/s.
+The late free-surface images also differ substantially. This is a useful divergent
+pair, not a general stability or 2 s qualification, nor proof of one coding bug.
+The later source restarts were not extended to native's final failure time, so
+these runs do not bracket a unique survival threshold between restart times.
+
+Rounding affects the earlier FP64 trajectory, but does not remove its large
+rebound. The cap misses the pressure target (−4.4566 versus −4.5); velocity meets
+its target. An exact five-step replay retains the complete first capped state.
+This is observation of the same calculation, not smaller-step recovery. Both
+FP64 controls promote a saved FP32 state; neither is a fresh all-double trajectory.
+
+Missing preceding physical observations 6999 and 7309 were recovered by unchanged
+native replays: complete checkpoint tensors and physical fields match the frozen
+controls exactly. Native's older position history is mesh-relabeled; import into
+the original source uses the true preceding physical sample plus its saved shift
+BDF cache. Source-only lagged wall-contact scratch must be reconstructed; it is
+inactive at all three imports. This switch and subsequent relaxation are explicit,
+not claimed as native/source bitwise restart parity. The later source continuation
+restores all 97 buffers bitwise and does not repeat the cross-implementation switch.
+
+Next compare original-source and native shifting/remapping, history transfer and
+neighbor coverage on the first diverging accepted steps. Do not derive new filters,
+operators or refresh schedules. No default changed. Historical paused FP64 and
+frozen controls remain untouched. Evidence: ignored native-primal
+`backward-restarts-v44-2026-11-10/`, with a concise README, complete checkpoints,
+metrics, fixed-scale videos, viewer registrations and pause-aware watchdogs.
+Recorded timings include instrumentation/output and are not performance results.
+
+### Direct external dynGPUSPH kernel comparison — 10 November
+
+No substantive pressure/boundary port mismatch was found on the identical inputs
+at the first9.49MPa event (step7345) and the later floor pocket (step7381).
+The diagnostics compile/call the **actual external C++/CUDA functions unchanged**,
+not a second transcription. Both saved inputs are FP32 trajectories; FP64 here
+promotes those states and is not a fresh all-double trajectory.
+
+| Checked block | Result |
+|---|---|
+| Ordered-neighbor contributions (`getContrib2`, `getContribDelta4`) | FP64 pressure force/divergence/diffusion agree to rounding (~1e-14 or less relative RMS). FP32 force differs at most3.86e-6 relative RMS from external FP64 on the same rounded inputs; no formula mismatch located. |
+| Original hash and wall closure (`calcHashD`, `noSlipHash3D`) |352,176physical rows; frontend32,176auxiliary ghosts excluded. Fresh/source-frozen cell layouts compared separately. Wall pressure differs≤1.26e-6Pa, mirrored-velocity inputs agree to FP64 rounding. The tiny pressure offset comes from original9.81 versus saved/promoted FP32 gravity. |
+| Original moments and surface classification (`deltaHash4D`, `detectSurfaceHashD`) | Moment eigenvalues agree within1.4e-15; zero raw-surface flag differences at the checked stages, across both hash layouts. Pressure reconstruction agrees once the tiny gravity offset is accounted for. |
+| Complete original residual (`residualHash2D`) |14selected RK stages across both events. Pressure-rate relative RMS difference≤5.67e-15. Momentum difference≈4.20e-7m/s² is accounted for by saved/promoted gravity−9.8100004196167 versus external−9.81; captured floor differences after accounting≤1.92e-9m/s². Includes source frozen-JST and stage0-diffusion ownership. |
+
+The original wrapper initially included frontend auxiliary ghosts as external gas
+rows. That invalidated its moment/surface comparison near walls; the corrected
+physical-only mapping eliminates the apparent discrepancy. Preserve that failed
+diagnostic as such, not as an implementation bug or numerical result.
+
+All five solved fields (including low positions and reference auxiliaries) match
+the existing frozen FP32/FP64 controls bitwise; input histories remain unchanged.
+This checks selected same-state calculations, not complete trajectory parity or
+boundary accuracy. The closing-wave blow-up remains unresolved. No new scheme,
+filter, refresh schedule or default was introduced. Next compare post-solve
+shifting/remapping and history transfer directly with dynGPUSPH, retaining the
+agreed clock/shift/history deviations as explicit controls.
+
+Evidence under ignored native-primal: `dyn-contributions-v38-2026-11-10/`,
+corrected `dyn-stage-v41-2026-11-10/`, `dyn-residual-v42-2026-11-10/` (concise
+README and verification). Earlier `dyn-stage-v39*` contains failed setup/invalid
+mapping diagnostics. Instrumented solves1.2–7.6s each, serial GPU execution;
+these are not throughput measurements. Tiny non-evolving checks omit video.
+Both2,452-file frozen runtimes and34external source files verify unchanged;
+historical paused FP64 journals verify unchanged. No maintained solver edits.
+
+### Floor pressure alternation — 10 November (particle values confirmed)
+
+The checkerboard-like appearance is real particle-scale pressure variation,
+not only rendering. At t1.478699274s, neighboring particles carry+32.10/−115.67kPa
+across0.896mm (1.20dx). A leave-self-out local affine fit removes the smooth
+pressure slope: the remaining RMS is27.75kPa across17,349floor-region particles.
+This includes curvature/disorder; a clean checkerboard null mode is not proven.
+Nearest-residual correlation is+0.074, not coherent sign alternation throughout.
+
+During the unchanged solve, residual RMS first increases34.81→47.02kPa, then
+falls to27.76kPa by iteration20. Exact pre/post-remap RMS is27.7515→27.7523kPa,
+with same-UID correlation0.99921. This step's remap does not originate the pattern.
+Same-input FP64 final-stage pressure differs only5.23Pa RMS from FP32; this is
+promotion of a saved FP32 state, not a fresh all-double trajectory.
+
+Chronology limits the causal inference: at1.478313s, mechanical energy already
+reaches383.66J while this region's fit residual is only0.612kPa RMS. The conspicuous
+floor mottling grows afterward. It cannot by itself explain the earlier energy
+injection; the localized short-scale disturbance at the initial9.49MPa peak is
+separate. Next compare the port's pressure-gradient/diffusion contributions,
+wall-neighbor handling and pressure-rate stopping calculations directly with the
+actual dynGPUSPH source, including their RK/pseudo-iteration timing. Use the
+pattern to locate discrepancies, not to derive a new operator or filter.
+Spatial boundary feedback remains open; no new stabilization/default.
+
+Evidence: ignored native-primal `floor-pattern-v37-2026-11-10/`, CPU analysis of
+previously exact-qualified fields/stages. Actual particle plots, chronology,
+exact remap comparison and input/probe hashes retained.16/24/32-neighbor fits
+and affine controls check diagnostic sensitivity. No GPU job or solver change.
+
+### Wall extrapolation/mirroring lag — 10 November (exact-state audit complete)
+
+At the user's t1.478699274s frame (solve7381), both the positive floor pocket and
+right-wall band are audited through all60RK stages in FP32 and promoted-state
+FP64. These are fixed-input diagnostics, not fresh FP64 trajectories. Unchanged
+FP32 results/history reproduce the frozen graphed solve exactly.
+
+| Input/schedule | Measured result and interpretation |
+|---|---|
+| Wall pressure and velocity average | Recomputed from current-stage fields. Independent neighbor sums agree within0.16Pa /3.3e-6m/s over74,695wall-stage samples. No stale pressure/velocity-average cache found. |
+| Initial stored wall pressure | Setting every wall guess to±10MPa leaves all solved fields bitwise unchanged in both precisions. Old wall guesses are overwritten before residual evaluation. |
+| Prior surface flags in closure | Real inherited source lag. Fresh flags change negative floor-wall pressure by up to9.0kPa early; difference is zero from iteration5 onward on this solve. Positive pockets survive. |
+| Final RK wall pressure | Stored from last RK stage. Closing again from the final combined fluid state changes peak floor pressure121.247→120.994kPa and right-wall352.496→352.151kPa. Largest within-zone differences0.700/0.353kPa; neither positive pocket changes sign. This lag can perturb forces but does not directly create/remove the large positive pocket. |
+| Pressure reconstruction/diffusion | Reconstruction and diffusion are frozen from stage0 within each pseudo-iteration, matching the source schedule. Fresh diffusion differs substantially early; by final stage20 its RMS difference is≈0.3% of the actual floor pressure-rate residual. No refreshed term was fed back. |
+| Momentum JST sensor | Frozen from first pseudo-iteration/stage0 for the whole physical step, as in external code. Observational recomputation changes final floor-region JST acceleration≈1.09e3m/s² RMS (FP32/64 agree). Causal effect remains untested; this is inherited D1/R1 timing, not an adopted new term. |
+
+After remapping, some outermost wall rows show large stored/fresh differences as
+near-cutoff fluid neighbors appear/disappear; the next solve closes walls before
+forces. In the two regions, refreshing the entire accepted wall field changes
+pressure-force RMS by≈0.25–0.27%; actual RK-combination differences are≈0.075–0.27%.
+Keep those small differences explicit in this sensitive method. They are not a
+blanket boundary-accuracy pass, nor evidence that current wall extrapolation
+alone originates the pressure disturbance. Spatial wall/coupled-pressure feedback
+remains open. Next verify auxiliary timing and pressure relaxation against actual
+dynGPUSPH execution/source; refreshing inherited frozen fields is not a proposed
+repair without a demonstrated port discrepancy. No new default is promoted.
+
+Retained evidence: ignored native-primal `wall-lag-v33-2026-11-10/` (right-wall
+preliminary window) and `wall-lag-v34-2026-11-10/` (both pockets, independent sums,
+sentinel tests, same-candidate RK refresh, post-remap/force sensitivity and auxiliary
+timing). Tiny fixed-input loops omit video; stage fields, a pressure/profile figure
+and the existing dense physical movie are retained. All inputs/histories unchanged.
+25focused CPU tests pass/two CUDA skips; a guarded eager-only read-only stage
+observer is the only maintained implementation addition. Frozen sources and
+historical paused FP64 journals remain preserved.
+
+### Pressure-pulse and boundary sequence — 10 November (chronology captured)
+
+The user's boundary-trigger interpretation is consistent with an unchanged-policy
+420-step replay.133full field captures include every accepted step during the
+burst; numerical histories/guards match exactly, and complete states7345/7368
+match all system/history/auxiliary tensor bits and clocks.
+
+| Time (s) | Observation |
+|---|---|
+|1.476929 | Fluid pressure exceeds1MPa near x1.333m,y49mm; walls remain much lower. |
+|1.476998 | Fluid peak9.49MPa at y53mm; floor maximum0.250MPa. |
+|1.477045 | Floor maximum0.680MPa; a negative fluid excursion also exceeds0.1MPa. |
+|1.477112 | Floor maximum0.767MPa near x1.332m; accepted energy has begun increasing after its local minimum. |
+|1.478313 | Mechanical energy383.664J; pressure maximum has moved along the floor to x1.484m. |
+|1.478672 | Right-wall maximum0.365MPa; fluid negative excursion≈−1.07MPa. |
+
+The large pressure disturbance precedes the strong floor response. The boundary
+can reflect/reshape that disturbance while most work is measured in fluid–fluid
+forces. The earlier instantaneous work split therefore does **not** exclude a
+boundary trigger or establish the pressure disturbance's ultimate cause. Energy
+already exceeds its initial value before the large right-wall response, so that
+later side-wall event is not the start of this burst. These observations support
+a pressure/boundary feedback sequence; they do not prove a unique causal model.
+The terminal D2 instability remains a mechanism on an already damaged state.
+
+Next trace why the gap-closing pressure impulse grows and fails to relax through
+the pseudo-time solve, including surface/bulk classification and diffusion.
+Preserve the boundary interaction in that analysis; do not treat a pressure cap
+or changed wall law as a diagnosed repair. No timestep/guard/model change.
+Evidence: ignored native-primal `pressure-pulse-v32-2026-11-10/`;14.25s VisPy movie
+includes1s context and every accepted burst state on a fixed pressure scale.
+Replay188.63s/449ms per observed step, including setup/output and shared-GPU
+contention; this is diagnostic cost, not a performance comparison. The read-only
+accepted-step observer is reusable;3restart checks pass, video fully decoded.
+Frozen v20/v32 source hashes and historical paused FP64 journals verify unchanged.
+
+### Closing-wave mechanism — 10 November (diagnosis advanced, no candidate accepted)
+
+The source-cone trajectory is physically blown up before its final guard.
+Exact 24-step observation through the first closure finds accepted mechanical
+energy **383.664 J at 1.478313 s**, versus 264.208 J initially. From step7344
+it gains 144.622 J inside the solve and only 0.0234 J net through shift/remap.
+The 9.49 MPa pressure peak is already present before remapping. At a growth
+step, fluid pressure work is ≈174 kW versus ≈3 kW wall pressure work, concentrated
+at x≈1.2–1.4 m. This is a bulk pressure rebound, not merely a rejected late trial.
+It starts while full residual gates still pass, before pressure-plateau exits.
+
+A separate cause of the terminal failure is isolated: **D2 / R2**, the inherited
+dynGPUSPH acoustic/divergence damper, absent from final paper Eq25. On the same
+step8700 input, default-on fails the existing coverage guard in FP32 and FP64;
+removing only D2 converges in 8 iterations through the full −5.5/−4.5 gates in
+both. A local frozen-geometry stiffness calculation predicts an alternating
+amplified mode in the same floor patch; independent sums validate the stencil.
+The spatial damper is dissipative, but its explicit pseudo-time update can be
+unstable on this distorted geometry. This is not an FP32-only defect or a newly
+identified native-kernel mismatch.
+
+D2 removal barely changes the earlier pressure event: step7345 needs175→177
+iterations, raw KE72.530→72.563 J; at step7360 KE181.268→181.462 J. Thus it is
+**not a qualified cure for the closing-wave blow-up**. All are fixed-input cause
+checks; promoted FP64 states are not fresh full-FP64 trajectories. No changed-
+policy continuation was accepted. Default-on arithmetic remains exact against
+the frozen control; the new private boolean only exposes the planned ablation.
+
+Next isolate the earlier pressure rebound: free-surface-to-bulk classification,
+pressure diffusion and convergence at gap closure, comparing existing paper and
+external-source paths before changing a model term. Do not add a symptom-driven
+stabilization or reduce the timestep to pass a guard. Evidence and an 11 s VisPy
+video (including1s and exact native peaks) are under ignored
+`native-primal-2026-11-09/closure-mechanism-v27-2026-11-10/`.
+59 focused CPU checks pass / two CUDA skips;18 frozen-library CUDA native/Warp
+contracts pass.12 fixed-input D2 cases cover3states ×2precisions ×on/off.
+Historical paused FP64 and frozen v20/r2 evidence remain preserved.
+
+### Matrix complete; original-resolution qualification fails — 10 November
+
+Here native means warpSPH's C++/CUDA kernels. Source-cone controls retain the
+inherited predicate; they are not external dynGPUSPH runs.
+
+**Fluid matrix:** all seven cases finish for source FP32, source FP64 and repaired
+FP32, followed by all seven repaired FP64 cases at equal −5.5/−4.5 tolerances.
+Hydrostatic RMS improves 3.035 → 0.31491 mm/s; repaired FP64 gives 0.31515 mm/s.
+Wedge post-startup caps fall 71 → 0, although final residual motion rises slightly.
+Sloshing endpoint pressure changes −12.82/+9.20 → −0.93/+2.16, versus
+−1.49/+2.18 for repaired FP64. No repaired matrix row has a post-startup cap.
+
+RC-05 compensated wrapping passes periodic TGV/decay individually and with the
+cone repair: individual/combined histories and complete fields match exactly.
+TGV pressure L2 remains about 6.22%; this repair does not resolve that model gap.
+Normal-sum compensation is excluded: its separate combination cleans Marrone's
+endpoint bands but produces a localized pressure peak 321 at 10.55 m/s. That
+combination remains unresolved, without a claim of bulk blow-up or adoption.
+
+**Original Lobovsky, 320k fluid / dx 0.75 mm / support 3 mm:** both fresh native FP32
+runs fail before 2 s. They begin with identical physical field bits; only cone
+arithmetic differs. No smaller-step recovery, −8 tightening or relaxed guard.
+
+| Native FP32 policy | Stop | Accepted peak speed | Accepted peak pressure |
+|---|---|---:|---:|
+| Source cone | Coverage guard at 1.6412996 s | 33.36 m/s | 9.49 MPa |
+| Repaired cone | New 200-iteration cap at 1.4778089 s | 41.11 m/s | 7.74 MPa |
+
+The source's rejected step 8700 produces 250–475 m/s, up to 22 MPa and increased
+trial energy near the floor at x≈1.44 m. The complete last accepted state 8699 is
+retained by exact 199-step replay. Its mechanical energy is 240.35 J versus initial
+264.21 J; rejected trial energy is 624.66 J. That trial was not accepted. The
+earlier accepted energy overshoot to383.66 J above nevertheless confirms a
+physical blow-up before this terminal nonlinear-solve breakdown.
+
+On the identical captured failure input, all eight Warp/native × FP32/FP64 ×
+source/repaired-cone controls hit the coverage guard. Input/history bits are
+unchanged, and native source failure reproduces exactly. FP64 here promotes the
+same FP32 state; it is not a fresh-IC FP64 trajectory or a test of external
+C++ dynGPUSPH. The failure is shared by these port solve paths; its cause still
+needs tracing through the existing pressure/near-wall stages.
+
+**Verdict:** cone repair is supported by quiet/matrix cases but is not a generally
+qualified default. The large closing-wave problem remains. Do not promote the
+previously rejected bundle or proceed as though full-resolution robustness passed.
+First warnings, cap/failure states, auxiliary histories and videos are retained.
+The historical paused FP64 context and frozen v15/r2 oracles remain unchanged.
+
+**Performance:** current pre-closure eight-iteration observations give median
+solve 77 ms and complete step 202 ms. They are evolving-case observations, not a
+matched-input speedup benchmark; most remaining cost lies outside the captured
+solve. Failed control/candidate wall times are 35.2/23.7 minutes, with different
+endpoints and sharing conditions, so they are not a full 2 s rate comparison.
+The 20-minute objective has not been qualified. The earlier 92–95 ms fixed-solve
+benchmark describes the pre-rounding-repair binary and remains historical.
+
+**Checks and media:** 62 focused CPU contracts pass, with two CUDA-only skips.
+Seven source/repaired FP32/FP64 matrix movies and three normal-combination movies
+include 1 s and decode fully. Exact closure observation replays retain numerical
+histories and state bits. A reconstructed nonbinding wall-coverage estimate does
+change over 69 restart steps; effective guards and physical states are identical.
+That metadata discrepancy remains explicit. The comparison wrapper's separate
+local/global final-snapshot naming mistake is fixed in maintained code.
+
+Evidence stays under the ignored native-primal root: fluid-cone-v16, periodic-wrap-v17,
+normal-cone-combination-v18, cone-wrap-fp64-qualified-v18, original-full-native-v20,
+original-followup-native-v21, original-failure-input-v22, original-failure-warp-v24
+and original-closure-states-v25 (all dated 2026-11-10). Complete closed-study
+checkpoints may be losslessly .pt.zst archived after decompressed SHA verification;
+no history/state is discarded. Main plans retain the source hashes and provenance.
+
 ### Surface arithmetic isolation — 10 November (screen complete)
 
 The hydrostatic circulation is primarily sensitive to the inherited source cone
