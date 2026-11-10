@@ -13,6 +13,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 | I3 practical scaling | Qualified bounded ladder | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
 | I4 fixed obstacle | AD/checkpoint qualified; physical optimization blocked | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
 | I5 moving obstacle | Work feasibility qualified; full optimization blocked | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
+| I7 obstacle forward/reverse optimization | Active: setup and qualification | Actual delta-SPH/mDBC fixed sampled obstacle pose; matched streaming JVP and reverse discrete adjoint, controlled inverse observations, strict validity checks, particle/horizon scaling and representative media. Physical dissipation design remains dependent on energy closure. |
 | I6 gamma forward/reverse comparison | Qualified bounded scope; GPU times are co-run observations | Matched actual CompSPH trajectories, one-parameter streaming JVP versus reverse discrete adjoint; same loss/optimizer, >70updates, gradient agreement, time/memory and held-out convergence. |
 
 User decision: fixed placement first, then motion. Do not score low kinetic
@@ -99,3 +100,5 @@ stalls around1e-9 and is explicitly not called converged. New report records
 256-file independently verified receipt, source/runtime and limitations.
 Library code/defaults/tolerances and Focus unchanged. I4/I5 physical blocker and
 fixed-placement-before-motion order remain; no merge/push or old finalizer rerun.
+
+I7 entry (10 November2026): user requests the analogous obstacle task with scaling. Start with a known stationary horizontal pose recovery, allowing optimizer/gradient and memory scaling validation without claiming the unresolved modeled dissipation score is a physical design optimum. Compare identical objectives/updates and independent differences; carry exact checkpoint/search state and retain energy/stability diagnostics. Motion remains after fixed placement.
