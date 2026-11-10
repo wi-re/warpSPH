@@ -9,9 +9,9 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 |---|---|---|
 | I0 harness/reference | Qualified | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
 | I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
-| I2 inverse tasks | Numerical tasks qualified; media closeout active | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
-| I3 practical scaling | In progress | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
-| I4 fixed obstacle | Pending | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
+| I2 inverse tasks | Qualified constrained scope | Separate identifiable recovery tasks for positions, total-mass-constrained positive masses, gamma; joint task only after separate checks. Held-out times/observables, useful loss reduction, physical constraints and conservation. |
+| I3 practical scaling | Qualified bounded ladder | Particle/horizon ladder with real CSR search, forward/backward wall/GPU time, memory/checkpoint cost, repeatability and occupied-device caveats. |
+| I4 fixed obstacle | Gradients qualified; energy/optimization controls active | Dam-break horizontal obstacle placement, fixed geometry/volume, stationary energy accounting; verify shape/pose gradient, genuine dissipated energy and an independent placement control. |
 | I5 moving obstacle | Pending | Bounded floor motion after fixed placement qualifies; include actuator work/constraints and independent trajectory directions. |
 
 User decision: fixed placement first, then motion. Do not score low kinetic
@@ -53,3 +53,14 @@ H16 CPU best relative errors1.26e-6 positions/1.38e-7 masses/1.92e-7 gamma.
 Do not infer a unique smooth derivative at compression contacts. Representative
 Vispy/viewer trajectories are separate from timing; original r1 video layout was
 superseded by inspected equal-height r2 panels, never overwritten.
+
+Second checkpoint: rigid pose/history graph breaks repaired, independent CPU/CUDA
+FP32/FP64 products pass, original values bitwise preserved. Fresh no-Warp install
+r4 passes48 tests (12 per selection), all1496 tracked Core/frontend package
+files match installed bytes. Long gamma N1600H400 recovers1.66659093 with heldout
+H800 loss7.96099e-8. Initial/target/final videos/viewer runs complete. Practical
+16/64-step particle ladder through12800 qualified with occupied-device caveat.
+See docs/native_inverse_validation_2026_11_10.md for exact costs and scope.
+Dam-break placement fine FD and VJP/JVP pass, but mechanical budget closure is
+unqualified; physical dissipation/motion claims await controls. No model defaults
+changed. Fixed placement remains before motion.

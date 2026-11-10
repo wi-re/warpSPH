@@ -53,3 +53,37 @@ energy accounting first, moving-body actuator work later. Actual native deltaSPH
 path may expose additional unsupported AD owners; identify exact first failure,
 record preflight, implement/qualify or state concrete blocker. Full projection/
 ACSPH production solver changes remain outside this campaign.
+
+
+Second checkpoint (current): I2/I3 bounded scope qualified; new public report
+in docs/native_inverse_validation_2026_11_10.md. Pose fixes and regression ready
+for commit: transformation stack live scalars, integrate assigned tensor fields.
+CPU/CUDA4-case pose source import/launch gates pass. Fresh installer r4 complete,
+no-Warp installed combined12-case selections pass all4 device/precision rows;
+970frontend+526Core package files byte-identical. Old in-place and isolated old
+transform each fail4 tests; ten-step primal sequences bitwise all4 rows.
+CPU existing analytic-body regression pending /tmp/native-inverse-pose-existing-cpu-r1.log.
+Long gamma CUDA32N1600H400 optimization /tmp/native-inverse-gamma-cuda32-n1600-h400-r2,
+recovers1.666590929; long records /tmp/native-inverse-gamma-long-record-*-r3,
+801framesH800, optimized final visually inspected. CPU64 longer independent
+checks running /tmp/native-inverse-cpu-context-queue-r1.log.
+
+Dam research scripts: r3 fixed missing scheme-body assignment in research harness
+(read actual initialized ctx.config.rigidBodies; no production init change).
+/tmp/native-inverse-dam-r4.py actual sampled circle/mDBC+deltaSPH midpoint viscous
+production functional, energy components and recorded callback. r2 failed absent
+bodies is retained. CPU64nx40H8 placementFD converges; speed0 sits at contact kink.
+CUDA64nx40H200 /tmp/native-inverse-dam-cuda64-nx40-h200-r4: weighted dot1.34e-15,
+coarse positionFD failed; fine ladder /tmp/native-inverse-dam-cuda64-nx40-h200-fine-r5
+matches1.36e-8 at epsilon1e-6, trace archive includes surface/pressure sign branches.
+CUDA32nx60H800 recorded /tmp/native-inverse-dam-cuda32-nx60-h800-r4:900fluid, no
+mass loss, t=.269237, min obstacle gap.001027. Energy closure defect-.057413
+vs E0.613125; viscous.009286 and density diffusion.053800. Do not call net loss
+physical dissipation yet. r6 queue /tmp/native-inverse-dam-opt-queue-r6.log runs
+halfdt, finer, no-obstacle recorded controls then8-iteration bounded placement
+optimization of modeled viscous production,5-point independent grid, replay.
+Halfdt defect-.055309; finer nx90 defect-.035290 and tiny obstacle penetration
+.000368. This is a concrete physical-qualification issue, not an AD mismatch.
+Motion optimization waits for fixed physical scope and actuator work budget.
+No boundaries change/worktree has been needed. Sources/results still /tmp;
+retain research and evidence with source/library hashes before final closeout.
