@@ -59,3 +59,11 @@ Three repeated nx60H800 samples give JVP median27.879s(range27.868–28.618),che
 At2025fluid/9475total,H1200 (same end time), JVP/reverse products agree1.31e-6 and capacity costs42.049/124.335s,.13390/5.22099GB. However the theta loss gradient is~-667100, so useful optimization/independent derivative qualification is unresolved. Tangent growth and independent FP64 differences are queued.
 
 At3600fluid/13778total,H1600, the target fails before AD:rho_min=.4858349264 at step1230,t=.20697566545;vmax7.29216. The unchanged density guard stops the long ladder;8100/H2400 was not executed. Shorter fine-resolution capacity and native/Warp recorded primal controls are queued. Do not attribute this to a particular backend, model term or derivative kernel before those controls. No tolerance/guard/model adjustment is authorized by this observation.
+
+## Shorter fine-resolution capacity and independent controls
+
+At t~.1346,3600fluid/13778total,H800 fits.190GB JVP/6.440GB reverse with28.197/83.108s evaluations and2.39e-6 product error.8100fluid/24228total,H1200 fits.342/13.637GB with43.177/128.791s and1.03e-6 product error. These establish capacity/product consistency; fine optimization and independent conditioning qualification are separate. Fine refinement from the48um coarse estimate is queued after local action gates.
+
+Direct reverse small FP64 repeats give46.581s median(range46.522–46.630),12.580GB extra memory; JVP18.118s(18.100–18.197),~.085GB. Both use same physical case/objective, no checkpoint. This distinguishes derivative cost from checkpoint overhead without claiming a precise checkpoint speed ratio from unmatched samples.
+
+The fixed900fluid longer target fails its density guard at step1141,t=.38399875492,rho=.4959540963.1600steps were not attempted. Videos of this and the finer guard failure are queued. Long900/H800 F64 loss differences reach1.66e-6 relative, but full-column two-point differences reach only9.45e-6 against declared5e-6 criterion. A fourth-order stencil is pending, with threshold unchanged and failed controls retained. At2025/H1200, growing sensitivities reach column norms~2.20e7 FP32/~1.01e10 FP64; tested full64 differences do not converge. Local normalized timestep actions at saved growth states are being checked before attributing the problem to conditioning or a derivative implementation.
