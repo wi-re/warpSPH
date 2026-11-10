@@ -153,6 +153,11 @@ counterfactuals and abandoned primal probes remain identified as such.
 
 ## Bounded overhead measurements
 
+These are historical bounded observations. The [10 November timing audit](native_ad_timing_audit_2026_11_10.md)
+shows unmatched protocols/tiny-fixture and contention limits, real reverse-kernel
+costs, and a qualified IISPH launch-count reduction. Do not read this table as an
+idle CPU/CUDA throughput comparison or stable A1 regression multiplier.
+
 FP32 medians in milliseconds, including primal execution in each product:
 
 | Fixture | Device | Primal | VJP | JVP |

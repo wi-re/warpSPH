@@ -3,6 +3,38 @@
 Index: [PLANS.md](PLANS.md). [Plan](NATIVE_MESHLESS_SOLVE_AD_PLAN.md).
 [Qualification, derivative semantics and overhead](docs/native_meshless_solve_ad_2026_11_09.md).
 
+## Latest increment — 10 November 2026
+
+[Timing audit and IISPH launch reduction](docs/native_ad_timing_audit_2026_11_10.md)
+supersedes the interpretation of the earlier overhead table. Earlier correctness
+qualification remains valid; its sealed receipt is unchanged. Source profiles
+confirm that thousands of kernels belonged to the new opt-in eager GMRES solve.
+
+Frontend 438dcbf5 caches fixed primal fields (default GMRES unchanged) and adds
+explicit `linearSolver='dense'` for tiny systems, reusing LU for tangent/true
+transpose adjoints with independent residual checks. AD residuals retain every
+continuous dependency. Seven cases pass all source launch/import and fresh real
+installed-no-Warp gates on CPU/CUDA FP32/FP64. Sampled default primals and both
+products are bitwise before/after. New CUDA counts primal/VJP/JVP:
+original 787/1689/1680; cached GMRES 711/1617/1613; explicit LU 121/414/260.
+Dense storage is quadratic; large-system iterative fusion remains open.
+
+Matched CPU-generated input hashes, warmup/sampling and separate profiles expose
+real meshless tape and Inutsuka wide/certification costs. GPU peers remain active,
+so absolute wall-time ratios and idle-device crossover are not qualified. No peers
+were stopped or messaged. No simulation or production-solver behavior change.
+Core source/libraries remain 0ad1b0b and the exact qualified binaries below.
+
+Retained research source: independent native-backend Git 5afbfa6.
+Separate evidence receipt: /home/lu26029/dev/warpSPHDevelopment/core/experiments/native-ad-timing-audit-20261110/r1.
+Focused gate drivers/logs: /tmp/native-ad-iisph-gates-{cpu,cuda}-r2.* and
+/tmp/native-ad-iisph-gates-installed-{cpu,cuda}-r1.*; each logs child outputs.
+Fresh prefix: /tmp/native-ad-iisph-audit-installed-r1/environment.
+Matched profiles: /tmp/native-ad-timing-audit-20261110-r1/ and
+/tmp/native-ad-iisph-audit-{cpu,cuda}-{before-iisph,after,dense}-r1/.
+Default product preservation: /tmp/native-ad-iisph-preparation-products-checked-r1.json.
+All task workers are complete. No merge/push is authorized or performed.
+
 ## Current state — all requested phases qualified within explicit scope
 
 This 9 November 2026 follow-up is separate from the completed N0–N3 native port.
@@ -11,11 +43,12 @@ qualification worker remains running. No merge or push was performed.
 
 | Repository | Isolated worktree | Branch / baseline / latest code |
 |---|---|---|
-| Frontend | /home/lu26029/.codex/worktrees/native-meshless-solve-ad/warpSPH | codex/native-meshless-solve-ad / 23de8c7c / a1949424 |
+| Frontend | /home/lu26029/.codex/worktrees/native-meshless-solve-ad/warpSPH | codex/native-meshless-solve-ad / 23de8c7c / 438dcbf5 |
 | Core | /home/lu26029/.codex/worktrees/native-meshless-solve-ad-core/warpSPHCore | codex/native-meshless-solve-ad / c2b8aaf / 0ad1b0b |
 
-A documentation closeout follows frontend a1949424; the final receipt records
-both exact HEADs. Boundaries remains 5ac7bf1; no worktree/change was necessary.
+The 9 November receipt records frontend 682aba7e and Core 0ad1b0b.
+The separately qualified 10 November IISPH increment is frontend 438dcbf5; its
+own timing-audit receipt records the later documentation closeout HEAD. Boundaries remains 5ac7bf1; no worktree/change was necessary.
 Integrators remains 33df9b9418fdf2a9baf50ff4203d32f60bd971a1. Original frontend
 changes and its unrelated unresolved conflict are untouched. The user's Focus
 line is byte-identical to 23de8c7c. Use `git -c filter.nbstripout.clean=cat`

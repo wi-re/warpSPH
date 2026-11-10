@@ -11,6 +11,7 @@ N0–N3/M4 port. [Fresh-session handoff](NATIVE_MESHLESS_SOLVE_AD_HANDOFF.md).
 | A2 actual meshless | Qualified supported scope | Actual full-rank fixed-CSR closure-none MFM/MFV, six smooth kernels, reconstruction/limiter/material/time/flux/conserved temporal composition. Native CUDA accumulator defect fixed; true aliases and changed-input prepared graphs pass. |
 | A3 solve adjoints | Qualified supported scope | Residual/JVP/VJP/transpose actions, verified implicit roots and independent adjoint solves, distinct fixed-iteration AD, nullspaces/gauges/restrictions; real native IISPH Dirichlet residual and three composed steps. |
 | A4 ACSPH reuse | Foundation and isolated feasibility qualified | Actual BDF/incremental helpers in a coupled spatial stand-in pass both products/devices/dtypes; concrete physical-residual/history/wall/contact/surface integration path. No production ACSPH changes or full spatial-wrapper port. |
+| A5 timing audit / IISPH mitigation | Qualified bounded increment, 10 November | Matched-input profiles isolate tiny-fixture/contention effects and real GPU tape/wide-product cost. Cached default fields and explicit verified tiny-system LU pass all solve gates; large-system GMRES performance remains open. |
 
 ## Contract and limits
 
@@ -45,3 +46,21 @@ hashes live in the fresh-session handoff and qualification report.
 No requested supported-scope implementation remains pending. Future projected
 closure/automatic timestep/ACSPH spatial ports are explicit extensions, not
 unreported partial completion of this follow-up.
+
+## Measurement audit — 10 November 2026
+
+[Audit and limits](docs/native_ad_timing_audit_2026_11_10.md). At the user's
+request, matched CPU/CUDA profiles identified real reverse-tape/wide-product cost,
+tiny-fixture rankings and active GPU contention. Frontend 438dcbf5 prepares fixed
+IISPH primal fields once and adds explicit tiny-system LU with true transpose
+reuse. Default GMRES and production Jacobi settings are preserved. Seven solve
+cases pass CPU/CUDA FP32/64 at each distinct source launch/import and real normal
+installed-no-Warp gate; sampled default primals/products are bitwise. Profiles
+count 787/1689/1680 original kernels, 711/1617/1613 cached GMRES, 121/414/260 LU.
+
+The broad performance research boundary remains: no physical flow campaign or
+GPU tuning sweep. Large-system fused/prepared Krylov work and uncontended timing
+qualification are explicit next performance tasks, not claims of this increment.
+External receipt native-ad-timing-audit-20261110/r1 is separate from sealed
+qualification-r1. Exploratory sources are committed only in the research repo
+(5afbfa6). Focus, previous receipts and unrelated changes are preserved.
