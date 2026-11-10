@@ -7,6 +7,7 @@ unrelated checkouts, numerical defaults and sealed receipts. No merge/push.
 
 | Phase | State | Scope / evidence required |
 |---|---|---|
+| I10 chaotic sensitivity literature | Assessment complete; no new derivative qualification | Primary turbulence/shadowing papers support a conditioning hypothesis, not proof of physical chaos or an AD defect. Distinguish transient IC design from stationary response to gamma/geometry. See literature note; I9 gate and I7/I8 blockers remain. |
 | I9 long-horizon many-control adjoint | Pilot/capacity qualified; long optimization blocked | 144-control16384/H8192 bitwise-replayed adjoint426s/9.55GB extra Torch. Both long products pass, both independent differences fail~100%; no optimizer started. Common-state local checks pass; half-dt objective-.01169% versus velocity6.270%. Report/checkpoint records scope and next conditioning/branch diagnostics. |
 | I0 harness/reference | Qualified | Read diffSPH inverse setup; audit actual differentiable public step, EOS, integration/search, boundary and media paths; register sources/controls. |
 | I1 compressible gradients | Qualified bounded scope | Real CompSPH trajectories at useful sizes, independent directional derivatives for initial positions, mass and gamma; fixed-step/selected-branch semantics, fresh topology per evaluation. |
@@ -159,3 +160,9 @@ handoff for exact cases, costs, scope and next steps. Research8441068; new snaps
 204files/1229351567bytes,manifest546966126995c94f8d47f9f660437592af4d8d21a32f7b657394f395c0eb7d6d.
 All9videos/1725frames decoded; finalr8fields reproduce prior records bitwise.
 Focus/old sealed receipts/production settings preserved; no merge/push.
+
+## I10 entry — chaotic sensitivity literature, 10 November 2026
+
+User asks whether established grid-turbulence arguments explain the observed long-run gradients. Review primary papers and distinguish finite-trajectory derivatives, statistical response, numerical/branch sensitivity and AD correctness. Preserve all I9 qualification limits; this increment makes no new simulation or production change.
+
+I10 closeout: primary papers read, including Blonigan/Gomez/Wang2014, chaotic LES2017, Chandramoorthy et al.2019, NILSAS, Metz et al. and List et al. Existing I9 amplification is consistent with chaotic/numerical trajectory sensitivity, without proving physical chaos. Ordinary reverse/JVP/checkpoint/per-step implicit AD cannot remove the long Jacobian products. Statistical shadowing is a different derivative question with unverified assumptions for our transient cases. Concrete next paths and gamma/initial-condition distinctions are in docs/native_chaotic_sensitivity_2026_11_10.md. No tests/runs/source changes; old evidence untouched.

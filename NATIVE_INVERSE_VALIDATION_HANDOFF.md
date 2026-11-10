@@ -6,6 +6,25 @@ blocked by independent checks. All own jobs are joined. No optimizer update was
 started. Read PLANS.md, NATIVE_INVERSE_VALIDATION_PLAN.md and
 [the report](docs/native_long_adjoint_2026_11_10.md). Preserve Focus (ACSPH).
 
+## I10 literature checkpoint — 10 November 2026
+
+Read [the primary-source literature assessment](docs/native_chaotic_sensitivity_2026_11_10.md).
+Closest classical match: Blonigan/Gomez/Wang2014 arXiv1401.4163; especially relevant
+follow-up Chandramoorthy et al.2019 arXiv1902.11112, including shadowing limitations.
+Conventional JVP and reverse share unstable trajectory products; checkpointing and
+per-step implicit solves do not cure them. Stable statistical values need not have
+useful pathwise gradients. I9 is consistent with this mechanism, but not a physical
+chaos proof or an all-owner correctness certificate. Long FDs do not converge.
+No new simulation/test/production change, no merged/pushed commit or archive edit.
+
+Next task choice: finite transient IC/obstacle design needs an explicitly resolved
+or ensemble objective and energy/work validation; a stationary statistical adjoint
+needs sustained stationarity and persistent parameters (gamma/geometry/viscosity),
+then independent statistical-response checks. LSS/NILSAS/S3 are research candidates
+with unverified assumptions here. Do not substitute them for the I9 initial-phase
+derivative. Keep the earlier conditioning/branch diagnostics below and I7/I8
+blockers; no tolerance widening, detached-checkpoint repair or convergence claim.
+
 ## I9 final checkpoint — supersedes its earlier pending entries
 
 User requested substantially more particles/steps and enough controls to require

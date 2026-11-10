@@ -189,3 +189,11 @@ optimizing this objective. Preserve the failed long gate. A genuinely large
 implicit-pressure benchmark separately needs validated pressure restrictions /
 nullspaces and scalable transpose solves. Full ACSPH/dynGPUSPH wrappers and I8's
 analytic-boundary products remain outside this qualified scope.
+
+## Literature interpretation
+
+The [chaotic-sensitivity assessment](native_chaotic_sensitivity_2026_11_10.md)
+compares these measurements with primary turbulence literature. Its conclusions
+do not change this report's failed independent-gradient gate. Ordinary pathwise
+AD, statistical response and transient initial-condition design are distinct
+questions; no physical chaos or shadowing applicability is newly qualified.
