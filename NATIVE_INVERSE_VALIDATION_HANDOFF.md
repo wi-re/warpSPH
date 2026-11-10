@@ -1,6 +1,7 @@
 # Native inverse validation — fresh-session handoff
 
-Latest bounded checkpoint: 10 November 2026, I8 downstream analytic square baffle.
+Latest active checkpoint: 10 November 2026, I9 long many-control adjoint. Read docs/native_long_adjoint_2026_11_10.md.
+Previous bounded checkpoint: I8 downstream analytic square baffle.
 Forward setup is qualified in the scope below; design/analytic-AD requirements remain open.
 Prior bounded closeout: I7 circular obstacle task. Read PLANS.md,
 NATIVE_INVERSE_VALIDATION_PLAN.md and docs/native_obstacle_ad_2026_11_10.md.
@@ -16,6 +17,8 @@ Manual segment reverse is the exact finite-algorithm discrete trajectory adjoint
 First gate: CPU/CUDA FP32/FP64,1024particles/24phases/H64,4chunks. Gradients agree with full unrolling and uninterrupted fields are bitwise equal. Two random weighted JVP/reverse identities per selection and independent differences pass the PREDECLARED 1e-3FP64/5e-2FP32 relative scalar criteria; FP32 differences resolve only percent accuracy and must not be presented as high-accuracy columns. CPU64/CUDA64 best FD errors below1.4e-5/2.6e-6. Initial 4096/H512 CUDA32 representative viewer/Vispy video complete; mediaQA not yet closed.
 
 External evidence root core/experiments/native-long-adjoint-20261110. Active scale queue /tmp/long-adjoint-scale-queue-r1.py (session85475): CUDA64 4096/H512/144controls long derivative gate; only if passing, recorded CUDA32 16384/H8192 then primal/JVP/adjoint benchmark. Shared gpu.lock held sequentially; active peer observed (47–54%util at queue entry), no idle-GPU speed claim. CPU checks sessions30860/72934 complete; pilotGPU39944 complete. Tight repeated derivatives/optimization/timing omit individual media; representative long trajectories register and record separately. Do not rerun old sealed writers. Latest scope pending long gradients/physical statistics/optimization. Preserve Focus; no merge/push.
+
+I9 second checkpoint: 4096/H512/144phase FP64 weighted products and independent differences pass;16384/H8192CUDA32 forward and184decoded video frames qualified for finite/conservation scope (max saved energy drift1.86e-8). Long primal39.77s/JVP158.34s co-run observation. Its large tangent magnitude remains a concern. Active benchmark85475 is reversing128chunks; followup98651 waits for the same lock and MUST independently audit the saved long gradient before basis/12update optimization/halfdt media. Controls96372 waits to record uninterrupted and no-dissipation primals. Entry/source/function parity and constraints receipts retained externally; researchc66b3c5. CPU/pilot/mediaQA jobs joined. Detailed task, objective, first checks and limits in the new public report. Per-segment guards are not every-step field certification.
 
 ## I8 current checkpoint — supersedes its earlier active entries
 
