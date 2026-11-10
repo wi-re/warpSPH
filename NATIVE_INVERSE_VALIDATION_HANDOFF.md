@@ -10,8 +10,11 @@ started. Read PLANS.md, NATIVE_INVERSE_VALIDATION_PLAN.md and
 
 Read [the proposed experiments](docs/native_quartz_solver_loop_design_2026_11_10.md).
 User asked what would be interesting next, suggesting pressure warm starts and
-neural shock/limiter detection. Recommendation: warm start as controlled engineering
-experiment; limiter as subsequent physical-correction experiment. These are proposed,
+neural shock/limiter detection. Initial recommendation was warm start first. User subsequently clarified that
+trainability and resolution dependence take precedence over performance: no
+speedup target now. Current proposal emphasizes learned coefficients of known
+operators and cross-resolution physical validation, with limiting the main
+physics candidate and pressure initialization still an alternative. These are proposed,
 not selected or implemented. No training/test/simulation or production change.
 Quartz read-only HEAD785c57c has substantial unrelated uncommitted graph/Sod-surrogate
 work; preserve it and pin actual sources before integration. Its existing Sod task

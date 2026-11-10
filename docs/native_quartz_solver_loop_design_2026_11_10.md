@@ -3,10 +3,37 @@
 Design assessment, 10 November 2026. These are proposed experiments, not a user
 selection, implementation commitment, training result, or production default.
 
-Recommendation: pressure warm-start training is the cleanest first engineering
-experiment; bounded learned reconstruction/limiting is the stronger subsequent
-physics experiment. Keep distinct claims: less time to the same converged
-solution versus better flow accuracy at the same resolution and cost.
+Current priority (user clarification): establish trainability, useful physical
+behavior and resolution transfer. Runtime is a descriptive measurement; fair
+compute speedup over explicit SPH is a much later question. This supersedes the
+initial acceleration-first ordering. Bounded learned reconstruction/limiting,
+parameterized through known operators, is now the proposed main physics candidate;
+the user has not selected a specific experiment. Pressure warm starts remain a
+useful alternative for studying learned finite-iteration maps.
+
+Before choosing network capacity, define what the learned quantity represents:
+a physical coefficient, an h-dependent numerical regularization, or a correction
+to a particular discrete update. These have different resolution limits. Relative
+coordinates divided by support and dimensionless features help express the rule,
+but do not by themselves make it independent of sampling or support size.
+
+Prefer learned scalar coefficients/controls feeding known conservative operators
+over unrestricted per-particle state updates for the initial integration. Declare
+whether neighborhoods shrink with h or retain a fixed physical receptive scale;
+compare volume-weighted neighbor aggregation against density-sensitive attention.
+Normalization/partition-of-unity alone does not establish operator consistency,
+polynomial reproduction, positivity or entropy admissibility. Keep continuous
+geometry dependencies and frozen-topology derivative semantics explicit.
+
+Use physical-time horizons and common coarse/volume-averaged observables across
+resolutions. Compare the learned component's transfer error against the native
+solver's own discretization change; do not demand identical finite-resolution
+predictions. Train on more than one spacing and hold out both coarser and finer
+resolutions, varied particle disorder and neighbor counts, plus separate ICs.
+Fixed physical transport and support-dependent artificial regularization must
+be distinguished. Pressure tests also need operator/RHS normalization and gauge
+semantics. This defines an experimental question, not a guaranteed transferable
+neural operator or a new qualified native capability.
 
 ## Local basis inspected
 
@@ -79,9 +106,10 @@ production signed stop statistic. Start around 4k/16k particles and evaluate
 At deployment run the existing solver to the same criterion, with existing
 failure reporting and a conventional-initializer fallback. Compare zero, actual
 historical carry, extrapolated carry, local model and hierarchical attention.
-Measure total time including feature formation, partition/hierarchy construction,
-inference, remaining iterations and checks; report tail failures and residual
-histories as well as iteration reduction. Use whole held-out trajectories,
+Record total time including feature formation, partition/hierarchy construction,
+inference, remaining iterations and checks, without requiring a speedup. Report
+tail failures and residual histories; trainability and resolution transfer are
+the immediate success criteria. Use whole held-out trajectories,
 geometries and resolutions. Long inference runs need not require long physical
 trajectory backpropagation. This would test acceleration, not improved physical
 accuracy or a statistical adjoint.
@@ -132,8 +160,9 @@ pathwise gradient is assumed. Do not bypass the I9 failed-gradient gate.
 
 ## Scope and next decision
 
-No implementation or training started. First choose acceleration (pressure warm
-start) or physical correction (limiter). For either, use separate isolated
+No implementation or training started. Choose the scientific question and learned quantity first; pressure initialization
+and physical limiting remain candidate tasks. Do not prioritize an acceleration
+claim over trainability, stability and resolution transfer. For either, use separate isolated
 integration worktrees, preserve unrelated Quartz changes by an explicit source
 snapshot, keep research/evidence external, and start with independent model-weight
 VJP/JVP/directional checks through the real chosen solver seam. No higher-order
