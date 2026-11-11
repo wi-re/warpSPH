@@ -98,9 +98,11 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
     x0 = state.positions
     representations = tuple(rep for body in getattr(getattr(provider, 'scene', None), 'bodies', ()) for rep in body.reps)
     geometry = tuple((id(rep), _token(getattr(rep, 'vertices', None)),
-                      _token(getattr(rep, 'edges', None)), getattr(rep, 'background', None)) for rep in representations)
+                      _token(getattr(rep, 'edges', None)), _token(getattr(rep, 'lo', None)),
+                      _token(getattr(rep, 'hi', None)), getattr(rep, 'background', None)) for rep in representations)
     controls = (x0, state.supports, gravity,
-                *(getattr(rep, 'vertices', None) for rep in representations),
+                *(v for rep in representations for v in (getattr(rep, 'vertices', None),
+                                                       getattr(rep, 'lo', None), getattr(rep, 'hi', None))),
                 *(v for rb in provider.rigidBodies for v in
                   (rb.centerOfMass, rb.orientation, rb.linearVelocity, rb.angularVelocity)))
     # Never reuse a tape across a new reverse/forward evaluation, or bake a
@@ -160,7 +162,7 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
         nb = G / G.norm(dim=2, keepdim=True).clamp(min=1e-300)
         a1 = (a1 * nb).sum(-1, keepdim=True) * nb
     A = wm * agg.evaluate((WallOutput('A', 0, 'a1g1'),), a1=a1)['A']
-    near = (lam.sum(0) > 1e-9).to(F64)
+    near = lam.sum(0) > 1e-9
     omega = torch.stack([torch.as_tensor(b.angularVelocity).to(F64) for b in provider.scene.bodies])
     return WallState(agg, kin, lam, G, A, near, pinned, mirror, state.positions.dtype, support, wm, omega)
 

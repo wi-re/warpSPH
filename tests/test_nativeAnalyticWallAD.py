@@ -32,7 +32,7 @@ class NoDouble(TorchDispatchMode):
         return result
 
 
-def trajectory(controls,steps=2):
+def trajectory(controls,steps=2,boxes=False):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=steps,maxDt=1e-4,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,params=dict(dambreakCase.params,wallRepresentation='analytic'))
@@ -49,10 +49,15 @@ def trajectory(controls,steps=2):
     # provider, preserving the original rectangle/winding at the nominal input.
     from warpSPHBoundaries.scene.scene import BoxRep,SurfaceRep
     rep=body.representation.reps[0]
-    surface=rep.surface() if isinstance(rep,BoxRep) else rep
-    vertex_pattern=torch.sin(torch.arange(len(surface.vertices),device=DEVICE,dtype=surface.vertices.dtype)+.47)
-    vertices=surface.vertices+controls[5]*vertex_pattern[:,None]*surface.vertices.new_tensor([.2,.3])
-    body.representation.reps=[SurfaceRep(vertices,surface.edges,background=surface.background,conditioned=False)]
+    if boxes:
+        assert isinstance(rep,BoxRep)
+        rep.lo=rep.lo+controls[5]*rep.lo.new_tensor([.2,-.1])
+        rep.hi=rep.hi+controls[5]*rep.hi.new_tensor([.1,.3])
+    else:
+        surface=rep.surface() if isinstance(rep,BoxRep) else rep
+        vertex_pattern=torch.sin(torch.arange(len(surface.vertices),device=DEVICE,dtype=surface.vertices.dtype)+.47)
+        vertices=surface.vertices+controls[5]*vertex_pattern[:,None]*surface.vertices.new_tensor([.2,.3])
+        body.representation.reps=[SurfaceRep(vertices,surface.edges,background=surface.background,conditioned=False)]
     state=system.state
     pattern=torch.sin(torch.arange(len(state.positions),dtype=DTYPE,device=DEVICE)+.31)
     state.positions=state.positions+controls[3]*pattern[:,None]*state.positions.new_tensor([.3,.2])
@@ -71,15 +76,17 @@ def trajectory(controls,steps=2):
     return torch.cat([state.positions.reshape(-1),state.velocities.reshape(-1),state.densities.reshape(-1)])
 
 
-def test_actual_short_trajectory_products(monkeypatch):
+@pytest.mark.parametrize('boxes',[False,True])
+def test_actual_short_trajectory_products(monkeypatch,boxes):
     monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
     control=torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True)
     direction=control.new_tensor([.03,-.02,.01,.02,.01,.01])
-    output=trajectory(control)
+    def execute(c):return trajectory(c,boxes=boxes)
+    output=execute(control)
     load=torch.cos(torch.arange(output.numel(),device=DEVICE,dtype=DTYPE)*.31)
     reverse=torch.autograd.grad(output,control,load)[0]
     with torch.autograd.forward_ad.dual_level():
-        result=trajectory(torch.autograd.forward_ad.make_dual(control,direction))
+        result=execute(torch.autograd.forward_ad.make_dual(control,direction))
         primal,tangent=torch.autograd.forward_ad.unpack_dual(result)
     torch.testing.assert_close(primal,output,rtol=0,atol=0)
     single=DTYPE==torch.float32
@@ -91,10 +98,10 @@ def test_actual_short_trajectory_products(monkeypatch):
     # missing query, support, translation or rotation derivative.
     for d in (*direction.diag(),direction):
         with torch.autograd.forward_ad.dual_level():
-            result=trajectory(torch.autograd.forward_ad.make_dual(control,d))
+            result=execute(torch.autograd.forward_ad.make_dual(control,d))
             product=torch.autograd.forward_ad.unpack_dual(result).tangent
         with torch.no_grad():
-            difference=(trajectory(control+eps*d)-trajectory(control-eps*d))/(2*eps)
+            difference=(execute(control+eps*d)-execute(control-eps*d))/(2*eps)
         torch.testing.assert_close(product,difference,rtol=4e-3 if single else 3e-7,atol=4e-5 if single else 3e-9)
 
 
@@ -451,3 +458,38 @@ def test_wall_viscosity_coverage_guard_survives_fp32_underflow():
         computeWallViscosity(state,NS(kernel=KernelFunctions.Wendland2),sc,wall)
     wall.agg.out['lap'].zero_()
     torch.testing.assert_close(computeWallViscosity(state,NS(kernel=KernelFunctions.Wendland2),sc,wall),v,rtol=0,atol=0)
+
+
+def test_near_mask_has_logical_storage_and_same_selected_products(monkeypatch):
+    from warpSPH.modules.analyticBoundary import wallTerms
+    original=wallTerms._evaluateWall
+    masks=[]
+    def checked(*args,**kwargs):
+        wall=original(*args,**kwargs)
+        assert wall.near.dtype==torch.bool
+        assert torch.equal(wall.near,wall.lam.sum(0)>1e-9)
+        masks.append(wall.near)
+        return wall
+    monkeypatch.setattr(wallTerms,'_evaluateWall',checked)
+    trajectory(torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE),steps=1)
+    assert masks
+    # Logical storage keeps arithmetic promotion at each existing consumer.
+    # In particular, 0 * NaN remains NaN rather than being hidden by selection.
+    mask=torch.tensor([False,True,False,True],device=DEVICE)
+    value=torch.tensor([.3,-.4,.2,.7],device=DEVICE,dtype=DTYPE,requires_grad=True)
+    direction=value.new_tensor([.02,-.03,.04,.01])
+    logical=value*mask
+    previous=value*mask.to(torch.float64)
+    torch.testing.assert_close(logical.double(),previous,rtol=0,atol=0)
+    load=value.new_tensor([.7,.5,-.2,.3])
+    reverse=torch.autograd.grad(logical,value,load)[0]
+    with torch.autograd.forward_ad.dual_level():
+        dual=torch.autograd.forward_ad.make_dual(value,direction)*mask
+        primal,tangent=torch.autograd.forward_ad.unpack_dual(dual)
+    torch.testing.assert_close(primal,logical,rtol=0,atol=0)
+    torch.testing.assert_close((reverse*direction).sum(),(load*tangent).sum(),rtol=0,atol=0)
+    eps=1e-4
+    difference=((value.detach().double()+eps*direction.double())*mask.double()-(value.detach().double()-eps*direction.double())*mask.double())/(2*eps)
+    torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
+    invalid=value.detach().clone();invalid[0]=float('nan')
+    assert (invalid*mask)[0].isnan()

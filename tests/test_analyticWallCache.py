@@ -30,6 +30,16 @@ def test_stage_cache_tracks_consumed_inputs_and_new_tapes(monkeypatch):
     vertices.add_(.03)
     geometry = run()
     assert geometry is not forcing and run() is geometry
+    rep.lo,rep.hi=torch.zeros(2),torch.ones(2)
+    box=run()
+    rep.hi.add_(.01)
+    assert run() is not box
+    rep.lo.requires_grad_()
+    assert run() is not run() and provider._wallCache is None
+    rep.lo.requires_grad_(False)
+    with torch.autograd.forward_ad.dual_level():
+        rep.hi=torch.autograd.forward_ad.make_dual(rep.hi,torch.ones_like(rep.hi))
+        assert run() is not run() and provider._wallCache is None
     vertices.requires_grad_()
     assert run() is not run()
     vertices.requires_grad_(False)

@@ -81,18 +81,24 @@ Pressure arithmetic removes its FP32-to-FP64 promotions, while mixed aggregate
 inputs, remaining closures and geometry/contact still need conversion. The small
 whole-step effect is not a general speedup claim.
 
-The [FP32 production viscosity and full-step census](docs/native_fp32_viscosity_census_2026_11_11.md)
-now retain signed-distance/mirror closures, the tiny-channel coverage rejection,
-54 CUDA checks per precision and installed no-Warp gates. Across pressure and
-viscosity, two-step promotions fall 256→208, tensor arithmetic calls 1,328→1,052
-and measured FP64 add/multiply/FMA thread instructions 8.33M→6.31M (24.3%). Total
-FP64 tensor casts fall only 420→412 because geometry downcasts increase. Native
-fluid double accumulations, topology and search contribute 54.7% of remaining
-counted double instructions; signed-distance accounts for 480 remaining tensor
-arithmetic calls. Fixed-coefficient caching removes 40 candidate launches while
-preserving live controls. Controlled physics remains close; paired final costs
-11.555→11.522 / 12.079→12.095 ms establish no general throughput gain. Next qualify
-normals/kinematics/output dtype propagation and precision-preserving native sums.
+The [FP32 production viscosity checkpoint](docs/native_fp32_viscosity_census_2026_11_11.md)
+retains mirror/coverage closures and live coefficients; its complete-path census
+provides the frozen baseline for the next operator.
+
+The [FP32 box-distance and logical-mask follow-up](docs/native_fp32_box_distance_2026_11_11.md)
+qualifies nonperiodic native polygon BoxRep distance/normals with live query,
+pose and bounds, selected first-order VJP/JVP and changed-input local graph replay.
+Box lowering/cache now preserve live bounds; `wall.near` stays boolean. Final gates
+pass 68 CUDA / 64 installed CPU checks per precision (four CUDA-only skips).
+Matched final tank/moving-square cost falls 11.659→10.594 / 12.167→10.583 ms;
+physical metrics and unchanged FP64 frozen controls are retained. Two-step FP64
+arithmetic calls fall 1,052→572 and measured add/multiply/FMA thread instructions
+6.31M→4.87M. Total FP64-related tensor casts rise 412→436 due to tiny per-body
+entry downcasts, while converted components fall 672,304→587,952. Complete FP32
+remains open: typed body/kinematics/aggregate interfaces and precision-preserving
+native sums/topology/search are next. CPU hidden-hypot promotion and subnormal
+Jacobian failures are retained rejected controls. Full changing-bound aggregate
+capture, higher-order AD and broader representations remain unqualified.
 
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products
