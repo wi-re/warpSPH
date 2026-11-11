@@ -1,17 +1,22 @@
 # Native frontend port: fresh-session handoff
 
-## Running output-cost subset — 11 November 2026
+## Running targeted continuation — 11 November 2026
 
-The user narrowed the fresh rerun to fluid delta-plus/DFSPH/ACSPH and compressible
-CRKSPH/MFV/constant-AV Monaghan. Follow the [new serial campaign](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/README.md),
-PID 4033483, and its `status.json`, `controller.log` and live `index.html`.
-Do not start another GPU job while this performance comparison holds the shared
-lock. Both arms have no renderer/video; only complete-state export differs.
-Completed full export-control files are counted/checked then discarded; compact
-initial/final arrays and derived-data inputs remain. Original evidence is untouched.
-Marrone observation is repaired at `6c321bb2`: physical projection pressure, no
-warm-start mutation. 77 regressions and four independent native CUDA pressure
-oracles pass with zero Warp launches. See the active plan for scope and limits.
+The broad export-cost sweep is closed by user decision at65 slots (55completed,
+10unsupported); its115 remaining original slots are cancelled. Current work is
+[the targeted continuation](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/targeted-followup/README.md),
+GPU controller PID169507 and analysis PID169373. One in-flight MFV mate completes
+first, then one CRKSPH 3D Sedov export-on/off pair, six full sharp/smooth KH cases
+(Monaghan constant AV/CRKSPH/MFV) and repaired delta-plus particle-wall sloshing
+once headlessly. All rendering is off; only Sedov export-on writes full states,
+which are checked/counted then discarded. Compact fields and histories remain.
+
+Use targeted `status.json`/`controller.log`; the parent `SUMMARY.md` and qualified
+JSON tables appear automatically after closure. GPU jobs remain serial. Do not
+restart the broad queue or cancelled warm-cache DFSPH repeat (PID4094031 stopped).
+The known cold analytic DFSPH pair remains excluded. Compressible report metadata
+was corrected in derived copies; original numerical inputs/manifests stay intact.
+The same frozen `6c321bb2` observer/runtime and libraries are used throughout.
 
 ## Retained evidence — 11 November 2026
 

@@ -1,13 +1,28 @@
 # Native frontend port — active plan
 
-## Active: pressure observer repair and output-cost controls — 11 November 2026
+## Active: targeted Sedov cost check and headless qualification — 11 November 2026
 
-**Running:** [fresh paired subset](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/README.md),
-controller PID 4033483. The live index and `status.json` are in that folder.
-There are 180 declared arm/case slots: 146 supported controls and 34 explicitly
-unsupported slots. The controller runs one GPU process at a time, records write
-volume, checks compact initial/final field fingerprints and accepted step counts,
-and automatically generates both suite reports. It survives chat reconnects.
+**Approved scope reduction:** finish the active pair, then close the broad
+export-cost sweep. Retain one CRKSPH 3D Sedov export-on/off pair as the large-output
+check. Run sharp/smooth KH once headlessly for CRKSPH/MFV/constant-AV Monaghan,
+plus the repaired particle-wall delta-plus sloshing endpoint once headlessly.
+Other broad-sweep slots are cancelled, not failed. The cold analytic DFSPH pair
+stays excluded; its previously queued repeat is cancelled because other matched
+DFSPH pairs suffice. Numerical sources/settings stay frozen and GPU jobs serial.
+
+**Running:** [targeted continuation](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/targeted-followup/README.md),
+controller PID169507; preparation/analysis PID169373. Ten controls: the one MFV
+hydrostatic mate that crossed the boundary, two CRKSPH Sedov3D arms, six sharp/smooth
+KH endpoints and one repaired delta-plus particle-wall sloshing endpoint. The
+boundary mate has completed; the Sedov export-on arm is running. Frozen runtime
+and warmed boundary cache are reused. Reports and consolidated summary are automatic.
+
+The initial broad sweep closed after65 arm/case slots (55completed,10unsupported);
+115 remaining original slots are cancelled by approved scope reduction. Its
+original180-slot manifests/results are preserved. A method-label catalog schema
+error prevented compressible report generation; corrected derived manifest copies
+use unchanged row presets. Both reports now pass, recorded in
+`report-metadata-repair.json`; no numerical input or original manifest was changed.
 
 Implementation commit `6c321bb2`: both Marrone MLS paths now receive physical
 projection pressure without rebinding state fields. DFSPH sums its pressure stages;
@@ -40,10 +55,11 @@ time excluding preparation is41.872 s export-on /41.725 s export-off, writing
 0.608 GiB; single-pair noise precludes a precise small-overhead claim. The first
 DFSPH analytic export-off run compiled three native boundary CUDA libraries:
 121.031/86.584 s off/on is a startup confound, not an export advantage. Integrator
-totals64.304/64.177 s and final field bits match. That raw pair is excluded via
-`timing-qualification.json`; analysis controller PID4094031 queues a warm-cache
-repeat after main GPU/CPU reporting completion and writes `SUMMARY.md` plus
-`paired-results-qualified.json`. Frozen numerical sources are not changed.
+totals64.304/64.177 s and final field bits match. That raw pair remains excluded via
+`timing-qualification.json`. Waiting analysis controller PID4094031 was cancelled
+by the approved scope reduction before any repeat ran. The active targeted
+analysis writes `SUMMARY.md`, `paired-results-qualified.json` and
+`headless-qualification.json`. Frozen numerical sources are not changed.
 
 ## Retained matrix bundle — 11 November 2026
 
