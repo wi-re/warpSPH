@@ -2,8 +2,10 @@
 
 Recorded native surveys may opt in to a row's `publish` flag and explicit
 `execution_backend`. They retain the existing ten-step independent headless
-warmup, then register the fresh measured trajectory with the viewer. Video and
-complete checkpoint output follow the declared simulation settings. The result
+warmup, then register the fresh measured trajectory with the viewer. The existing VisPy profile/field recorder replaces legacy Matplotlib-only plot
+hooks for this opt-in path. It records physical-time samples plus the exact
+final accepted state before encoding. Complete checkpoint output follows the
+declared simulation settings. The result
 records video/export paths, backend selection, integrator cost and observed
 loop/output wall time. These recorded costs include output overhead; they must
 not be labeled as the original headless protocol. Existing rows remain unchanged.

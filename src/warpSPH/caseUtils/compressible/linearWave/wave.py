@@ -23,6 +23,7 @@ import numpy as np
 # custom SPH libraries
 import torch
 from warpSPHCore import *
+from warpSPHCore.util.support_common import volumeToSupport
 
 # This library
 from warpSPH import (AdaptiveSupportScheme, evaluateOptimalSupport, idealGasEOS,

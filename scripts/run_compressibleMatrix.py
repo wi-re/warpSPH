@@ -232,8 +232,43 @@ def worker(root, row, run_id):
                 latest['loopStart'] = latest['loopEnd']
             return values
 
+        setup_plot, update_plot, extra_data = base.setupPlot, base.updatePlot, base.extraData
+        if row.get('publish'):
+            # Legacy 1-D/radial case hooks create Matplotlib figures even when
+            # plotBackend='vispy'. Reuse the established VisPy field/profile
+            # recorder explicitly; it changes observations only.
+            from evaluate_pesph import Recording
+            configuration.simulation.update(asyncPlot=False, plotInterval=1)
+
+            class MatrixRecording(Recording):
+                fig = None  # Let runner.closeWindow use close(), not pyplot.
+
+            def setup_plot(ctx, system):
+                s = system.state
+                ctx.scratch['evalPhase'] = (
+                    ((s.positions[:, 1] > .25) & (s.positions[:, 1] < .75)).to(s.masses.dtype)
+                    if base.name == 'kelvinHelmholtz' else torch.zeros_like(s.masses))
+                ctx.scratch['plotBackend'] = 'vispy'
+                (directory/'snapshots').mkdir(exist_ok=True)
+                handle = MatrixRecording(ctx, system, directory, row['method'])
+                ctx.scratch['matrixVispyRecording'] = handle
+                return handle
+
+            def update_plot(ctx, system, handle, step):
+                handle.record(ctx, system)
+
+            def extra_data(ctx, system):
+                # Final state export precedes video encoding. Force that exact
+                # accepted state into the movie, including an early-stop tail.
+                values = base.extraData(ctx, system) if base.extraData else {}
+                handle = ctx.scratch.get('matrixVispyRecording')
+                if handle is not None:
+                    handle.record(ctx, system, force=True)
+                return values
+
         wrapped = replace(base, buildSystem=build_case, configureScheme=configure, diagnostics=record_diagnostics,
-                          timestep=timestep, postStep=post_step)
+                          timestep=timestep, postStep=post_step,
+                          setupPlot=setup_plot, updatePlot=update_plot, extraData=extra_data)
         with torch.no_grad():
             if not plan['smoke']:
                 # Warm an independent run, then rebuild the measured initial
