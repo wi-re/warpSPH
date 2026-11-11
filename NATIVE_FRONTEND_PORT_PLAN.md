@@ -1,5 +1,33 @@
 # Native frontend port — active plan
 
+## Complete: shared reporting polish — 11 November 2026
+
+Implementation `4fe21526`; [qualification report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-reporting-polish-r1/SUMMARY.md).
+The shared Warp/native runner formats collected host scalars without allocator
+queries or cache flushes. Redraw throttling starts after completion. Frame-GC
+thresholds are preserved using one nested aggregate-counter snapshot. The final
+report separates timed integration from other wall work, shows CUDA Torch peaks
+once, and counts the first timed step when no initial diagnostic row exists.
+
+Full native FP32 delta-plus sloshing reaches 7 s / 70,000 steps in **10.55 min**
+versus **25.21 min** originally (**2.39x faster**). Progress takes **0.818 s**
+versus 1158.87 s in the old instrumented control; integration takes 427.01 s,
+diagnostics 163.94 s, other work 41.32 s. The old instrumented run took 30.17 min;
+redraw cadence and instrumentation affect totals. Peak Torch allocated/reserved
+memory remains exactly **169.63 / 208.00 MiB**. CRKSPH sharp KH completes 2.5 s in
+44.38 versus 44.34 s, unchanged within timing noise, with progress enabled.
+
+All **70,001** sloshing and **10,205** KH non-timing history rows match exactly.
+Both cases' initial/final fields match byte-for-byte by dtype, shape and raw
+bytes. Native guards record zero Warp launches; original sources remain intact,
+and the candidate differs only in the three declared reporting modules. All
+81 runner/reporting tests pass, with one CUDA-only pipelined fixture skipped in
+the sandbox. First test setup hit the read-only Warp cache; the successful run
+uses `/tmp` and both logs remain retained. Core repository layout check passes.
+
+All qualification jobs are closed. Reuse this reporting baseline for subsequent
+performance comparisons; numerical settings and diagnostic coverage are unchanged.
+
 ## Complete: delta-plus sloshing overhead profile — 11 November 2026
 
 [Profile and allocator scaling proof](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-delta-sloshing-profile-r1/SUMMARY.md).
@@ -26,11 +54,8 @@ only 0.0027 ms there, so the earlier cache-flush suspicion is not the main cause
 The progress throttle timestamps before formatting; expensive redraws approach
 its interval and increasingly defeat the throttle.
 
-**Next:** make the common progress display cheap without repeatedly expanding
-allocator history; keep progress, guards, diagnostics and numerical settings.
-Remove cache flushing from formatting as a separate maintenance cleanup. Then
-qualify the reporting change against these exact trajectories and remeasure.
-No production or numerical code was changed in the profiling investigation.
+**Follow-up completed:** the shared reporting repair and full qualification are
+recorded above; no numerical model was changed.
 
 ## Complete: targeted export-cost and headless endpoint checks — 11 November 2026
 

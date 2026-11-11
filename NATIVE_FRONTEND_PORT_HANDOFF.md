@@ -1,5 +1,21 @@
 # Native frontend port: fresh-session handoff
 
+## Shared reporting polish qualified — 11 November 2026
+
+Use implementation `4fe21526` and the [qualification report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-reporting-polish-r1/SUMMARY.md).
+The common Warp/native progress display no longer queries allocator history or
+flushes caches; throttling starts after completed redraws. Frame-GC thresholds
+remain intact with cheaper counter observation; final summaries distinguish
+integration from other wall time and show Torch peaks once.
+
+Delta-plus sloshing: **25.21 → 10.55 min** (2.39x), full 7 s / 70,000 steps.
+Progress costs 0.818 s; peak allocated/reserved memory unchanged. CRKSPH KH:
+44.34 → 44.38 s, same 2.5 s endpoint. All 70,001 sloshing and 10,205 KH non-timing
+rows match; all initial/final fields match raw bytes. Zero Warp launches in the
+native controls; all frozen sources unchanged outside the declared reporting
+candidate. 81 checks pass / one sandbox CUDA skip. All jobs are closed and
+research/evidence live outside maintained checkouts. No numerical defaults changed.
+
 ## Sloshing overhead profile complete — 11 November 2026
 
 Read the [profile report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-delta-sloshing-profile-r1/SUMMARY.md).
@@ -13,10 +29,9 @@ The shared progress formatter calls full CUDA allocator statistics twice per
 redraw. PyTorch retains retired graph-pool entries: a deleted-graph microprobe
 raises one scalar query from 0.040 ms to 36.68 ms at 6000 pools / 72,123 keys,
 with zero allocated tensor bytes. Cache flushing is small in that probe.
-The next maintained change is cheap progress reporting without repeated full
-allocator-statistics expansion, preserving all diagnostics/guards/physics.
-Only profiling and documentation changed. Matrix wall-time comparisons should
-account for this reporting cost.
+That reporting repair is now implemented and qualified above. Historical wall
+times retain their original reporting overhead; use the new baseline for future
+comparisons.
 
 ## Targeted continuation complete — 11 November 2026
 
