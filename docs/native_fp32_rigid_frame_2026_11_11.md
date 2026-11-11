@@ -1,5 +1,10 @@
 # Typed native box rigid frames
 
+Tensor-call census correction: the older profiler double-input predicate can
+include Python scalar metadata on FP32 arithmetic. Use the [actual-dispatch dtype
+census](native_fp32_aggregate_2026_11_11.md#corrected-dtype-census) for FP64-output
+arithmetic counts; frozen conversion and hardware instruction counts are unchanged.
+
 11 November 2026. Evidence:
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-fp32-frame/2026-11-11-r1`.
 Research: `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend/experiments/native_fp32_frame_20261111/r1`.

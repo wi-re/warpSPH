@@ -1,5 +1,10 @@
 # FP32 analytic viscosity and full-step FP64 census
 
+Tensor-call census correction: the older profiler double-input predicate can
+include Python scalar metadata on FP32 arithmetic. Use the [actual-dispatch dtype
+census](native_fp32_aggregate_2026_11_11.md#corrected-dtype-census) for FP64-output
+arithmetic counts; frozen conversion and hardware instruction counts are unchanged.
+
 11 November 2026. Owner: [native frontend plan](../NATIVE_FRONTEND_PORT_PLAN.md).
 Previous: [pressure closure](native_fp32_pressure_2026_11_11.md).
 

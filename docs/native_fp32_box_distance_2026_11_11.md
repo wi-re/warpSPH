@@ -1,5 +1,10 @@
 # Native FP32 box distance, logical wall masks and full-path census
 
+Tensor-call census correction: the older profiler double-input predicate can
+include Python scalar metadata on FP32 arithmetic. Use the [actual-dispatch dtype
+census](native_fp32_aggregate_2026_11_11.md#corrected-dtype-census) for FP64-output
+arithmetic counts; frozen conversion and hardware instruction counts are unchanged.
+
 11 November 2026. Qualified candidate: external evidence
 `/home/lu26029/dev/warpSPHDevelopment/core/experiments/native-fp32-distance/2026-11-11-r3`.
 R1 and R2 are retained rejected controls in adjacent roots. Research drivers:

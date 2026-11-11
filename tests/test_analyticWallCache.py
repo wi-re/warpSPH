@@ -52,3 +52,24 @@ def test_stage_cache_tracks_consumed_inputs_and_new_tapes(monkeypatch):
         state.supports = torch.autograd.forward_ad.make_dual(state.supports,torch.ones_like(state.supports))
         assert run() is not run()
         assert provider._wallCache is None
+
+
+def test_cache_owns_tensor_identity_inputs(monkeypatch):
+    import gc
+    import weakref
+    wall=importlib.import_module('warpSPH.modules.analyticBoundary.wallTerms')
+    provider=SimpleNamespace(rigidBodies=[],scene=SimpleNamespace(bodies=[]))
+    state=SimpleNamespace(positions=torch.zeros(2,2),supports=torch.ones(2))
+    config=SimpleNamespace(kernel='w2')
+    scheme=SimpleNamespace(fluid=SimpleNamespace(restDensity=1.),bodyForce=None)
+    monkeypatch.setattr(wall,'_evaluateWall',lambda *args:object())
+    gravity=torch.tensor([0.,-1.]);reference=weakref.ref(gravity)
+    result=wall.evaluateWall(provider,state,config,scheme,gravity)
+    del gravity
+    gc.collect()
+    # Identity tokens are only safe while their input objects remain alive.
+    assert reference() is not None
+    changed=torch.tensor([0.,-2.])
+    assert wall.evaluateWall(provider,state,config,scheme,changed) is not result
+    gc.collect()
+    assert reference() is None

@@ -4,10 +4,15 @@ These repeated two/four-step numerical fixtures intentionally omit video.
 They exercise production stage timing, contact, shifting and history ownership.
 """
 import os
+import sys
+import subprocess
 import time
 from pathlib import Path
 import pytest
 import torch
+if __name__=='__main__':
+    from warpSPHBootstrap import bootstrap
+    bootstrap(precision=os.environ['warpSPHCore_PRECISION'])
 from warpSPH.runner import CaseSpec, run
 from warpSPH.runner.runner import prepareContext
 from warpSPH.cases.freeSurface.dambreak import dambreakCase
@@ -32,7 +37,7 @@ class NoDouble(TorchDispatchMode):
         return result
 
 
-def trajectory(controls,steps=2,boxes=False):
+def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=steps,maxDt=1e-4,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,params=dict(dambreakCase.params,wallRepresentation='analytic'))
@@ -42,7 +47,28 @@ def trajectory(controls,steps=2,boxes=False):
         ctx=prepareContext(dambreakCase,spec)
         system=dambreakCase.buildSystem(ctx)
         dambreakCase.initialConditions(ctx,system)
+    ctx.schemeConfig.analyticWallPressure=pressure
     body=ctx.schemeConfig.boundaryProvider.rigidBodies[0]
+    if base is not None:
+        assert boxes
+        cfg=ctx.schemeConfig
+        state=system.state
+        if not base:
+            base.update(state={name:getattr(state,name).detach().cpu().clone() for name in
+                ('positions','velocities','supports','masses','densities')},
+                body={name:getattr(body,name).detach().cpu().clone() for name in
+                ('centerOfMass','orientation','linearVelocity','angularVelocity')},
+                geometry={name:getattr(body.representation.reps[0],name).detach().cpu().clone() for name in ('lo','hi')},
+                support=cfg._analyticSupport,sound=cfg.fluid.fixedSoundSpeed,
+                gravity=float(torch.tensor(cfg.gravityConfig.magnitude,dtype=controls.dtype)))
+            pattern=torch.sin(torch.arange(len(state.positions),dtype=controls.dtype,device=DEVICE)+.31)
+            base['position_direction']=(pattern[:,None]*state.positions.new_tensor([.3,.2])).cpu()
+            base['support_pattern']=pattern.cpu()
+        for name,value in base['state'].items():setattr(state,name,value.to(controls).clone())
+        for name,value in base['body'].items():setattr(body,name,value.to(controls).clone())
+        for name,value in base['geometry'].items():setattr(body.representation.reps[0],name,value.to(device=DEVICE).clone())
+        cfg._analyticSupport=base['support'];cfg.fluid.fixedSoundSpeed=base['sound']
+        cfg.gravityConfig.magnitude=base['gravity']
     body.centerOfMass=body.centerOfMass+controls[:2]
     body.orientation=body.orientation+controls[2]
     # Exercise a continuous wall-shape control through the same production
@@ -59,8 +85,9 @@ def trajectory(controls,steps=2,boxes=False):
         vertices=surface.vertices+controls[5]*vertex_pattern[:,None]*surface.vertices.new_tensor([.2,.3])
         body.representation.reps=[SurfaceRep(vertices,surface.edges,background=surface.background,conditioned=False)]
     state=system.state
-    pattern=torch.sin(torch.arange(len(state.positions),dtype=DTYPE,device=DEVICE)+.31)
-    state.positions=state.positions+controls[3]*pattern[:,None]*state.positions.new_tensor([.3,.2])
+    pattern=torch.sin(torch.arange(len(state.positions),dtype=DTYPE,device=DEVICE)+.31) if base is None else base['support_pattern'].to(controls)
+    position_direction=pattern[:,None]*state.positions.new_tensor([.3,.2]) if base is None else base['position_direction'].to(controls)
+    state.positions=state.positions+controls[3]*position_direction
     state.supports=state.supports*(1+controls[4]*pattern)
     if DEVICE.startswith('cuda'):torch.cuda.synchronize()
     started=previous=time.perf_counter()
@@ -76,12 +103,13 @@ def trajectory(controls,steps=2,boxes=False):
     return torch.cat([state.positions.reshape(-1),state.velocities.reshape(-1),state.densities.reshape(-1)])
 
 
-@pytest.mark.parametrize('boxes',[False,True])
-def test_actual_short_trajectory_products(monkeypatch,boxes):
+@pytest.mark.parametrize('boxes,pressure',[(False,'hydrostatic'),(True,'hydrostatic'),(True,'normal')])
+def test_actual_short_trajectory_products(monkeypatch,boxes,pressure,tmp_path):
     monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
     control=torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True)
     direction=control.new_tensor([.03,-.02,.01,.02,.01,.01])
-    def execute(c):return trajectory(c,boxes=boxes)
+    base={} if pressure=='normal' else None
+    def execute(c):return trajectory(c,boxes=boxes,pressure=pressure,base=base)
     output=execute(control)
     load=torch.cos(torch.arange(output.numel(),device=DEVICE,dtype=DTYPE)*.31)
     reverse=torch.autograd.grad(output,control,load)[0]
@@ -91,18 +119,33 @@ def test_actual_short_trajectory_products(monkeypatch,boxes):
     torch.testing.assert_close(primal,output,rtol=0,atol=0)
     single=DTYPE==torch.float32
     torch.testing.assert_close((reverse.double()*direction.double()).sum(),(load.double()*tangent.double()).sum(),rtol=4e-5 if single else 3e-9,atol=4e-6 if single else 3e-10)
+    reference=None
+    if single and pressure=='normal':
+        # Retained direct FP32 screens fail this unchanged budget on both old
+        # and new implementations. Use an independent all-FP64 control at
+        # identical rounded fields/coefficients; do not qualify direct FP32 FD.
+        source=tmp_path/'normal-reference-input.pt';target=tmp_path/'normal-reference-output.pt'
+        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu()),source)
+        env=os.environ|dict(warpSPHCore_PRECISION='float64',BOUNDARIES_TEST_PRECISION='float64',
+            WARPSPH_TEST_DEVICE='cpu',WARPSPHCORE_NATIVE_BUILD='cpu',WARPSPHBOUNDARIES_NATIVE_BUILD='cpu')
+        if 'WARPSPH_TEST_FP64_REFERENCE_EXTENSIONS' in env:
+            env['TORCH_EXTENSIONS_DIR']=env['WARPSPH_TEST_FP64_REFERENCE_EXTENSIONS']
+        subprocess.run([sys.executable,'-I',str(Path(__file__).resolve()),str(source),str(target)],env=env,check=True,timeout=600)
+        reference=torch.load(target,weights_only=True,map_location=DEVICE)['difference']
     # Independent FP32 step-size screening resolves this fixture at 1e-2;
     # 1e-3 rounds three position components beyond the unchanged error bound.
     eps=1e-2 if single else 1e-4
     # Separate controls plus a combined direction prevent cancellation masking a
     # missing query, support, translation or rotation derivative.
-    for d in (*direction.diag(),direction):
+    for idx,d in enumerate((*direction.diag(),direction)):
         with torch.autograd.forward_ad.dual_level():
             result=execute(torch.autograd.forward_ad.make_dual(control,d))
             product=torch.autograd.forward_ad.unpack_dual(result).tangent
-        with torch.no_grad():
-            difference=(execute(control+eps*d)-execute(control-eps*d))/(2*eps)
-        torch.testing.assert_close(product,difference,rtol=4e-3 if single else 3e-7,atol=4e-5 if single else 3e-9)
+        if reference is None:
+            with torch.no_grad():
+                difference=(execute(control+eps*d)-execute(control-eps*d))/(2*eps)
+        else:difference=reference[idx]
+        torch.testing.assert_close(product.double(),difference.double(),rtol=4e-3 if single else 3e-7,atol=4e-5 if single else 3e-9)
 
 
 def test_analytic_complete_restart(tmp_path,monkeypatch):
@@ -514,3 +557,44 @@ def test_fp32_body_binding_keeps_live_controls():
     def oracle(v):return torch.cat((v[:2],torch.stack((v[2],v[2].cos(),v[2].sin())),v[3:5],v[5:6],v.new_zeros(3)))
     eps=1e-5;difference=(oracle(c.detach().double()+eps*d.double())-oracle(c.detach().double()-eps*d.double()))/(2*eps)
     torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
+
+
+@pytest.mark.parametrize('batched_gravity',[False,True])
+def test_fp32_hydrostatic_field_independent_products(batched_gravity):
+    from warpSPH.modules.analyticBoundary.wallTerms import _wallHydrostaticField
+    gravity=torch.tensor([.2,-9.81],device=DEVICE,dtype=torch.float32)
+    if batched_gravity:gravity=gravity[None].repeat(3,1)
+    acceleration=torch.sin(torch.arange(12,device=DEVICE,dtype=torch.float32)*.2).reshape(2,3,2)*.1
+    density=torch.tensor(1.13,device=DEVICE,dtype=torch.float32)
+    values=(gravity,acceleration,density)
+    controls=tuple(v.clone().requires_grad_() for v in values)
+    directions=tuple(torch.cos(torch.arange(v.numel(),device=DEVICE,dtype=v.dtype)+.3).reshape_as(v)*.03 for v in values)
+    with NoDouble():out=_wallHydrostaticField(*controls)
+    def oracle(values):
+        g,a,rho=values;g=g.reshape(-1,2)[0]
+        return rho*(g[None,None]-a)
+    torch.testing.assert_close(out.double(),oracle(tuple(v.double() for v in values)),rtol=4e-6,atol=4e-8)
+    load=torch.cos(torch.arange(out.numel(),device=DEVICE,dtype=out.dtype)*.31).reshape_as(out)
+    with NoDouble():reverse=torch.autograd.grad(out,controls,load)
+    for selected in [*range(len(values)),None]:
+        ds=tuple(d if selected is None or i==selected else torch.zeros_like(d) for i,d in enumerate(directions))
+        with torch.autograd.forward_ad.dual_level(),NoDouble():
+            primal,tangent=torch.autograd.forward_ad.unpack_dual(_wallHydrostaticField(*(torch.autograd.forward_ad.make_dual(v,d) for v,d in zip(controls,ds))))
+        torch.testing.assert_close(primal,out,rtol=0,atol=0)
+        torch.testing.assert_close(sum((g.double()*d.double()).sum() for g,d in zip(reverse,ds)),(load.double()*tangent.double()).sum(),rtol=4e-5,atol=4e-6)
+        eps=1e-5
+        difference=(oracle(tuple(v.double()+eps*d.double() for v,d in zip(values,ds)))-oracle(tuple(v.double()-eps*d.double() for v,d in zip(values,ds))))/(2*eps)
+        torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
+
+
+if __name__=='__main__':
+    assert DTYPE==torch.float64 and DEVICE=='cpu'
+    inputs=torch.load(sys.argv[1],weights_only=True)
+    control=inputs['control'].double();direction=inputs['direction'].double()
+    differences=[]
+    for d in (*direction.diag(),direction):
+        with torch.no_grad():
+            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'])
+            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'])
+        differences.append((plus-minus)/2e-4)
+    torch.save(dict(difference=torch.stack(differences)),sys.argv[2])

@@ -101,7 +101,7 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
                       _token(getattr(rep, 'edges', None)), _token(getattr(rep, 'lo', None)),
                       _token(getattr(rep, 'hi', None)), getattr(rep, 'background', None)) for rep in representations)
     controls = (x0, state.supports, gravity,
-                *(v for rep in representations for v in (getattr(rep, 'vertices', None),
+                *(v for rep in representations for v in (getattr(rep, 'vertices', None), getattr(rep, 'edges', None),
                                                        getattr(rep, 'lo', None), getattr(rep, 'hi', None))),
                 *(v for rb in provider.rigidBodies for v in
                   (rb.centerOfMass, rb.orientation, rb.linearVelocity, rb.angularVelocity)))
@@ -127,10 +127,23 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
         return hit[2]
     wall = _evaluateWall(provider, state, config, schemeConfig, gravity)
     if cacheable:
-        provider._wallCache = (key, x0, wall)
+        # Tokens include object identities. Keep every keyed tensor/representation
+        # alive so a freed object's reused Python id cannot produce a false hit.
+        provider._wallCache = (key, x0, wall, controls, representations)
     else:
         provider._wallCache = None
     return wall
+
+
+def _wallHydrostaticField(gravity, acceleration, restDensity):
+    """Uniform pressure-gradient field in the consumed rigid-frame precision.
+
+    This is rho0 (g - a_wall); all continuous tensor controls remain attached.
+    The normal-pressure projection retains its separate existing FP64 contract.
+    """
+    g = torch.as_tensor(gravity).to(device=acceleration.device, dtype=acceleration.dtype)
+    g = g.reshape(-1, 2)[0] if g.dim() > 1 else g
+    return restDensity * (g[None, None, :] - acceleration)
 
 
 def _evaluateWall(provider, state, config, schemeConfig, gravity):
@@ -147,23 +160,28 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
     kin = getattr(getattr(agg, 'adj', None), '_kinematics', None)
     if kin is None:
         kin = provider.scene.kinematics(state.positions.to(F64))
-    g = torch.as_tensor(gravity).to(F64)
+    normalPressure = getattr(schemeConfig, 'analyticWallPressure', 'hydrostatic') == 'normal'
+    field_dtype = F64 if normalPressure else agg.out['lam'].dtype
+    g = torch.as_tensor(gravity).to(device=state.positions.device, dtype=field_dtype)
     g = g.reshape(-1, 2)[0] if g.dim() > 1 else g
     from ..gravity import bodyForceVector
     f = bodyForceVector(schemeConfig)
     if f is not None and getattr(schemeConfig, 'bodyForceAtWall', True):
         g = g + deviceConstant(f[:2], g.dtype, g.device)            # dp/dn = rho (g + f - a_w) . n: a uniform body force acts on the fluid at a wall like gravity (not hydrostatic in the density diffusion)
-    a1 = schemeConfig.fluid.restDensity * (g[None, None, :] - kin.acceleration)
+    a1 = (schemeConfig.fluid.restDensity * (g[None, None, :] - kin.acceleration) if normalPressure else
+          _wallHydrostaticField(g, kin.acceleration.to(field_dtype), schemeConfig.fluid.restDensity))
     lam, G = wm * agg.out['lam'], wm * agg.out['G']
-    if getattr(schemeConfig, 'analyticWallPressure', 'hydrostatic') == 'normal':
+    if normalPressure:
         # the wall pressure condition on the NORMAL only (dp/dn = rho (g - a_w) . n, the boundary-particle flavour's ghost extrapolation): no tangential
         # pressure gradient is imposed on the fluid next to the wall, so a fluid that is not in hydrostatic balance (the free fall of a dam break
         # from a uniform density) feels no tangential force
-        nb = G / G.norm(dim=2, keepdim=True).clamp(min=1e-300)
+        # Preserve the existing normal-projection precision/zero guard.
+        projectionG = G.to(F64)
+        nb = projectionG / projectionG.norm(dim=2, keepdim=True).clamp(min=1e-300)
         a1 = (a1 * nb).sum(-1, keepdim=True) * nb
     A = wm * agg.evaluate((WallOutput('A', 0, 'a1g1'),), a1=a1)['A']
     near = lam.sum(0) > 1e-9
-    omega = torch.stack([torch.as_tensor(b.angularVelocity).to(F64) for b in provider.scene.bodies])
+    omega = torch.stack([torch.as_tensor(b.angularVelocity).to(agg.out['lam'].dtype) for b in provider.scene.bodies])
     return WallState(agg, kin, lam, G, A, near, pinned, mirror, state.positions.dtype, support, wm, omega)
 
 

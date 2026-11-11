@@ -55,76 +55,42 @@ square trajectories remain byte-identical, with products/replay/restart retained
 CPU scheduling and formulas are unchanged. FP32 preparation/host-launch cost,
 pair-term capacity and larger workloads remain next performance gates.
 
-The [FP32 preparation follow-up](docs/native_fp32_preparation_performance_2026_11_11.md) removes duplicate same-stage wall evaluation
-and shares its live geometry frame. Matched fully native post-impact cost falls
-17.53→15.44 ms FP32 and 21.64→19.29 ms FP64; both complete trajectories remain
-byte-identical with products/replay/restart and installed no-Warp gates retained.
-This scheduling change preserves the current mixed-precision arithmetic.
+User target: FP32 execution has no FP64 operations except isolated justified
+special operations using FP64 or dual-FP32 arithmetic. The
+[current aggregate/hydrostatic and cache-ownership checkpoint](docs/native_fp32_aggregate_2026_11_11.md)
+qualifies native nonperiodic polygon-box FP32 binding, shared rigid frames,
+distance/normals and aggregate outputs. Query/support, body pose/bounds and field
+controls stay live. Selected first-order primal/VJP/JVP, replay, rebuild and
+complete restart gates pass: 81 CUDA / 76 installed CPU checks per precision,
+five CPU skips. Higher-order/torch.func, full changing-bound aggregate capture,
+broader geometry and consumers remain open. Raw-FP32 disk/box-table restrictions
+are unchanged; explicit-surface/periodic/table and FP64 routes retain their policy.
 
-User clarification: FP32 execution should have no FP64 operations except specific,
-justified internal operations using FP64 or dual-FP32 arithmetic. The current
-blanket FP64 Scene/frontend does not meet that target. Next eliminate inherited
-channel/closure round trips one operator at a time, with independent all-FP64
-controls, then qualify dtype propagation through transforms/topology/contact.
-Audit actual execution, not just field dtypes; preserve guard purposes, numerical
-budgets and explicit legacy disk/box restrictions. Any special-precision exception
-must be isolated and justified rather than silently promoting the whole path.
+Use hydrostatic balance/residual motion and moving-square density/load metrics
+with matched all-FP64 and half-dt controls. Sensitive free-surface particlewise
+separation stays diagnostic. Current aggregate conversion preserves those metrics;
+small paired tank/moving gains are about 1–2%, not universal scaling. Casts now
+fall 296→178 (converted components 495,648→134,672); actual FP64-output arithmetic
+calls 268→218, counted double add/multiply/FMA thread instructions 4.28M→4.08M.
+The old profiler double-input predicate includes scalar metadata; the corrected
+census and its distinct hardware units are explained in the report. Native fluid
+sums/topology/search account for 84.5% of remaining counted double arithmetic.
+Complete FP32 remains open: normal-pressure projection, topology/contact, loads
+and remaining frontend work retain explicit precision contracts. Preserve Core
+precision fixes; do not cast accumulators blindly or relax guards/budgets.
 
-The first [FP32 continuity closure](docs/native_fp32_continuity_2026_11_11.md)
-now uses the equivalent direct integrated-gradient expression, with no FP64 in
-its FP32-input primal/VJP/JVP audit. Thirty CUDA checks per precision and installed
-no-Warp gates pass. The complete pipeline still contains FP64. Local real-state
-errors meet the fixed budget. User clarification: assess FP32 on hydrostatic
-balance/residual motion and moving-body controls; sensitive dam-break particlewise
-separation is a stress-test diagnostic, not the accuracy gate. Its 1.3% matched
-step-time difference does not support a separate
-throughput claim. The [controlled wall metrics](docs/native_controlled_wall_metrics_2026_11_11.md)
-now provide matched prior/current FP32, FP64 and half-dt tank/moving-square
-baselines. Tank residual-speed time-series difference between closures is
-1.18e-8 m/s; moving-square density/load differences are small compared with the
-measured FP64 timestep effects. Isolated final-input costs are 11.56/11.36/13.59 ms
-for the tank and 12.33/12.05/16.67 ms for the moving square (previous FP32/current
-FP32/FP64). No general closure speedup or spatial convergence follows. Remaining
-dtype/interface work and special-operation exceptions still require independent
-qualification.
-
-The [FP32 wall-pressure closure](docs/native_fp32_pressure_2026_11_11.md)
-now retains the existing hydrostatic clamp using an equivalent offset form,
-with 36 CUDA checks per precision and no-Warp installed gates. Scoped two-step
-profiles remove 24 FP32-to-FP64 conversions; A/G still enter through a mixed
-interface. Tank/moving-square metrics remain close to matched controls. Final
-isolated costs change 11.44→11.38 and 12.25→12.12 ms: no general speedup follows
-from that small effect.
-
-The [FP32 production viscosity checkpoint](docs/native_fp32_viscosity_census_2026_11_11.md)
-retains mirror/coverage closures and live coefficients; its complete-path census
-provides the frozen baseline for the next operator.
-
-The [FP32 box-distance and logical-mask follow-up](docs/native_fp32_box_distance_2026_11_11.md)
-qualifies nonperiodic native polygon BoxRep distance/normals with live query,
-pose and bounds, selected first-order VJP/JVP and changed-input local graph replay.
-Box lowering/cache now preserve live bounds; `wall.near` stays boolean. Final gates
-pass 68 CUDA / 64 installed CPU checks per precision (four CUDA-only skips).
-Matched final tank/moving-square cost falls 11.659→10.594 / 12.167→10.583 ms;
-physical metrics and unchanged FP64 frozen controls are retained. Two-step FP64
-arithmetic calls fall 1,052→572 and measured add/multiply/FMA thread instructions
-6.31M→4.87M. Total FP64-related tensor casts rise 412→436 due to tiny per-body
-entry downcasts, while converted components fall 672,304→587,952. Complete FP32
-remains open: typed body/kinematics/aggregate interfaces and precision-preserving
-native sums/topology/search are next. CPU hidden-hypot promotion and subnormal
-Jacobian failures are retained rejected controls. Full changing-bound aggregate
-capture, higher-order AD and broader representations remain unqualified.
-
-The [typed rigid-frame follow-up](docs/native_fp32_rigid_frame_2026_11_11.md)
-keeps native nonperiodic box binding/kinematics in FP32 and shares the live stage
-frame. It passes 75 CUDA / 70 installed CPU checks per precision, five CPU skips.
-Two-step casts fall 436→296, FP64 arithmetic tensor calls 572→338 and measured
-add/multiply/FMA thread instructions 4.87M→4.28M. Tank metrics are unchanged;
-moving-square density/load differences remain small versus FP64 timestep controls.
-Paired tank cost is unchanged; moving steps improve only about 1–2%. Contact and
-topology retain explicit FP64 interfaces; attached contact rotation conversion is
-qualified. Next remove aggregate-output/hydrostatic interface round trips, then
-qualify remaining frontend/contact and precision-preserving native sums separately.
+Identity caches now retain keyed inputs, preventing reused tensor IDs from
+causing false hits; failed ownership/profile and direct FP32 normal-pressure
+difference controls are retained. Normal-pressure FP32 products pass independent
+all-FP64 differences at identical rounded inputs; direct FP32 differences remain
+unqualified. Next repair live-bound body-OBB invalidation, then integrate the
+qualified FP32 box geometry into the existing no-penetration consumer.
+Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
+[continuity](docs/native_fp32_continuity_2026_11_11.md),
+[pressure](docs/native_fp32_pressure_2026_11_11.md),
+[viscosity](docs/native_fp32_viscosity_census_2026_11_11.md),
+[distance](docs/native_fp32_box_distance_2026_11_11.md) and
+[rigid-frame](docs/native_fp32_rigid_frame_2026_11_11.md) reports retain frozen controls.
 
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
