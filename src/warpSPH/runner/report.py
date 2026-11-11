@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional
 
 import torch
 
+from .memory import cudaMemorySummary
+
 __all__ = ['describeRun', 'reportRun', 'formatDuration', 'quietedWarp']
 
 _RULE = '-' * 78
@@ -375,13 +377,23 @@ def reportRun(result, wallTime: float) -> None:
     print(_row('steps', f'{result.nSteps:,} | t = {finalT:.6g} | '
                         f'final dt {float(ctx.config.dt):.4g}'))
 
-    stepTimes = _series(trajectory, 'stepTime_ms')[1:]  # row 0 is the initial state
+    # Only cases with diagnostics insert an initial row. Count accepted steps
+    # rather than dropping the first real step from cases without that row.
+    stepRows = trajectory[-result.nSteps:] if result.nSteps else []
+    stepTimes = _series(stepRows, 'stepTime_ms')
     if stepTimes:
         total = sum(stepTimes) / 1000.0
-        print(_row('step time', f'mean {sum(stepTimes) / len(stepTimes):.1f} ms | '
+        share = f' ({total / wallTime * 100:.0f}% of wall)' if wallTime > 0 else ''
+        print(_row('integrator', f'mean {total * 1000 / len(stepTimes):.1f} ms | '
                                 f'min {min(stepTimes):.1f} | max {max(stepTimes):.1f} | '
-                                f'{formatDuration(total)} in the loop '
-                                f'({total / wallTime * 100:.0f}% of wall)'))
+                                f'{formatDuration(total)} timed integration{share}'))
+        print(_row('other wall', f'{formatDuration(max(0.0, wallTime - total))} '
+                                 f'(setup, hooks, diagnostics, reporting and output)'))
+
+    if ctx.device.type == 'cuda' and torch.cuda.is_available():
+        memory = cudaMemorySummary(ctx.device)
+        print(_row('Torch peaks', f'allocated {memory["peakAllocated"] / 2**20:.2f} MiB | '
+                                  f'reserved {memory["peakReserved"] / 2**20:.2f} MiB'))
 
     _reportDiagnostics(trajectory)
     _writtenOutput(ctx, result)

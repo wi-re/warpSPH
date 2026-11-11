@@ -42,6 +42,7 @@ from .case import Case, RunContext
 from .caseSpec import CaseSpec
 from .display import closeWindow, holdWindow
 from .media import encodeFrames
+from .memory import cudaMemorySummary
 from .report import describeRun, quietedWarp, reportRun
 from .recovery import RunAllocationError, captureBoundary, recoverAllocation
 from .velocityAlarm import VelocityAlarm, maxSpeed
@@ -1302,11 +1303,14 @@ def collectFrameGarbage(ctx: RunContext) -> None:
     exceptions holding traceback frames), the collector's full passes get rarer, and the stranded states -- with
     CRKSPH's pair-sized `ap_ij` / `av_ij` -- pile up: a CRK 3D Sedov at nx 16 reached 2.9 GB in 60 frames (flat
     255 MB without video, and flat 255 MB with video plus a collection per frame); at nx 40 it ran out of memory.
-    The allocator's counter is host-side (no sync), so the check is free; a collection runs only once the
-    allocated memory has grown by `_FRAME_GC_GROWTH` over its post-collection baseline."""
-    if not torch.cuda.is_available():
+    Read only the aggregate nested counters: scalar Torch memory helpers also
+    flatten historical graph-pool statistics, which gets expensive in long runs.
+    The snapshot is host-side but not free; this check runs at frame cadence,
+    never on every integration step. Collection thresholds remain unchanged.
+    """
+    if ctx.device.type != 'cuda' or not torch.cuda.is_available():
         return
-    allocated = torch.cuda.memory_allocated()
+    allocated = cudaMemorySummary(ctx.device)['allocated']
     baseline = ctx.scratch.get('_frameGcBaseline')
     if baseline is None:
         ctx.scratch['_frameGcBaseline'] = allocated
@@ -1314,7 +1318,7 @@ def collectFrameGarbage(ctx: RunContext) -> None:
     if allocated > max(_FRAME_GC_GROWTH * baseline, baseline + _FRAME_GC_MIN_BYTES):
         import gc
         gc.collect()
-        ctx.scratch['_frameGcBaseline'] = torch.cuda.memory_allocated()
+        ctx.scratch['_frameGcBaseline'] = cudaMemorySummary(ctx.device)['allocated']
         ctx.scratch['_frameGcCollections'] = ctx.scratch.get('_frameGcCollections', 0) + 1
 
 
@@ -1358,10 +1362,12 @@ def _showStep(progress, i: int, nSteps: Optional[int], row: Dict[str, float],
     now = time.monotonic()
     if not force and now - getattr(progress, '_warpSPHShownAt', -math.inf) < progress.mininterval:
         return
-    progress._warpSPHShownAt = now
     if nSteps is None:  # time-limited: the bar is a 1000-tick scale over t
         progress.n = min(progress.total, int(row['t'] / tLimit * progress.total))
     progress.set_description(_describeStep(i, nSteps, row, tLimit))
+    # Throttle from completion: a slow terminal must not consume the interval
+    # itself and make the next step redraw immediately.
+    progress._warpSPHShownAt = time.monotonic()
 
 
 def _writer(progress):
@@ -1403,28 +1409,12 @@ def _counting(steps, bar):
 
 def _describeStep(i: int, nSteps: Optional[int], row: Dict[str, float],
                   tLimit: float) -> str:
+    """Format already-collected host values; no device queries or cache work."""
     # A time-limited run has no meaningful step total, so it counts time.
     parts = [f'{i + 1}/{nSteps}' if nSteps is not None else f'{i + 1}',
              f't={row["t"]:.4f}' + ('' if nSteps is not None else f'/{tLimit:.4g}')]
     parts += [f'{k}={v:.4g}' for k, v in row.items()
               if k not in ('step', 't', 'stepTime_ms') and isinstance(v, (int, float))]
 
-    current_memory_allocated = torch.cuda.memory_allocated() / (1024 ** 2)  # in MB
-    current_memory_reserved = torch.cuda.memory_reserved() / (1024 ** 2)
-
-    warp_memory = 0.0
-    if _runtime_backend == 'warp':
-        import warp as wp
-        warp_memory = wp.get_mempool_used_mem_current() / (1024 ** 2) if wp.get_device().is_cuda else 0.0
-
-    if i % 100 == 0 and torch.cuda.is_available():
-        torch.cuda.empty_cache()
-
-
-    # tq.n = min(1000, int(t / spec.tLimit * 1000))
-    # tq_text = f"t: {t:.4f}, " + ", ".join(f"{k}: {v:.4f}" for k, v in row.items())
-    mem_text = f"Mem Alloc: {current_memory_allocated:.2f} MB, Mem Reserved: {current_memory_reserved:.2f} MB Warp Mem: {warp_memory:.2f} MB"
-
     parts.append(f'{row["stepTime_ms"]:.1f}ms')
-    parts.append(mem_text)
     return ' | '.join(parts)

@@ -264,7 +264,8 @@ run:
   kelvinHelmholtz finished in 3m 12s
 ------------------------------------------------------------------------------
   steps       2,564 | t = 4 | final dt 0.001557
-  step time   mean 41.2 ms | min 38.1 | max 248.2 | 1m 45s in the loop (55% of wall)
+  integrator  mean 41.2 ms | min 38.1 | max 248.2 | 1m 45s timed integration (55% of wall)
+  other wall  1m 27s (setup, hooks, diagnostics, reporting and output)
   diagnostics                     initial        final          min          max
               kineticEnergy       0.15942      0.09318      0.09318      0.15945
               totalEnergy          3.9094       3.9094       3.9094       3.9094
@@ -287,8 +288,13 @@ per-module load logging). The progress bar is on only when a terminal is
 watching — redirected to a file it would bury the report under carriage returns
 — and `--progress` forces it back on, also under `--quiet` (no banner, rows
 still streaming: what the probe scripts use). The row is redrawn at most ~10
-times a second; mid-run messages (stop reasons, the velocity alarm) are
-written above the bar on a line of their own.
+times a second, paced from the end of each redraw; mid-run messages (stop
+reasons, the velocity alarm) are written above the bar on a line of their own.
+Progress formats already-collected scalar values without querying device memory
+or flushing allocator caches. CUDA runs show Torch peak allocated/reserved memory
+once in the final report; the viewer also provides process-memory telemetry.
+Frame garbage collection keeps its memory-growth thresholds and reads aggregate
+allocator counters without flattening historical CUDA graph-pool statistics.
 
 ### Watching a run
 
