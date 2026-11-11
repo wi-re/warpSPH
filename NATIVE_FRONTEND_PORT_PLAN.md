@@ -54,6 +54,14 @@ retaining byte-identical primals/Jacobians and full trajectories. FP32 whole-ste
 cost is unchanged. Next attribute remaining FP32 preparation/host-launch work;
 keep CPU scheduling, resource bounds, all product and lifecycle contracts.
 
+The [FP32 preparation follow-up](docs/native_fp32_preparation_performance_2026_11_11.md) removes duplicate within-stage preparation,
+reducing fully native FP32 post-impact cost 17.53→15.44 ms with exact complete
+trajectory bytes and retained products/replay/restart. User target is now genuine
+FP32 execution: no FP64 except isolated justified special arithmetic (FP64 or
+dual-FP32). Existing mixed Scene/frontend arithmetic does not meet it. Qualify
+channel/closure dtype changes, then geometry/topology/contact, before broader
+consumer extensions; retain precision restrictions and unchanged error budgets.
+
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products
 and bitwise input/Morton restart. Default input-order native analytic checkpoints

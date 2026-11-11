@@ -42,6 +42,14 @@ adds a further 22% FP64 post-impact gain (30.19→23.47 ms), with FP32 throughpu
 unchanged and identical trajectory bytes. FP32 preparation/launch work and
 larger-workload capacity are the next bounded performance targets.
 
+The [FP32 preparation follow-up](docs/native_fp32_preparation_performance_2026_11_11.md) removes duplicate within-stage preparation,
+reducing fully native FP32 post-impact cost 17.53→15.44 ms with exact complete
+trajectory bytes and retained products/replay/restart. User target is now genuine
+FP32 execution: no FP64 except isolated justified special arithmetic (FP64 or
+dual-FP32). Existing mixed Scene/frontend arithmetic does not meet it. Qualify
+channel/closure dtype changes, then geometry/topology/contact, before broader
+consumer extensions; retain precision restrictions and unchanged error budgets.
+
 The runner admits analytic walls for deltaSPH, iisph, dfsph, dfsphPredictor and
 dfsphShift. ACSPH and compressible consumers need integration. Short polygon delta-SPH checks repair the original I8 live-pose rejection; they
 do not establish long-horizon simulation AD or physical inverse-design validity. Legacy raw-FP32 disk/box tables retain explicit accuracy limits.

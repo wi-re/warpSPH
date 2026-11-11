@@ -116,3 +116,26 @@ def test_analytic_complete_restart(tmp_path,monkeypatch):
     for left,right in zip(a.rigidBodies,b.rigidBodies):
         for name in ('centerOfMass','orientation','linearVelocity','angularVelocity','load'):
             identical(getattr(left,name,None),getattr(right,name,None))
+
+
+def test_stage_detector_reuses_live_wall(monkeypatch):
+    import importlib
+    delta=importlib.import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
+    make_wall,detect=delta.evaluateStageWall,delta.detectFreeSurface
+    walls=[];detectors=[]
+    def stage(*args,**kwargs):
+        wall=make_wall(*args,**kwargs)
+        assert wall.kin is wall.agg.adj._kinematics
+        walls.append(wall)
+        return wall
+    def detector(*args,**kwargs):
+        assert kwargs['wall'] is walls[-1]
+        detectors.append(kwargs['wall'])
+        return detect(*args,**kwargs)
+    monkeypatch.setattr(delta,'evaluateStageWall',stage)
+    monkeypatch.setattr(delta,'detectFreeSurface',detector)
+    # Live inputs force fresh tapes across RHS calls; reuse is only within
+    # one stage, never across RK evaluations or changed positions/body pose.
+    output=trajectory(torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True))
+    assert len(walls)==len(detectors)==4 and len({id(w) for w in walls})==4
+    assert output.isfinite().all()

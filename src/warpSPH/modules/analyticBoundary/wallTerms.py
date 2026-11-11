@@ -139,8 +139,12 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
     needLap = True                                         # the Laplacian channel serves the free-slip and the mirror form
     support = float(getattr(schemeConfig, '_analyticSupport', None) or state.supports.max())
     agg = provider.aggregate(state, support, config.kernel, laplacian=needLap, fixedAdjacency=True)
-    x = state.positions.to(F64)
-    kin = provider.scene.kinematics(x)
+    # Fixed adjacency already evaluated these live query/body transforms.
+    # Reusing that same-stage frame avoids a second FP32 -> FP64 query copy
+    # and a false kinematics-cache miss. Other providers keep the old path.
+    kin = getattr(getattr(agg, 'adj', None), '_kinematics', None)
+    if kin is None:
+        kin = provider.scene.kinematics(state.positions.to(F64))
     g = torch.as_tensor(gravity).to(F64)
     g = g.reshape(-1, 2)[0] if g.dim() > 1 else g
     from ..gravity import bodyForceVector

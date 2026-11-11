@@ -136,7 +136,7 @@ def _deltaSPH_rhs(
         wall = evaluateStageWall(currentState, config, schemeConfig, adjacency)
 
     with record_function("[warpSPH] - [deltaSPH - 08] free-surface detection"):
-        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True)
+        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True, wall=wall)
         currentState.surfaceIndicators = (fsm > 0.5).to(torch.int32)
         currentState.surfaceNormals = n
         currentState.surfaceLambdas = lMin

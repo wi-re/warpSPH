@@ -55,6 +55,21 @@ square trajectories remain byte-identical, with products/replay/restart retained
 CPU scheduling and formulas are unchanged. FP32 preparation/host-launch cost,
 pair-term capacity and larger workloads remain next performance gates.
 
+The [FP32 preparation follow-up](docs/native_fp32_preparation_performance_2026_11_11.md) removes duplicate same-stage wall evaluation
+and shares its live geometry frame. Matched fully native post-impact cost falls
+17.53→15.44 ms FP32 and 21.64→19.29 ms FP64; both complete trajectories remain
+byte-identical with products/replay/restart and installed no-Warp gates retained.
+This scheduling change preserves the current mixed-precision arithmetic.
+
+User clarification: FP32 execution should have no FP64 operations except specific,
+justified internal operations using FP64 or dual-FP32 arithmetic. The current
+blanket FP64 Scene/frontend does not meet that target. Next eliminate inherited
+channel/closure round trips one operator at a time, with independent all-FP64
+controls, then qualify dtype propagation through transforms/topology/contact.
+Audit actual execution, not just field dtypes; preserve guard purposes, numerical
+budgets and explicit legacy disk/box restrictions. Any special-precision exception
+must be isolated and justified rather than silently promoting the whole path.
+
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
 observed a broad cold CUDA build still compiling after 1756.77 seconds, including
