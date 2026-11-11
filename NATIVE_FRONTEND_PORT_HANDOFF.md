@@ -1,5 +1,18 @@
 # Native frontend port: fresh-session handoff
 
+## Running output-cost subset — 11 November 2026
+
+The user narrowed the fresh rerun to fluid delta-plus/DFSPH/ACSPH and compressible
+CRKSPH/MFV/constant-AV Monaghan. Follow the [new serial campaign](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/README.md),
+PID 4033483, and its `status.json`, `controller.log` and live `index.html`.
+Do not start another GPU job while this performance comparison holds the shared
+lock. Both arms have no renderer/video; only complete-state export differs.
+Completed full export-control files are counted/checked then discarded; compact
+initial/final arrays and derived-data inputs remain. Original evidence is untouched.
+Marrone observation is repaired at `6c321bb2`: physical projection pressure, no
+warm-start mutation. 77 regressions and four independent native CUDA pressure
+oracles pass with zero Warp launches. See the active plan for scope and limits.
+
 ## Retained evidence — 11 November 2026
 
 Start with the [matrix bundle](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-matrix-and-followups/README.md).

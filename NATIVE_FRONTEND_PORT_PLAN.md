@@ -2,6 +2,23 @@
 
 ## Active: pressure observer repair and output-cost controls — 11 November 2026
 
+**Running:** [fresh paired subset](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/README.md),
+controller PID 4033483. The live index and `status.json` are in that folder.
+There are 180 declared arm/case slots: 146 supported controls and 34 explicitly
+unsupported slots. The controller runs one GPU process at a time, records write
+volume, checks compact initial/final field fingerprints and accepted step counts,
+and automatically generates both suite reports. It survives chat reconnects.
+
+Implementation commit `6c321bb2`: both Marrone MLS paths now receive physical
+projection pressure without rebinding state fields. DFSPH sums its pressure stages;
+VD+PS excludes its density shifting multiplier. 77 focused regressions pass;
+four independent constant-pressure native CUDA oracles return exactly 9/7/2/2
+with zero Warp attempts and unchanged density-pressure storage. The native fixture
+uses the fresh-search probe route; the optional-quantity unit fixture also checks
+the cached-search contract. Earlier traces remain unqualified, not relabelled.
+The first preflight setup used an unsupported CaseSpec argument and advanced no
+steps; that failed setup log is preserved separately from the passing r2 oracle.
+
 User requests correcting Marrone's physical-pressure observation and a headless
 rerun retaining only inputs/provenance and derived-data inputs. The narrowed
 selection is fluid delta-plus/DFSPH/ACSPH and compressible CRKSPH/MFV/Monaghan
@@ -10,6 +27,12 @@ and export-off controls on the same frozen sources/settings, without rendering.
 Preserve original recorded evidence; do not change pressure solves or presets.
 Only new disposable export-control states may be discarded after their derived
 data and write-volume receipts are verified; retain necessary scalar traces.
+No rendering/video occurs in either arm. Delta-plus retains the previous per-RHS
+graph route while whole-step replay stays disabled in both arms; other execution
+settings are unchanged. This avoids counting a different graph mode as export cost.
+The export timings measure ordinary application writes, not fsync/durable storage
+latency. Current-source compact initial/final particle fields remain for offline
+analysis; successful full HDF5/private checkpoints are intentionally discarded.
 
 ## Retained matrix bundle — 11 November 2026
 
