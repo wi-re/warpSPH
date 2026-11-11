@@ -275,7 +275,7 @@ def diagnostics(base, ctx, system):
                physicalEntropy=float((s.masses*torch.log(entropy)/(gamma-1)).sum()),
                momentumX=float((s.masses*s.velocities[:, 0]).sum()))
     if ctx.case.name == 'kelvinHelmholtz':
-        from av_report import _khMode
+        from compressible_diagnostics import _khMode
         row.update(_khMode(ctx, system))
     return row
 
@@ -336,7 +336,7 @@ def metrics(ctx, result, initial):
                      shockRadiusBinWidthRelative=(bins[1]-bins[0])/rShock,
                      injectedEnergyRecovery=energy[0]/ctx.param('E0')-1)
     if ctx.case.name == 'gresho':
-        from av_report import _greshoExact
+        from compressible_diagnostics import _greshoExact
         r = np.linalg.norm(a['positions'], axis=1)
         exact = _greshoExact(r)
         m['speedL1'] = float(np.mean(abs(np.linalg.norm(a['velocities'], axis=1)-exact)))

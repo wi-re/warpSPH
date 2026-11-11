@@ -1,5 +1,55 @@
 # Native frontend port — active plan
 
+## Matrix follow-up — 11 November 2026 (bounded investigation complete)
+
+Original campaign is closed: fluid77 completed/80 runnable; compressible122
+completed/142 runnable, with all20 KH failures in initial diagnostic imports.
+The original frozen numerical sources and saved states remain unchanged.
+
+Startup repairs: Michel characteristic-velocity wrapper no longer imports Warp
+kernel declarations on native Core. Full-resolution delta-plus sloshing advances
+five recorded accepted steps with zero Warp launches. Shared unchanged Gresho/KH
+helpers no longer import benchmark reports; both KH Monaghan variants advance
+five recorded steps. These are startup fixtures, not endpoint reruns. Couette's
+undefined Warp alias now dispatches to the native disk API, which retains its
+explicit FP32 legacy-table accuracy rejection. No casts/geometry alternatives
+or accuracy guards are changed; full FP32 Couette stays unsupported on this route.
+
+**MFV timing correction:** the earlier historical integrator-ratio slowdown is
+withdrawn. Geometry/primitive refresh moved inside current conserved-step
+finalization; the old timestep cached geometry outside the integrator timer.
+October Warp Sedov loop29.705s versus current headless Warp29.857s, despite the
+integrator median rising1.606→9.786ms. Matched full-case current native versus
+Warp: headless19.877/29.857s (1.50x native advantage); recorded25.802/37.595s
+(1.46x). Headless median integrators6.001/9.786ms. Three-repeat early-state probes:
+MFV2.394/4.297ms; MFM4.128/7.723ms. Flux/neighbor traversal dominate GPU time,
+and native flux is faster in this prefix. No kernels were tuned. Historical
+meshless timer ratios are unranked, rather than reported as native regressions.
+
+Current-source full accuracy controls: CRK Gresho velocityL1 Warp0.0329944,
+native0.0330514 (0.173% apart); Inutsuka pressure-equilibrium max pressure error
+Warp0.0573149/native0.0577326 (0.729%). Effective presets differ from October:
+CRK monotonePairVelocity off→on; Inutsuka cubicVolume on→off. Separate native
+restoration controls give0.0222089 and0.0439849, versus old Warp0.0226233 and
+0.0370259. These flags explain much, not all, of the historical accuracy shift.
+Remaining cubic-volume discrepancy stays explicit; no default is reverted or
+promoted. Initial fields and effective-setting differences are retained.
+
+Validation:69 harness checks,3 CUDA characteristic-velocity independent-oracle
+checks,1 native disk-dispatch guard test and11 benchmark protocol checks pass.
+Recorded startup fixtures, four full accuracy controls, two older-setting
+controls and three full MFV output controls complete. All viewing copies decode;
+complete states/guard results and unchanged numerical function bodies are
+verified. Headless timing controls intentionally omit video. Probe setup failures
+are retained separately and excluded from numerical results. No new full matrix,
+FP64 campaign, model, tolerance change or generic recovery was run.
+
+Evidence: `.tmp/native-matrix-followup-2026-11-11-r2/SUMMARY.md` (Sun prefix in
+follow-upr1); corrected final images in `.tmp/native-matrix-comparison-2026-11-11-r2/`.
+Next: full endpoint reruns of startup-repaired rows within a declared allocation;
+review common preset changes separately from native accuracy. Preserve the six
+unmatched Marrone physical-pressure scores until their observation path is fixed.
+
 ## Overnight native primal matrix — 11 November 2026 (running; comparison snapshot)
 
 At 08:02 GMT, saved-result comparison covers all 105 fluid slots and the first

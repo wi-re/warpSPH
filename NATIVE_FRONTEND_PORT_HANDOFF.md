@@ -1,5 +1,21 @@
 # Native frontend port: fresh-session handoff
 
+## Follow-up complete — 11 November 2026
+
+The overnight controller is closed. Read NATIVE_FRONTEND_PORT_PLAN.md's top
+section and `.tmp/native-matrix-followup-2026-11-11-r2/SUMMARY.md` first.
+The prior MFV-slower interpretation is withdrawn: historical integrator timing
+scope changed; matched full Sedov loops show native1.50x faster headless and
+1.46x recorded. Current-source Warp/native accuracy controls differ0.173% for
+CRK Gresho and0.729% for Inutsuka pressure equilibrium. Effective historical
+preset differences are identified and restored individually; no default changed.
+Michel native import and KH/Gresho reporting dependencies are repaired; five-step
+startup checks pass, not full endpoints. Legacy FP32 disk-table accuracy remains
+unsupported. Corrected final images are `.tmp/native-matrix-comparison-2026-11-11-r2/`.
+Original frozen runs, failed probe setups and all complete states are retained.
+All bounded follow-up jobs are complete. Future allocation is not assumed.
+
+
 ## Result images and comparison — 11 November 2026
 
 CPU-only snapshot at 08:02 GMT is in

@@ -61,10 +61,36 @@ from warpSPHBoundaries.scene import AnalyticBoundary, Scene
 from warpSPH.cases import importCase
 for case in ('linearWave', 'kidder'):
     importCase(case)
+from warpSPH.modules.shifting.michel import computeMichelShift
+assert 'warpSPH.modules.shifting._warp_michelUChar' not in sys.modules
 assert 'warpSPH.modules.reconstruction.limiters' not in sys.modules
 '''
     child = subprocess.run([sys.executable, '-c', code], cwd=SCRIPTS.parent,
                            env=environment, text=True, capture_output=True)
+    assert child.returncode == 0, child.stdout + child.stderr
+
+
+def test_gresho_and_kh_diagnostics_do_not_import_benchmark_reports():
+    code = '''
+import importlib.abc, sys
+from types import SimpleNamespace as S
+class RejectReports(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path=None, target=None):
+        if name == 'av_report' or name.split('.')[0] == 'benchmarks':
+            raise AssertionError('Diagnostic imported a benchmark report: '+name)
+sys.meta_path.insert(0, RejectReports())
+sys.path.insert(0, 'scripts')
+from compressible_diagnostics import _greshoExact, _khMode
+import numpy as np, torch
+np.testing.assert_allclose(_greshoExact(np.array([.1, .3, .5])), [.5, .5, 0.])
+x = torch.arange(4, dtype=torch.float64)/4
+pos = torch.stack((x, torch.full_like(x, .25)), dim=1)
+vel = torch.stack((torch.zeros_like(x), torch.sin(2*torch.pi*x)), dim=1)
+mode = _khMode(S(param=lambda _: 2.), S(state=S(positions=pos, velocities=vel)))
+assert abs(mode['khAmplitude']-1.) < 1e-14
+'''
+    child = subprocess.run([sys.executable, '-c', code], cwd=SCRIPTS.parent,
+                           text=True, capture_output=True)
     assert child.returncode == 0, child.stdout + child.stderr
 
 

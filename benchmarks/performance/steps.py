@@ -71,8 +71,9 @@ def trajectory(request, device, *, instrument_rhs=False, profile_path=None):
     case, spec = configuration(request)
     if instrument_rhs and (request['particle_order'] != 'input' or request.get('execution', 'eager') != 'eager'):
         raise NotImplementedError('per-RHS callable instrumentation requires input order and eager execution; use full steps/profile for Morton/graph execution')
-    from warpSPHCore import setNeighborLanes
-    setNeighborLanes(request['lanes'])
+    if request['lanes'] is not None:
+        from warpSPHCore import setNeighborLanes
+        setNeighborLanes(request['lanes'])
     samples, rhs_samples, counts, final_info = [], [], [], {}
     cuda = device.type == 'cuda'
     profiler = None
