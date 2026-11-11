@@ -58,6 +58,14 @@ User clarification: sensitive dam-break particlewise separation is diagnostic,
 not an accuracy rejection gate. Retain it as a behavior/performance stress test;
 no universal accuracy or separate continuity speedup is claimed.
 
+The [FP32 wall-pressure closure](docs/native_fp32_pressure_2026_11_11.md)
+now completes its local primal/VJP/JVP, clamp-tie and changed-input graph checks,
+with 36 focused CUDA checks and installed no-Warp gates per precision. Controlled
+tank/moving-square metrics remain close; the FP64 control stays byte-identical.
+Pressure arithmetic removes its FP32-to-FP64 promotions, while mixed aggregate
+inputs, remaining closures and geometry/contact still need conversion. The small
+whole-step effect is not a general speedup claim.
+
 The runner admits analytic walls for deltaSPH, iisph, dfsph, dfsphPredictor and
 dfsphShift. ACSPH and compressible consumers need integration. Short polygon delta-SPH checks repair the original I8 live-pose rejection; they
 do not establish long-horizon simulation AD or physical inverse-design validity. Legacy raw-FP32 disk/box tables retain explicit accuracy limits.

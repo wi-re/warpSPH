@@ -73,6 +73,14 @@ balance, residual motion, density and body-load time series agree closely.
 Continue FP32 dtype propagation against these physical metrics and local AD gates;
 spatial/long-horizon qualification and other consumers remain open.
 
+The [FP32 wall-pressure closure](docs/native_fp32_pressure_2026_11_11.md)
+now completes its local primal/VJP/JVP, clamp-tie and changed-input graph checks,
+with 36 focused CUDA checks and installed no-Warp gates per precision. Controlled
+tank/moving-square metrics remain close; the FP64 control stays byte-identical.
+Pressure arithmetic removes its FP32-to-FP64 promotions, while mixed aggregate
+inputs, remaining closures and geometry/contact still need conversion. The small
+whole-step effect is not a general speedup claim.
+
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products
 and bitwise input/Morton restart. Default input-order native analytic checkpoints

@@ -218,6 +218,38 @@ def wallContinuity(wall, rho, v):
 
 def wallPressureAcceleration(wall, P, switch, rho, wallMass=1.0, h=1.0, clamp=True, perBody=False):
     """The pressure force of the wall: a = - sum_b [(p^+ + s p) G_b + A_eff,b] / rho. `switch`: the Antuono switch s (+1 / -1) per particle. `perBody`: the [B, N, 2] terms of the bodies instead of their sum."""
+    if wall.dtype == torch.float32:
+        pressure, sign, density = (x.to(wall.dtype) for x in (P, switch, rho))
+        A, G = wall.A.to(wall.dtype), wall.G.to(wall.dtype)
+        pp = pressure.clamp_min(0)
+        if clamp:
+            # Configuration scalars are cached; tensor controls stay attached.
+            def scalar(value):
+                if isinstance(value, torch.Tensor):
+                    return value.to(device=P.device, dtype=wall.dtype)
+                return deviceConstant([value], wall.dtype, P.device)[0]
+            if not isinstance(wallMass, torch.Tensor) and not isinstance(h, torch.Tensor):
+                import math
+                threshold = (1e-5 * wallMass / h) ** 2
+                limits = torch.finfo(wall.dtype)
+                if not math.isfinite(threshold) or not limits.tiny <= threshold <= limits.max:
+                    raise ValueError('FP32 wall pressure requires a normal finite squared clamp threshold')
+                # This is the same fixed configuration threshold as the
+                # reference, rounded once to FP32 and cached on the device.
+                threshold = scalar(threshold)
+            else:
+                eps = scalar(1e-5) * scalar(wallMass) / scalar(h)
+                threshold = eps.square()
+                torch._assert_async((threshold >= torch.finfo(wall.dtype).tiny) & threshold.isfinite(),
+                                    'FP32 wall pressure requires a normal finite squared clamp threshold')
+            q = (A * G).sum(2) / (G * G).sum(2).clamp_min(threshold)
+            # For q < 0: (1 - clamp(pp / -q, 0, 1)) q = min(q + pp, 0).
+            # Keep q < 0 explicit: q=pp=0 has the original inactive derivative.
+            # clamp_max also retains the original upper-clamp tie derivative.
+            removed = torch.where(q < 0, (q + pp[None]).clamp_max(0), torch.zeros_like(q))
+            A = A - removed[:, :, None] * G
+        acc = -((pp + sign * pressure)[None, :, None] * G + A) / density[None, :, None]
+        return acc if perBody else acc.sum(0)
     P64, s64, rho64 = P.to(F64), switch.to(F64), rho.to(F64)
     pp = P64.clamp(min=0)
     A, G = wall.A, wall.G

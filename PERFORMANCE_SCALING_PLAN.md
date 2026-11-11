@@ -88,6 +88,15 @@ FP32/FP64). No general closure speedup or spatial convergence follows. Remaining
 dtype/interface work and special-operation exceptions still require independent
 qualification.
 
+The [FP32 wall-pressure closure](docs/native_fp32_pressure_2026_11_11.md)
+now retains the existing hydrostatic clamp using an equivalent offset form,
+with 36 CUDA checks per precision and no-Warp installed gates. Scoped two-step
+profiles remove 24 FP32-to-FP64 conversions; A/G still enter through a mixed
+interface. Tank/moving-square metrics remain close to matched controls. Final
+isolated costs change 11.44→11.38 and 12.25→12.12 ms: no general speedup follows
+from that small effect. Remaining closures/output interfaces and full-path
+preparation/geometry/contact need their own dtype and performance qualification.
+
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
 observed a broad cold CUDA build still compiling after 1756.77 seconds, including
