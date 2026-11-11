@@ -315,3 +315,139 @@ def test_fp32_wall_pressure_changed_input_graph():
         hydro=hydro-((1-theta)*q)[:,:,None]*gradient
         expected=(-((pp+sign.double()*P.double())[None,:,None]*gradient+hydro)/rho.double()[None,:,None]).sum(0)*scale.double()
         torch.testing.assert_close(after.double(),expected,rtol=4e-6,atol=4e-8)
+
+
+@pytest.mark.parametrize('per_body',[False,True])
+@pytest.mark.parametrize('approach_only',[False,True])
+@pytest.mark.parametrize('inviscid',[False,True])
+@pytest.mark.parametrize('fixed_coefficients',[False,True])
+def test_fp32_production_wall_viscosity_contract(per_body,approach_only,inviscid,fixed_coefficients):
+    """Actual delta-SPH closure: SDF normal, not integrated-gradient normal.
+
+    Geometry outputs are independent live controls here. Production geometry and
+    pose products are covered by the real trajectory fixtures above.
+    """
+    from types import SimpleNamespace as NS
+    from warpSPH.modules.analyticBoundary.viscosity import computeWallViscosity
+    from warpSPH.configurations.region import BCType
+    from warpSPHCore import KernelFunctions
+    from warpSPHBoundaries.scene.viscosity import lap_factor
+    from warpSPH.modules.analyticBoundary.wallTerms import viscousPrefactor
+    dtype=torch.float32
+    def tensor(x):return torch.tensor(x,device=DEVICE,dtype=dtype)
+    rho=tensor([.97,1.03,.99,1.01])
+    v=tensor([[.13,-.27],[.3,.11],[-.4,.2],[.07,.19]])
+    normals=tensor([[.6,.8],[-.8,.6],[1.,0.],[0.,1.]])
+    lap=tensor([[.1,.2,0.,.4],[.2,.1,.3,0.],[.1,.4,.2,.3]])
+    body=torch.sin(torch.arange(24,device=DEVICE,dtype=dtype)).reshape(3,4,2)*.07
+    values=(rho,v,normals,lap,body)
+    if not fixed_coefficients:values=(*values,tensor(.125),tensor(.93))
+    cfg=NS(kernel=KernelFunctions.Wendland2)
+    sc=NS(fluid=NS(restDensity=1.,fixedSoundSpeed=32.),
+          diffusionParams=NS(inviscid=inviscid,inviscidAlpha=.01,viscidNu=.003,approachOnly=approach_only))
+    bodies=[NS(kind=k) for k in [BCType.freeSlip,BCType.noSlip,BCType.zeros]]
+    sc.rigidBodies=bodies
+    def evaluate(args):
+        density,velocity,normal,integral,body_velocity,h,packing=(*args,.125,.93) if fixed_coefficients else args
+        def signed_distance(x,body):
+            return x[:,0]*0,normal,torch.ones(len(x),device=DEVICE,dtype=torch.bool)
+        sc.boundaryProvider=NS(rigidBodies=bodies,signed_distance=signed_distance)
+        state=NS(velocities=velocity,densities=density,positions=torch.zeros_like(velocity),
+                 kinds=torch.zeros(len(density),device=DEVICE,dtype=torch.int32))
+        wall=NS(support=h,agg=NS(out={'lap':integral}),kin=NS(velocity=body_velocity),wm=packing)
+        return computeWallViscosity(state,cfg,sc,wall,perBody=per_body)
+    def reference(args):
+        density,velocity,normal,integral,body_velocity,h,packing=(*args,.125,.93) if fixed_coefficients else args
+        # Independent original mirror formula and reference H^-2 scaling.
+        coefficient=viscousPrefactor(sc,cfg,1.)*(h if inviscid else 1)
+        dl=lap_factor(1.,'w2')/h**2*integral
+        parts=[]
+        for bi in range(3):
+            relative=velocity-(body_velocity[bi] if bi!=2 else torch.zeros_like(velocity))
+            if bi==0:
+                speed=(relative*normal).sum(1,keepdim=True)
+                if approach_only:speed=speed.clamp_max(0)
+                relative=speed*normal
+            parts.append((-coefficient*packing*dl[bi]/(4*density))[:,None]*relative)
+        result=torch.stack(parts)
+        return result if per_body else result.sum(0)
+    controls=tuple(x.clone().requires_grad_() for x in values)
+    directions=tuple(torch.cos(torch.arange(x.numel(),device=DEVICE,dtype=dtype)+.3).reshape_as(x)*.03 for x in values)
+    with NoDouble():output=evaluate(controls)
+    torch.testing.assert_close(output.double(),reference(tuple(x.double() for x in values)),rtol=4e-6,atol=4e-8)
+    load=torch.cos(torch.arange(output.numel(),device=DEVICE,dtype=dtype)*.31).reshape_as(output)
+    with NoDouble():reverse=torch.autograd.grad(output,controls,load)
+    for selected in [*range(len(values)),None]:
+        direction=tuple(x if selected is None or i==selected else torch.zeros_like(x) for i,x in enumerate(directions))
+        with torch.autograd.forward_ad.dual_level(),NoDouble():
+            result=evaluate(tuple(torch.autograd.forward_ad.make_dual(x,d) for x,d in zip(controls,direction)))
+            primal,tangent=torch.autograd.forward_ad.unpack_dual(result)
+        torch.testing.assert_close(primal,output,rtol=0,atol=0)
+        torch.testing.assert_close(sum((r.double()*d.double()).sum() for r,d in zip(reverse,direction)),
+                                   (load.double()*tangent.double()).sum(),rtol=4e-5,atol=4e-6)
+        eps=1e-5
+        difference=(reference(tuple(x.double()+eps*d.double() for x,d in zip(values,direction)))-
+                    reference(tuple(x.double()-eps*d.double() for x,d in zip(values,direction))))/(2*eps)
+        torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
+
+
+@pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA replay fixture')
+def test_fp32_wall_viscosity_changed_input_graph():
+    """Selected no-slip graph; free-slip retains its existing coverage guard."""
+    from types import SimpleNamespace as NS
+    from warpSPH.modules.analyticBoundary.viscosity import computeWallViscosity
+    from warpSPH.configurations.region import BCType
+    from warpSPHCore import KernelFunctions
+    cfg=NS(kernel=KernelFunctions.Wendland2)
+    sc=NS(fluid=NS(restDensity=1.,fixedSoundSpeed=32.),
+          diffusionParams=NS(inviscid=True,inviscidAlpha=.01,approachOnly=False))
+    sc.rigidBodies=[NS(kind=BCType.noSlip)]
+    sc.boundaryProvider=NS(rigidBodies=sc.rigidBodies)
+    def tensor(x):return torch.tensor(x,device=DEVICE,dtype=torch.float32)
+    state=NS(velocities=tensor([[.1,-.2],[.3,.4]]),densities=tensor([.97,1.03]),
+             positions=tensor([[0.,0.],[.1,.1]]),kinds=torch.zeros(2,device=DEVICE,dtype=torch.int32))
+    wall=NS(support=tensor(.125),wm=tensor(.93),agg=NS(out={'lap':tensor([[.1,.2]])}),
+            kin=NS(velocity=tensor([[[.03,.02],[-.01,.04]]])))
+    def evaluate():return computeWallViscosity(state,cfg,sc,wall,perBody=True)
+    stream=torch.cuda.Stream()
+    stream.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(stream):
+        for _ in range(3):evaluate()
+    torch.cuda.current_stream().wait_stream(stream)
+    graph=torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):result=evaluate()
+    with torch.no_grad():
+        state.velocities.add_(.07);state.densities.mul_(1.02)
+        wall.agg.out['lap'].mul_(.8);wall.kin.velocity.add_(.02)
+        wall.support.mul_(1.1);wall.wm.mul_(.9)
+    graph.replay()
+    torch.testing.assert_close(result,evaluate(),rtol=0,atol=0)
+    from warpSPHBoundaries.scene.viscosity import lap_factor
+    from warpSPH.modules.analyticBoundary.wallTerms import viscousPrefactor
+    h=wall.support.double()
+    expected=(-viscousPrefactor(sc,cfg,1.)*h*wall.wm.double()*lap_factor(1.,'w2')/h.square()*
+              wall.agg.out['lap'].double()/state.densities.double()/4)[...,None]*(state.velocities.double()[None]-wall.kin.velocity.double())
+    torch.testing.assert_close(result.double(),expected,rtol=4e-6,atol=4e-8)
+
+
+def test_wall_viscosity_coverage_guard_survives_fp32_underflow():
+    """A mixed tiny channel must not disappear before the coverage decision."""
+    from types import SimpleNamespace as NS
+    from warpSPH.modules.analyticBoundary.viscosity import computeWallViscosity
+    from warpSPH.configurations.region import BCType
+    from warpSPHCore import KernelFunctions
+    v=torch.zeros((1,2),device=DEVICE,dtype=torch.float32)
+    body=NS(kind=BCType.freeSlip)
+    def signed_distance(x,body):
+        return x[:,0],torch.zeros_like(x),torch.zeros(1,device=DEVICE,dtype=torch.bool)
+    sc=NS(fluid=NS(restDensity=1.,fixedSoundSpeed=32.),
+          diffusionParams=NS(inviscid=True,inviscidAlpha=.01,approachOnly=False),
+          rigidBodies=[body],boundaryProvider=NS(rigidBodies=[body],signed_distance=signed_distance))
+    state=NS(velocities=v,densities=v.new_ones(1),positions=v,
+             kinds=torch.zeros(1,device=DEVICE,dtype=torch.int32))
+    wall=NS(support=.125,wm=1.,kin=NS(velocity=v[None]),
+            agg=NS(out={'lap':torch.tensor([[1e-300]],device=DEVICE,dtype=torch.float64)}))
+    with pytest.raises(ValueError,match='covered analytic surface normal'):
+        computeWallViscosity(state,NS(kernel=KernelFunctions.Wendland2),sc,wall)
+    wall.agg.out['lap'].zero_()
+    torch.testing.assert_close(computeWallViscosity(state,NS(kernel=KernelFunctions.Wendland2),sc,wall),v,rtol=0,atol=0)

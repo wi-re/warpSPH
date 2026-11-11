@@ -81,6 +81,19 @@ Pressure arithmetic removes its FP32-to-FP64 promotions, while mixed aggregate
 inputs, remaining closures and geometry/contact still need conversion. The small
 whole-step effect is not a general speedup claim.
 
+The [FP32 production viscosity and full-step census](docs/native_fp32_viscosity_census_2026_11_11.md)
+now retain signed-distance/mirror closures, the tiny-channel coverage rejection,
+54 CUDA checks per precision and installed no-Warp gates. Across pressure and
+viscosity, two-step promotions fall 256→208, tensor arithmetic calls 1,328→1,052
+and measured FP64 add/multiply/FMA thread instructions 8.33M→6.31M (24.3%). Total
+FP64 tensor casts fall only 420→412 because geometry downcasts increase. Native
+fluid double accumulations, topology and search contribute 54.7% of remaining
+counted double instructions; signed-distance accounts for 480 remaining tensor
+arithmetic calls. Fixed-coefficient caching removes 40 candidate launches while
+preserving live controls. Controlled physics remains close; paired final costs
+11.555→11.522 / 12.079→12.095 ms establish no general throughput gain. Next qualify
+normals/kinematics/output dtype propagation and precision-preserving native sums.
+
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products
 and bitwise input/Morton restart. Default input-order native analytic checkpoints

@@ -22,10 +22,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | FP32 continuity/pressure qualified; full dtype open | practical | Pressure primal/VJP/JVP/replay and controlled metrics pass; its FP32-to-FP64 promotions are removed. Next remaining closures/output interface, then geometry/contact; no general speedup claim. | 2026-11-11 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | FP32 continuity/pressure/viscosity qualified; full dtype open | practical | Production viscosity products/replay and controlled metrics pass. Two-step FP64 instructions 8.33M→6.31M; geometry/kinematics/output interfaces, native reductions and contact remain mixed. | 2026-11-11 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | FP32 scheduling gain; first FP32 closure qualified | practical | Stage reuse 17.53→15.44 ms; pressure drops 24 FP32-to-FP64 copies/two steps, with only ~0.5–1% cost change. Continue full-path dtype/preparation work; build/capacity/scaling open. | 2026-11-11 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | FP32 scheduling gain; full-step dtype census retained | practical | Pressure+viscosity remove 24.3% of measured FP64 arithmetic instructions; tensor casts only 420→412. Fixed coefficients remove 40 candidate launches. Next geometry/output and native sums; build/scaling open. | 2026-11-11 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -74,6 +74,8 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 - Prefer hydrostatic-tank and moving-obstacle/domain metrics for precision
   assessment; free-surface particlewise divergence is highly perturbation-sensitive
   and stays a stress-test diagnostic, not the accuracy gate.
+- Report full-step FP64 conversion and operation totals alongside each scoped
+  reduction; separate tensor calls from native internal arithmetic/hardware FLOPs.
 - Commit the qualified local checkpoint and keep iterating on analytic
   boundaries; no push requested.
 - Full build time is a general concern; retain build timings and investigate

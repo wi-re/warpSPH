@@ -94,8 +94,20 @@ with 36 CUDA checks per precision and no-Warp installed gates. Scoped two-step
 profiles remove 24 FP32-to-FP64 conversions; A/G still enter through a mixed
 interface. Tank/moving-square metrics remain close to matched controls. Final
 isolated costs change 11.44→11.38 and 12.25→12.12 ms: no general speedup follows
-from that small effect. Remaining closures/output interfaces and full-path
-preparation/geometry/contact need their own dtype and performance qualification.
+from that small effect.
+
+The [FP32 production viscosity and full-step census](docs/native_fp32_viscosity_census_2026_11_11.md)
+now retain signed-distance/mirror closures, the tiny-channel coverage rejection,
+54 CUDA checks per precision and installed no-Warp gates. Across pressure and
+viscosity, two-step promotions fall 256→208, tensor arithmetic calls 1,328→1,052
+and measured FP64 add/multiply/FMA thread instructions 8.33M→6.31M (24.3%). Total
+FP64 tensor casts fall only 420→412 because geometry downcasts increase. Native
+fluid double accumulations, topology and search contribute 54.7% of remaining
+counted double instructions; signed-distance accounts for 480 remaining tensor
+arithmetic calls. Fixed-coefficient caching removes 40 candidate launches while
+preserving live controls. Controlled physics remains close; paired final costs
+11.555→11.522 / 12.079→12.095 ms establish no general throughput gain. Next qualify
+normals/kinematics/output dtype propagation and precision-preserving native sums.
 
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
