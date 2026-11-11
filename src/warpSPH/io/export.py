@@ -76,6 +76,7 @@ def exportSimulationSystem(
     schemeConfig = None,
     last_dt = None,
     next_dt = None,
+    nativeNumericalMemory = False,
 ):
     from warpSPHCore.radiusSearch import ChunkedAdjacency
     if isinstance(system.adjacency, ChunkedAdjacency):
@@ -86,7 +87,9 @@ def exportSimulationSystem(
         signature(config,schemeConfig)
     uidLayout = getattr(system, 'spatialContext', None) is not None or getattr(system, 'canonicalExport', False)
     from ..systems.compSPH import CompSPHSystem
-    nativeMemory=uidLayout and type(system) is not CompSPHSystem and config is not None
+    if nativeNumericalMemory and (config is None or schemeConfig is None or integrator is None):
+        raise ValueError('native numerical checkpoint memory requires configuration and integrator')
+    nativeMemory=(uidLayout or nativeNumericalMemory) and type(system) is not CompSPHSystem and config is not None
     nativeSource=system
     if uidLayout:
         validateSortedExtraData(extraData)

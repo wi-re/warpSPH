@@ -12,7 +12,7 @@ Code is integrated in common local mains; no optimizer or worker is pending.
 | I6 gamma forward/reverse | Matched 200-update objectives/curves and held-out flow; FP64 scalar GN recovers in five updates | FP32 GN stalls near 1e−9; occupied-device timings are not idle-hardware rankings. |
 | I4/I5 fixed/moving obstacle | Sampled-wall pose/checkpoint AD and bounded prescribed-motion work feasibility | Physical dissipation/maximum-placement optimization blocked; fixed placement before motion remains the order. |
 | I7 obstacle recovery | Coarse FP64 recovery, early FP32 fitting and 8,100-fluid/H1,200 capacity | Fine BFGS stalls, GN reaches pose resolution, three full-trajectory criteria fail; native forward robustness/energy closure remain open. |
-| I8 analytic square baffle | Fixed geometry, delayed-contact controls through 0.60 s, half-dt/finer/no-baffle forward comparisons | Live native aggregate pose rejects reverse and JVP. Pressure/continuity/energy terms and effective-viscosity resolution changes prevent a physical design claim. |
+| I8 analytic square baffle | Fixed geometry, delayed-contact controls through 0.60 s, half-dt/finer/no-baffle controls; matched Warp/native analytic FP64 trajectories agree closely | Short polygon pose/contact AD is implemented. Square comparison retains FP32 endpoint sensitivity, local particle failures and band dependence. Long objectives and pressure/continuity/energy/refinement issues still prevent physical design claims. |
 | I9 many-control adjoint | 144 controls, 16,384 particles/H8,192; 128 chunks replay bitwise; local actions and VJP/JVP products pass | Independent long directional differences fail about 100%; no optimization started. Stable aggregate values do not qualify the gradient. |
 | I10 conditioning assessment | Literature and common-state diagnostics support conditioning/rounding/branch sensitivity as a hypothesis | Not a physical-chaos proof, universal AD-correctness claim or qualification of shadowing methods here. |
 | I11 Quartz design | Proposed learned known-operator coefficients/limiting and pressure finite-iteration initialization | No training started. Trainability, physical behavior and resolution transfer take priority; no speedup target. Pin Quartz's actual dirty source before any integration. |
@@ -26,8 +26,8 @@ exit status, determine scientific success.
 ## Immediate follow-up
 
 User priority is [analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.md#next-phase).
-I8 identifies concrete native failures in fixed-topology evaluation, edge channels,
-fused wall evaluation and contact. Qualify live query/support and rigid-pose
+The [first polygon slice](docs/native_analytic_boundary_ad_2026_11_11.md) repairs I8's original fixed-topology, edge, contraction and contact rejections. Retain the
+failed frozen preflight as historical evidence. Extend live query/support and rigid-pose
 VJP/JVP first, then wall contractions, distance/normal/contact and shifting, then
 real steps and integrated objectives. Do not detach geometry to bypass rejection.
 Keep primal, reverse and forward validation together for each changed operator.

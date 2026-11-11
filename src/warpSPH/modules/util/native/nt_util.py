@@ -13,8 +13,11 @@ def _launch(ctx,e,mode=0):
     q=ctx.query;r=q if ctx.reference is None else ctx.reference;c=ctx.corrections
     crk=c.crk[0] if isinstance(c.crk,tuple) else c.crk
     fields=[getattr(crk,'A',None),getattr(crk,'B',None),e.get('queryValues'),e.get('jacobian'),e.get('balsara')]
-    check_execution(*fields);fields=[f.contiguous() if f is not None else None for f in fields]
-    g=prepare_geometry(q,r,ctx.domain);a=prepare_adjacency(q,r,ctx.domain,ctx.properties,None if isinstance(ctx.adjacency,CompactHashMap) else ctx.adjacency)
+    # Neighbour counts are integer selected-branch controls. Geometry remains
+    # live in all continuous consumers; distribution diagnostics retain their
+    # forward-only contract.
+    check_execution(*fields,allow_reverse=mode==0,allow_forward=mode==0);fields=[f.contiguous() if f is not None else None for f in fields]
+    g=prepare_geometry(q,r,ctx.domain,allow_reverse=mode==0,allow_forward=mode==0);a=prepare_adjacency(q,r,ctx.domain,ctx.properties,None if isinstance(ctx.adjacency,CompactHashMap) else ctx.adjacency)
     inputs=[*g[:4],r.masses,q.kinds,r.kinds,*g[4:],a.edgeOffsets,a.numNeighbors,a.paddedJ,None,None,None,None]
     normalization=1.
     if ctx.properties.calibrateNormalization:

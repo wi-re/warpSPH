@@ -25,6 +25,63 @@ further Warp batching/lane tuning is deferred. The user requested a committed
 without starting that session now. CPU and single-GPU qualification remain the
 first gate; index-width tuning and distributed scaling follow.
 
+## Native build cost
+
+The [matched square-obstacle study](docs/delta_square_boundary_comparison_2026_11_11.md)
+finds a native polygon FP64 eager-step cost gap: 60.30 versus 44.38 ms/step on
+common post-impact fields with the same fluid backend. FP32 medians are 25.80
+versus 26.80; particle walls cost less on this small workload. Separate two-step
+profiles show 112 native edge launches (85.38 ms kernel total) versus 28 older
+Warp fused edge/group launches (33.08 ms). Target native group fusion/preparation
+while preserving primal/VJP/JVP and numerical restrictions. The bounded
+[term-parallel CUDA follow-up](docs/native_edge_group_performance_2026_11_11.md)
+reduces fresh post-impact medians from 25.03 to 21.53 ms in FP32 and 61.23 to
+30.22 ms in FP64; older Warp measures 26.82/43.95 ms. Both complete square
+trajectories remain byte-identical to the previous native results. Retain the
+existing CPU schedule after the candidate's 3–4% one-thread regression.
+Remaining analytic cost, pair-term scratch capacity and broader scaling need
+separate controls. No whole-step advantage over particle walls or universal
+speed claim follows. Full raw samples, quartiles, profiles, failures and pinned
+settings are retained in the paired evidence.
+
+User decision, 11 November 2026: full build time is a general performance
+concern. Track it alongside runtime cost. The analytic-boundary AD qualification
+observed a broad cold CUDA build still compiling after 1756.77 seconds, including
+unrelated compressible operator families. It was stopped deliberately after the
+Core library completed; this is a lower bound for that full build, not a complete
+build-time benchmark. A focused delta-SPH library retains identical source and
+compiler flags for numerical qualification. Detailed logs and per-translation-unit
+timings belong in the paired analytic-boundary evidence, not this plan.
+
+Next audit cold JIT, incremental rebuild, warm cache hit and installed/prebuilt
+startup separately. Inventory all-family discovery versus actual consumer
+dependencies; inspect template instantiation, shared-header invalidation, source
+digest/cache identity, host compiler versus CUDA/ptxas cost, and memory-limited
+build parallelism. Preserve arithmetic, optimization/precision contracts and
+dispatch behavior. Compare isolated builds before claiming an improvement;
+overlapping compiler tasks and summed object durations are not elapsed build time.
+Qualify any later lazy-family or prebuilt-library change against the same operator,
+installation, import and restart gates.
+
+The [active-contact follow-up](docs/native_analytic_impact_ad_2026_11_11.md) adds
+three isolated warm CPU startup controls: imports plus loading Core/frontend and
+four boundary libraries took 0.753–0.792 s; library-load portions were
+0.0580–0.0613 s, with Ninja dry runs reporting no work. These are already-built
+source/JIT caches, not installed prebuilt binaries or cold builds. This separates
+the observed slow compilation from cache-hit startup; no loading-policy change
+or cold-build speedup is claimed. A private wheel-refresh recipe also preserved
+217 identical native files' timestamps after verifying bytes, avoiding unnecessary
+recompilation during qualification; this is not an adopted pip/build-system change.
+
+The edge-group wheel gate provides another concrete invalidation control:
+switching back to installed source paths rebuilt all 61 CPU frontend translation
+units plus the link, with the Ninja invocation ending at 75.75 s. FP64 installed
+qualification took 122.35 s including this and other startup/tests; the following
+FP32 gate took 16.15 s. Different precision/test work prevents treating that ratio
+as a clean build speedup. Preserve the Ninja recipe/log with the edge-group
+evidence; investigate content identity versus absolute source/header paths before
+adopting a cache/prebuilt policy. No general build-system fix was made here.
+
 ## Questions the suite must answer
 
 1. How much does the same work cost on one workstation GPU and one GH200 GPU?

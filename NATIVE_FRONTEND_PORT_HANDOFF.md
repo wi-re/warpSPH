@@ -26,12 +26,21 @@ Implement [fast analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.
 Start with one existing analytic delta-SPH consumer: trace its actual geometry
 backend and consumed channels, connect the qualified fast modern path, and
 compare identical inputs before changing any wall closure. Complete each changed
-operator's VJP and JVP before tuning or extending another consumer.
+operator's VJP and JVP before tuning or extending another consumer. The first
+[polygon delta-SPH slice](docs/native_analytic_boundary_ad_2026_11_11.md) is now
+implemented. The [active-contact/body-load follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
+also repairs input-order moving-body restart. Direct FP32 differences remain
+unresolved; common-input all-FP64 reference checks pass. Qualify existing
+IISPH/DFSPH consumers and closures individually before ACSPH.
+
+The [bounded CUDA edge-group change](docs/native_edge_group_performance_2026_11_11.md)
+halves the measured FP64 square-case native step cost while preserving both
+precision trajectories byte for byte. CPU retains its original schedule.
+Remaining analytic cost and larger-workload capacity/scaling are still open.
 
 The runner admits analytic walls for deltaSPH, iisph, dfsph, dfsphPredictor and
-dfsphShift. ACSPH and compressible consumers need integration. Local boundary
-VJPs do not establish simulation AD: the I8 analytic aggregate rejects live pose
-in reverse/JVP. Legacy raw-FP32 disk/box tables retain explicit accuracy limits.
+dfsphShift. ACSPH and compressible consumers need integration. Short polygon delta-SPH checks repair the original I8 live-pose rejection; they
+do not establish long-horizon simulation AD or physical inverse-design validity. Legacy raw-FP32 disk/box tables retain explicit accuracy limits.
 Read the plan's acceptance criteria; no new default or stabilization is implied.
 
 ## Read when needed

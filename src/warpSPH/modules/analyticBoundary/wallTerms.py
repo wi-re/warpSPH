@@ -81,7 +81,7 @@ def _policies(provider):
 def _token(v):
     if isinstance(v, torch.Tensor):
         return (id(v), v._version)
-    return v
+    return tuple(_token(u) for u in v) if isinstance(v, (tuple, list)) else v
 
 
 def _wallPinned(provider):
@@ -94,14 +94,40 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
     while the positions (storage and version) and every body's integrated state are unchanged, so the right-hand side, the
     surface detector and the shifting share one provider call per position set."""
     from warpSPHBoundaries.scene import WallOutput
+    from ..gravity import bodyForceVector
     x0 = state.positions
-    key = (id(provider), x0._version, tuple(x0.shape),
-           tuple((_token(rb.centerOfMass), _token(rb.orientation), _token(rb.linearVelocity), _token(rb.angularVelocity)) for rb in provider.rigidBodies))
+    representations = tuple(rep for body in getattr(getattr(provider, 'scene', None), 'bodies', ()) for rep in body.reps)
+    geometry = tuple((id(rep), _token(getattr(rep, 'vertices', None)),
+                      _token(getattr(rep, 'edges', None)), getattr(rep, 'background', None)) for rep in representations)
+    controls = (x0, state.supports, gravity,
+                *(getattr(rep, 'vertices', None) for rep in representations),
+                *(v for rb in provider.rigidBodies for v in
+                  (rb.centerOfMass, rb.orientation, rb.linearVelocity, rb.angularVelocity)))
+    # Never reuse a tape across a new reverse/forward evaluation, or bake a
+    # warmed eager aggregate into a captured graph. Continuous inputs remain
+    # attached to the fresh operator path.
+    differentiating = any(isinstance(v, torch.Tensor) and
+                          (v.requires_grad or torch.autograd.forward_ad.unpack_dual(v).tangent is not None)
+                          for v in controls)
+    capturing = x0.is_cuda and torch.cuda.is_current_stream_capturing()
+    cacheable = not (differentiating or capturing)
+    key = (geometry, _token(state.supports), _token(gravity), config.kernel,
+           getattr(schemeConfig, '_analyticSupport', None),
+           getattr(schemeConfig, 'analyticWallMass', 1.0),
+           getattr(schemeConfig, 'analyticWallPressure', 'hydrostatic'),
+           schemeConfig.fluid.restDensity, getattr(schemeConfig, 'bodyForceAtWall', True),
+           _token(bodyForceVector(schemeConfig)),
+           id(provider), x0._version, tuple(x0.shape),
+           tuple((_token(rb.centerOfMass), _token(rb.orientation), _token(rb.linearVelocity),
+                  _token(rb.angularVelocity), rb.kind) for rb in provider.rigidBodies))
     hit = getattr(provider, '_wallCache', None)
-    if hit is not None and hit[0] == key and hit[1] is x0:          # the cached entry keeps x0 alive: an address cannot be reused by another tensor while it is cached
+    if cacheable and hit is not None and hit[0] == key and hit[1] is x0:
         return hit[2]
     wall = _evaluateWall(provider, state, config, schemeConfig, gravity)
-    provider._wallCache = (key, x0, wall)
+    if cacheable:
+        provider._wallCache = (key, x0, wall)
+    else:
+        provider._wallCache = None
     return wall
 
 

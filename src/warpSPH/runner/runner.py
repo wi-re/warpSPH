@@ -327,13 +327,25 @@ def _spatialStepper(ctx, spec, system):
     return stepper
 
 
+def _analyticCheckpointMemory(ctx, state):
+    """The audited native delta-SPH body/history contract also needs input order."""
+    if (_runtime_backend != 'native' or ctx.scheme is not WeaklyCompressibleSPHScheme.deltaSPH
+            or getattr(ctx.schemeConfig, 'boundaryProvider', None) is None):
+        return False
+    from ..systems.weaklyCompressible import WeaklyCompressibleSystem
+    from ..native import backend
+    return backend() == 'native' and type(state) is WeaklyCompressibleSystem
+
+
 def _checkpointOptions(ctx,state):
-    """Accepted numerical memory; ordinary input-order exports stay unchanged."""
-    if ctx.spec.particleOrder != 'morton':
+    """Accepted numerical memory, including native analytic bodies in input order."""
+    analyticMemory = _analyticCheckpointMemory(ctx, state)
+    if ctx.spec.particleOrder != 'morton' and not analyticMemory:
         return {}
     from ..systems.compSPH import CompSPHSystem
     if type(state) is not CompSPHSystem:
         return dict(config=ctx.config,schemeConfig=ctx.schemeConfig,integrator=ctx.integrator,
+                    nativeNumericalMemory=analyticMemory,
                     next_dt=ctx.config.dt)
     from warpSPHIntegrators.runtime import Continuation
     return dict(continuation=Continuation(state,ctx.scratch.get('checkpointHistory'),ctx.scratch.get('checkpointPrior')),
@@ -468,6 +480,10 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 else:
                     system.state = loadState(f['state'], ctx.config.device, type(system.state))
                     system.t = float(f.attrs['time'])
+                    if _analyticCheckpointMemory(ctx, system):
+                        from ..io.nativeMemory import readNativeMemory
+                        ctx.scratch['nativeRestart'] = readNativeMemory(f, system,
+                            config=ctx.config, schemeConfig=ctx.schemeConfig, integrator=ctx.integrator)
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)
         if not spec.quiet:

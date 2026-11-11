@@ -125,7 +125,7 @@ def writeNativeMemory(group,system,*,config,schemeConfig,integrator,next_dt):
 def readNativeMemory(file,system,*,config,schemeConfig,integrator):
     native_system(system)
     if 'nativeMemory' not in file:
-        if float(system.t)!=0:raise ValueError('native Morton restart requires persisted native numerical memory')
+        if float(system.t)!=0:raise ValueError('native restart requires persisted native numerical memory')
         return
     group=file['nativeMemory']
     if (group.attrs.get('version')!=1 or group.attrs.get('signature')!=signature(config,schemeConfig)
@@ -136,11 +136,16 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
     expected={n for n in HISTORY_ROWS if hasattr(system,n)}|({'dtPrev'} if hasattr(system,'dtPrev') else set())
     if set(history)|set(history.attrs) != expected:raise ValueError('native checkpoint history schema differs')
     values={}
+    # History and masks are serialized in UID order. An ordinary input-order
+    # state file retains storage order, whereas a Morton export is canonical.
+    # Restore either through the same explicit UID mapping before list adoption.
+    from ..evaluation.continuation import uid_order
+    history_order=uid_order(torch.sort(system.state.UIDs).values,system.state.UIDs)
     for name in expected:
         value=_read(history,name,None,device,shape=system.state.positions.shape if name in HISTORY_ROWS else None)
         if isinstance(value,torch.Tensor) and name in HISTORY_ROWS and value.dtype!=system.state.positions.dtype:
             raise ValueError('native history precision differs from the particle state')
-        values[name]=value
+        values[name]=value[history_order] if name in HISTORY_ROWS and value is not None else value
     if float(system.t)!=0 and hasattr(system,'dtPrev'):
         required=('positionsPrev','velocitiesPrev')
         if schemeConfig.acParams.incrementalPositions:required+=('positionStep','positionLow')
@@ -160,8 +165,10 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
         masks=group['deltaMasks']
         if set(masks)|set(masks.attrs) != {'surfaceStart','previousSurfaceStart'}:
             raise ValueError('checkpoint delta mask schema differs')
-        system.deltaStages=DeltaStages(**{name:_read(masks,name,None,device,shape=system.state.UIDs.shape)
-            for name in ('surfaceStart','previousSurfaceStart')})
+        restored={name:_read(masks,name,None,device,shape=system.state.UIDs.shape)
+            for name in ('surfaceStart','previousSurfaceStart')}
+        system.deltaStages=DeltaStages(**{name:None if value is None else value[history_order]
+            for name,value in restored.items()})
     schemeConfig.rigidBodies=config.rigidBodies=bodies
     if getattr(schemeConfig,'boundaryProvider',None) is not None:
         schemeConfig.boundaryProvider.rigidBodies=[b for b in bodies if b.representation is not None]

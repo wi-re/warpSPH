@@ -28,13 +28,37 @@ same path. Assess compressible walls, including curved-wall bow shocks.
 
 | Consumer | Starting point | Required work |
 |---|---|---|
-| delta-SPH | Existing analytic stage terms and native provider | Connect/audit fast geometry dispatch; preserve pressure, viscosity, shifting, contact and body loads. |
+| delta-SPH | Existing analytic stage terms and native provider | Exact native polygon dispatch audited; live edge/contraction/contact products and short-step/restart checks implemented. Qualify remaining closures and horizons; preserve body loads. |
 | IISPH / DFSPH variants | Existing analytic coupling; experimental static/fixed-support limits | Integrate consumed moments and pressure operators; preserve solve, rebuild, replay and restart semantics. |
 | ACSPH | Runner rejects analytic walls | Establish paper/reference wall terms in pseudo-time stages, moments, surface/cone tests, transport and shifting; retain particle-wall controls. |
 | Compressible / CRKSPH / MFM/MFV / other missing schemes | Runner rejects analytic walls | Inventory each scheme. Geometry integrals alone do not define density/support, EOS, momentum or energy/flux wall closures. |
-| Analytic-wall AD | Selected local derivatives exist; I8 live-pose aggregate fails reverse/JVP | Complete query/support, body geometry/pose, contractions and contact/shift derivatives through actual scheme steps. |
+| Analytic-wall AD | Fixed-topology polygon first-order products and short delta-SPH integration implemented; broader consumers/horizons remain | Complete query/support, body geometry/pose, contractions and contact/shift derivatives through actual scheme steps. |
 
 Work in this order:
+
+The [requested square-obstacle comparison](docs/delta_square_boundary_comparison_2026_11_11.md)
+now covers particle walls, older Warp polygons and current native polygons in
+FP32/FP64, with common initial fields and separate VisPy/viewer behavior and
+compute windows. FP64 analytic trajectories agree closely. FP32 particle controls
+hit local density guards; source-count/band sensitivity remains. Native analytic
+was not a small-case whole-step speedup. The bounded
+[CUDA edge-group follow-up](docs/native_edge_group_performance_2026_11_11.md)
+now halves FP64 post-impact native step cost (61.23→30.22 ms), with unchanged
+channel summation order and byte-identical FP32/FP64 trajectories. Primal,
+VJP/JVP and lifecycle controls are retained. Keep the existing CPU schedule
+after the candidate's small regression. Remaining analytic cost and scaling
+still need controls before broad speed claims or consumer extensions.
+
+The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
+now covers prescribed/dynamic motion, nonzero force/torque, first-order products
+and bitwise input/Morton restart. Default input-order native analytic checkpoints
+now persist body/history/list memory instead of resetting moving bodies. Direct
+FP32 trajectory differences remain unresolved; FP32 products pass independent
+all-FP64 differences at identical rounded inputs with unchanged budgets.
+Next qualify existing IISPH/DFSPH consumers and pressure/BC variants individually,
+starting with the declared static/fixed-support IISPH contract. Preserve the
+impulse law and its exclusion from booked pressure/viscous loads. General build
+cost remains in the performance plan; reuse source-qualified correctness libraries.
 
 1. Audit and integrate one existing primal consumer on identical inputs/settings.
    Reuse the qualified modern solid/polygon/round implementations for actual
@@ -51,6 +75,14 @@ Work in this order:
 4. Follow [compressible wall qualification](COMPRESSIBLE_WALLS_PLAN.md): closed
    gas, planar reflection and piston work before curved bow shocks. Check each
    scheme's support/moments, EOS, pressure/flux and energy treatment.
+
+The first bounded implementation is [polygon delta-SPH first-order AD](docs/native_analytic_boundary_ad_2026_11_11.md).
+It repairs the original fixed-topology/edge/contraction/contact pose blockers,
+retains native primals and unchanged closures, and adds fresh-tape/support-aware
+cache validity. Raw FP32 monomial AD is explicitly rejected after an independent
+failed screen; stable FP32 and matched all-FP64 controls remain separate.
+Other existing consumers, conditioned/round geometry, ACSPH and compressible
+coupling are not qualified by this slice.
 
 ## Acceptance and measurement
 
