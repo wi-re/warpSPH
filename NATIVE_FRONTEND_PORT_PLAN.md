@@ -1,5 +1,42 @@
 # Native frontend port — active plan
 
+## Overnight native primal matrix — 10 November 2026 (queue prepared)
+
+User requests the full fluid and compressible matrices on the merged native
+backend, for accuracy and observed compute cost without GPU contention. Use
+all existing method presets, full declared resolutions/endpoints and native
+host/core/frontend/search execution. Preserve supported boundary variants and
+explicit unsupported cells. ACSPH uses the restored source-count/history
+configuration most recently qualified across the fluid row. Other presets keep
+the existing matrix choices; compare this as a capability survey, not identical
+physics or equal-compute benchmarking. FP32 is the normal screening precision;
+retain the compressible matrix's declared FP64 Noh/Kidder columns.
+
+Run GPU cases serially with progress, pause-aware watchdogs, viewer registration,
+VisPy video, accuracy/invariant histories and complete accepted-state outputs.
+Retain numerical/runtime failures without tuned retries. Report setup/warmup,
+integrator timing and evolution/output cost separately where available. Do not
+claim universal usability from the native AD integration tests.
+
+The declared queue has 255 cells: 80 runnable fluid and 142 runnable compressible
+cases, with 33 unsupported cells retained. Full endpoints remain unchanged.
+Run root: `.tmp/native-full-matrix-overnight-2026-11-10-r1/`. A ten-hour active
+budget and one-hour per-cell ceiling prevent an unbounded overnight run;
+remaining cells stay pending. The controller waits for the source-matched CUDA
+build, then starts the serial queue automatically. Sources are frozen, every
+Warp launch path is rejected, and media is decoded after each case. Complete
+state checkpoints replace dense particle-only trajectory output in this survey.
+The two maintained harnesses expose explicit recording/backend controls; their
+legacy defaults remain unchanged. The focused harness suite passes 67 tests.
+
+Storage cleanup found an inactive 9 October GIZMO pre-attempt with 830 GiB of
+stdout/stderr. The two logs were retired after saving diagnostic excerpts;
+its small results/restarts were kept. Available space is now about 832 GiB.
+The user also explicitly ends the obsolete FP64 session (PID 979363). Future
+FP64 comparisons must start fresh. Frozen references and saved states remain.
+Cleanup record: `.tmp/storage-cleanup-2026-11-10-r1/`.
+
+
 ## Current checkpoint — locally merged (9 November 2026)
 
 Current checkpoint (9 November): M4 CompSPH stabilization is qualified and integrated into local frontend, Core and boundaries mains. Source owner suites, full builds, three distinct runtime evidence gates, frozen branch controls and bitwise primals pass. The immutable r2 receipt is finalized. Godunov/Inutsuka AD remains deferred with later meshless work after merging; no performance branch was started.

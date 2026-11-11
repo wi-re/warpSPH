@@ -132,11 +132,21 @@ def worker(root, row, run_id):
             torchThreads=torch.get_num_threads(), cpuCount=os.cpu_count(),
             repositories={name: dict(path=str(path), **git_info(path)) for name, path in roots.items()},
             sourceSHA256=digest(before), inputSHA256=row['inputSHA256'],
+            executionBackend=row.get('execution_backend'),
             timingScope=plan['protocol']['timing'])
         write_json(directory/'provenance.json', provenance)
         configuration = RunConfiguration.fromDict(row['configuration'])
+        if row.get('publish'):
+            configuration.simulation['exportRoot'] = str(directory/'recording')
         base = getCase(row['configuration']['case'])
         build = base.buildSystem
+        original_configure = base.configureScheme
+
+        def configure(ctx):
+            if original_configure:
+                original_configure(ctx)
+            if row.get('execution_backend'):
+                ctx.config.compute.neighborBackend = row['execution_backend']
 
         def build_case(ctx):
             if base.name != 'linearWave':
@@ -222,17 +232,18 @@ def worker(root, row, run_id):
                 latest['loopStart'] = latest['loopEnd']
             return values
 
-        wrapped = replace(base, buildSystem=build_case, diagnostics=record_diagnostics,
+        wrapped = replace(base, buildSystem=build_case, configureScheme=configure, diagnostics=record_diagnostics,
                           timestep=timestep, postStep=post_step)
         with torch.no_grad():
             if not plan['smoke']:
                 # Warm an independent run, then rebuild the measured initial
                 # state. Never advance the measured particles as a warmup.
                 warm = RunConfiguration.fromDict(deepcopy(row['configuration']))
-                warm.simulation.update(nSteps=plan['warmupSteps'], progress=False, quiet=True)
+                warm.simulation.update(nSteps=plan['warmupSteps'], progress=False, quiet=True,
+                                       plot=False, video=False, store=False, show=False)
                 warm_started = time.perf_counter()
                 try:
-                    warm_result = warm.run(replace(base, buildSystem=build_case, timestep=warmup_timestep,
+                    warm_result = warm.run(replace(base, buildSystem=build_case, configureScheme=configure, timestep=warmup_timestep,
                         diagnostics=None, setupPlot=None, updatePlot=None))
                     record['warmup'] = dict(steps=warm_result.nSteps, diverged=warm_result.diverged,
                         stopReason=warm_result.stopReason)
@@ -252,9 +263,15 @@ def worker(root, row, run_id):
                 np.random.seed(plan['seed'])
                 if cuda:
                     torch.cuda.reset_peak_memory_stats(device)
-            result = configuration.run(wrapped)
+            if row.get('publish'):
+                from acsph_reference.live_run import run_published
+                result = run_published(configuration.run, wrapped,
+                    name='Native compressible matrix | '+row['id'], out=directory)
+            else:
+                result = configuration.run(wrapped)
         record.update(actualTime=float(result.state.t), targetTime=float(result.ctx.spec.tLimit),
-            nSteps=result.nSteps, stopReason=result.stopReason, velocityAlarmEvents=len(result.velocityAlarms))
+            nSteps=result.nSteps, stopReason=result.stopReason, velocityAlarmEvents=len(result.velocityAlarms),
+            videoPath=result.videoPath, exportPath=result.exportPath)
         positive = all(math_value > 0 for math_value in (
             min(h['minDensity'] for h in history), min(h['minEnergy'] for h in history),
             min(h['minSupport'] for h in history)))

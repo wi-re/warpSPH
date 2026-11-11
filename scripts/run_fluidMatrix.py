@@ -301,6 +301,8 @@ def worker(root, row):
             original_config(ctx)
         for key, value in row.get('scheme_settings', {}).items():
             setattr(ctx.schemeConfig, key, value)
+        if row.get('execution_backend'):
+            ctx.config.compute.neighborBackend = row['execution_backend']
         if ac_variant:
             ac_matrix.configure(ctx,row,out)
 
@@ -315,6 +317,8 @@ def worker(root, row):
         st = system.state
         diffusion = getattr(ctx.schemeConfig,'diffusionParams',None)
         initial.update(particles=len(st.positions), fluid_particles=int((st.kinds == 0).sum()),
+                       execution_backend=row.get('execution_backend'),
+                       neighbor_backend=ctx.config.compute.neighborBackend,
                        mass=float(st.masses[st.kinds == 0].double().sum()),
                        nominal_dt=float(ctx.config.dt),
                        density_source_policy=getattr(ctx.schemeConfig.iisph,'densitySourcePolicy','absolute') if row.get('initialization') else None,
@@ -483,6 +487,8 @@ def worker(root, row):
         case=replace(case,setupPlot=setup_plot,updatePlot=update_plot)
     case = publisher.bind_case(case)
     interval = 20 if ac_variant else 50 if inc else 200
+    output_policy = dict(row.get('output_policy', {}))
+    interval = output_policy.get('plotInterval', interval)
     params = dict(row['params'])
     spec = dict(row['spec'])
     scale = 1.0
@@ -501,7 +507,8 @@ def worker(root, row):
         result = run(case, scheme=row.get('solver', row['scheme']), params=params, **spec,
                      plot=True, video=True, plotBackend='vispy', show=False,
                      progress=True, quiet=True, exportRoot=str(out / 'recording'),
-                     store=True, storeMode='trajectory', exportInterval=end / 150,
+                     store=True, storeMode=output_policy.get('storeMode', 'trajectory'),
+                     storeInterval=output_policy.get('storeInterval', 50), exportInterval=end / 150,
                      plotInterval=interval, cudaGraph=not inc,
                      velocityAlarmPlotInterval=1, velocityScale=scale,
                      velocityAlarmFactor=20.0, velocityAlarmStopRatio=20.0,
@@ -545,6 +552,8 @@ def worker(root, row):
                     export_path=result.ctx.exportPath, daemon_run_id=publisher.id,
                     graph_replays=getattr(graph, 'replays', None),
                     gpu=torch.cuda.get_device_name(), elapsed_seconds=time.time() - started)
+        data.update(peak_torch_allocated_bytes=torch.cuda.max_memory_allocated(),
+                    peak_torch_reserved_bytes=torch.cuda.max_memory_reserved())
         write_json(out / 'effective_spec_after_run.json', result.ctx.spec.toDict())
         publisher.recording(result.ctx)
         publisher.finish(result.ctx, result.state, result.nSteps)

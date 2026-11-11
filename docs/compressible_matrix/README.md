@@ -1,5 +1,13 @@
 # Fixed-resolution compressible comparison
 
+Recorded native surveys may opt in to a row's `publish` flag and explicit
+`execution_backend`. They retain the existing ten-step independent headless
+warmup, then register the fresh measured trajectory with the viewer. Video and
+complete checkpoint output follow the declared simulation settings. The result
+records video/export paths, backend selection, integrator cost and observed
+loop/output wall time. These recorded costs include output overhead; they must
+not be labeled as the original headless protocol. Existing rows remain unchanged.
+
 Integration ownership and the accepted-state meshless diagnostic fix are
 documented in [the integrator audit](integrator_audit_2026-10-24.md).
 Godunov cold-shock failures and labeled controls are covered in

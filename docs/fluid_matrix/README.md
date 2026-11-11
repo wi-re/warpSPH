@@ -4,6 +4,14 @@ The comparison tools run declared cases sequentially and keep measurements,
 source snapshots and failure evidence beside each run. Generated output is
 local work under the Git-ignored `.tmp/` directory; it is not documentation.
 
+An explicit manifest row may select `execution_backend` for neighborhood setup
+and `output_policy` (`plotInterval`, `storeMode`, `storeInterval`) for recording.
+The native survey uses native host/core/frontend selection throughout and rejects
+Warp launches. Its `states` output retains complete checkpoints every 1,000
+steps and at the initial/final boundaries; recorded-run wall cost includes
+viewer, diagnostics, video and checkpoint work. Integrator timing is separate.
+Absent output controls preserve the historical trajectory-export behavior.
+
 ## Explicit ACSPH reference controls
 
 The experimental ACSPH row can declare `acsph_viscosity` with `physicalNu`,
