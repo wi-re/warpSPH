@@ -37,6 +37,10 @@ The [bounded CUDA edge-group change](docs/native_edge_group_performance_2026_11_
 halves the measured FP64 square-case native step cost while preserving both
 precision trajectories byte for byte. CPU retains its original schedule.
 Remaining analytic cost and larger-workload capacity/scaling are still open.
+The [cooperative quadrature iteration](docs/native_edge_quadrature_performance_2026_11_11.md)
+adds a further 22% FP64 post-impact gain (30.19→23.47 ms), with FP32 throughput
+unchanged and identical trajectory bytes. FP32 preparation/launch work and
+larger-workload capacity are the next bounded performance targets.
 
 The runner admits analytic walls for deltaSPH, iisph, dfsph, dfsphPredictor and
 dfsphShift. ACSPH and compressible consumers need integration. Short polygon delta-SPH checks repair the original I8 live-pose rejection; they

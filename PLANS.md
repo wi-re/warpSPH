@@ -22,10 +22,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | CUDA polygon group fusion implemented | practical | FP64 square step cost halved with byte-identical trajectories and retained products/lifecycle. CPU schedule preserved; remaining analytic cost, scaling and IISPH/DFSPH before ACSPH. | 2026-11-11 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | CUDA group and cooperative quadrature implemented | practical | Further FP64 30.19→23.47 ms gain with identical trajectories/products; FP32 throughput unchanged. CPU schedule retained; remaining preparation/scaling and IISPH/DFSPH before ACSPH. | 2026-11-11 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Bounded CUDA edge-group gain qualified | practical | FP64 61.23→30.22 ms/step; FP32 25.03→21.53 on common post-impact fields. Retain old CPU scheduling after candidate regression. Pair-term capacity, broader cost/scaling and cold builds remain open. | 2026-11-11 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Cooperative quadrature gain qualified | practical | Matched FP64 30.19→23.47 ms/step; FP32 21.26→21.25 unchanged. Byte-identical fields/Jacobians retained. Next FP32 preparation/host-launch attribution; capacity/scaling and cold builds remain open. | 2026-11-11 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -68,6 +68,8 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
   using the new analytic boundaries, particle walls and previous boundaries.
 - Address the measured native-boundary runtime gap as a priority; native
   execution alone is insufficient when the complete path remains slower.
+- Commit the qualified local checkpoint and keep iterating on analytic
+  boundaries; no push requested.
 - Full build time is a general concern; retain build timings and investigate
   compilation scope, incremental rebuilds and cache behavior separately from
   steady-state simulation throughput.

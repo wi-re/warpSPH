@@ -48,6 +48,11 @@ channel summation order and byte-identical FP32/FP64 trajectories. Primal,
 VJP/JVP and lifecycle controls are retained. Keep the existing CPU schedule
 after the candidate's small regression. Remaining analytic cost and scaling
 still need controls before broad speed claims or consumer extensions.
+The [cooperative tensile-quadrature follow-up](docs/native_edge_quadrature_performance_2026_11_11.md)
+further reduces matched FP64 post-impact cost from 30.19 to 23.47 ms while
+retaining byte-identical primals/Jacobians and full trajectories. FP32 whole-step
+cost is unchanged. Next attribute remaining FP32 preparation/host-launch work;
+keep CPU scheduling, resource bounds, all product and lifecycle contracts.
 
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products

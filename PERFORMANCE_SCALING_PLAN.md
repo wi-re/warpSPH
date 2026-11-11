@@ -44,6 +44,17 @@ separate controls. No whole-step advantage over particle walls or universal
 speed claim follows. Full raw samples, quartiles, profiles, failures and pinned
 settings are retained in the paired evidence.
 
+The user requested committing this checkpoint and continuing analytic-boundary
+iteration. Frontend `3951e3f6` and boundaries `c12bab6` retain it locally, without
+a push. The [cooperative quadrature follow-up](docs/native_edge_quadrature_performance_2026_11_11.md)
+targets the measured high-degree tensile cost. Independent CUDA nodes retain the
+original serial addition order and bounded shared storage; larger quadratures
+keep the serial route. Matched FP64 post-impact steps fall 30.19→23.47 ms;
+FP32 is unchanged at 21.26→21.25 ms. Local primals/Jacobians and both complete
+square trajectories remain byte-identical, with products/replay/restart retained.
+CPU scheduling and formulas are unchanged. FP32 preparation/host-launch cost,
+pair-term capacity and larger workloads remain next performance gates.
+
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
 observed a broad cold CUDA build still compiling after 1756.77 seconds, including
