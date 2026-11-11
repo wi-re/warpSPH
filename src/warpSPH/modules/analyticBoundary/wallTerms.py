@@ -195,6 +195,18 @@ def wallAlphaCorrection(wall, gradSum, rho):
 
 def wallContinuity(wall, rho, v):
     """d rho / dt of the wall (free-slip mirror), summed over the bodies in body order."""
+    if wall.dtype == torch.float32:
+        # For representable FP32 gradients, |G| >= 1e-300 whenever G != 0.
+        # Thus (v_rel . (G / |G|)) |G| = v_rel . G, including the zero limit.
+        # Keep the closure in FP32 and avoid an underflowing normal denominator.
+        G = wall.G.to(wall.dtype)
+        velocity = v.to(wall.dtype)
+        density = rho.to(wall.dtype)
+        out = torch.zeros_like(density)
+        for bi in range(G.shape[0]):
+            relative = velocity - _wallVelocity(wall, bi).to(wall.dtype)
+            out = out + (density + density) * (relative * G[bi]).sum(1)
+        return out
     rho64, v64 = rho.to(F64), v.to(F64)
     out = torch.zeros_like(rho64)
     for bi in range(wall.G.shape[0]):
