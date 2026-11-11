@@ -14,8 +14,16 @@ DFSPH pairs suffice. Numerical sources/settings stay frozen and GPU jobs serial.
 controller PID169507; preparation/analysis PID169373. Ten controls: the one MFV
 hydrostatic mate that crossed the boundary, two CRKSPH Sedov3D arms, six sharp/smooth
 KH endpoints and one repaired delta-plus particle-wall sloshing endpoint. The
-boundary mate has completed; the Sedov export-on arm is running. Frozen runtime
-and warmed boundary cache are reused. Reports and consolidated summary are automatic.
+boundary mate and Sedov pair have completed; the headless KH checks are running.
+Frozen runtime and warmed boundary cache are reused. Reports and consolidated
+summary are automatic.
+
+The large-output CRKSPH Sedov3D check writes23.148 GiB and takes129.330 s with
+export versus105.290 s without: **24.041 s /22.8% overhead** in this single pair.
+Both arms take845 steps and their initial/final field fingerprints match exactly.
+The successful full exports were container-checked/counted then discarded. This
+is the high-volume exception to the small fluid-case overhead; no further broad
+export-cost cases are queued. `targeted-followup/paired-results.json` retains it.
 
 The initial broad sweep closed after65 arm/case slots (55completed,10unsupported);
 115 remaining original slots are cancelled by approved scope reduction. Its
