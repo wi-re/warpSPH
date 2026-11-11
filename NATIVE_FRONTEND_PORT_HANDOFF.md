@@ -51,8 +51,12 @@ channel/closure dtype changes, then geometry/topology/contact, before broader
 consumer extensions; retain precision restrictions and unchanged error budgets.
 The first [FP32 continuity closure](docs/native_fp32_continuity_2026_11_11.md)
 passes strict FP32 primal/VJP/JVP and local references; the complete pipeline is
-still mixed. Its 12.93% terminal velocity separation from the mixed baseline
-needs investigation; no long-run agreement or separate speedup is claimed.
+still mixed. Use the [controlled tank/moving-square metrics](docs/native_controlled_wall_metrics_2026_11_11.md)
+as the primary precision comparisons; prior/current FP32 and matched FP64 agree
+closely on balance, residual motion, density and loads, with half-dt controls.
+User clarification: sensitive dam-break particlewise separation is diagnostic,
+not an accuracy rejection gate. Retain it as a behavior/performance stress test;
+no universal accuracy or separate continuity speedup is claimed.
 
 The runner admits analytic walls for deltaSPH, iisph, dfsph, dfsphPredictor and
 dfsphShift. ACSPH and compressible consumers need integration. Short polygon delta-SPH checks repair the original I8 live-pose rejection; they

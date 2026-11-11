@@ -63,8 +63,15 @@ channel/closure dtype changes, then geometry/topology/contact, before broader
 consumer extensions; retain precision restrictions and unchanged error budgets.
 The first [FP32 continuity closure](docs/native_fp32_continuity_2026_11_11.md)
 passes strict FP32 primal/VJP/JVP and local references; the complete pipeline is
-still mixed. Its 12.93% terminal velocity separation from the mixed baseline
-needs investigation; no long-run agreement or separate speedup is claimed.
+still mixed. User clarification: use hydrostatic balance/residual motion and
+moving-body controls as primary precision metrics. The 12.93% terminal velocity
+separation in the sensitive dam break stays a stress-test diagnostic, not an
+accuracy gate; no separate continuity throughput gain is claimed. The
+[controlled tank/moving-square study](docs/native_controlled_wall_metrics_2026_11_11.md)
+now retains matched prior/current FP32, FP64 and half-dt controls: hydrostatic
+balance, residual motion, density and body-load time series agree closely.
+Continue FP32 dtype propagation against these physical metrics and local AD gates;
+spatial/long-horizon qualification and other consumers remain open.
 
 The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products

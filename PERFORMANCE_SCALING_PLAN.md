@@ -74,11 +74,19 @@ The first [FP32 continuity closure](docs/native_fp32_continuity_2026_11_11.md)
 now uses the equivalent direct integrated-gradient expression, with no FP64 in
 its FP32-input primal/VJP/JVP audit. Thirty CUDA checks per precision and installed
 no-Warp gates pass. The complete pipeline still contains FP64. Local real-state
-errors meet the fixed budget, but the full FP32 square trajectory differs by
-12.93% terminal velocity L2; trace this sensitivity before claiming long-run
-agreement. Its 1.3% matched step-time difference does not support a separate
-throughput claim. Remaining dtype/interface work and special-operation exceptions
-still require independent qualification.
+errors meet the fixed budget. User clarification: assess FP32 on hydrostatic
+balance/residual motion and moving-body controls; sensitive dam-break particlewise
+separation is a stress-test diagnostic, not the accuracy gate. Its 1.3% matched
+step-time difference does not support a separate
+throughput claim. The [controlled wall metrics](docs/native_controlled_wall_metrics_2026_11_11.md)
+now provide matched prior/current FP32, FP64 and half-dt tank/moving-square
+baselines. Tank residual-speed time-series difference between closures is
+1.18e-8 m/s; moving-square density/load differences are small compared with the
+measured FP64 timestep effects. Isolated final-input costs are 11.56/11.36/13.59 ms
+for the tank and 12.33/12.05/16.67 ms for the moving square (previous FP32/current
+FP32/FP64). No general closure speedup or spatial convergence follows. Remaining
+dtype/interface work and special-operation exceptions still require independent
+qualification.
 
 User decision, 11 November 2026: full build time is a general performance
 concern. Track it alongside runtime cost. The analytic-boundary AD qualification
