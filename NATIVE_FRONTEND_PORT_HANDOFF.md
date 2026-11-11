@@ -1,5 +1,23 @@
 # Native frontend port: fresh-session handoff
 
+## Sloshing overhead profile complete — 11 November 2026
+
+Read the [profile report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-delta-sloshing-profile-r1/SUMMARY.md).
+All jobs are closed. The full 7 s native FP32 run preserves every non-timing
+trajectory value and initial/final particle field exactly; frozen sources stay
+unchanged. Instrumented wall time is 30.17 min: progress 19.31 min, integration
+7.31 min, diagnostics 2.80 min, everything else 0.75 min. Parent wall is 25.21 min;
+redraw scheduling and instrumentation affect the total.
+
+The shared progress formatter calls full CUDA allocator statistics twice per
+redraw. PyTorch retains retired graph-pool entries: a deleted-graph microprobe
+raises one scalar query from 0.040 ms to 36.68 ms at 6000 pools / 72,123 keys,
+with zero allocated tensor bytes. Cache flushing is small in that probe.
+The next maintained change is cheap progress reporting without repeated full
+allocator-statistics expansion, preserving all diagnostics/guards/physics.
+Only profiling and documentation changed. Matrix wall-time comparisons should
+account for this reporting cost.
+
 ## Targeted continuation complete — 11 November 2026
 
 Start with the [final results](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/SUMMARY.md).
@@ -12,7 +30,7 @@ Successful full exports were verified and discarded; compact evidence remains.
 All six sharp/smooth KH cases reach 2.5 s. Delta-plus particle-wall sloshing reaches
 7 s in 25.21 min with no guard firing, but density extrema 0.795–1.369 times rest
 density remain accuracy-review evidence. Integrator timing accounts for 7.27 min;
-profile setup/hooks/diagnostics/frontend before attributing the other 17.94 min.
+the profile above explains the reporting cost within the other 17.94 min.
 No additional simulation or profiling job is queued.
 
 The broad sweep closed at 65 slots (55 completed, 10 unsupported); its 115

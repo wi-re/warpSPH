@@ -1,5 +1,37 @@
 # Native frontend port — active plan
 
+## Complete: delta-plus sloshing overhead profile — 11 November 2026
+
+[Profile and allocator scaling proof](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-delta-sloshing-profile-r1/SUMMARY.md).
+The full frozen 7 s / 70,000-step FP32 particle-wall run completed with export
+and rendering off. All 70,001 non-timing diagnostic rows and initial/final fields
+match the parent exactly; source hashes are unchanged and Warp attempts zero.
+All profiling jobs and the serial microprobe are closed.
+
+The profiled run takes 30.17 min versus the parent's 25.21 min; instrumentation
+and timing-dependent redraw scheduling prevent treating these as identical
+benchmarks. Attribution: progress reporting 1158.87 s (64.0%), integrator wall
+envelope 438.31 s (24.2%; CUDA events 435.02 s), diagnostics 168.15 s (9.3%).
+All other setup/hooks/guards take about 45 s together. The late progress cost
+exceeds 100 ms/step while integration stays near 6–7 ms. GC timing overlaps
+these categories and must not be added as separate work.
+
+**Frontend reporting cause:** `_describeStep` queries both CUDA allocated and
+reserved memory every redraw. Each query flattens/sorts the complete PyTorch
+allocator statistics, including retained entries for retired graph pools.
+Delta-plus recaptures its RHS after Verlet-list changes. In an isolated probe,
+deleting 6000 graphs leaves 72,123 statistics keys and zero allocated tensor
+bytes; one scalar memory query rises from 0.040 to 36.68 ms. Cache flushing is
+only 0.0027 ms there, so the earlier cache-flush suspicion is not the main cause.
+The progress throttle timestamps before formatting; expensive redraws approach
+its interval and increasingly defeat the throttle.
+
+**Next:** make the common progress display cheap without repeatedly expanding
+allocator history; keep progress, guards, diagnostics and numerical settings.
+Remove cache flushing from formatting as a separate maintenance cleanup. Then
+qualify the reporting change against these exact trajectories and remeasure.
+No production or numerical code was changed in the profiling investigation.
+
 ## Complete: targeted export-cost and headless endpoint checks — 11 November 2026
 
 **Approved scope reduction:** finish the active pair, then close the broad
@@ -22,7 +54,7 @@ velocity alarms. Delta-plus particle-wall sloshing reaches 7 s / 70,000 steps in
 are 0.795–1.369 times rest density; pressure and density accuracy still require
 review. Summed integrator time is 7.27 min. The other 17.94 min includes setup,
 hooks, diagnostics and frontend work despite export/rendering being disabled.
-Profiling that remainder is a useful next performance check; it has not started.
+The completed profile above attributes that remainder to reporting and diagnostics.
 Compact fields, histories and report inputs remain (about 2.19 GiB total study
 payload); checked successful full-state control exports were discarded.
 
