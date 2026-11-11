@@ -10,6 +10,25 @@ symlinks. File hashes and copied-reference comparisons are recorded in the bundl
 `CLEANUP.md` identifies retained data and exact duplicate older controls; it does
 not authorize deleting whole older campaigns. No unrelated run or oracle was removed.
 
+### Output cost and future retention
+
+The retained payload is 424 GiB, including 386 GiB of uncompressed HDF5 states;
+3D Sedov alone contributes 204 GiB in the main matrix. A 7.31 GiB Inutsuka
+checkpoint contains only about 20 MiB of primary particle state; neighbour indices
+in the main adjacency and two stage auxiliaries dominate. The writer synchronously
+copies tensors to CPU and writes HDF5 outside the integrator timer. Periodic writes
+affect loop timing; whole-run timing also includes initial/final export and encoding.
+Existing matched MFV whole-run controls: native headless 19.971 s versus recorded
+28.465 s; Warp 29.956 s versus 40.329 s. These output penalties combine plotting,
+video and checkpoints; checkpoint-only overhead has not been isolated.
+
+User questions the value of full periodic checkpoints for short reproducible runs.
+Proposed future matrix policy: pinned runtime/sources, resolved configuration,
+prepared initial fields, diagnostics, videos and compact final fields; opt into
+full checkpoints for restart qualification, expensive continuations or failure
+windows. Preserve all required histories when a full restart is retained. Separate
+solver benchmarks from output-inclusive measurements. No existing states deleted.
+
 ## Matrix follow-up — 11 November 2026 (bounded investigation complete)
 
 Original campaign is closed: fluid77 completed/80 runnable; compressible122
