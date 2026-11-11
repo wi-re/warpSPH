@@ -120,7 +120,7 @@ def render(view, rows, destination):
     cmap = LinearSegmentedColormap.from_list('comparison', ['#2b8781', '#f1eab1', '#cd5d4d'])
     notes = list(view.get('figureNotes', [])) + [
         '* PESPH-A uses experimental SwiftLocal entropy heating. † Endpoint reached with invalid states: timing retained, accuracy unranked.',
-        'Headless loop time includes diagnostics/timestep work; setup/compilation, integrator timing and peak Torch GPU memory are separate metrics.',
+        view.get('timingNote', 'Headless loop time includes diagnostics/timestep work; setup/compilation, integrator timing and peak Torch GPU memory are separate metrics.'),
         'Log-scaled column colors are relative, not pass/fail. Provenance, dates, Git commits and source snapshots are in separate tables.']
     base_height = max(9., 5.3+.57*len(methods))
     extra_footer = .20*max(0, len(notes)-5)
@@ -187,9 +187,9 @@ def render(view, rows, destination):
         for spine in ax.spines.values():
             spine.set_visible(False)
         ax.set_title(title, loc='left', fontsize=11, fontweight='bold', pad=14)
-    figure.suptitle('Compressible methods: fixed-resolution comparison', x=.20, y=.98,
+    figure.suptitle(view.get('figureTitle', 'Compressible methods: fixed-resolution comparison'), x=.20, y=.98,
                    ha='left', fontsize=19, fontweight='bold', color='#14282e')
-    figure.text(.20, .94, 'Saved runs · independent column scales · quality and cost stay separate'
+    figure.text(.20, .94, view.get('figureSubtitle', 'Saved runs · independent column scales · quality and cost stay separate')
                 + (' · SMOKE ONLY' if view['smoke'] else ''), fontsize=10, color='#506068')
     cb = figure.add_axes([.20, .89, .33, .015])
     bar = figure.colorbar(ScalarMappable(norm=Normalize(0, 1), cmap=cmap), cax=cb, orientation='horizontal')

@@ -1,5 +1,18 @@
 # Native frontend port: fresh-session handoff
 
+## Result images and comparison — 11 November 2026
+
+CPU-only snapshot at 08:02 GMT is in
+`/home/lu26029/dev/warpSPH/.tmp/native-matrix-comparison-2026-11-11-r1/`.
+Read its README for measured speed/accuracy differences and source matching.
+The campaign is still running; inspect live status before assuming final coverage.
+Six Marrone physical-pressure scores are unavailable: raw probes read a different
+quantity than the old Warp observer, especially VD+PS's shifting multiplier.
+Do not report the raw 70–75x discrepancy as a physical-pressure regression.
+Ten Gresho metrics are recovered offline from retained fields. Neither repair
+changes the frozen runtime. Numerical next work is unchanged; the current
+comparison does not authorize new model choices or tuned reruns.
+
 ## Active overnight survey — 11 November 2026
 
 The user authorized immediate serial launch on the merged native stack. Current

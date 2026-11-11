@@ -1,6 +1,47 @@
 # Native frontend port — active plan
 
-## Overnight native primal matrix — 11 November 2026 (launching corrected r2)
+## Overnight native primal matrix — 11 November 2026 (running; comparison snapshot)
+
+At 08:02 GMT, saved-result comparison covers all 105 fluid slots and the first
+126 compressible slots. Fluid: 77 completed / 80 runnable; IISPH TGV stops at
+4.50455/5s (the old Warp run also failed); Sun delta-plus sampled-wall sloshing
+and delta-SPH Couette have native setup NameErrors (`scalar_t`, `warpdisk`).
+Compressible: 118 completed, eight unsupported, 24 pending at this snapshot.
+The controller continues the remaining 3D Sedov/KH queue within its original
+10-active-hour limit. No new simulation was launched for the comparison.
+
+The images compare retained Warp fluid controls (21–27 October) and consolidated
+compressible results (24 October). Projection integrator medians improve
+1.69–1.83x; compressible SPH method medians mostly improve 1.7–2.5x, while MFV
+is slower in six valid pairs (1.15–3.70x native cost). These are descriptive
+integrator comparisons with different trajectories/source versions, not repeated
+isolated benchmarks. Old compressible wall costs were headless; new wall costs
+include recording/checkpoints and must not be compared as like-for-like speedup.
+
+**Pressure observation defect:** six Marrone DFSPH/predictor/VD+PS quality cells
+are unranked. The current case MLS probes read stored density pressure while the
+old harness supplied physical pressure. VD+PS density pressure is its auxiliary
+shifting multiplier. The apparent 70–75x trace-error rise is not a physical
+pressure comparison. Common pressure-slope/mean diagnostics use physical pressure;
+sloshing has its own physical-pressure observer. Correct the Marrone observation
+path before a future pressure qualification; do not inject changes into this
+running frozen campaign. Full traces cannot be recovered from sparse states.
+
+Gresho's completed runs lost final metrics because the frozen bundle omitted
+`benchmarks`, imported transitively by `av_report`. Ten metrics were recovered
+offline from saved fields/history with the unchanged analytic recipe. CRKSPH
+Gresho velocity L1 rises 0.02262→0.03305 (~46%); Inutsuka pressure-equilibrium
+error rises 0.03703→0.05773 (~56%). Several Sedov 2D errors decrease; four old
+invalid endpoints are now positive/finite. These changes are not attributed to
+the backend alone. Keep the benchmark import dependency explicit for remaining
+KH diagnostics and future source bundles. ACSPH completes all seven supported
+cases; old Warp ACSPH uses a different configuration and is excluded from ratios.
+
+Comparison products: `.tmp/native-matrix-comparison-2026-11-11-r1/` contains the
+native/previous/paired images, PDFs, table, initial-tensor differences and concise
+README. Six pressure scores are excluded, original records retained, per-repo
+commits taken from the authoritative freeze manifest rather than inherited parent
+Git probes. This report uses CPU-only postprocessing; numerical sources unchanged.
 
 User requests the full fluid and compressible matrices on the merged native
 backend, for accuracy and observed compute cost without GPU contention. Use
