@@ -44,6 +44,26 @@ def test_filters_are_cartesian_and_unknown_names_fail():
         matrix.select_rows(plan, ['typo'])
 
 
+def test_native_linear_wave_and_kidder_import_without_warp_reconstruction():
+    # These samplers formerly expanded the entire frontend wildcard namespace,
+    # importing Warp-only limiter annotations before native case setup.
+    environment = os.environ | dict(WARPSPHCORE_BACKEND='native',
+        WARPSPHCORE_OPERATORS='native', WARPSPH_FRONTEND_OPERATORS='native',
+        CUDA_VISIBLE_DEVICES='')
+    code = '''
+import sys
+from warpSPHBootstrap import bootstrap
+bootstrap(initWarp=False)
+from warpSPH.cases import importCase
+for case in ('linearWave', 'kidder'):
+    importCase(case)
+assert 'warpSPH.modules.reconstruction.limiters' not in sys.modules
+'''
+    child = subprocess.run([sys.executable, '-c', code], cwd=SCRIPTS.parent,
+                           env=environment, text=True, capture_output=True)
+    assert child.returncode == 0, child.stdout + child.stderr
+
+
 def test_presets_are_explicit_and_base_inputs_not_mutated():
     original = deepcopy(matrix.METHODS)
     plan = matrix.make_plan(['sod'], ['trial'], presets={'trial': {'base': 'CRKSPH',

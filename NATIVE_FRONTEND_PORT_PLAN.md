@@ -27,7 +27,7 @@ build, then starts the serial queue automatically. Sources are frozen, every
 Warp launch path is rejected, and media is decoded after each case. Complete
 state checkpoints replace dense particle-only trajectory output in this survey.
 The two maintained harnesses expose explicit recording/backend controls; their
-legacy defaults remain unchanged. The focused harness suite passes 67 tests.
+legacy defaults remain unchanged. The focused harness suite passes 67 tests. Native metadata preparation also passes all 142 supported compressible cells. Preflight found wildcard sampler imports pulling Warp-only reconstruction into native setup; explicit linear-wave/Kidder imports and per-case harness loading repair this without changing calculations. A fresh native subprocess regression passes.
 
 Storage cleanup found an inactive 9 October GIZMO pre-attempt with 830 GiB of
 stdout/stderr. The two logs were retired after saving diagnostic excerpts;

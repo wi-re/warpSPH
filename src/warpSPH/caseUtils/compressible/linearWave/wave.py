@@ -25,7 +25,8 @@ import torch
 from warpSPHCore import *
 
 # This library
-from warpSPH import *
+from warpSPH import (AdaptiveSupportScheme, evaluateOptimalSupport, idealGasEOS,
+                     sampleRegularParticles)
 import torch
 
 __all__ = ['sampleLinearWave', 'plotState']

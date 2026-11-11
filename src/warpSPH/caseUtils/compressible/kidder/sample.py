@@ -12,7 +12,7 @@ commented out.
 
 from .kidder import KidderIsentropicCapsuleAnalyticSolution
 from ....modules.timestep.compressible import computeTimestep
-from warpSPH import *
+from warpSPH import buildDomainDescription, idealGasEOS, sampleRegularParticles
 from warpSPHCore import *
 import torch
 import numpy as np

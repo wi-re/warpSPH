@@ -111,11 +111,11 @@ def worker(root, row, run_id):
         import warp
         torch.manual_seed(plan['seed'])
         np.random.seed(plan['seed'])
-        from warpSPH.cases import importAll
+        from warpSPH.cases import importCase
         from warpSPH.runner import RunConfiguration, getCase, resolvedConfiguration
         from warpSPH.modules.timestep import defaultTimestep
         from evaluate_pesph import arrays, diagnostics, metrics
-        importAll()
+        importCase(row['configuration']['case'])
         device = row['configuration']['simulation']['device']
         cuda = torch.device(device).type == 'cuda'
         if cuda and not torch.cuda.is_available():
@@ -473,15 +473,15 @@ def main(argv=None):
             sys.path.insert(0, str(REPO/'src'))
             from warpSPHBootstrap import bootstrap
             bootstrap(precision=plan['precision'])
-            from warpSPH.cases import importAll
+            from warpSPH.cases import importCase
             from warpSPH.runner import RunConfiguration
-            importAll()
             failed = False
             for row in rows:
                 if row.get('unsupportedReason'):
                     print('UNSUPPORTED '+row['id']+': '+row['unsupportedReason'])
                     continue
                 try:
+                    importCase(row['configuration']['case'])
                     # Use CPU for metadata preparation: this does not sample or step.
                     config = RunConfiguration.fromDict(row['configuration'])
                     config.simulation['device'] = 'cpu'
