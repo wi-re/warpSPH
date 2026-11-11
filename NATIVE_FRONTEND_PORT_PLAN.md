@@ -34,6 +34,17 @@ The export timings measure ordinary application writes, not fsync/durable storag
 latency. Current-source compact initial/final particle fields remain for offline
 analysis; successful full HDF5/private checkpoints are intentionally discarded.
 
+Early full Marrone checks: ACSPH particle-wall and DFSPH analytic headless final
+fields are bit-for-bit equal to the original recorded native runs. ACSPH paired
+time excluding preparation is41.872 s export-on /41.725 s export-off, writing
+0.608 GiB; single-pair noise precludes a precise small-overhead claim. The first
+DFSPH analytic export-off run compiled three native boundary CUDA libraries:
+121.031/86.584 s off/on is a startup confound, not an export advantage. Integrator
+totals64.304/64.177 s and final field bits match. That raw pair is excluded via
+`timing-qualification.json`; analysis controller PID4094031 queues a warm-cache
+repeat after main GPU/CPU reporting completion and writes `SUMMARY.md` plus
+`paired-results-qualified.json`. Frozen numerical sources are not changed.
+
 ## Retained matrix bundle — 11 November 2026
 
 The full native matrix, bounded follow-ups, corrected reports and selected older
