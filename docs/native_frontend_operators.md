@@ -1808,7 +1808,7 @@ Cached FP64 columns track public table identity and mutation versions; inference
 tables are not cached. Global min/max, convergence freezing, peak-support
 coverage, grid-outgrown flags and retry/history policy remain in Python.
 At this historical checkpoint native reverse/JVP requests rejected explicitly.
-The [6 November local derivative closure](../NATIVE_FRONTEND_PORT_PLAN.md#fused-owen-derivative-closure--6-november-2026)
+The [6 November local derivative closure](../../warpSPHDevelopment/core/archives/plan-consolidation-20261111/frontend/NATIVE_FRONTEND_PORT_PLAN.md#fused-owen-derivative-closure--6-november-2026)
 supersedes this restriction for the fused lookup/update/clamp, with native
 first-order row products, Torch shared-input reductions and explicit analytic
 higher-order/legacy batched rules. Support-moment and grad-h omega first-order AD closure now pass too, including

@@ -8,7 +8,7 @@ The fused Owen lookup/update/clamp now passes its local derivative contracts;
 Owen moments also pass their inherited first-order contract and add native JVP.
 Grad-h omega also passes its native first-order VJP/JVP and full Newton-solve
 checks. CRK force/work and other derivative gaps remain required work, visible in
-[the progress tracker](../NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
+[the progress tracker](../../warpSPHDevelopment/core/archives/plan-consolidation-20261111/frontend/NATIVE_FRONTEND_PORT_PLAN.md#progress-tracker).
 
 Implementation checkpoint: **merge candidate for the documented native primal
 routes** on `codex/native-frontend-operators`. This is not a claim that every
