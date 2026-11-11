@@ -66,19 +66,18 @@ def buildBoundaryProvider(regions, device, domain=None, support=None):
     return AnalyticBoundary(scene)
 
 
-def bindBodies(provider, rigidBodies):
+def bindBodies(provider, rigidBodies, dtype=torch.float64):
     """The integrated state of the analytic `RigidBody` objects into the provider's bodies (device tensors; the
     pose enters the kernels as (cos, sin) tensors, never as host floats, so this is capturable). The body
     objects of the provider are the `representation` of the RigidBody."""
-    F64 = torch.float64
     for rb in rigidBodies:
         b = getattr(rb, 'representation', None)
         if b is None:
             continue
-        b.center = rb.centerOfMass.to(F64)
-        angle = torch.as_tensor(rb.orientation).to(F64)
+        b.center = rb.centerOfMass.to(dtype)
+        angle = torch.as_tensor(rb.orientation).to(dtype)
         b.angle, b._cs = angle, (torch.cos(angle), torch.sin(angle))
-        b.linearVelocity = torch.as_tensor(rb.linearVelocity).to(F64)
-        b.angularVelocity = torch.as_tensor(rb.angularVelocity).to(F64)
+        b.linearVelocity = torch.as_tensor(rb.linearVelocity).to(dtype)
+        b.angularVelocity = torch.as_tensor(rb.angularVelocity).to(dtype)
         b.linearAcceleration = torch.zeros_like(b.linearVelocity)
         b.angularAcceleration = torch.zeros_like(angle)

@@ -135,7 +135,7 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
 
 def _evaluateWall(provider, state, config, schemeConfig, gravity):
     from warpSPHBoundaries.scene import WallOutput
-    bindBodies(provider, provider.rigidBodies)
+    bindBodies(provider, provider.rigidBodies, dtype=provider.compute_dtype(state) if hasattr(provider, 'compute_dtype') else F64)
     pinned, mirror = _policies(provider)
     wm = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
     needLap = True                                         # the Laplacian channel serves the free-slip and the mirror form

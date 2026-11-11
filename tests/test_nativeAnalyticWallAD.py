@@ -493,3 +493,24 @@ def test_near_mask_has_logical_storage_and_same_selected_products(monkeypatch):
     torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
     invalid=value.detach().clone();invalid[0]=float('nan')
     assert (invalid*mask)[0].isnan()
+
+
+def test_fp32_body_binding_keeps_live_controls():
+    from types import SimpleNamespace as NS
+    from warpSPH.boundary.provider import bindBodies
+    def evaluate(control):
+        body=NS()
+        rb=NS(representation=body,centerOfMass=control[:2],orientation=control[2],linearVelocity=control[3:5],angularVelocity=control[5])
+        bindBodies(NS(),[rb],dtype=torch.float32)
+        return torch.cat((body.center,torch.stack((body.angle,*body._cs)),body.linearVelocity,body.angularVelocity[None],body.linearAcceleration,body.angularAcceleration[None]))
+    c=torch.tensor([.2,.3,.13,.02,-.03,.01],device=DEVICE,dtype=torch.float32,requires_grad=True)
+    d=c.new_tensor([.02,-.01,.03,.01,.04,-.02])
+    with NoDouble():out=evaluate(c);g=torch.autograd.grad(out.sum(),c)[0]
+    with torch.autograd.forward_ad.dual_level(),NoDouble():
+        primal,tangent=torch.autograd.forward_ad.unpack_dual(evaluate(torch.autograd.forward_ad.make_dual(c,d)))
+    torch.testing.assert_close(primal,out,rtol=0,atol=0)
+    torch.testing.assert_close((g*d).sum(),tangent.sum(),rtol=4e-5,atol=4e-6)
+    # Independent FP64 reference formula for the binding, without invoking it.
+    def oracle(v):return torch.cat((v[:2],torch.stack((v[2],v[2].cos(),v[2].sin())),v[3:5],v[5:6],v.new_zeros(3)))
+    eps=1e-5;difference=(oracle(c.detach().double()+eps*d.double())-oracle(c.detach().double()-eps*d.double()))/(2*eps)
+    torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
