@@ -1,6 +1,6 @@
 # Native frontend port — active plan
 
-## Active: targeted Sedov cost check and headless qualification — 11 November 2026
+## Complete: targeted export-cost and headless endpoint checks — 11 November 2026
 
 **Approved scope reduction:** finish the active pair, then close the broad
 export-cost sweep. Retain one CRKSPH 3D Sedov export-on/off pair as the large-output
@@ -10,13 +10,21 @@ Other broad-sweep slots are cancelled, not failed. The cold analytic DFSPH pair
 stays excluded; its previously queued repeat is cancelled because other matched
 DFSPH pairs suffice. Numerical sources/settings stay frozen and GPU jobs serial.
 
-**Running:** [targeted continuation](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/targeted-followup/README.md),
-controller PID169507; preparation/analysis PID169373. Ten controls: the one MFV
-hydrostatic mate that crossed the boundary, two CRKSPH Sedov3D arms, six sharp/smooth
-KH endpoints and one repaired delta-plus particle-wall sloshing endpoint. The
-boundary mate and Sedov pair have completed; the headless KH checks are running.
-Frozen runtime and warmed boundary cache are reused. Reports and consolidated
-summary are automatic.
+**Complete:** all ten [targeted controls](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/targeted-followup/README.md)
+finished in 35.4 min, with zero Warp launch attempts and unchanged frozen source
+hashes. All report rebuilds pass. The combined [results summary](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/SUMMARY.md)
+contains 28 qualified timing pairs and seven headless endpoints. Controllers are
+closed; no further simulations are queued.
+
+All six sharp/smooth KH cases reach 2.5 s with finite/positive states and no
+velocity alarms. Delta-plus particle-wall sloshing reaches 7 s / 70,000 steps in
+25.21 min, with no guard firing. Its peak speed is 7.36 m/s and density extrema
+are 0.795–1.369 times rest density; pressure and density accuracy still require
+review. Summed integrator time is 7.27 min. The other 17.94 min includes setup,
+hooks, diagnostics and frontend work despite export/rendering being disabled.
+Profiling that remainder is a useful next performance check; it has not started.
+Compact fields, histories and report inputs remain (about 2.19 GiB total study
+payload); checked successful full-state control exports were discarded.
 
 The large-output CRKSPH Sedov3D check writes23.148 GiB and takes129.330 s with
 export versus105.290 s without: **24.041 s /22.8% overhead** in this single pair.
@@ -65,9 +73,9 @@ DFSPH analytic export-off run compiled three native boundary CUDA libraries:
 121.031/86.584 s off/on is a startup confound, not an export advantage. Integrator
 totals64.304/64.177 s and final field bits match. That raw pair remains excluded via
 `timing-qualification.json`. Waiting analysis controller PID4094031 was cancelled
-by the approved scope reduction before any repeat ran. The active targeted
-analysis writes `SUMMARY.md`, `paired-results-qualified.json` and
-`headless-qualification.json`. Frozen numerical sources are not changed.
+by the approved scope reduction before any repeat ran. Completed analysis is in
+`SUMMARY.md`, `paired-results-qualified.json` and `headless-qualification.json`.
+Frozen numerical sources are unchanged.
 
 ## Retained matrix bundle — 11 November 2026
 

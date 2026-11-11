@@ -1,22 +1,27 @@
 # Native frontend port: fresh-session handoff
 
-## Running targeted continuation — 11 November 2026
+## Targeted continuation complete — 11 November 2026
 
-The broad export-cost sweep is closed by user decision at65 slots (55completed,
-10unsupported); its115 remaining original slots are cancelled. Current work is
-[the targeted continuation](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/targeted-followup/README.md),
-GPU controller PID169507 and analysis PID169373. One in-flight MFV mate completes
-first, then one CRKSPH 3D Sedov export-on/off pair, six full sharp/smooth KH cases
-(Monaghan constant AV/CRKSPH/MFV) and repaired delta-plus particle-wall sloshing
-once headlessly. All rendering is off; only Sedov export-on writes full states,
-which are checked/counted then discarded. Compact fields and histories remain.
+Start with the [final results](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-output-cost-subset-r1/SUMMARY.md).
+All ten targeted controls and report rebuilds completed; both controllers are
+closed. There are 28 qualified export-cost pairs and seven headless endpoints.
+CRKSPH 3D Sedov costs 129.33 s with export versus 105.29 s without (+22.8%),
+writing 23.15 GiB. Initial/final fields and 845 accepted steps match exactly.
+Successful full exports were verified and discarded; compact evidence remains.
 
-Use targeted `status.json`/`controller.log`; the parent `SUMMARY.md` and qualified
-JSON tables appear automatically after closure. GPU jobs remain serial. Do not
-restart the broad queue or cancelled warm-cache DFSPH repeat (PID4094031 stopped).
-The known cold analytic DFSPH pair remains excluded. Compressible report metadata
-was corrected in derived copies; original numerical inputs/manifests stay intact.
-The same frozen `6c321bb2` observer/runtime and libraries are used throughout.
+All six sharp/smooth KH cases reach 2.5 s. Delta-plus particle-wall sloshing reaches
+7 s in 25.21 min with no guard firing, but density extrema 0.795–1.369 times rest
+density remain accuracy-review evidence. Integrator timing accounts for 7.27 min;
+profile setup/hooks/diagnostics/frontend before attributing the other 17.94 min.
+No additional simulation or profiling job is queued.
+
+The broad sweep closed at 65 slots (55 completed, 10 unsupported); its 115
+remaining original slots are cancelled. Do not restart that queue or the cancelled
+warm-cache DFSPH repeat. The cold analytic DFSPH pair remains excluded. Corrected
+compressible report manifests are derived copies; original inputs remain intact.
+The frozen `6c321bb2` runtime, native libraries and numerical settings are unchanged;
+all ten controls record zero Warp launch attempts. Retained evidence is about
+2.19 GiB, separate from the untouched original 424 GiB bundle.
 
 ## Retained evidence — 11 November 2026
 
