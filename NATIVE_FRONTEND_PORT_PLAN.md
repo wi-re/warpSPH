@@ -1,5 +1,15 @@
 # Native frontend port — active plan
 
+## Retained matrix bundle — 11 November 2026
+
+The full native matrix, bounded follow-ups, corrected reports and selected older
+Warp controls are collected in the [retained bundle](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-matrix-and-followups/README.md).
+Its run index links results, videos, complete states and source records. All six
+original campaign/report folders are preserved; their `.tmp` paths are compatibility
+symlinks. File hashes and copied-reference comparisons are recorded in the bundle.
+`CLEANUP.md` identifies retained data and exact duplicate older controls; it does
+not authorize deleting whole older campaigns. No unrelated run or oracle was removed.
+
 ## Matrix follow-up — 11 November 2026 (bounded investigation complete)
 
 Original campaign is closed: fluid77 completed/80 runnable; compressible122

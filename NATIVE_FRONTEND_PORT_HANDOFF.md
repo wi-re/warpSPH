@@ -1,5 +1,14 @@
 # Native frontend port: fresh-session handoff
 
+## Retained evidence — 11 November 2026
+
+Start with the [matrix bundle](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-matrix-and-followups/README.md).
+It collects all six campaign/report folders, selected prior Warp controls,
+videos, complete states and frozen sources. Original `.tmp` campaign paths now
+resolve through compatibility symlinks. Read the bundle's `CLEANUP.md` before
+freeing older output; selected controls are copied, not whole historical campaigns.
+All campaign controllers remain closed. No numerical settings or results changed.
+
 ## Follow-up complete — 11 November 2026
 
 The overnight controller is closed. Read NATIVE_FRONTEND_PORT_PLAN.md's top
