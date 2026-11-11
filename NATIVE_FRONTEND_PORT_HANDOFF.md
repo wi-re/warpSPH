@@ -1,5 +1,32 @@
 # Native frontend port: fresh-session handoff
 
+## Coordinated source checkpoint — 11 November 2026
+
+All eight checkouts were clean and their implementation changes already
+committed when inspected. The revisions below pin the implementation baseline
+before the subsequent plan-only checkpoint commits; use those exact revisions
+for reproduction rather than moving branch names.
+
+| Repository | Checkout | Branch | Implementation revision |
+|---|---|---|---|
+| Frontend | `/home/lu26029/dev/warpSPH` | `codex/native-matrix-overnight` | `c31c7259e16447e1c9dc5723660d0612d61ab710` |
+| Core main | `/home/lu26029/dev/warpSPHCore` | `main` | `02dfc282c48dd460b4257c6a082a1eaeb49e4b39` |
+| Boundaries | `/home/lu26029/dev/curvatureBoundaries` | `codex/native-cpp-cuda` | `59e16bfbe1765de2a49d8138ff038b1874cf09f3` |
+| Integrators | `/home/lu26029/dev/warpSPHIntegrators` | `main` | `33df9b9418fdf2a9baf50ff4203d32f60bd971a1` |
+| Plotting | `/home/lu26029/dev/warpSPHPlotting` | `main` | `05caeb3312051b38b3de08e13c3b4160aa8f6b68` |
+| Remote/viewer | `/home/lu26029/dev/warpSPHRemote` | `codex/viewer-recording-jobs` | `531547ed611517ab83644ade26f489ea1735846e` |
+| Native research | `/home/lu26029/dev/warpSPHDevelopment/core/research/native-backend` | `codex/native-inverse-validation-20261110` | `30b23ebebfc1a5e764f81872e166d39adede0f0e` |
+| Separate Core precision worktree | `/home/lu26029/.codex/worktrees/stable-periodic-distance/warpSPHCore` | `codex/stable-periodic-distance` | `c2b8aafb737801a469e326174db8234bac002efe` |
+
+The Core precision worktree is a separate committed line; this checkpoint does
+not merge it into Core main. No push, release, integration merge or new GPU run
+was performed. Existing frozen runtimes and retained matrix/reporting evidence
+remain authoritative for their original comparisons.
+
+Next: [fast analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.md#next-phase-fast-analytic-boundaries-across-schemes-and-ad--11-november-2026).
+Primal consumers, missing scheme coupling and complete derivatives are separate
+qualification requirements. Existing numerical limitations remain recorded below.
+
 ## Shared reporting polish qualified — 11 November 2026
 
 Use implementation `4fe21526` and the [qualification report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-reporting-polish-r1/SUMMARY.md).

@@ -1,5 +1,60 @@
 # Native frontend port — active plan
 
+## Next phase: fast analytic boundaries across schemes and AD — 11 November 2026
+
+User decision: commit the current multi-repository state, then integrate the
+current fast analytic geometry into complete simulations, extend missing scheme
+support (including ACSPH), and build AD for the same execution path. Assess
+compressible solid walls, including bow shocks. This section supersedes earlier
+blanket deferrals of analytic ACSPH/frontend AD; it does not qualify them.
+The [checkpoint](NATIVE_FRONTEND_PORT_HANDOFF.md#coordinated-source-checkpoint--11-november-2026)
+records committed source revisions. All inspected checkouts were clean.
+No new simulation, numerical change or merge is part of this checkpoint.
+
+### Starting support and gaps
+
+| Consumer | Current evidence | Work next |
+|---|---|---|
+| Boundary geometry library | Modern solid/polygon/round primals and selected local VJPs are qualified in the boundary native plan. Legacy raw-FP32 disk/box tables retain explicit accuracy restrictions. | Select the fast modern implementation for the outputs actually consumed; measure complete stage cost. Standalone geometry support does not imply scheme support. |
+| delta-SPH | Admitted by `runner.ANALYTIC_WALL_SCHEMES`; existing analytic stage terms and native provider qualification. | Connect/audit current fast provider; preserve pressure, viscosity, shifting, contact and body-load behavior. |
+| IISPH / DFSPH / predictor / shift variants | Admitted by the runner; retain its experimental static, fixed-support qualification limits. | Cover moments and pressure operators as well as final forces, graph/rebuild/restart behavior. |
+| ACSPH | Not admitted by the runner for analytic walls; current qualified runs use particle walls. | Derive the wall contributions from the existing method/reference: pseudo-time pressure/velocity stages, moments, surface/cone tests, transport and shift. Keep particle-wall controls. |
+| Compressible SPH, CRKSPH, MFM/MFV and other schemes | Not admitted by the runner for analytic walls. Existing compressible particle-wall controls are tracked separately. | Inventory each actual scheme and its wall closure. Integrals alone do not supply EOS-consistent density, momentum and energy/flux boundary conditions. |
+| End-to-end analytic-wall AD | Selected local boundary derivatives exist; inverse-validation I8 reports native aggregate rejection of live pose in reverse/JVP. | Carry live particle/query, support and body pose/geometry inputs through the selected aggregate and scheme; qualify both VJP and JVP. Do not detach controls to make a run pass. |
+
+### Work order and acceptance
+
+1. **Integrate the fast primal provider with existing consumers.** Audit consumed
+   channels and geometry dispatch, then compare against the current provider at
+   identical states/settings. Preserve stage timing and wall closures. Check
+   changed-query/body replay, rebuild and complete restart. Profile geometry,
+   search, contraction, scheme solve and reporting separately; use the new shared
+   reporting baseline. Keep unsupported legacy precision routes explicit.
+2. **Complete each changed operator's AD before performance tuning.** Add its
+   reverse and forward actions through geometry, pose, support and fluid fields;
+   check independent directional differences, transpose identities and short real
+   trajectories on CPU/CUDA FP32/FP64. Distinguish fixed-topology derivatives from
+   contact/search branch changes. Qualify replay/checkpoint behavior and installed
+   native execution without Warp. Local VJPs alone do not complete this phase.
+3. **Extend scheme support one scheme at a time, starting with ACSPH.** Establish
+   paper/reference wall formulas before implementation; qualify primal and AD
+   together. Hydrostatic and closed-domain controls precede wedge/dam-break and
+   sloshing. Include full FP64 controls in numerical comparisons. Preserve the
+   current source-matched particle-wall baseline and its unresolved accuracy notes.
+4. **Assess and integrate compressible walls.** Follow
+   [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md): uniform closed gas,
+   planar shock reflection and piston work first, then curved-wall bow shock.
+   Verify each scheme's support/moment, EOS, pressure/flux and energy treatment
+   against its paper and applicable reference code. Measure penetration, normal
+   momentum, positivity, energy/work, shock location and convergence as well as
+   cost. The documented curved-wall stagnation failure is a comparison target,
+   not permission to invent a stabilizing force or filter.
+
+Retain research code and evidence externally with pinned sources. Use serial GPU
+jobs, progress, watchdogs and VisPy/viewer output for substantial trajectories;
+separate exclusive timing windows from correctness checks. No new model defaults
+or tolerance changes are approved merely by this integration plan.
+
 ## Complete: shared reporting polish — 11 November 2026
 
 Implementation `4fe21526`; [qualification report](../warpSPHDevelopment/core/experiments/native-fluid-compressible-matrix/2026-11-11-reporting-polish-r1/SUMMARY.md).

@@ -1,5 +1,25 @@
 # Compressible solid-wall support (Monaghan, CompSPH, CRKSPH)
 
+## Next phase: modern analytic walls — 11 November 2026
+
+User requests evaluating the fast analytic-boundary path across compressible
+schemes, including bow shocks, with AD through the selected simulation path.
+The shared work order is in [NATIVE_FRONTEND_PORT_PLAN.md](NATIVE_FRONTEND_PORT_PLAN.md#next-phase-fast-analytic-boundaries-across-schemes-and-ad--11-november-2026).
+The runner currently rejects analytic-wall representations for compressible
+schemes; existing particle-wall support is not analytic-wall qualification.
+
+Start with current-source scheme/support inventory and published/reference wall
+formulas, then uniform closed gas, planar shock reflection and piston energy/work
+controls. Curved bow shocks follow those controls, explicitly comparing the
+stagnation-point failure recorded below. Treat support/moment completion,
+pressure/flux, EOS and energy consistency as scheme-specific work. Reuse current
+fast geometry; do not assume incompressible pressure closures apply to shocks.
+Carry primal, reverse and forward validation per changed operator. No new wall
+force, filter or numerical default is selected in this checkpoint.
+
+Historical sections below describe the earlier particle-wall development; their
+initial lack-of-support statements are dated, not the current capability map.
+
 > Index and status: [PLANS.md](PLANS.md) (row "COMPRESSIBLE_WALLS_PLAN.md").
 
 ## Goal

@@ -1,5 +1,17 @@
 # Native inverse-simulation validation — 10 November 2026
 
+## Analytic-wall AD follow-up — 11 November 2026
+
+User requests complete AD through the fast analytic-boundary simulation path.
+Follow the integration order in
+[NATIVE_FRONTEND_PORT_PLAN.md](NATIVE_FRONTEND_PORT_PLAN.md#next-phase-fast-analytic-boundaries-across-schemes-and-ad--11-november-2026).
+I8's live-pose aggregate rejection is a concrete implementation target: qualify
+query/support and geometry/pose VJP and JVP through actual wall-coupled steps,
+with independent differences and checkpoint/replay controls. Existing local
+operator derivatives do not establish this capability. The previous I7/I8
+physical optimization limits and I9 long-horizon sensitivity limits remain;
+this authorization does not qualify those objectives or start an optimizer.
+
 Separate practical follow-up to the qualified native AD port and timing audit.
 Originally developed in the isolated paired codex/native-meshless-solve-ad worktrees; after the authorized local merge, continue in the main checkouts.
 Frontend baseline 36b524dd, Core 0ad1b0b, boundaries 5ac7bf1. Preserve Focus,
