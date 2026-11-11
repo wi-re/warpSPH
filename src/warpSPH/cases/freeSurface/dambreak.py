@@ -624,8 +624,10 @@ def _diagnosticsDevice(ctx: RunContext, state) -> Dict[str, torch.Tensor]:
     hashMap = _probeHashMap(ctx, state)
     if hashMap is not None:
         setup = _probeSetup(ctx, state)
+        pressure = _pressureProbeQuantity(ctx, particles)
         for key, pts in setup.queries.items():
-            dev['probe.' + key] = _mlsPressureDevice(setup, particles, pts, hashMap)
+            dev['probe.' + key] = _mlsPressureDevice(setup, particles, pts, hashMap,
+                                                     quantity=pressure)
     return dev
 
 
@@ -784,7 +786,15 @@ def _probeHashMap(ctx: RunContext, state):
     return getattr(adjacency, 'hashMap', None)
 
 
-def _mlsPressureDevice(setup, particles, pts, hashMap=None) -> torch.Tensor:
+def _pressureProbeQuantity(ctx, particles):
+    """Observe projection pressure without changing any solver warm start."""
+    if isIncompressibleScheme(ctx.scheme):
+        from ...caseUtils.projection import physicalProjectionPressure
+        return physicalProjectionPressure(particles, ctx.schemeConfig)
+    return particles.pressures
+
+
+def _mlsPressureDevice(setup, particles, pts, hashMap=None, *, quantity=None) -> torch.Tensor:
     """(M,2) query points -> (4, M) device tensor [P, nNeighbours,
     wellConditioned, Shepard]: the first-order MLS fluid-pressure fit with the
     density2025.py / wallPressure.py fallback ladder: the MLS fit where
@@ -806,7 +816,7 @@ def _mlsPressureDevice(setup, particles, pts, hashMap=None) -> torch.Tensor:
     built for the call, exactly as the probes always did."""
     v, _g, nn, A_g, b, wc = interpolateLiuLiu(
         pts, referenceParticles=particles,
-        referenceQuantities=particles.pressures,
+        referenceQuantities=particles.pressures if quantity is None else quantity,
         config=setup.probeConfig, neighbor_threshold=4,
         direction=OperationDirection.FluidToFluid, supportScale=setup.supportScale,
         adjacency=hashMap, syncFree=hashMap is not None)
@@ -834,7 +844,8 @@ def _pressureProbes(ctx: RunContext, state, mls: Optional[Dict[str, torch.Tensor
     def _mlsPressure(key):
         host = mls.get(key) if mls else None
         if host is None:
-            host = _mlsPressureDevice(setup, particles, setup.queries[key]).cpu()
+            host = _mlsPressureDevice(setup, particles, setup.queries[key],
+                                      quantity=_pressureProbeQuantity(ctx, particles)).cpu()
         host = host.to(setup.dtype)
         return host[0], host[1].to(torch.int32), host[2] > 0.5, host[3]
 

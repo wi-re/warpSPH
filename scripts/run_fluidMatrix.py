@@ -65,6 +65,19 @@ def numeric_series(rows):
             for k in keys if all(r.get(k) is None or isinstance(r[k],(int,float,bool,np.number)) for r in rows)}
 
 
+def output_options(row, *, incompressible):
+    """Explicit observation controls; historical recorded runs keep their defaults."""
+    policy = row.get('output_policy', {})
+    values = {key: policy.get(key, default) for key, default in
+              (('plot', True), ('video', True), ('store', True),
+               ('cudaGraph', not incompressible))}
+    if any(type(value) is not bool for value in values.values()):
+        raise ValueError('Matrix plot/video/store/cudaGraph controls must be boolean')
+    if values['video'] and not values['plot']:
+        raise ValueError('Matrix video requires plotting')
+    return values
+
+
 def make_plan(schemes=SCHEMES):
     rows = []
     # Periodic decay controls and the extra bounded-vortex wall check.
@@ -304,8 +317,11 @@ def worker(root, row):
     ctx_box, initial, last = [], {}, [0.0]
     diagnostic_time = [0.0]
     end = row['spec']['tLimit']
-    publisher = SimulationPublisher('Fluid matrix | ' + row['id'], measurements=True,
-                                    export_every_steps=100, autostart=False)
+    output_policy = dict(row.get('output_policy', {}))
+    publisher = SimulationPublisher('Fluid matrix | ' + row['id'],
+                                    measurements=output_policy.get('measurements', True),
+                                    export_every_steps=output_policy.get('viewerExportEverySteps', 100),
+                                    autostart=False)
     write_json(out / 'daemon.json', dict(id=publisher.id))
     stream = (out / 'diagnostics.jsonl').open('w', buffering=1)
 
@@ -501,7 +517,6 @@ def worker(root, row):
         case=replace(case,setupPlot=setup_plot,updatePlot=update_plot)
     case = publisher.bind_case(case)
     interval = 20 if ac_variant else 50 if inc else 200
-    output_policy = dict(row.get('output_policy', {}))
     interval = output_policy.get('plotInterval', interval)
     params = dict(row['params'])
     spec = dict(row['spec'])
@@ -519,11 +534,12 @@ def worker(root, row):
     signal.signal(signal.SIGTERM, terminate)
     try:
         result = run(case, scheme=row.get('solver', row['scheme']), params=params, **spec,
-                     plot=True, video=True, plotBackend='vispy', show=False,
+                     **output_options(row, incompressible=inc),
+                     plotBackend='vispy', show=False,
                      progress=True, quiet=True, exportRoot=str(out / 'recording'),
-                     store=True, storeMode=output_policy.get('storeMode', 'trajectory'),
+                     storeMode=output_policy.get('storeMode', 'trajectory'),
                      storeInterval=output_policy.get('storeInterval', 50), exportInterval=end / 150,
-                     plotInterval=interval, cudaGraph=not inc,
+                     plotInterval=interval,
                      velocityAlarmPlotInterval=1, velocityScale=scale,
                      velocityAlarmFactor=20.0, velocityAlarmStopRatio=20.0,
                      stallProgress=1e-3, stallDtSteps=100)
@@ -565,6 +581,7 @@ def worker(root, row):
                     velocity_alarms=result.velocityAlarms, video_path=result.videoPath,
                     export_path=result.ctx.exportPath, daemon_run_id=publisher.id,
                     graph_replays=getattr(graph, 'replays', None),
+                    output_policy=output_policy,
                     gpu=torch.cuda.get_device_name(), elapsed_seconds=time.time() - started)
         data.update(peak_torch_allocated_bytes=torch.cuda.max_memory_allocated(),
                     peak_torch_reserved_bytes=torch.cuda.max_memory_reserved())
@@ -594,7 +611,7 @@ def worker(root, row):
         raise
     finally:
         stream.close()
-        if analysis_script.exists():
+        if analysis_script.exists() and output_policy.get('reportEachRun', True):
             subprocess.run([sys.executable, str(analysis_script), '--root', str(root)], check=False)
 
 

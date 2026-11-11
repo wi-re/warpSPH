@@ -279,6 +279,8 @@ def initialize(ctx, system, row, out):
 
 
 def checkpoint(ctx, system, step, row, out):
+    if not row.get('output_policy', {}).get('completeCheckpoints', True):
+        return
     import torch
     from acsph_reference.diagnostic_state import map_tensors
     sc=ctx.schemeConfig

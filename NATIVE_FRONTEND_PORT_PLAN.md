@@ -1,5 +1,16 @@
 # Native frontend port — active plan
 
+## Active: pressure observer repair and output-cost controls — 11 November 2026
+
+User requests correcting Marrone's physical-pressure observation and a headless
+rerun retaining only inputs/provenance and derived-data inputs. The narrowed
+selection is fluid delta-plus/DFSPH/ACSPH and compressible CRKSPH/MFV/Monaghan
+with constant AV, across their existing matrix cases. Use fresh paired export-on
+and export-off controls on the same frozen sources/settings, without rendering.
+Preserve original recorded evidence; do not change pressure solves or presets.
+Only new disposable export-control states may be discarded after their derived
+data and write-volume receipts are verified; retain necessary scalar traces.
+
 ## Retained matrix bundle — 11 November 2026
 
 The full native matrix, bounded follow-ups, corrected reports and selected older

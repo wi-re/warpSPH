@@ -284,3 +284,25 @@ def test_native_comparison_requires_complete_explicit_cohort_and_preserves_stop(
     (prepared/'manifest.json').write_text(json.dumps(plan))
     with pytest.raises(ValueError, match='four-method'):
         compose(base, prepared, native_only=True)
+
+
+def test_output_controls_allow_headless_export_comparison_without_execution_change():
+    assert harness.output_options({}, incompressible=False) == dict(
+        plot=True, video=True, store=True, cudaGraph=True)
+    controls = dict(plot=False, video=False, cudaGraph=False)
+    for store in (False, True):
+        options = harness.output_options({'output_policy': dict(controls, store=store)},
+                                         incompressible=False)
+        assert options == dict(controls, store=store)
+    with pytest.raises(ValueError, match='requires plotting'):
+        harness.output_options({'output_policy': dict(plot=False)}, incompressible=True)
+    with pytest.raises(ValueError, match='boolean'):
+        harness.output_options({'output_policy': dict(store='false')}, incompressible=True)
+
+
+def test_no_export_policy_skips_complete_acsph_checkpoint_before_reading_state(tmp_path):
+    import sys
+    sys.path.insert(0, str(path.parent))
+    from acsph_reference.fluid_matrix import checkpoint
+    checkpoint(None, None, 0, {'output_policy': {'completeCheckpoints': False}}, tmp_path)
+    assert not list(tmp_path.iterdir())
