@@ -29,6 +29,18 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = REPO / '.tmp/fluid-matrix'
 
 
+def select_execution_backend(row):
+    """Select the complete declared stack before importing runtime modules."""
+    backend = row.get('execution_backend')
+    if backend is None:
+        return
+    if backend not in ('warp', 'native'):
+        raise ValueError('Unknown matrix execution backend')
+    for name in ('WARPSPHCORE_BACKEND', 'WARPSPHCORE_OPERATORS',
+                 'WARPSPH_FRONTEND_OPERATORS', 'WARPSPHBOUNDARIES_BACKEND'):
+        os.environ[name] = backend
+
+
 def snapEndpoint(state, end):
     """Snap only a rounding-sized endpoint remainder; never advance physics."""
     if abs(end - float(state.t)) <= 1e-10 * max(1.0, end):
@@ -250,6 +262,7 @@ def viscosity_metadata(scheme):
 
 def worker(root, row):
     inc = row.get('solver', row['scheme']) in (*PROJECTION, 'dfsph')
+    select_execution_backend(row)
     from warpSPHBootstrap import bootstrap
     bootstrap(precision=row['precision'])
     import numpy as np
@@ -273,6 +286,7 @@ def worker(root, row):
     write_json(out / 'environment.json', {k: os.environ.get(k) for k in
                ('WARPSPH_COMPILE_WALLS', 'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS',
                 'WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS',
+                'WARPSPHBOUNDARIES_BACKEND',
                 'WARPSPHCORE_NATIVE_BUILD','WARPSPHCORE_NATIVE_LOAD','WARPSPH_FRONTEND_NATIVE_LOAD')})
     case = getCase(row['case'])
     if row.get('initialization'):

@@ -104,6 +104,8 @@ def worker(root, row, run_id):
     history_file = (directory/'history.jsonl').open('w', buffering=1)
     try:
         sys.path.insert(0, str(REPO/'src'))
+        from run_fluidMatrix import select_execution_backend
+        select_execution_backend(row)
         from warpSPHBootstrap import bootstrap
         bootstrap(precision=precision)
         import numpy as np
@@ -133,6 +135,7 @@ def worker(root, row, run_id):
             repositories={name: dict(path=str(path), **git_info(path)) for name, path in roots.items()},
             sourceSHA256=digest(before), inputSHA256=row['inputSHA256'],
             executionBackend=row.get('execution_backend'),
+            boundaryBackend=os.environ.get('WARPSPHBOUNDARIES_BACKEND', 'warp'),
             timingScope=plan['protocol']['timing'])
         write_json(directory/'provenance.json', provenance)
         configuration = RunConfiguration.fromDict(row['configuration'])

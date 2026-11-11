@@ -1,5 +1,21 @@
 # Native frontend port: fresh-session handoff
 
+## Active overnight survey — 11 November 2026
+
+The user authorized immediate serial launch on the merged native stack. Current
+campaign: `/home/lu26029/dev/warpSPH/.tmp/native-full-matrix-overnight-2026-11-11-r2/`.
+Read its `status.json`, `completed.json`, README and frozen manifest first.
+It has 255 declared cells, 222 runnable, with ten active hours and one hour per
+cell. Preserve failures and pending cells; do not tune or retry them silently.
+R1 setup attempts remain intact. The independent boundary selector is now
+explicitly native; CUDA hydrostatic prefix and 68 harness tests pass. Numerical
+settings and C++ binaries are unchanged. Full resolutions/endpoints retained.
+The obsolete FP64 PID 979363 is closed by user request; start any future FP64
+reference fresh. Storage cleanup recovered 830 GiB from two abandoned logs.
+Frontend branch: `codex/native-matrix-overnight`; other local mains unchanged.
+This section supersedes historical checkout/next-action instructions below.
+
+
 **New user priority — 9 November:** ACSPH local work is integrated on main at
 `d702dd35`. Native primal implementation `b2513c04` covers its retained execution controls;
 both backends reach the seven fluid-row endpoints. The user rejects the native

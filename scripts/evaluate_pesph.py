@@ -227,7 +227,12 @@ class Recording:
                 finite = allY[np.isfinite(allY)]
                 lo, hi = finite.min(), finite.max()
                 pad = max((hi-lo)*.08, abs(hi)*1e-5, 1e-9)
-                v.camera.set_range(x=(x.min(), x.max()), y=(lo-pad, hi+pad), margin=0)
+                # set_range(margin=0) adds a 0.1 fallback margin in VisPy;
+                # that hides small-amplitude waves. Set the exact profile rect.
+                v.camera.aspect = None
+                v.camera.rect = (float(x.min()), float(lo-pad),
+                                 float(x.max()-x.min()), float(hi-lo+2*pad))
+                self.headers[i].text = f"{('Mass density', 'Pressure', 'Velocity')[i]} [{lo:.7g}, {hi:.7g}]"
         else:
             pos = display_positions(a, ctx.config.domain)[:, :2]
             phase = a['phase']

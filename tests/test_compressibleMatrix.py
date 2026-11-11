@@ -50,10 +50,14 @@ def test_native_linear_wave_and_kidder_import_without_warp_reconstruction():
     environment = os.environ | dict(WARPSPHCORE_BACKEND='native',
         WARPSPHCORE_OPERATORS='native', WARPSPH_FRONTEND_OPERATORS='native',
         CUDA_VISIBLE_DEVICES='')
+    environment.pop('WARPSPHBOUNDARIES_BACKEND', None)
     code = '''
 import sys
+from scripts.run_fluidMatrix import select_execution_backend
+select_execution_backend({'execution_backend': 'native'})
 from warpSPHBootstrap import bootstrap
 bootstrap(initWarp=False)
+from warpSPHBoundaries.scene import AnalyticBoundary, Scene
 from warpSPH.cases import importCase
 for case in ('linearWave', 'kidder'):
     importCase(case)

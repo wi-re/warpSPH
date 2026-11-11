@@ -1,6 +1,6 @@
 # Native frontend port — active plan
 
-## Overnight native primal matrix — 10 November 2026 (queue prepared)
+## Overnight native primal matrix — 11 November 2026 (launching corrected r2)
 
 User requests the full fluid and compressible matrices on the merged native
 backend, for accuracy and observed compute cost without GPU contention. Use
@@ -20,20 +20,30 @@ claim universal usability from the native AD integration tests.
 
 The declared queue has 255 cells: 80 runnable fluid and 142 runnable compressible
 cases, with 33 unsupported cells retained. Full endpoints remain unchanged.
-Run root: `.tmp/native-full-matrix-overnight-2026-11-10-r1/`. A ten-hour active
-budget and one-hour per-cell ceiling prevent an unbounded overnight run;
-remaining cells stay pending. The controller waits for the source-matched CUDA
-build, then starts the serial queue automatically. Sources are frozen, every
-Warp launch path is rejected, and media is decoded after each case. Complete
-state checkpoints replace dense particle-only trajectory output in this survey.
-The two maintained harnesses expose explicit recording/backend controls; their
-legacy defaults remain unchanged. The focused harness suite passes 67 original tests plus the new native import regression. All 80 supported fluid cells validate via their direct CaseSpec runner path. Native metadata preparation also passes all 142 supported compressible cells. Preflight found wildcard sampler imports pulling Warp-only reconstruction into native setup; explicit linear-wave/Kidder imports and per-case harness loading repair this without changing calculations. A fresh native subprocess regression passes.
+Run root: `.tmp/native-full-matrix-overnight-2026-11-11-r2/`. A ten-hour active
+budget and one-hour per-cell ceiling bound the overnight run; remaining cells
+stay pending. The source-matched CUDA build is complete. Sources are frozen,
+every Warp launch path is rejected, and videos are decoded after each case.
+Complete state checkpoints replace dense particle-only trajectory output.
 
-Recording readiness uses the existing VisPy profile/scatter recorder explicitly,
-including the exact final state before video encoding. The isolated native CPU
-three-step pipeline fixture passes with viewer registration, decoded video, a
-complete final checkpoint and zero Warp launch attempts. It is not an endpoint
-accuracy result. The full merged native CUDA build is now complete.
+All 68 focused harness tests pass. All 80 supported fluid configurations validate
+through their direct CaseSpec runner; all 142 supported compressible
+configurations prepare. Explicit sampler imports repair native setup without
+changing calculations. The separate CPU three-step recording fixture passes
+with viewer registration, complete final checkpoint and zero Warp launches.
+
+The initial r1 attempt completed ten full linear-wave controls and the full
+particle-wall deltaSPH hydrostatic case (t=4). Eight projection hydrostatic
+slots failed during setup, before advancing, because the independent boundary
+backend selector was omitted. The maintained launchers now select the entire
+native stack before imports. A full-resolution, three-step CUDA hydrostatic
+preflight passes with native boundaries and zero Warp launches. These short
+fixtures verify the pipeline, not endpoint accuracy. R1 evidence is retained;
+r2 starts every cell fresh with unchanged numerical settings and CUDA binaries.
+
+Profile videos use independent axis scales and exact bounds: VisPy's
+zero-margin fallback previously hid small-amplitude waves. Recording includes
+the exact final state before encoding. Neither repair changes physics.
 
 Storage cleanup found an inactive 9 October GIZMO pre-attempt with 830 GiB of
 stdout/stderr. The two logs were retired after saving diagnostic excerpts;
