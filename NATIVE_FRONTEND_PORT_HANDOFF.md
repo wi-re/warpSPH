@@ -1,5 +1,36 @@
 # Native frontend port: fresh-session handoff
 
+## Start from common local mains — 11 November 2026
+
+Use the canonical checkouts below on **main**, then create new work branches
+from those local mains for the analytic-boundary phase. No fetch or old worktree
+merge is needed to recover the committed active work covered by this audit.
+
+| Repository | Canonical checkout | Baseline |
+|---|---|---|
+| Frontend | `/home/lu26029/dev/warpSPH` | This documentation checkpoint; implementation `af2b91d1` |
+| Core | `/home/lu26029/dev/warpSPHCore` | `02dfc282c48dd460b4257c6a082a1eaeb49e4b39` |
+| Boundaries | `/home/lu26029/dev/curvatureBoundaries` | `b87cd8ea6a7e462de900811b5c3fa8ca76727a3f` |
+| Integrators | `/home/lu26029/dev/warpSPHIntegrators` | `33df9b9418fdf2a9baf50ff4203d32f60bd971a1` |
+| Plotting | `/home/lu26029/dev/warpSPHPlotting` | `05caeb3312051b38b3de08e13c3b4160aa8f6b68` |
+| Remote | `/home/lu26029/dev/warpSPHRemote` | `531547ed611517ab83644ade26f489ea1735846e` |
+
+**Correction:** Core precision checkpoint `c2b8aaf` is already an ancestor of
+Core main. Its separate old worktree is not an outstanding integration dependency.
+All checked-out active codex branch tips are contained in the audited current
+integration lines. Frontend, boundaries and Remote mains were fast-forwarded;
+no conflict resolution or numerical source modification was required.
+
+Focused checks pass: 227 passed / one CUDA-only skip; Core layout guard passes.
+[Evidence](../warpSPHDevelopment/core/experiments/common-integration-baseline/2026-11-11-r1/README.md)
+includes the initial missing-Ninja setup failures and successful reruns. No GPU
+campaign was launched. Historical dirty worktrees, notebooks and parked branches
+remain intact. Do not import their stale reports or experimental code wholesale.
+
+Next implement the [analytic-boundary integration and AD phase](NATIVE_FRONTEND_PORT_PLAN.md).
+The source inventory below is historical; the main-checkout instructions above
+supersede its branch selections.
+
 ## Coordinated source checkpoint — 11 November 2026
 
 All eight checkouts were clean and their implementation changes already

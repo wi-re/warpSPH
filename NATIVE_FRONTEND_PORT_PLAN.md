@@ -1,5 +1,29 @@
 # Native frontend port — active plan
 
+## Common local-main baseline — 11 November 2026
+
+User requests consolidating current work before branching for analytic-boundary
+integration. All checked-out active codex branch tips are already ancestors of
+the current integration checkpoints. **Core main `02dfc28` already contains the
+precision work `c2b8aaf`.** Earlier handoff wording overstated its separation.
+Frontend main is fast-forwarded to this checkpoint (implementation `af2b91d1`),
+boundaries main to `b87cd8e`, and Remote main to `531547e`. Integrators and
+Plotting are already on current main. New feature work should branch from these
+local mains, using the canonical `/home/lu26029/dev/` checkouts.
+
+Focused checks: **227 passed, one CUDA-only skip**: frontend 158/1, Core periodic
+2, boundary native Scene/import/disk guard 3, Remote Python 60 and TypeScript 4.
+Core periodic checks include FP32/FP64; fresh CPU native build succeeds. Initial
+native setup lacked Ninja on PATH; reruns pass with the installed tool available.
+Core layout guard and documentation whitespace checks pass. This is consolidation
+of existing qualified sources, not a new GPU or full-matrix qualification.
+[Audit and logs](../warpSPHDevelopment/core/experiments/common-integration-baseline/2026-11-11-r1/README.md).
+
+Historical dirty worktrees remain intact: native-frontend test/report leftovers,
+PESPH exploratory output/scripts and unrelated notebooks are not imported. Parked
+experimental branches remain parked. No worktree removal or push. Continue the
+analytic-boundary plan below from the common local-main baseline.
+
 ## Next phase: fast analytic boundaries across schemes and AD — 11 November 2026
 
 User decision: commit the current multi-repository state, then integrate the
