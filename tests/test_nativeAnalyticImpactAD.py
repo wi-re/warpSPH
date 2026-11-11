@@ -30,7 +30,7 @@ def controls():
     return torch.tensor([0.,0.,.013,0.,0.,0.,.03,.02,.1],device=DEVICE,dtype=DTYPE)
 
 
-def initialize_impact(ctx,system,control,dynamic):
+def initialize_impact(ctx,system,control,dynamic,boxes=False,source=None):
     """Change physical inputs only; keep production closures/stages unchanged."""
     from warpSPHBoundaries.scene.scene import BoxRep,SurfaceRep
     cfg=ctx.schemeConfig
@@ -45,21 +45,37 @@ def initialize_impact(ctx,system,control,dynamic):
     body.linearVelocity=body.linearVelocity+control[6:8]
     body.angularVelocity=body.angularVelocity+control[8]
     rep=body.representation.reps[0]
-    surface=rep.surface() if isinstance(rep,BoxRep) else rep
-    pattern=torch.sin(torch.arange(len(surface.vertices),device=DEVICE,dtype=surface.vertices.dtype)+.47)
-    vertices=surface.vertices+control[5]*pattern[:,None]*surface.vertices.new_tensor([.2,.3])
-    body.representation.reps=[SurfaceRep(vertices,surface.edges,background=surface.background,conditioned=False)]
+    if boxes:
+        assert isinstance(rep,BoxRep)
+        rep.lo=rep.lo+control[5]*rep.lo.new_tensor([.2,-.1])
+        rep.hi=rep.hi+control[5]*rep.hi.new_tensor([.1,.3])
+    else:
+        surface=rep.surface() if isinstance(rep,BoxRep) else rep
+        pattern=torch.sin(torch.arange(len(surface.vertices),device=DEVICE,dtype=surface.vertices.dtype)+.47)
+        vertices=surface.vertices+control[5]*pattern[:,None]*surface.vertices.new_tensor([.2,.3])
+        body.representation.reps=[SurfaceRep(vertices,surface.edges,background=surface.background,conditioned=False)]
     state=system.state
     pattern=torch.sin(torch.arange(len(state.positions),device=DEVICE,dtype=DTYPE)+.31)
     bottom=state.positions[:,1]<state.positions[:,1].min()+.2*ctx.config.dx
-    state.positions=state.positions+bottom[:,None]*state.positions.new_tensor([0.,-.4*ctx.config.dx])+control[3]*pattern[:,None]*state.positions.new_tensor([.3,.2])
-    state.supports=state.supports*(1+control[4]*pattern)
-    state.velocities=torch.zeros_like(state.velocities)+state.velocities.new_tensor([.07,-2.])
-    state.densities=state.densities*(1.001+.0003*pattern)
+    if source is not None:
+        if 'coefficients' not in source:
+            source['coefficients']=dict(position=(pattern[:,None]*state.positions.new_tensor([.3,.2])).cpu(),
+                support=pattern.cpu(),bottom=state.positions.new_tensor([0.,-.4*ctx.config.dx]).cpu(),
+                velocity=state.velocities.new_tensor([.07,-2.]).cpu(),density=(1.001+.0003*pattern).cpu())
+        coefficients={name:v.to(control) for name,v in source['coefficients'].items()}
+        state.positions=state.positions+bottom[:,None]*coefficients['bottom']+control[3]*coefficients['position']
+        state.supports=state.supports*(1+control[4]*coefficients['support'])
+        state.velocities=torch.zeros_like(state.velocities)+coefficients['velocity']
+        state.densities=state.densities*coefficients['density']
+    else:
+        state.positions=state.positions+bottom[:,None]*state.positions.new_tensor([0.,-.4*ctx.config.dx])+control[3]*pattern[:,None]*state.positions.new_tensor([.3,.2])
+        state.supports=state.supports*(1+control[4]*pattern)
+        state.velocities=torch.zeros_like(state.velocities)+state.velocities.new_tensor([.07,-2.])
+        state.densities=state.densities*(1.001+.0003*pattern)
     return body
 
 
-def impact_trajectory(control,dynamic,base=None):
+def impact_trajectory(control,dynamic,base=None,boxes=False):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=2,maxDt=DT,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,
@@ -77,11 +93,13 @@ def impact_trajectory(control,dynamic,base=None):
                 for name in ('positions','velocities','supports','masses','densities')},
                 body={name:getattr(rawbody,name).detach().cpu().clone()
                 for name in ('centerOfMass','orientation','linearVelocity','angularVelocity')},
-                support=ctx.schemeConfig._analyticSupport)
+                support=ctx.schemeConfig._analyticSupport,
+                geometry={name:getattr(rawbody.representation.reps[0],name).detach().cpu().clone() for name in ('lo','hi')})
         for name,value in base['state'].items():setattr(system.state,name,value.to(control).clone())
         for name,value in base['body'].items():setattr(rawbody,name,value.to(control).clone())
         ctx.schemeConfig._analyticSupport=base['support']
-    body=initialize_impact(ctx,system,control,dynamic)
+        for name,value in base['geometry'].items():setattr(rawbody.representation.reps[0],name,value.to(device=DEVICE).clone())
+    body=initialize_impact(ctx,system,control,dynamic,boxes=boxes,source=base)
     records=[];masks=[];calls=[]
     def rhs(*args,**kwargs):
         calls.append(1)
@@ -118,19 +136,20 @@ def impact_trajectory(control,dynamic,base=None):
 
 
 @pytest.mark.parametrize('dynamic',[False,True])
-def test_active_impact_products(dynamic,tmp_path):
+@pytest.mark.parametrize('boxes',[False,True])
+def test_active_impact_products(dynamic,tmp_path,boxes):
     control=controls().requires_grad_()
     direction=control.new_tensor([.03,-.02,.01,.02,.01,.01,.02,-.01,.03])
     base={}
-    output,mask=impact_trajectory(control,dynamic,base)
+    output,mask=impact_trajectory(control,dynamic,base,boxes=boxes)
     with torch.no_grad():
-        plain,plain_mask=impact_trajectory(control.detach(),dynamic,base)
+        plain,plain_mask=impact_trajectory(control.detach(),dynamic,base,boxes=boxes)
     torch.testing.assert_close(plain,output,rtol=0,atol=0)
     assert torch.equal(mask,plain_mask)
     load=torch.cos(torch.arange(output.numel(),device=DEVICE,dtype=output.dtype)*.31)
     reverse=torch.autograd.grad(output,control,load)[0]
     with torch.autograd.forward_ad.dual_level():
-        result,other=impact_trajectory(torch.autograd.forward_ad.make_dual(control,direction),dynamic,base)
+        result,other=impact_trajectory(torch.autograd.forward_ad.make_dual(control,direction),dynamic,base,boxes=boxes)
         primal,tangent=torch.autograd.forward_ad.unpack_dual(result)
     torch.testing.assert_close(primal,output,rtol=0,atol=0)
     assert torch.equal(mask,other)
@@ -142,7 +161,7 @@ def test_active_impact_products(dynamic,tmp_path):
     reference=None
     if single:
         source=tmp_path/'reference-input.pt';target=tmp_path/'reference-output.pt'
-        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),dynamic=dynamic),source)
+        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),dynamic=dynamic,boxes=boxes),source)
         env=os.environ|dict(warpSPHCore_PRECISION='float64',WARPSPH_TEST_DEVICE='cpu',
             WARPSPHCORE_NATIVE_BUILD='cpu',WARPSPHBOUNDARIES_NATIVE_BUILD='cpu')
         if 'WARPSPH_TEST_FP64_REFERENCE_EXTENSIONS' in env:
@@ -153,7 +172,7 @@ def test_active_impact_products(dynamic,tmp_path):
     # differences amplify primal roundoff without changing the contact branch.
     for idx,d in enumerate((*direction.diag(),direction)):
         with torch.autograd.forward_ad.dual_level():
-            result,other=impact_trajectory(torch.autograd.forward_ad.make_dual(control,d),dynamic,base)
+            result,other=impact_trajectory(torch.autograd.forward_ad.make_dual(control,d),dynamic,base,boxes=boxes)
             product=torch.autograd.forward_ad.unpack_dual(result).tangent
         assert torch.equal(mask,other)
         if single:
@@ -161,14 +180,15 @@ def test_active_impact_products(dynamic,tmp_path):
             assert torch.equal(mask,reference['mask'])
         else:
             with torch.no_grad():
-                plus,mp=impact_trajectory(control+3e-4*d,dynamic,base)
-                minus,mm=impact_trajectory(control-3e-4*d,dynamic,base)
+                plus,mp=impact_trajectory(control+3e-4*d,dynamic,base,boxes=boxes)
+                minus,mm=impact_trajectory(control-3e-4*d,dynamic,base,boxes=boxes)
             assert torch.equal(mask,mp) and torch.equal(mask,mm)
             difference=(plus-minus)/6e-4
         torch.testing.assert_close(product.double(),difference.double(),rtol=4e-3 if single else 3e-7,atol=4e-5 if single else 3e-9)
 
 
-def test_impact_pressure_viscous_reactions(monkeypatch):
+@pytest.mark.parametrize('boxes',[False,True])
+def test_impact_pressure_viscous_reactions(monkeypatch,boxes):
     from warpSPH.modules.analyticBoundary import stages
     original=stages.wallLoads
     calls=[]
@@ -188,15 +208,16 @@ def test_impact_pressure_viscous_reactions(monkeypatch):
         calls.append(booked.detach().clone())
         return booked
     monkeypatch.setattr(stages,'wallLoads',balance)
-    impact_trajectory(controls(),True)
+    impact_trajectory(controls(),True,boxes=boxes)
     assert len(calls)==4 and all(load[1].abs().sum()>0 for load in calls)
 
 
 @pytest.mark.parametrize('order',['input','morton'])
-def test_dynamic_impact_complete_restart(tmp_path,order):
+@pytest.mark.parametrize('boxes',[False,True])
+def test_dynamic_impact_complete_restart(tmp_path,order,boxes):
     def initialize(ctx,system):
         dambreakCase.initialConditions(ctx,system)
-        initialize_impact(ctx,system,controls(),True)
+        initialize_impact(ctx,system,controls(),True,boxes=boxes)
         if order=='input':
             # Input storage need not be sorted by UID. Restoring numerical
             # memory must preserve its axis and the retained list envelope.
@@ -248,8 +269,8 @@ if __name__=='__main__':
     differences=[];masks=[]
     for d in (*direction.diag(),direction):
         with torch.no_grad():
-            plus,mp=impact_trajectory(control+3e-4*d,inputs['dynamic'],inputs['base'])
-            minus,mm=impact_trajectory(control-3e-4*d,inputs['dynamic'],inputs['base'])
+            plus,mp=impact_trajectory(control+3e-4*d,inputs['dynamic'],inputs['base'],boxes=inputs['boxes'])
+            minus,mm=impact_trajectory(control-3e-4*d,inputs['dynamic'],inputs['base'],boxes=inputs['boxes'])
         assert torch.equal(mp,mm)
         differences.append((plus-minus)/6e-4);masks.append(mp)
     assert all(torch.equal(mask,masks[0]) for mask in masks)
