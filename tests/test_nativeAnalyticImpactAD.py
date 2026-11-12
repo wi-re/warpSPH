@@ -98,7 +98,7 @@ def impact_trajectory(control,dynamic,base=None,boxes=False):
         for name,value in base['state'].items():setattr(system.state,name,value.to(control).clone())
         for name,value in base['body'].items():setattr(rawbody,name,value.to(control).clone())
         ctx.schemeConfig._analyticSupport=base['support']
-        for name,value in base['geometry'].items():setattr(rawbody.representation.reps[0],name,value.to(device=DEVICE).clone())
+        for name,value in base['geometry'].items():setattr(rawbody.representation.reps[0],name,value.to(control).clone())
     body=initialize_impact(ctx,system,control,dynamic,boxes=boxes,source=base)
     records=[];masks=[];calls=[]
     def rhs(*args,**kwargs):

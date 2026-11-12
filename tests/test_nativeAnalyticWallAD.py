@@ -66,7 +66,7 @@ def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None):
             base['support_pattern']=pattern.cpu()
         for name,value in base['state'].items():setattr(state,name,value.to(controls).clone())
         for name,value in base['body'].items():setattr(body,name,value.to(controls).clone())
-        for name,value in base['geometry'].items():setattr(body.representation.reps[0],name,value.to(device=DEVICE).clone())
+        for name,value in base['geometry'].items():setattr(body.representation.reps[0],name,value.to(controls).clone())
         cfg._analyticSupport=base['support'];cfg.fluid.fixedSoundSpeed=base['sound']
         cfg.gravityConfig.magnitude=base['gravity']
     body.centerOfMass=body.centerOfMass+controls[:2]

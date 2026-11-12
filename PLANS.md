@@ -27,7 +27,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified FP32 topology, fluid reductions and body loads | practical | Qualified native box topology, fluid reductions and loads use ordinary FP32; 693/716 CUDA and 672/695 installed CPU passes with declared skips out of 719. Physical/AD/lifecycle controls pass. Other geometry routes retain precision contracts. Next search-coordinate arithmetic and small geometry casts; preserve Core fixes and error budgets. | 2026-11-12 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | FP32 geometry constructed at source; search next | practical | Qualified box path has zero FP32↔FP64 tensor casts, 2070 fixture launches; 314880 double thread instructions remain in Core search. CUDA 698/721 and no-Warp installed CPU 676/699 passes with declared skips; physical/AD/replay/restart controls pass. Convert search grid storage/arithmetic while preserving guards and Core fixes. | 2026-11-12 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
 | [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | FP32 topology removes most remaining double math; search/build open | practical | Common double arithmetic 1.56M→314,880, all search; FP64 casts 152/77,072 components→88/272. FP32 topology is cheaper, but whole-step gains remain small/noisy. Next search precision, tiny geometry casts and broader build/capacity work. Small fixed owner rebuilt; 116→71 s pressure partition retained. | 2026-11-12 | 2026-11-11 |
@@ -68,6 +68,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 
 ## Current user decisions
+
+- Remove forced FP64 construction at its source; caching conversions only hides
+  the FP64 path and is not a solution. No conversion cache is authorized by
+  this optimization. Preserve live controls and explicit wider precision.
 
 - Ordinary numerically stable FP32 is the default for fluid interactions and
   bookkeeping. Paired arithmetic is an absolute exception, justified per

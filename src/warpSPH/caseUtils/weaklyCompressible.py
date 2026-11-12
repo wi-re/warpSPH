@@ -797,7 +797,17 @@ def alignInteriorDomainToLattice(domain, interiorDomain, dx, periodic=None):
     return interiorDomain
 
 
-def analyticTankBody(interiorDomain, offset=0.0, obstacleVertices=None):
+def analyticBoxDtype(schemeConfig, dtype, allBoxes=True):
+    """Source precision for the qualified native nonperiodic polygon-box path."""
+    if dtype == torch.float32 and allBoxes and not getattr(schemeConfig, 'analyticPeriodicWalls', False):
+        from ..native import backend
+        from warpSPHBoundaries.native.backend import is_native
+        if backend() == 'native' and is_native():
+            return torch.float32
+    return torch.float64
+
+
+def analyticTankBody(interiorDomain, offset=0.0, obstacleVertices=None, *, dtype=torch.float64):
     """The walls of a rectangular tank as one analytic `warpSPHBoundaries` Body: the inner faces are the box
     [min, max] of `interiorDomain` moved outward by `offset` (a calibrated lattice: the wall continuum is the integral of the kernel over the solid, the fluid a lattice
     sum, and the two differ by the midpoint-rule error of a lattice at four cells per support; moving the wall plane by a fraction of dx removes it, OPEN_PROBLEMS 31),
@@ -816,10 +826,10 @@ def analyticTankBody(interiorDomain, offset=0.0, obstacleVertices=None):
             body = Body(bodyId=0, reps=[SurfaceRep.polygon(polygon, solid='outside')])
             body._attachedObstacleVertices = np.asarray(obstacleVertices, float)
             return body
-    return Body(bodyId = 0, reps = [BoxRep(tuple(lo), tuple(hi), solid = 'outside')])
+    return Body(bodyId = 0, reps = [BoxRep(tuple(lo), tuple(hi), solid = 'outside', dtype=dtype)], dtype=dtype)
 
 
-def analyticObstacleBody(obstacle, bodyId=1):
+def analyticObstacleBody(obstacle, bodyId=1, *, dtype=torch.float64):
     """The obstacle of `buildPresetObstacles` / `buildObstacleSDF` as an analytic `warpSPHBoundaries` Body (a solid island: the fluid is outside it). The SDF sees a point through
     x -> S R(aoa) (x - t) with S = diag(1, 1 / aspectRatio), so the shape in its own frame is compressed by the aspect ratio in y (the SDF divides the y coordinate by scale / aspectRatio) and the body is posed at t with angle -aoa. Circle, box and
     equilateral triangle (side 2 r, base at y = -r / sqrt(3), apex at 2 r / sqrt(3)); the other presets have no analytic counterpart here."""
@@ -834,7 +844,7 @@ def analyticObstacleBody(obstacle, bodyId=1):
             raise NotImplementedError('analytic obstacle: an ellipse (aspectRatio != 1)')
         return Body(bodyId = bodyId, reps = [ImplicitRep(DiskBody(center = (0.0, 0.0), radius = r))], **pose)
     if kind == 'box':
-        return Body(bodyId = bodyId, reps = [BoxRep((-r, -r / a), (r, r / a), solid = 'inside')], **pose)
+        return Body(bodyId = bodyId, reps = [BoxRep((-r, -r / a), (r, r / a), solid = 'inside', dtype=dtype)], dtype=dtype, **pose)
     if kind == 'equilateralTriangle':
         k = math.sqrt(3.0)
         return Body(bodyId = bodyId, reps = [SurfaceRep.polygon([(-r, -r / k / a), (r, -r / k / a), (0.0, 2.0 * r / k / a)])], **pose)
@@ -896,7 +906,10 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
                 attached = vertices
                 domain_sdf = polygonSolidSDF(polygon)
     if getattr(args, 'wallRepresentation', 'particles') == 'analytic':
-        representation = analyticTankBody(interiorDomain, offset = float(getattr(args, 'analyticWallOffset', 0.0)) * float(simSetup.dx), obstacleVertices=attached)
+        allBoxes = attached is None and (not getattr(args, 'obstacleActive', False)
+            or obstacle['obstacleType'] == 'box' or getattr(args, 'obstacleRepresentation', 'analytic') == 'particles')
+        geometryDtype = analyticBoxDtype(schemeConfig, simSetup.dtype, allBoxes)
+        representation = analyticTankBody(interiorDomain, offset = float(getattr(args, 'analyticWallOffset', 0.0)) * float(simSetup.dx), obstacleVertices=attached, dtype=geometryDtype)
         if attached is not None and not hasattr(representation, '_attachedObstacleVertices'):
             attached = None  # an explicit wall offset can separate the objects
         if getattr(args, 'obstacleActive', False) and attached is None:
@@ -908,7 +921,7 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
             # obstacleRepresentation='particles': a MIXED scene, the tank analytic and the obstacle sampled by boundary particles (mDBC), each with its own wall treatment
             mixed = getattr(args, 'obstacleRepresentation', 'analytic') == 'particles'
             obstacleRegion = [buildRegion(config, schemeConfig, lambda x: sampleSDF(x, obstacle_sdf, invert = False), RegionType.Boundary, initialConditions = {}, kind = wallBC,
-                                          representation = None if mixed else analyticObstacleBody(obstacle))]
+                                          representation = None if mixed else analyticObstacleBody(obstacle, dtype=geometryDtype))]
     regions = [
         buildRegion(config, schemeConfig, domain_sdf, RegionType.Boundary, initialConditions={}, kind=wallBC, representation=representation),
         *obstacleRegion,

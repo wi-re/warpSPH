@@ -292,7 +292,8 @@ def buildSystem(ctx: RunContext):
     wallSdf = lambda x: sampleDomainSDF(x, interior, invert=False)
 
     # an analytic wall keeps its sdf (the fluid is clipped against it) but is not sampled into particles
-    representation = analyticTankBody(interior, offset=ctx.param('analyticWallOffset') * ctx.spec.L / ctx.spec.nx) if ctx.param('wallRepresentation') == 'analytic' else None
+    from ...caseUtils.weaklyCompressible import analyticBoxDtype
+    representation = analyticTankBody(interior, offset=ctx.param('analyticWallOffset') * ctx.spec.L / ctx.spec.nx, dtype=analyticBoxDtype(ctx.schemeConfig, ctx.dtype)) if ctx.param('wallRepresentation') == 'analytic' else None
     regions = [
         fluidRegion(ctx, fluidSdf),
         boundaryRegion(ctx, wallSdf, kind=BCType[ctx.param('wallBC')], representation=representation),
