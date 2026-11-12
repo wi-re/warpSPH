@@ -27,6 +27,21 @@ first gate; index-width tuning and distributed scaling follow.
 
 ## Analytic-wall precision scaling
 
+The [phase/implementation attribution](../warpSPHDevelopment/core/experiments/native-launch-phase-attribution/2026-11-12-r1/analysis/REPORT.md)
+now reconciles every launch in reused/rebuilt-list controls. Moving-square FP32
+numerical step: 957 launches = 7 custom Core + 10 custom frontend + 57 custom
+boundaries + 883 Torch. Wall aggregates, loads, final contact and drift continuity
+reevaluation contain 626 of those Torch launches. Separate numerical work includes
+71 device copies and 10 host readbacks; state cloning accounts for 48 device copies.
+
+Correction to the preceding timing protocol: the benchmark helper's per-step
+`step_status` query adds 59 Torch launches and 13 host readbacks inside its timing
+windows. It accounts for the difference between 957 numerical and 1016 previously
+reported launches. The ordinary input-order runner does not request this same check
+at that location. Earlier sealed measurements stay intact; a clarification and
+full per-phase/provider tables are external. No revised latency is inferred by
+subtracting launch counts. Profile annotations preserve all checked outputs.
+
 The [bounded local sweep](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 completes 28 fresh-process timing cells at five resolutions, with separate GPU
 profiles and reversed precision order at the smallest/largest counts. FP32 stays

@@ -29,6 +29,12 @@ Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)
 for research receipts. Worklogs and dated qualification reports live externally.
 
+The [launch phase/provider accounting](../warpSPHDevelopment/core/experiments/native-launch-phase-attribution/2026-11-12-r1/analysis/REPORT.md)
+separates numerical work from the earlier benchmark helper: moving FP32 has 957
+numerical launches (883 Torch, 74 custom), plus 59 Torch launches/13 host readbacks
+for the helper's status check inside the old timing windows. Kernel/provider and
+copy/rebuild tables are external. No numerical source or guard changed.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error
