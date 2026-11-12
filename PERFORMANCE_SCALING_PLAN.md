@@ -104,9 +104,15 @@ Counted double math falls 3.65M→3.02M→2.39M; casts and launches are unchange
 Ordinary CSR velocity primal/VJP/JVP kernels count zero double arithmetic.
 Whole GPU steps have no general speedup; one-core density/velocity operators cost
 about 4–6%/6–7% more. Exceptional FP64 and other-dimension policies remain explicit.
-Actual owner CUDA rebuild takes 352 s versus the restricted candidate's 31 s;
-these are different build scopes. Next qualify fluid pressure individually, then
-geometry/search/load precision and build partitioning; preserve guards and fixes.
+The maintained [fluid-pressure reduction](docs/native_paired_pressure_2026_11_12.md) now
+passes 674/694 CUDA and 655/675 installed CPU checks in FP32/FP64, with declared
+skips. Pressure primal/VJP/JVP count zero ordinary double arithmetic; all three
+reductions take the fixture total to 1.75M (52% below 3.65M). Tensor casts and
+launches remain unchanged. Pressure CPU cost is +17–20%, with no general GPU-step
+speedup. Four production trajectories match frozen research controls; tank FP32
+has two retained transient velocity differences ≤9.1e-13 from the preceding owner.
+Owner CUDA rebuild is 127 s versus the focused candidate's 24 s. Next qualify
+CUDA build partitioning and geometry/search/load precision; preserve guards/fixes.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
 [continuity](docs/native_fp32_continuity_2026_11_11.md),
 [pressure](docs/native_fp32_pressure_2026_11_11.md),

@@ -6,12 +6,24 @@
 #include "modules/pesph/native/csrc_pressure/nt_pressure_sums_shape.h"
 #include "modules/pesph/native/csrc_pressure/nt_pressure_force_gradient.h"
 #include <type_traits>
+#include <cmath>
 #if defined(__CUDACC__) || defined(__HIPCC__)
 #define SPH_SURFACE_PRESSURE_FN __noinline__
+#elif defined(__GNUC__) || defined(__clang__)
+// Preserve materialized FP32 pair outputs before compensated reduction;
+// inlining may contract the producer into the high/low sum (cancellation loss).
+#define SPH_SURFACE_PRESSURE_FN __attribute__((noinline))
 #else
 #define SPH_SURFACE_PRESSURE_FN
 #endif
 namespace sph_native::frontend::surface_pressure {
+// Additive high/low FP32 arithmetic, matching qualified delta DensityPairSum.
+struct PressurePairSum {
+ float h=0.f,l=0.f;
+ SPH_HD void add(PressurePairSum b){float s=h+b.h,v=s-h;float e=((h-(s-v))+(b.h-v))+(l+b.l);float r=s+e;l=e-(r-s);h=r;}
+ SPH_HD void add(float x){PressurePairSum b;b.h=x;add(b);}
+ SPH_HD bool finite()const{return std::isfinite(h)&&std::isfinite(l);}
+};
 constexpr int Fields=10,Slots=OUTPUT+Fields;
 struct Buffers{Tensors fields,grid,directions,gradients;Tensor bar,out;double normalization,width;int scheme,radius,product;Tensor surface_mask;int64_t mask,row_start;bool deterministic;};
 template<class T,int D>struct Trace:pesph_sums::QuotientTrace<T,1024>{
@@ -73,7 +85,7 @@ template<class T,int D,class Source,int Product>struct Row{
    }
   }
  }
- SPH_HD SPH_SURFACE_PRESSURE_FN void pair(int64_t i,int64_t j,const T (&raw)[D],T r,T (&output)[D],T (&tangent)[D],bool& active)const{
+ SPH_HD SPH_SURFACE_PRESSURE_FN void pair(int64_t i,int64_t j,const T (&raw)[D],T r,T (&output)[D],T (&tangent)[D],bool& active,bool scatter=true)const{
   constexpr bool Reverse=Product==1;using Tape=Trace<T,D>;using Storage=std::conditional_t<Reverse,Tape,char>;Storage storage;Tape* trace=nullptr;if constexpr(Reverse)trace=&storage;
   using S=std::conditional_t<Product==0,T,pesph_sums::Scalar<T,Reverse,1024>>;
   auto leaf=[&](T value,int k,int64_t at)->S{if constexpr(Product==0)return value;else return S::leaf(value,directions[k]?directions[k][at]:T(0),trace,k,at,Reverse?bool(mask&(int64_t(1)<<k)):bool(directions[k]));};
@@ -97,15 +109,12 @@ template<class T,int D,class Source,int Product>struct Row{
   if constexpr(Product==0){for(int d=0;d<D;++d)output[d]=value[d];}
   else{
    for(int d=0;d<D;++d)output[d]=value[d].v;
-   if constexpr(Reverse){for(int d=0;d<D;++d)value[d].seed(-(bar?bar[i*D+d]:T(0))/f[0][i]);trace->reverse();for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}}
+   if constexpr(Reverse){if(scatter){for(int d=0;d<D;++d)value[d].seed(-(bar?bar[i*D+d]:T(0))/f[0][i]);trace->reverse();for(int k=0;k<trace->inputs;++k){const auto l=trace->leaves[k];add(l.slot,l.at,trace->nodes[l.node].bar);}}}
    else for(int d=0;d<D;++d){tangent[d]=value[d].d;active=active||value[d].node>=0;}
   }
  }
 
- SPH_HD void row(int64_t i)const{
-  double total[D]{},local[D]{},dtotal[D]{},dlocal[D]{};int64_t group=-1;bool active=false;
-  auto flush=[&](){for(int d=0;d<D;++d){total[d]+=local[d];local[d]=0;dtotal[d]+=dlocal[d];dlocal[d]=0;}};
-  if(query_allowed(a.qkind[i],a.direction))groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){flush();group=current;}const auto j=edge.reference;if(!reference_allowed(a.rkind[j],a.direction))return;T dx[D];const T r=warp_compat::displacement(a,i,j,dx);T value[D]{},tangent[D]{};pair(i,j,dx,r,value,tangent,active);for(int d=0;d<D;++d){local[d]+=double(value[d]);dlocal[d]+=double(tangent[d]);}});flush();
+ template<class Sum>SPH_HD void finish(int64_t i,const Sum (&total)[D],const Sum (&dtotal)[D],bool active)const{
   if constexpr(Product==0){for(int d=0;d<D;++d)out[i*D+d]=-T(total[d])/f[0][i];}
   else if constexpr(Product==1){
    // Warp's vector/scalar quotient contracts its density pullback once.
@@ -116,6 +125,25 @@ template<class T,int D,class Source,int Product>struct Row{
    const S rho=S::leaf(f[0][i],directions[OUTPUT]?directions[OUTPUT][i]:T(0),nullptr,0,0,bool(directions[OUTPUT])),inverse=S(1)/rho;
    for(int d=0;d<D;++d){const S numerator=S::leaf(-T(total[d]),-T(dtotal[d]),nullptr,0,0,active);out[i*D+d]=(numerator*inverse).d;}
   }
+ }
+ SPH_HD void row(int64_t i)const{
+  bool reverse_done=false;
+  if constexpr(std::is_same_v<T,float>&&D==2){
+   PressurePairSum total[D],local[D],dtotal[D],dlocal[D];int64_t group=-1;bool active=false;
+   auto flush=[&](){for(int d=0;d<D;++d){total[d].add(local[d]);local[d]=PressurePairSum{};if constexpr(Product==2){dtotal[d].add(dlocal[d]);dlocal[d]=PressurePairSum{};}}};
+   if(query_allowed(a.qkind[i],a.direction))groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){flush();group=current;}const auto j=edge.reference;if(!reference_allowed(a.rkind[j],a.direction))return;T dx[D];const T r=warp_compat::displacement(a,i,j,dx);T value[D]{},tangent[D]{};pair(i,j,dx,r,value,tangent,active);for(int d=0;d<D;++d){local[d].add(value[d]);if constexpr(Product==2)dlocal[d].add(tangent[d]);}});flush();
+   float values[D],directions[D]{};bool finite=true;
+   for(int d=0;d<D;++d){values[d]=total[d].h+total[d].l;finite=finite&&total[d].finite()&&std::isfinite(values[d]);if constexpr(Product==2){directions[d]=dtotal[d].h+dtotal[d].l;finite=finite&&dtotal[d].finite()&&std::isfinite(directions[d]);}}
+   if(finite){finish(i,values,directions,active);return;}
+   // Reverse pair gradients were already scattered. Exceptional replay only
+   // recomputes its values, then applies the density quotient pullback once.
+   reverse_done=Product==1;
+  }
+
+  double total[D]{},local[D]{},dtotal[D]{},dlocal[D]{};int64_t group=-1;bool active=false;
+  auto flush=[&](){for(int d=0;d<D;++d){total[d]+=local[d];local[d]=0;dtotal[d]+=dlocal[d];dlocal[d]=0;}};
+  if(query_allowed(a.qkind[i],a.direction))groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){flush();group=current;}const auto j=edge.reference;if(!reference_allowed(a.rkind[j],a.direction))return;T dx[D];const T r=warp_compat::displacement(a,i,j,dx);T value[D]{},tangent[D]{};pair(i,j,dx,r,value,tangent,active,!reverse_done);for(int d=0;d<D;++d){local[d]+=double(value[d]);dlocal[d]+=double(tangent[d]);}});flush();
+  finish(i,total,dtotal,active);
  }
  SPH_HD void operator()(int64_t i)const{if constexpr(Product==1){if(deterministic){for(int64_t q=0;q<rows;++q)row(q);return;}}row(i);}
 };

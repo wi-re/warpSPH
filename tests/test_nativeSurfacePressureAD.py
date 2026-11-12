@@ -190,8 +190,10 @@ def test_saved_geometry_version_and_mixed_product_guard():
 @pytest.mark.parametrize('factor',[0.,float('nan'),float('inf')])
 def test_invalid_normalization_rejected(factor,monkeypatch):
     import importlib
+    from warpSPHCore._backend import BACKEND
     monkeypatch.setattr(importlib.import_module('warpSPHCore.util.latticeDensity'),'latticeDensityFactor',lambda *a,**kw:factor)
-    monkeypatch.setattr(importlib.import_module('warpSPHCore.autograd.arg_extract'),'latticeDensityFactor',lambda *a,**kw:factor)
+    if BACKEND == 'warp':
+        monkeypatch.setattr(importlib.import_module('warpSPHCore.autograd.arg_extract'),'latticeDensityFactor',lambda *a,**kw:factor)
     ctx,v,states,run=case()
     for backend in ('native','warp'):
         with pytest.raises(ValueError,match='finite and positive'):run(v,backend,properties=replace(ctx.properties,calibrateNormalization=True,n_h=1.3))
