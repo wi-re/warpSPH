@@ -7,6 +7,8 @@
   "gpu": [
     "csrc_perSide/nt_perSide_forward.cu",
     "csrc_products/nt_perSide_products.cu",
-    "csrc_surface/nt_surface.cu"
+    "csrc_surface/nt_surface.cu",
+    "csrc_surface/nt_surface_float.cu",
+    "csrc_surface/nt_surface_double.cu"
   ]
 }

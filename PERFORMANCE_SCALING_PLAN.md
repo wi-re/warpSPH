@@ -111,8 +111,13 @@ reductions take the fixture total to 1.75M (52% below 3.65M). Tensor casts and
 launches remain unchanged. Pressure CPU cost is +17–20%, with no general GPU-step
 speedup. Four production trajectories match frozen research controls; tank FP32
 has two retained transient velocity differences ≤9.1e-13 from the preceding owner.
-Owner CUDA rebuild is 127 s versus the focused candidate's 24 s. Next qualify
-CUDA build partitioning and geometry/search/load precision; preserve guards/fixes.
+The [two-precision pressure CUDA partition](docs/native_pressure_build_partition_2026_11_12.md)
+now retains all 54 row kernels and bitwise products/physical controls. Matched
+owner cold build falls 116.2→71.3 s with four jobs (1.63×), at about 20% more CPU
+work and similar library size; ordinary incremental rebuild takes 73.8 s. CPU
+code/cache behavior and the same 700-check scopes remain. This is not a whole-frontend
+cold-build or runtime speedup claim. Next topology/search/load precision and
+broader build/capacity measurements; preserve guards, live controls and fixes.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
 [continuity](docs/native_fp32_continuity_2026_11_11.md),
 [pressure](docs/native_fp32_pressure_2026_11_11.md),
