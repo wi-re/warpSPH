@@ -30,7 +30,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified normal FP32 box path; shared grid build scope isolated | practical | Normal FP32 box path qualified; docs cleanup archives campaign histories externally and retains current API/precision/AD guides. Next existing IISPH/DFSPH consumer individually. | 2026-11-12 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Real-grid frontend invalidation removed; long cold owners remain | practical | Compiler records show 52→0 frontend real-grid dependents across 107 objects. One-time adoption 767.16 s; Core 6.78 s. Full cold/startup and diffusion owner partition remain open. Normal controlled FP32 device path has zero measured double arithmetic/tensor precision/fluid-row conversions; whole-step gains small/mixed. | 2026-11-12 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Analytic scaling measured; complete-step capture blocked | practical | FP32 has a ~9–10 ms small-case floor; largest tank/moving FP64 costs ~5.1×. FP64 also launches more kernels. Next preserve free-slip coverage guards through deferred graph decisions, then qualify replay and measure. Build cost remains open. | 2026-11-12 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -59,6 +59,10 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- Compare FP32/FP64 over particle counts and separate launch/host overhead from
+  GPU work. Report actual graph capture/replay support; eager fallback is not
+  graph performance. Keep profiling separate from timing windows.
 
 - Keep only maintained reference and usage documentation in `docs/`. Worklogs,
   dated run reports and generated evidence belong outside the repo or in ignored

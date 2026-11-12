@@ -25,6 +25,31 @@ further Warp batching/lane tuning is deferred. The user requested a committed
 without starting that session now. CPU and single-GPU qualification remain the
 first gate; index-width tuning and distributed scaling follow.
 
+## Analytic-wall precision scaling
+
+The [bounded local sweep](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
+completes 28 fresh-process timing cells at five resolutions, with separate GPU
+profiles and reversed precision order at the smallest/largest counts. FP32 stays
+near 9–10 ms through tens of thousands of particles. Moving square: 960 particles
+9.31/16.87 ms FP32/FP64; 245760 particles 18.47/94.92 ms. Tank at 131072 particles:
+11.55/59.10 ms. The roughly 5.1× large-case ratio is complete-path cost, not a
+scalar-throughput ratio: small moving FP64 launches 1567 kernels/step versus
+1016 FP32, with 512 of the 551 extra launches in generic scene distance.
+
+Complete free-slip step capture is rejected in both cases/precisions by the
+surface-normal coverage host boolean in `modules/analyticBoundary/viscosity.py`.
+No guard bypass or eager fallback is reported as graph performance. Existing
+component replay qualification remains separate. All short timing windows pass
+finite/density/speed checks with zero mass drift; numerical sources and guards
+are unchanged. Reports, raw samples/traces, frozen inputs, source/binary hashes
+and plots remain external; these short batches do not qualify long trajectories.
+
+Next remove the capture-blocking readback through the existing deferred step
+checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
+replay, rebuild and restart qualification before graph timing. Separately reduce
+small launches in wall preparation/distance, retaining live controls and explicit
+precision restrictions. Keep build cost separate from warm runtime.
+
 ## Native build cost
 
 The [matched square-obstacle study](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/delta_square_boundary_comparison_2026_11_11.md)

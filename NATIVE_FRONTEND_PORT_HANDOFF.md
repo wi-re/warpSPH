@@ -29,6 +29,13 @@ Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)
 for research receipts. Worklogs and dated qualification reports live externally.
 
+The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
+confirms the FP32 small-case launch/host floor. Complete free-slip step capture
+currently rejects the surface-normal coverage host boolean. Preserve its error
+contract through deferred step decisions, then qualify full replay/rebuild/restart
+and products before measuring graphs. FP64 has additional generic distance
+launches as well as higher device cost; the measured precision ratio includes both.
+
 Implement [fast analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.md#next-phase).
 Start with one existing analytic delta-SPH consumer: trace its actual geometry
 backend and consumed channels, connect the qualified fast modern path, and
