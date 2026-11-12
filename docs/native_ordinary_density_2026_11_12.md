@@ -4,7 +4,9 @@
 requires a demonstrated, isolated need. FP64 is an accuracy reference, not a
 bitwise target. This supersedes the density accumulator policy in the
 [preceding rollout](native_paired_density_integration_2026_11_12.md). Velocity
-diffusion and pressure still need separate reassessment. No paired load
+diffusion and pressure are now separately qualified in the linked
+[velocity](native_ordinary_velocity_2026_11_12.md) and
+[pressure](native_ordinary_pressure_2026_11_12.md) reports. No paired load
 bookkeeping was added.
 
 Only the 2D FP32 scalar density neighbor/group reduction changes. It uses
@@ -18,7 +20,9 @@ ill-conditioned sums.
 Primal and JVP share that reduction; reverse scatter stays unchanged. Pair
 formulas, wall closures/stage timing, live controls, Core precision fixes,
 first-order restrictions and legacy raw-FP32 table guards remain unchanged.
-FP64/other dimensions keep their preceding policies. Existing exceptional FP64
+Other dimensions remain unconverted pending individual qualification, an
+implementation gap rather than a precision-feasibility conclusion. Existing FP64
+policies and exceptional FP64
 replay for nonfinite/intermediate/result overflow remains; no compensation was
 added to ordinary rows.
 
@@ -50,7 +54,7 @@ FP32 10.051 / 11.218, FP64 17.084 / 18.274. All videos have 101 decoded frames.
 The density CUDA owner still takes 351.7 s to rebuild; the pressure partition
 build gain does not solve this separate scope cost.
 
-Density primal/VJP/JVP each execute zero counted double arithmetic. The common
+Actual density CSR primal/VJP/JVP each execute zero counted double arithmetic. The common
 two-step moving-anchor total remains 1,751,952 DADD/DMUL/DFMA thread instructions,
 2,250 kernels; topology 1,240,496, search 314,880, loads 196,576. This iteration
 removes unnecessary paired arithmetic, without another double-count reduction.

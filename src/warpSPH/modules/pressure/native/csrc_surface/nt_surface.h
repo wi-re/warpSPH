@@ -10,19 +10,26 @@
 #if defined(__CUDACC__) || defined(__HIPCC__)
 #define SPH_SURFACE_PRESSURE_FN __noinline__
 #elif defined(__GNUC__) || defined(__clang__)
-// Preserve materialized FP32 pair outputs before compensated reduction;
-// inlining may contract the producer into the high/low sum (cancellation loss).
+// Preserve existing pair materialization/scheduling; this change is confined
+// to the row reduction. CPU inlining is a separate performance choice.
 #define SPH_SURFACE_PRESSURE_FN __attribute__((noinline))
 #else
 #define SPH_SURFACE_PRESSURE_FN
 #endif
 namespace sph_native::frontend::surface_pressure {
-// Additive high/low FP32 arithmetic, matching qualified delta DensityPairSum.
-struct PressurePairSum {
- float h=0.f,l=0.f;
- SPH_HD void add(PressurePairSum b){float s=h+b.h,v=s-h;float e=((h-(s-v))+(b.h-v))+(l+b.l);float r=s+e;l=e-(r-s);h=r;}
- SPH_HD void add(float x){PressurePairSum b;b.h=x;add(b);}
- SPH_HD bool finite()const{return std::isfinite(h)&&std::isfinite(l);}
+// Ordinary FP32 addition tree within contiguous blocks of eight. The partials
+// represent disjoint terms, never high/low components or compensation residuals.
+// Completed blocks and spatial groups retain their original traversal order.
+struct PressureFloatSum {
+ float one=0.f,two=0.f,four=0.f,blocks=0.f;unsigned count=0;
+ SPH_HD void add(float x){const unsigned n=++count;
+  if(n&1u){one=x;return;}x=one+x;
+  if(n&2u){two=x;return;}x=two+x;
+  if(n&4u){four=x;return;}blocks+=four+x;
+ }
+ SPH_HD float result()const{float tail=0.f;if(count&1u)tail=one;if(count&2u)tail=two+tail;if(count&4u)tail=four+tail;return blocks+tail;}
+ SPH_HD void add(PressureFloatSum b){add(b.result());}
+ SPH_HD bool finite()const{return std::isfinite(result());}
 };
 constexpr int Fields=10,Slots=OUTPUT+Fields;
 struct Buffers{Tensors fields,grid,directions,gradients;Tensor bar,out;double normalization,width;int scheme,radius,product;Tensor surface_mask;int64_t mask,row_start;bool deterministic;};
@@ -129,11 +136,11 @@ template<class T,int D,class Source,int Product>struct Row{
  SPH_HD void row(int64_t i)const{
   bool reverse_done=false;
   if constexpr(std::is_same_v<T,float>&&D==2){
-   PressurePairSum total[D],local[D],dtotal[D],dlocal[D];int64_t group=-1;bool active=false;
-   auto flush=[&](){for(int d=0;d<D;++d){total[d].add(local[d]);local[d]=PressurePairSum{};if constexpr(Product==2){dtotal[d].add(dlocal[d]);dlocal[d]=PressurePairSum{};}}};
+   PressureFloatSum total[D],local[D],dtotal[D],dlocal[D];int64_t group=-1;bool active=false;
+   auto flush=[&](){for(int d=0;d<D;++d){total[d].add(local[d]);local[d]=PressureFloatSum{};if constexpr(Product==2){dtotal[d].add(dlocal[d]);dlocal[d]=PressureFloatSum{};}}};
    if(query_allowed(a.qkind[i],a.direction))groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){flush();group=current;}const auto j=edge.reference;if(!reference_allowed(a.rkind[j],a.direction))return;T dx[D];const T r=warp_compat::displacement(a,i,j,dx);T value[D]{},tangent[D]{};pair(i,j,dx,r,value,tangent,active);for(int d=0;d<D;++d){local[d].add(value[d]);if constexpr(Product==2)dlocal[d].add(tangent[d]);}});flush();
    float values[D],directions[D]{};bool finite=true;
-   for(int d=0;d<D;++d){values[d]=total[d].h+total[d].l;finite=finite&&total[d].finite()&&std::isfinite(values[d]);if constexpr(Product==2){directions[d]=dtotal[d].h+dtotal[d].l;finite=finite&&dtotal[d].finite()&&std::isfinite(directions[d]);}}
+   for(int d=0;d<D;++d){values[d]=total[d].result();finite=finite&&total[d].finite()&&std::isfinite(values[d]);if constexpr(Product==2){directions[d]=dtotal[d].result();finite=finite&&dtotal[d].finite()&&std::isfinite(directions[d]);}}
    if(finite){finish(i,values,directions,active);return;}
    // Reverse pair gradients were already scattered. Exceptional replay only
    // recomputes its values, then applies the density quotient pullback once.

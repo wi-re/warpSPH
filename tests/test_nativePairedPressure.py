@@ -35,19 +35,19 @@ def test_all_2d_pressure_kernel_pair_reductions(kernel):
  ctx,values,_,run=case(2);v=list(values);v[6]=torch.ones_like(v[6]);properties=replace(ctx.properties,kernel=kernel)
  pairs=torch.stack([run(v,properties=properties,adjacency=one_reference(ctx,j)) for j in range(len(ctx.reference.positions))]);close(run(v,properties=properties),exact_pairs(pairs))
 
-@pytest.mark.parametrize('overflow',[False,True])
-def test_pressure_overflow_reverse_does_not_scatter_twice(overflow):
+def test_pressure_actual_tree_overflow_reverse_does_not_scatter_twice():
+ # Guard/AD routing only; this artificial input is not a precision-feasibility
+ # criterion and does not justify wider arithmetic in ordinary fluid rows.
  ctx,values,_,run=case(2,correction=False,volume=False)
- if values[0].dtype!=torch.float32:pytest.skip('FP32 pressure cancellation/overflow contract')
+ if values[0].dtype!=torch.float32:pytest.skip('FP32 exceptional pressure replay contract')
  v=[x.detach().clone() for x in values];v[0][:]=v[0].new_tensor([.25,.25]);v[1][:]=v[1].new_tensor([.375,.375]);v[2].fill_(.5);v[3].fill_(.5);v[5].fill_(.1);v[6].fill_(1);v[7].fill_(1);v[19].zero_();v[20].zero_()
- if overflow:v[20][:5]=1;v[20][5:10]=-1;v[20][10]=.25
- else:v[20][:3]=v[20].new_tensor([2**24,1,-2**24])
+ v[20][:7]=1;v[20][7:]=-1
  kwargs=dict(scheme=PressureForceScheme.conservative,mask='none')
  def pair_values():return torch.stack([run(v,adjacency=one_reference(ctx,j),**kwargs) for j in range(len(ctx.reference.positions))])
  pairs=pair_values()
- if overflow:
-  scale=(torch.finfo(torch.float32).max/4)/float(pairs.abs().max());v[20].mul_(scale);pairs=pair_values()
+ scale=(torch.finfo(torch.float32).max/4)/float(pairs.abs().max());v[20].mul_(scale);pairs=pair_values()
  assert torch.isfinite(pairs).all();expected=exact_pairs(pairs)
+ first=pairs[:8];tree=(first[0]+first[1])+(first[2]+first[3]);tree=tree+((first[4]+first[5])+(first[6]+first[7]));assert torch.isinf(tree).all()
  for k in [6,19,20]:v[k].requires_grad_()
  y=run(v,**kwargs);torch.testing.assert_close(y,expected,atol=0,rtol=0)
  seed=torch.zeros_like(y);seed[:,0]=1
@@ -67,4 +67,4 @@ def test_pressure_overflow_reverse_does_not_scatter_twice(overflow):
  plain=torch.zeros_like(expected)
  for value in pairs:plain+=value
  assert not torch.equal(plain,expected)
- if overflow:assert torch.isinf(plain).all()
+ assert torch.isinf(plain).all()

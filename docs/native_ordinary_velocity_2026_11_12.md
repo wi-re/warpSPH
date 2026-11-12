@@ -5,9 +5,11 @@ over disjoint blocks of eight, sharing the individually qualified
 [density helper](native_ordinary_density_2026_11_12.md). High/low arithmetic is
 removed from both diffusion modes. Pair formulas, wall closures/stage timing,
 live controls, Core precision fixes and first-order restrictions stay unchanged.
-FP64/other dimensions and the existing exceptional nonfinite/overflow replay
-retain their policies. Primal and JVP share the reduction; reverse scatter stays
-unchanged. Pressure needs its own remaining reassessment.
+FP64 and existing exceptional nonfinite/overflow replay retain their policies.
+Other dimensions remain an implementation gap pending qualification, rather than
+a conclusion that ordinary FP32 is unsuitable. Primal and JVP share the reduction; reverse scatter stays
+unchanged. Pressure is now separately qualified in its
+[report](native_ordinary_pressure_2026_11_12.md).
 
 Constructed cancellation/overflow cases do not decide precision feasibility or
 justify wider defaults. Analogous cases can defeat FP64. The old synthetic exact
@@ -40,7 +42,7 @@ Production solver ms/step / total s: tank FP32 10.636 / 11.746, FP64 13.723 /
 14.834; moving FP32 10.151 / 11.340, FP64 17.100 / 18.306.
 
 Pinned one-core operator cost improves 6.3–7.0% (0.787→0.738 ms/call). Matched
-whole-step GPU windows show no consistent gain. Actual primal, VJP and JVP kernels
+whole-step GPU windows show no consistent gain. Actual CSR primal, VJP and JVP kernels
 count zero double arithmetic. The full two-step census remains 1,751,952 counted
 double add/multiply/FMA thread instructions and 2,250 kernels: topology 1,240,496,
 search 314,880, loads 196,576. Tensor casts stay 176 / 119,328 components;
