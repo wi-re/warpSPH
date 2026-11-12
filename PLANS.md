@@ -13,6 +13,11 @@ Work happens on branch `dev`, merged back into `main` periodically.
 User follow-up (2026-10-27): keep digging into ACSPH's remaining exact-IC
 Lobovsky differences; compare operators and RK stages before longer runs.
 
+Repository maintenance: retire campaign dashboards and worklogs, keep raw evidence
+outside source repositories, and consolidate tests around supported behavior.
+The first cleanup batch covers the frontend, Core, Integrators, Boundaries and Cases
+(user, 12 November 2026).
+
 ## Plans
 
 Practical = a current limitation; ambitious = new capability. Status describes

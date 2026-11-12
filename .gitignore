@@ -257,3 +257,6 @@ benchmarks/marrone31/out/
 
 # Generated local research reports and figures. Existing tracked docs stay tracked.
 /reports/
+
+# Retired operator-capability dashboard and local evidence.
+/docs/operator_capabilities/

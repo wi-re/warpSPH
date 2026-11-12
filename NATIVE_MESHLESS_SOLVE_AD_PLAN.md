@@ -41,7 +41,7 @@ No physical optimization or new numerical default follows from these timings.
 
 - [Qualification and exact limits](docs/native_meshless_solve_ad_2026_11_09.md).
 - [Timing audit](docs/native_ad_timing_audit_2026_11_10.md).
-- [Local merge and binary provenance](docs/native_ad_local_merge_2026_11_10.md).
+- Local merge and binary provenance (historical Git `warpSPH@582278b96686:docs/native_ad_local_merge_2026_11_10.md`).
 - [Inverse-task conditioning/physical limits](NATIVE_INVERSE_VALIDATION_PLAN.md).
 
 Separate launch/import/installed-no-Warp gates are retained. Immutable receipts

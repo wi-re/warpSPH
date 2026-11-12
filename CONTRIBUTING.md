@@ -151,3 +151,7 @@ scripts/render_examples.py --only dambreak
 ```
 
 Use `scripts/run_sweep.py` — not this — to check that every case still runs.
+
+Keep progress dashboards, work orders and their evidence generators with the local
+investigation. Before retaining a test, identify the supported behavior or known
+defect it protects and consolidate overlapping coverage in its existing owner suite.
