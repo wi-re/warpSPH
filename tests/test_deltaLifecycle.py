@@ -86,6 +86,41 @@ def test_ownedSurfaceStagesUseLifecycleRatherThanConfigOrFloatingTime():
     assert a.surfaceStart.tolist() == [1, 0]
 
 
+@pytest.mark.parametrize('freeze', [False, True])
+@pytest.mark.parametrize('loads,dynamic', [(False, False), (True, False), (False, True)])
+@pytest.mark.parametrize('closure', ['mirror', 'noslipMoment'])
+def test_wallPartsBelongToCurrentUnfrozenRHS(monkeypatch, freeze, loads, dynamic, closure):
+    """Fresh forces may share their graph; frozen fluid rates cannot supply loads."""
+    import warpSPH.modules.deltaSPH.stages as stages
+    calls=[]
+    def velocity(state, *args, returnWallParts=False, **kwargs):
+        calls.append(returnWallParts)
+        total=state.velocities*3
+        return (total, state.velocities[None]*2) if returnWallParts else total
+    monkeypatch.setattr(stages, 'computeVelocityDiffusion', velocity)
+    monkeypatch.setattr(stages, 'computeDensityDiffusion', lambda state, *args: state.densities*2)
+    cfg=NS(freezeDiffusionAcrossStages=freeze, analyticWallLoads=loads,
+           boundaryProvider=NS(rigidBodies=[NS(dynamic=dynamic)]), wallViscosityClosure=closure,
+           diffusionParams=NS(densityDiffusionTerm=DensityDiffusionScheme.densityOnly))
+    state=_state();owner=DeltaStages();wall=object()
+    def evaluate():
+        return diffusionRates(state,None,cfg,None,None,wall,1,owner=owner,returnWallParts=True)
+    first=evaluate()
+    share=not freeze and (loads or dynamic) and closure=='mirror'
+    assert calls==[share]
+    assert (first[2] is not None)==share
+    state.velocities=state.velocities+.1
+    second=evaluate()
+    if freeze:
+        assert calls==[False] and second[1] is first[1] and second[2] is None
+    else:
+        assert calls==[share,share]
+        torch.testing.assert_close(second[1],state.velocities*3)
+        if share:
+            torch.testing.assert_close(second[2],state.velocities[None]*2)
+            assert second[2] is not first[2]
+
+
 @pytest.mark.parametrize('device', ['cpu', 'cuda'])
 @pytest.mark.parametrize('keepBand', [False, True])
 @pytest.mark.parametrize('dim', [2, 3])

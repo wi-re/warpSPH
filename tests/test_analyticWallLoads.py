@@ -83,7 +83,8 @@ def test_load_primal_products_and_moment_shift(n, precision):
 
 
 @pytest.mark.parametrize('qualified',[True,False])
-def test_booking_precision_and_live_centers(monkeypatch,qualified):
+@pytest.mark.parametrize('shared',[False,True])
+def test_booking_precision_and_live_centers(monkeypatch,qualified,shared):
     from warpSPH.modules.analyticBoundary import stages
     p,v,x,m,c=inputs(17,torch.float32)
     bodies=[SimpleNamespace(centerOfMass=center,dynamic=True,load=None) for center in c.unbind()]
@@ -94,15 +95,19 @@ def test_booking_precision_and_live_centers(monkeypatch,qualified):
     monkeypatch.setattr(stages,'antuonoSwitch',lambda *args:None)
     monkeypatch.setattr(stages,'wallPressureAcceleration',lambda *args,**kwargs:p)
     from warpSPH.modules.analyticBoundary import viscosity
-    monkeypatch.setattr(viscosity,'computeWallViscosity',lambda *args,**kwargs:v)
-    stages.bookWallLoads(wall,None,state,None,cfg,None,provider)
+    def viscosity_call(*args,**kwargs):
+        assert not shared, 'Same-RHS contributions must not be recomputed'
+        return v
+    monkeypatch.setattr(viscosity,'computeWallViscosity',viscosity_call)
+    kwargs={'wallViscosityParts':v} if shared else {}
+    stages.bookWallLoads(wall,None,state,None,cfg,None,provider,**kwargs)
     result=torch.stack([b.load for b in bodies],1)
     assert result.dtype==(torch.float32 if qualified else torch.float64)
     grads=torch.autograd.grad(result[...,2].sum(),(x,m,c,p,v))
     assert all(torch.isfinite(g).all() and g.abs().sum()>0 for g in grads)
     # A second booking keeps the destination tensor used by graph replay live.
     previous=[b.load for b in bodies]
-    stages.bookWallLoads(wall,None,state,None,cfg,None,provider)
+    stages.bookWallLoads(wall,None,state,None,cfg,None,provider,**kwargs)
     assert all(a is b.load for a,b in zip(previous,bodies))
 
 

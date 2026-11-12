@@ -7,6 +7,7 @@ import os
 import sys
 import subprocess
 import time
+from contextlib import nullcontext
 from pathlib import Path
 import pytest
 import torch
@@ -367,11 +368,12 @@ def test_fp32_wall_pressure_changed_input_graph():
         torch.testing.assert_close(after.double(),expected,rtol=4e-6,atol=4e-8)
 
 
-@pytest.mark.parametrize('per_body',[False,True])
+@pytest.mark.parametrize('per_body',[False,True,'both'])
 @pytest.mark.parametrize('approach_only',[False,True])
 @pytest.mark.parametrize('inviscid',[False,True])
 @pytest.mark.parametrize('fixed_coefficients',[False,True])
-def test_fp32_production_wall_viscosity_contract(per_body,approach_only,inviscid,fixed_coefficients):
+@pytest.mark.parametrize('precision',['float32','float64'])
+def test_production_wall_viscosity_contract(per_body,approach_only,inviscid,fixed_coefficients,precision):
     """Actual delta-SPH closure: SDF normal, not integrated-gradient normal.
 
     Geometry outputs are independent live controls here. Production geometry and
@@ -383,7 +385,8 @@ def test_fp32_production_wall_viscosity_contract(per_body,approach_only,inviscid
     from warpSPHCore import KernelFunctions
     from warpSPHBoundaries.scene.viscosity import lap_factor
     from warpSPH.modules.analyticBoundary.wallTerms import viscousPrefactor
-    dtype=torch.float32
+    dtype=getattr(torch,precision)
+    audit=NoDouble if dtype==torch.float32 else nullcontext
     def tensor(x):return torch.tensor(x,device=DEVICE,dtype=dtype)
     rho=tensor([.97,1.03,.99,1.01])
     v=tensor([[.13,-.27],[.3,.11],[-.4,.2],[.07,.19]])
@@ -402,9 +405,13 @@ def test_fp32_production_wall_viscosity_contract(per_body,approach_only,inviscid
         def signed_distance(x,body):
             return x[:,0]*0,normal,torch.ones(len(x),device=DEVICE,dtype=torch.bool)
         sc.boundaryProvider=NS(rigidBodies=bodies,signed_distance=signed_distance)
-        state=NS(velocities=velocity,densities=density,positions=torch.zeros_like(velocity),
-                 kinds=torch.zeros(len(density),device=DEVICE,dtype=torch.int32))
+        kinds=torch.tensor([0,1,0,2],device=DEVICE,dtype=torch.int32) if per_body=='both' else torch.zeros(len(density),device=DEVICE,dtype=torch.int32)
+        state=NS(velocities=velocity,densities=density,positions=torch.zeros_like(velocity),kinds=kinds)
         wall=NS(support=h,agg=NS(out={'lap':integral}),kin=NS(velocity=body_velocity),wm=packing)
+        if per_body=='both':
+            total,parts=computeWallViscosity(state,cfg,sc,wall,returnParts=True)
+            # Independent consumers give both outputs nontrivial cotangents.
+            return torch.cat((total[None],parts))
         return computeWallViscosity(state,cfg,sc,wall,perBody=per_body)
     def reference(args):
         density,velocity,normal,integral,body_velocity,h,packing=(*args,.125,.93) if fixed_coefficients else args
@@ -420,25 +427,28 @@ def test_fp32_production_wall_viscosity_contract(per_body,approach_only,inviscid
                 relative=speed*normal
             parts.append((-coefficient*packing*dl[bi]/(4*density))[:,None]*relative)
         result=torch.stack(parts)
+        if per_body=='both':
+            result=torch.where(torch.tensor([True,False,True,False],device=DEVICE)[None,:,None],result,0)
+            return torch.cat((result.sum(0)[None],result))
         return result if per_body else result.sum(0)
     controls=tuple(x.clone().requires_grad_() for x in values)
     directions=tuple(torch.cos(torch.arange(x.numel(),device=DEVICE,dtype=dtype)+.3).reshape_as(x)*.03 for x in values)
-    with NoDouble():output=evaluate(controls)
-    torch.testing.assert_close(output.double(),reference(tuple(x.double() for x in values)),rtol=4e-6,atol=4e-8)
+    with audit():output=evaluate(controls)
+    torch.testing.assert_close(output.double(),reference(tuple(x.double() for x in values)),rtol=4e-6 if dtype==torch.float32 else 3e-14,atol=4e-8 if dtype==torch.float32 else 2e-16)
     load=torch.cos(torch.arange(output.numel(),device=DEVICE,dtype=dtype)*.31).reshape_as(output)
-    with NoDouble():reverse=torch.autograd.grad(output,controls,load)
+    with audit():reverse=torch.autograd.grad(output,controls,load)
     for selected in [*range(len(values)),None]:
         direction=tuple(x if selected is None or i==selected else torch.zeros_like(x) for i,x in enumerate(directions))
-        with torch.autograd.forward_ad.dual_level(),NoDouble():
+        with torch.autograd.forward_ad.dual_level(),audit():
             result=evaluate(tuple(torch.autograd.forward_ad.make_dual(x,d) for x,d in zip(controls,direction)))
             primal,tangent=torch.autograd.forward_ad.unpack_dual(result)
         torch.testing.assert_close(primal,output,rtol=0,atol=0)
         torch.testing.assert_close(sum((r.double()*d.double()).sum() for r,d in zip(reverse,direction)),
-                                   (load.double()*tangent.double()).sum(),rtol=4e-5,atol=4e-6)
+                                   (load.double()*tangent.double()).sum(),rtol=4e-5 if dtype==torch.float32 else 3e-14,atol=4e-6 if dtype==torch.float32 else 2e-16)
         eps=1e-5
         difference=(reference(tuple(x.double()+eps*d.double() for x,d in zip(values,direction)))-
                     reference(tuple(x.double()-eps*d.double() for x,d in zip(values,direction))))/(2*eps)
-        torch.testing.assert_close(tangent.double(),difference,rtol=4e-3,atol=4e-5)
+        torch.testing.assert_close(tangent.double(),difference,rtol=4e-3 if dtype==torch.float32 else 3e-7,atol=4e-5 if dtype==torch.float32 else 3e-9)
 
 
 @pytest.mark.skipif(not DEVICE.startswith('cuda'),reason='CUDA replay fixture')
@@ -458,7 +468,7 @@ def test_fp32_wall_viscosity_changed_input_graph():
              positions=tensor([[0.,0.],[.1,.1]]),kinds=torch.zeros(2,device=DEVICE,dtype=torch.int32))
     wall=NS(support=tensor(.125),wm=tensor(.93),agg=NS(out={'lap':tensor([[.1,.2]])}),
             kin=NS(velocity=tensor([[[.03,.02],[-.01,.04]]])))
-    def evaluate():return computeWallViscosity(state,cfg,sc,wall,perBody=True)
+    def evaluate():return computeWallViscosity(state,cfg,sc,wall,returnParts=True)
     stream=torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
@@ -477,7 +487,8 @@ def test_fp32_wall_viscosity_changed_input_graph():
     h=wall.support.double()
     expected=(-viscousPrefactor(sc,cfg,1.)*h*wall.wm.double()*lap_factor(1.,'w2')/h.square()*
               wall.agg.out['lap'].double()/state.densities.double()/4)[...,None]*(state.velocities.double()[None]-wall.kin.velocity.double())
-    torch.testing.assert_close(result.double(),expected,rtol=4e-6,atol=4e-8)
+    torch.testing.assert_close(result[1].double(),expected,rtol=4e-6,atol=4e-8)
+    torch.testing.assert_close(result[0],result[1].sum(0),rtol=0,atol=0)
 
 
 def test_wall_viscosity_coverage_guard_survives_fp32_underflow():

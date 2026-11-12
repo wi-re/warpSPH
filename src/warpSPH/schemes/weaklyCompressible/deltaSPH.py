@@ -142,8 +142,8 @@ def _deltaSPH_rhs(
         currentState.surfaceLambdas = lMin
         surfaceMaskAcrossStages(currentState, dt, schemeConfig, stageIndex, currentSystem.t, owner=getattr(currentSystem, "deltaStages", None))
 
-    drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
-        renormalizationState_, wall, stageIndex, owner=getattr(currentSystem, "deltaStages", None))
+    drhodt_diss, dvdt_diss, wallViscosityParts = diffusionRates(currentState, config, schemeConfig, adjacency,
+        renormalizationState_, wall, stageIndex, owner=getattr(currentSystem, "deltaStages", None), returnWallParts=True)
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency, wall=wall)      # wall: free-slip mirror in the continuity equation
@@ -161,7 +161,8 @@ def _deltaSPH_rhs(
         if accVP is not None:
             dvdt_pressure = dvdt_pressure + accVP.sum(0).to(dvdt_pressure.dtype)
 
-    bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider)           # (region 16: only when asked for or a body is dynamic)
+    bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider,
+                  wallViscosityParts=wallViscosityParts)  # region 16: only when asked for or a body is dynamic
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)

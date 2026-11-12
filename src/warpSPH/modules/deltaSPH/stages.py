@@ -19,8 +19,20 @@ class DeltaStages:
     surfaceStats: object = None
 
 
-def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, wall, stageIndex, *, owner=None):
+def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, wall, stageIndex, *, owner=None, returnWallParts=False):
+    """Optionally return fresh mirror contributions for this RHS's load booking.
+
+    Frozen diffusion never exports contributions: loads retain their fresh-stage
+    evaluation even when the fluid diffusion uses a previous stage's rates.
+    """
     freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
+    wallParts = None
+    provider = getattr(schemeConfig, 'boundaryProvider', None)
+    shareParts = (returnWallParts and wall is not None and wall is not False
+                  and provider is not None and not freezeDiffusion
+                  and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'mirror'
+                  and (getattr(schemeConfig, 'analyticWallLoads', False)
+                       or any(rb.dynamic for rb in provider.rigidBodies)))
     isFirstStage = stageIndex is None or stageIndex == 0
     cached = (owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)) if freezeDiffusion else None
     diffusionTerm = schemeConfig.diffusionParams.densityDiffusionTerm
@@ -43,11 +55,16 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
             drhodt_diss = computeDensityDiffusion(currentState, config, schemeConfig, adjacency, gradRho, gradRhoL)
         with record_function("[warpSPH] - [deltaSPH - 12] velocity diffusion"):
             dvdt_diss = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency,
-                                                 wall=wall)      # the wall's share is inside the (possibly frozen) tuple
+                                                 wall=wall, **({'returnWallParts': True} if shareParts else {}))
+            if shareParts:
+                dvdt_diss, wallParts = dvdt_diss
+            # The wall's share is inside the (possibly frozen) tuple.
         if freezeDiffusion:
             if owner is not None:
                 owner.diffusion = (drhodt_diss, dvdt_diss)
             else:
                 schemeConfig._frozenDiffusionCache = (drhodt_diss, dvdt_diss)
 
+    if returnWallParts:
+        return drhodt_diss, dvdt_diss, wallParts
     return drhodt_diss, dvdt_diss

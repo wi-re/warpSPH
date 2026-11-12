@@ -14,6 +14,12 @@ The scheme evaluates the provider at the actual stage query/support/body frame.
 Continuity, pressure, viscosity, no-penetration and body-load consumers preserve
 the existing signs, closure formulas, stage histories and timing.
 
+When mirror viscosity and body loads are both evaluated in an unfrozen delta-SPH
+RHS, load booking consumes that evaluation's per-body viscous accelerations.
+They remain attached to the fluid acceleration's graph and live controls;
+no force contributions persist across RHS calls. Frozen diffusion retains fresh
+load evaluation at each stage. The moment closure keeps its separate balance.
+
 Construct eligible geometry directly at its intended dtype. Boundary constructors
 `BoxRep(..., dtype=...)`, `SurfaceRep(..., conditioned=False, dtype=...)` and
 `Body(..., dtype=...)` expose explicit dtype selection; their legacy defaults
@@ -52,6 +58,8 @@ per-pair FP64 parameter narrowing in FP32 density/velocity rows.
 Each changed operator must provide primal, reverse/VJP and forward/JVP behavior
 through the actual fixed-topology, edge, fused-contraction and contact path.
 Never detach live query positions, supports, body pose or geometry controls.
+The mirror-viscosity helper accepts tensor-valued support in FP32 and FP64;
+its coefficient and Laplacian scaling both retain the support derivative.
 Pressure/viscous loads exclude contact velocity impulse. Complete checkpoints
 retain body state and numerical histories as well as particle fields.
 

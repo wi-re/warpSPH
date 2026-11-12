@@ -35,6 +35,14 @@ numerical launches (883 Torch, 74 custom), plus 59 Torch launches/13 host readba
 for the helper's status check inside the old timing windows. Kernel/provider and
 copy/rebuild tables are external. No numerical source or guard changed.
 
+The [within-stage viscosity change](../warpSPHDevelopment/core/experiments/native-wall-stage-sharing/2026-11-12-r1/REPORT.md)
+removes duplicate mirror closures from load booking: moving FP32 numerical
+launches 957→883 and host readbacks 10→6; FP64 launches 1508→1226. Frozen
+stages keep fresh loads. Isolated moving FP32 medians improve 4.4% at 960
+particles and 10.2% at 61440; local products, replay/rebuild/restart and installed
+no-Warp controls pass. See the [performance plan](PERFORMANCE_SCALING_PLAN.md)
+for remaining contact/channel and preparation/contraction fusion work.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error

@@ -18,12 +18,14 @@ from .wp_viscosityDelta import computeVelocityDiffusionDeltaSPH
 
 __all__ = ['computeVelocityDiffusion']
 
-def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[Any] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryRepresentation: str = 'auto', wallSupport: Optional[float] = None, boundaryVelocitiesPrepared: bool = True) -> torch.Tensor:
+def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[Any] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryRepresentation: str = 'auto', wallSupport: Optional[float] = None, boundaryVelocitiesPrepared: bool = True, returnWallParts: bool = False) -> Union[torch.Tensor, tuple[torch.Tensor, Optional[torch.Tensor]]]:
     """Sampled walls use reflected fluid samples unless mDBC ghost rows already
     supply their velocities. Analytic walls use the solid Laplacian and local
     mirrored velocity without evaluating wall pressure. boundaryRepresentation
     selects the geometric path; a supplied WallState reuses its geometry.
     wallSupport supplies the host support already resolved during initialization.
+    ``returnWallParts`` additionally returns the current mirror closure's per-body
+    acceleration for load booking, or None for sampled/excluded/moment walls.
 
     `approachOnly=False` lifts the approaching-neighbours clamp, turning the
     `inviscid=False` branch into the Monaghan & Gingold (1983) velocity
@@ -71,7 +73,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             morris = morris,
         )
         if wall is False or not analytic:
-            return dvdt_diss
+            return (dvdt_diss, None) if returnWallParts else dvdt_diss
         if wall is None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
             from ..analyticBoundary import resolveWall
             wall = resolveWall(currentState, config, schemeConfig, adjacency)
@@ -81,7 +83,12 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             if dp.inviscid or getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) != ViscosityTerm.morris1997:
                 raise NotImplementedError("wallViscosityClosure='noslipMoment' is written for the Morris viscosity (inviscid=False, viscousTerm=morris1997)")
             from ..analyticBoundary.wallViscosity import wallNoSlipAcceleration
-            return dvdt_diss + wallNoSlipAcceleration(currentState, config, schemeConfig, adjacency, wall, dvdt_diss)
+            result = dvdt_diss + wallNoSlipAcceleration(currentState, config, schemeConfig, adjacency, wall, dvdt_diss)
+            return (result, None) if returnWallParts else result
         from ..analyticBoundary.viscosity import computeWallViscosity
+        if returnWallParts:
+            wallAcceleration, parts = computeWallViscosity(currentState, config, schemeConfig, wall,
+                approachOnly=approachOnly, support=wallSupport, returnParts=True)
+            return dvdt_diss + wallAcceleration, parts
         return dvdt_diss + computeWallViscosity(currentState, config, schemeConfig, wall,
             approachOnly=approachOnly, support=wallSupport)

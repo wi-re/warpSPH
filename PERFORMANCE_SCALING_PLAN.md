@@ -59,6 +59,35 @@ finite/density/speed checks with zero mass drift; numerical sources and guards
 are unchanged. Reports, raw samples/traces, frozen inputs, source/binary hashes
 and plots remain external; these short batches do not qualify long trajectories.
 
+The [within-stage viscosity sharing](../warpSPHDevelopment/core/experiments/native-wall-stage-sharing/2026-11-12-r1/REPORT.md)
+now removes repeated mirror closures from body-load booking. Moving-square FP32
+numerical launches fall **957→883** (813 Torch, 70 custom), with host readbacks
+**10→6**; FP64 falls **1508→1226**. Tank FP32/FP64 falls 922→882 / 1183→1037.
+Load booking consumes fresh attached per-body contributions from the same RHS;
+frozen diffusion and the moment closure retain their separate stage evaluation.
+Tensor support derivatives in the FP64 helper are repaired without changing the
+fixed-host-support path. No native compilation unit changes.
+
+Isolated ABBA medians, with helper validation outside timing: moving square at
+960 particles FP32 **8.83→8.43 ms**, FP64 **16.07→14.32 ms**; at 61440 particles
+FP32 **9.58→8.60 ms**, FP64 **38.79→36.68 ms**. All checked physical fields,
+poses and loads reproduce baseline values exactly in reused/rebuilt controls.
+CUDA contracts pass 292/301 in FP32 (nine declared skips), 301/301 in FP64;
+a fresh installed wheel without Warp passes 65 checks per precision. These tiny
+fixtures qualify local products/replay/rebuild/restart, not long-flow accuracy.
+The unrelated older lifecycle tests' missing Warp helper is reproduced on the
+frozen baseline; its evidence and the qualification exclusions remain external.
+
+Further launch reduction requires consumer-specific fusion/channel selection:
+wall aggregates still use 210 launches, final contact 162 and drift continuity
+132 in the moving FP32 step. Contact needs only the near-wall scalar and signed
+distance/selected wall velocity, but currently evaluates the full wall bundle.
+Fuse rigid/query preparation and small contractions, and prune contact outputs,
+with complete live-control VJP/JVP contracts per change. Pressure/load sharing is
+another bounded opportunity; pressure-consistent loads need their distinct law.
+CUDA graphs amortize host submission but do not eliminate the device kernels;
+keep that work separate from actual fusion and from native build latency.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce

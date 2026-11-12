@@ -39,9 +39,12 @@ def wallPressureViscousAcceleration(wall, schemeConfig, dvdt_diss, currentState)
     return -Av / currentState.densities.double()[None, :, None]
 
 
-def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider):
+def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider, *, wallViscosityParts=None):
     """Book the load of the fluid on every analytic body (pressure, wall viscous): the reaction to the wall terms. Only when asked for
-    (`analyticWallLoads`) or when a body is dynamic (the free bodies need it)."""
+    (`analyticWallLoads`) or when a body is dynamic (the free bodies need it).
+    ``wallViscosityParts`` must be the mirror contributions from this same RHS,
+    with its current inputs and approach policy; frozen stages leave it unset.
+    """
     if wall is None or not (getattr(schemeConfig, 'analyticWallLoads', False) or any(rb.dynamic for rb in provider.rigidBodies)):
         return
     with record_function("[warpSPH] - [deltaSPH - 16] analytic wall loads"):
@@ -61,6 +64,8 @@ def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, pr
             from ..analyticBoundary.wallViscosity import wallNoSlipAcceleration
             viscf = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency, wall=False)
             accV = wallNoSlipAcceleration(currentState, config, schemeConfig, adjacency, wall, viscf, perBody=True)
+        elif wallViscosityParts is not None:
+            accV = wallViscosityParts
         else:
             from .viscosity import computeWallViscosity
             accV = computeWallViscosity(currentState, config, schemeConfig, wall, perBody=True)
