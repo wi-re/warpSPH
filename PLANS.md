@@ -27,10 +27,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | FP32 fluid sums and pressure CUDA partition qualified | practical | 674/694 CUDA and 655/675 installed CPU passes with declared skips; pressure primal/VJP/JVP count zero ordinary double arithmetic, replay/restart and four trajectories qualified. Total 3.65M→1.75M. Pressure build partition qualified (all 54 kernels; 116→71 s). Next topology/search/load precision and broader build scope; CPU tradeoff and special guards retained. | 2026-11-12 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Ordinary FP32 density implemented | practical | Density uses ordinary balanced FP32 blocks; normal physical/AD budgets unchanged. 681/702 CUDA and 662/683 installed CPU passes, declared skips, replay/restart. Severe cancellation failure retained; exact compensation is no longer a default contract. Next reassess velocity diffusion and pressure independently, then load/topology/search precision. | 2026-11-12 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Pressure CUDA owner build reduced; numerical scope retained | practical | 1.90M fewer double adds per fixture (52%); casts/kernels unchanged, no general GPU-step gain. CPU density/velocity/pressure +4–6%/+6–7%/+17–20%. Matched full pressure-owner cold build 116→71 s (1.63×, four jobs), +20% CPU work, similar size. All 54 kernels/resources and real trajectories retained. Broad cold builds/scaling remain open. | 2026-11-12 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Ordinary density cheaper; build scope open | practical | Ordinary density improves one-core cost about 5–7% over paired. GPU whole-step gain remains unproven; double-math total stays 1.75M per fixture. Pressure cold build partition retains 116→71 s; changed density CUDA owner still costs 352 s. Next ordinary velocity/pressure and broader build/capacity measurements. | 2026-11-12 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -68,6 +68,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 
 ## Current user decisions
+
+- Ordinary numerically stable FP32 is the default for fluid interactions and
+  bookkeeping. Paired arithmetic is an absolute exception, justified per
+  operation/regime. Use FP64 as an accuracy reference, not a bitwise target.
 
 - Compare delta-SPH square-obstacle dam-break behavior and computational cost
   using the new analytic boundaries, particle walls and previous boundaries.

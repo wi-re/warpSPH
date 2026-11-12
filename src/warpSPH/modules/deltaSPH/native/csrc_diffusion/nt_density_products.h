@@ -15,6 +15,20 @@ struct DensityPairSum {
  SPH_HD void add(float x){DensityPairSum b;b.h=x;add(b);}
  SPH_HD bool finite()const{return std::isfinite(h)&&std::isfinite(l);}
 };
+// Ordinary FP32 addition tree within contiguous blocks of eight. The partials
+// represent disjoint terms, never high/low components or compensation residuals.
+// Completed blocks and spatial groups retain their original traversal order.
+struct DensityFloatSum {
+ float one=0.f,two=0.f,four=0.f,blocks=0.f;unsigned count=0;
+ SPH_HD void add(float x){const unsigned n=++count;
+  if(n&1u){one=x;return;}x=one+x;
+  if(n&2u){two=x;return;}x=two+x;
+  if(n&4u){four=x;return;}blocks+=four+x;
+ }
+ SPH_HD float result()const{float tail=0.f;if(count&1u)tail=one;if(count&2u)tail=two+tail;if(count&4u)tail=four+tail;return blocks+tail;}
+ SPH_HD void add(DensityFloatSum b){add(b.result());}
+ SPH_HD bool finite()const{return std::isfinite(result());}
+};
 constexpr int DensitySlots=OUTPUT+FIELDS;
 struct DensityBuffers{Buffers primal;Tensors grid;double width,normalization;int radius,product;Tensor bar;Tensors directions,gradients;int64_t mask;bool deterministic;};
 template<class Source,class Visit>SPH_HD void density_groups(const Source& source,int64_t i,Visit visit){source.each(i,0,1,[&](neighborhood::Neighbor edge){visit(edge,int64_t(0));});}
@@ -81,12 +95,12 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
   // Qualified 2D scalar density reduction. Other dimensions retain their
   // original precision policy until their own product/trajectory controls pass.
   if constexpr(std::is_same_v<T,float>&&D==2&&Mode==0&&Product!=1){
-   DensityPairSum total,local;int64_t group=-1;
+   DensityFloatSum total,local;int64_t group=-1;
    density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){
-    if(current!=group){total.add(local);local=DensityPairSum{};group=current;}
+    if(current!=group){total.add(local);local=DensityFloatSum{};group=current;}
     const auto j=edge.reference;if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);local.add(values[0]);}
    });
-   total.add(local);const float value=total.h+total.l;
+   total.add(local);const float value=total.result();
    if(total.finite()&&std::isfinite(value)){out[i]=value;return;}
    // Explicit exceptional control: preserve the original serial FP64 row on
    // nonfinite input/intermediate overflow, including its nonfinite category.

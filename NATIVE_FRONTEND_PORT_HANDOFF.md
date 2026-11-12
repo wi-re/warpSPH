@@ -43,7 +43,25 @@ unchanged and identical trajectory bytes. FP32 preparation/launch work and
 larger-workload capacity are the next bounded performance targets.
 
 User target: FP32 execution has no FP64 operations except isolated justified
-special operations using FP64 or dual-FP32 arithmetic. The
+special operations using FP64 or dual-FP32 arithmetic.
+User clarification, 12 November 2026: ordinary numerically stable FP32 is the
+default. Paired/high-low arithmetic is an absolute exception requiring a
+demonstrated need in a specific operation or exceptional regime; it is not a
+blanket policy for fluid reductions or bookkeeping. FP64 is an independent
+accuracy reference, not a bitwise target. Reassess density, velocity diffusion
+and pressure individually, preserving physical/derivative budgets, precision
+guards and frozen evidence. The [ordinary 2D FP32 density reduction](docs/native_ordinary_density_2026_11_12.md)
+now uses balanced additions over disjoint blocks of eight, with no high/low
+arithmetic on ordinary scalar rows. Existing overflow replay remains. Production
+CUDA passes 681/702 FP32/FP64 checks; installed CPU without Warp passes 662/683,
+with declared skips out of 707. Independent products, replay and full restart
+pass. Tank/moving controls retain guards and physical accuracy; exact recovery
+of the deliberately ill-conditioned cancellation residual is explicitly retired,
+with its 70.2% ordinary-FP32 error preserved in evidence. Normal physical/AD
+budgets are unchanged. CPU density cost improves about 5–7%; no general GPU-step
+gain is implied. Velocity and pressure remain on their preceding paired owners
+pending individual ordinary-FP32 qualification. No paired load bookkeeping was
+implemented. The
 [current aggregate/hydrostatic and cache-ownership checkpoint](docs/native_fp32_aggregate_2026_11_11.md)
 qualifies native nonperiodic polygon-box FP32 binding, shared rigid frames,
 distance/normals and aggregate outputs. Query/support, body pose/bounds and field
@@ -81,9 +99,9 @@ and complete input/Morton restarts. Casts fall 178→176, actual FP64-output ATe
 arithmetic 218→64 (remaining load bookkeeping), and counted double arithmetic
 4.08M→3.65M. Controlled metrics remain close; paired final tank/moving medians
 improve about 3%/5%, with explicit sample ranges. Native sums/topology/search now
-account for 94.6% of counted double arithmetic. The maintained [density](docs/native_paired_density_integration_2026_11_12.md) and
-[velocity](docs/native_paired_velocity_2026_11_12.md) reductions now use paired FP32
-in their ordinary 2D owners. Velocity integration passes 469/485 CUDA and 454/470
+account for 94.6% of counted double arithmetic. The earlier [density](docs/native_paired_density_integration_2026_11_12.md) and
+[velocity](docs/native_paired_velocity_2026_11_12.md) rollouts qualified paired FP32
+in their 2D owners; the density policy is now superseded above. Velocity integration passes 469/485 CUDA and 454/470
 installed CPU checks in FP32/FP64, with declared skips, independent products,
 replay and complete restart. Production trajectories match the research oracles;
 the retained tank transient differs from the old path by only 8.5e-22 in velocity.
@@ -103,8 +121,10 @@ now retains all 54 row kernels and bitwise products/physical controls. Matched
 owner cold build falls 116.2→71.3 s with four jobs (1.63×), at about 20% more CPU
 work and similar library size; ordinary incremental rebuild takes 73.8 s. CPU
 code/cache behavior and the same 700-check scopes remain. This is not a whole-frontend
-cold-build or runtime speedup claim. Next topology/search/load precision and
-broader build/capacity measurements; preserve guards, live controls and fixes.
+cold-build or runtime speedup claim. Next qualify ordinary FP32 velocity diffusion and pressure separately, then
+loads/topology/search. Broader build/capacity measurements remain open; preserve
+guards, live controls and fixes. The rebuilt density CUDA owner still costs
+351.7 s, separate from the pressure partition gain.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
 [continuity](docs/native_fp32_continuity_2026_11_11.md),
 [pressure](docs/native_fp32_pressure_2026_11_11.md),
