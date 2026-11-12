@@ -94,9 +94,14 @@ and complete input/Morton restarts. Casts fall 178→176, actual FP64-output ATe
 arithmetic 218→64 (remaining load bookkeeping), and counted double arithmetic
 4.08M→3.65M. Controlled metrics remain close; paired final tank/moving medians
 improve about 3%/5%, with explicit sample ranges. Native sums/topology/search now
-account for 94.6% of counted double arithmetic. Next assess precision-preserving
-paired-FP32 native neighbor accumulation one operator at a time; retain existing
-precision fixes and isolate builds/timings. Other precision contracts stay open.
+account for 94.6% of counted double arithmetic. The [paired-FP32 density candidate](docs/native_paired_density_2026_11_12.md)
+now passes independent differences/products, replay and actual wall restarts;
+its tank/moving trajectories are byte-identical. Counted double arithmetic falls
+3.65M→3.02M, with unchanged step cost within paired variation. CUDA is limited to
+2D FP32 scalar density; the broad build hit 300 s, focused CUDA rebuild/link took
+43 s with retained host objects. Next integrate that exact consumer and qualify
+rebuilt/installed ownership before changing other sums. Other precision contracts
+stay open.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
 [continuity](docs/native_fp32_continuity_2026_11_11.md),
 [pressure](docs/native_fp32_pressure_2026_11_11.md),
