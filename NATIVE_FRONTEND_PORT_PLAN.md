@@ -93,15 +93,19 @@ and complete input/Morton restarts. Casts fall 178→176, actual FP64-output ATe
 arithmetic 218→64 (remaining load bookkeeping), and counted double arithmetic
 4.08M→3.65M. Controlled metrics remain close; paired final tank/moving medians
 improve about 3%/5%, with explicit sample ranges. Native sums/topology/search now
-account for 94.6% of counted double arithmetic. The [maintained paired-FP32 density reduction](docs/native_paired_density_integration_2026_11_12.md)
-now qualifies the ordinary 2D FP32 scalar-density owner: 436/454 CUDA and 421/439
-installed CPU passes in FP32/FP64, with declared skips, independent products,
-replay and complete restart. All tank/moving saved states match frozen oracles.
-Counted double math falls 3.65M→3.02M; step cost is unchanged within paired
-variation. The explicit exceptional FP64 fallback and other dimensions retain
-their policy. Actual owner CUDA rebuild takes 339 s; the research restriction
-builds in 43 s with host objects retained. Next qualify 2D velocity accumulation,
-then pressure, one operator at a time; broader geometry/load/build work stays open.
+account for 94.6% of counted double arithmetic. The maintained [density](docs/native_paired_density_integration_2026_11_12.md) and
+[velocity](docs/native_paired_velocity_2026_11_12.md) reductions now use paired FP32
+in their ordinary 2D owners. Velocity integration passes 469/485 CUDA and 454/470
+installed CPU checks in FP32/FP64, with declared skips, independent products,
+replay and complete restart. Production trajectories match the research oracles;
+the retained tank transient differs from the old path by only 8.5e-22 in velocity.
+Counted double math falls 3.65M→3.02M→2.39M; casts and launches are unchanged.
+Ordinary CSR velocity primal/VJP/JVP kernels count zero double arithmetic.
+Whole GPU steps have no general speedup; one-core density/velocity operators cost
+about 4–6%/6–7% more. Exceptional FP64 and other-dimension policies remain explicit.
+Actual owner CUDA rebuild takes 352 s versus the restricted candidate's 31 s;
+these are different build scopes. Next qualify fluid pressure individually, then
+geometry/search/load precision and build partitioning; preserve guards and fixes.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
 [continuity](docs/native_fp32_continuity_2026_11_11.md),
 [pressure](docs/native_fp32_pressure_2026_11_11.md),

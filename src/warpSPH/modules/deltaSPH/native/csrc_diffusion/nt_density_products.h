@@ -78,7 +78,7 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
  }
  SPH_HD void row(int64_t i)const{
   if(!query_allowed(a.qkind[i],a.direction))return;
-  // Qualified rollout: 2D scalar density only. Other reductions retain their
+  // Qualified 2D scalar density reduction. Other dimensions retain their
   // original precision policy until their own product/trajectory controls pass.
   if constexpr(std::is_same_v<T,float>&&D==2&&Mode==0&&Product!=1){
    DensityPairSum total,local;int64_t group=-1;
@@ -90,6 +90,18 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
    if(total.finite()&&std::isfinite(value)){out[i]=value;return;}
    // Explicit exceptional control: preserve the original serial FP64 row on
    // nonfinite input/intermediate overflow, including its nonfinite category.
+  }
+  // Qualified 2D velocity reduction, preserving each component's group order.
+  if constexpr(std::is_same_v<T,float>&&D==2&&Mode==1&&Product!=1){
+   DensityPairSum total[D],local[D];int64_t group=-1;
+   density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){
+    if(current!=group){for(int c=0;c<D;++c){total[c].add(local[c]);local[c]=DensityPairSum{};}group=current;}
+    const auto j=edge.reference;if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);for(int c=0;c<D;++c)local[c].add(values[c]);}
+   });
+   float values[D];bool finite=true;
+   for(int c=0;c<D;++c){total[c].add(local[c]);values[c]=total[c].h+total[c].l;finite=finite&&total[c].finite()&&std::isfinite(values[c]);}
+   if(finite){for(int c=0;c<D;++c)out[i*D+c]=values[c];return;}
+   // Any exceptional component replays the original entire FP64 vector row.
   }
   double total[D]={},local[D]={};int64_t group=-1;
   density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){for(int c=0;c<D;++c){total[c]+=local[c];local[c]=0;}group=current;}const auto j=edge.reference;
