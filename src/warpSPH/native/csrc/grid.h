@@ -2,7 +2,8 @@
 #include "execution/rowNeighborhood.h"
 #include "execution/dispatch.h"
 #include "torch/validation.h"
-#include "math/grid.h"
+#include "math/finite.h"
+#include "math/gridKeys.h"
 
 namespace sph_native::frontend::grid {
 // CompactHashMap is a borrowed Warp grid, whose bucket entries and cell entries
@@ -53,12 +54,12 @@ template<class T,int D>struct Sources {
     }
     template<class Visit>SPH_HD void each_group(int64_t i,int lane,int lanes,Visit visit)const {
         int64_t center[D];bool duplicates=false;
-        compact::Grid description{};description.buckets=buckets;
+        compact::GridShape description{};description.buckets=buckets;
         for(int d=0;d<D;++d){
             if(shape[d]<=0)return;
             // Match the grid builder/checkOffset scalar arithmetic. Native
-            // compact::coordinates uses double intermediates and cannot be
-            // substituted at cell faces for this borrowed FP32 index.
+            // compact::coordinates has a separate padding/wrapping contract
+            // and cannot be substituted at borrowed-grid cell faces.
             const T raw=::floor((a.qx[i*D+d]-lower[d])/width);
             if(!compact::finite(raw))return;
             const int64_t size=shape[d];
