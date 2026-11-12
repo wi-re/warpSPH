@@ -60,19 +60,25 @@ User clarification, 12 November 2026: ordinary numerically stable FP32 is the
 default. Paired/high-low arithmetic is an absolute exception requiring a
 demonstrated need in a specific operation or exceptional regime; it is not a
 blanket policy for fluid reductions or bookkeeping. FP64 is an independent
-accuracy reference, not a bitwise target. Reassess density, velocity diffusion
+accuracy reference, not a bitwise target. Constructed cancellation/overflow
+cases document limits and guard handling; neither they nor their FP64 analogues
+establish workload feasibility or justify wider defaults. Judge representative
+physical errors, conservation, AD consistency and cost. Reassess density, velocity diffusion
 and pressure individually, preserving physical/derivative budgets, precision
 guards and frozen evidence. The [ordinary 2D FP32 density reduction](docs/native_ordinary_density_2026_11_12.md)
 now uses balanced additions over disjoint blocks of eight, with no high/low
 arithmetic on ordinary scalar rows. Existing overflow replay remains. Production
 CUDA passes 681/702 FP32/FP64 checks; installed CPU without Warp passes 662/683,
 with declared skips out of 707. Independent products, replay and full restart
-pass. Tank/moving controls retain guards and physical accuracy; exact recovery
-of the deliberately ill-conditioned cancellation residual is explicitly retired,
-with its 70.2% ordinary-FP32 error preserved in evidence. Normal physical/AD
-budgets are unchanged. CPU density cost improves about 5–7%; no general GPU-step
-gain is implied. Velocity and pressure remain on their preceding paired owners
-pending individual ordinary-FP32 qualification. No paired load bookkeeping was
+pass. Tank/moving controls retain guards and physical accuracy. The artificial
+exact-residual requirement is retired and retained only in evidence; it is not
+a feasibility criterion. Normal physical/AD budgets are unchanged. CPU density cost improves about 5–7%; no general GPU-step
+gain is implied. [Velocity diffusion](docs/native_ordinary_velocity_2026_11_12.md) now also uses
+ordinary FP32: 475/493 CUDA and 460/478 installed CPU passes, with declared skips
+out of 495. Normal physical/AD/lifecycle controls pass, CPU operator cost falls
+6–7%, and matched GPU step cost is unchanged. Artificial exact-residual cases
+are not feasibility gates; guard replay remains tested. Pressure alone still
+needs its separate ordinary-FP32 qualification. No paired load bookkeeping was
 implemented. The
 [current aggregate/hydrostatic and cache-ownership checkpoint](docs/native_fp32_aggregate_2026_11_11.md)
 qualifies native nonperiodic polygon-box FP32 binding, shared rigid frames,
@@ -133,8 +139,7 @@ now retains all 54 row kernels and bitwise products/physical controls. Matched
 owner cold build falls 116.2→71.3 s with four jobs (1.63×), at about 20% more CPU
 work and similar library size; ordinary incremental rebuild takes 73.8 s. CPU
 code/cache behavior and the same 700-check scopes remain. This is not a whole-frontend
-cold-build or runtime speedup claim. Next qualify ordinary FP32 velocity diffusion and pressure separately, then
-loads/topology/search. Broader build/capacity measurements remain open; preserve
+cold-build or runtime speedup claim. Next qualify ordinary FP32 pressure, then loads/topology/search. Broader build/capacity measurements remain open; preserve
 guards, live controls and fixes. The rebuilt density CUDA owner still costs
 351.7 s, separate from the pressure partition gain.
 Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),

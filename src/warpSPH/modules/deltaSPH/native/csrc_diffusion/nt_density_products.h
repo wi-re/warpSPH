@@ -7,14 +7,6 @@
 #include <cmath>
 #include <type_traits>
 namespace sph_native::frontend::delta {
-// Additive high/low FP32 arithmetic, following fluxbridge's qualified DS.
-// Keep the association: no fast-math/reassociation is valid for the residual.
-struct DensityPairSum {
- float h=0.f,l=0.f;
- SPH_HD void add(DensityPairSum b){float s=h+b.h,v=s-h;float e=((h-(s-v))+(b.h-v))+(l+b.l);float r=s+e;l=e-(r-s);h=r;}
- SPH_HD void add(float x){DensityPairSum b;b.h=x;add(b);}
- SPH_HD bool finite()const{return std::isfinite(h)&&std::isfinite(l);}
-};
 // Ordinary FP32 addition tree within contiguous blocks of eight. The partials
 // represent disjoint terms, never high/low components or compensation residuals.
 // Completed blocks and spatial groups retain their original traversal order.
@@ -107,13 +99,13 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
   }
   // Qualified 2D velocity reduction, preserving each component's group order.
   if constexpr(std::is_same_v<T,float>&&D==2&&Mode==1&&Product!=1){
-   DensityPairSum total[D],local[D];int64_t group=-1;
+   DensityFloatSum total[D],local[D];int64_t group=-1;
    density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){
-    if(current!=group){for(int c=0;c<D;++c){total[c].add(local[c]);local[c]=DensityPairSum{};}group=current;}
+    if(current!=group){for(int c=0;c<D;++c){total[c].add(local[c]);local[c]=DensityFloatSum{};}group=current;}
     const auto j=edge.reference;if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);for(int c=0;c<D;++c)local[c].add(values[c]);}
    });
    float values[D];bool finite=true;
-   for(int c=0;c<D;++c){total[c].add(local[c]);values[c]=total[c].h+total[c].l;finite=finite&&total[c].finite()&&std::isfinite(values[c]);}
+   for(int c=0;c<D;++c){total[c].add(local[c]);values[c]=total[c].result();finite=finite&&total[c].finite()&&std::isfinite(values[c]);}
    if(finite){for(int c=0;c<D;++c)out[i*D+c]=values[c];return;}
    // Any exceptional component replays the original entire FP64 vector row.
   }

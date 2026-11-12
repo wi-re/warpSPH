@@ -22,14 +22,13 @@ FP64/other dimensions keep their preceding policies. Existing exceptional FP64
 replay for nonfinite/intermediate/result overflow remains; no compensation was
 added to ordinary rows.
 
-The original synthetic cancellation control fails: ordinary FP32 returns 1024
-instead of about 601.6, a **70.2%** relative error, with absolute term sum about
-20 billion and condition number 33,554,433. Its failed sources/logs are retained.
-Exact residual recovery was a compensated-arithmetic requirement, retracted by
-the user's policy; it is no longer a default numerical contract. The exact
-overflow control remains. Eight well-conditioned mixed-sign row lengths cover
-partial/completed blocks. All normal physical/AD tolerances and runtime guards
-are unchanged; none was relaxed to accept a failed physical/derivative check.
+Constructed cancellation/overflow cases document arithmetic limits or guard
+routing; they do not decide FP32 feasibility or justify wider defaults. Analogous
+cases can defeat FP64. The old exact-residual requirement is retired; its failed
+controls remain in external evidence. The overflow test checks the existing
+exceptional-replay contract only. Ordinary accuracy is assessed with independent
+equations, representative physical errors, conservation, AD consistency and cost.
+All normal physical/AD tolerances and runtime guards stay unchanged.
 
 | Actual rebuilt/installed gate | FP32 passed / skipped | FP64 passed / skipped |
 |---|---:|---:|

@@ -1,4 +1,4 @@
-"""Independent 2D velocity products and paired-FP32 reduction controls."""
+"""Independent 2D velocity products and ordinary-FP32 reduction controls."""
 import math
 import pytest,torch
 import warpSPHCore as sph
@@ -39,22 +39,17 @@ def test_all_2d_kernel_pair_reductions(kernel):
  ctx,v,_,run=case(2,correction='all',kernel=kernel)
  pairs=torch.stack([run(v,adjacency=one_reference(ctx,j)) for j in range(len(ctx.reference.positions))]);close(run(v),exact_pairs(pairs))
 
-@pytest.mark.parametrize('overflow',[False,True])
-def test_actual_vector_cancellation_and_overflow(overflow):
+def test_exceptional_vector_intermediate_overflow():
+ # Robustness/routing contract only: this artificial input does not assess
+ # whether FP32 is suitable for a physical workload or justify wider defaults.
  ctx,values,_,run=case(2,correction='raw',inviscid=True,approach=False,morris=False)
- if values[0].dtype!=torch.float32:pytest.skip('FP32 vector cancellation/overflow contract')
+ if values[0].dtype!=torch.float32:pytest.skip('FP32 intermediate-overflow replay contract')
  v=[x.detach().clone() for x in values]
  v[0][:]=v[0].new_tensor([.25,.25]);v[1][:]=v[1].new_tensor([.375,.375]);v[2].fill_(.5);v[3].fill_(.5);v[5].fill_(1);v[6].fill_(1);v[7].fill_(1);v[8].zero_();v[9].zero_()
- if overflow:v[9][:5,0]=4096;v[9][5:10,0]=-4096;v[9][10,0]=1024
- else:v[9][:3,0]=v[9].new_tensor([2**24,1,-2**24])
+ v[9][:7,0]=4096;v[9][7:,0]=-4096
  def pair_values():return torch.stack([run(v,adjacency=one_reference(ctx,j)) for j in range(len(ctx.reference.positions))])
- pairs=pair_values()
- if overflow:
-  scale=(torch.finfo(torch.float32).max/4)/float(pairs.abs().max());v[5].fill_(scale);pairs=pair_values()
- assert torch.isfinite(pairs).all()
- expected=exact_pairs(pairs);torch.testing.assert_close(run(v),expected,atol=0,rtol=0)
- plain=torch.zeros_like(expected)
- for value in pairs:plain+=value
- assert not torch.equal(plain,expected)
- if overflow:assert torch.isinf(plain).all()
- else:assert expected.abs().min()>0
+ pairs=pair_values();scale=(torch.finfo(torch.float32).max/4)/float(pairs.abs().max());v[5].fill_(scale);pairs=pair_values();assert torch.isfinite(pairs).all()
+ # Seven positives force actual overflow in the first balanced block; the
+ # complete seven-minus-four sum remains representable. Preserve existing replay.
+ first=pairs[:8];tree=(first[0]+first[1])+(first[2]+first[3]);tree=tree+((first[4]+first[5])+(first[6]+first[7]));assert torch.isinf(tree).all()
+ expected=exact_pairs(pairs);assert torch.isfinite(expected).all();torch.testing.assert_close(run(v),expected,atol=0,rtol=0)
