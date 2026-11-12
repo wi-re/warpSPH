@@ -346,13 +346,20 @@ def viscousPrefactor(schemeConfig, config, h):
 
 def wallLoads(accP, accV, x, m, centers):
     """The load of the fluid on every analytic body from the per-body particle accelerations of the wall terms, accP / accV [B, N, 2] (pressure, viscous): the reaction is -m a, acting at the fluid particle
-    (the reference solver's lever, `DeltaSPH2D._load`; the fluid angular momentum balance, so the torque is conserved between the walls). Returns float64 [2, B, 3] = (term) x (body) x (Fx, Fy, torque z
+    (the reference solver's lever, `DeltaSPH2D._load`; the fluid angular momentum balance, so the torque is conserved between the walls). Returns [2, B, 3] = (term) x (body) x (Fx, Fy, torque z
     about `centers` [B, 2]); 2D force per unit depth. The no-penetration impulse (a velocity correction inside the step) is not booked."""
-    x64, m64, c64 = x.to(F64), m.to(F64), centers.to(F64)
+    # Ordinary arithmetic in the promoted input dtype: FP32 inputs need no
+    # wider accumulator. Keep mixed-precision controls live and untruncated.
+    dtype = x.dtype
+    for value in (m, centers, accP, accV):
+        dtype = torch.promote_types(dtype, value.dtype)
+    if dtype not in (torch.float32, torch.float64):
+        dtype = F64  # Other storage precisions retain the protected contract.
+    x, m, centers = x.to(dtype), m.to(dtype), centers.to(dtype)
+    r = x[None] - centers[:, None, :]
     out = []
     for acc in (accP, accV):
-        F = -m64[None, :, None] * acc.to(F64)
-        r = x64[None] - c64[:, None, :]
+        F = -m[None, :, None] * acc.to(dtype)
         tau = (r[..., 0] * F[..., 1] - r[..., 1] * F[..., 0]).sum(1)
         out.append(torch.cat([F.sum(1), tau[:, None]], 1))
     return torch.stack(out)

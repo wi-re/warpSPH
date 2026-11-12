@@ -64,7 +64,13 @@ def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, pr
         else:
             from .viscosity import computeWallViscosity
             accV = computeWallViscosity(currentState, config, schemeConfig, wall, perBody=True)
-        loads = wallLoads(accP, accV, currentState.positions, currentState.masses, torch.stack([rb.centerOfMass.to(torch.float64).reshape(2) for rb in provider.rigidBodies]))
+        # Only the explicitly qualified native polygon route follows FP32.
+        # Other geometry routes retain their protected FP64 load contract;
+        # a live wider body center also promotes the qualified calculation.
+        loadCenters = [rb.centerOfMass.reshape(2) for rb in provider.rigidBodies]
+        if not hasattr(provider, 'compute_dtype') or provider.compute_dtype(currentState) != torch.float32:
+            loadCenters = [center.to(torch.float64) for center in loadCenters]
+        loads = wallLoads(accP, accV, currentState.positions, currentState.masses, torch.stack(loadCenters))
         for bi, rb in enumerate(provider.rigidBodies):
             cur = getattr(rb, 'load', None)
             if cur is not None and cur.shape == loads[:, bi, :].shape and cur.dtype == loads.dtype and cur.device == loads.device:

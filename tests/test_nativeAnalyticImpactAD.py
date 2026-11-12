@@ -197,14 +197,27 @@ def test_impact_pressure_viscous_reactions(monkeypatch,boxes):
         for term,acceleration in enumerate((pressure,viscous)):
             fluid=mass.double()[None,:,None]*acceleration.double()
             force=booked[term,:,:2]
-            torch.testing.assert_close(force,-fluid.sum(1),rtol=0,atol=0)
+            # Exact reduction contract in the booked dtype, separately from the
+            # independent FP64 angular-momentum accuracy control below.
+            storedFluid=mass.to(booked.dtype)[None,:,None]*acceleration.to(booked.dtype)
+            torch.testing.assert_close(force,-storedFluid.sum(1),rtol=0,atol=0)
             # Independent angular-momentum balance about the world origin.
             xyz=torch.nn.functional.pad(x.double(),(0,1))[None].expand(len(force),-1,-1)
             fxyz=torch.nn.functional.pad(fluid,(0,1))
             moment=torch.linalg.cross(xyz,fxyz,dim=-1).sum(1)[:,2]
             lever=torch.linalg.cross(torch.nn.functional.pad(centers.double(),(0,1)),
-                torch.nn.functional.pad(force,(0,1)),dim=-1)[:,2]
-            torch.testing.assert_close(booked[term,:,2]+lever,-moment,rtol=1e-12,atol=1e-12)
+                torch.nn.functional.pad(force.double(),(0,1)),dim=-1)[:,2]
+            if booked.dtype==torch.float64:
+                torch.testing.assert_close(booked[term,:,2]+lever,-moment,rtol=1e-12,atol=1e-12)
+            else:
+                # Standard roundoff envelope for the multiply/subtract/reduce
+                # identity; no demand to recover FP64 residual bits.
+                eps=torch.finfo(booked.dtype).eps
+                gamma=(len(mass)+8)*eps/(1-(len(mass)+8)*eps)
+                scale=(xyz[...,:2].abs()*fxyz[...,[1,0]].abs()).sum((1,2))
+                scale+=((x.double()[None]-centers.double()[:,None]).abs()*fluid[...,[1,0]].abs()).sum((1,2))
+                scale+=(centers.double().abs()*force.double()[...,[1,0]].abs()).sum(1)
+                assert torch.all((booked[term,:,2].double()+lever+moment).abs()<=gamma*scale)
         calls.append(booked.detach().clone())
         return booked
     monkeypatch.setattr(stages,'wallLoads',balance)
