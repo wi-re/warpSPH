@@ -4,8 +4,17 @@
 #include "nt_density_kernel.h"
 #include "math/pair_ad.h"
 #include "execution/atomic.h"
+#include <cmath>
 #include <type_traits>
 namespace sph_native::frontend::delta {
+// Additive high/low FP32 arithmetic, following fluxbridge's qualified DS.
+// Keep the association: no fast-math/reassociation is valid for the residual.
+struct DensityPairSum {
+ float h=0.f,l=0.f;
+ SPH_HD void add(DensityPairSum b){float s=h+b.h,v=s-h;float e=((h-(s-v))+(b.h-v))+(l+b.l);float r=s+e;l=e-(r-s);h=r;}
+ SPH_HD void add(float x){DensityPairSum b;b.h=x;add(b);}
+ SPH_HD bool finite()const{return std::isfinite(h)&&std::isfinite(l);}
+};
 constexpr int DensitySlots=OUTPUT+FIELDS;
 struct DensityBuffers{Buffers primal;Tensors grid;double width,normalization;int radius,product;Tensor bar;Tensors directions,gradients;int64_t mask;bool deterministic;};
 template<class Source,class Visit>SPH_HD void density_groups(const Source& source,int64_t i,Visit visit){source.each(i,0,1,[&](neighborhood::Neighbor edge){visit(edge,int64_t(0));});}
@@ -68,7 +77,21 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
 
  }
  SPH_HD void row(int64_t i)const{
-  if(!query_allowed(a.qkind[i],a.direction))return;double total[D]={},local[D]={};int64_t group=-1;
+  if(!query_allowed(a.qkind[i],a.direction))return;
+  // Qualified rollout: 2D scalar density only. Other reductions retain their
+  // original precision policy until their own product/trajectory controls pass.
+  if constexpr(std::is_same_v<T,float>&&D==2&&Mode==0&&Product!=1){
+   DensityPairSum total,local;int64_t group=-1;
+   density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){
+    if(current!=group){total.add(local);local=DensityPairSum{};group=current;}
+    const auto j=edge.reference;if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);local.add(values[0]);}
+   });
+   total.add(local);const float value=total.h+total.l;
+   if(total.finite()&&std::isfinite(value)){out[i]=value;return;}
+   // Explicit exceptional control: preserve the original serial FP64 row on
+   // nonfinite input/intermediate overflow, including its nonfinite category.
+  }
+  double total[D]={},local[D]={};int64_t group=-1;
   density_groups(source,i,[&](neighborhood::Neighbor edge,int64_t current){if(current!=group){for(int c=0;c<D;++c){total[c]+=local[c];local[c]=0;}group=current;}const auto j=edge.reference;
    if(reference_allowed(a.rkind[j],a.direction)){T values[D];pair(i,j,values);for(int c=0;c<D;++c)local[c]+=double(values[c]);}
   });
