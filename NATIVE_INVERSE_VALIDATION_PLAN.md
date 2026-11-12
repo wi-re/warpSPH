@@ -26,7 +26,7 @@ exit status, determine scientific success.
 ## Immediate follow-up
 
 User priority is [analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.md#next-phase).
-The [first polygon slice](docs/native_analytic_boundary_ad_2026_11_11.md) repairs I8's original fixed-topology, edge, contraction and contact rejections. Retain the
+The [first polygon slice](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_analytic_boundary_ad_2026_11_11.md) repairs I8's original fixed-topology, edge, contraction and contact rejections. Retain the
 failed frozen preflight as historical evidence. Extend live query/support and rigid-pose
 VJP/JVP first, then wall contractions, distance/normal/contact and shifting, then
 real steps and integrated objectives. Do not detach geometry to bypass rejection.
@@ -52,13 +52,13 @@ verified nullspaces, restrictions and transpose solves beyond the tiny adapter.
 
 ## Reports and reproduction
 
-- [Inverse foundations](docs/native_inverse_validation_2026_11_10.md),
-  [gamma comparison](docs/native_gamma_jvp_comparison_2026_11_10.md).
-- [Obstacle study](docs/native_obstacle_ad_2026_11_10.md),
-  [analytic baffle](docs/native_baffle_ad_2026_11_10.md).
-- [Long adjoint](docs/native_long_adjoint_2026_11_10.md),
-  [sensitivity assessment](docs/native_chaotic_sensitivity_2026_11_10.md),
-  [Quartz proposals](docs/native_quartz_solver_loop_design_2026_11_10.md).
+- [Inverse foundations](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_inverse_validation_2026_11_10.md),
+  [gamma comparison](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_gamma_jvp_comparison_2026_11_10.md).
+- [Obstacle study](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_obstacle_ad_2026_11_10.md),
+  [analytic baffle](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_baffle_ad_2026_11_10.md).
+- [Long adjoint](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_long_adjoint_2026_11_10.md),
+  [sensitivity assessment](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_chaotic_sensitivity_2026_11_10.md),
+  [Quartz proposals](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_quartz_solver_loop_design_2026_11_10.md).
 
 Exact scripts, arguments, runtime/library pins, failed controls, video and sealed
 receipts are linked from those reports and retained externally. Never overwrite

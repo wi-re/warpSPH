@@ -86,7 +86,9 @@ def ensemble(root,reports):
     return result
 
 
-def report_markdown(root,ensembleResult,state,reportPath,roadmap,plans):
+def report_markdown(root,ensembleResult,state):
+    reportPath=root/'analysis/REPORT.md'
+    reportPath.parent.mkdir(parents=True,exist_ok=True)
     rows=ensembleResult['runs'];lines=['# Long CRK128 stationarity investigation (2026-10-28)','',
         'The campaign requests three independent forcing seeds with the source-pinned verified model to t=160; the table lists successfully analyzed trajectories. Primary blocks are40–80,80–120 and120–160. No physical/numerical retuning or trajectory retries.','',
         '| Seed | Mean K40–80 | Mean K80–120 | Mean K120–160 | Scalar screen | Loop minutes | ms/step |','|---|---:|---:|---:|---|---:|---:|']
@@ -98,17 +100,6 @@ def report_markdown(root,ensembleResult,state,reportPath,roadmap,plans):
         f"Evidence: `{root}`. Per-run summary JSON includes native/field window moments, conditional uncertainty, PDF total-variation changes, spectra, field ACF and energy budgets. Native/fine snapshots and forcing history remain archived. Video contact sheets are prepared for subsequent model/human visual review.",'',
         'All successful trajectories passed raw/accepted positivity, finite endpoint, no-extra-RHS and source/provenance guards. Any skipped or failed run remains in the supervisor/analysis status; it must not be counted as stationary.']
     reportPath.write_text('\n'.join(lines)+'\n')
-    today=datetime.date.today().isoformat();status=f"Long CRK128 t160 campaign: {len(rows)}/3 analyzed, scalar screens {sum(r['scalarScreenPassed'] for r in rows)}/{len(rows)}; [report](docs/{reportPath.name}). Distributional/ensemble stationarity requires interpretation."
-    ptext=plans.read_text();pLines=ptext.splitlines();index=next(i for i,x in enumerate(pLines) if x.startswith('| [Driven compressible turbulence and multiphysics]'))
-    original=pLines[index]
-    for phase in ('authorized/launching','running'):
-        marker=f'**Long campaign {phase}:** CRK128 seeds1234/5678/9012 to t160, source-pinned serial GPU,0.0125 output and dense power; primary40–160 stationarity/ensemble assessment.'
-        pLines[index]=pLines[index].replace(marker,status)
-    if pLines[index]==original and status not in original:
-        cells=original.split('|');cells[4]=cells[4].rstrip()+' '+status+' ';pLines[index]='|'.join(cells)
-    plans.write_text('\n'.join(pLines)+'\n')
-    roadmapStatus=status.replace('docs/'+reportPath.name,os.path.relpath(reportPath,roadmap.parent))
-    with roadmap.open('a') as file:file.write(f'\n\nLong campaign terminal analysis ({today}): {roadmapStatus}\n')
 
 
 def main():
@@ -138,7 +129,7 @@ def main():
             report=json.loads((directory/'summary.json').read_text());record.update(status='completed',scalarScreenPassed=report['scalarScreenPassed'],video=video_audit(run,directory));reports.append(report);write(statusPath,state)
             print('ANALYZED',job['name'],flush=True)
         if reports:
-            combined=ensemble(root,reports);report_markdown(root,combined,state,Path(plan['report']),Path(plan['roadmap']),Path(plan['plans']))
+            combined=ensemble(root,reports);report_markdown(root,combined,state)
         state.update(status='completed' if len(reports)==3 else 'completed with failures',current=None,finished=datetime.datetime.now(datetime.timezone.utc).isoformat());write(statusPath,state)
     except Exception:
         state.update(status='error',error=traceback.format_exc());write(statusPath,state);raise

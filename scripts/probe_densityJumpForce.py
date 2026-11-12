@@ -7,7 +7,7 @@ identically the standard SPH force at constant pressure; Inutsuka's convolution 
 The state is the 1D Sod lattice with `rho = 1 | 0.25` (two jumps: the middle and the periodic seam), the particle pressures then set to exactly
 `P0` and the velocities to zero. Prints the spurious force per scheme and writes the profile figure.
 
-    python scripts/probe_densityJumpForce.py [--out docs/av/godunov_densityJump] [--ratio 4]
+    python scripts/probe_densityJumpForce.py [--out reports/av/godunov_densityJump] [--ratio 4]
 """
 
 from __future__ import annotations
@@ -135,7 +135,7 @@ def spuriousForce(a, system):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument('--out', default=str(REPO / 'docs' / 'av' / 'godunov_densityJump'))
+    ap.add_argument('--out', default=str(REPO / 'reports' / 'av' / 'godunov_densityJump'))
     ap.add_argument('--ratio', type=float, default=4.0)
     ap.add_argument('--uniformSupport', action='store_true', help='constant smoothing length (the exact case of the derivation)')
     args = ap.parse_args()

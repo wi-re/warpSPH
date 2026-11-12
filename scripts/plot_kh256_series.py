@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """KH mode amplitude A(t) of the nx 256 runs written by `probe_rosswogKHMap.py` (series in each `kh_map.npz`), side by side.
 
-    scripts/plot_kh256_series.py [--out docs/av/kh256_2026-10-07]
+    scripts/plot_kh256_series.py [--out reports/av/kh256]
 """
 import argparse
 from pathlib import Path
@@ -16,7 +16,7 @@ RUNS = [('Monaghan + fixed alpha = 1 (smooth IC)', 'results/kh256_NoneSwitch', '
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', default='docs/av/kh256_2026-10-07')
+    ap.add_argument('--out', default='reports/av/kh256')
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

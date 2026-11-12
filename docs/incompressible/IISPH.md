@@ -222,28 +222,6 @@ check and final history transfer are unchanged.
 `IISPHResult` exposes pressure, acceleration, iterations, error, termination
 and the corrected source. Scheme results are available on the last stage
 update's `iisphResult`; runner hooks access that update through
-`ctx.scratch['lastStageUpdate']`. A budget termination is reported without
-silently increasing the configured cap. Nonfinite pressure raises an error.
-
-`tests/test_projectionModules.py` checks independent dense force/continuity
-oracles, the exact coupled diagonal, iteration policy, density-unit scaling,
-configuration round trips, policy isolation and CPU/CUDA parity. Double-precision
-gradient checks cover positions, supports, masses, densities, contact points,
-gravity, pressure and velocity through the pressure terms. It also
-checks RHS input ownership, standard integrator selection, derivative boundary
-conditions, fixed sampled walls, summed-density carry and pressure warm starts.
-`tests/test_analyticIisph.py`
-exercises the standard scheme/driver on an analytic tank.
-
-
-The optional `iisph.densitySourcePolicy='periodicMeanFree'` subtracts the
-arithmetic fluid mean from the native density RHS. It requires signed pressure
-and a fully periodic fluid-only domain. It applies to native IISPH and DFSPH;
-`absolute` remains the default. This experimental constraint addresses the
-periodic mean-source incompatibility without changing mass or raw density,
-but does not constrain the evolving mean density estimator. Prepared matrix
-results must identify this option explicitly.
-
 
 ## Shared sampling-recovery contract
 

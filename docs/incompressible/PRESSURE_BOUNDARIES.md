@@ -79,39 +79,3 @@ python scripts/probe_preparedProjection.py \
 The probe requires a fresh destination, records overrides and current source
 snapshots, and uses the matrix's video, progress and failure guards. The
 source matrix and fixture are preserved.
-
-## Qualification, 27 October 2026
-
-Independent dense 2D/3D checks cover force, continuity and every basis-column
-diagonal with unequal masses; signed density/divergence Jacobi, density units,
-input ownership, ghost exclusion and the sampling gate are tested. Twelve
-tests pass in FP32 and twelve in FP64. Native-route regression tests also pass.
-
-The four-second classic-order tank completes with zero caps or penetration.
-Its last-10%-time median bulk pressure-gradient ratio is 1.00128, RMS speed
-0.000245 m/s and pressure-fit RMS 0.057 m²/s². Wall/engine cost is 235.67 s /
-54.41 ms per step, versus the native matched tank's 346.25 s / 80.74 ms.
-These are single recorded runs with output, not isolated solver benchmarks.
-
-Predictor-first also completes a quiet 0.25 s tank control. VD+PS at the same
-loose DF tolerance remains physically underconstrained: RMS speed 0.388 m/s
-and 219/250 shift caps, despite a plausible pressure slope. A pressure fit
-alone does not qualify that composition.
-
-The one-second dam-break prefix completes without caps or penetration, but
-its integrated specific kinetic energy is 85.15% of the native DFSPH control
-and 84.00% of retained Delta-SPH over the same interval. That extra loss is a
-material drawback. The full dam break and sloshing are not qualified here.
-The plotted solved solid pressures also show a broad spread around the
-hydrostatic profile, including bottom-row values well above the expected
-pressure. Correct fluid bulk gradients do not validate these wall unknowns.
-The full-band extension needs further conditioning/sampling work; a faithful
-single-layer boundary discretization from the paper is a separate next step.
-This option stays experimental; it does not replace matrix results or defaults.
-
-Local videos, source receipts, pressure curves and all failed attempts are in
-`.tmp/tgv-pressure-investigation-2026-10-27/index.html`.
-
-Reference: [Band et al., Pressure Boundaries for Implicit Incompressible SPH](https://cg.informatik.uni-freiburg.de/publications/2018_TOG_pressureBoundaries.pdf),
-Eqs. 8–10 and 16–20. Spheral has no corresponding incompressible pressure-boundary
-solver to use as a reference; its compressible formulations are a different model.

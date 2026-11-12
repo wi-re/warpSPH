@@ -14,11 +14,15 @@ going on, so it is not optional bookkeeping:
 3. **Before chasing a new problem**, put it somewhere first: an existing
    plan's row, a short entry in `OPEN_PROBLEMS.md`, or a new plan file with
    a new row. Say which in the reply. Don't open an investigation that has
-   no row. Resolved `OPEN_PROBLEMS.md` entries move to
-   `docs/historic_plans/RESOLVED_PROBLEMS.md` (one-line stub left behind).
+   no row. Resolved `OPEN_PROBLEMS.md` entries move to external reports/evidence
+   (leave a one-line receipt in the owner plan). Never append to sealed archives.
 4. The **Focus** line is the user's; suggest, don't set it. User decisions
    go in `PLANS.md`'s decisions log as well as in the plan they concern.
-5. **Branches:** work on `dev`; merge it back into `main` periodically.
+5. **Documentation:** `docs/` holds maintained API, mathematical and usage
+   documentation. Worklogs, run reports, raw output and campaign figures belong
+   in external research/evidence or ignored `reports/`; see
+   [artifact locations](docs/development-artifacts.md). Update guides in place.
+6. **Branches:** work on `dev`; merge it back into `main` periodically.
 
 ## Numerical-model changes: establish the reason for each choice
 
@@ -102,7 +106,7 @@ These apply to **every** run, including throwaway inline probes that call
 6. **Look at performance.** Report wall time and ms/step with every run (the
    progress rows and the completion report give both) and compare with the last
    figure for the same case; reference: Marrone 3.1 nx 67 to t\* 7.68, video on,
-   defaults, 108.7 s (5.6 ms/step), `docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md` §1.
+   defaults, 108.7 s (5.6 ms/step), `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md` §1.
    A step that falls out of the CUDA graph, adds a host sync (`.item()`, a
    convergence read) or slows by more than run-to-run noise is a regression to
    say so about; `benchmarks/marrone31/bench_step.py` splits a step into
@@ -119,7 +123,7 @@ These apply to **every** run, including throwaway inline probes that call
    For any case: `python scripts/audit_case.py <case> --scheme S --nx N` (the `call-audit` skill).
 
 Details and history: the `export-video-on-validation-runs` and
-`run-simulations-sequentially` memories; `docs/historic_plans/FREESLIP_DAMBREAK_FINDINGS.md` §9.6.
+`run-simulations-sequentially` memories; `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/FREESLIP_DAMBREAK_FINDINGS.md` §9.6.
 
 ## Before re-investigating a hard WCSPH/ACSPH/mDBC issue
 

@@ -10,7 +10,7 @@ mirroring warpSPHCore's own methodology (`~/dev/warpSPHCore/.claude/skills/
 gradcheck/SKILL.md`) but for this repo's scheme-specific physics layer, built
 *on top of* warpSPHCore's already-gradchecked operators. Every one calls
 `torch.autograd.gradcheck` directly against the module's real `compute*Warp`
-entry point -- no manual Jacobian, no per-call workaround. docs/historic_plans/CLEANUP_PLAN.md's
+entry point -- no manual Jacobian, no per-call workaround. ../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/CLEANUP_PLAN.md's
 Phase 4.1 has the full history; this file is the "how do I use/extend this"
 reference, and the bug-class catalog below is the "what should I watch for"
 one, distilled from every real bug the rollout found.
@@ -120,7 +120,7 @@ and broader than first suspected: not just same-array reads, *any* inline
 ternary. Use it (or an explicit `if`/`else` for non-array-read cases) instead
 of an inline conditional expression in any kernel code, full stop, until
 warp-lang 1.17 ships and this is fixed at the source (see "Decisions already
-made" in docs/historic_plans/CLEANUP_PLAN.md -- don't propose pinning to 1.15.0/1.16.0/1.12.0 as
+made" in ../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/CLEANUP_PLAN.md -- don't propose pinning to 1.15.0/1.16.0/1.12.0 as
 a fix, that's an intentional wait, not an oversight). If a gradcheck starts
 failing right after adding or touching a ternary in kernel code, check this
 first.
@@ -272,7 +272,7 @@ forward values with a one-line "not in scope" note, as
 ## warp-lang version
 
 **Resolved, 2026-09-04**: `pyproject.toml` now pins `warp-lang>=1.17.0` (see
-`docs/historic_plans/CLEANUP_PLAN.md`). 1.17 fixes class 1's ternary bug at
+`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/CLEANUP_PLAN.md`). 1.17 fixes class 1's ternary bug at
 the source -- confirmed directly via `warpSPHCore/scripts/
 repro_ternary_adjoint_zeroing.py`, not just assumed from the changelog -- so
 the `access_optional`/explicit `if`-`else` workaround is no longer required

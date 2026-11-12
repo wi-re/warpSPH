@@ -1,4 +1,4 @@
-# Native incompressible runtime — 27 October 2026
+# Native incompressible runtime migration
 
 The supported methods are `dfsph`, `dfsphPredictor`, `dfsphShift` and `iisph`.
 They use the native IISPH spatial operators and static sampled/analytic wall
@@ -75,26 +75,6 @@ own exact coupled operator and static sampled-wall restrictions. It is a local
 full-band extension, **not** equivalence to the retired `band2018pb` method or a
 qualified default. See [pressure-boundary evidence](PRESSURE_BOUNDARIES.md).
 
-## Compatibility and evidence
-
-Old scheme names fail with migration guidance; their numeric enum IDs 0, 1, 3
-and 4 are not reused. A legacy-only `solverConfig` export cannot become a native
-configuration silently. Earlier **native** exports containing both native policy
-blocks can load with a warning that the unused legacy block is ignored. Native
-state fields and HDF5 pressure histories retain their names.
-
-Cases and executable Python examples now select native schemes. Exploratory
-notebooks retain historical code; use the Python entry points for current runs. New matrix plans
-default to the four-method prepared profile. The normal comparison composer
-selects that cohort plus dated WCSPH controls. Historical metric readers retain
-legacy labels so old reports can still be regenerated. A retired manifest cannot
-be executed with new physics under its historical name.
-
-Checkpoint `18d069d` preserves the old runtime, probes and tests. Restore it in
-an isolated checkout for historical replay. [RETIRED_PROBES.txt](RETIRED_PROBES.txt)
-lists removed one-off legacy experiments. Generated raw data, source snapshots,
-videos, numerical stops and published local matrices were not deleted or rerun.
-
 ## Qualification boundaries
 
 Existing dense 2D/3D C/F/diagonal tests, pressure-unit and timestep-scaling
@@ -108,38 +88,5 @@ Analytic lattice calibration now covers every native entry.
 This is structural and short-step numerical qualification. It does not erase
 the recorded long-time IISPH TGV stop, Jacobi conditioning limits, sampled-density
 drift, capped tighter DF controls, VD+PS hydrostatic cost, or pressure-boundary
-wall-pressure spread. See [the TGV investigation](TGV_2026-10-27.md),
+wall-pressure spread. See [the TGV investigation](../../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/incompressible/TGV_2026-10-27.md),
 [DFSPH](DFSPH.md), and [sampling recovery](SAMPLING_RECOVERY.md).
-
-
-## Retirement verification
-
-The focused suite passes 406 FP32 checks with two skips. The FP64 run passes
-213 checks; two transport assertions initially constructed FP32 expected
-vectors, were corrected to the state dtype, and pass on rerun (215 FP64 checks).
-The 131-check adapter subset overlaps those counts. Whole-suite collection
-succeeds; the entire unrelated physics suite was not run.
-
-Twelve short GPU FP32 source A/Bs compare checkpoint `18d069d` with current
-code: four methods × periodic/particle-wall/analytic-wall setup. All 12 initial
-and final tensor sets match bitwise; all 12 current HDF5 continuations match
-exactly at changed dt when both paths rebuild adjacency. The three-step timed
-windows total 0.628s before / 0.600s after (per-window 4.30–69.45 / 4.35–67.34
-ms/step). These tiny, unrendered contracts include cold/cache variation and are
-not a performance ranking. The retained startup-scaling benchmark is unchanged.
-
-The stock periodic-flow smoke suite has nine passes and two **strict expected
-failures**: raw absolute-density TGV injects kinetic energy and fails decay/
-monotonicity. The assertions are retained unchanged. A seeded 20-step replay
-reproduces the energy/time series **bitwise** in the pre-retirement native solver
-and the new runtime (measured/analytic decay ratio −18.4228; 1.439/1.420s wall,
-71.95/70.99ms per step including runner overhead). This is a known raw-case
-initialization/source limitation, not a new solver fix or a qualified TGV
-baseline. Prepared matrix rows retain their separately declared
-`periodicMeanFree` policy; their long-time limitations also remain open.
-
-Raw comparison scripts, logs, failed/interrupted test passes, XML receipts,
-HDF5 states and tensors are retained locally under
-`.tmp/native-retirement-2026-10-27/`. Tiny contract loops omit video; no long
-matrix or new physical qualification campaign was launched. Prior matrix data,
-plots, videos, manifests and metrics remain unchanged.

@@ -47,7 +47,7 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
   case/method selection, retained attempts, parameter trials and quality/cost figures
 - [Driven 2D compressible turbulence](docs/driven_turbulence.md) — Fourier OU forcing,
   explicit finite-time thermal relaxation and developing-flow validation
-- [Driven compressible turbulence roadmap](docs/roadmap/driven_compressible_turbulence.md) —
+- [Driven compressible turbulence roadmap](DRIVEN_TURBULENCE_PLAN.md) —
   2D setup studies, local/HPC feasibility, thermal convection and later MHD
 - [Contributing](CONTRIBUTING.md) — dev setup, nbstripout, what to run before committing
 - [Plans](PLANS.md) — which plan is active, priorities, per-plan progress markers
@@ -133,7 +133,7 @@ All 16 compressible-family cases, Taylor–Green WCSPH/ACSPH and random flow
 support the versioned YAML/JSON configuration interface: documented case parameters, solver-specific numerical
 overrides, validation without stepping, and resolved run manifests. See
 [Configuring simulations](docs/CONFIGURATION.md) and the runnable files in
-[`examples/configuration/`](examples/configuration/). Existing Python calls,
+[`examples/configuration/`](examples/configuration). Existing Python calls,
 flat `CaseSpec` files and case flags remain supported.
 
 A case is run through a shared runner rather than per-script boilerplate. Every
@@ -193,7 +193,7 @@ Precedence, lowest to highest: `CaseSpec` defaults → the case's own defaults �
 the `--config` file → explicit CLI flags. That works because every generated flag
 defaults to "not passed", so a `true` in a config file is still overridable from
 the command line. Unknown keys raise rather than being silently ignored, so a
-typo in a sweep file fails loudly. See [examples/sweeps/](examples/sweeps/).
+typo in a sweep file fails loudly. See [examples/sweeps/](examples/sweeps).
 
 Case-specific knobs live under a `params:` block; list- and dict-valued ones
 (shock regions, a gravity vector) are settable from a config file only, since
@@ -381,13 +381,13 @@ notebooks stay for exploration; the scripts are what you run unattended.
 
 | case | script | notes |
 |---|---|---|
-| `sod` | [01-sod/sod_1d.py](examples/compressible/01-sod/sod_1d.py) | Sod shock tube, 1D; own directory ([01-sod/](examples/compressible/01-sod/)) with a resume script/notebook, a trajectory-export demo, and [sod_backprop.ipynb](examples/compressible/01-sod/sod_backprop.ipynb) (backprop through the trajectory) -- see its notebooks for the pattern |
+| `sod` | [01-sod/sod_1d.py](examples/compressible/01-sod/sod_1d.py) | Sod shock tube, 1D; own directory ([01-sod/](examples/compressible/01-sod)) with a resume script/notebook, a trajectory-export demo, and [sod_backprop.ipynb](examples/compressible/01-sod/sod_backprop.ipynb) (backprop through the trajectory) -- see its notebooks for the pattern |
 | `sod2d`, `sod3d` | [01-sod/sod_2d.py](examples/compressible/01-sod/sod_2d.py), [sod_3d.py](examples/compressible/01-sod/sod_3d.py) | the same tube extruded into a periodic slab, sampled at equal particle *mass* rather than equal spacing (`--no-equalMass` for the comparison); [sod_2d.ipynb](examples/compressible/01-sod/sod_2d.ipynb)/[sod_3d.ipynb](examples/compressible/01-sod/sod_3d.ipynb) add the sampling arithmetic and a slab/slice view of the density field |
 | `linearWave` | [02-linear-wave.py](examples/compressible/02-linear-wave.py) | linear acoustic wave, 1D |
 | `kidder` | [03-kidder-isentropic-compression.py](examples/compressible/03-kidder-isentropic-compression.py) | isentropic compression; analytically driven boundary bands |
 | `noh` | [04-noh-implosion.py](examples/compressible/04-noh-implosion.py) | Noh implosion, 1D |
 | `woodwardColella` | [05-woodward-colella.py](examples/compressible/05-woodward-colella.py) | interacting blast waves, 1D |
-| `sedov` | [06-sedov/sedov_1d.py](examples/compressible/06-sedov/sedov_1d.py), [sedov_2d.py](examples/compressible/06-sedov/sedov_2d.py), [sedov_3d.py](examples/compressible/06-sedov/sedov_3d.py) | Sedov-Taylor blast; `--dim 1`/`2`/`3`; own directory ([06-sedov/](examples/compressible/06-sedov/)); `--initialization hat` (default) smooths the point deposit over one smoothing scale via an SPH interpolation pass, `singular` is the raw spike, `quadrant` spreads it over the `2**dim` innermost particles |
+| `sedov` | [06-sedov/sedov_1d.py](examples/compressible/06-sedov/sedov_1d.py), [sedov_2d.py](examples/compressible/06-sedov/sedov_2d.py), [sedov_3d.py](examples/compressible/06-sedov/sedov_3d.py) | Sedov-Taylor blast; `--dim 1`/`2`/`3`; own directory ([06-sedov/](examples/compressible/06-sedov)); `--initialization hat` (default) smooths the point deposit over one smoothing scale via an SPH interpolation pass, `singular` is the raw spike, `quadrant` spreads it over the `2**dim` innermost particles |
 | `hydrostatic` | [08-hydrostatic.py](examples/compressible/08-hydrostatic.py) | hydrostatic equilibrium; the exact answer is "nothing happens" |
 | `gresho` | [09-gresho-chan-vortex.py](examples/compressible/09-gresho-chan-vortex.py) | Gresho-Chan vortex, a steady state |
 | `yee` | [10-yee-vortex.py](examples/compressible/10-yee-vortex.py) | Yee isentropic vortex, sampled on shells |
@@ -396,7 +396,7 @@ notebooks stay for exploration; the scripts are what you run unattended.
 | `rayleighTaylor` | [13-rayleigh-taylor.py](examples/compressible/13-rayleigh-taylor.py) | Rayleigh-Taylor instability |
 | `richtmyerMeshkov` | [15-richtmyer-meshkov.py](examples/compressible/15-richtmyer-meshkov.py) | Two ideal gases with separate EOS parameters; incident Rankine–Hugoniot shock, sinusoidal material contact, and distant periodic seam. [Configuration](examples/configuration/richtmyerMeshkov.yaml). |
 | `blob` | [runner configuration](examples/configuration/blob.yaml) | Periodic Mach-2.7 wind over a density-10 cloud; CRKSPH paper geometry. [Partition comparison and limitations](reports/materialEOS/spheral/blobPartition/README.md). |
-| `triplePoint` | [14-triplePoint/](examples/compressible/14-triplePoint/) ([equalSpacing](examples/compressible/14-triplePoint/triplePoint_equalSpacing.py), [equalMass](examples/compressible/14-triplePoint/triplePoint_equalMass.py)) | `--equalMass` or `--no-equalMass` sampling; own directory like `sedov` |
+| `triplePoint` | [14-triplePoint/](examples/compressible/14-triplePoint) ([equalSpacing](examples/compressible/14-triplePoint/triplePoint_equalSpacing.py), [equalMass](examples/compressible/14-triplePoint/triplePoint_equalMass.py)) | `--equalMass` or `--no-equalMass` sampling; own directory like `sedov` |
 
 ### Per-material compressible equations of state
 
@@ -569,11 +569,11 @@ and apply before the interface overturns.
 
 | case | script | notes |
 |---|---|---|
-| `impact` | [01-impact/](examples/weaklyCompressible/01-impact/) ([spheres](examples/weaklyCompressible/01-impact/impact_spheres.py), [squares](examples/weaklyCompressible/01-impact/impact_squares.py)) | two bodies colliding; `--shape circle` or `box` |
+| `impact` | [01-impact/](examples/weaklyCompressible/01-impact) ([spheres](examples/weaklyCompressible/01-impact/impact_spheres.py), [squares](examples/weaklyCompressible/01-impact/impact_squares.py)) | two bodies colliding; `--shape circle` or `box` |
 | `squarePatch` | [03-rotating-square-patch.py](examples/weaklyCompressible/03-rotating-square-patch.py) | rotating square patch of fluid |
 | `droplet` | [04-oscillating-droplet.py](examples/weaklyCompressible/04-oscillating-droplet.py) | oscillating droplet in a central potential |
 | `tgv-wc` | [05-taylor-green-vortex.py](examples/weaklyCompressible/05-taylor-green-vortex.py) | Taylor-Green vortex with explicit viscosity |
-| `randomFlow` | [06-randomFlow/](examples/weaklyCompressible/06-randomFlow/) ([periodic](examples/weaklyCompressible/06-randomFlow/randomFlow_periodic.py), [bounded](examples/weaklyCompressible/06-randomFlow/randomFlow_bounded.py)) | divergence-free noise; `--bounded` adds walls |
+| `randomFlow` | [06-randomFlow/](examples/weaklyCompressible/06-randomFlow) ([periodic](examples/weaklyCompressible/06-randomFlow/randomFlow_periodic.py), [bounded](examples/weaklyCompressible/06-randomFlow/randomFlow_bounded.py)) | divergence-free noise; `--bounded` adds walls |
 | `kolmogorov` | [08-kolmogorov-flow.py](examples/weaklyCompressible/08-kolmogorov-flow.py) | sinusoidally forced periodic box |
 | `ldc` | [09-lid-driven-cavity.py](examples/weaklyCompressible/09-lid-driven-cavity.py) | lid-driven cavity |
 | `movingObstacle` | [10-moving-obstacle.py](examples/weaklyCompressible/10-moving-obstacle.py) | flow past a spinning rigid body |
@@ -582,14 +582,14 @@ and apply before the interface overturns.
 | `openFlow` | [13-open-flow.py](examples/weaklyCompressible/13-open-flow.py) | open channel flow past an obstacle |
 
 **Analytic walls (optional).** With the optional package `warpSPHBoundaries` installed (`pip install -e "warpSPH/[boundaries]"`), `dambreak --wallRepresentation analytic` replaces the tank's wall particles by exact
-kernel integrals over the solid (obstacles, mixed scenes, Michel / implicit shifting, free bodies and the whole-step graph included); see [docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md).
+kernel integrals over the solid (obstacles, mixed scenes, Michel / implicit shifting, free bodies and the whole-step graph included); see [../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md).
 Besides δ⁺, analytic walls support native `iisph`, `dfsph`, `dfsphPredictor`
 and `dfsphShift` with static, fixed-support coupling. Free-surface impact accuracy
 remains experimental; use the documented prepared initial conditions. ACSPH
 refuses analytic walls. The solvers of the boundaries repo
-this was validated against (`DeltaSPH2D`, `DFSPH2D`) were retired into warpSPH on 2026-10-11 and are kept at that repo's git tag `oracle-solvers-2026-10-11` ([record](docs/analytic_boundaries/retirement_2026-10-11/README.md)).
+this was validated against (`DeltaSPH2D`, `DFSPH2D`) were retired into warpSPH on 2026-10-11 and are kept at that repo's git tag `oracle-solvers-2026-10-11` ([record](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/analytic_boundaries/retirement_2026-10-11/README.md)).
 
-The viscous, low-Reynolds group has its own cases and options (evidence: [docs/analytic_boundaries/](docs/analytic_boundaries/)):
+The viscous, low-Reynolds group has its own cases and options (evidence: [analytic boundary documentation](docs/analytic-boundaries.md)):
 
 | case / option | what it does |
 |---|---|
@@ -644,15 +644,15 @@ scratchpad rather than a published example.
 A fourth thing in the tree that is **not** a fluid scheme: a scalar
 wave-equation solver, `d2u/dt2 = c^2 laplacian(u)`, with PML-style absorbing
 damping. Registered and runnable (`warpsph-run waveEquation`), unlike earlier
-in this repo's history — see `docs/historic_plans/WAVE_EQUATION_PLAN.md` for how it got there.
+in this repo's history — see `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WAVE_EQUATION_PLAN.md` for how it got there.
 
 | piece | where |
 |---|---|
-| the scheme | [`schemes/pde/waveEquation.py`](src/warpSPH/schemes/waveEquation.py) |
+| the scheme | [`schemes/pde/waveEquation.py`](src/warpSPH/schemes/pde/waveEquation.py) |
 | the case | [`cases/demos/waveEquation.py`](src/warpSPH/cases/demos/waveEquation.py) |
 | state and system | [`systems/waveSystem.py`](src/warpSPH/systems/waveSystem.py) |
 | configuration | [`configurations/waveEquationConfig.py`](src/warpSPH/configurations/waveEquationConfig.py) |
-| case generation | [`caseUtils/waveEquation/`](src/warpSPH/caseUtils/waveEquation/) |
+| case generation | [`caseUtils/waveEquation/`](src/warpSPH/caseUtils/waveEquation) |
 | system assembly | [`sample/waveSystem.py`](src/warpSPH/sample/waveSystem.py) |
 
 It is kept because it is a compact demo of the SPH operators applied to
@@ -664,7 +664,7 @@ casefile describes a *family* of cases to sample from, rather than one case.
 
 It also now has both implicit time integration and forward-mode AD wiring
 (`tests/test_implicitWaveEquation.py`, `tests/test_forwardModeWave.py`) —
-originally scoped out of `docs/historic_plans/WAVE_EQUATION_PLAN.md` as separate follow-ups, both
+originally scoped out of `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WAVE_EQUATION_PLAN.md` as separate follow-ups, both
 landed since.
 
 ---
@@ -800,7 +800,7 @@ limited midpoint reconstruction of the pair velocity (Frontiere et al. 2017 / Ga
 *This is the reference SPH dissipation configuration against which future hydrodynamic operators are
 compared.* A case that names a `viscositySwitch` gets that switch with its own defaults; CompSPH and
 CRKSPH keep their own operators (no switch by default). Evidence:
-[docs/av/sweep_2026-10-08/](docs/av/sweep_2026-10-08/verdict.md), AV_PLAN's status board.
+[docs/av/sweep_2026-10-08/](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/av/sweep_2026-10-08/verdict.md), AV_PLAN's status board.
 
 **Time integration** — `integrationScheme` selects from 26 schemes in
 `warpSPHIntegrators` (`forwardEuler`, `rungeKutta2/3/4`, `leapFrog`,

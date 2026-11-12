@@ -17,7 +17,7 @@ just a description of the symptom.
 
 **Lifecycle.** Short, self-contained problems without a plan of their own live
 here too (a few lines each). When one is resolved, move its text to
-[docs/historic_plans/RESOLVED_PROBLEMS.md](docs/historic_plans/RESOLVED_PROBLEMS.md)
+[../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/RESOLVED_PROBLEMS.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/RESOLVED_PROBLEMS.md)
 and leave a one-line stub under the same number, so references stay valid.
 Progress on this file is tracked by its single row in [PLANS.md](PLANS.md).
 
@@ -25,7 +25,7 @@ Progress on this file is tracked by its single row in [PLANS.md](PLANS.md).
 "ceiling-sticking" phenomena)
 
 > **2026-09-29:** the δ⁺-SPH ceiling-sticking half is now worked in
-> [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) (archived: [CEILING_STICKING_PLAN.md](docs/historic_plans/CEILING_STICKING_PLAN.md)) (Marrone 3.1, checkpoint forensics).
+> [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) (archived: [CEILING_STICKING_PLAN.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/CEILING_STICKING_PLAN.md)) (Marrone 3.1, checkpoint forensics).
 
 **What it is:** isolated fluid fragments near a solid corner or free-surface
 edge — a few particles nearly disconnected from the bulk — undergo a
@@ -318,7 +318,7 @@ solver qualification. Current native issues and migration are tracked in
 
 **What it is (2026-09-28, found by the §7 Morris A/B):** `iisph`, nx=128,
 `semiImplicitEuler`, `wallBC=freeSlip`, `nu=0` — the configuration
-`docs/historic_plans/DFSPH_FINDINGS.md` §1.14's post-Part-41 table graded as
+`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/DFSPH_FINDINGS.md` §1.14's post-Part-41 table graded as
 stable over 1200 steps (|v|max 1.94, embMin 0.94) — now runs away: |v|max 24
 by t = 0.147 (step 238), velocity alarm at step 433 (particle near the bottom
 wall), 1.25e6 by step 1200. Blocks the §7 A/B, whose other arms are judged
@@ -391,7 +391,7 @@ bounded. Videos in `scratchpad/hydroRecheck/` (session scratchpad).
 ## 15. CRKSPH on a lattice shock — blow-up RESOLVED 2026-09-30; residual and follow-ups open
 
 The blow-up (a CRK artificial-viscosity regulariser `1e-7 h^2` added to a dimensionless `eta.eta`, unbounded `mu` on a
-near-coincident approaching pair) is fixed and moved to [RESOLVED_PROBLEMS.md](docs/historic_plans/RESOLVED_PROBLEMS.md)
+near-coincident approaching pair) is fixed and moved to [RESOLVED_PROBLEMS.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/RESOLVED_PROBLEMS.md)
 with its mechanism, A/B and reproduction. What stays open:
 
 **Residual (not a blow-up).** With a sharp same-lattice mass step the first light column is kicked forward within
@@ -492,7 +492,7 @@ velocities at step 123, `thermalEnergy` already negative (-1.2e10) at step 123, 
 `rosswog2020` rows (fixed beta 2, limited, coupled) complete (-1.3 .. -1.5 %). Not yet known whether it is the switch's
 cold-gas branch (a zero-sound-speed ambient medium in the trigger; compare the Sphenix 0/0 guard in AV_PLAN's Phase 5B build notes), CompSPH's own
 viscosity form, or the point-source initial condition. Not investigated; the bake-off needs no fix for it (a
-cross-check row). Evidence: `docs/av/bakeoff_2026-10-09/report.md` (CompSPH section, `compRosswog` sedov `nan`).
+cross-check row). Evidence: `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/av/bakeoff_2026-10-09/report.md` (CompSPH section, `compRosswog` sedov `nan`).
 
 ## 24. Shifting curvature gate (`_curvatureGate`) takes the minimum over the raw Verlet list (found 2026-10-09)
 
@@ -545,7 +545,7 @@ What fails (hydrostatic tank at rest, zero roll, nx = 100, `--nSteps 60`, partic
 
 **Noise and wall penetration against the compiled omniSPH (owner's review of the videos, 2026-10-09; `scripts/probe_omniOmniSPHLattice.py`, both codes on omniSPH's exact lattice, t = 0.6).** The analytic omni is measurably rougher than the compiled omniSPH and lets particles into the wall: nearest-neighbour spacing irregularity (std / mean) 0.206 omniSPH, 0.229 `DFSPH2D`, 0.243 warpSPH; 5th percentile of the nearest-neighbour distance 0.00383 / 0.00337 / 0.00315 m; closest particle to a wall plane +0.29 / +0.16 / -0.04 dx and particles within 0.35 dx of a wall 6 / 41 / 39 (on the probe lattice at t = 0.55 the closest is 0.31 dx *through* the plane: the particle pushed into the left wall and carried up it at 0.6 m/s by the wall's hydrostatic term, `A_y` = -3.6 at 0.24 dx). `DFSPH2D` (same exact-integral wall, hydrostatic closure) shows the same wall behaviour, so it is the closure and not the port: omniSPH's walls are thick triangle slabs with a pressure extrapolated per triangle from the fluid neighbours (MLS), the analytic closure is hydrostatic (`p_b = p_i + a1 . y`) and mirrors `p_i^+`, which does not repel a particle with p = 0 (spray, free surface). Did not help: XSPH 1e-4 and boundary friction 5e-3 in `DFSPH2D` (irregularity 0.229 vs 0.227 without), 4 divergence iterations instead of 3 in warpSPH (0.235, wall minimum +0.06 dx). Candidates, not tried: the `linear` (MLS) wall pressure of `DFSPH2D` (its notes: 3 % worse front at t = 0.1 and it diverges in a long dam break), the no-penetration impulse of the delta+ analytic walls (`analyticNoPenShift`) in the omni step.
 
-**Matched to the original analytic result (2026-10-09, `scripts/probe_omniMatchOriginal.py`; table and frames in `docs/analytic_boundaries/omni_dambreak_2026-10-09/README.md`).** What the noise / wall-penetration above came from: the probe's setup, not the wall terms. With the boundaries repo's calibrated lattice (particle mass V', wall mass mu, wall plane 0.55 dx out, `lattice_calibration`), omniSPH's lattice, h = sqrt(20) r, and the **wall left out of the divergence solve** (omniSPH's convention; `schemeConfig.analyticWallInDivergence`, default False), warpSPH's analytic omni follows the boundaries repo's analytic result per particle to 0.03 dx at t = 0.05, 0.06 at 0.1, 0.45 at 0.2, 1.4 at 0.3 (chaos growth after that, the boundaries repo's own run drifts from the compiled omniSPH just as fast), and its noise / wall metrics equal theirs (spacing cv 0.217 vs 0.221, 26 particles within 0.35 dx of a wall vs 53, none isolated). Not yet in the library: the calibrated lattice itself (`lattice_calibration` is in the boundaries repo; warpSPH's dam break samples its own lattice, mass rho0 dx^2, wall at dx / 2), so every case still needs the particle mass / wall mass / wall plane set by hand; XSPH and boundary friction (omniSPH has them) are not in `omniIncompressible`. Next: port `lattice_calibration` (a small solve for V', mu and the wall distance of the rest lattice) so the analytic omni needs no hand-set numbers, then sloshing.
+**Matched to the original analytic result (2026-10-09, `scripts/probe_omniMatchOriginal.py`; table and frames in `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/analytic_boundaries/omni_dambreak_2026-10-09/README.md`).** What the noise / wall-penetration above came from: the probe's setup, not the wall terms. With the boundaries repo's calibrated lattice (particle mass V', wall mass mu, wall plane 0.55 dx out, `lattice_calibration`), omniSPH's lattice, h = sqrt(20) r, and the **wall left out of the divergence solve** (omniSPH's convention; `schemeConfig.analyticWallInDivergence`, default False), warpSPH's analytic omni follows the boundaries repo's analytic result per particle to 0.03 dx at t = 0.05, 0.06 at 0.1, 0.45 at 0.2, 1.4 at 0.3 (chaos growth after that, the boundaries repo's own run drifts from the compiled omniSPH just as fast), and its noise / wall metrics equal theirs (spacing cv 0.217 vs 0.221, 26 particles within 0.35 dx of a wall vs 53, none isolated). Not yet in the library: the calibrated lattice itself (`lattice_calibration` is in the boundaries repo; warpSPH's dam break samples its own lattice, mass rho0 dx^2, wall at dx / 2), so every case still needs the particle mass / wall mass / wall plane set by hand; XSPH and boundary friction (omniSPH has them) are not in `omniIncompressible`. Next: port `lattice_calibration` (a small solve for V', mu and the wall distance of the rest lattice) so the analytic omni needs no hand-set numbers, then sloshing.
 
 **Calibrated lattice ported, hydrostatic tank and English wedge (2026-10-09; `docs/analytic_boundaries/omni_calibrated_lattice_2026-10-09/`).** `latticeCalibration` (equal to the boundaries repo's to 6 digits) and `boundary/calibration.py` (particle mass, wall mass, wall planes of the tank; `calibratedLattice='auto'` in `dambreak` and `sloshingTank`) replace every hand-set number and the earlier `calibrateAnalyticWallMass` hack (removed). Dam break automatic: front within 1-13 % of the compiled omniSPH at t = 0.1 ... 0.5. Hydrostatic tank at n_h 2.57: max |v| 0.22 -> 0.088 (decaying), p / hydrostatic 1.017 (bulk), 1.024 (bottom rows). English wedge (analytic tank + analytic wedge): KE 1.4e-2 -> 1.9e-3, p / hydrostatic within 5.6 % rms at t = 4 s down to the wedge (0.989 within 3 dx); the boundary-particle omni on the same case does not settle (KE 2e-2, bulk p 0.46). **Still open: n_h = 4 (the sloshing default) is unstable (max |v| 2.0 by t = 0.5 s in the hydrostatic tank): the omni Jacobi iteration at the larger support.**
 
@@ -557,7 +557,7 @@ Next (not done): the boundaries repo's `DFSPH2D` is the oracle (`~/dev/curvature
 
 ## 32. Analytic boundaries: what the close-out left open (filed 2026-10-11, from ANALYTIC_BOUNDARIES_PLAN)
 
-The plan ([docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md)) is closed; these are its leftovers, none blocking. Evidence: `docs/analytic_boundaries/`.
+The plan ([../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md)) is closed; these are its leftovers, none blocking. Evidence: `docs/analytic_boundaries/`.
 
 * **`divergenceFree` Stokes disk oscillates** (balance / K std ~0.1 around a mean within ~4 % of the reference, at the oracle's n_h = 2.505), where the faithful `omniIncompressible` port is smooth (std 0.001). An inherent `divergenceFree` artifact: not the no-pen shift, not XSPH (`stage3_followup_2026-10-11/disk_ab_divfree.clean.txt`).
 * **`iisph` / `dfsphReference` unreliable on a free surface** with or without analytic walls (still-tank peak velocity several times boundary particles'; `dfsphReference` NaN at n_h = 4); they keep the EXPERIMENTAL warning. `iisph` refuses moving bodies.
@@ -569,7 +569,7 @@ The plan ([docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](docs/historic_plans/
 
 ## 33. Performance leftovers (filed 2026-10-11, from SMALL_PROBLEM_PERFORMANCE)
 
-The plan ([docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md](docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md)) is retired: Marrone 3.1 nx 67 went 702 s -> 108.7 s (6.5x, bitwise) and performance is now checked on every run (CLAUDE.md). None of these blocks anything; they are measured candidates, in the plan's order (§5, §9, §10-§12):
+The plan ([../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md)) is retired: Marrone 3.1 nx 67 went 702 s -> 108.7 s (6.5x, bitwise) and performance is now checked on every run (CLAUDE.md). None of these blocks anything; they are measured candidates, in the plan's order (§5, §9, §10-§12):
 
 - **GPU utilisation only ~40 % on average at these scales** (user, 2026-10-09, nvitop during the sloshing A/B). First measurement: `sloshingTank --scheme dfsph` nx 200, `divergenceFree`, 12.5 ms/step, `nvidia-smi` 22-29 %, one host core pegged: host-bound (launch overhead and host syncs, e.g. the solver's per-iteration convergence reads), not kernel-bound. Not profiled further. Reference: δ⁺ with particle walls, nx 200, ~50k particles, 70 001 steps in 1 200 s = 17 ms/step; the analytic-wall run is slower per step (its 2590 s wall time was inflated by a parallel GPU job, so the two are not comparable). Profile one full step before changing anything.
 - **`finalize` (δ shifting + noPen shift), ~2.5-3 ms/step, eager.** Next: carry `dt` as a device scalar, hoist the Verlet check out of the shift loop, then graph it like the RHS.
@@ -580,7 +580,7 @@ The plan ([docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md](docs/historic_plans
 
 ## 34. Viscosity switch cost: Wadsley's 16 syncs per step, latency-bound detector kernels, torch-op relaxations (found 2026-10-14, micro-benchmark)
 
-`scripts/microbench_switches.py` (skill `module-microbench`, evidence `docs/microbench/switches_sod2d_CompSPH_2026-10-14.txt`): per-call and per-step (2 RK
+`scripts/microbench_switches.py` (skill `module-microbench`, evidence `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/microbench/switches_sod2d_CompSPH_2026-10-14.txt`): per-call and per-step (2 RK
 stages) ops / warp launches / host syncs / host, wall and GPU time of every switch's terms, update and step hook, on `sod2d` CompSPH at N = 2.5k-10k.
 Counts do not depend on N; times are for that GPU. What stands out (a switch is off by default for CompSPH, so none of this touches the default step):
 
@@ -590,7 +590,7 @@ Counts do not depend on N; times are for that GPU. What stands out (a switch is 
   (deterministic, no atomics). Terms per call 127 ops / 8 syncs / 1.98 ms host -> 51 ops / 0 syncs / 0.96 ms; per step 283 ops, 16 syncs, 4.1 ms -> 131 ops, 0 syncs, 2.0 ms. The detector under `torch.cuda.set_sync_debug_mode('error')`
   passes; against the torch reference (`wadsleyDetectorReference`) a 60-step Wadsley run agrees to 1.7e-5 relative or better (float32). `computeVelocityJacobian` (gsph, Inutsuka, Wadsley) no longer syncs either; the torch path is kept
   for inputs that require grad. Tests: `tests/test_wadsleyKernels.py`; evidence `docs/microbench/wadsley_*`.
-* **What is left in the Wadsley detector (2026-10-14, after the port; `docs/microbench/wadsley_detector_before_after_2026-10-14.txt`): 22 ops, 6 launches, 0 syncs, 0.69 ms host per call.** Two findings on the way:
+* **What is left in the Wadsley detector (2026-10-14, after the port; `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/microbench/wadsley_detector_before_after_2026-10-14.txt`): 22 ops, 6 launches, 0 syncs, 0.69 ms host per call.** Two findings on the way:
   (a) `warpSPHCore` `operations.py` and `coreOperations/wp_gradient.py` (also `crk/crk_wrapper.py`, `pinv/wp_pinv1x1.py`, unused there) imported `torch.profiler.record_function` AFTER the gated one, so every `warpOperation` /
   gradient call ran torch's C++ RecordFunction enter/exit (8 pairs = 16 ops per detector call, and a real host cost) although the gating (`WARPSPHCORE_PROFILING`) exists to avoid exactly that, and the call audit counted them as
   ops: every earlier ops/call figure of a section that calls `warpOperation` was inflated by 4 per call. Fixed in the core (4 import lines, uncommitted there). (b) Three per-call conversion copies (int32 row arrays to int64,
@@ -669,7 +669,7 @@ checks pass, including existing compensated/BDF tests. Serial GPU preflights
 precede long rows, all after the current compatibility queue. Same physical
 setup/native clocks/FP32/nu/closure/solve thresholds; video/watchdogs/checkpoints
 and per-row pressure/KE/convergence/cost analysis. Results pending; explicit
-candidate, not default promotion. [Trial](docs/acsph/MICHEL_TRANSPORT_TRIAL_2026-10-30.md),
+candidate, not default promotion. [Trial](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/MICHEL_TRANSPORT_TRIAL_2026-10-30.md),
 root`.tmp/acsph-michel-transport-2026-10-30/`.
 
 
@@ -688,7 +688,7 @@ advancing; plateau/trim attribution remains pending. Retained full endpoint
 RMS14.092kPa. Completed new rows58.6–81.7min; solve362ms baseline→546ms
 spatial block→660ms retained full endpoint over7641 steps. Coupled shift
 needs subdivision/confirmation, not single-term blame or default promotion.
-[Intermediate report](docs/acsph/ABLATION_RESULTS_2026-10-30.md).
+[Intermediate report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/ABLATION_RESULTS_2026-10-30.md).
 
 **Cumulative ablation active (2026-10-29, user):**11-stage ladder qualified,
 9 serial original-IC intermediate runs launched to1.530014s. Prior consistent
@@ -698,7 +698,7 @@ pressure/plateau changes are separate; source shift/history and spatial
 operator contracts are declared coupled blocks. Per-row adjacent pressure/
 convergence/cost analysis flags the first notable jump. Frozen source, video,
 watchdogs, late complete checkpoints; no boundary/default change or guard
-waiver. The separate1.6375s cone stop remains unresolved. [Design](docs/acsph/ABLATION_LADDER_2026-10-29.md).
+waiver. The separate1.6375s cone stop remains unresolved. [Design](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/ABLATION_LADDER_2026-10-29.md).
 
 
 
@@ -709,7 +709,7 @@ recorded solve380→713ms. All older runs completed1.91842s; new guarded stop
 remains distinct from demonstrated physical blow-up. Bulk lateKE tracks
 native better (+0.11% versus+3.79%). Reference ringing is not a stability
 qualification; keep old baseline/current explicit compatibility separately.
-[Full comparison](docs/acsph/HISTORICAL_COMPARISON_2026-10-29.md).
+[Full comparison](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/HISTORICAL_COMPARISON_2026-10-29.md).
 
 
 
@@ -729,7 +729,7 @@ converged, fully covered trial. Repaired guard uses pair/cone/cached-bounce
 budgets; bitwise old-failure and repaired-trial restart gates pass,18 tests,
 no measured fixed-case cost regression. Qualified restart6488→8751 running;
 dense dynGPUSPH completed. Late ringing/caps remain open (seen in early suffix).
-Details: [motion report](docs/acsph/MOTION_GUARD_2026-10-29.md), ACSPH_PLAN.
+Details: [motion report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/MOTION_GUARD_2026-10-29.md), ACSPH_PLAN.
 
 
 **Late-run guard blocker (2026-10-29):** warpSPH stopped after6488 accepted
@@ -755,7 +755,7 @@ old10ms curve missed the pulse. Dense-reference repair P1 RMSE2.620→0.522kPa;
 all four improve. First peak has only2probe contributors. Bounce, precision
 and trim differences remain explicit; no causal isolation/default promotion.
 1821.95s /862.26msstep; physical invariants/video/probe gates pass. No queued
-run. [Report](docs/acsph/DYNGPUSPH_DENSE_PRESSURE_2026-10-29.md).
+run. [Report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/DYNGPUSPH_DENSE_PRESSURE_2026-10-29.md).
 
 **Reference repair / first-pulse replay complete (2026-10-29):** corrected
 static-wall path reaches2113 steps /0.460049714s,1194.08s /565.11msstep.
@@ -806,7 +806,7 @@ antiparallel angle inputs. These do not establish the cause of trajectory
 ringing. Earlier bounded replay remains partial alignment, not complete model
 parity; correct functional gaps before a precision attribution. Production
 AC-4 scaling and two configuration/timestep defects are recorded separately
-in the [source audit](docs/acsph/DYNGPUSPH_COMPARISON.md#2026-10-29--end-to-end-parity-and-precision-sensitivity-audit).
+in the [source audit](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/DYNGPUSPH_COMPARISON.md#2026-10-29--end-to-end-parity-and-precision-sensitivity-audit).
 No numerical/default/shared-boundary edit or new physical run in this audit.
 
 **2026-10-29 user stop:** comparison precision campaign cancelled while the
@@ -895,7 +895,7 @@ and native stopping/truncated-residual semantics before changing a numerical
 choice. Saved physical snapshots do not include full BDF/low-part history and
 must not be described as exact restart checkpoints. The first cap cause is established; later-time behaviour remains unqualified.
 
-## Resolved (details in [RESOLVED_PROBLEMS.md](docs/historic_plans/RESOLVED_PROBLEMS.md); numbers kept so references stay valid)
+## Resolved (details in [RESOLVED_PROBLEMS.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/RESOLVED_PROBLEMS.md); numbers kept so references stay valid)
 
 - **§5** englishWedge concave-corner residual -- sign bug in the `fourtakas2019` hydrostatic correction, fixed `68a9a6d`; 2026-09-29 re-validation: keep the default combo.
 - **§6** lattice-density kernel calibration -- `onResidual='raise'` path now tested (`tests/test_restDensityCalibration.py`); wiring the normalisation into every operator is deliberately not done (not worth it), documented on `SimulationConfig.calibrateNormalization`.
@@ -906,7 +906,7 @@ must not be described as exact restart checkpoints. The first cap cause is estab
 - **§16** Monaghan viscous heating lacked the 1/2 -- fixed, `tests/test_monaghanEnergy.py`.
 - **§17** Read-Hayfield entropy dissipation did not conserve energy -- Eq. (33) transcription error, fixed; pair loops moved to warp kernels (`wp_readHayfield.py`).
 - **§18** Monaghan Sedov energy drift 5e-4 -- RK2 time-integration error, expected behaviour, converges at second order in dt.
-- **§21** Owen adaptive support (frozen / over-grown h, 2D offset) -- the 2D/3D offset was a psi_H table bug (fixed, default); over-growth on the dense side of density jumps is accepted as a property of neighbour-count h; the wall-only clamp stays (docs/historic_plans/SUPPORT_SOLVER_PLAN.md).
+- **§21** Owen adaptive support (frozen / over-grown h, 2D offset) -- the 2D/3D offset was a psi_H table bug (fixed, default); over-growth on the dense side of density jumps is accepted as a property of neighbour-count h; the wall-only clamp stays (../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/SUPPORT_SOLVER_PLAN.md).
 - **§20** R&H Sod test failing since the support clamp 013a22f -- the clamp degrades smooth pure-fluid flow; now `supportVolumeClamp='walls'` by default (user, 2026-10-06): pure-fluid runs bit-identical to before 013a22f, walls keep the fix. Root cause open as §21.
 
 See also: [[boundary-density-plan]], [[wcsph-deltasph-scheme-concerns]],
@@ -914,6 +914,6 @@ See also: [[boundary-density-plan]], [[wcsph-deltasph-scheme-concerns]],
 [[marrone31-truncation-artifact-vs-pst]], [[antuono-pressure-switch-bug]],
 [[incompressible-plan-sequencing]].
 
-**Extras and `divergenceFree` (2026-10-09, later; `docs/analytic_boundaries/divfree_analytic_2026-10-09/README.md`).** MLS wall pressure (`analyticWallPressure='mls'`), `modules/xsph` (XSPH, boundary friction) ported against `DFSPH2D` term by term; the MLS closure is the noisier one (also in `DFSPH2D`: 4x the KE of the hydrostatic closure on a still column), so hydrostatic stays default. `divergenceFree` runs on analytic walls (still tank, dam break to omniSPH within 2 %, wedge, 7 s sloshing: peaks 2251 / 2660 / 3287 Pa at n_h 2.57, the third +181 %, 15-40 ms early; no spike train as with particle walls). Owner's note: the Jacobi relaxation limit is a known limitation of DFSPH-style Jacobi solvers and the early arrival improves with resolution; the third-impact overshoot and the n_h scaling of the peaks stay open here.
+**Extras and `divergenceFree` (2026-10-09, later; `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/analytic_boundaries/divfree_analytic_2026-10-09/README.md`).** MLS wall pressure (`analyticWallPressure='mls'`), `modules/xsph` (XSPH, boundary friction) ported against `DFSPH2D` term by term; the MLS closure is the noisier one (also in `DFSPH2D`: 4x the KE of the hydrostatic closure on a still column), so hydrostatic stays default. `divergenceFree` runs on analytic walls (still tank, dam break to omniSPH within 2 %, wedge, 7 s sloshing: peaks 2251 / 2660 / 3287 Pa at n_h 2.57, the third +181 %, 15-40 ms early; no spike train as with particle walls). Owner's note: the Jacobi relaxation limit is a known limitation of DFSPH-style Jacobi solvers and the early arrival improves with resolution; the third-impact overshoot and the n_h scaling of the peaks stay open here.
 
 **Closed periodic cell around a cut-lattice cylinder (2026-10-09, stage 3 `stokesArray`).** A fluid that fills a periodic cell around an analytic disk (the lattice cut at the wall, no free surface) breaks the relaxed-Jacobi density solve of both incompressible loops: `omniIncompressible` runs away in the first step (256 iterations without converging, pressures 400+, |v| 3 m/s then inf), and `divergenceFree` (whose VD+PS shift of `finalize` runs the same solve) diverges at t = 3.5 s. The compatibility projection of the source (`closedDomain`) does not help (inf at once). What works is the oracle's closed-domain recipe: the compact CG projection with no density solve and the fixed shift (`closedPreset`: omni K / K_SA = 1.0035 at n = 48, load / force 0.9992) or the compact projection with `densitySolve=False`; the periodic channel, which is also closed, runs on Jacobi because its lattice is calibrated to the plates (uniform density to 4e-4). A cause for the cut lattice was not isolated (initial summation density 1.00 - 1.014, uniform 1.0026 in the far field; the lattice positions near the disk are displaced by up to 0.3 dx from the cell-centre lattice by the sampler). Open: whether the Jacobi density solve is only unstable for an incompatible (non-zero mean) closed source, and why `closedDomain` makes it worse.

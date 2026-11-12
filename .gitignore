@@ -255,7 +255,7 @@ results/
 /scratchpad/*/
 benchmarks/marrone31/out/
 
-# Generated local research reports and figures. Existing tracked docs stay tracked.
+# Local research reports and figures; maintained docs contain reference/usage only.
 /reports/
 
 # Retired operator-capability dashboard and local evidence.

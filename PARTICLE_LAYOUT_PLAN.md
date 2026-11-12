@@ -12,7 +12,7 @@ deferred separately, per the user clarification below.
 Earlier implementation checkpoint (2026-11-02): numerical continuation checkpoints,
 declared Adams/NDF contexts, implicit warm/preconditioner inputs, pure UID forcing
 and boundary/ghost/body adapters are implemented and qualified. See the
-[restart/input and GPU report](docs/particle_layout/RESTART_AND_INPUTS_2026-11-02.md).
+[restart/input and GPU report](docs/particle_layout/restart-inputs.md).
 Final gates: 547 CPU passes / 46 skips (ten hard-CUDA cases deselected), 283 FP64
 passes, 52 GPU passes, 44 GPU FP64 passes; all ten CUDA configuration cases pass
 outside the sandbox in the normal `warp` conda environment. Paired 2D GPU timing
@@ -42,7 +42,7 @@ existing CompSPH/CRKSPH graph route remains active. CPU regressions pass 454
 checks (9 CUDA skips), with 92 FP64 CPU checks. Float32 GPU qualification passes
 18 checks including existing default graph regressions; the 12 native/adaptive-H/
 compatible-energy 2D/3D cases also pass in float64. See
-[native solver/graph qualification](docs/particle_layout/NATIVE_SOLVERS_2026-11-02.md).
+[native solver/graph qualification](docs/particle_layout/native-solvers.md).
 
 Recommended next work is fixed-count production coverage:
 
@@ -69,8 +69,8 @@ infrastructure. Physically consistent inlets/outlets need a separately scoped
 model and validation plan. No fixed-count default is changed by this reprioritization.
 
 Previous checkpoint: fixed-count continuation adapters were CPU-qualified;
-see [the latest report](docs/particle_layout/CONTINUATION_ADAPTERS_2026-11-02.md)
-and the preceding [renewal/persistence checkpoint](docs/particle_layout/RENEWAL_AND_PERSISTENCE_2026-11-02.md).
+see [the latest report](docs/particle_layout/continuation.md)
+and the preceding [renewal/persistence checkpoint](docs/particle_layout/persistence.md).
 User direction (2026-11-02): commit that checkpoint, then implement continuation
 adapters. Committed locally as `ffcd152` on `dev`, without a push. The next slice
 adapts fixed-step Adams/BDF history and explicit FSAL input/output by UID, plus the
@@ -162,7 +162,7 @@ imports. Implementation must record actual import provenance for all packages.
 
 | Area and source | Current assumption / fallout | Required treatment |
 |---|---|---|
-| [Particle states](src/warpSPH/systems/), [identity](src/warpSPH/systems/identity.py), [initialization](src/warpSPH/initializers/weaklyCompressible.py) | Integrated and `constant` fields both carry particle rows. Identity currently separates material, source and body labels, but not layout lifetime. | Declare layout semantics independently of integration behavior; gather all particle fields, including metadata and history. Preserve source/material/body meaning. |
+| [Particle states](src/warpSPH/systems), [identity](src/warpSPH/systems/identity.py), [initialization](src/warpSPH/initializers/weaklyCompressible.py) | Integrated and `constant` fields both carry particle rows. Identity currently separates material, source and body labels, but not layout lifetime. | Declare layout semantics independently of integration behavior; gather all particle fields, including metadata and history. Preserve source/material/body meaning. |
 | [Core state fields](../warpSPHIntegrators/src/warpSPHIntegrators/state/fields.py) | `constant()` means not integrated and cloned for stages, not immutable allocation or global data. `copied()` and `ephemeral()` describe temporal lifecycle. Tensor shape alone does not identify an axis. | Add orthogonal axis/remap metadata or an explicit adapter registry; cover frontend state subclasses and update objects. |
 | [Compact-hash sorting](../warpSPHCore/src/warpSPHCore/radiusSearch/compactHash/sort.py), [index kernel](../warpSPHCore/src/warpSPHCore/radiusSearch/compactHash/wp_index.py), [query-order contract](docs/compute-neighbor-search.md) | Spatial query scheduling leaves all public rows unchanged. The active compact-hash path stably sorts **linear cell indices**, via `getLinearIndex64`; a [Morton helper](../warpSPHCore/src/warpSPHCore/radiusSearch/compactHash/morton.py) also exists. | Add physical Morton ordering explicitly. Do not treat the current `sortIndex` or `neighborQueryOrder` as an existing Z-order state sort. Hash-table cell encoding can remain linear. |
 | [Adjacency ABI](../warpSPHCore/src/warpSPHCore/dataTypes/adjacency_t.py), [Verlet construction](../warpSPHCore/src/warpSPHCore/radiusSearch/verlet/build.py), [validity](../warpSPHCore/src/warpSPHCore/radiusSearch/verlet/validCheck.py) | Counts/offsets identify query rows, J contains reference rows, optional I is redundant. Validity compares current rows with build-time positions/supports. Shape checks catch count changes, not a same-size replacement or permutation. | Tag query/reference compute layouts; transform stage inputs into those layouts before traversal/validity. Build directly in the new sorted layout. Reserve CSR remapping for independent layout changes/export. Preserve padding and integer widths. |
@@ -775,7 +775,7 @@ resource/continuation APIs at `28d8bdd`; the simulator runner work remains on de
 Next adapt history/prior/FSAL continuation before enabling reuse or multistep
 methods. CUDA eager qualification remains blocked by the unavailable driver.
 Boundary/ghost relations, sources, population events and graph capture follow
-those gates. See the [current report](docs/particle_layout/RENEWAL_AND_PERSISTENCE_2026-11-02.md).
+those gates. See the [current report](docs/particle_layout/persistence.md).
 
 ## Simulator preparation checkpoint 2 November 2026
 
@@ -794,7 +794,7 @@ caller renewal requires a complete retry. Converged materialization retains the
 existing aux/finalize contract. Default equations and support retry order are
 preserved. Existing source observers and forced-replay tests follow the moved seam.
 
-[Design, usage, measurements and limits](docs/particle_layout/STAGE_PREPARATION_2026-11-02.md).
+[Design, usage, measurements and limits](docs/particle_layout/stage-preparation.md).
 Qualification (overlapping selections, not additive totals):
 
 - Integrator explicit/implicit/RHS/runtime resource selection: **599 passed**,
@@ -840,7 +840,7 @@ export separately. No topology change precedes these fixed-count contracts.
 
 User continued implementation after the stage-preparation checkpoint. The first
 fixed-count eager adapter is now implemented and qualified on CPU:
-[MortonStepper report and usage](docs/particle_layout/MORTON_STEPPER_2026-11-02.md).
+[MortonStepper report and usage](docs/particle_layout/morton-stepper.md).
 
 The implementation uses a private whole-step compute order. RK stages,
 compatible-energy work/replays and FD-JFNK vectors all share that order, and the
@@ -943,7 +943,7 @@ with 24 skips. Final tiny CPU runner medians include adoption: CompSPH input/Mor
 are modest/variable; CUDA and the motivating large-scale benefit remain unproven.
 Small repeated fixtures omit video and retain streamed progress, not a campaign.
 
-[Runner usage, ownership, measurements and outstanding gates](docs/particle_layout/RUNNER_2026-11-02.md).
+[Runner usage, ownership, measurements and outstanding gates](docs/particle_layout/persistence.md).
 Evidence: `.tmp/particle-layout-2026-11-02/runner/`. Current runner work is
 uncommitted; the requested preceding checkpoints are committed. Next implement
 structured renewal envelopes/whole-attempt retry, then trajectory UID axes and
@@ -1014,7 +1014,7 @@ no large-scale/GPU promotion. `nvidia-smi` remains unavailable. Small fixture/A/
 loops omit video and keep streamed progress. Sources/results are frozen in
 `.tmp/particle-layout-2026-11-02/next-phase/`.
 
-[Renewal policy, UID schema, restart checks and qualification](docs/particle_layout/RENEWAL_AND_PERSISTENCE_2026-11-02.md).
+[Renewal policy, UID schema, restart checks and qualification](docs/particle_layout/persistence.md).
 Next: history/prior/FSAL adapters, CUDA eager qualification, then external/boundary
 and changing-population contracts. This simulator slice remains uncommitted on dev;
 integrator main stays clean at the previously merged commit.
@@ -1027,5 +1027,5 @@ The eager accepted-boundary path now keeps chunk policy/communicator/ownership
 through sorting and restart. Current integrators are pinned to cdbbc52.
 Short exact-replica CPU/Gloo and CUDA/NCCL controls cover empty owners becoming
 active after restart, repeated resorts and declared source/history axes. See
-[qualification and limits](docs/particle_layout/MULTIGPU_INTEGRATION_2026-11-03.md).
+[qualification and limits](docs/particle_layout/distributed.md).
 Population and physical inlet/outlet work remains separate.

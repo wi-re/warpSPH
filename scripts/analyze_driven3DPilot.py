@@ -100,12 +100,7 @@ def main():
             '', 'Every retained particle frame has been checked for finite fields, positive mass/support/density/pressure/u, actual accepted timestamps and shape. Raw RHS and accepted guards, no-extra-RHS and source stability are required. Compression and export cost are in each performance.json; recording cadence is not a training-data temporal-resolution qualification.',
             '', 'The first32³ run also saves native initial/final restart artifacts; complete3D restart-continuation parity remains a separate gate. Slice video shows z=0 interpolated density and speed, not a projection or the full volume. Contact sheets require visual review.',
             '', '![Histories]('+str(output/'histories.png')+')', '', 'No stationarity, broad inertial range, native viscosity or production training qualification is claimed. Evolved-state throughput and peak neighbour memory can exceed these startup measurements.', '', 'Evidence: '+str(root)]
-    report=root.parents[1]/'docs/driven_3d_pilot_2026-10-28.md';report.write_text('\n'.join(lines)+'\n')
-    plans=root.parents[1]/'PLANS.md';text=plans.read_text();marker='**3D pilot authorized/preparing:** serial CRK32³/64³/96³ to t4, exports0.25, unchanged physics/native steps; extend/CPU-check3D before launch, wait for current ACSPH GPU work. Record capacity, runtime and guards.'
-    status=f'**3D startup pilot terminal:**{len(successful)}/3 endpoints audited; [performance report](docs/{report.name}), runtime/memory/exports recorded. Video review and3D restart continuation remain pending; no stationarity claim.'
-    if marker in text:plans.write_text(text.replace(marker,status,1))
-    roadmap=root.parents[1]/'docs/roadmap/driven_compressible_turbulence.md'
-    with roadmap.open('a') as f:f.write('\n\n3D pilot terminal: '+status.replace('docs/','../')+'\n')
+    report=output/'REPORT.md';report.write_text('\n'.join(lines)+'\n')
     print(json.dumps(dict(audited=len(successful),report=str(report),parity=parity)),flush=True)
     if len(successful)!=3:raise SystemExit(1)
 

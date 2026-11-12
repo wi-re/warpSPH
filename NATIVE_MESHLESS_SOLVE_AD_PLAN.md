@@ -27,7 +27,7 @@ Current priority is [fast analytic-boundary simulation AD](NATIVE_FRONTEND_PORT_
 Complete each changed operator's primal, VJP and JVP contracts and validate
 independent differences/products through real short trajectories. Do not detach
 geometry or treat local derivatives as complete scheme support. Use
-[the ACSPH residual integration design](docs/native_acsph_ad_integration_path_2026_11_09.md)
+[the ACSPH residual integration design](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_acsph_ad_integration_path_2026_11_09.md)
 when reaching its spatial/history coupling; epsilonV alone is not a full implicit
 root certificate.
 
@@ -39,8 +39,8 @@ No physical optimization or new numerical default follows from these timings.
 
 ## Evidence
 
-- [Qualification and exact limits](docs/native_meshless_solve_ad_2026_11_09.md).
-- [Timing audit](docs/native_ad_timing_audit_2026_11_10.md).
+- [Qualification and exact limits](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_meshless_solve_ad_2026_11_09.md).
+- [Timing audit](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_ad_timing_audit_2026_11_10.md).
 - Local merge and binary provenance (historical Git `warpSPH@582278b96686:docs/native_ad_local_merge_2026_11_10.md`).
 - [Inverse-task conditioning/physical limits](NATIVE_INVERSE_VALIDATION_PLAN.md).
 

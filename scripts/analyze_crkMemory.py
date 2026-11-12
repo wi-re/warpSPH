@@ -93,6 +93,6 @@ def main():
     for r in results:
         x=r['result'];lines.append(f'|{r["name"]}|{x["steps"]}|{x["wallSeconds"]:.3f}|{x["msPerStep"]:.1f}|{x["stats"]["rhs"]}|')
     lines+=['','Three CPU storage controls pass (view aliases, independent clones, cycles/computed properties/device filtering). Videos/contact sheets and memory chart are prepared for visual review.','', '![Memory breakdown]('+str(output/'memory-breakdown.png')+')','', 'Evidence: '+str(root)]
-    report=root.parents[1]/'docs/crksph_memory_2026-10-29.md';report.write_text('\n'.join(lines)+'\n');print(json.dumps(dict(report=str(report),peakGiB=main['peakAllocated']/2**30,categoriesGiB={k:v/2**30 for k,v in categories.items()})),flush=True)
+    report=output/'REPORT.md';report.write_text('\n'.join(lines)+'\n');print(json.dumps(dict(report=str(report),peakGiB=main['peakAllocated']/2**30,categoriesGiB={k:v/2**30 for k,v in categories.items()})),flush=True)
 
 if __name__=='__main__':main()

@@ -124,7 +124,7 @@ That last one is not academic. The Mach dependence is precisely why
 `Ma` from, so the current law cannot be used by it *at all*.
 
 **We do already have the surface machinery**, from
-`docs/historic_plans/WCSPH_SHIFTING_PLAN.md`: `ShiftingProjectionScheme.surfaceNormal`
+`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WCSPH_SHIFTING_PLAN.md`: `ShiftingProjectionScheme.surfaceNormal`
 implements the normal-cancelling projection with the `λ < 0.4` gate, and
 `detectFreeSurface` produces `𝔽`, the dilated set `𝕍`, normals `n`, and `λ`.
 Eq. (48) is that projection with a different `σ` ramp and a `λ²` prefactor.
@@ -607,7 +607,7 @@ explicitly. Full repo test suite re-verified green after the fix.
 re-run after the fix.** Not yet the `δu_max`-convergence-rate reproduction
 Michel's own §5.4 runs (that needs a resolution sweep reporting the rate
 itself, still open) — a cheaper first cut reusing the area/footprint drift
-metrics `docs/historic_plans/WCSPH_SHIFTING_PLAN.md` already built for
+metrics `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WCSPH_SHIFTING_PLAN.md` already built for
 exactly this comparison. `box` is the benchmark (real arm growth expected);
 `circle` is the null experiment (rigid rotation is an equilibrium, so any
 drift there is pure shift artifact):
@@ -732,7 +732,7 @@ clean, unambiguous pass, and turned up something else along the way:
 any mode here by a wide margin, and the only one that doesn't diverge at
 all.
 
-**The regression is confirmed, root-caused, and fixed.** `docs/historic_plans/WCSPH_SHIFTING_PLAN.md`
+**The regression is confirmed, root-caused, and fixed.** `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WCSPH_SHIFTING_PLAN.md`
 and this very probe's own docstring record `noShift` diverging at
 `t ≈ 3.5 s` (`ShiftProperties.projectionScheme`'s docstring says `t~2.6 s`)
 and `surfaceNormal` *clearing* that divergence — the whole reason

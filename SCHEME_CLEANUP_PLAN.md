@@ -2,7 +2,7 @@
 
 > **Progress marker:** this plan's row in [PLANS.md](PLANS.md). Opened 2026-10-13 (CompSPH/CRKSPH as the proving ground for [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md)),
 > widened 2026-10-14 on the user's instruction to every compressible scheme and delta-SPH ("a similar sweep ... a more sensible basis for the more iterative fluid solvers").
-> Evidence: `docs/microbench/` (audits before / after per scheme, README there), `docs/compsph_step/README.md` (the CompSPH graph route in detail), OPEN_PROBLEMS §33-§35.
+> Evidence: `docs/microbench/` (audits before / after per scheme, README there), `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/README.md` (the CompSPH graph route in detail), OPEN_PROBLEMS §33-§35.
 
 ### DFSPH follow-up (2026-10-25)
 
@@ -167,13 +167,13 @@ the method documentation and evidence index.
 
 | scheme | state | commits | regions | integrator ops / syncs, before -> after | ms/step | notes |
 |---|---|---|---|---|---|---|
-| CompSPH | done (earlier + today) | 30fb72b, 212ae1b | 20 | 447 ops, 3.3 syncs (was 975 / 24 on 2026-10-13); graph ~110 ops, 3.9 syncs/step | eager ~6.0, graph 1.2-2.2 | graph route: `docs/compsph_step/README.md` 2.6-2.8; bitwise |
+| CompSPH | done (earlier + today) | 30fb72b, 212ae1b | 20 | 447 ops, 3.3 syncs (was 975 / 24 on 2026-10-13); graph ~110 ops, 3.9 syncs/step | eager ~6.0, graph 1.2-2.2 | graph route: `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/README.md` 2.6-2.8; bitwise |
 | Monaghan | done | 7e4e024 | 21 | syncs 10.0 -> 5.2 (loop 13.1 -> 8.2) | 8.76 -> 7.59 | results move by the Owen convergence tolerance; stage times deferred |
 | CRKSPH | done, incl. graph mode | 1c5c4a7, a1e9e06 | 20 | 904 -> 504 ops, 9.2 -> 3.2 syncs; graph ~110 ops | eager 9.4 -> 7.6; graph 2.8 (2.5k), 5.0 (10k) | CRK terms = 1 kernel (`modules/crk/terms.py`); `auto` limits 100k / 20k / never(3D) |
 | GSPH | done | c2bed4d | 16 | syncs 10.4 -> 4.2 | 7.05 -> 6.15 | |
 | Inutsuka GSPH | done, one item left | c2bed4d, 9bcd65f (+ core 54dfc08) | 12 | syncs 12.2 -> 6.2 | ~7.1 unchanged | still 2 validity checks per stage (Owen list, then the larger Gaussian list) + rebuilds |
-| MFM / MFV | staged/module cleanup qualified 2026-10-21 | 50b9a79 + working changes | package time driver + spatial lifecycle/modules | final FP32 full-step launches MFM 594→522, MFV 326→278; stream syncs 23→20 / 17→12 | 65k FP32 MFM 7.256→7.249, MFV 4.346→4.066 | [architecture](docs/meshless_gizmo_validation/ARCHITECTURE_2026-10-21.md), [qualification/performance](docs/meshless_gizmo_validation/PERFORMANCE_2026-10-21.md); original numerical policies retained, focused tuning deferred |
-| delta-SPH (+ delta+) | staged/module sweep qualified 2026-10-21 | 487186a, 04c7426 + working changes | 21 RHS regions + lifecycle modules | unused shifting count/reduction removed; shared transport divergence; capture-only pointwise fusion | 72.8k FP32 graph delta 13.661→13.505; delta-plus 13.720→13.481 | 35 source pairs and 12 requested-graph/eager pairs bitwise; source/controls/configuration and small/noisy timing bounds in [report](docs/delta_step/PERFORMANCE_2026-10-21.md) |
+| MFM / MFV | staged/module cleanup qualified 2026-10-21 | 50b9a79 + working changes | package time driver + spatial lifecycle/modules | final FP32 full-step launches MFM 594→522, MFV 326→278; stream syncs 23→20 / 17→12 | 65k FP32 MFM 7.256→7.249, MFV 4.346→4.066 | [architecture](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/meshless_gizmo_validation/ARCHITECTURE_2026-10-21.md), [qualification/performance](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/meshless_gizmo_validation/PERFORMANCE_2026-10-21.md); original numerical policies retained, focused tuning deferred |
+| delta-SPH (+ delta+) | staged/module sweep qualified 2026-10-21 | 487186a, 04c7426 + working changes | 21 RHS regions + lifecycle modules | unused shifting count/reduction removed; shared transport divergence; capture-only pointwise fusion | 72.8k FP32 graph delta 13.661→13.505; delta-plus 13.720→13.481 | 35 source pairs and 12 requested-graph/eager pairs bitwise; source/controls/configuration and small/noisy timing bounds in [report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/delta_step/PERFORMANCE_2026-10-21.md) |
 | ACSPH | phase 1 only | (earlier) | modules extracted | 21k ops, 25.7 syncs per step on 2026-10-13 | 127 (eager) | `ACSPH_REFACTOR_PLAN.md` phases 2-5 are the work; use this recipe |
 | divergenceFree, DFSPH / IISPH refs, omni, band2018pb | not started | | | | | the "iterative fluid solvers"; no graph route today except ACSPH |
 
@@ -226,10 +226,10 @@ imported by their full path so patching a module name patches the step), `module
    `scripts/bench_solver_inventory.py` reproduces the per-iteration table.
    **Step 1 done (2026-10-14):** `warpSPHCore.linalg` holds `pinvSymmetric` and the new stationary driver (`runStationary`); all six relaxed-Jacobi loops run on it with `adaptive` as default, bitwise on all five schemes with `every`; syncs per step on TGV `divergenceFree` 31 -> 21, `dfsphReference` 310 -> 21. Next in `docs/linalg/SOLVER_INVENTORY.md` §6: operators / `Restricted`, Krylov with device predicates.
 4. **`launchOperator` no-tape fast path** (user: its own change, small problems only): ~70 % of a small kernel call's host time is `Function.apply` + array views + per-launch overload resolution (OPEN §34).
-5. Smaller, from OPEN §34 / §35 / `docs/compsph_step/README.md` section 5: 3D grid `computePsi0` slowness (item 9, why 3D never uses the graph), per-GPU `auto` thresholds (11), integrator clones (14: a 'shared'
+5. Smaller, from OPEN §34 / §35 / `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/README.md` section 5: 3D grid `computePsi0` slowness (item 9, why 3D never uses the graph), per-GPU `auto` thresholds (11), integrator clones (14: a 'shared'
    field behaviour would save ~9 of 51, in `warpSPHIntegrators`), wall / Dirichlet cases in graph mode (15), a general guard that keys a capture on every tensor attribute of the scheme config, the Hopkins
    update as one kernel (73 torch ops per stage), Balsara / ReadHayfield / CullenDehnen detector kernels whose GPU time does not scale with N (§34).
-6. **Housekeeping:** `dev` is not merged into `main` and warpSPHCore has unpushed commits (54dfc08, 5baf30e, ...); `docs/compsph_step/README.md` section 5 should be re-read against this table before it is trusted.
+6. **Housekeeping:** `dev` is not merged into `main` and warpSPHCore has unpushed commits (54dfc08, 5baf30e, ...); `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/README.md` section 5 should be re-read against this table before it is trusted.
 
 ## 7. How to resume
 
@@ -245,7 +245,7 @@ Conda env `warp` (`/home/lu26029/miniconda3/envs/warp/bin/python`), repo root as
 
 ## Core search/index consumer qualification (2026-10-15)
 
-[Frontend simulation results](docs/microbench/frontend_search_2026-10-15.md): 90 serial trials / 18,000 steps. Index width, collection and query scheduling preserve final tensors/trajectories bitwise, including default output pipelining. Large eager cases use 20–23% less peak Torch memory; timestep gains are small and spatial scheduling costs about 1% in ordered 3D. Different grid construction has small quantified float32 differences. Per-stage consumers and developed-flow locality are the next performance measurements; full pressure/MFM trajectory batteries remain open.
+[Frontend simulation results](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/microbench/frontend_search_2026-10-15.md): 90 serial trials / 18,000 steps. Index width, collection and query scheduling preserve final tensors/trajectories bitwise, including default output pipelining. Large eager cases use 20–23% less peak Torch memory; timestep gains are small and spatial scheduling costs about 1% in ordered 3D. Different grid construction has small quantified float32 differences. Per-stage consumers and developed-flow locality are the next performance measurements; full pressure/MFM trajectory batteries remain open.
 
 ## CRKSPH / CompSPH performance pass (2026-10-21)
 
@@ -257,7 +257,7 @@ FP32. Sharing fresh force/heating traversal and reducing compatible work
 straight over CSR rows improves both schemes without changing their formulas
 or RK stages. The research IdealH control now accepts FP32 for comparison.
 Measurements, qualification and commands are in
-[the performance report](docs/compsph_step/PERFORMANCE_2026-10-21.md).
+[the performance report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/PERFORMANCE_2026-10-21.md).
 The frozen numerical blob investigation is not reopened by this performance
 work; no precision or physical-policy default changes.
 
@@ -280,7 +280,7 @@ Shared register pass result: static tensor extents retained in core outer produc
 
 User priority: correctness → modularity and structure → general performance → focused optimization. Limit tuning effort while numerical correctness remains uncertain. Close staged/compatibility and shared-context checks, qualify the current MFM/MFV implementation against saved source/state references, run short recorded physical controls, and report bounded throughput gains. Cache-policy experimentation remains deferred.
 
-Completed MFM/MFV resumed pass: package-owned temporal driver and shared spatial lifecycle/modules qualified with 238 FP32 + 72 FP64 frontend checks, 125 core contracts (12 skipped), the full 8,792-pass integrator CPU gate, and 60 saved-state pairs. Daemon-connected FP32 old/new KH controls reach t=0.3 positively, MFM per-particle mass unchanged, energy drift <4e-8. Three alternating 65k trials show MFM neutral and MFV FP32 6.4% faster (4.346→4.066 ms); FP64 gains are small/noisy. Metadata-only plot-title reruns are bitwise identical. Raw source/evidence archive and exact bounds are in [the report](docs/meshless_gizmo_validation/PERFORMANCE_2026-10-21.md). General cleanup is complete; long-time physical questions, AC and focused cache/register tuning remain deferred.
+Completed MFM/MFV resumed pass: package-owned temporal driver and shared spatial lifecycle/modules qualified with 238 FP32 + 72 FP64 frontend checks, 125 core contracts (12 skipped), the full 8,792-pass integrator CPU gate, and 60 saved-state pairs. Daemon-connected FP32 old/new KH controls reach t=0.3 positively, MFM per-particle mass unchanged, energy drift <4e-8. Three alternating 65k trials show MFM neutral and MFV FP32 6.4% faster (4.346→4.066 ms); FP64 gains are small/noisy. Metadata-only plot-title reruns are bitwise identical. Raw source/evidence archive and exact bounds are in [the report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/meshless_gizmo_validation/PERFORMANCE_2026-10-21.md). General cleanup is complete; long-time physical questions, AC and focused cache/register tuning remain deferred.
 
 ### Delta / delta-plus resumed — 2026-10-21
 
@@ -294,7 +294,7 @@ method. Add a reusable shifting codec and preserve explicit weakly-compressible
 policy fields, with legacy missing-key defaults unchanged. This is configuration
 preservation, not adoption of a new model choice.
 
-Completed delta/delta-plus sweep: 136 FP32 + 28 FP64 focused contracts, 104 configuration/schema checks and four idempotence checks pass. All 35 supported source pairs, 12 requested-graph/eager pairs and four post-codec default checks are bitwise. Four daemon/video dam-break controls reach t=.15 in 300 steps, positive with exact mass preservation and old/new state parity. Timing improvements are modest (mostly 1–2%); delta-plus FP32 eager is noisy with a 1.1% slower median, explicitly retained in the report. Native eager marshalling was rejected; fused assembly is capture-only. The reusable shifting codec fixes lost Sun/transport/contact selectors while retaining legacy missing-key defaults. The existing named delta-plus analytic-wall guard remains unchanged after automatic review rejected expanding that boundary-policy contract. Long-time numerical investigations, AC and focused optimization remain deferred. Evidence is in [the report](docs/delta_step/PERFORMANCE_2026-10-21.md).
+Completed delta/delta-plus sweep: 136 FP32 + 28 FP64 focused contracts, 104 configuration/schema checks and four idempotence checks pass. All 35 supported source pairs, 12 requested-graph/eager pairs and four post-codec default checks are bitwise. Four daemon/video dam-break controls reach t=.15 in 300 steps, positive with exact mass preservation and old/new state parity. Timing improvements are modest (mostly 1–2%); delta-plus FP32 eager is noisy with a 1.1% slower median, explicitly retained in the report. Native eager marshalling was rejected; fused assembly is capture-only. The reusable shifting codec fixes lost Sun/transport/contact selectors while retaining legacy missing-key defaults. The existing named delta-plus analytic-wall guard remains unchanged after automatic review rejected expanding that boundary-policy contract. Long-time numerical investigations, AC and focused optimization remain deferred. Evidence is in [the report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/delta_step/PERFORMANCE_2026-10-21.md).
 
 ### Incompressible projection family — 2026-10-21 (architecture qualified; numerical follow-ups open)
 
@@ -304,7 +304,7 @@ Completed the requested projection-family inventory and architecture pass. Sourc
 
 Qualification: 91 bitwise source-state pairs, including the identical recorded DFSPH failure; 203 FP32 passes/one baseline IISPH failure, 47 FP64 passes/four source-confirmed budget or fingerprint failures, 8,797 integrator CPU passes/639 skips. Precision-correct wall fixtures resolve seven test-only dtype errors; thresholds are retained. Ten recorded controls connect to the daemon with verified final metadata. TGV 65k medians are mostly neutral (VD+PS −1.9%; other changes −.7% to +1.1%); audit removes two unused host syncs from VD+PS and one unused CD neighbor traversal from the reference path.
 
-The inventory identifies preserved numerical differences, especially physical-pressure versus volume-factor normalization, static-wall neighbor weights, source/stop units, reference ordering and boundary pressure/load closures. DFSPH/IISPH remain unreliable in the recorded column; this pass does not establish their physical correctness. New numerical choices require isolated paper/reference-matched validation. AC and focused tuning remain deferred. [Inventory](docs/incompressible/INVENTORY_2026-10-21.md), [qualification and limitations](docs/incompressible/QUALIFICATION_2026-10-21.md), raw archive in `warpSPHDevelopment/core/experiments/incompressible-cleanup-2026-10-21`.
+The inventory identifies preserved numerical differences, especially physical-pressure versus volume-factor normalization, static-wall neighbor weights, source/stop units, reference ordering and boundary pressure/load closures. DFSPH/IISPH remain unreliable in the recorded column; this pass does not establish their physical correctness. New numerical choices require isolated paper/reference-matched validation. AC and focused tuning remain deferred. [Inventory](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/incompressible/INVENTORY_2026-10-21.md), [qualification and limitations](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/incompressible/QUALIFICATION_2026-10-21.md), raw archive in `warpSPHDevelopment/core/experiments/incompressible-cleanup-2026-10-21`.
 
 ## Classic-fluid comparison matrix — 2026-10-21
 
@@ -1794,7 +1794,7 @@ is adopted. Next implementation targets: shared geometry/workspace/contact
 index, eliminate round trips with correct stream ordering, then fuse/capture
 iteration work while preserving stopping/nonfinite/stage semantics across all
 three orders and both walls.
-See [full performance report](docs/incompressible/PERFORMANCE_2026-10-26.md) and
+See [full performance report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/incompressible/PERFORMANCE_2026-10-26.md) and
 portable receipts. Full traces/fields/failures retained in
 `.tmp/dfsph-performance-2026-10-26`. No full matrix rerun.
 
@@ -1848,7 +1848,7 @@ about 100 candidate neighbours per bulk fluid row, versus native roughly 48
 true fluid neighbours; 199.3 million candidate entries at the largest size.
 No production optimization or numerical policy change in this measurement.
 
-[Report and scaling figure](docs/incompressible/STARTUP_SCALING_2026-10-26.md),
+[Report and scaling figure](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/incompressible/STARTUP_SCALING_2026-10-26.md),
 [benchmark](scripts/bench_dfsphScaling.py); portable 44 receipts/IC audits and CSV
 under `docs/incompressible/startup_scaling_2026-10-26`. Full fixtures/dependency/
 logs/setup failure preserved in `.tmp/dfsph-startup-scaling-2026-10-26`.

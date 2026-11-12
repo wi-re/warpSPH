@@ -12,7 +12,7 @@ none implies universal scheme, geometry, AD or distributed support.
 
 | Area | Result / remaining limitation |
 |---|---|
-| Native runtime | Declared CPU/CUDA FP32/FP64 periodic, sampled-wall and modern polygon analytic consumers qualified, with restart/rebuild and selected actual graph replay. [Runtime scope](docs/native_runtime_analytic_walls_2026_11_09.md). |
+| Native runtime | Declared CPU/CUDA FP32/FP64 periodic, sampled-wall and modern polygon analytic consumers qualified, with restart/rebuild and selected actual graph replay. [Runtime scope](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_runtime_analytic_walls_2026_11_09.md). |
 | Numerical derivatives | Supported Godunov/Inutsuka, fixed-CSR meshless and solve contracts integrated. [Limits](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) remain, including full ACSPH spatial AD. |
 | ACSPH | Native primal and restored source-count/history controls complete the original Lobovsky run and seven-case row; accuracy differences remain. [Baseline](ACSPH_PLAN.md). |
 | Native matrix | Original survey: fluid 77/80 runnable cases complete; compressible 122/142, with 20 KH startup failures. Later targeted startup/endpoint repairs are separate evidence, not a rerun of every failed slot. |
@@ -36,19 +36,19 @@ same path. Assess compressible walls, including curved-wall bow shocks.
 
 Work in this order:
 
-The [requested square-obstacle comparison](docs/delta_square_boundary_comparison_2026_11_11.md)
+The [requested square-obstacle comparison](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/delta_square_boundary_comparison_2026_11_11.md)
 now covers particle walls, older Warp polygons and current native polygons in
 FP32/FP64, with common initial fields and separate VisPy/viewer behavior and
 compute windows. FP64 analytic trajectories agree closely. FP32 particle controls
 hit local density guards; source-count/band sensitivity remains. Native analytic
 was not a small-case whole-step speedup. The bounded
-[CUDA edge-group follow-up](docs/native_edge_group_performance_2026_11_11.md)
+[CUDA edge-group follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_edge_group_performance_2026_11_11.md)
 now halves FP64 post-impact native step cost (61.23→30.22 ms), with unchanged
 channel summation order and byte-identical FP32/FP64 trajectories. Primal,
 VJP/JVP and lifecycle controls are retained. Keep the existing CPU schedule
 after the candidate's small regression. Remaining analytic cost and scaling
 still need controls before broad speed claims or consumer extensions.
-The [cooperative tensile-quadrature follow-up](docs/native_edge_quadrature_performance_2026_11_11.md)
+The [cooperative tensile-quadrature follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_edge_quadrature_performance_2026_11_11.md)
 further reduces matched FP64 post-impact cost from 30.19 to 23.47 ms while
 retaining byte-identical primals/Jacobians and full trajectories. FP32 whole-step
 cost is unchanged. Next attribute remaining FP32 preparation/host-launch work;
@@ -63,9 +63,9 @@ decide precision feasibility or justify wider defaults. FP64 is a finite-precisi
 accuracy control, not a bitwise target. Judge equations, representative physical
 errors/conservation, AD consistency and measured cost.
 
-Current [density](docs/native_ordinary_density_2026_11_12.md),
-[velocity](docs/native_ordinary_velocity_2026_11_12.md) and
-[pressure](docs/native_ordinary_pressure_2026_11_12.md) **2D FP32** row reductions
+Current [density](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_ordinary_density_2026_11_12.md),
+[velocity](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_ordinary_velocity_2026_11_12.md) and
+[pressure](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_ordinary_pressure_2026_11_12.md) **2D FP32** row reductions
 use ordinary balanced additions over disjoint blocks of eight. No high/low
 arithmetic remains in those normal fluid reductions. Primal, VJP/JVP, independent
 differences/transposes, selected graph replay, rebuild and complete restart pass:
@@ -76,7 +76,7 @@ runtime guards are unchanged. Existing exceptional nonfinite/overflow replay
 remains a robustness contract; other dimensions remain an implementation gap
 pending their own qualification, not evidence that FP32 is unsuitable.
 
-The [load-bookkeeping follow-up](docs/native_ordinary_loads_2026_11_12.md)
+The [load-bookkeeping follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_ordinary_loads_2026_11_12.md)
 uses ordinary FP32 multiply/subtract/reduce operations for all-FP32 inputs on
 the qualified native polygon route. Wider live inputs promote the calculation;
 other geometry routes retain their protected load precision. Force/torque signs,
@@ -86,9 +86,9 @@ pass. No paired or wider load accumulator was needed. The 1000-step prescribed
 moving-square load difference from previous FP32 is 4.21e-9 RMS, versus a 2.99e-3
 FP64 timestep effect. Whole-step ABBA changes remain within about ±0.5%.
 
-The [aggregate path](docs/native_fp32_aggregate_2026_11_11.md),
-[live-bounds cache](docs/native_live_bounds_cache_2026_11_11.md) and
-[contact consumer](docs/native_fp32_impulse_2026_11_11.md) qualify native
+The [aggregate path](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_aggregate_2026_11_11.md),
+[live-bounds cache](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_live_bounds_cache_2026_11_11.md) and
+[contact consumer](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_impulse_2026_11_11.md) qualify native
 nonperiodic polygon-box FP32 binding, shared rigid frames, normals/distance and
 consumed moments. Query/support, body pose/bounds and fields stay live; keyed
 inputs retain ownership and versions. Preserve wall closures/stage timing and
@@ -104,7 +104,7 @@ still has a measured FP32 floor above its smaller timestep effect. Free-surface
 particlewise separation remains diagnostic. CPU density/velocity/pressure costs
 improve about 5–7%/6–7%/11–13% versus paired; no consistent whole-GPU-step gain.
 
-The [typed fixed-topology follow-up](docs/native_fp32_topology_2026_11_12.md)
+The [typed fixed-topology follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_topology_2026_11_12.md)
 selects ordinary FP32 topology only for native nonperiodic all-box polygon scenes
 with FP32 frames. Direct adjacency callers share that scope guard. Other routes
 retain their default FP64 topology; raw table restrictions are unchanged. Slots
@@ -114,7 +114,7 @@ box geometry, cache/rebuild, changed-input capture and complete trajectory AD/
 restart checks pass. Both 1000-step controls reproduce the preceding particle
 fields and loads; this is reproduction evidence, not an FP64 accuracy target.
 
-The [typed row-parameter follow-up](docs/native_fp32_row_parameters_2026_11_12.md)
+The [typed row-parameter follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_row_parameters_2026_11_12.md)
 removes double parameter fields from FP32 density/velocity device rows. Torch's
 host scalar-list ingress narrows once per launch; no converted-value cache was
 added. The same two-step fixture's **938,568 fluid-row conversion thread
@@ -132,10 +132,10 @@ CUDA 698/721 and installed no-Warp CPU 676/699 pass, with unchanged 26/3 and
 48/25 skips out of 724. Independent products/differences, replay, rebuild and
 complete restart pass. Four 1000-step physical controls reproduce previous
 fields and loads, with retained guards and FP64/half-dt controls. Whole-step
-changes remain small/mixed. Prior [source geometry](docs/native_fp32_geometry_source_2026_11_12.md)
-and [search](docs/native_fp32_search_source_2026_11_12.md) receipts stay frozen.
+changes remain small/mixed. Prior [source geometry](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_geometry_source_2026_11_12.md)
+and [search](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_search_source_2026_11_12.md) receipts stay frozen.
 
-The [grid-header split](docs/native_grid_header_scope_2026_11_12.md)
+The [grid-header split](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_grid_header_scope_2026_11_12.md)
 separates integer keys and typed finite checks from the real grid descriptor.
 Compiler dependencies across 107 frontend objects show **52→0** real-grid-header
 users; those 52 now depend only on the lightweight helpers. Future real-grid
@@ -151,7 +151,7 @@ explicit. Next qualify existing IISPH/DFSPH consumers individually, with general
 build partition/startup work kept separate; missing ACSPH/compressible integration
 still follows its paper/reference and closure controls.
 
-The [pressure CUDA partition](docs/native_pressure_build_partition_2026_11_12.md)
+The [pressure CUDA partition](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_pressure_build_partition_2026_11_12.md)
 retains all 54 kernels and its matched 116→71 s owner cold-build gain (four jobs),
 with increased CPU work and similar size. Current observed precision units take
 70/71 s; broad diffusion-owner rebuilds still take 343–352 s. General cold builds,
@@ -160,14 +160,14 @@ preserving Core fixes; reassess CPU pressure inlining separately. The small fixe
 owner was rebuilt (observed CPU 4.51 s / CUDA 11.69 s with concurrent host builds);
 other native sources/binaries remain unchanged. This is not a full cold-build
 measurement or a solution to the broader build-time gap.
-Earlier [preparation](docs/native_fp32_preparation_performance_2026_11_11.md),
-[continuity](docs/native_fp32_continuity_2026_11_11.md),
-[pressure](docs/native_fp32_pressure_2026_11_11.md),
-[viscosity](docs/native_fp32_viscosity_census_2026_11_11.md),
-[distance](docs/native_fp32_box_distance_2026_11_11.md) and
-[rigid-frame](docs/native_fp32_rigid_frame_2026_11_11.md) reports retain frozen controls.
+Earlier [preparation](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_preparation_performance_2026_11_11.md),
+[continuity](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_continuity_2026_11_11.md),
+[pressure](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_pressure_2026_11_11.md),
+[viscosity](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_viscosity_census_2026_11_11.md),
+[distance](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_box_distance_2026_11_11.md) and
+[rigid-frame](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_fp32_rigid_frame_2026_11_11.md) reports retain frozen controls.
 
-The [active-contact/body-load delta-SPH follow-up](docs/native_analytic_impact_ad_2026_11_11.md)
+The [active-contact/body-load delta-SPH follow-up](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_analytic_impact_ad_2026_11_11.md)
 now covers prescribed/dynamic motion, nonzero force/torque, first-order products
 and bitwise input/Morton restart. Default input-order native analytic checkpoints
 now persist body/history/list memory instead of resetting moving bodies. Direct
@@ -194,7 +194,7 @@ cost remains in the performance plan; reuse source-qualified correctness librari
    gas, planar reflection and piston work before curved bow shocks. Check each
    scheme's support/moments, EOS, pressure/flux and energy treatment.
 
-The first bounded implementation is [polygon delta-SPH first-order AD](docs/native_analytic_boundary_ad_2026_11_11.md).
+The first bounded implementation is [polygon delta-SPH first-order AD](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_analytic_boundary_ad_2026_11_11.md).
 It repairs the original fixed-topology/edge/contraction/contact pose blockers,
 retains native primals and unchanged closures, and adds fresh-tape/support-aware
 cache validity. Raw FP32 monomial AD is explicitly rejected after an independent
@@ -221,6 +221,12 @@ needed for restart, expensive continuations and failure windows; include histori
 Do not delete existing retained states as part of this policy.
 
 ## Evidence and history
+
+Maintained API, precision and derivative contracts live in
+[the operator guide](docs/native_frontend_operators.md) and
+[analytic boundary guide](docs/analytic-boundaries.md). User direction: keep
+worklogs, dated qualification reports and generated campaign output outside
+`docs/`; use [external research/evidence](docs/development-artifacts.md).
 
 | Evidence | Use |
 |---|---|

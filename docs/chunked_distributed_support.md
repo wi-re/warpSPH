@@ -135,15 +135,6 @@ survive stage cloning. Forcing/cooling bounds remain combined with the native
 PESPH signal-speed timestep. Managed restart retains validated accepted fields
 and exact search history; it does not insert an extra support Newton solve.
 
-Two/three Gloo ranks qualify managed save/resume with changed chunk budgets,
-local offset widths and rank count, plus injected force-output and neighbour
-allocation failure. Two NCCL2.32.3 ranks sharing one GPU qualify both variants
-in 2D/3D, with ordinary and failure-recovery continuation against independent
-four-step references. Accepted fields, stage clocks and forcing histories are
-exact; the existing source-budget roundoff tolerance remains2e-12. Allocation
-failures are injected, not deliberate device exhaustion. No long-flow or
-performance claim follows from these controls.
-
 ## Unsupported contexts
 
 The admitted families and configurations are listed above; MFM/MFV geometry,
@@ -163,54 +154,6 @@ MPI-enabled and ROCm-enabled Torch builds are deferred. The storage/operator
 boundary permits future transport adapters, but backend capability, placement and
 failure tests are still required. MPI launching NCCL ranks is distinct from an
 MPI tensor backend. No MPI/ROCm support is claimed by these Gloo/NCCL results.
-
-## Qualification and next gates
-
-Durable regressions live in `tests/test_distributed.py`,
-`tests/test_chunkedCheckpoint.py`, their `tests/distributed/` workers and the
-paired core's search/operator/distributed suites. They compare chunked results
-with the existing flat path, including fresh RHS stages, owned W, accepted fields,
-time/dt, OU history and source budget. Tiny repeated A/B runs omit video while
-retaining progress and stall/velocity controls. Exact field comparisons retain
-only the existing 2e-12 tolerance for the globally reduced source budget.
-
-L4 qualifies redistribution/filter replay; L5 adds seeded 4/5-rank stress,
-64-step NCCL native replay and IO/failure controls; L6 adds the matrix above,
-Godunov prepared launches and save/resume. The integer global-row ABI change
-preserves normalized floating Warp ASTs and passes all 16 existing flat Godunov
-gradchecks. See the canonical plan for exact test counts and source variants.
-
-L1–L6 CUDA evidence used one GPU under ACSPH contention; L7 ran after the GPU
-was released. Those local cohorts use one physical device, and their timings are diagnostic.
-Subsequent Isambard CRKSPH jobs8004381/8004781/8005076/8005442 qualify native
-GH200 single/two-GPU, cross-job restart and real two-node/CXI traffic on a frozen
-image; all113 artifacts were independently verified. Current broader functional
-continuation stays local until particle-reordering integration and local debugging
-are complete. See the canonical plan and scripts/isambard/README.md.
-L7 now qualifies real total-edge access above INT_MAX:47,000/50,000 coincident
-particles, up to2,500,000,000 stored neighbours and three-component work buffers are fully
-written/read, with explicit device probes across2^31. Production density matches
-an independent one-row flat reference. Filtering preserves old J/work and
-redistributes changed ownership through NCCL. The largest standalone allocated
-peak is46.58 GiB. Entire chunks starting above INT_MAX also pass. The durable core worker is
-`tests/distributed/_wideRowChunkWorker.py`; its small CPU/Gloo oracle controls run
-in the ordinary process suite. Run the hardware gate explicitly, for example:
-
-```bash
-# From the paired core checkout, using the selected Python environment.
-PYTHONPATH="$PWD/src" warpSPHCore_OFFSET_DTYPE=int32 \
-python tests/distributed/_wideRowChunkWorker.py \
-  --device cuda:0 --particles 47000 --edge-budget 67108864 --filter \
-  --require-wide --memory-budget-gib 64 --reserve-gib 8 --output /fresh/output
-```
-
-Use the isolated NCCL wrapper and torchrun with two processes to repeat on the
-shared GPU; set the shared-rank environment described above. Both ranks select
-`cuda:0` in this debug worker. Check headroom immediately before every large job.
-Physical multi-GPU/site topology, bandwidth/scaling, developed-flow capacity,
-full wide-edge solver trajectories and very large individual chunk extents
-remain open. This debug fixture has no flow integration or video. Timings mix
-JIT, lanes and filtering choices and remain diagnostic.
 
 ## Allocation failure recovery
 

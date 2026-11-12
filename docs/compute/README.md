@@ -24,22 +24,19 @@ From the case spec / CLI: `--execution`, `--graphMaxParticles`, `--iterationChec
 
 `CompSPHConfig.stepMode`, `CaseSpec.cudaGraph` and a solver's `convergenceCheckSchedule` ('auto') default to "inherit", so existing cases and tests behave exactly as before. A graph request a run cannot honour (no CUDA, stored trajectories, solid wall rows, a viscosity switch with a step-boundary host time, Dirichlet boundary conditions) runs eagerly, with a warning only for an explicit `'graph'`.
 
-## Measured crossovers behind `'auto'` (one GPU: RTX PRO 6000 Blackwell; hardware dependent, conservative)
+## Automatic selection thresholds
 
-| Scheme | dim | graph wins below | Evidence |
-|---|---|---|---|
-| CompSPH | 1 / 2 / 3 | 100k / 5k / never | `docs/compsph_step/README.md` 2.7 |
-| CRKSPH | 1 / 2 / 3 | 100k / 20k / never | same, 2.9 |
-| deltaSPH, sun2017DeltaSPH | 2 | 100k | `scheme_baseline.py time`, `dambreak`: graph 3.4x faster at 6k particles (4.5 vs 15.2 ms/step), 2.0x at 16k, 1.5x at 42k, 1.1x at 92k, tie at 200k |
-| everything else | | not measured: eager | |
+`GRAPH_MAX_PARTICLES` in `configurations/compute.py` holds conservative,
+hardware-dependent defaults. CompSPH uses 100k / 5k / 0 in 1D / 2D / 3D;
+CRKSPH uses 100k / 20k / 0. The two delta-SPH schemes use 100k in 2D.
+An absent entry selects eager execution. Override `graphMaxParticles` for an
+explicitly measured workload; a threshold is not a guarantee of faster execution.
 
-## Where an iterative solver's early exit fits (the design the check settings serve)
-
-Regimes, from the measurement `check_interval` on the real IISPH operator (CG, 1,600 to 102,400 particles: ~0.78 ms per iteration at every size, i.e. host-launch-bound, so the interval is not yet measurable):
-
-* **Large, GPU-bound**: eager with real early exits; check every iteration, ideally with a lagged flag read (the core closure CG's pattern) so the GPU never idles at a check.
-* **Small, host-bound**: the whole solve in a graph. Conditional graph node (`wp.capture_while`, CUDA >= 12.4: a true in-graph early exit, 46 of 400 iterations in the prototype) or, without it, a fixed iteration count sized from the previous solve with the retrospective freeze.
-* `krylovCheckEvery` and `iterationChecks` are the knobs of the first regime today; the graph regime arrives with the fused warp update kernels and a `mode` that `execution` selects.
+Check scheduling trades host synchronization against extra device iterations.
+A device-side freeze must preserve the converged iterate until the next host
+check. Captured solver execution requires its own scheme/storage qualification;
+automatic graph selection does not extend that support. Measure startup/build
+cost separately from warm execution, and retain benchmark output externally.
 
 ## Adding a compute setting
 

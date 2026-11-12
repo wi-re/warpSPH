@@ -65,8 +65,8 @@ After implementation qualification, the numerical campaign order remains:
 performance without numerical changes → isolated compatibility repairs and their
 combination → retained paper/consistency choices individually and together →
 external-source additions individually and cumulatively. Use the
-[44-choice provenance/retention ledger](docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md)
-and [external deviations track](docs/acsph/DYNGPUSPH_DEVIATIONS.md).
+[44-choice provenance/retention ledger](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/CANDIDATE_CHANGES_OVERVIEW.md)
+and [external deviations track](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/acsph/DYNGPUSPH_DEVIATIONS.md).
 No new force, filter, operator or refresh schedule is authorized by a poor image.
 
 ## Screening and precision policy

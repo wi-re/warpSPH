@@ -26,11 +26,11 @@ The core and frontend neighbor kernels use the configured particle-ID and CSR-of
 
 Measurements and timing/interaction-rate figures are in `warpSPHCore/docs/development/query-order-validation.md`. On the measured GPU, dense shuffled 3D at 2.1M particles improves from 139.7 to 38.5 ms over input-order split collection; a dense regular 2D case regresses about 2%, so input order remains available.
 
-Actual frontend simulations are qualified in [the 2026-10-15 simulation report](microbench/frontend_search_2026-10-15.md): 90 trials / 18,000 steps, including default output pipelining. Core-policy changes preserve states bitwise; larger eager cases use 20–23% less peak Torch memory, with small full-step timing changes. Spatial scheduling is about 1% slower in the measured ordered 3D case; input scheduling remains selectable. Changing grid construction has separately quantified float32 differences.
+Actual frontend simulations are qualified in [the 2026-10-15 simulation report](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/microbench/frontend_search_2026-10-15.md): 90 trials / 18,000 steps, including default output pipelining. Core-policy changes preserve states bitwise; larger eager cases use 20–23% less peak Torch memory, with small full-step timing changes. Spatial scheduling is about 1% slower in the measured ordered 3D case; input scheduling remains selectable. Changing grid construction has separately quantified float32 differences.
 
-[Developed sloshing](microbench/sloshing_motion_2026-10-15.md) confirms that motion changes rebuild frequency and locality: 122 / 118 CSR calls per 1,000 impact-window steps versus zero at startup. At 10.7k particles the new defaults improve complete rebuilds 7–8% and the whole loop about 2% against the wide control, with bitwise parity; larger moving cases need separate measurements.
+[Developed sloshing](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/microbench/sloshing_motion_2026-10-15.md) confirms that motion changes rebuild frequency and locality: 122 / 118 CSR calls per 1,000 impact-window steps versus zero at startup. At 10.7k particles the new defaults improve complete rebuilds 7–8% and the whole loop about 2% against the wide control, with bitwise parity; larger moving cases need separate measurements.
 
-## CSR-only allocation (2026-10-29)
+## CSR-only allocation
 
 The paired core search option is `storeI=False`: no edge-sized I tensor is
 allocated, and the J-only collector skips the separate row-fill launch. CSR

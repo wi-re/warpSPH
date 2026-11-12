@@ -67,20 +67,3 @@ Driven fluid bands have adapter coverage but are not fully physically qualified.
 Conservation, endpoint completion and visual appearance alone do not establish
 accuracy. The full numerical history and references are in
 [PESPH_PLAN.md](../PESPH_PLAN.md).
-
-## Evaluation and local evidence
-
-`scripts/probe_pesph.py` provides acoustic refinement and Sod controls.
-`scripts/evaluate_pesph.py` plans, runs and reports comparisons against CRKSPH;
-use `--help` and choose an explicit output root for each experiment. Defaults
-write under Git-ignored `.tmp/pesph/`. Full simulations record progress and video;
-the small regression loops in `tests/test_pesph*.py` check operator and adapter
-contracts without rendering.
-
-Historical visual/quantitative reports, exact evaluated-source snapshots and
-movies are local evidence rather than source files. The integration preserves
-them under `.tmp/pesph/docs/validation/`, with an index at
-`.tmp/pesph/index.json` and a SHA-256 manifest at
-`.tmp/pesph/evidence-sha256.json`. Raw runs remain in the retained original
-worktree, whose location is recorded in that index. These files do not accompany
-a clone of the repository.

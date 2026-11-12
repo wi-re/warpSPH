@@ -11,9 +11,9 @@ loop/output wall time. These recorded costs include output overhead; they must
 not be labeled as the original headless protocol. Existing rows remain unchanged.
 
 Integration ownership and the accepted-state meshless diagnostic fix are
-documented in [the integrator audit](integrator_audit_2026-10-24.md).
+documented in [the integrator audit](../../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compressible_matrix/integrator_audit_2026-10-24.md).
 Godunov cold-shock failures and labeled controls are covered in
-[the shock audit](godunov_shock_audit_2026-10-24.md).
+[the shock audit](../../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compressible_matrix/godunov_shock_audit_2026-10-24.md).
 
 This harness compares declared numerical presets on one fixed resolution per
 case. It is an overview for finding outliers, not an equal-compute or convergence
@@ -244,40 +244,6 @@ step count or precision. Change the case catalog for a separate fixed-resolution
 `--smoke` is the explicit exception for plumbing checks. Physical case-parameter
 overrides, if used, must be distinguished from numerical-parameter experiments.
 
-## Validated Godunov rows in composed views
-
-The validated full-row selection uses **Godunov SPH (C=3)** and **Inutsuka
-tangent** in place of the native GSPH and original Inutsuka rows. These are
-explicit method IDs `GSPH-C3` and `Inutsuka-tangent-periodic`, retaining the
-original result/input hashes and earlier comparisons. The tangent row must use
-the corrected arbitrary-image periodic geometry; the earlier one-image trial
-is rejected for KH field defects despite finite completion. See
-[the shock audit](godunov_shock_audit_2026-10-24.md) for the full qualification.
-
-This is a saved comparison selection, not a change to the library defaults or
-the native plan catalog. The Inutsuka method metadata identifies its archived
-operator and worker; its typed solver configuration alone does not install
-tangent continuation. Keep those sources and per-run archives with the study
-when reproducing the selected numerical method.
-
-Both validated rows complete all thirteen supported catalog cases with positive,
-finite accepted and RHS-stage states. A consolidated Noh view selects their
-explicit `nohOpen` results. Unequal-gamma square and advected-ellipse columns
-remain unsupported for these schemes. The matrix retains the measured accuracy
-costs: GSPH Sod error +5.83% and 2D Sod +1.67%; Inutsuka pressure-equilibrium
-error +23.1% (0.04557 versus 0.03703), despite removal of the energy impulse.
-KH amplitudes remain unranked diagnostics.
-
-A composed cell can declare `runtimeComparable: false` with a `runtimeNote`
-explaining different instrumentation or execution conditions. Its measured
-seconds remain visible in the cost panel and exports, but it receives no cost
-rank and does not set the cost color scale. Quality ranking is independent.
-The selected Godunov overview includes their measured times in the cost ranks
-at the user's request. Both row headings state that timing includes stage
-checks; the full timing note also records additional synchronization. This
-caveat leaves their quality ranks independent and does not alter raw run records.
-The earlier view with excluded Godunov cost ranks remains retained.
-
 ## Timing and retained evidence
 
 No rendering, video, full trajectory export or daemon work runs in this
@@ -311,24 +277,3 @@ require inspection of that provenance.
 Generated data stays under Git-ignored `.tmp/`. Preserve the whole root, including
 its runs, when retaining or moving a study. Comparison manifests currently use
 absolute result paths; update those paths explicitly if relocating the archive.
-
-## Revised cohort and previous endpoint audit
-
-Sedov 3D was reduced from nx=128 to nx=64 at the user's request after the
-nx=128 runs proved too slow. The original manifest and attempts stay intact;
-nx=64 uses a separate manifest with identical other numerical settings. Complete
-the remaining non-3D cases first, then run every Sedov 3D method at nx=64.
-The resulting comparison selects the nx=64 column explicitly and retains
-nx=128 attempts separately, without mixing resolutions within that column.
-
-Use a new root (for example `.tmp/compressible-matrix-20261024-v2`) for the
-revised resolutions and per-case precision. Existing manifests keep their exact
-original inputs. The earlier PESPH endpoint wrapper was replaced by the native
-runner callback, allowing small endpoint overshoots. The revised harness caps
-the native proposed timestep in diagnostics, after that callback, and snaps only
-time-dtype roundoff before the runner reads the new time. No solver policy or
-physical state is repaired. Earlier overshoots remain excluded from ranks.
-
-Regression checks: `python -m pytest tests/test_compressibleMatrix.py -q` includes
-short multi-step CPU runs of both PESPH variants, exercising the native runner
-callback replacement and the final endpoint cap.

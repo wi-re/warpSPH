@@ -36,7 +36,7 @@ example's settings.
 ### 01. Impact — spheres
 Impact of two or more fluid bodies (2D). `--shape circle` selects the round
 bodies shown here; `--shape box` gives the squares below. Own directory
-([01-impact/](01-impact/)) holding both variants.
+([01-impact/](01-impact)) holding both variants.
 
 ![](01-impact/outputs/01-impact_spheres.png)
 
@@ -89,7 +89,7 @@ checked against the analytic one. `tests/test_physics.py` pins that comparison.
 ### 06. Random Flow — periodic
 Decaying divergence-free random flow (2D), fully periodic. The initial field is
 divergence-free noise, which makes this the closest thing here to decaying
-turbulence. Own directory ([06-randomFlow/](06-randomFlow/)).
+turbulence. Own directory ([06-randomFlow/](06-randomFlow)).
 
 ![](06-randomFlow/outputs/06-randomFlowPeriodic.png)
 

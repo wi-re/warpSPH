@@ -29,7 +29,7 @@ step) until it crosses the wall and the kick collapses `dt`.
 | δ-SPH / δ⁺-SPH | the sloshingTank ceiling hover (UID 4104; also OPEN §1); **ceiling sticking**: 22-25 single particles or 2-3-particle clumps held under a ceiling in Marrone 3.1 (cosmetic: no dynamics); the english2025 low-α wall leak (fixed) |
 
 **What it is not** (all measured): walls in general (periodic TGV, bounded random flow with fluid against all four walls and a
-spinning obstacle are clean in both schemes at nx 64, `docs/historic_plans/FREESLIP_DAMBREAK_FINDINGS.md` §9.7, re-run with
+spinning obstacle are clean in both schemes at nx 64, `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/FREESLIP_DAMBREAK_FINDINGS.md` §9.7, re-run with
 video still owed); ACSPH solver non-convergence (the pseudo-time loop converges every step, its velocity-only metric just does
 not see pressure); the corner fillet, `noPenetrationShift`, the Antuono switch, clamping surface-particle pressure to ≥ 0.
 

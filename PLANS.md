@@ -27,7 +27,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified normal FP32 box path; shared grid build scope isolated | practical | Typed geometry/search/parameters remove tensor casts, 314880 double arithmetic and 938568 fluid-row conversion instructions. Guarded replay/AD exceptions stay explicit. Real-grid frontend dependencies 52→0. CUDA 698/721 and no-Warp CPU 676/699 pass with declared skips; four physical controls reproduce fields/loads. Next existing IISPH/DFSPH consumers individually. | 2026-11-12 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified normal FP32 box path; shared grid build scope isolated | practical | Normal FP32 box path qualified; docs cleanup archives campaign histories externally and retains current API/precision/AD guides. Next existing IISPH/DFSPH consumer individually. | 2026-11-12 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
 | [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Real-grid frontend invalidation removed; long cold owners remain | practical | Compiler records show 52→0 frontend real-grid dependents across 107 objects. One-time adoption 767.16 s; Core 6.78 s. Full cold/startup and diffusion owner partition remain open. Normal controlled FP32 device path has zero measured double arithmetic/tensor precision/fluid-row conversions; whole-step gains small/mixed. | 2026-11-12 | 2026-11-11 |
@@ -35,7 +35,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
 | [Whole-row neighbour chunks and multi-GPU execution](CHUNKED_NEIGHBORS_MULTI_GPU_PLAN.md) | Local integration qualified | ambitious | Core/main and frontend include paired ownership/layout integration and local Gloo/NCCL checks. Native distributed execution and site scaling remain separate. | 2026-11-03 | 2026-11-11 |
-| [Driven compressible turbulence and multiphysics](docs/roadmap/driven_compressible_turbulence.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-10-31 | 2026-11-11 |
+| [Driven compressible turbulence and multiphysics](DRIVEN_TURBULENCE_PLAN.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-11-12 | 2026-11-11 |
 | [RICHTMYER_MESHKOV_PLAN.md](RICHTMYER_MESHKOV_PLAN.md) | Frozen by user | ambitious | Qualitative breakup accepted for current scope despite cold/dense mass-loss discrepancy. No further runs or tuning unless reopened. | 2026-10-21 | 2026-11-11 |
 | [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) | Historical contact work; delta sticking parked | practical | Later ACSPH D3/D5 controls removed the earlier sloshing blow-up; use current ACSPH source-restored baseline. Contact/circulation limits remain owner-plan questions. | 2026-10-13 | 2026-11-11 |
 | [ACSPH_PLAN.md](ACSPH_PLAN.md) | Restored-source row complete; accuracy differences open | practical | Original Lobovsky and all seven FP32 endpoints complete. TGV pressure and wedge residual-motion caveats remain. Retain particle-wall control for analytic integration. | 2026-11-11 | 2026-11-11 |
@@ -52,22 +52,17 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 ## Finished plans
 
-
-- [SMALL_PROBLEM_PERFORMANCE.md](docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md) — retired 2026-10-11 (user): performance is a standing practice now (CLAUDE.md, "Running simulations" item 5), not a plan. Marrone 3.1 702 → 109 s bitwise (multi-lane kernels, whole-step CUDA graph, pipelined outputs); leftovers are [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) §33.
-- [MDBC_CONTACT_LINE_PLAN.md](docs/historic_plans/MDBC_CONTACT_LINE_PLAN.md) · [CEILING_STICKING_PLAN.md](docs/historic_plans/CEILING_STICKING_PLAN.md) · [FREESLIP_DAMBREAK_FINDINGS.md](docs/historic_plans/FREESLIP_DAMBREAK_FINDINGS.md) — consolidated into [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) 2026-10-11; kept for their toy tables, forensics and per-variant numbers.
-- [AV_PLAN.md](docs/historic_plans/AV_PLAN.md) · [CRKSPH_LIMITER_PLAN.md](docs/historic_plans/CRKSPH_LIMITER_PLAN.md) · [GODUNOV_SPH_PLAN.md](docs/historic_plans/GODUNOV_SPH_PLAN.md) — consolidated into [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) 2026-10-11; kept for their evidence and build logs (dissipation stack, bake-off, CRK limiter / Gresho findings, Godunov L1-L3). Open items moved to the new plan.
-- [ANALYTIC_BOUNDARIES_PLAN.md](docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md) + [PORT_SURVEY](docs/historic_plans/ANALYTIC_BOUNDARIES_PORT_SURVEY.md) — exact kernel integrals over analytic walls (δ⁺, omniIncompressible, divergenceFree, iisph / dfsphReference) and the channel-flow group in warpSPH; the boundaries repo's solvers retired (tag `oracle-solvers-2026-10-11`, repo 0.1.5). Closed 2026-10-11; leftovers in `OPEN_PROBLEMS.md` §32; evidence `docs/analytic_boundaries/`.
-- [SUPPORT_SOLVER_PLAN.md](docs/historic_plans/SUPPORT_SOLVER_PLAN.md) — compressible adaptive support solve: Owen's psi_H table fixed (default), new AV reference M0g, Newton / per-side pressure / clamp-everywhere measured and kept opt-in; clamp stays wall-only (user). Evidence (figure, tables, frames): [docs/support_solver/](docs/support_solver/README.md). Done 2026-10-06.
-- [phase6.md](docs/historic_plans/phase6.md) + [phase6_shock_capturing_log.md](docs/historic_plans/phase6_shock_capturing_log.md) —
-  C&D 2010 + R&H 2012 wired into Monaghan, Sod 1D/2D/3D + Gresho validated. Done 2026-09-19.
-- [examples/sloshingTank/PLAN.md](examples/sloshingTank/PLAN.md) — SPHERIC TC10 port; done.
-- [examples/compressible/01-sod/BACKPROP_PLAN.md](examples/compressible/01-sod/BACKPROP_PLAN.md) — done 2026-08-12.
-- `docs/historic_plans/` — BOUNDARY_DENSITY, CLEANUP, DELTASPH_VALIDATION, DFSPH_FINDINGS,
-  DFSPH_IMPROVEMENT, DFSPH_TODO, INCOMPRESSIBLE_SOLVER, LATTICE_DENSITY, WAVE_EQUATION,
-  WCSPH_DEFAULT_CLOSEOUT, WCSPH_SHIFTING. Closed; what survived them is in `OPEN_PROBLEMS.md`.
-
+Completed owner plans and their run histories are preserved in the
+[external documentation archive](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/README.md)
+and in frontend Git at `c031b2d4`. Current owner plans and `OPEN_PROBLEMS.md`
+retain active limitations. The example migration/backpropagation plans remain
+with their examples.
 
 ## Current user decisions
+
+- Keep only maintained reference and usage documentation in `docs/`. Worklogs,
+  dated run reports and generated evidence belong outside the repo or in ignored
+  local folders. Do not generate campaign reports into `docs/`.
 
 - Remove forced FP64 construction at its source; caching conversions only hides
   the FP64 path and is not a solution. No conversion cache is authorized by

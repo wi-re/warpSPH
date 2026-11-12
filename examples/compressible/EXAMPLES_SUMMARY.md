@@ -30,7 +30,7 @@ folded into 14's own directory alongside its equal-mass/equal-spacing variants).
 
 ### 01. Sod Shock Tube (1D)
 Classical 1D Riemann problem with rarefaction, contact discontinuity, and shock. Own directory
-([01-sod/](01-sod/)) with a resume script/notebook and a demo of the trajectory export scheme.
+([01-sod/](01-sod)) with a resume script/notebook and a demo of the trajectory export scheme.
 
 ![](01-sod/outputs/01-Sod_Shock_Tube.png)
 
@@ -77,7 +77,7 @@ Interacting strong shocks and contacts in 1D.
 ### 06. Sedov-Taylor Blastwave (1D/2D/3D)
 Localized energy deposition driving a strong, self-similar blast wave -- a compressible
 scheme's strong-shock and energy-conservation test under an extreme initial gradient. Own
-directory ([06-sedov/](06-sedov/)) with 1D/2D/3D variants of the same case, and a smoothed
+directory ([06-sedov/](06-sedov)) with 1D/2D/3D variants of the same case, and a smoothed
 (`'hat'`) as well as a raw single-particle-spike (`'singular'`) initial condition.
 
 ![](06-sedov/outputs/06-Sedov_Taylor_Blastwave_1D.png)
@@ -155,7 +155,7 @@ Buoyancy-driven instability with bubble and spike growth.
 ### 14. Triple Point (Equal Spacing/Mass)
 Multi-region 2D Riemann interaction with shocks, contacts, and slip lines -- a
 compressible scheme's test for mass-resolution handling at a density jump. Own
-directory ([14-triplePoint/](14-triplePoint/)) with equal-spacing and
+directory ([14-triplePoint/](14-triplePoint)) with equal-spacing and
 equal-mass sampling variants of the same case.
 
 ![](14-triplePoint/outputs/14-Triple_Point_equal_resolution.png)

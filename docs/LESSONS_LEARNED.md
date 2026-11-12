@@ -1,9 +1,7 @@
-# warpSPH — Lessons Learned (cleanup sweep, 2026-08)
+# Implementation lessons
 
-Reusable, still-relevant lessons from the pre-AD cleanup sweep tracked in
-`historic_plans/CLEANUP_PLAN.md`. That file is a status tracker now; this file is the "why" and
-"watch out for" that's worth keeping around. Not a chronological log — if something
-here is superseded by a later fix, it's been removed rather than marked stale.
+Reusable implementation lessons. Keep the explanations current when a supported
+contract changes; detailed debugging histories belong in external evidence.
 
 For the AD/gradcheck bug-class catalog specifically (nine bug classes, with fix
 recipes, found rolling gradcheck out across 25 kernel files), see

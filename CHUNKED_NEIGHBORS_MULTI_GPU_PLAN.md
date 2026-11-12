@@ -1,10 +1,10 @@
 # Whole-row neighbour chunks and multi-GPU execution
 
-Plan index: [PLANS.md](PLANS.md). Parent physics programme: [driven compressible turbulence](docs/roadmap/driven_compressible_turbulence.md).
+Plan index: [PLANS.md](PLANS.md). Parent physics programme: [driven compressible turbulence](DRIVEN_TURBULENCE_PLAN.md).
 
 Status, 2026-11-02: **Bounded local L1–L7, allocation recovery and CRK work-launch fix qualified; compressible/delta/native incompressible compatibility qualified in bounded fixtures; local ARM64 build and Isambard single/two-GPU, cross-job/rank-count restart and two-node/CXI correctness accepted. Four GPUs, broader site cases, capacity/performance and held long-flow runs remain open.**
 The count/scan/ownership design is agreed in discussion. Core/main and frontend/dev
-are integrated; see the [integration report](docs/chunked_integration_2026-10-30.md).
+are integrated; see the [integration report](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/chunked_integration_2026-10-30.md).
 The planner and opt-in standalone single-device chunk construction/lifecycle are
 qualified on CPU/CUDA. Explicit row-mapped shared operators and a bounded eager
 Monaghan path pass flat parity. Native CRKSPH/CompSPH now retain compatible work
@@ -869,11 +869,11 @@ native CRK/CompSPH recomputation, retained-state lifetime cleanup, memory sweeps
 and a bounded CPU tile-view ABI probe. Read the reports rather than repeating
 those investigations:
 
-- [CSR-only implementation/parity](docs/compressible_csr_neighbors_2026-10-29.md)
-- [CompSPH work/lifetime results](docs/compsph_work_lifetime_2026-10-29.md)
-- [CRK retention/capture results](docs/crksph_retention_2026-10-29.md)
-- [Seven-scheme memory sweep](docs/compressible_memory3d_2026-10-29.md)
-- [Storage scope and row-chunk discussion](docs/tiled_edge_storage_scope_2026-10-29.md)
+- [CSR-only implementation/parity](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compressible_csr_neighbors_2026-10-29.md)
+- [CompSPH work/lifetime results](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_work_lifetime_2026-10-29.md)
+- [CRK retention/capture results](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/crksph_retention_2026-10-29.md)
+- [Seven-scheme memory sweep](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compressible_memory3d_2026-10-29.md)
+- [Storage scope and row-chunk discussion](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/tiled_edge_storage_scope_2026-10-29.md)
 
 ## User decisions and boundaries
 
@@ -2934,7 +2934,7 @@ owned-row infrastructure against integrators cdbbc52. Core/main merge a2c85b5
 is qualified; frontend and native-worktree conflicts are resolved, with final
 precision/CUDA checks in progress. The native tree retains its Warp path for
 chunked execution; this does not claim C++ distributed support. Results and
-remaining limits: [integration report](docs/particle_layout/MULTIGPU_INTEGRATION_2026-11-03.md).
+remaining limits: [integration report](docs/particle_layout/distributed.md).
 
 Final local gates pass: 54 FP64 CPU runner/history controls, 13 combined CUDA
 controls against the native tree's Warp backend, 1,751 native C++ CPU and 1,752

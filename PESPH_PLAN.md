@@ -1222,11 +1222,11 @@ which direction is chosen next. `modules/crk/` already has the matrix machinery
 
 ## Relationship to `AV_PLAN.md`
 
-> **2026-10-11:** `AV_PLAN.md` is archived at [`docs/historic_plans/AV_PLAN.md`](docs/historic_plans/AV_PLAN.md); its open items live
+> **2026-10-11:** `AV_PLAN.md` is archived at [`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/AV_PLAN.md`](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/AV_PLAN.md); its open items live
 > in [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) Track A. The bake-off ran 2026-10-09 and the default AV configuration
 > is decided (Rosswog 2020 + limited reconstruction + coupled β); the M8 *gate* below was waived as minor on 2026-10-09 (user).
 
-[`AV_PLAN.md`](docs/historic_plans/AV_PLAN.md) is the artificial-dissipation roadmap, and this plan is
+[`AV_PLAN.md`](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/AV_PLAN.md) is the artificial-dissipation roadmap, and this plan is
 its Phase 8. Three concrete couplings:
 
 - **This plan is gated on AV_PLAN's M8** (the AV bake-off). The point of the gate

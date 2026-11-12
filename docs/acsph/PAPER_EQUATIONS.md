@@ -292,7 +292,7 @@ the surface set `𝔽` and the dilated set `𝕍`.
 The paper's comparison scheme is δ-ALE-SPH (Sun et al. [14] / Antuono et al.
 [15]), i.e. **quasi-Lagrangian δ⁺-SPH with the shifting terms folded into the
 equations of motion** — which is exactly what
-`docs/historic_plans/WCSPH_SHIFTING_PLAN.md` delivered here
+`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/WCSPH_SHIFTING_PLAN.md` delivered here
 (`ShiftProperties.correctdrhodt` / `correctdvdt`). RK4, frozen diffusion,
 `CFL_wc = 0.75`. Our existing `--scheme deltaSPH` with those flags on is the
 right control.

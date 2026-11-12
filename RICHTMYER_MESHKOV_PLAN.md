@@ -803,7 +803,7 @@ then label the two regions and initialize through the material EOS with equal
 gammas, then unequal gammas. Add common translation and an ellipse afterward.
 Track pressure error, spurious velocity/kinetic energy, material mass and shape.
 
-Historical evidence in `docs/historic_plans/RESOLVED_PROBLEMS.md`, section 15,
+Historical evidence in `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/RESOLVED_PROBLEMS.md`, section 15,
 records that an Eq. (76) cross-material mass substitution degraded this box
 and made the then-unfixed Sod shock fail earlier. That experiment predates
 the coincident-pair viscosity fix and is not a definitive rejection of every

@@ -84,7 +84,7 @@ python compressor.py --directory compressed --exportInterval 0.01
 A dense source of violent free-surface / solid-boundary interaction — a jet
 ejected off a convex 45° edge, two re-entrant corners, and a smooth concave
 corner in one geometry (Marrone et al. 2011 Fig. 19). Two tracked configs under
-[`examples/sweeps/`](../examples/sweeps/):
+[`examples/sweeps/`](../examples/sweeps):
 
 | config | geometry |
 |---|---|

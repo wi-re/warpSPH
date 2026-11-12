@@ -123,4 +123,4 @@ The prescribed initial state is applied before the first diagnostic. Accepted
 projections accumulate `state.boundaryProjectionBudget` (FP64 thermal and
 kinetic energy changes); stage calls do not advance it. The counter records
 projection exchanges, not all reservoir flux or mechanical-reaction work.
-[CPU controls and limits](thermal_state_qualification_2026-10-27.md).
+[CPU controls and limits](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/thermal_state_qualification_2026-10-27.md).

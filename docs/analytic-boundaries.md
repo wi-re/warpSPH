@@ -1,0 +1,89 @@
+# Analytic boundary integration
+
+The frontend analytic provider supplies solid kernel moments and geometric contact
+information to scheme-owned wall closures. Geometry evaluation does not supply a
+universal wall condition: each consumer determines the channels it uses, their
+stage time, support/density convention, pressure and viscous terms and body loads.
+
+## Native delta-SPH box path
+
+The qualified fast FP32 path is two-dimensional, nonperiodic and all-box polygon
+geometry using the native frontend and native boundary backends. Other geometry,
+periodic and legacy table routes keep their own precision and derivative guards.
+The scheme evaluates the provider at the actual stage query/support/body frame.
+Continuity, pressure, viscosity, no-penetration and body-load consumers preserve
+the existing signs, closure formulas, stage histories and timing.
+
+Construct eligible geometry directly at its intended dtype. Boundary constructors
+`BoxRep(..., dtype=...)`, `SurfaceRep(..., conditioned=False, dtype=...)` and
+`Body(..., dtype=...)` expose explicit dtype selection; their legacy defaults
+remain FP64. FP32 surfaces require `conditioned=False`. Frontend factories
+`analyticTankBody` and `analyticObstacleBody` accept `dtype=`;
+`analyticBoxDtype` selects FP32 only for the eligible native all-box scene.
+Mixed or wider live inputs promote rather than detach. Static rotation caches
+include dtype; changed live bounds must update their surfaces without severing
+the graph. Caching a conversion is not a substitute for typed construction.
+
+## Arithmetic and precision
+
+Ordinary stable FP32 is the default for this path. Its typed fixed topology,
+edge evaluation, contractions, rigid frames, contact and normal body loads
+preserve FP32 inputs. Fixed topology and winding selections are discrete;
+continuous coordinates, supports, pose, bounds, vertices and fields remain live.
+Raw-FP32 full-channel disk/box tables retain their existing limits.
+
+The normal 2D FP32 fluid density, velocity and pressure reductions use ordinary
+balanced additions over disjoint blocks of eight. Paired high/low bookkeeping is
+not the default for fluid interactions. Existing explicit nonfinite/overflow
+replay branches retain their precision policy. Wider live inputs can require wider
+work; any paired or FP64 exception needs an operation-specific numerical reason.
+Matching FP64 bitwise is not a precision requirement.
+
+Core native search stores coordinates, support maxima, domain/padding and cell
+geometry in input precision. Integer grid keys are separate from real-coordinate
+storage. Conservative padding, strict distance/support cutoffs, cell-count limits,
+collision handling and underflow coarsening remain active. Public diagnostic
+statistics and host configuration ingress have separate precision contracts:
+Torch scalar bindings can carry host doubles, while typed launch payloads avoid
+per-pair FP64 parameter narrowing in FP32 density/velocity rows.
+
+## Differentiation and lifecycle
+
+Each changed operator must provide primal, reverse/VJP and forward/JVP behavior
+through the actual fixed-topology, edge, fused-contraction and contact path.
+Never detach live query positions, supports, body pose or geometry controls.
+Pressure/viscous loads exclude contact velocity impulse. Complete checkpoints
+retain body state and numerical histories as well as particle fields.
+
+Qualification is first-order within supported topology/contact branches. Selected
+changed-query/body graph replay does not imply arbitrary changing-topology capture,
+general higher-order derivatives or long-horizon inverse validity. Producer-stream
+ordering and cross-stream event ownership must remain explicit.
+
+Validate independent directional differences and transpose products, followed by
+short real trajectories, changed-input replay, rebuild and complete restart.
+Use hydrostatic tanks and prescribed moving obstacles as precision metrics;
+chaotic free-surface particlewise separation is a sensitivity diagnostic. Screen
+FP32 against identical-input all-FP64 and timestep controls without relaxing guards
+or tolerances. Keep launch, import and installation checks independent.
+
+## Other consumers
+
+Existing IISPH/DFSPH analytic integrations retain their static-body/fixed-support
+and pressure-policy limits until individually extended. See [IISPH](incompressible/IISPH.md)
+and [DFSPH](incompressible/DFSPH.md). ACSPH integration must retain its restored
+source-count/history particle-wall control. Compressible schemes need their own
+support/density, EOS, momentum and energy/flux wall conditions; closed-gas, planar
+reflection and piston-work controls precede curved bow-shock comparisons.
+
+The [active port plan](../NATIVE_FRONTEND_PORT_PLAN.md) owns the next consumer.
+Research receipts and historical comparisons live [outside maintained docs](development-artifacts.md).
+
+## Legacy oracle probes
+
+The retired boundary-repository solvers `DeltaSPH2D` and `DFSPH2D` are available
+at curvatureBoundaries tag `oracle-solvers-2026-10-11`. Run their comparison probes
+from a disposable checkout with that source on `PYTHONPATH`; they are not a
+maintained runtime dependency. `scripts/compare_deltaSloshing.py` requires an
+explicit `--oracle /path/to/slosh_B_nx200_series.npz` frozen series. Keep oracle
+inputs and generated comparison output in external evidence or ignored reports.

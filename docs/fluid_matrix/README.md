@@ -54,30 +54,6 @@ requests provide a ceiling. The velocity stop is 20 times the case's declared
 reference scale. Unsupported combinations and failed or partial attempts
 remain visible in the results.
 
-## Qualified-port ACSPH experiment
-
-```bash
-python scripts/run_fluidMatrix.py plan --profile acsph-promising --root .tmp/acsph-matrix
-python scripts/run_fluidMatrix.py run --root .tmp/acsph-matrix
-```
-
-This opt-in profile runs the promising combined Warp port, rather than generic
-ACSPH: single remap/shift counts, validated cohesion, relabeled history, live
-neighbors and stable-ID pressure trim. Source cone/projection/point/cache choices
-remain. It uses full classic-matrix resolutions/endpoints and FP32, BDF2/SSPRK3,
-velocity/pressure targets −5.5/−4.5. Shifting/remapping is explicitly active in every runnable case, including
-periodic/rest cases whose generic presets disable it. Case viscosity and initialization remain;
-reference velocity/c0 and effective controls are saved per case. This is a new
-combined experiment, not a default or an already qualified method.
-
-Periodic cases explicitly enable minimum-image pair traversal and consistent
-coordinate/BDF-history wrapping; nonperiodic CSR compaction is disabled there.
-Missing shear-channel, analytic-wall and rotating-wall adapters remain visible
-as unsupported. No alternate solver is silently substituted. Controller exits,
-complete checkpoints, VisPy video and viewer records accompany runnable rows.
-Completion, cap-limited convergence, numerical stability and analytic accuracy
-must be reported separately. Failures remain in the matrix without tuned retries.
-
 ## Read the results
 
 Completion is separate from accuracy. A stopped run cannot be ranked as an

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """SUPPORT_SOLVER_PLAN record: key AV metrics (Cullen-Dehnen host, Monaghan) for each support-solver variant, one panel
-per metric, raw values, plus the full tables. Reads the result dirs below; writes docs/support_solver/{comparison.png,tables.md}.
+per metric, raw values, plus the full tables. Reads the result dirs below; writes reports/support_solver/{comparison.png,tables.md}.
 
     scripts/plot_supportSolverComparison.py
 """
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-OUT = REPO / 'docs/support_solver'
+OUT = REPO / 'reports/support_solver'
 
 #: (label, results dir for the none config, for the C&D config); Owen (old table) is M0e
 VARIANTS = [
@@ -45,6 +45,7 @@ def load(d):
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     data = [(lab, load(dn), load(dc)) for lab, dn, dc in VARIANTS]
     import matplotlib
     matplotlib.use('Agg')

@@ -18,4 +18,4 @@ def _hasSim() -> bool:
 
 if not _hasSim():
     sys.exit(f"This probe needs the retired oracle solvers (warpSPHBoundaries.sim). Check out tag {TAG} of ~/dev/curvatureBoundaries "
-             f"(e.g. `git -C ~/dev/curvatureBoundaries worktree add /tmp/oracle {TAG}` and put /tmp/oracle/src on PYTHONPATH); see docs/analytic_boundaries/retirement_2026-10-11/README.md.")
+             f"(e.g. `git -C ~/dev/curvatureBoundaries worktree add /tmp/oracle {TAG}` and put /tmp/oracle/src on PYTHONPATH); see docs/analytic-boundaries.md#legacy-oracle-probes.")

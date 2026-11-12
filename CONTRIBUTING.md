@@ -115,7 +115,7 @@ A `Case` is a name, a scheme, and a set of hooks over a `RunContext`; only
 the hook set.
 
 Put the module in the family subpackage it belongs to under
-[`src/warpSPH/cases/`](src/warpSPH/cases/) (`compressible`, `compressibleWalls`,
+[`src/warpSPH/cases/`](src/warpSPH/cases) (`compressible`, `compressibleWalls`,
 `freeSurface`, `periodic`, `wallBounded`, `boundaries`, `demos`; helpers shared
 across families go in `common`), register it in `CASE_MODULES`
 ([`src/warpSPH/cases/__init__.py`](src/warpSPH/cases/__init__.py)) as

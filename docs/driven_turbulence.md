@@ -6,7 +6,7 @@ Fourier modes. The first supported thermodynamics are finite-time relaxation to
 a prescribed specific internal energy, or an explicitly adiabatic gas.
 
 This is the first developing-flow implementation in the
-[longer horizon roadmap](roadmap/driven_compressible_turbulence.md). It is separate
+[longer horizon roadmap](../DRIVEN_TURBULENCE_PLAN.md). It is separate
 from WCSPH/incompressible Kolmogorov flow. It does not yet implement the exact
 isothermal Mach 0.3/8.4 benchmark or establish stationary turbulence statistics.
 
@@ -34,7 +34,7 @@ native meshless Courant parameter is `solver.cfl`; the example explicitly uses
 CRKSPH, CompSPH, Monaghan, GSPH and InutsukaGSPH are also supported. They use
 native explicit-midpoint RK2 by default; RK4 is controlled as well. Their
 source/energy/state adapters and CPU qualification are described in
-[the scheme-extension report](driven_turbulence_scheme_support_2026-10-27.md).
+[the scheme-extension report](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/driven_turbulence_scheme_support_2026-10-27.md).
 Use `examples/configuration/drivenTurbulenceCRKSPH.yaml` for CRKSPH; change
 `solver.scheme` for the other fixed-mass SPH routes. They use the native SPH
 CFL through `simulation.cflFactor`. Their GPU and long statistical qualification
@@ -310,7 +310,7 @@ isothermal Hopkins reference remains a different physical problem
 ([section 4.4.4](https://arxiv.org/html/1409.7395#S4.SS4.SSS4)); neither changing
 gamma to one nor interpreting a short cooling time as an exact EOS qualifies it.
 
-The [first qualification report](driven_turbulence_qualification_2026-10-27.md)
+The [first qualification report](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/driven_turbulence_qualification_2026-10-27.md)
 records the cohort, cold-source failure, corrected controls and remaining gates.
 
 Qualification currently establishes numerical source/output/restart controls
@@ -322,7 +322,7 @@ finite-record sampling uncertainty and spatial-resolution evidence.
 
 ## Performance controls
 
-See [the MFM/MFV performance investigation](driven_turbulence_performance_2026-10-27.md).
+See [the MFM/MFV performance investigation](../../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/driven_turbulence_performance_2026-10-27.md).
 `solver.neighborSkin=1.25` opts into validity-checked padded neighbor lists with
 exact current-pair filtering; the default remains 1 (fresh search). This reuses
 search work, while moments and physics remain fresh. It changes neighbor
