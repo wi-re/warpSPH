@@ -32,7 +32,7 @@ template<class T,bool Reverse,int Capacity,int D>SPH_HD void velocity_divide(con
  // dividing by the squared denominator, matching Warp's vector division.
  for(int c=0;c<D;++c){value[c]=numerator[c]*inverse;value[c].v=numerator[c].v/denominator.v;}
 }
-template<class T,int D>SPH_HD void velocity_flux(T volume,T rhoi,T rhoj,const T (&dx)[D],T hi,const T (&gradient)[D],const T (&dv)[D],const Parameters& p,T xi,T (&value)[D]){
+template<class T,int D,class P>SPH_HD void velocity_flux(T volume,T rhoi,T rhoj,const T (&dx)[D],T hi,const T (&gradient)[D],const T (&dv)[D],const P& p,T xi,T (&value)[D]){
  T squared(0),ux(0),xg(0);for(int d=0;d<D;++d){squared+=dx[d]*dx[d];ux+=dv[d]*dx[d];xg+=dx[d]*gradient[d];}
  T mu=ux/(squared+T(1e-14)*hi*hi);if(p.approach&&mu>T(0))mu=T(0);
  const T factor=p.inviscid?T(p.alpha)*T(p.cs)*hi/xi:T(2*(D+2))*T(p.nu);

@@ -23,10 +23,19 @@ struct DensityFloatSum {
 };
 constexpr int DensitySlots=OUTPUT+FIELDS;
 struct DensityBuffers{Buffers primal;Tensors grid;double width,normalization;int radius,product;Tensor bar;Tensors directions,gradients;int64_t mask;bool deterministic;};
+// Device row scalars use the tensor precision. The Torch scalar-list binding
+// supplies host doubles; convert once when constructing the typed launch payload,
+// rather than copying double fields and narrowing inside each device pair.
+template<class T>struct DensityParameters {
+ T rho0,c0,alpha,cs,nu;int mode,scheme;bool inviscid,approach,morris,mask_field;
+};
+template<class T>DensityParameters<T> density_parameters(const Parameters& p){
+ return {T(p.rho0),T(p.c0),T(p.alpha),T(p.cs),T(p.nu),p.mode,p.scheme,p.inviscid,p.approach,p.morris,p.mask_field};
+}
 template<class Source,class Visit>SPH_HD void density_groups(const Source& source,int64_t i,Visit visit){source.each(i,0,1,[&](neighborhood::Neighbor edge){visit(edge,int64_t(0));});}
 template<class T,int D,class Visit>SPH_HD void density_groups(const grid::Sources<T,D>& source,int64_t i,Visit visit){source.each_group(i,0,1,visit);}
 template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
- RowArgs<T,D> a;const T* f[FIELDS];Source source;Parameters p;T normalization;int64_t rows,mask;bool deterministic;
+ RowArgs<T,D> a;const T* f[FIELDS];Source source;DensityParameters<T> p;T normalization;int64_t rows,mask;bool deterministic;
  const T *bar,*directions[DensitySlots];T *gradients[DensitySlots],*out;
  SPH_HD void add(int k,int64_t at,T value)const{if(deterministic)gradients[k][at]+=value;else add_atomic(gradients[k]+at,value);}
  SPH_HD void pair(int64_t i,int64_t j,T (&products)[D])const{
@@ -121,7 +130,7 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
 template<int Mode>struct DiffusionRows{
  const DensityBuffers& b;
  template<class T,int D,class Launch,class Source,int Product>void run(int64_t n,RowArgs<T,D>a,const Launch& launch,Source source)const{
-  DensityRow<T,D,Source,Product,Mode> row{};row.a=a;row.source=source;row.p=b.primal.parameters;row.normalization=T(b.normalization);row.mask=b.mask;row.rows=n;row.deterministic=b.deterministic;row.bar=ptr<T>(b.bar);row.out=Product!=1?b.primal.output.mutable_data_ptr<T>():nullptr;
+  DensityRow<T,D,Source,Product,Mode> row{};row.a=a;row.source=source;row.p=density_parameters<T>(b.primal.parameters);row.normalization=T(b.normalization);row.mask=b.mask;row.rows=n;row.deterministic=b.deterministic;row.bar=ptr<T>(b.bar);row.out=Product!=1?b.primal.output.mutable_data_ptr<T>():nullptr;
   for(int k=0;k<FIELDS;++k)row.f[k]=ptr<T>(b.primal.fields[k]);if constexpr(Product!=0)for(int k=0;k<DensitySlots;++k){row.directions[k]=ptr<T>(b.directions[k]);row.gradients[k]=b.gradients[k].defined()?b.gradients[k].mutable_data_ptr<T>():nullptr;}launch(Product==1&&b.deterministic?1:n,row);
  }
  template<class T,int D,class Launch,class Source>void source(int64_t n,RowArgs<T,D>a,const Launch& launch,Source src)const{switch(b.product){case 0:run<T,D,Launch,Source,0>(n,a,launch,src);break;case 1:run<T,D,Launch,Source,1>(n,a,launch,src);break;case 2:run<T,D,Launch,Source,2>(n,a,launch,src);break;}}
