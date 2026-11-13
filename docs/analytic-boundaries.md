@@ -182,6 +182,60 @@ the same geometry/frame evaluation at the same stage; no geometry channels,
 coverage checks or wall policies change. Standalone spatial contraction support
 does not qualify 3D analytic geometry or additional scheme coupling.
 
+## Fused mirror-viscosity stage
+
+`warpSPH.modules.analyticBoundary.mirrorStage.mirrorStage` combines raw wall
+Laplacian scaling, the local mirror closure, sequential body accumulation,
+fluid masking and surface-normal coverage status. `backend='torch'` retains the
+readable equations; `backend='native'` selects CUDA FP32/FP64 with first-order
+VJP/JVP. Native errors propagate. No Warp version of this stage is maintained.
+
+Inputs are fluid velocity `[N,D]`, wall velocity `[B,N,D]`, raw Laplacian `[B,N]`,
+density `[N]`, one-element coefficient and Laplacian scale, particle kinds
+`int32[N]` and body policy `int32[B]`. Policy bits select free slip (`1`) and
+pinned zero velocity (`2`); fluid kinds are zero. Normals and coverage are
+sequences of B live `[N,D]` and `bool[N]` tensors, avoiding device packing or
+zero normal buffers. Floats share dtype/device; `D=2/3`. Vector components must
+be contiguous; outer/scalar strides and producer-owned normal views are accepted.
+Inputs retain their existing physical validity requirements, including positive
+finite density and supported wall policy.
+
+For each body, let `r=v-u_wall` (zero `u_wall` when pinned), `s=r dot n`, and
+`q=s*n` for free slip or `r` otherwise. Approach-only free slip replaces `s`
+with `min(s,0)`. The acceleration is `(coefficient*lapScale*rawLap/rho)*q`,
+using the established multiplication order: `lap=lapScale*rawLap`, then
+`factor=coefficient*lap/rho`. Owned outputs are total `[N,D]`, parts `[B,N,D]`
+and a scalar bool failure. Total and parts are zero on nonfluid rows. Coverage
+is required for free-slip rows with nonzero raw Laplacian in FP32, or nonzero
+scaled Laplacian in FP64, including nonfluid rows. The protected mixed-storage
+owner checks its raw channel before narrowing. Coverage does not change the
+acceleration formula; the owner rejects invalid results.
+
+All continuous inputs support first-order products, including normal, coefficient
+and scale. Geometry, query, support and pose derivatives flow through their live
+channels. Policy, coverage and kinds are discrete and version checked on the
+reverse tape. Approach-clamp ties follow Torch's inclusive self derivative.
+Higher-order products are unsupported. Arithmetic and reductions use ordinary
+input precision, without floating atomics or paired/wider accumulation.
+
+The default block size is 128. A particle kernel evaluates the local stage and
+block coverage flags; a second launch reduces coverage. Body descriptors are
+pointer/stride launch arguments, grouped in chunks of 64 to fit the portable
+4 KiB kernel-parameter budget. More bodies use additional chunks and a total
+reduction. For up to 64 bodies, JVP includes primal plus one tangent launch;
+VJP includes primal, row reverse and shared-control reduction, with a further
+scalar reduction beyond 1024 rows when those gradients are requested.
+
+The owner selects the stage for compatible native CUDA channels. Other storage,
+CPU and unsupported policies retain the original owner path and restrictions.
+Standalone 3D algebra does not qualify 3D analytic geometry. Eager free-slip
+evaluation reads one coverage scalar. Under `collectStepDecisions()`, fixed-input
+component capture defers that status and raises the same error before acceptance;
+raw free-slip capture without a collector is rejected explicitly. Complete
+analytic free-slip integrator-step replay remains explicitly unsupported pending
+qualification of subsequent replays and live body state. Removing the coverage
+host read alone does not qualify that larger graph.
+
 ## Other consumers
 
 Existing IISPH/DFSPH analytic integrations retain their static-body/fixed-support

@@ -106,15 +106,25 @@ Torch parity. Three calls drop 39→3 launches; FP32 numerical work 685→649 an
 N960/N61440 steps 7.426→7.369 / 7.977→7.849 ms. Matched all-FP64 controls,
 replay/rebuild/complete restart and installed component checks pass. FP64 keeps
 its guarded-normal formula; FP32 adds no wider/paired arithmetic.
-Continue measured pressure/mirror and geometry/channel preparation fusion;
-complete each operator before moving on. See the performance plan.
+The [complete mirror-viscosity stage](../warpSPHDevelopment/core/experiments/native-wall-viscosity-stage/2026-11-13-r1/REPORT.md)
+now removes the surrounding scaling, initialization, accumulation, masking and
+coverage-op storm, with live strided normals and complete native first-order
+products. FP32 viscosity 90→26 launches (84→16 Torch); numerical step 649→585,
+readbacks six→four. N960/N61440 FP32 steps 7.496→6.973 / 7.887→7.384 ms; matched
+FP64 controls improve too. Fields/poses/loads match exactly in short controls;
+183 operator +87 integration checks pass per precision. FP32 codegen has zero
+FP64 operations/conversions across 11 variants. Keep installed component and full
+native-wheel qualification separate. Audit drift producer scope/geometry packing
+before more isolated contraction ports.
 
-The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
-confirms the FP32 small-case launch/host floor. Complete free-slip step capture
-currently rejects the surface-normal coverage host boolean. Preserve its error
-contract through deferred step decisions, then qualify full replay/rebuild/restart
-and products before measuring graphs. FP64 has additional generic distance
-launches as well as higher device cost; the measured precision ratio includes both.
+The earlier [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
+found the coverage host boolean blocking whole-step capture. Coverage now reduces
+on device and fixed-input replay defers its error check. Whole-step qualification
+exposed later static-tank replay divergence and moving-body validation failures;
+complete analytic free-slip step capture remains explicitly rejected. Trace state/
+pose ownership and qualify every accepted replay before graph timing. Failed
+controls are retained; no guard bypass or graph speedup is claimed. FP64 has
+additional generic distance launches as well as higher device cost.
 
 Implement [fast analytic-boundary integration and AD](NATIVE_FRONTEND_PORT_PLAN.md#next-phase).
 Start with one existing analytic delta-SPH consumer: trace its actual geometry

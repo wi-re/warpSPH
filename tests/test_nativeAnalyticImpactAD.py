@@ -48,12 +48,19 @@ def native_load_route_receipt(monkeypatch,request):
         continuity_calls.append(args[2].shape[0])
         return original_continuity(*args,**kwargs)
     monkeypatch.setattr(continuity,'continuity',checked_continuity)
+    mirror=importlib.import_module('warpSPH.modules.analyticBoundary.mirrorStage')
+    original_mirror=mirror.mirrorStage;mirror_calls=[]
+    def checked_mirror(*args,**kwargs):
+        mirror_calls.append(args[0].shape[0])
+        return original_mirror(*args,**kwargs)
+    monkeypatch.setattr(mirror,'mirrorStage',checked_mirror)
     yield
     qualified=DTYPE==torch.float64 or request.node.callspec.params.get('boxes',False)
     if DEVICE.startswith('cuda') and qualified:
         assert calls, 'Trajectory silently missed the native pressure/load route'
         assert contact_calls, 'Trajectory silently missed the native contact route'
         assert continuity_calls, 'Trajectory silently missed the native wall-continuity route'
+        assert mirror_calls, 'Trajectory silently missed the native mirror-stage route'
 
 
 def controls():

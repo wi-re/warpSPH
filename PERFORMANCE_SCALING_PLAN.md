@@ -51,8 +51,10 @@ near 9–10 ms through tens of thousands of particles. Moving square: 960 partic
 scalar-throughput ratio: small moving FP64 launches 1567 kernels/step versus
 1016 FP32, with 512 of the 551 extra launches in generic scene distance.
 
-Complete free-slip step capture is rejected in both cases/precisions by the
-surface-normal coverage host boolean in `modules/analyticBoundary/viscosity.py`.
+At that checkpoint, complete free-slip step capture was rejected in both cases/
+precisions by the surface-normal coverage host boolean. The later full mirror
+stage removes that host-op storm; whole-step replay remains explicitly restricted
+for the separately observed correctness failures described below.
 No guard bypass or eager fallback is reported as graph performance. Existing
 component replay qualification remains separate. All short timing windows pass
 finite/density/speed checks with zero mass drift; numerical sources and guards
@@ -261,23 +263,48 @@ coverage, Laplacian, tensile and hydrostatic-pressure channels although this
 consumer reads only G and rigid velocity. Audit subsequent same-stage consumers
 before pruning or reusing anything; preserve query/support/pose ownership.
 
-Velocity diffusion still has 84 Torch launches: 28 mirror contractions, 16
-coverage-check operations, and 40 initialization/packing/scaling/accumulation/
-masking operations. Six native launches are two fluid diffusion and four box
-distance kernels. Trace actual producer and consumer needs and remove unnecessary
-work before adding another small native operator. Wall pressure's 42 Torch
-launches and mirror's 28 remain measured candidates, not automatic next ports.
-Keep coverage errors and all precision/derivative restrictions explicit.
+The [complete mirror-viscosity stage](../warpSPHDevelopment/core/experiments/native-wall-viscosity-stage/2026-11-13-r1/REPORT.md)
+now fuses the local closure, raw-Laplacian scaling, accumulation, masks and
+coverage status, consuming live strided normals without stacking or zero buffers.
+The exact previous owner is the baseline, with geometry and stage timing fixed.
+Moving FP32 velocity diffusion falls **90→26 launches**: Torch **84→16**, frontend
+2→6, boundaries unchanged at four. Remaining Torch work is eight geometry-packing
+calls, six fills and two additions. Of ten native launches, two are fluid diffusion,
+four box distance, and four fused stage/coverage. Whole numerical work falls
+**649→585** (499 Torch + 86 native); forced rebuild **687→623**. Reused-list host
+readbacks fall six→four, with 67 device copies unchanged. Instrumented counts
+exclude the unchanged 59-launch/13-readback benchmark observer.
+
+Isolated ABBA whole-step medians at N960/N61440: FP32 **7.496→6.973 /
+7.887→7.384 ms**; FP64 **13.754→12.969 / 36.221→35.625 ms**. Fields, prescribed
+poses and loads are bitwise identical in all four short controls. Both precisions
+pass 183 operator and 87 integration checks, including directional differences,
+transpose products, changed-input replay, rebuild and complete restart. The
+standalone algebra covers 2D/3D; geometry qualification remains planar. All 11
+FP32 native variants contain zero FP64 instructions/conversions (1848 typed-FP32
+PTX instructions). Warp primal/block screening is retained externally; native
+primal/VJP/JVP and Torch parity are maintained. Installed source-wheel component
+checks with Warp imports blocked remain distinct from full native-wheel adoption.
+
+Coverage is computed within the local stage and device-reduced to one status
+per evaluation. Eager evaluation reads one scalar, rather than one per free-slip
+body. Fixed-input capture defers the same rejection through existing step decisions
+and passes changed-coverage replay. Whole-step qualification exposed independent
+failures: moving bodies fail first-replay validation; static tank capture proceeds
+but later replay diverges. Failed probes are frozen externally. Complete analytic
+free-slip step capture remains explicitly rejected until these replay/state issues
+are resolved; no graph speedup or silent fallback is claimed. The next graph task
+is to trace changing state/body ownership and require every accepted replay to
+match eager, before any graph timing. Do not bypass this restriction.
 
 Continue the measured workflow for remaining contact/channel and preparation
 regions, one complete operator at a time. Keep current controls live and guards,
 closure/stage semantics, precision limits and frozen failures unchanged.
 
-Next remove the capture-blocking readback through the existing deferred step
-checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
-replay, rebuild and restart qualification before graph timing. Separately reduce
-small launches in wall preparation/distance, retaining live controls and explicit
-precision restrictions. Keep build cost separate from warm runtime.
+Next audit drift producer/channel selection and remaining geometry packing before
+another contraction port. Qualify whole-step analytic replay independently of
+fixed-input component capture. Retain live controls and explicit precision/error
+restrictions; keep build cost separate from warm runtime.
 
 ## Native build cost
 
