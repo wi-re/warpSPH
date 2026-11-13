@@ -88,6 +88,30 @@ another bounded opportunity; pressure-consistent loads need their distinct law.
 CUDA graphs amortize host submission but do not eliminate the device kernels;
 keep that work separate from actual fusion and from native build latency.
 
+The [13 November compiler screen](../warpSPHDevelopment/core/experiments/native-wall-torch-compile/2026-11-12-r1/REPORT.md)
+confirms fixed-shape wall-load fusion with `torch.compile(fullgraph=True,
+dynamic=False)` and compiler CUDA graphs disabled: 18→8 kernels per call;
+960-particle FP32/FP64 helper medians about 74→55 µs, first compiled primal
+calls 1.51/1.56 s. Changed values/storage reuse the compiled shapes. Direct
+compiled forward AD rejects dual tensors on installed Torch 2.13; an explicit
+JVP graph traced before forward AD and compiled separately passes independent
+products/differences and short dynamic-body products/complete restart in both
+precisions. This adapter remains a research prototype.
+
+The small helper alone does not improve the complete step: FP32 numerical
+launches 883→863, but pooled warm medians 8.37→8.67 ms across ABBA and reversed
+order controls. Native launches/readbacks are unchanged; the compiler introduces
+16 Triton launches in place of 36 ATen launches. Retain the failed 61440-particle
+algebraic screens without changing budgets: the FP32 mass-direction error is
+comparable in eager and compiled arithmetic; the enlarged FP64 transpose screen
+also exceeds its tight budget. These are not evidence for wider FP32 arithmetic.
+Runtime defaults remain unchanged. Next compile larger connected particle/body
+tensor blocks (pressure/load algebra and mirror-velocity preparation), so fusion
+can amortize compiler dispatch. Keep actual geometry/neighbour kernels and host
+coverage checks outside each pure tensor region. Core `compileGlue` already
+provides opt-in compilation but its broad eager fallback is not proof of compiled
+AD support; require explicit route counters and complete products per region.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce

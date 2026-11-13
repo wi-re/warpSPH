@@ -1,6 +1,6 @@
 # Native frontend — start here
 
-Updated 12 November 2026. Index: [PLANS.md](PLANS.md).
+Updated 13 November 2026. Index: [PLANS.md](PLANS.md).
 
 ## Baseline
 
@@ -42,6 +42,13 @@ stages keep fresh loads. Isolated moving FP32 medians improve 4.4% at 960
 particles and 10.2% at 61440; local products, replay/rebuild/restart and installed
 no-Warp controls pass. See the [performance plan](PERFORMANCE_SCALING_PLAN.md)
 for remaining contact/channel and preparation/contraction fusion work.
+
+The [compiler screen](../warpSPHDevelopment/core/experiments/native-wall-torch-compile/2026-11-12-r1/REPORT.md)
+fuses the fixed-shape load contraction (18→8 kernels/call) with CUDA graphs
+disabled. Its small explicit JVP adapter passes dynamic products/restart, but
+helper-only compilation makes the measured whole step slower (8.37→8.67 ms).
+Keep defaults unchanged; next test larger connected tensor regions. Details,
+large-screen failures and all compiler controls are external.
 
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
