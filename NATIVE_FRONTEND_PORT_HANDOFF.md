@@ -43,9 +43,19 @@ step capture retains its existing restrictions; this is not a new installed
 no-Warp or performance qualification. Local receipts are under
 `reports/fluxbridge-migration/`.
 
-Next port only `computeWallDensity`'s lean W integral for a static nonperiodic
-native polygon box with fixed support. Preserve physical mass scaling and
-qualify products/buffer lifetimes before extending pressure or full wall bundles.
+The next bounded evaluation slice is now implemented: `computeWallDensity` uses
+the canonical polygon operator for eligible eager static single-box scenes, with
+explicit support, unchanged mass scaling and owned first-order query/support
+snapshots. Scene supplies live pose transforms. Layout copies clear mutable
+density workspaces; failed preparation never caches a different route. Matched
+IISPH/DFSPH short controls and complete restart pass in both precisions, as do
+CPU/CUDA component products and retained Scene capture compatibility. Boundary
+sources and the pinned revision remain unchanged.
+
+Next connect the polygon density status buffer to an accepted solver graph
+checkpoint before enabling the new workspace in capture; eager checks currently
+read status back to the host. Then extend lean pressure channels separately.
+Local receipts are under `reports/fluxbridge-density/`.
 See [the plan](NATIVE_FRONTEND_PORT_PLAN.md#next-phase) and
 [the construction contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction).
 

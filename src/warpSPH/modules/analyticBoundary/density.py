@@ -17,8 +17,12 @@ def computeWallDensity(state, config, schemeConfig, *, representation='auto', ma
     if provider is None:
         raise ValueError('Analytic wall density requires a boundaryProvider')
     bindBodies(provider, getattr(provider, 'rigidBodies', schemeConfig.rigidBodies))
+    from .fluxbridgeDensity import densityIntegral
+    integral = densityIntegral(provider, state, config.kernel, support)
     if support is None:
         support = float(state.supports[0])
-    aggregate = provider.aggregate(state, support, config.kernel, lean=True)
+    if integral is None:
+        aggregate = provider.aggregate(state, support, config.kernel, lean=True)
+        integral = aggregate.out['lam'].sum(0)
     packing = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
-    return massDensity * (packing * aggregate.out['lam'].sum(0).to(state.masses))
+    return massDensity * (packing * integral.to(state.masses))

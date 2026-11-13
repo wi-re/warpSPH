@@ -13,6 +13,7 @@ none implies universal scheme, geometry, AD or distributed support.
 | Area | Result / remaining limitation |
 |---|---|
 | FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to `5a90e20517e8970e3a6b19ae04ea7411a512ece3`. Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
+| FluxBridge wall density | Eligible static single-box eager density now uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Physical scaling, checked capacity, copy/rebuild/restart and retained capture route are qualified in FP32/FP64. Pressure/full wall bundles remain separate. [Contract](docs/analytic-boundaries.md#lean-eager-wall-density-through-fluxbridge). |
 | Native runtime | Declared CPU/CUDA FP32/FP64 periodic, sampled-wall and modern polygon analytic consumers qualified, with restart/rebuild and selected actual graph replay. [Runtime scope](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_runtime_analytic_walls_2026_11_09.md). |
 | Numerical derivatives | Supported Godunov/Inutsuka, fixed-CSR meshless and solve contracts integrated. [Limits](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) remain, including full ACSPH spatial AD. |
 | ACSPH | Native primal and restored source-count/history controls complete the original Lobovsky run and seven-case row; accuracy differences remain. [Baseline](ACSPH_PLAN.md). |
@@ -26,16 +27,21 @@ none implies universal scheme, geometry, AD or distributed support.
 
 ## Next phase
 
-The construction-only frontend migration is implemented. Next migrate one
-evaluation-internals slice: `computeWallDensity`'s `lean=True` solid W integral
-for a static, nonperiodic native polygon box at fixed support. Preserve Scene
-geometry/body ownership and `massDensity * analyticWallMass * sum(lam)` scaling;
-qualify the selected FluxBridge operator's primal/VJP/JVP, capacity, rebuild,
-restart and supported graph lifetimes against the current provider before
-extending IISPH's lean pressure channels. Full delta-SPH cone, Laplacian and W⁵
-tensile profiles remain on the existing machinery until independently covered.
-No new integral algorithm, speedup or porous pressure coupling follows from
-changing the provider constructor.
+Construction and the bounded eager wall-density W slice are implemented.
+`computeWallDensity` selects the canonical native polygon operator for a static,
+nonperiodic single box with explicit support, preserving
+`massDensity * analyticWallMass * sum(lam)`. First-order query/support/pose
+products, mutable workspace ownership, failure propagation, rebuild and complete
+restart are qualified; capture explicitly retains the Scene route.
+
+Next wire the polygon density status buffer into the accepted solver graph
+checkpoint, then qualify changed-query replay, failures/recovery, recreation and
+restart before enabling the new workspace during capture. Eager status readbacks
+remain a cost; no performance gain is claimed. After this lifetime/status slice,
+extend IISPH's lean pressure channels individually. Full delta-SPH cone,
+Laplacian and W⁵ tensile profiles remain on their existing machinery until
+independently covered. No new integral algorithm or porous pressure coupling
+is introduced.
 
 User direction: integrate the current fast analytic geometry into complete
 simulations, extend missing consumers including ACSPH, and build AD through the

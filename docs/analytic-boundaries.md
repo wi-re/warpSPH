@@ -33,10 +33,50 @@ separate.
 Native layout/config copies and checkpoint geometry validation accept exactly
 the old `AnalyticBoundary` and `SceneBoundary.provider_type()` classes.
 Unqualified subclasses still require an explicit adapter. The provider's
-shallow copy shares Scene geometry and layout caches; integrated body views,
-live binding and fresh position/support evaluations retain their existing
-ownership rules. Higher-order AD and whole analytic-step CUDA graph capture are
-not implied by this construction change.
+layout copy shares Scene geometry and kernel layouts, and clears the optional
+mutable FluxBridge density workspace. Integrated body views, live binding and
+fresh position/support evaluations retain their existing ownership rules.
+Higher-order AD and whole analytic-step CUDA graph capture are not implied.
+
+## Lean eager wall density through FluxBridge
+
+`computeWallDensity` evaluates the solid W integral with the canonical native
+`fluxbridge.PolygonEvaluator.box(..., bundle='lean')` for a stationary single
+`BoxRep`, with no periodic geometry, explicit host support and the native polygon
+provider policy. It supports Wendland C2/C4 in the provider's existing qualified
+FP32/FP64 compute precision. The body-local evaluator uses four segments and an
+exact `4 * particle_count` pair-capacity bound. Scene continues to supply live
+rigid-frame transforms; changing a pose does not recompile local geometry.
+The polygon operator retains its existing protected FP32 arithmetic and FP64
+classification storage; this slice does not qualify ordinary-only FP32 geometry
+integration or change fluid/bookkeeping precision.
+
+The physical result remains
+`massDensity * analyticWallMass * sum_b(integral_solid W)` in particle mass storage
+precision. No pressure, viscosity, contact law or porous-flow coupling changes.
+Pressure's lean G/Cov evaluation still uses its existing provider path.
+
+Density outputs own their storage. First-order reverse and forward products use
+the polygon workspace's public density VJP for unit loads as the pointwise
+query/support Jacobian. Owned snapshots preserve interleaved evaluation and
+backward lifetimes; Scene transforms carry pose products. The consumer adds no
+integral or geometric-derivative implementation. Higher-order AD rejects.
+Live box-shape controls retain Scene's existing derivative route.
+
+Workspace keys retain local geometry inputs and track their versions, query
+count, compute precision, kernel and device. Changed geometry/count rebuilds;
+layout/config copies clear mutable workspace ownership, and restart recreates
+it from geometry. Every selected eager update calls `check()` before returning,
+so invalid geometry/support/capacity and preparation errors propagate without
+switching evaluation paths. Workspace and derivative snapshots retain the 1-GiB
+budget.
+
+Moving/dynamic bodies, other representations/providers, mixed execution stacks,
+table boxes, implicit host support and captured evaluations retain the existing
+Scene path. Capture therefore retains its existing warmup requirements and
+guards. The new eager path performs host status readbacks; no speed improvement
+or new graph support is claimed. Next connect its device status to an accepted
+solver graph checkpoint before enabling this workspace during capture.
 
 ## Native delta-SPH box path
 

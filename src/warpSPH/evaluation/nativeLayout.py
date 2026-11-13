@@ -95,8 +95,8 @@ def _validate_provider(provider):
     from warpSPHBoundaries.fluxbridge import SceneBoundary
     if type(provider) not in (AnalyticBoundary, SceneBoundary.provider_type()):
         raise ValueError('native provider requires an audited pointwise geometry adapter')
-    # Both audited providers cache kernel layouts, not per-particle geometry. Their
-    # fixed-adjacency arrays are freshly evaluated at each RHS position set.
+    # Both audited providers refresh geometry at each RHS position set. The
+    # optional density workspace owns mutable query buffers; copies clear it.
 
 
 def config_view(config,scheme,state):
@@ -109,6 +109,7 @@ def config_view(config,scheme,state):
     _validate_provider(provider)
     if provider is not None:
         sc.boundaryProvider=copy(provider)
+        sc.boundaryProvider.__dict__.pop('_fluxbridgeDensity',None)
         sc.boundaryProvider.rigidBodies=[b for b in sc.rigidBodies if b.representation is not None]
     for name in ('_rhsGraph',):
         if hasattr(sc,name):delattr(sc,name)
