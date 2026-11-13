@@ -250,9 +250,24 @@ FP64 retains the original guarded-normal formula. Fresh installed frontend
 component CPU/CUDA checks pass with Warp imports blocked; full native-wheel
 rebuild remains separate. The new two-unit cold build took 3.28 s.
 
-Measured next contractions: mirror viscosity accounts for 28 Torch launches/step,
-wall pressure for 42. Geometry, coverage checks and wider derivative/precision
-restrictions must remain explicit while these are fused individually.
+The continuity result is a small gain for another native operator; prioritize
+producer/consumer scope before further isolated contraction ports. The drift
+phase still takes 99 launches: 84 Torch (28 fills, 19 concatenation/copy, 20
+arithmetic/trigonometric, 14 comparison/clamp/masking, two reductions and one
+index generation) plus 15 native. Native work is one fluid divergence, one rigid
+frame, two topology, six edge-pipeline and four wall-contraction launches, plus
+the new continuity launch. The general wall evaluator constructs covariance,
+coverage, Laplacian, tensile and hydrostatic-pressure channels although this
+consumer reads only G and rigid velocity. Audit subsequent same-stage consumers
+before pruning or reusing anything; preserve query/support/pose ownership.
+
+Velocity diffusion still has 84 Torch launches: 28 mirror contractions, 16
+coverage-check operations, and 40 initialization/packing/scaling/accumulation/
+masking operations. Six native launches are two fluid diffusion and four box
+distance kernels. Trace actual producer and consumer needs and remove unnecessary
+work before adding another small native operator. Wall pressure's 42 Torch
+launches and mirror's 28 remain measured candidates, not automatic next ports.
+Keep coverage errors and all precision/derivative restrictions explicit.
 
 Continue the measured workflow for remaining contact/channel and preparation
 regions, one complete operator at a time. Keep current controls live and guards,
