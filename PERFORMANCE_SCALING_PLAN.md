@@ -141,7 +141,7 @@ versus eager ~230/206 µs. Large 2D FP32 device work falls 165→5.9 µs versus 
 first proof. Large single mode regresses and remains an explicit control; tiled
 mode uses 5.6/11.3 KiB of FP32 partials in 2D/3D. Wrapping dominates tiled helper
 time. This remains external, primal-only work; no native, AD, full-step or 3D
-geometry qualification/default change. Next complete those integration contracts.
+geometry qualification/default change. Maintained native integration is below.
 
 The [wrapper ablation](../warpSPHDevelopment/core/experiments/warp-wall-load-wrapper-audit/2026-11-13-r1/REPORT.md)
 finds guards cost ~7–9 µs/call and fixed shape/schedule/dtype metadata specialization
@@ -162,8 +162,27 @@ FP64 arithmetic/FMA. Matched FP32 N960 single helper ~8.9/10.0 µs versus Warp
 helper cost difference is outside GPU execution. Large FP64 native tiled ~21/33 µs;
 large single-block regressions remain explicit. Native-only execution with Warp
 imports blocked passes; installation without Warp is untested. Isolated two-unit
-build ~2.9 s, not a full frontend build. Research remains primal-only; complete
-AD and real-step/replay/rebuild/restart contracts before runtime promotion.
+build ~2.9 s, not a full frontend build. That study is primal-only; maintained AD/runtime qualification follows below.
+
+The [native load integration](../warpSPHDevelopment/core/experiments/native-wall-load-ad/2026-11-13-r1/REPORT.md)
+now provides explicit first-order VJP/JVP in 2D/3D and retains Torch parity, with
+no maintained Warp prototype. Eligible ordinary-pressure CUDA delta-SPH load
+booking uses the native operator; distinct pressure laws/mixed storage keep their
+existing paths. Local differences/transposes, all live input slots, replay,
+rebuild and complete short restart pass in both precisions. FP32's ten generated
+kernel variants contain 2,005 static typed-FP32 instructions and zero FP64
+operations/conversions (instruction census, not FLOPs).
+
+Moving-square FP32 load booking falls 96→10 launches/step (four native, six Torch),
+complete numerical work 883→797; six numerical readbacks and 67 device copies
+remain. Rebuild adds the same 38 launches. Isolated ABBA medians: N960 FP32
+8.253→7.928 ms, N61440 FP32 8.680→8.361 ms, N960 FP64 14.394→13.932 ms.
+Particle fields/prescribed poses reproduce exactly; load differences satisfy
+unchanged budgets. These are repeated tiny windows, not long-flow qualification.
+A slow first reverse reduction is retained externally; using per-row contributions
+removes repeated local differentiation. Native launch/import freedom passes with
+Warp blocked. Ordinary CPU manifest adoption passes; fresh installed-without-Warp
+CUDA qualification and a new full cold frontend build remain separate.
 
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input

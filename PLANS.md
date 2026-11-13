@@ -27,10 +27,10 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-11 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
-| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified normal FP32 box path; shared grid build scope isolated | practical | Normal FP32 box path qualified; docs cleanup archives campaign histories externally and retains current API/precision/AD guides. Next existing IISPH/DFSPH consumer individually. | 2026-11-12 | 2026-11-11 |
+| [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Native delta-SPH load AD integrated | practical | Qualified ordinary-pressure CUDA load fusion retains Torch parity and protected alternate laws. Local first-order products/replay/rebuild/restart pass. Qualify remaining closures and existing IISPH/DFSPH consumers individually. | 2026-11-13 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Native 2D/3D primal Tensor binding compared | practical | Same 56 primal cases +14 controls pass. Matched FP32 native helper ~9/10 µs at N960 single, ~13/13 µs at N61440 tiled (2D/3D), versus Warp ~79/82 and ~101/101 µs. GPU times are similar; native avoids most interop overhead while keeping guards and owned outputs. Native-only Warp-blocked launches pass; AD and real-step integration pending. | 2026-11-13 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Native load AD integrated | practical | CUDA ordinary delta-SPH loads have 2D/3D VJP/JVP and Torch parity. FP32 loads 96→10 launches, full step 883→797; N960 8.253→7.928 ms. Local products/replay/rebuild/short restart pass; coverage readbacks and long-flow/3D geometry limits remain. | 2026-11-13 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -59,6 +59,9 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- Port the native pressure/load VJP and JVP passes and retain Torch for parity.
+  Drop the active Warp prototype; preserve its frozen research evidence.
 
 - Attribute launches to complete simulation-step phases and actual custom
   C++/CUDA versus Torch/library implementations. Separate benchmark validation,

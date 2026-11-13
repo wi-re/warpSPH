@@ -75,6 +75,45 @@ chaotic free-surface particlewise separation is a sensitivity diagnostic. Screen
 FP32 against identical-input all-FP64 and timestep controls without relaxing guards
 or tolerances. Keep launch, import and installation checks independent.
 
+## Fused pressure and body loads
+
+`warpSPH.modules.analyticBoundary.pressureLoads.pressureLoads` implements the
+ordinary delta-SPH hydrostatic pressure reaction and viscous reaction moments.
+Select `backend='native'` for CUDA or `backend='torch'` for the readable parity
+equations. Native validation/AD errors propagate; they do not trigger fallback.
+No additional Warp implementation is maintained for this contraction.
+
+The ten tensor inputs, in order, are `G, A, P, surface, rho, V, x, m, centers,
+threshold`. `G`, `A` and the fresh per-body viscous acceleration `V` have shape
+`[B,N,D]`; particle scalar fields have shape `[N]`, positions `[N,D]`, centers
+`[B,D]`, and the squared pressure-clamp threshold has one element. Native inputs
+share CUDA device and FP32/FP64 dtype, except the discrete int32 surface mask.
+Vector components are contiguous; outer/scalar strides are supported. The owner
+validates the threshold through `wallTerms.wallPressureThreshold`; tensor-valued
+support and wall mass remain differentiable through it.
+
+The output is owned `[2,B,3]` in 2D (force x/y, torque z), or `[2,B,6]` in 3D
+(force x/y/z, torque x/y/z), with pressure then viscous terms. Reactions are
+`F=-m*a`, acting at the query position; moments are `(x-center) cross F`.
+Native reverse and forward products support all nine continuous inputs, including
+centers and threshold, to first order. Clamp ties follow Torch's inclusive self
+convention; surface membership and pressure-sign selection are discrete.
+Higher-order products are explicitly unsupported. FP32 uses ordinary FP32
+arithmetic and reductions, including its derivative passes.
+
+The default native schedule uses 128 threads and tiles of 512 particles: one
+primal launch when one tile suffices, otherwise a particle/body kernel and a
+partial-sum kernel. JVP evaluates primal and tangent; VJP evaluates primal then
+particle gradients and deterministic body/threshold reductions. Reverse scratch
+stores per-row center/threshold contributions only when requested. Every call
+uses current inputs and fresh outputs; there is no retained contribution cache.
+
+Eligible CUDA delta-SPH load booking selects this backend at each actual RHS.
+The pressure-consistent law, viscous-pressure correction, CPU and mixed storage
+retain their existing owner paths. Moment viscosity retains its fresh closure;
+shared mirror contributions must come from the same RHS. The contraction's 3D
+support does not extend the current 2D analytic geometry qualification.
+
 ## Other consumers
 
 Existing IISPH/DFSPH analytic integrations retain their static-body/fixed-support

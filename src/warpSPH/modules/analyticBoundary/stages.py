@@ -49,16 +49,6 @@ def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, pr
         return
     with record_function("[warpSPH] - [deltaSPH - 16] analytic wall loads"):
         hWall, wm = wall.support, wall.wm
-        switch = antuonoSwitch(currentState.pressures, currentState.surfaceIndicators)
-        if getattr(schemeConfig, 'pressureConsistent', False):
-            # the load must not depend on the pressure level: only the deviation from the mean pressure of the fluid exerts a net force (`pressureConsistent`: the wall's symmetric term 2 (P - mean P) G + A)
-            fl = currentState.kinds == 0
-            Pload = currentState.pressures - (currentState.pressures * fl).sum() / fl.sum()                     # the mean over the fluid rows, without a boolean-mask gather (a host sync)
-            accP = (-(2.0 * Pload.double()[None, :, None] * wall.G.double() + wall.A.double()) / currentState.densities.double()[None, :, None]).to(wall.dtype)
-        else:
-            accP = wallPressureAcceleration(wall, currentState.pressures, switch, currentState.densities, wallMass=wm, h=hWall, perBody=True)
-        if accVP is not None:
-            accP = accP + accVP.to(accP.dtype)
         if getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
             # the no-slip moment closure's per-body term (its balance needs the fluid-only Morris acceleration of the particles)
             from ..analyticBoundary.wallViscosity import wallNoSlipAcceleration
@@ -75,7 +65,36 @@ def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, pr
         loadCenters = [rb.centerOfMass.reshape(2) for rb in provider.rigidBodies]
         if not hasattr(provider, 'compute_dtype') or provider.compute_dtype(currentState) != torch.float32:
             loadCenters = [center.to(torch.float64) for center in loadCenters]
-        loads = wallLoads(accP, accV, currentState.positions, currentState.masses, torch.stack(loadCenters))
+        centers = torch.stack(loadCenters)
+        # The fused native operator implements the ordinary delta-SPH pressure
+        # law only. Other load laws and mixed storage retain their Torch path.
+        from ...native import backend
+        fused = (backend() == 'native' and currentState.positions.is_cuda
+                 and not getattr(schemeConfig, 'pressureConsistent', False)
+                 and accVP is None and hasattr(wall, 'G') and hasattr(wall, 'A')
+                 and currentState.surfaceIndicators.dtype == torch.int32
+                 and all(v.dtype == currentState.positions.dtype for v in
+                         (wall.G, wall.A, currentState.pressures, currentState.densities,
+                          currentState.masses, accV, centers)))
+        if fused:
+            from .pressureLoads import pressureLoads
+            from .wallTerms import wallPressureThreshold
+            threshold = wallPressureThreshold(wm, hWall, wall.G.dtype, wall.G.device)
+            loads = pressureLoads(wall.G, wall.A, currentState.pressures,
+                currentState.surfaceIndicators, currentState.densities, accV,
+                currentState.positions, currentState.masses, centers, threshold)
+        else:
+            switch = antuonoSwitch(currentState.pressures, currentState.surfaceIndicators)
+            if getattr(schemeConfig, 'pressureConsistent', False):
+                # the load must not depend on the pressure level: only the deviation from the mean pressure of the fluid exerts a net force (`pressureConsistent`: the wall's symmetric term 2 (P - mean P) G + A)
+                fl = currentState.kinds == 0
+                Pload = currentState.pressures - (currentState.pressures * fl).sum() / fl.sum()                     # the mean over the fluid rows, without a boolean-mask gather (a host sync)
+                accP = (-(2.0 * Pload.double()[None, :, None] * wall.G.double() + wall.A.double()) / currentState.densities.double()[None, :, None]).to(wall.dtype)
+            else:
+                accP = wallPressureAcceleration(wall, currentState.pressures, switch, currentState.densities, wallMass=wm, h=hWall, perBody=True)
+            if accVP is not None:
+                accP = accP + accVP.to(accP.dtype)
+            loads = wallLoads(accP, accV, currentState.positions, currentState.masses, centers)
         for bi, rb in enumerate(provider.rigidBodies):
             cur = getattr(rb, 'load', None)
             if cur is not None and cur.shape == loads[:, bi, :].shape and cur.dtype == loads.dtype and cur.device == loads.device:

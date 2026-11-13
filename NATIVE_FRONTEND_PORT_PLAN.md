@@ -1,6 +1,6 @@
 # Native frontend — current plan
 
-Updated 12 November 2026. Index: [PLANS.md](PLANS.md).
+Updated 13 November 2026. Index: [PLANS.md](PLANS.md).
 [Starting checkouts](NATIVE_FRONTEND_PORT_HANDOFF.md#baseline).
 
 ## Current state
@@ -18,6 +18,7 @@ none implies universal scheme, geometry, AD or distributed support.
 | Native matrix | Original survey: fluid 77/80 runnable cases complete; compressible 122/142, with 20 KH startup failures. Later targeted startup/endpoint repairs are separate evidence, not a rerun of every failed slot. |
 | Open matrix issues | Legacy FP32 disk-table Couette remains unsupported. CRK Gresho/Inutsuka pressure-equilibrium historical differences partly follow changed presets; residual accuracy differences remain. |
 | Reporting | Shared runner repair preserves full histories and endpoint bytes. Delta-plus sloshing 25.21→10.55 min (2.39×); CRK KH 44.34→44.38 s. Old meshless integrator timer scopes differ, so historical integrator-only ratios are not valid speed comparisons. |
+| Fused body loads | Native CUDA ordinary delta-SPH load booking has first-order 2D/3D VJP/JVP and Torch parity. Local products/replay/rebuild/short complete restart pass; 3D geometry and longer flows remain separate. [API](docs/analytic-boundaries.md#fused-pressure-and-body-loads). |
 | Analytic scaling | [Particle-count sweep](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md) measures the guarded benchmark wrapper. [Launch attribution/clarification](../warpSPHDevelopment/core/experiments/native-launch-phase-attribution/2026-11-12-r1/analysis/REPORT.md) separates 957 moving FP32 numerical launches from 59 helper status-check launches. Free-slip step capture remains blocked by its coverage host boolean; preserve guards before graph timing. |
 | Consolidation | Canonical local mains include all committed active worktree tips. 227 focused checks pass / one CUDA-only skip; no new GPU qualification. |
 

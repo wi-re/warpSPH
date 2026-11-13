@@ -65,8 +65,8 @@ Pressure is evaluated once per particle/body; single mode keeps one launch, tile
 mode uses two for larger inputs. Primal/metadata/stream checks pass unchanged
 budgets. N61440 FP32 tiled helper ~98/97 µs in 2D/3D, with ~6 µs device work;
 small single-mode helpers ~79/80 µs. Large single-block regressions remain visible.
-Research remains primal-only; native/AD, full-step and 3D geometry integration
-are pending. FP32 PTX has no FP64 arithmetic/FMA; report corrects the first
+This frozen Warp study is primal-only; maintained native AD/runtime integration
+is described below. General 3D geometry integration remains pending. FP32 PTX has no FP64 arithmetic/FMA; report corrects the first
 proof's unsupported fusion-option name. Defaults and geometry guards are intact.
 
 The [equivalent native primal](../warpSPHDevelopment/core/experiments/native-wall-load-poc/2026-11-13-r1/REPORT.md)
@@ -75,7 +75,15 @@ owned outputs. Primal checks pass unchanged; FP32 N960 single ~9/10 µs and N614
 tiled ~13/13 µs (2D/3D), versus Warp ~79/82 and ~101/101 µs. GPU time is similar;
 the Tensor binding removes most interop cost. Native-only launches pass with Warp
 imports blocked; installed-without-Warp is untested. Keep this research primal
-separate until AD and real-step/replay/rebuild/restart integration are qualified.
+separate as historical primal evidence. The maintained
+[native load integration](../warpSPHDevelopment/core/experiments/native-wall-load-ad/2026-11-13-r1/REPORT.md)
+now adds explicit 2D/3D first-order products and selects native CUDA for eligible
+ordinary delta-SPH load booking. Torch remains the parity implementation; no new
+Warp contraction is maintained. Local products, replay/rebuild and short complete
+restart pass in both precisions. Moving FP32 numerical launches fall 883→797 and
+N960 isolated step cost 8.253→7.928 ms; coverage readbacks remain. See the
+[API guide](docs/analytic-boundaries.md#fused-pressure-and-body-loads) for contracts
+and the performance plan for retained controls and remaining limits.
 
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture

@@ -236,6 +236,32 @@ def wallContinuity(wall, rho, v):
     return out.to(wall.dtype)
 
 
+def wallPressureThreshold(wallMass, h, dtype, device):
+    """Squared hydrostatic clamp scale; tensor support/mass remain live.
+
+    Fixed configuration rounds once to the compute dtype. FP32 retains the
+    normal-finite threshold guard used by the pressure acceleration operator.
+    """
+    def scalar(value):
+        if isinstance(value, torch.Tensor):
+            return value.to(device=device, dtype=dtype)
+        return deviceConstant([value], dtype, device)[0]
+    if not isinstance(wallMass, torch.Tensor) and not isinstance(h, torch.Tensor):
+        import math
+        threshold = (1e-5 * wallMass / h) ** 2
+        if dtype == torch.float32:
+            limits = torch.finfo(dtype)
+            if not math.isfinite(threshold) or not limits.tiny <= threshold <= limits.max:
+                raise ValueError('FP32 wall pressure requires a normal finite squared clamp threshold')
+        return scalar(threshold)
+    eps = scalar(1e-5) * scalar(wallMass) / scalar(h)
+    threshold = eps.square()
+    if dtype == torch.float32:
+        torch._assert_async((threshold >= torch.finfo(dtype).tiny) & threshold.isfinite(),
+                            'FP32 wall pressure requires a normal finite squared clamp threshold')
+    return threshold
+
+
 def wallPressureAcceleration(wall, P, switch, rho, wallMass=1.0, h=1.0, clamp=True, perBody=False):
     """The pressure force of the wall: a = - sum_b [(p^+ + s p) G_b + A_eff,b] / rho. `switch`: the Antuono switch s (+1 / -1) per particle. `perBody`: the [B, N, 2] terms of the bodies instead of their sum."""
     if wall.dtype == torch.float32:
@@ -243,25 +269,7 @@ def wallPressureAcceleration(wall, P, switch, rho, wallMass=1.0, h=1.0, clamp=Tr
         A, G = wall.A.to(wall.dtype), wall.G.to(wall.dtype)
         pp = pressure.clamp_min(0)
         if clamp:
-            # Configuration scalars are cached; tensor controls stay attached.
-            def scalar(value):
-                if isinstance(value, torch.Tensor):
-                    return value.to(device=P.device, dtype=wall.dtype)
-                return deviceConstant([value], wall.dtype, P.device)[0]
-            if not isinstance(wallMass, torch.Tensor) and not isinstance(h, torch.Tensor):
-                import math
-                threshold = (1e-5 * wallMass / h) ** 2
-                limits = torch.finfo(wall.dtype)
-                if not math.isfinite(threshold) or not limits.tiny <= threshold <= limits.max:
-                    raise ValueError('FP32 wall pressure requires a normal finite squared clamp threshold')
-                # This is the same fixed configuration threshold as the
-                # reference, rounded once to FP32 and cached on the device.
-                threshold = scalar(threshold)
-            else:
-                eps = scalar(1e-5) * scalar(wallMass) / scalar(h)
-                threshold = eps.square()
-                torch._assert_async((threshold >= torch.finfo(wall.dtype).tiny) & threshold.isfinite(),
-                                    'FP32 wall pressure requires a normal finite squared clamp threshold')
+            threshold = wallPressureThreshold(wallMass, h, wall.dtype, P.device)
             q = (A * G).sum(2) / (G * G).sum(2).clamp_min(threshold)
             # For q < 0: (1 - clamp(pp / -q, 0, 1)) q = min(q + pp, 0).
             # Keep q < 0 explicit: q=pp=0 has the original inactive derivative.

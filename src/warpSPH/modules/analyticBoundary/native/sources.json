@@ -1,0 +1,4 @@
+{
+  "cpu": ["csrc_loads/nt_loads.cpp"],
+  "gpu": ["csrc_loads/nt_loads.cu"]
+}

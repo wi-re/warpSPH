@@ -26,6 +26,22 @@ DTYPE=getattr(torch,os.environ.get('warpSPHCore_PRECISION','float32'))
 DT=1e-4
 
 
+@pytest.fixture(autouse=True)
+def native_load_route_receipt(monkeypatch,request):
+    """Actual CUDA trajectory tests must exercise the fused native route."""
+    import importlib
+    module=importlib.import_module('warpSPH.modules.analyticBoundary.pressureLoads')
+    original=module.pressureLoads;calls=[]
+    def checked(*args,**kwargs):
+        calls.append(args[6].shape[0])
+        return original(*args,**kwargs)
+    monkeypatch.setattr(module,'pressureLoads',checked)
+    yield
+    qualified=DTYPE==torch.float64 or request.node.callspec.params.get('boxes',False)
+    if DEVICE.startswith('cuda') and qualified:
+        assert calls, 'Trajectory silently missed the native pressure/load route'
+
+
 def controls():
     return torch.tensor([0.,0.,.013,0.,0.,0.,.03,.02,.1],device=DEVICE,dtype=DTYPE)
 
@@ -221,6 +237,18 @@ def test_impact_pressure_viscous_reactions(monkeypatch,boxes):
         calls.append(booked.detach().clone())
         return booked
     monkeypatch.setattr(stages,'wallLoads',balance)
+    import importlib
+    module=importlib.import_module('warpSPH.modules.analyticBoundary.pressureLoads')
+    fused=module.pressureLoads
+    def fused_balance(G,A,P,surface,rho,V,x,mass,centers,threshold):
+        result=fused(G,A,P,surface,rho,V,x,mass,centers,threshold)
+        acc=module._pressureAccelerationTorch(G,A,P,surface,rho,threshold)
+        reference=balance(acc,V,x,mass,centers)
+        torch.testing.assert_close(result,reference,
+            atol=6e-8 if result.dtype==torch.float32 else 2e-16,
+            rtol=2e-6 if result.dtype==torch.float32 else 3e-14)
+        return result
+    monkeypatch.setattr(module,'pressureLoads',fused_balance)
     impact_trajectory(controls(),True,boxes=boxes)
     assert len(calls)==4 and all(load[1].abs().sum()>0 for load in calls)
 
