@@ -92,9 +92,10 @@ def bodies_view(bodies,state):
 def _validate_provider(provider):
     if provider is None:return
     from warpSPHBoundaries.scene import AnalyticBoundary
-    if type(provider) is not AnalyticBoundary:
+    from warpSPHBoundaries.fluxbridge import SceneBoundary
+    if type(provider) not in (AnalyticBoundary, SceneBoundary.provider_type()):
         raise ValueError('native provider requires an audited pointwise geometry adapter')
-    # AnalyticBoundary caches kernel layouts, not per-particle geometry. Its
+    # Both audited providers cache kernel layouts, not per-particle geometry. Their
     # fixed-adjacency arrays are freshly evaluated at each RHS position set.
 
 

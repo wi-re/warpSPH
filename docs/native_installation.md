@@ -13,6 +13,11 @@ export WARPSPH_FRONTEND_OPERATORS=native
 export WARPSPHBOUNDARIES_BACKEND=native
 ```
 
+The `boundaries` extra pins the FluxBridge transition API to boundary revision
+`5a90e20517e8970e3a6b19ae04ea7411a512ece3`. For local development, use
+`/home/lu26029/dev/curvatureBoundaries` at that revision and install it editable;
+verify its revision and working tree before running migration controls.
+
 Source/native-JIT wheels include C++/CUDA sources. Their first native operation
 requires a compatible compiler, Ninja and Torch >=2.10; CUDA also requires its
 matching toolkit. `WARPSPHCORE_NATIVE_BUILD=cpu` selects a CPU-only build;

@@ -48,7 +48,8 @@ def buildBoundaryProvider(regions, device, domain=None, support=None):
     reps = [r.representation for r in regions if r.type == RegionType.Boundary and getattr(r, 'representation', None) is not None]
     if not reps:
         return None
-    from warpSPHBoundaries.scene import AnalyticBoundary, Scene
+    from warpSPHBoundaries.fluxbridge import SceneBoundary
+    from warpSPHBoundaries.scene import Scene
     for i, b in enumerate(reps):
         b.bodyId = i
     scene = Scene(reps, str(device))
@@ -59,11 +60,12 @@ def buildBoundaryProvider(regions, device, domain=None, support=None):
         scene.setPeriodic(box, float(support or 0.0))
     from ..native import backend
     from warpSPHBoundaries.native.backend import is_native
-    # The declared native stack uses exact rectangle edges, avoiding the legacy
-    # box-table construction path. Warp/default provider selection is unchanged.
-    if backend() == 'native' and is_native():
-        return AnalyticBoundary(scene, box_mode='polygon')
-    return AnalyticBoundary(scene)
+    # Boundary execution is independent of frontend operator dispatch. Preserve
+    # the qualified polygon policy only for the fully native pair; mixed stacks
+    # retain tables. Pass both choices explicitly: the bridge defaults differ.
+    boundary_backend = 'native' if is_native() else 'warp'
+    box_mode = 'polygon' if backend() == 'native' and boundary_backend == 'native' else 'table'
+    return SceneBoundary(scene, backend=boundary_backend, box_mode=box_mode)
 
 
 def bindBodies(provider, rigidBodies, dtype=torch.float64):

@@ -136,7 +136,8 @@ def test_native_uid_forcing_and_pinned_geometry_follow_rows():
 
 @pytest.mark.parametrize('solid',['inside','outside'])
 @pytest.mark.parametrize('box_mode',['table','polygon'])
-def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,monkeypatch):
+@pytest.mark.parametrize('frontend',['legacy','fluxbridge'])
+def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,monkeypatch,frontend):
     from warpSPHCore._backend import BACKEND
     if box_mode == 'polygon' and BACKEND == 'warp':
         import warp as wp
@@ -165,13 +166,20 @@ def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,
     geometry=Body(center=(.5,.5),reps=[BoxRep((-.1,-.1),(.1,.1),solid=solid)])
     if box_mode == 'polygon':
         monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
-    provider=AnalyticBoundary(Scene([geometry],device),box_mode=box_mode)
+    scene=Scene([geometry],device)
+    if frontend == 'fluxbridge':
+        from warpSPHBoundaries.fluxbridge import SceneBoundary
+        from warpSPHBoundaries.native.backend import is_native
+        provider=SceneBoundary(scene,backend='native' if is_native() else 'warp',box_mode=box_mode)
+    else:
+        provider=AnalyticBoundary(scene,box_mode=box_mode)
     body=buildAnalyticRigidBody(SimpleNamespace(sdf=AllParticles(),kind=BCType.constant,representation=geometry),0,system.state)
     ctx.schemeConfig.rigidBodies=[body];ctx.schemeConfig.boundaryProvider=provider
     p=torch.arange(len(system.state.UIDs)-1,-1,-1,device=system.state.UIDs.device)
     ordered=system_view(system,p)
     cfg,sc=config_view(ctx.config,ctx.schemeConfig,ordered.state)
     assert sc.boundaryProvider is not provider
+    assert type(sc.boundaryProvider) is type(provider)
     assert sc.boundaryProvider.box_mode == box_mode
     assert sc.boundaryProvider.rigidBodies[0] is sc.rigidBodies[0]
     old=provider.signed_distance(system.state.positions)

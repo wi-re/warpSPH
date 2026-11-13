@@ -5,6 +5,39 @@ information to scheme-owned wall closures. Geometry evaluation does not supply a
 universal wall condition: each consumer determines the channels it uses, their
 stage time, support/density convention, pressure and viscous terms and body loads.
 
+## Evaluation frontend and construction
+
+`boundary.provider.buildBoundaryProvider` constructs
+`warpSPHBoundaries.fluxbridge.SceneBoundary`. Scene/Body, poses, geometry
+representations, kinematics and periodic geometry remain maintained,
+scheme-independent abstractions. FluxBridge is the evaluation frontend; native
+and Warp are execution backends. This transition bridge still delegates to the
+existing Scene evaluation machinery; construction does not introduce new
+integral algorithms or a performance improvement.
+
+Boundary execution follows `WARPSPHBOUNDARIES_BACKEND` (default `warp`),
+independently of `WARPSPH_FRONTEND_OPERATORS`. The factory explicitly selects
+polygon boxes only when both are `native`; all other pairs retain table boxes.
+Configure the process stack before importing Scene/Core. The bridge's native
+backend and polygon defaults do not override this consumer policy.
+
+Initialization, lattice calibration and periodic-channel calibration all use
+this factory. Delta-SPH consumes the full wall bundle (`lam`, `G`, `Cov`,
+`cover`, `lap`, `tens`), hydrostatic `a1g1`/moment contractions, cone/direction
+queries, kinematics and signed-distance/contact outputs. Existing incompressible
+consumers retain their separate moment/pressure contracts. Physical scaling and
+closures remain in warpSPH, including wall mass, rest density, support factors,
+pressure clamps and pressure/viscous body reactions. Porous pressure coupling is
+separate.
+
+Native layout/config copies and checkpoint geometry validation accept exactly
+the old `AnalyticBoundary` and `SceneBoundary.provider_type()` classes.
+Unqualified subclasses still require an explicit adapter. The provider's
+shallow copy shares Scene geometry and layout caches; integrated body views,
+live binding and fresh position/support evaluations retain their existing
+ownership rules. Higher-order AD and whole analytic-step CUDA graph capture are
+not implied by this construction change.
+
 ## Native delta-SPH box path
 
 The qualified fast FP32 path is two-dimensional, nonperiodic and all-box polygon

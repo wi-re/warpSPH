@@ -25,6 +25,30 @@ from this consolidation. Inspect current status/processes before starting work.
 
 ## Next action
 
+The bounded FluxBridge construction migration now uses
+`fluxbridge.SceneBoundary` and pins boundaries to
+`5a90e20517e8970e3a6b19ae04ea7411a512ece3`. Backend and box choices are explicit,
+including the previous mixed-stack table policy. Native layout/checkpoint guards
+allow exactly the legacy provider and `SceneBoundary.provider_type()`.
+Scene/Body, poses, representations and kinematics remain maintained reusable
+abstractions; the bridge still delegates evaluation to Scene machinery.
+
+CPU FP32/FP64 controls preserve full wall channels, physical mass/hydrostatic
+scaling, contact/load trajectories, first-order products, cache/rebuild and
+complete restart, including a legacy checkpoint resumed through the bridge.
+Source runs with Warp imports blocked cover the bridge and all five currently
+supported analytic scheme entries. Selected changed-query/body aggregate CUDA
+replay matches legacy and eager evaluation in both precisions. Whole analytic
+step capture retains its existing restrictions; this is not a new installed
+no-Warp or performance qualification. Local receipts are under
+`reports/fluxbridge-migration/`.
+
+Next port only `computeWallDensity`'s lean W integral for a static nonperiodic
+native polygon box with fixed support. Preserve physical mass scaling and
+qualify products/buffer lifetimes before extending pressure or full wall bundles.
+See [the plan](NATIVE_FRONTEND_PORT_PLAN.md#next-phase) and
+[the construction contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction).
+
 Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)
 for research receipts. Worklogs and dated qualification reports live externally.
