@@ -68,13 +68,20 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
         bindBodies(provider, bodies)
         if support is None:
             support = float(state.supports.max())
-        integrals = provider.aggregate(state, support, config.kernel, laplacian=True)
-        kinematics = provider.scene.kinematics(state.positions.double())
+        from .fluxbridgeDensity import laplacianIntegral
+        integrals = laplacianIntegral(provider, state, config.kernel, support)
+        if integrals is None:
+            integrals = provider.aggregate(state, support, config.kernel, laplacian=True)
+            kinematics = provider.scene.kinematics(state.positions.double())
+        else:
+            kinematics = integrals.adj._kinematics
         packing = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
     else:
         support, integrals, kinematics, packing = wall.support, wall.agg, wall.kin, wall.wm
     if approachOnly is None:
         approachOnly = schemeConfig.diffusionParams.approachOnly
+    physicalLap = getattr(integrals, '_fluxbridgePhysicalLap', False)
+    activity = getattr(integrals, '_fluxbridgeLaplacianActivity', None)
     tensorSupport = isinstance(support, torch.Tensor)
     factor = viscousPrefactor(schemeConfig, config, 1. if tensorSupport else support)
     family = {KernelFunctions.Wendland2: 'w2', KernelFunctions.Wendland4: 'w4'}[config.kernel]
@@ -88,12 +95,12 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
             return deviceConstant([value], dtype, velocity.device)[0]
         if tensorSupport:
             h = scalar(support)
-            lapScale = scalar(lap_factor(1., family)) / h.square()
+            lapScale = scalar(1.) if physicalLap else scalar(lap_factor(1., family)) / h.square()
             factor = scalar(factor)
             if schemeConfig.diffusionParams.inviscid:
                 factor = factor * h
         else:
-            lapScale = scalar(lap_factor(support, family))
+            lapScale = scalar(1. if physicalLap else lap_factor(support, family))
         if tensorSupport or isinstance(packing, torch.Tensor):
             viscosity = scalar(factor) * scalar(.125)
             packing = scalar(packing)
@@ -105,7 +112,7 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
             coefficient = scalar(-2 * viscosity * packing)
         # Scaling is part of the native stage; the Torch path applies it below.
     else:
-        lapScale = lap_factor(support, family)
+        lapScale = 1. if physicalLap else lap_factor(support, family)
         viscosity = factor / 8
     rawLap = integrals.out['lap']
     from ...native import backend
@@ -126,6 +133,8 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
             if body.kind == BCType.freeSlip:
                 _, normal, covered = provider.signed_distance(state.positions, body=bi)
                 normalData[bi] = (normal, covered)
+                if physicalLap:
+                    _checkCoverage((~covered & (activity[bi] != 0)).any())
             else:
                 normal, covered = velocity, coveredAll
             normals.append(normal); coverage.append(covered)
@@ -139,7 +148,7 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
             total, bodyParts, failure = mirrorStage(velocity, kinematics.velocity, rawLap,
                 state.densities, typed(c), typed(lapScale), state.kinds, policy,
                 normals, coverage, approachOnly=approachOnly)
-            if any(b.kind == BCType.freeSlip for b in bodies):
+            if not physicalLap and any(b.kind == BCType.freeSlip for b in bodies):
                 _checkCoverage(failure)
             return (total, bodyParts) if returnParts else (bodyParts if perBody else total)
     # Protected mixed storage keeps the raw-channel guard before any narrowing.
@@ -156,8 +165,9 @@ def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=Fals
             else:
                 _, normal, covered = provider.signed_distance(state.positions, body=bi)
             # Test coverage before a mixed tiny channel can round to FP32 zero.
-            needsNormal = (integrals.out['lap'][bi] != 0) if single else (laplacian[bi] != 0)
-            _checkCoverage((~covered & needsNormal).any())
+            needsNormal = (activity[bi] != 0) if physicalLap else ((rawLap[bi] != 0) if single else (laplacian[bi] != 0))
+            if bi not in normalData or not physicalLap:
+                _checkCoverage((~covered & needsNormal).any())
         normal = normal.to(dtype)
         wallVelocity = torch.zeros_like(velocity) if body.kind == BCType.zeros else kinematics.velocity[bi].to(dtype)
         part = mirrorViscousAcceleration(velocity, wallVelocity, normal, laplacian[bi],

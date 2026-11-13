@@ -162,10 +162,16 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
     bindBodies(provider, provider.rigidBodies, dtype=provider.compute_dtype(state) if hasattr(provider, 'compute_dtype') else F64)
     pinned, mirror = _policies(provider)
     wm = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
-    needLap = True                                         # the Laplacian channel serves the free-slip and the mirror form
     support = float(getattr(schemeConfig, '_analyticSupport', None) or state.supports.max())
-    agg = provider.aggregate(state, support, config.kernel, laplacian=needLap, fixedAdjacency=True)
-    from .fluxbridgeDensity import momentIntegrals
+    from .fluxbridgeDensity import momentIntegrals, laplacianIntegral
+    laplacian = laplacianIntegral(provider, state, config.kernel, support)
+    # The old extra profiles remain separate. A qualified physical Laplacian
+    # removes the old viscosity-profile request and its coefficient plans.
+    agg = provider.aggregate(state, support, config.kernel, laplacian=laplacian is None, fixedAdjacency=True)
+    if laplacian is not None:
+        agg.out.update(laplacian.out)
+        agg._fluxbridgePhysicalLap = True
+        agg._fluxbridgeLaplacianActivity = laplacian._fluxbridgeLaplacianActivity
     moments = momentIntegrals(provider, state, config.kernel, support)
     if moments is not None:
         # Extra profiles still use their qualified Scene groups. All W-channel
@@ -349,7 +355,7 @@ def wallViscousAcceleration(wall, rho, v, fac, h, wallMass=1.0, kernel=KernelFun
     for artificial viscosity or 8 rho0 nu for physical viscosity in 2D."""
     from warpSPHBoundaries.scene.viscosity import lap_factor
     rho64, v64 = rho.to(F64), v.to(F64)
-    dl_all = lap_factor(h, FAMILY[kernel]) * wall.agg.out['lap']
+    dl_all = wall.agg.out['lap'] if getattr(wall.agg, '_fluxbridgePhysicalLap', False) else lap_factor(h, FAMILY[kernel]) * wall.agg.out['lap']
     out = torch.zeros_like(v64)
     parts = []
     for bi in range(wall.G.shape[0]):

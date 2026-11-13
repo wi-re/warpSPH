@@ -1,4 +1,4 @@
-"""Bounded polygon density consumer; Scene still owns the rigid frame.
+"""Bounded shared W/Laplacian consumers; Scene still owns the rigid frame.
 
 Only a stationary single BoxRep under the native polygon policy is selected.
 Component capture requires a warmed workspace and a deferred status collector. Live
@@ -83,7 +83,7 @@ def _workspace(provider, state, kernel):
     if cache.step is None:
         evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
             solid=rep.solid, backend='native', device=str(state.positions.device),
-            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='lean')
+            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='wcsph', laplacian_activity=True)
         # Every rectangle has four segments: 4N is an exact capacity bound.
         # No growth or retry inside an evaluation.
         cache.step = evaluator.simulation(len(state.positions), 4 * len(state.positions))
@@ -221,6 +221,44 @@ class _Moments(torch.autograd.Function):
         return (jac * torch.cat((dx, dh[:, None]), dim=1)[None]).sum(2)
 
 
+
+class _Laplacian(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, step, positions, supports, controls, differentiating):
+        sources, guard = controls
+        n = len(supports)
+        extra = n * (4 if differentiating else 1) * supports.element_size() + 8*n + 16
+        if differentiating and not hasattr(step, '_laplacian_buffers'):
+            extra += (3*step.pair_capacity + 13*n) * supports.element_size()
+        if step.array_bytes + extra > MAX_BYTES:
+            raise ValueError('FluxBridge wall Laplacian exceeds workspace/snapshot budget')
+        step.update(positions.detach(), supports.detach())
+        _checkStatus(step, guard)
+        result = step.aggregate[6].clone()
+        activity = step.laplacian_activity().clone()
+        ctx.mark_non_differentiable(activity)
+        if differentiating:
+            jac = step.laplacian_jacobian().clone()
+            saved = (positions, supports, jac, *sources)
+            ctx.save_for_backward(*saved)
+            ctx.save_for_forward(*saved)
+        return result, activity
+
+    @staticmethod
+    def backward(ctx, load, ignored_activity):
+        if torch.is_grad_enabled():
+            raise NotImplementedError('FluxBridge wall Laplacian supports first-order AD only')
+        _, _, jac, *_ = ctx.saved_tensors
+        return None, load[:, None] * jac[:, :2], load * jac[:, 2], None, None
+
+    @staticmethod
+    def jvp(ctx, ignored, positions, supports, ignored_controls, ignored_flag):
+        x, h, jac, *_ = ctx.saved_tensors
+        dx = torch.zeros_like(x) if positions is None else positions
+        dh = torch.zeros_like(h) if supports is None else supports
+        return (jac[:, :2]*dx).sum(1) + jac[:, 2]*dh, None
+
+
 def _selectedWorkspace(provider, state, kernel, support):
     if support is None:
         return None
@@ -273,4 +311,23 @@ def momentIntegrals(provider, state, kernel, support):
     yy = ss*a + 2*cs*b + cc*d
     covariance = torch.stack((torch.stack((xx, xy), -1), torch.stack((xy, yy), -1)), -2)
     return SimpleNamespace(out={'lam': values[0][None], 'G': gradient[None], 'Cov': covariance[None]},
+                           adj=SimpleNamespace(_kinematics=kin))
+
+
+def laplacianIntegral(provider, state, kernel, support):
+    """Owned physical Laplacian and raw coverage activity; otherwise retain Scene.
+
+    The library integral contains each query h^-2. Preserve the existing
+    mirror closure's common-support normalization explicitly, including live
+    per-query supports. Activity is guard metadata only, never a coefficient.
+    """
+    step = _selectedWorkspace(provider, state, kernel, support)
+    if step is None:
+        return None
+    kin, local, supports, controls = _inputs(provider, state, step)
+    value, activity = _Laplacian.apply(step, local, supports, controls, _live(local) or _live(supports))
+    common_support = support.to(supports) if isinstance(support, torch.Tensor) else support
+    value = value * (supports / common_support).square()
+    return SimpleNamespace(out={'lap': value[None]}, _fluxbridgePhysicalLap=True,
+                           _fluxbridgeLaplacianActivity=activity[None],
                            adj=SimpleNamespace(_kinematics=kin))

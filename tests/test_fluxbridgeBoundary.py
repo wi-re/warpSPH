@@ -175,6 +175,7 @@ def test_physical_scaling_and_wall_cache_match_legacy(monkeypatch):
     # and scaling are tested separately in test_fluxbridgeMoments/Density.
     from warpSPH.modules.analyticBoundary import fluxbridgeDensity
     monkeypatch.setattr(fluxbridgeDensity, 'momentIntegrals', lambda *a, **k: None)
+    monkeypatch.setattr(fluxbridgeDensity, 'laplacianIntegral', lambda *a, **k: None)
     monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND', 'native')
     from warpSPH.runner import prepareContext, CaseSpec
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
@@ -241,6 +242,7 @@ def test_matched_simulation_and_cross_provider_restart(monkeypatch, tmp_path):
     # Isolate construction/type/checkpoint compatibility from evaluation ports.
     from warpSPH.modules.analyticBoundary import fluxbridgeDensity
     monkeypatch.setattr(fluxbridgeDensity, 'momentIntegrals', lambda *a, **k: None)
+    monkeypatch.setattr(fluxbridgeDensity, 'laplacianIntegral', lambda *a, **k: None)
     monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND', 'native')
     from warpSPH.runner import run
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
