@@ -30,7 +30,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Native delta-SPH load AD integrated | practical | Qualified ordinary-pressure CUDA load fusion retains Torch parity and protected alternate laws. Local first-order products/replay/rebuild/restart pass. Qualify remaining closures and existing IISPH/DFSPH consumers individually. | 2026-11-13 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Native load AD integrated | practical | CUDA ordinary delta-SPH loads have 2D/3D VJP/JVP and Torch parity. FP32 loads 96→10 launches, full step 883→797; N960 8.253→7.928 ms. Local products/replay/rebuild/short restart pass; coverage readbacks and long-flow/3D geometry limits remain. | 2026-11-13 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Native frame fusion/AD qualified; next region measurement | practical | Shared rigid-frame workflow complete: FP32 step 797→719 launches; N960 7.951→7.556 ms, N61440 8.168→8.043 ms. Short products/replay/rebuild/restart and installed boundary-component checks pass. Continue remaining contact/channel/preparation regions. | 2026-11-13 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -59,6 +59,10 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- Apply the measured Warp primal → optimize → native → native JVP/VJP → retire
+  active Warp workflow to the other launch-heavy simulation regions, one complete
+  operator at a time, retaining readable parity and frozen controls.
 
 - Port the native pressure/load VJP and JVP passes and retain Torch for parity.
   Drop the active Warp prototype; preserve its frozen research evidence.

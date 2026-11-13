@@ -85,6 +85,15 @@ N960 isolated step cost 8.253→7.928 ms; coverage readbacks remain. See the
 [API guide](docs/analytic-boundaries.md#fused-pressure-and-body-loads) for contracts
 and the performance plan for retained controls and remaining limits.
 
+The [shared planar frame integration](../warpSPHDevelopment/core/experiments/native-rigid-frame-fusion/2026-11-13-r1/REPORT.md)
+follows the same measured Warp primal → native → complete first-order AD workflow
+across aggregate/contact/drift/viscosity preparation. Explicit typed nonperiodic
+CUDA Scene frames use a native bundle with Torch parity; default/CPU/periodic
+owner paths remain. FP32 numerical launches 797→719, N960 7.951→7.556 ms; larger
+case gain ~1.5%. Local products and complete short restart pass; component installed
+CPU/CUDA launch/import checks remain separate from full-stack qualification.
+Continue the measured workflow on remaining contact/channel preparation costs.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error

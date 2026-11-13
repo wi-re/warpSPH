@@ -184,6 +184,28 @@ removes repeated local differentiation. Native launch/import freedom passes with
 Warp blocked. Ordinary CPU manifest adoption passes; fresh installed-without-Warp
 CUDA qualification and a new full cold frontend build remain separate.
 
+The [shared rigid-frame integration](../warpSPHDevelopment/core/experiments/native-rigid-frame-fusion/2026-11-13-r1/REPORT.md)
+completes the same measured Warp primal → optimization sweep → native → native
+VJP/JVP process. It replaces 106 frame launches/step with 28 including live-parameter
+packing (four native, 24 Torch), retaining Torch parity and retiring the Warp proof.
+Complete FP32 numerical work falls 797→719 (Core 7/frontend 14/boundaries 57/Torch
+641); forced rebuild 835→757, with readbacks/copies unchanged. Wall aggregates
+210→180, final contact 162→147, drift continuity 132→111 and viscosity 102→90.
+
+Isolated ABBA moving-square medians: N960 FP32 7.951→7.556 ms, N61440 FP32
+8.168→8.043 ms, N960 FP64 14.019→13.843 ms. Sampled fields, prescribed poses and
+loads reproduce bitwise. Native primal calls ~9–12 µs versus Warp ~72–77 µs;
+large FP64 VJP GPU work falls 212→27 µs after measured deterministic reduction
+tiling. Operator/owner products, replay and complete short real restart pass.
+Actual SASS and five auxiliary FP32 PTX variants contain zero FP64 operations or
+conversions (689 static typed-FP32 instructions, not dynamic FLOPs). Fresh installed
+boundary-component CPU/CUDA checks pass with Warp blocked; full-stack installation
+is separate. The new two-unit family cold build took 11.44 s, not a full rebuild.
+
+Continue the measured workflow for remaining contact/channel and preparation
+regions, one complete operator at a time. Keep current controls live and guards,
+closure/stage semantics, precision limits and frozen failures unchanged.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce
