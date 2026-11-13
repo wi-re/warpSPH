@@ -32,7 +32,7 @@ representations, poses and kinematics remain maintained and scheme-independent.
 The exact boundary pin is `aaf5fb1b83aed247109216951118c1f692356a3e`, a qualified descendant
 of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`.
 
-The selected evaluation scope is native/native, 2D, one or two stationary nondynamic
+The selected evaluation scope is native/native, 2D, up to 64 stationary nondynamic
 polygon-box bodies, no periodic geometry or live shape controls, with explicit
 support and C2/C4 in the existing compute precision. Other scopes retain Scene.
 
@@ -82,12 +82,12 @@ The audit confirms one readback removed per eager canonical evaluation (5 per
 step for delta-SPH/DFSPH Shift, 3 for the other entries in this fixture). Required
 status reads and frame tensor work remain. Receipts: `reports/fluxbridge-status/`.
 
-The shared route now qualifies one or two stationary polygon-box bodies, in
+The shared route now qualifies up to 64 stationary polygon-box bodies, in
 Scene order. Each has independent local geometry/workspace storage and owned
 snapshots. One shape change rebuilds just that workspace; a combined budget
 preflight uses pure library size metadata before allocation and accounts for
 lazy products/snapshots before updating any body. Mixed/partially eligible
-stacks, >2 bodies, motion/dynamics, periodic geometry and live shape retain Scene.
+stacks, >64 bodies, motion/dynamics, periodic geometry and live shape retain Scene.
 Component decisions freeze the entire stack and own per-body failure snapshots.
 
 The contributing-obstacle matrix covers all five entries/default+disabled
@@ -110,7 +110,14 @@ installed-consumer qualification gap. No new integral algorithm, porous coupling
 or throughput improvement is claimed. Current receipts:
 `reports/fluxbridge-body-stack/`; earlier report folders remain intact.
 
-Next extend static body-count/geometry coverage across all five entries. The
+The descriptor-group extension covers 3/64-body components and a contributing
+third obstacle across all five entries. CPU 81 passes / 5 CUDA skips per
+precision; CUDA 86 passes per precision. Both include existing one/two-body
+controls, complete particle/history/body restart and all four preserved static
+projection motion rejections. Sources stayed unchanged during GPU checks.
+Receipts: `reports/fluxbridge-static-group/`.
+
+Next extend fixed polygon geometry across all five entries. The
 four projection entries explicitly reject moving/dynamic bodies; keep those
 admission guards. Prescribed motion can migrate where already admitted, with
 projection motion/physical closures a separate extension. Keep

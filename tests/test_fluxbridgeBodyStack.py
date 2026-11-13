@@ -171,7 +171,7 @@ def test_per_body_rebuild_geometry_versions_copy_and_combined_budget(monkeypatch
         with pytest.raises(ValueError,match='stack.*budget'):module.wallIntegrals(provider,state,config.kernel,.35)
 
 
-@pytest.mark.parametrize('scope',['motion','dynamic','shape','surface','periodic','order','third'])
+@pytest.mark.parametrize('scope',['motion','dynamic','shape','surface','periodic','order','over_limit'])
 def test_partially_eligible_stack_retains_scene(scope):
     state,config,scheme=fixture();provider=scheme.boundaryProvider;second=scheme.rigidBodies[1]
     if scope=='motion':second.linearVelocity[0]=.1
@@ -180,7 +180,9 @@ def test_partially_eligible_stack_retains_scene(scope):
     if scope=='surface':provider.bodies[1].reps=[provider.bodies[1].reps[0].surface()]
     if scope=='periodic':provider.bodies[1].periodic=object()
     if scope=='order':provider.rigidBodies=list(reversed(provider.rigidBodies))
-    if scope=='third':provider.bodies.append(provider.bodies[1]);provider.rigidBodies.append(second)
+    if scope=='over_limit':
+        provider.bodies.extend([provider.bodies[1]]*(module.MAX_BODIES-1))
+        provider.rigidBodies.extend([second]*(module.MAX_BODIES-1))
     assert module.wallIntegrals(provider,state,config.kernel,.35) is None
 
 

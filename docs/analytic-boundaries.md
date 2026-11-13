@@ -41,7 +41,7 @@ Higher-order AD and whole analytic-step CUDA graph capture are not implied.
 ## Lean wall density through FluxBridge
 
 `computeWallDensity` evaluates the solid W integral with the canonical native
-`fluxbridge.PolygonEvaluator.box(..., bundle='wcsph', laplacian_activity=True)` for one or two stationary
+`fluxbridge.PolygonEvaluator.box(..., bundle='wcsph', laplacian_activity=True)` for up to 64 stationary
 `BoxRep` bodies, with no periodic geometry, explicit host support and the native polygon
 provider policy. It supports Wendland C2/C4 in the provider's existing qualified
 FP32/FP64 compute precision. The body-local evaluator uses four segments and an
@@ -99,7 +99,7 @@ rejection, until integrated rigid-state rebinding is qualified.
 
 ## Shared W moments through FluxBridge
 
-The same bounded native scope of one or two boxes now evaluates all six W channels:
+The same bounded native scope of up to 64 boxes now evaluates all six W channels:
 `lam`, world-frame `G`, and symmetric world-frame `Cov`. Projection geometry in
 IISPH and all DFSPH entries consumes this canonical snapshot. Delta-SPH uses it
 for wall completeness, continuity, pressure/gradient moments and hydrostatic or
@@ -193,15 +193,21 @@ empty contraction. This removes optional initialization from consumers that do
 not need it; the W⁵ stable plan remains required where requested. The ordinary
 closures and timestep/admission guards are unchanged.
 
-## One or two stationary box bodies
+## Static polygon-box body groups
 
-The shared canonical adapters qualify exactly one or two native 2D polygon-box
+The shared canonical adapters qualify one through 64 native 2D polygon-box
 bodies, each with one exact BoxRep, fixed local shape, no periodic geometry and
 nondynamic zero-rate motion. All bodies must qualify together and the rigid-body
-representations must match Scene order exactly. Mixed stacks, additional bodies,
+representations must match Scene order exactly. Mixed stacks, more than 64 bodies,
 moving/dynamic bodies and live shapes retain the existing Scene route. This
 qualification applies to shared contracts across all five supported entries;
 it does not enable another scheme or change a closure.
+
+The cap of 64 qualifies one complete portable mirror-stage descriptor group;
+it is a frontend migration limit, not a backend body-count limit. Larger scenes
+retain Scene. Component controls cover 3 and 64 bodies, and matched complete
+simulations/restart cover a contributing third body across all five schemes.
+Four explicit negative controls preserve projection motion rejection.
 
 Each body owns an exact 4N-capacity local workspace. Scene still computes local
 queries and rigid kinematics; canonical outputs are transformed in that body's
@@ -218,7 +224,7 @@ missing derivative companions and owned/combined snapshots before any update.
 The existing per-body resource and version guards remain in force.
 
 Collected/captured evaluations own one status/overflow snapshot per body per
-query. Every guard freezes the complete stack and checks both bodies' geometry,
+query. Every guard freezes the complete stack and checks all bodies' geometry,
 order, motion and pose storage. A later successful update cannot erase an earlier
 body failure. Fixed-input component replay allows in-place poses/queries/supports;
 whole-integrator capture retains Scene and its existing restrictions.
@@ -280,8 +286,8 @@ The current boundary pin is `aaf5fb1b83aed247109216951118c1f692356a3e`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
 baseline. Compact W/Laplacian/first-moment/cover products and selective retained
 profile requests are consumed in the scope above. Unused tensile preparation is
-now omitted explicitly. One or two static boxes are qualified. Extend the static body/geometry scope
-across all five entries before scheme-specific motion. Projection schemes retain
+now omitted explicitly. A complete static descriptor group is qualified. Next extend fixed polygon
+geometry across the five entries before scheme-specific motion. Projection schemes retain
 their explicit static-only admission; moving those schemes needs a closure change. The stable W⁵ tensile path remains
 required until a matching canonical profile/product contract is qualified;
 ordinary W Hessians do not replace it. Isolate numerical capability additions

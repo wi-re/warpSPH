@@ -1,6 +1,6 @@
 """Bounded shared W/Laplacian consumers; Scene still owns the rigid frame.
 
-Only one or two stationary BoxRep bodies under the native polygon policy are selected.
+Up to 64 stationary BoxRep bodies under the native polygon policy are selected.
 Component capture requires a warmed workspace and a deferred status collector. Live
 shape controls and other provider/geometry policies retain the Scene route.
 Errors on the selected route propagate without fallback.
@@ -12,6 +12,7 @@ import torch
 from ...native import backend
 
 MAX_BYTES = 2**30  # Match the public native workspace/snapshot budget.
+MAX_BODIES = 64  # Qualify one complete portable mirror-stage descriptor group.
 
 
 def _live(value):
@@ -41,7 +42,7 @@ def _workspace(provider, state, kernel, *, extended=False):
             or state.positions.dtype not in (torch.float32, torch.float64)
             or type(provider) is not SceneBoundary.provider_type()
             or provider.backend != 'native' or provider.box_mode != 'polygon'
-            or not 1 <= len(bodies) <= 2 or len(rigid) != len(bodies)):
+            or not 1 <= len(bodies) <= MAX_BODIES or len(rigid) != len(bodies)):
         return None
     # Preserve Scene/body/load order. A mixed or partially eligible stack keeps
     # its complete existing route; never reorder bodies or split a provider.

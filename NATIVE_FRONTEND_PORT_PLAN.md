@@ -13,7 +13,7 @@ none implies universal scheme, geometry, AD or distributed support.
 | Area | Result / remaining limitation |
 |---|---|
 | FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `aaf5fb1b83aed247109216951118c1f692356a3e` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
-| FluxBridge wall density | Eligible density for one or two static boxes uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
+| FluxBridge wall density | Eligible density for up to 64 static boxes uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
 | FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH uses a combined canonical snapshot and explicitly retains only W⁵/contact geometry; qualified projection entries request no old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
 | FluxBridge shared mirror viscosity | Canonical physical Laplacian and first-order products feed all five entries, preserving common-support normalization, policies, loads and the pre-narrowing coverage guard. Projection entries bypass all old aggregates; delta-SPH removes its old viscosity profile. [Contract](docs/analytic-boundaries.md#shared-mirror-viscosity-through-fluxbridge). |
 | FluxBridge cover / first moment | The qualified wall stage uses one extended snapshot with explicit normalized-cone units and first-order products. It requests only W⁵/contact geometry through FluxBridge; unused old W/cone/Laplacian plans are gone from this scope. Query-kind masks and cache keys match BoundaryToFluid. Rotating/moving scopes remain separate. [Contract](docs/analytic-boundaries.md#shared-cover-first-moment-and-selective-profiles). |
@@ -31,7 +31,7 @@ none implies universal scheme, geometry, AD or distributed support.
 ## Next phase
 
 Construction and the bounded eager wall-density W slice are implemented.
-`computeWallDensity` selects the canonical native polygon operator for one or two static,
+`computeWallDensity` selects the canonical native polygon operator for up to 64 static,
 nonperiodic boxes with explicit support, preserving
 `massDensity * analyticWallMass * sum(lam)`. First-order query/support/pose
 products, mutable workspace ownership, failure propagation, rebuild and complete
@@ -116,7 +116,7 @@ warm costs. Attribute shared postprocessing/status overhead before optimization;
 no performance gain is claimed. Next widen the bounded body/geometry scope while
 retaining W⁵, Morris, precision and graph guards and the dependency ledger.
 
-The shared route now qualifies one or two stationary box bodies in Scene/load
+The shared route now qualifies up to 64 stationary box bodies in Scene/load
 order, with independently reusable local workspaces. A combined size preflight
 bounds all base allocations, missing derivative companions and owned snapshots
 before any workspace update. Every recorded body/query owns its status snapshot;
@@ -130,10 +130,16 @@ rounded positive-pressure inputs. The zero-pressure screen's centred-difference
 miss is retained and attributed to the existing max(P,0) tie on both providers;
 no production formula/tie derivative/tolerance changed. All 60 original primal
 sources remain byte-identical; no new algorithm or performance gain is claimed.
-See the [stack contract](docs/analytic-boundaries.md#one-or-two-stationary-box-bodies)
+See the [stack contract](docs/analytic-boundaries.md#static-polygon-box-body-groups)
 and `reports/fluxbridge-body-stack/` for exact receipts and timing limitations.
 
-Next extend static body-count/geometry coverage across the five-entry matrix.
+The bounded descriptor-group extension now passes CPU 81/86 (5 CUDA skips)
+and CUDA 86/86 per precision, including 3/64-body components, a contributing
+third obstacle across all five entries, complete restart and four motion
+rejections. Existing one/two-body controls run in that same suite.
+Receipts: `reports/fluxbridge-static-group/`.
+
+Next extend fixed polygon geometry across the five-entry matrix.
 The four projection entries explicitly reject moving/dynamic bodies; preserving
 those guards means their motion needs a separate physical integration. Migrate
 prescribed motion only where already supported, then dynamics/live geometry and

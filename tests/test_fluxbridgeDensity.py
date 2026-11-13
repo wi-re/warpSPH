@@ -383,9 +383,10 @@ def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_d
 
 @pytest.mark.parametrize('scheme_name', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
 @pytest.mark.parametrize('shifting', [None, False])
-def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting, *, two_boxes=False):
+def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting, *, two_boxes=False, case_override=None, expected_bodies=None):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
+    if case_override is not None:dambreakCase=case_override
     opts = dict(scheme=scheme_name, device=DEVICE, nx=8, dt=1e-4, maxDt=1e-4, adaptiveDt=False,
         neighborBackend='native', execution='eager', cudaGraph=False, particleOrder='morton',
         plot=False, video=False, quiet=True, progress=True, show=False, pipelineOutputs=False,
@@ -464,12 +465,12 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
     workspace = getattr(provider, '_fluxbridgeDensity', None)
-    assert len(workspace.steps)==(2 if two_boxes else 1)
+    assert len(workspace.steps)==(expected_bodies if expected_bodies is not None else (2 if two_boxes else 1))
     if two_boxes:
         from warpSPH.boundary import bindBodies
         bindBodies(provider,provider.rigidBodies,dtype=provider.compute_dtype(full.state.state))
         active=original_moments(provider,full.state.state,full.ctx.config.kernel,.55)
-        assert active.out['lam'][1].abs().sum()>0, 'second body must affect the numerical control'
+        assert all(active.out['lam'][i].abs().sum()>0 for i in range(1,len(workspace.steps))), 'every obstacle must affect the numerical control'
     _, copied = config_view(full.ctx.config, full.ctx.schemeConfig, full.state.state)
     assert not hasattr(copied.boundaryProvider, '_fluxbridgeDensity')
     assert getattr(provider, '_fluxbridgeDensity', None) is workspace
