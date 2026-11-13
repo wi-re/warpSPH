@@ -42,8 +42,8 @@ Higher-order AD and whole analytic-step CUDA graph capture are not implied.
 
 `computeWallDensity` evaluates the solid W integral with the canonical native
 `fluxbridge.PolygonEvaluator.box(..., bundle='wcsph', laplacian_activity=True)` for up to 64 stationary
-`BoxRep` bodies, with no periodic geometry, explicit host support and the native polygon
-provider policy. It supports Wendland C2/C4 in the provider's existing qualified
+`BoxRep` bodies (or the FP64 convex-surface scope below), with no periodic
+geometry, explicit host support and the native polygon provider policy. It supports Wendland C2/C4 in the provider's existing qualified
 FP32/FP64 compute precision. The body-local evaluator uses four segments and an
 exact `4 * particle_count` pair-capacity bound. Scene continues to supply live
 rigid-frame transforms; changing a pose does not recompile local geometry.
@@ -99,7 +99,7 @@ rejection, until integrated rigid-state rebinding is qualified.
 
 ## Shared W moments through FluxBridge
 
-The same bounded native scope of up to 64 boxes now evaluates all six W channels:
+The declared native static geometry scope now evaluates all six W channels:
 `lam`, world-frame `G`, and symmetric world-frame `Cov`. Projection geometry in
 IISPH and all DFSPH entries consumes this canonical snapshot. Delta-SPH uses it
 for wall completeness, continuity, pressure/gradient moments and hydrostatic or
@@ -195,11 +195,12 @@ closures and timestep/admission guards are unchanged.
 
 ## Static polygon-box body groups
 
-The shared canonical adapters qualify one through 64 native 2D polygon-box
-bodies, each with one exact BoxRep, fixed local shape, no periodic geometry and
-nondynamic zero-rate motion. All bodies must qualify together and the rigid-body
-representations must match Scene order exactly. Mixed stacks, more than 64 bodies,
-moving/dynamic bodies and live shapes retain the existing Scene route. This
+The shared canonical adapters qualify one through 64 native 2D static bodies,
+each with one exact BoxRep or a qualified FP64 SurfaceRep below, fixed local
+shape, no periodic geometry and nondynamic zero-rate motion. All bodies must
+qualify together, including precision, and rigid-body representations must
+match Scene order exactly. A stack with any unqualified body retains Scene.
+More than 64 bodies, moving/dynamic bodies and live shapes retain Scene. This
 qualification applies to shared contracts across all five supported entries;
 it does not enable another scheme or change a closure.
 
@@ -209,7 +210,9 @@ retain Scene. Component controls cover 3 and 64 bodies, and matched complete
 simulations/restart cover a contributing third body across all five schemes.
 Four explicit negative controls preserve projection motion rejection.
 
-Each body owns an exact 4N-capacity local workspace. Scene still computes local
+Each box owns an exact 4N-capacity local workspace; qualified surfaces own
+edge_count*N. This is an exact capacity bound for the complete fixed loop.
+Scene still computes local
 queries and rigid kinematics; canonical outputs are transformed in that body's
 frame and concatenated in Scene order. Density sums those body contributions.
 Pressure, viscosity, contact and reaction loads preserve their per-body meaning.
@@ -251,7 +254,7 @@ All entries construct `SceneBoundary` with the existing backend/box policy.
 | Scheme entry | Density W integral | Pressure/frame contract | Viscosity | Additional wall work |
 |---|---|---|---|---|
 | delta-SPH | Canonical W snapshot feeds completeness; continuity evolution unchanged | Canonical G/Cov and contractions; Scene contact/frame and scheme closures retained | Canonical Laplacian feeds the unchanged mirror closure; separate Morris moment closure retained | Canonical normalized cover/first moment; explicit retained W⁵ plus Scene cone-area/extrema; motion/rotation scopes retained |
-| IISPH | Canonical polygon density in the declared box scope | Canonical projection G/Cov; contact and gravity closure unchanged | Canonical Laplacian / unchanged mirror closure | Existing solve/pressure policy retained |
+| IISPH | Canonical density in the declared static geometry/precision scope | Canonical projection G/Cov; contact and gravity closure unchanged | Canonical Laplacian / unchanged mirror closure | Existing solve/pressure policy retained |
 | DFSPH | Same canonical density contract | Canonical G/Cov in shared geometry; DF/divergence and density solves unchanged | Same canonical Laplacian / mirror closure | Existing order and pressure histories retained |
 | DFSPH Predictor | Same canonical density contract | Canonical G/Cov at its actual projection stages | Same canonical Laplacian / mirror closure | Predictor-first order retained |
 | DFSPH Shift | Same canonical density contract, including post-drift queries | Canonical G/Cov at original and shifted positions | Same canonical Laplacian / mirror closure | Density-position solve and velocity resampling retained; this is not delta-SPH's tensile shift |
@@ -282,12 +285,54 @@ successful pair-count readback. Error checks and overflow diagnostics remain;
 recorded/captured components still own status plus overflow-count snapshots
 for their accepted-step checkpoint. This is bookkeeping only.
 
-The current boundary pin is `aaf5fb1b83aed247109216951118c1f692356a3e`,
+## Fixed convex surfaces and precision
+
+One strict convex directed SurfaceRep loop with 4–64 vertices can use the same
+canonical W/Laplacian/first-moment/cover contracts **in an FP64 process**. Mixed
+box/surface groups qualify together in the existing FP64 frame/output precision.
+Vertex storage may be FP32 or FP64; execution follows the existing process
+setting, and original rounded geometry is preserved. Static loop validation
+checks one directed cycle, solid-left orientation/background and strict convexity;
+it does not repair winding, flatten holes or change the represented polygon.
+Each workspace has exactly edge_count*N pair capacity, with the same combined
+budget, source/version, copy/restart and per-body decision ownership guards.
+
+Conditioned triangles retain their existing specialized method/fallback.
+Unconditioned triangles, concave/collinear/multiple/open loops, more than 64
+vertices, live shapes and other retained policies remain outside this slice.
+Scene still owns the representations, local/world frames and contact geometry;
+explicit W⁵/contact requests keep their existing implementation. No new integral
+algorithm is introduced by this lowering.
+
+`SceneBoundary.execution_dtype` reports edge arithmetic separately from
+`compute_dtype(state)` frame/output storage. Canonical selection requires both
+to match. In particular, **FP32 SurfaceRep retains Scene**: it has FP64 topology/
+frames/output storage but FP32 edge arithmetic. Compact FP32 PolygonEvaluator
+currently quantizes geometry/topology together. Selecting FP64 from output
+storage would silently promote execution; selecting the existing compact FP32
+policy would replace topology. Wider box queries in an FP32 process retain the
+same split policy. Neither change is part of this migration.
+
+The next required library contract is explicit separation of topology geometry/
+queries from execution precision, preserving the existing mixed policy, then
+query/support/pose, units, coverage, replay and complete five-scheme controls.
+Until that contract exists and is qualified, those routes remain on Scene.
+
+FP64 surface controls cover C2/C4, inside/outside, mixed bodies, 4/8/64 vertices,
+edge/vertex ties, masks, units, local products, pressure/viscous reactions,
+source/version guards and component replay/recovery. Matched complete/restart
+controls span all five entries with default/disabled shifting; FP32 entries in
+that matrix explicitly verify the retained route. Actual FP64 hydrostatic/normal
+surface trajectory products retain existing first-order and finite-difference
+budgets. No full-step graph, long inverse or throughput result is implied.
+Receipts: `reports/fluxbridge-convex-surfaces/`.
+
+The current boundary pin is `9a144db54f3cad35faefa5bfb20731d167517a3d`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
 baseline. Compact W/Laplacian/first-moment/cover products and selective retained
 profile requests are consumed in the scope above. Unused tensile preparation is
-now omitted explicitly. A complete static descriptor group is qualified. Next extend fixed polygon
-geometry across the five entries before scheme-specific motion. Projection schemes retain
+now omitted explicitly. Static boxes and FP64 convex surfaces are qualified. The next shared gate is
+the FP32 surface topology/execution precision contract above. Projection schemes retain
 their explicit static-only admission; moving those schemes needs a closure change. The stable W⁵ tensile path remains
 required until a matching canonical profile/product contract is qualified;
 ordinary W Hessians do not replace it. Isolate numerical capability additions
@@ -311,7 +356,8 @@ load evaluation at each stage. The moment closure keeps its separate balance.
 Construct eligible geometry directly at its intended dtype. Boundary constructors
 `BoxRep(..., dtype=...)`, `SurfaceRep(..., conditioned=False, dtype=...)` and
 `Body(..., dtype=...)` expose explicit dtype selection; their legacy defaults
-remain FP64. FP32 surfaces require `conditioned=False`. Frontend factories
+remain FP64. FP32 vertex storage requires `conditioned=False`; this is distinct
+from edge execution precision. Frontend factories
 `analyticTankBody` and `analyticObstacleBody` accept `dtype=`;
 `analyticBoxDtype` selects FP32 only for the eligible native all-box scene.
 Mixed or wider live inputs promote rather than detach. Static rotation caches

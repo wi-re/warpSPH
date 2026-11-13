@@ -111,7 +111,7 @@ def test_delta_stage_selected_moments_and_physical_scaling(pressure):
 
 
 @pytest.mark.parametrize('pressure',['hydrostatic','normal'])
-def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path,*,two_boxes=False):
+def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path,*,two_boxes=False,surface_geometry=False):
     from test_nativeAnalyticWallAD import trajectory
     original=module.wallIntegrals
     seen=[]
@@ -120,10 +120,13 @@ def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path,*,
         if out is not None:
             seen.append(1)
             if two_boxes:assert len(a[0]._fluxbridgeDensity.steps)==2 and out.out['lam'][1].abs().sum()>0
+            if surface_geometry:
+                from warpSPHBoundaries.scene import SurfaceRep
+                assert type(a[0].bodies[1].reps[0]) is SurfaceRep and out.out['lam'].dtype==torch.float64
         return out
     monkeypatch.setattr(module,'wallIntegrals',observed)
     base={}
-    def execute(control):return trajectory(control,boxes=True,pressure=pressure,base=base,shapeControls=False,twoBoxes=two_boxes)
+    def execute(control):return trajectory(control,boxes=True,pressure=pressure,base=base,shapeControls=False,twoBoxes=two_boxes,surfaceGeometry=surface_geometry)
     control=torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True)
     direction=control.new_tensor([.03,-.02,.01,.02,.01,0.])
     if two_boxes:
@@ -143,7 +146,7 @@ def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path,*,
         # Preserve the existing normal-pressure qualification policy: direct
         # FP32 differences do not resolve this fixture's unchanged error budget.
         source=tmp_path/'fixed-shape-input.pt';target=tmp_path/'fixed-shape-output.pt'
-        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),shapeControls=False,twoBoxes=two_boxes),source)
+        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),shapeControls=False,twoBoxes=two_boxes,surfaceGeometry=surface_geometry),source)
         env=os.environ|dict(warpSPHCore_PRECISION='float64',BOUNDARIES_TEST_PRECISION='float64',
             WARPSPH_TEST_DEVICE='cpu',WARPSPHCORE_NATIVE_BUILD='cpu',WARPSPHBOUNDARIES_NATIVE_BUILD='cpu')
         if 'WARPSPH_TEST_FP64_REFERENCE_EXTENSIONS' in env:

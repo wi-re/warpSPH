@@ -1,6 +1,6 @@
 """Bounded shared W/Laplacian consumers; Scene still owns the rigid frame.
 
-Up to 64 stationary BoxRep bodies under the native polygon policy are selected.
+Up to 64 stationary box/qualified convex surface bodies are selected.
 Component capture requires a warmed workspace and a deferred status collector. Live
 shape controls and other provider/geometry policies retain the Scene route.
 Errors on the selected route propagate without fallback.
@@ -26,13 +26,60 @@ def _token(value):
     return value
 
 
+def _geometrySources(rep):
+    return (rep.vertices, rep.edges) if rep.kind == 'surface' else (rep.lo, rep.hi)
+
+
+def _geometryPolicy(rep):
+    return ('surface', rep.background) if rep.kind == 'surface' else ('box', rep.solid)
+
+
+def _surfaceLoop(rep):
+    """Static eligibility/data lowering, not a new integration algorithm.
+
+    A single strict convex directed loop (4..64 vertices), with solid on its
+    existing left side. Do not repair/reorient arbitrary surface input, flatten
+    holes, or remove a conditioned triangle method. Other surfaces retain Scene.
+    """
+    import numpy as np
+    if (rep._triangle is not None or rep.background not in (0, 1)
+            or rep.vertices.ndim != 2 or rep.vertices.shape[1] != 2
+            or not 4 <= len(rep.vertices) <= 64 or rep.edges.shape != (len(rep.vertices), 2)):
+        return None
+    points = rep.vertices.detach().cpu().numpy()
+    edges = rep.edges.detach().cpu().tolist()
+    count = len(points)
+    if not np.isfinite(points).all():return None
+    if ({a for a,b in edges} != set(range(count)) or {b for a,b in edges} != set(range(count))):return None
+    following = dict(edges)
+    order, current = [], 0
+    for _ in range(count):
+        if current in order:return None
+        order.append(current);current = following[current]
+    if current != 0:return None  # Multiple loops/holes are a separate contract.
+    points = points[order]
+    wide = points.astype(np.longdouble)
+    if np.max(np.abs(wide-wide[0])) > 1e37:return None
+    delta = np.roll(wide, -1, axis=0)-wide
+    offset = wide[None]-wide[:,None]
+    cross = delta[:,0,None]*offset[:,:,1]-delta[:,1,None]*offset[:,:,0]
+    mask = np.ones((count,count),dtype=bool)
+    mask[np.arange(count),np.arange(count)] = False
+    mask[np.arange(count),(np.arange(count)+1)%count] = False
+    # Strict supporting half-planes prove convex/simple ordering and preserve
+    # the existing winding/background convention. Collinear/concave/unordered
+    # shapes are unqualified, not silently replaced by a different solid.
+    if not np.all((1 if rep.background == 0 else -1)*cross[mask] > 0):return None
+    return points
+
+
 def _workspace(provider, state, kernel, *, extended=False):
     # Structural/custom providers must not acquire an optional dependency just
     # because they implement the protocol. Only the exact canonical class is ported.
     if backend() != 'native' or type(provider).__module__ != 'warpSPHBoundaries.fluxbridge.warpsph':
         return None
     from warpSPHBoundaries.fluxbridge import SceneBoundary, PolygonEvaluator
-    from warpSPHBoundaries.scene import BoxRep
+    from warpSPHBoundaries.scene import BoxRep, SurfaceRep
     from warpSPHBoundaries.native.backend import is_native
     from warpSPHCore import KernelFunctions
     bodies = provider.bodies
@@ -47,21 +94,27 @@ def _workspace(provider, state, kernel, *, extended=False):
     # Preserve Scene/body/load order. A mixed or partially eligible stack keeps
     # its complete existing route; never reorder bodies or split a provider.
     for body, rb in zip(bodies, rigid):
-        if (len(body.reps) != 1 or type(body.reps[0]) is not BoxRep
+        if (len(body.reps) != 1 or type(body.reps[0]) not in (BoxRep, SurfaceRep)
                 or body.periodic is not None or rb.representation is not body
                 or getattr(rb, 'dynamic', True)
-                or _live(body.reps[0].lo) or _live(body.reps[0].hi)):
+                or any(_live(v) for v in _geometrySources(body.reps[0]))
+                or (type(body.reps[0]) is SurfaceRep and body.reps[0]._triangle is not None)):
             return None
     families = {KernelFunctions.Wendland2: 'w2', KernelFunctions.Wendland4: 'w4'}
     if kernel not in families:
         return None
-    sources = tuple(v for b in bodies for v in (b.reps[0].lo, b.reps[0].hi))
+    sources = tuple(v for b in bodies for v in _geometrySources(b.reps[0]))
     motion = tuple(v for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity))
     motion_key = tuple(_token(v) for v in motion)
     dtype = provider.compute_dtype(state)
+    # Frame/output dtype alone is not the arithmetic policy. SurfaceRep (and
+    # wider box queries under an FP32 process) can retain FP64 topology/storage
+    # with FP32 edge arithmetic. Compact FP32 polygons quantize topology too:
+    # preserve the old route until that separate contract is represented.
+    if provider.execution_dtype != dtype:return None
     common = (kernel, dtype, state.positions.device, len(state.positions))
-    geometry = tuple((id(b), id(b.reps[0]), b.reps[0].solid,
-                      _token(b.reps[0].lo), _token(b.reps[0].hi)) for b in bodies)
+    geometry = tuple((id(b), id(b.reps[0]), _geometryPolicy(b.reps[0]),
+                      *(_token(v) for v in _geometrySources(b.reps[0]))) for b in bodies)
     key = (common, geometry)
     cache = getattr(provider, '_fluxbridgeDensity', None)
     def compatible(step):
@@ -85,27 +138,42 @@ def _workspace(provider, state, kernel, *, extended=False):
     reusable = {}
     if previous is not None and previous.key[0] == common:
         reusable = dict(zip(previous.key[1], previous.steps))
-    candidates = []
+    plans = []
     for body, geom in zip(bodies, geometry):
         step = reusable.get(geom)
         if step is not None and compatible(step):
-            candidates.append(step)
+            plans.append(step)
             continue
         rep = body.reps[0]
-        evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
-            solid=rep.solid, backend='native', device=str(state.positions.device),
+        points = _surfaceLoop(rep) if type(rep) is SurfaceRep else None
+        if type(rep) is SurfaceRep and points is None:return None
+        plans.append((rep, points))
+    # Qualify the complete stack before preparing any new evaluator. Mixed
+    # boxes/surfaces keep the existing provider-wide compute precision.
+    candidates = []
+    for plan in plans:
+        if hasattr(plan, 'query_count'):
+            candidates.append(plan)
+            continue
+        rep, points = plan
+        options = dict(backend='native', device=str(state.positions.device),
             kernel=families[kernel], precision=str(dtype).removeprefix('torch.'),
             bundle='wcsph_extended' if extended else 'wcsph', laplacian_activity=True,
             cover_mode='gradient' if extended else 'area')
+        if type(rep) is BoxRep:
+            evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(),rep.hi.detach().cpu().numpy(),solid=rep.solid,**options)
+        else:
+            evaluator = PolygonEvaluator(points,solid='outside' if rep.background else 'inside',**options)
         candidates.append(evaluator)
     n = len(state.positions)
-    # Four edges per rectangle is an exact bound. Preflight all body workspaces
-    # together before allocating any new one, including already-warmed products.
-    required = sum(v.array_bytes if hasattr(v, 'query_count') else v.simulation_bytes(n, 4*n)
+    def capacity(evaluator):return n*len(evaluator.geometry.elements)
+    # Every query can meet at most all segments of its body's fixed loop.
+    # Preflight all body workspaces before allocating any new one.
+    required = sum(v.array_bytes if hasattr(v, 'query_count') else v.simulation_bytes(n, capacity(v))
                    for v in candidates)
     if required > MAX_BYTES:
         raise ValueError('FluxBridge wall stack exceeds workspace/snapshot budget')
-    steps = tuple(v if hasattr(v, 'query_count') else v.simulation(n, 4*n) for v in candidates)
+    steps = tuple(v if hasattr(v, 'query_count') else v.simulation(n, capacity(v)) for v in candidates)
     cache.steps, cache.step = steps, steps[0]  # first workspace retained for compatibility/debugging
     cache.motion_key, cache.motion, cache.stationary = motion_key, motion, True
     provider._fluxbridgeDensity = cache
@@ -116,24 +184,24 @@ def _captureGuard(provider):
     """Freeze every body's ownership, allowing in-place query/support/pose updates."""
     bodies, rigid = tuple(provider.bodies), tuple(provider.rigidBodies)
     reps = tuple(b.reps[0] for b in bodies)
-    sources = tuple(v for rep in reps for v in (rep.lo, rep.hi))
+    sources = tuple(v for rep in reps for v in _geometrySources(rep))
     geometry = tuple(_token(v) for v in sources)
     motion = tuple(v for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity))
     motion_key = tuple(_token(v) for v in motion)
     poses = tuple((rb.centerOfMass, rb.orientation) for rb in rigid)
-    solids = tuple(rep.solid for rep in reps)
+    policies = tuple(_geometryPolicy(rep) for rep in reps)
     def check():
         changed = (provider.backend != 'native' or provider.box_mode != 'polygon'
                    or len(provider.bodies) != len(bodies) or len(provider.rigidBodies) != len(rigid))
         if not changed:
             changed = any(b is not old or rb is not oldrb or len(b.reps) != 1
                           or b.reps[0] is not rep or b.periodic is not None
-                          or rep.solid != solid or rb.representation is not b
+                          or _geometryPolicy(rep) != policy or rb.representation is not b
                           or getattr(rb, 'dynamic', True)
                           or rb.centerOfMass is not pose[0] or rb.orientation is not pose[1]
-                          for b, old, rb, oldrb, rep, solid, pose in
-                          zip(provider.bodies, bodies, provider.rigidBodies, rigid, reps, solids, poses))
-        if (changed or tuple(_token(v) for rep in reps for v in (rep.lo, rep.hi)) != geometry
+                          for b, old, rb, oldrb, rep, policy, pose in
+                          zip(provider.bodies, bodies, provider.rigidBodies, rigid, reps, policies, poses))
+        if (changed or tuple(_token(v) for rep in reps for v in _geometrySources(rep)) != geometry
                 or tuple(_token(v) for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity)) != motion_key):
             raise RuntimeError('FluxBridge density capture scope changed; recreate the graph')
         return sources, motion
@@ -339,7 +407,7 @@ def _inputs(provider, state, steps):
     guard = _captureGuard(provider) if recordingStepDecisions() is not None else None
     kinds = getattr(state, 'kinds', None)
     allowed = None if kinds is None else kinds.to(device=state.positions.device) == 0
-    controls = tuple(((b.reps[0].lo, b.reps[0].hi), guard, allowed) for b in provider.bodies)
+    controls = tuple((_geometrySources(b.reps[0]), guard, allowed) for b in provider.bodies)
     return kin, supports, controls
 
 

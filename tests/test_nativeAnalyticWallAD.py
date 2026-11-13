@@ -38,7 +38,7 @@ class NoDouble(TorchDispatchMode):
         return result
 
 
-def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,shapeControls=True,twoBoxes=False):
+def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,shapeControls=True,twoBoxes=False,surfaceGeometry=False):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=steps,maxDt=1e-4,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,params=dict(dambreakCase.params,wallRepresentation='analytic'))
@@ -111,6 +111,11 @@ def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,sha
     position_direction=pattern[:,None]*state.positions.new_tensor([.3,.2]) if base is None else base['position_direction'].to(controls)
     state.positions=state.positions+controls[3]*position_direction
     state.supports=state.supports*(1+controls[4]*pattern)
+    if surfaceGeometry:
+        assert twoBoxes and not shapeControls
+        target=ctx.schemeConfig.boundaryProvider.bodies[1]
+        surface=target.reps[0].surface()
+        target.reps=[SurfaceRep(surface.vertices,surface.edges,background=surface.background,conditioned=False,dtype=torch.float64).to(DEVICE)]
     if DEVICE.startswith('cuda'):torch.cuda.synchronize()
     started=previous=time.perf_counter()
     for step in range(steps):
@@ -626,7 +631,7 @@ if __name__=='__main__':
     differences=[]
     for d in (*direction.diag(),direction):
         with torch.no_grad():
-            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False))
-            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False))
+            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False),surfaceGeometry=inputs.get('surfaceGeometry',False))
+            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False),surfaceGeometry=inputs.get('surfaceGeometry',False))
         differences.append((plus-minus)/2e-4)
     torch.save(dict(difference=torch.stack(differences)),sys.argv[2])

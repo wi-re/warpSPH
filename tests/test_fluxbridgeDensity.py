@@ -239,7 +239,7 @@ def test_failed_preparation_never_changes_route_on_retry(monkeypatch):
             density(state, config, scheme)
 
 
-@pytest.mark.parametrize('scope', ['support', 'moving', 'dynamic', 'shape_ad', 'table', 'legacy', 'periodic', 'surface', 'mixed'])
+@pytest.mark.parametrize('scope', ['support', 'moving', 'dynamic', 'shape_ad', 'table', 'legacy', 'periodic', 'conditioned_triangle', 'mixed'])
 def test_unported_scopes_keep_scene_route(scope, monkeypatch):
     state, config, scheme = fixture()
     provider = scheme.boundaryProvider
@@ -249,7 +249,9 @@ def test_unported_scopes_keep_scene_route(scope, monkeypatch):
     if scope == 'table':provider.box_mode = 'table'
     if scope == 'legacy':provider = scheme.boundaryProvider = legacy(scheme).boundaryProvider
     if scope == 'periodic':provider.bodies[0].periodic = object()
-    if scope == 'surface':provider.bodies[0].reps = [provider.bodies[0].reps[0].surface()]
+    if scope == 'conditioned_triangle':
+        from warpSPHBoundaries.scene import SurfaceRep
+        provider.bodies[0].reps=[SurfaceRep.polygon([[-.5,-.4],[.5,-.4],[0.,.4]])]
     if scope == 'mixed':monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', 'warp')
     class ReachedScene(Exception):pass
     def observed(*args, **kwargs):raise ReachedScene
@@ -383,7 +385,7 @@ def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_d
 
 @pytest.mark.parametrize('scheme_name', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
 @pytest.mark.parametrize('shifting', [None, False])
-def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting, *, two_boxes=False, case_override=None, expected_bodies=None):
+def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting, *, two_boxes=False, case_override=None, expected_bodies=None, expect_modern=True):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
     if case_override is not None:dambreakCase=case_override
@@ -444,33 +446,40 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     monkeypatch.setattr(module, 'densityIntegral', modern)
     monkeypatch.setattr(module, 'momentIntegrals', modern_moments)
     full = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'modern'))
-    assert observed_laplacian  # Shared mirror viscosity selects the canonical contract.
-    assert all(step is observed_laplacian[-1] for step in observed_laplacian[-4:])
-    assert not contracts  # No old full/lean aggregate requests in the selected scope.
-    if scheme_name == 'deltaSPH':
-        assert profile_contracts and all(p in ((),('tens',)) for p in profile_contracts)
-        if shifting is False:assert all(p == () for p in profile_contracts)
-        else:assert ('tens',) in profile_contracts
+    if expect_modern:
+        assert observed_laplacian  # Shared mirror viscosity selects the canonical contract.
+        assert all(step is observed_laplacian[-1] for step in observed_laplacian[-4:])
+        assert not contracts  # No old full/lean aggregate requests in the selected scope.
+        if scheme_name == 'deltaSPH':
+            assert profile_contracts and all(p in ((),('tens',)) for p in profile_contracts)
+            if shifting is False:assert all(p == () for p in profile_contracts)
+            else:assert ('tens',) in profile_contracts
+        else:
+            assert not profile_contracts
+        assert observed_moments  # The shared W contract is consumed in all five entries.
+        assert all(step is observed_moments[-1] for step in observed_moments[-4:])
+        # Delta-SPH evolves continuity and consumes density within its full wall
+        # bundle. Its unchanged path is a matrix entry, not a migrated-density claim.
+        if scheme_name == 'deltaSPH':
+            assert not observed
+        else:
+            assert observed
+            assert all(step is workspaces[-1] for step in workspaces[-4:])
     else:
-        assert not profile_contracts
-    assert observed_moments  # The shared W contract is consumed in all five entries.
-    assert all(step is observed_moments[-1] for step in observed_moments[-4:])
-    # Delta-SPH evolves continuity and consumes density within its full wall
-    # bundle. Its unchanged path is a matrix entry, not a migrated-density claim.
-    if scheme_name == 'deltaSPH':
-        assert not observed
-    else:
-        assert observed
-        assert all(step is workspaces[-1] for step in workspaces[-4:])
+        assert contracts  # Explicitly retained precision/geometry policy.
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
     workspace = getattr(provider, '_fluxbridgeDensity', None)
-    assert len(workspace.steps)==(expected_bodies if expected_bodies is not None else (2 if two_boxes else 1))
-    if two_boxes:
+    if expect_modern:assert len(workspace.steps)==(expected_bodies if expected_bodies is not None else (2 if two_boxes else 1))
+    if two_boxes and expect_modern:
         from warpSPH.boundary import bindBodies
         bindBodies(provider,provider.rigidBodies,dtype=provider.compute_dtype(full.state.state))
         active=original_moments(provider,full.state.state,full.ctx.config.kernel,.55)
         assert all(active.out['lam'][i].abs().sum()>0 for i in range(1,len(workspace.steps))), 'every obstacle must affect the numerical control'
+    if not expect_modern:
+        from warpSPH.boundary import bindBodies
+        bindBodies(provider,provider.rigidBodies,dtype=provider.compute_dtype(full.state.state))
+        assert original_moments(provider,full.state.state,full.ctx.config.kernel,.55) is None
     _, copied = config_view(full.ctx.config, full.ctx.schemeConfig, full.state.state)
     assert not hasattr(copied.boundaryProvider, '_fluxbridgeDensity')
     assert getattr(provider, '_fluxbridgeDensity', None) is workspace

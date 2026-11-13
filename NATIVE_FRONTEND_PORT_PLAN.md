@@ -12,11 +12,12 @@ none implies universal scheme, geometry, AD or distributed support.
 
 | Area | Result / remaining limitation |
 |---|---|
-| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `aaf5fb1b83aed247109216951118c1f692356a3e` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
-| FluxBridge wall density | Eligible density for up to 64 static boxes uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
+| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `9a144db54f3cad35faefa5bfb20731d167517a3d` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
+| FluxBridge wall density | Eligible static geometry uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
 | FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH uses a combined canonical snapshot and explicitly retains only W⁵/contact geometry; qualified projection entries request no old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
 | FluxBridge shared mirror viscosity | Canonical physical Laplacian and first-order products feed all five entries, preserving common-support normalization, policies, loads and the pre-narrowing coverage guard. Projection entries bypass all old aggregates; delta-SPH removes its old viscosity profile. [Contract](docs/analytic-boundaries.md#shared-mirror-viscosity-through-fluxbridge). |
 | FluxBridge cover / first moment | The qualified wall stage uses one extended snapshot with explicit normalized-cone units and first-order products. It requests only W⁵/contact geometry through FluxBridge; unused old W/cone/Laplacian plans are gone from this scope. Query-kind masks and cache keys match BoundaryToFluid. Rotating/moving scopes remain separate. [Contract](docs/analytic-boundaries.md#shared-cover-first-moment-and-selective-profiles). |
+| FluxBridge geometry/precision | Up to 64 static box bodies in FP32/FP64; one strict convex SurfaceRep loop (4–64 vertices) per body in FP64 execution, including mixed groups. Frame/output and execution dtype must match. FP32 surfaces and wider FP64 box queries under FP32 retain Scene until separate topology/execution precision is represented. Conditioned triangles and other scopes remain retained. [Contract](docs/analytic-boundaries.md#fixed-convex-surfaces-and-precision). |
 | Native runtime | Declared CPU/CUDA FP32/FP64 periodic, sampled-wall and modern polygon analytic consumers qualified, with restart/rebuild and selected actual graph replay. [Runtime scope](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_runtime_analytic_walls_2026_11_09.md). |
 | Numerical derivatives | Supported Godunov/Inutsuka, fixed-CSR meshless and solve contracts integrated. [Limits](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) remain, including full ACSPH spatial AD. |
 | ACSPH | Native primal and restored source-count/history controls complete the original Lobovsky run and seven-case row; accuracy differences remain. [Baseline](ACSPH_PLAN.md). |
@@ -30,120 +31,47 @@ none implies universal scheme, geometry, AD or distributed support.
 
 ## Next phase
 
-Construction and the bounded eager wall-density W slice are implemented.
-`computeWallDensity` selects the canonical native polygon operator for up to 64 static,
-nonperiodic boxes with explicit support, preserving
-`massDensity * analyticWallMass * sum(lam)`. First-order query/support/pose
-products, mutable workspace ownership, failure propagation, rebuild and complete
-restart are qualified; capture without a deferred status collector retains Scene.
+Continue by shared evaluation contracts across the five supported analytic
+entries. Canonical W/Laplacian/first-moment/cover now feed stationary boxes and
+the declared FP64 convex-surface scope. Closures, physical/common-support
+scaling, contact/loads and numeric guards remain scheme-owned and unchanged.
+The retained-profile ledger in the [guide](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement)
+records required W⁵/contact preparation and remaining old evaluation scopes.
+Consumer-specific empty requests skip unused profile plans; eager status-only
+checks remove one unused pair-count read per canonical query. Owned snapshots,
+combined body/workspace/product budgets and complete restart/copy lifetimes
+remain qualified. Whole-integrator graph admission remains separate.
 
-First-step CPU attribution found shared legacy wall-viscosity Chebyshev-plan
-construction dominating the cold spike; reversing the comparison order moves
-the spike to legacy. The adapter's separate recurring workspace rebuild on
-replacement zero-rate body tensors is repaired by separating motion eligibility
-from local geometry ownership. Keep cold setup, warm order-balanced step timing
-and actual density evaluation costs separate; no new speedup is claimed.
+Current precision gate: SurfaceRep has FP64 topology/frame/output storage even
+when its edge arithmetic is FP32. Public `SceneBoundary.execution_dtype` now
+reports that arithmetic independently. Selecting the canonical FP64 operator
+from output dtype silently promotes execution; the current compact FP32 operator
+quantizes topology too. Wider box queries in an FP32 process have the same
+mismatch. These routes explicitly retain Scene. No output-type inference is a
+numerical-policy change, and no new integral algorithm or throughput gain is
+claimed. Default primal generated sources remain unchanged.
 
-Migration now advances by shared contracts across schemes, as requested, rather
-than following one scheme's internals. The maintained
-[scheme matrix and lazy-initialization ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement)
-map density, pressure moments, mirror viscosity and the extra surface/shifting
-profiles to every supported entry and to missing physical closures.
+Next implement and qualify a boundary-library contract separating topology
+geometry/queries from edge execution precision, preserving the existing mixed
+policy, before migrating FP32 SurfaceRep. Do not drop conditioning, change
+precision, weaken guards or claim that existing FP32 compact topology is the
+same method. Current FP64 surface scope excludes conditioned triangles, concave/
+multiple loops and live shapes. Other geometry and motion remain separately
+bounded; the four projection entries still reject moving/dynamic bodies.
 
-The density status buffer now reaches the accepted-step checkpoint through
-owned per-evaluation `StepDecision` snapshots. Component capture uses only warmed
-eligible cache hits with a collector and fixed input storage; otherwise it
-retains Scene. Failure cannot be erased by the next workspace update. Decisions
-retain workspace ownership and reject stale geometry/scope. Whole integrator
-capture retains Scene pending rigid-state rebinding qualification; its existing
-free-slip replay restriction remains. Tiny matched controls and complete restart
-cover delta-SPH and all four projection entries together; delta-SPH's density
-continues to come from its full bundle, while the projection entries select
-the canonical density operator. These controls omit video deliberately.
-
-The compact polygon W query/support Jacobian, VJP and JVP contract is now
-qualified in the boundary library and integrated across shared projection and
-delta-SPH W consumers together. All 60 original primal generated sources remain
-byte-identical. Standalone library products and frontend component products pass
-on CPU/CUDA FP32/FP64; tiny complete/restart and fixed-shape trajectory derivative
-controls pass on CPU. Construction-only exact gates retain Scene evaluation.
-
-Shared physical-Laplacian products and pre-narrowing coverage activity are now
-qualified in the boundary library and consumed by all five supported analytic
-entries. CPU matched complete/restart controls and fixed-shape trajectory
-products pass in both precisions, as do CUDA component products/replay. Ordinary
-mirror policies, common-support scaling, physical/artificial coefficients,
-masking and reaction loads are preserved. Delta-SPH reuses its wall-stage
-snapshot and disables the old viscosity-profile request. Projection entries
-make no old aggregate request in the qualified static-box scope.
-
-Cover and first-moment products now feed the bounded wall stage. The canonical
-extended bundle explicitly requests normalized-cone units and makes one geometry
-update for W/Laplacian/extras. An explicit retained-profile request prepares only
-W⁵ and the existing contact geometry, avoiding old W/cone/viscosity plans. The
-expanded tests caught and repaired the BoundaryToFluid query mask across every
-shared adapter; cache keys now retain query-kind identity/version and solid
-policy. First-order products, units, status ownership and the five-scheme
-complete/restart controls pass on CPU/CUDA within their declared scopes.
-
-Consumer-specific retained preparation is implemented. Geometry-only requests
-skip all profile plans and empty contractions. Pure pressure/density/momentum,
-surface/contact, viscosity and friction helpers use that request; the RHS omits
-W⁵ for disabled/zero/no shifting. Sun/Michel and the implicit fallback preserve
-explicit tensile requests. Superset cache reuse and missing-profile upgrades
-retain ownership/version guards.
-
-CPU suites: 110 passes / 7 CUDA skips per precision. CUDA component suites: 83
-passes per precision. Full eager GPU matched/restart controls now cover all five
-entries with both default and disabled shifting (10 cases per precision), and
-the actual hydrostatic/normal fixed-shape GPU trajectory products pass (2 cases
-per precision). Core build source hashes remain unchanged at `eea63bdb`;
-521.91 s build time is separate from simulations. Whole-step graph restrictions
-and installed-no-Warp qualification remain separate.
-
-The shared eager status path now uses public `check_status()` instead of
-requesting an unused pair count. Guards and error messages are unchanged;
-collected status/overflow snapshots are unchanged. A four-step counting window
-removes 5 successful readbacks per step for delta-SPH/DFSPH Shift and 3 for
-IISPH/DFSPH/Predictor. These are host-read counts, not native kernel counts or
-a throughput claim. CPU 114 passes / 7 skips per precision; CUDA guard/replay
-and five-entry matched/restart matrix 23 passes per precision.
-
-The tiny fixed-order GPU screen still shows cold initialization and extra warm
-delta-SPH cost (roughly 15–25% here); it is not a throughput qualification or a
-10× steady-state gap across schemes. Keep first-step initialization separate from
-warm costs. Attribute shared postprocessing/status overhead before optimization;
-no performance gain is claimed. Next widen the bounded body/geometry scope while
-retaining W⁵, Morris, precision and graph guards and the dependency ledger.
-
-The shared route now qualifies up to 64 stationary box bodies in Scene/load
-order, with independently reusable local workspaces. A combined size preflight
-bounds all base allocations, missing derivative companions and owned snapshots
-before any workspace update. Every recorded body/query owns its status snapshot;
-stack geometry/order/motion/pose-storage guards preserve component replay.
-The strengthened CPU/CUDA complete restart matrix passes 22 checks per precision,
-including all particle fields, solver histories and both bodies; final CPU
-product/status checks pass 7 per precision. CUDA component/matrix checks pass
-120 per precision and library products/size metadata 82. Actual two-body
-hydrostatic/normal trajectory products pass with unchanged budgets and common
-rounded positive-pressure inputs. The zero-pressure screen's centred-difference
-miss is retained and attributed to the existing max(P,0) tie on both providers;
-no production formula/tie derivative/tolerance changed. All 60 original primal
-sources remain byte-identical; no new algorithm or performance gain is claimed.
-See the [stack contract](docs/analytic-boundaries.md#static-polygon-box-body-groups)
-and `reports/fluxbridge-body-stack/` for exact receipts and timing limitations.
-
-The bounded descriptor-group extension now passes CPU 81/86 (5 CUDA skips)
-and CUDA 86/86 per precision, including 3/64-body components, a contributing
-third obstacle across all five entries, complete restart and four motion
-rejections. Existing one/two-body controls run in that same suite.
-Receipts: `reports/fluxbridge-static-group/`.
-
-Next extend fixed polygon geometry across the five-entry matrix.
-The four projection entries explicitly reject moving/dynamic bodies; preserving
-those guards means their motion needs a separate physical integration. Migrate
-prescribed motion only where already supported, then dynamics/live geometry and
-periodicity within their qualified contracts.
+Final shared CPU suite:104 passes/28 skips FP32,123/9 FP64 out of132. CUDA:
+108/23 FP32,128/3 FP64 out of131. Skips explicitly include the unported FP32
+surface candidate and device scopes, not silent fallback qualification. Both
+include the five-entry one/two/three-body matrix, full histories/body restart,
+3/64-body components and four preserved projection motion rejections. Surface
+FP32 simulation entries test retention; FP64 entries test canonical selection.
+Actual trajectory controls: CPU 4/6 FP32 (two surface cases skipped),6/6 FP64;
+CUDA 6/6 FP64, including the two new surface hydrostatic/normal cases and existing
+box controls. Original selected-branch and matched-FP64 policies/budgets remain.
+Earlier zero-pressure FD and precision/scaling screens are retained and explained
+in `reports/fluxbridge-convex-surfaces/`. Source hashes stay fixed per GPU run;
+Core remains clean at eea63bdb. The prior 521.91s Core build and earlier small-case
+warm-overhead screen are separate receipts; no new build/throughput claim.
 
 User direction: integrate the current fast analytic geometry into complete
 simulations, extend missing consumers including ACSPH, and build AD through the

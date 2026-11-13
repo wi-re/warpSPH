@@ -171,13 +171,15 @@ def test_per_body_rebuild_geometry_versions_copy_and_combined_budget(monkeypatch
         with pytest.raises(ValueError,match='stack.*budget'):module.wallIntegrals(provider,state,config.kernel,.35)
 
 
-@pytest.mark.parametrize('scope',['motion','dynamic','shape','surface','periodic','order','over_limit'])
+@pytest.mark.parametrize('scope',['motion','dynamic','shape','conditioned_triangle','periodic','order','over_limit'])
 def test_partially_eligible_stack_retains_scene(scope):
     state,config,scheme=fixture();provider=scheme.boundaryProvider;second=scheme.rigidBodies[1]
     if scope=='motion':second.linearVelocity[0]=.1
     if scope=='dynamic':second.dynamic=True
     if scope=='shape':provider.bodies[1].reps[0].hi.requires_grad_()
-    if scope=='surface':provider.bodies[1].reps=[provider.bodies[1].reps[0].surface()]
+    if scope=='conditioned_triangle':
+        from warpSPHBoundaries.scene import SurfaceRep
+        provider.bodies[1].reps=[SurfaceRep.polygon([[-.1,-.1],[.1,-.1],[0.,.1]])]
     if scope=='periodic':provider.bodies[1].periodic=object()
     if scope=='order':provider.rigidBodies=list(reversed(provider.rigidBodies))
     if scope=='over_limit':
