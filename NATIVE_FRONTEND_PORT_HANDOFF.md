@@ -100,8 +100,14 @@ FP32 numerical launches 719→685, final contact 147→113; N960/N61440 isolated
 7.515→7.400 / 8.039→7.833 ms. All 101 operator and 87 integration checks per
 precision pass, including complete restart. Installed frontend-component checks
 with Warp blocked are separate from full-stack native-wheel qualification.
-Continue measured channel/preparation fusion in aggregates, contact, drift and
-viscosity; complete each operator before moving on. See the performance plan.
+The [wall-continuity contraction](../warpSPHDevelopment/core/experiments/native-wall-continuity/2026-11-13-r1/REPORT.md)
+now consumes the same live G/frame channels with native first-order products and
+Torch parity. Three calls drop 39→3 launches; FP32 numerical work 685→649 and
+N960/N61440 steps 7.426→7.369 / 7.977→7.849 ms. Matched all-FP64 controls,
+replay/rebuild/complete restart and installed component checks pass. FP64 keeps
+its guarded-normal formula; FP32 adds no wider/paired arithmetic.
+Continue measured pressure/mirror and geometry/channel preparation fusion;
+complete each operator before moving on. See the performance plan.
 
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture

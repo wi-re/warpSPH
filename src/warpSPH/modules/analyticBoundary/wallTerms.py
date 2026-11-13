@@ -215,6 +215,16 @@ def wallAlphaCorrection(wall, gradSum, rho):
 
 def wallContinuity(wall, rho, v):
     """d rho / dt of the wall (free-slip mirror), summed over the bodies in body order."""
+    from ...native import backend
+    from warpSPHBoundaries.native.backend import is_native
+    values = (wall.G, wall.kin.velocity, rho, v)
+    if (backend() == 'native' and is_native() and rho.is_cuda
+            and wall.dtype in (torch.float32, torch.float64)
+            and all(t.dtype == wall.dtype and t.device == rho.device for t in values)
+            and all(t.stride(-1) == 1 for t in (wall.G, wall.kin.velocity, v))):
+        from .continuity import continuity
+        pinned = deviceConstant(tuple(wall.pinned), torch.bool, rho.device)
+        return continuity(wall.G, wall.kin.velocity, rho, v, pinned)
     if wall.dtype == torch.float32:
         # For representable FP32 gradients, |G| >= 1e-300 whenever G != 0.
         # Thus (v_rel . (G / |G|)) |G| = v_rel . G, including the zero limit.

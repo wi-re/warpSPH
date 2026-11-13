@@ -42,11 +42,18 @@ def native_load_route_receipt(monkeypatch,request):
         contact_calls.append(args[0].shape[0])
         return original_contact(*args,**kwargs)
     monkeypatch.setattr(contact,'contactImpulse',checked_contact)
+    continuity=importlib.import_module('warpSPH.modules.analyticBoundary.continuity')
+    original_continuity=continuity.continuity;continuity_calls=[]
+    def checked_continuity(*args,**kwargs):
+        continuity_calls.append(args[2].shape[0])
+        return original_continuity(*args,**kwargs)
+    monkeypatch.setattr(continuity,'continuity',checked_continuity)
     yield
     qualified=DTYPE==torch.float64 or request.node.callspec.params.get('boxes',False)
     if DEVICE.startswith('cuda') and qualified:
         assert calls, 'Trajectory silently missed the native pressure/load route'
         assert contact_calls, 'Trajectory silently missed the native contact route'
+        assert continuity_calls, 'Trajectory silently missed the native wall-continuity route'
 
 
 def controls():

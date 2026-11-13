@@ -151,6 +151,37 @@ Periodic, CPU and mixed storage retain the existing Torch owner path. Standalone
 3D contraction support does not qualify 3D analytic geometry or scheme coupling.
 No Warp implementation of this contraction is maintained.
 
+## Fused wall continuity
+
+`warpSPH.modules.analyticBoundary.continuity.continuity` contracts the existing
+wall-gradient and rigid-velocity channels into the mirror wall density rate.
+Its five tensor inputs are `G, wallVelocity, rho, velocity, pinned`: body fields
+have shape `[B,N,D]`, density `[N]`, fluid velocity `[N,D]` and bool pinned flags
+`[B]`. Native CUDA supports FP32/FP64, `D=2/3`, contiguous vector components and
+strided outer/scalar dimensions. Inputs share dtype/device except pinned flags.
+The owned output has shape `[N]`. Select `backend='torch'` for readable parity.
+Native validation, launch and AD errors propagate without fallback.
+
+Bodies are summed sequentially in body order. FP32 uses
+`sum_b (rho+rho)*((velocity-wallVelocity_b) dot G_b)`, with zero wall velocity
+for pinned bodies. FP64 preserves the existing guarded-normal expression:
+`sum_b 2*rho*((velocity-wallVelocity_b) dot (G_b/max(norm(G_b),1e-300)))*norm(G_b)`.
+The FP64 zero/underflow norm branch retains its existing derivative convention.
+FP32 does not compute a norm or use FP64/paired arithmetic.
+
+All four continuous tensors support first-order VJP/JVP. Query, support, geometry,
+pose and rate derivatives reach this contraction through live `G` and frame
+velocity channels. Pinned membership is discrete. Each particle thread loops over
+bodies; primal takes one launch, JVP primal plus tangent, and VJP primal plus
+row reverse. No shared-control reduction, atomics or contribution cache is needed.
+The default block size is 128; higher-order products remain unsupported.
+
+The owner selects native only for compatible native CUDA storage. CPU, mixed
+precision and other vector strides retain the original owner path. It consumes
+the same geometry/frame evaluation at the same stage; no geometry channels,
+coverage checks or wall policies change. Standalone spatial contraction support
+does not qualify 3D analytic geometry or additional scheme coupling.
+
 ## Other consumers
 
 Existing IISPH/DFSPH analytic integrations retain their static-body/fixed-support
