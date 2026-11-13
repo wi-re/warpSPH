@@ -99,8 +99,8 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
     representations = tuple(rep for body in getattr(getattr(provider, 'scene', None), 'bodies', ()) for rep in body.reps)
     geometry = tuple((id(rep), _token(getattr(rep, 'vertices', None)),
                       _token(getattr(rep, 'edges', None)), _token(getattr(rep, 'lo', None)),
-                      _token(getattr(rep, 'hi', None)), getattr(rep, 'background', None)) for rep in representations)
-    controls = (x0, state.supports, gravity,
+                      _token(getattr(rep, 'hi', None)), getattr(rep, 'background', None), getattr(rep, 'solid', None)) for rep in representations)
+    controls = (x0, state.supports, gravity, getattr(state, 'kinds', None),
                 *(v for rep in representations for v in (getattr(rep, 'vertices', None), getattr(rep, 'edges', None),
                                                        getattr(rep, 'lo', None), getattr(rep, 'hi', None))),
                 *(v for rb in provider.rigidBodies for v in
@@ -113,7 +113,7 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
                           for v in controls)
     capturing = x0.is_cuda and torch.cuda.is_current_stream_capturing()
     cacheable = not (differentiating or capturing)
-    key = (geometry, _token(state.supports), _token(gravity), config.kernel,
+    key = (geometry, _token(state.supports), _token(getattr(state, 'kinds', None)), _token(gravity), config.kernel,
            getattr(schemeConfig, '_analyticSupport', None),
            getattr(schemeConfig, 'analyticWallMass', 1.0),
            getattr(schemeConfig, 'analyticWallPressure', 'hydrostatic'),
@@ -163,21 +163,15 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
     pinned, mirror = _policies(provider)
     wm = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
     support = float(getattr(schemeConfig, '_analyticSupport', None) or state.supports.max())
-    from .fluxbridgeDensity import momentIntegrals, laplacianIntegral
-    laplacian = laplacianIntegral(provider, state, config.kernel, support)
-    # The old extra profiles remain separate. A qualified physical Laplacian
-    # removes the old viscosity-profile request and its coefficient plans.
-    agg = provider.aggregate(state, support, config.kernel, laplacian=laplacian is None, fixedAdjacency=True)
-    if laplacian is not None:
-        agg.out.update(laplacian.out)
-        agg._fluxbridgePhysicalLap = True
-        agg._fluxbridgeLaplacianActivity = laplacian._fluxbridgeLaplacianActivity
-    moments = momentIntegrals(provider, state, config.kernel, support)
-    if moments is not None:
-        # Extra profiles still use their qualified Scene groups. All W-channel
-        # consumers and hydrostatic contractions use the canonical snapshot.
-        agg.out.update(moments.out)
-        agg._fluxbridgeW = True
+    from .fluxbridgeDensity import wallIntegrals, combineProfiles
+    agg = wallIntegrals(provider,state,config.kernel,support)
+    if agg is None:
+        agg = provider.aggregate(state,support,config.kernel,laplacian=True,fixedAdjacency=True)
+    else:
+        # W, Laplacian and cone values come from one canonical update. Retain
+        # only the stable tensile profile and the existing contact geometry.
+        profiles = provider.profiles(state,support,config.kernel,profiles=('tens',),fixedAdjacency=True)
+        agg = combineProfiles(agg,profiles)
     # Fixed adjacency already evaluated these live query/body transforms.
     # Reusing that same-stage frame avoids a second FP32 -> FP64 query copy
     # and a false kinematics-cache miss. Other providers keep the old path.

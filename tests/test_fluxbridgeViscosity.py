@@ -74,7 +74,7 @@ def test_delta_same_stage_reuses_physical_laplacian_and_drops_old_profile(monkey
     def observed(*a,**k):calls.append(k.get('laplacian'));return original(*a,**k)
     monkeypatch.setattr(provider,'aggregate',observed)
     wall=evaluateWall(provider,state,config,scheme,gravity)
-    assert wall.agg._fluxbridgePhysicalLap and calls==[False]
+    assert wall.agg._fluxbridgePhysicalLap and not calls
     snapshot=wall.agg.out['lap'].clone();workspace=provider._fluxbridgeDensity.step
     fixtures.density(state,config,scheme)
     assert provider._fluxbridgeDensity.step is workspace

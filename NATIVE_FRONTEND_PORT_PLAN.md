@@ -12,10 +12,11 @@ none implies universal scheme, geometry, AD or distributed support.
 
 | Area | Result / remaining limitation |
 |---|---|
-| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian extension `2684a05688351e28e0068943415fff8710289a89` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
+| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `e5397e8fc78b08372f682be216b1310c6df7df99` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
 | FluxBridge wall density | Eligible static single-box density uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
-| FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH extra-profile aggregates still prepare unused legacy W; qualified projection entries no longer request an old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
+| FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH uses a combined canonical snapshot and explicitly retains only W⁵/contact geometry; qualified projection entries request no old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
 | FluxBridge shared mirror viscosity | Canonical physical Laplacian and first-order products feed all five entries, preserving common-support normalization, policies, loads and the pre-narrowing coverage guard. Projection entries bypass all old aggregates; delta-SPH removes its old viscosity profile. [Contract](docs/analytic-boundaries.md#shared-mirror-viscosity-through-fluxbridge). |
+| FluxBridge cover / first moment | The qualified wall stage uses one extended snapshot with explicit normalized-cone units and first-order products. It requests only W⁵/contact geometry through FluxBridge; unused old W/cone/Laplacian plans are gone from this scope. Query-kind masks and cache keys match BoundaryToFluid. Rotating/moving scopes remain separate. [Contract](docs/analytic-boundaries.md#shared-cover-first-moment-and-selective-profiles). |
 | Native runtime | Declared CPU/CUDA FP32/FP64 periodic, sampled-wall and modern polygon analytic consumers qualified, with restart/rebuild and selected actual graph replay. [Runtime scope](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/native_runtime_analytic_walls_2026_11_09.md). |
 | Numerical derivatives | Supported Godunov/Inutsuka, fixed-CSR meshless and solve contracts integrated. [Limits](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) remain, including full ACSPH spatial AD. |
 | ACSPH | Native primal and restored source-count/history controls complete the original Lobovsky run and seven-case row; accuracy differences remain. [Baseline](ACSPH_PLAN.md). |
@@ -76,12 +77,21 @@ masking and reaction loads are preserved. Delta-SPH reuses its wall-stage
 snapshot and disables the old viscosity-profile request. Projection entries
 make no old aggregate request in the qualified static-box scope.
 
-Next qualify cover and first-moment products, then separate the remaining
-extra-profile requests across their actual detector/shifting/XSPH consumers.
-Retain the stable W⁵ tensile profile until a matching canonical evaluation and
-product contract is qualified. The separate Morris closure, unported geometry/
-motion and whole-step capture remain unchanged. No new integral algorithm,
-physical closure, performance gain or porous pressure coupling is claimed.
+Cover and first-moment products now feed the bounded wall stage. The canonical
+extended bundle explicitly requests normalized-cone units and makes one geometry
+update for W/Laplacian/extras. An explicit retained-profile request prepares only
+W⁵ and the existing contact geometry, avoiding old W/cone/viscosity plans. The
+expanded tests caught and repaired the BoundaryToFluid query mask across every
+shared adapter; cache keys now retain query-kind identity/version and solid
+policy. First-order products, units, status ownership and the five-scheme
+complete/restart controls pass on CPU/CUDA within their declared scopes.
+
+Next omit tensile preparation where no active consumer needs it, while retaining
+stable W⁵ for actual consumers. Then expand the qualified geometry/body scope
+systematically. W⁵'s matching modern numerical capability, rotating/moving XSPH,
+the separate Morris closure and whole-step capture remain separate. No new
+integral algorithm, physical closure, speedup or porous pressure coupling is
+claimed.
 
 User direction: integrate the current fast analytic geometry into complete
 simulations, extend missing consumers including ACSPH, and build AD through the

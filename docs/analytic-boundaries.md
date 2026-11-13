@@ -55,6 +55,14 @@ The physical result remains
 `massDensity * analyticWallMass * sum_b(integral_solid W)` in particle mass storage
 precision. No pressure, viscosity, contact law or porous-flow coupling changes.
 Density, pressure moments and mirror viscosity share this bounded workspace.
+The wall stage upgrades once to the extended bundle with explicit normalized-cone
+units; projection-only consumers retain the smaller bundle. Smaller requests
+reuse an existing extended workspace without downgrading it.
+
+All selected requests preserve the existing BoundaryToFluid query-kind mask.
+Boundary/ghost query rows produce zero channels and products; the standalone
+geometry operator remains independent of particle kinds. Wall-cache keys retain
+kind tensor identity/version and solid policy.
 
 Density outputs own their storage. First-order reverse and forward products use
 the polygon workspace's public density VJP for unit loads as the pointwise
@@ -105,9 +113,11 @@ pressure consumers share the same geometry/workspace. Live shape controls and
 unported geometry/motion/capture policies retain Scene evaluation. Higher-order
 AD remains unsupported.
 
-Delta-SPH retains the old extra-profile aggregate and an unused old W group
-until its remaining requests are separated. Projection entries no longer request
-an old aggregate in this qualified scope. Construction-only bitwise tests
+Delta-SPH evaluates W, Laplacian, first moment and normalized cover in one
+canonical update. It explicitly requests only retained W⁵ tensile evaluation and
+contact geometry through `SceneBoundary.profiles`. No old W, cone or viscosity
+profile group is prepared in this qualified scope. Projection entries request
+no retained profile aggregate. Construction-only bitwise tests
 explicitly retain old evaluation; separate modern controls use their existing
 numerical budgets, including the matched FP64 reference for FP32 normal-pressure
 trajectory sensitivities.
@@ -139,6 +149,30 @@ integrator capture and unsupported geometry/motion retain their previous route
 and restrictions. Removing the old profile request is not a new integral
 algorithm or a measured whole-solver performance gain.
 
+## Shared cover, first moment and selective profiles
+
+The bounded wall stage uses the extended polygon bundle with
+`cover_mode="gradient"`. Its normalized cone gradient matches the detector's
+existing channel before the existing common-support area factor is applied.
+It is evaluated directly, avoiding an h² area intermediate followed by h^-3
+rescaling. The physical first moment is rotated with the same live Scene frame.
+Both have owned first-order query/support/pose products. A combined snapshot
+updates geometry once and shares W/Laplacian/extra products at that stage.
+
+The wall packet preserves its consumed W-group-zero moment queries (`lam`,
+`g0`, `cov`, `m1`, `a1g1`), including the required a1 field guard. Other requests
+reject explicitly. Rotating-body XSPH and other motion scopes retain Scene;
+qualified static first-moment values do not widen motion admission. The separate
+Morris closure and higher moments are unchanged.
+
+`SceneBoundary.profiles(..., profiles=('tens',))` prepares only the remaining
+stable W⁵ profile. Cone-area/directional-extreme queries delegate to that
+aggregate's existing Scene topology, with their original FP64 geometric
+contracts. This removes unused W/cone/viscosity coefficient plans from the
+qualified stage, without deleting their implementations or references. The
+W⁵ plan remains required by its actual tensile consumer; general W derivatives
+do not replace it. No new integral algorithm or whole-solver speedup is claimed.
+
 ## Migration matrix and dependency retirement
 
 Port evaluation contracts across their consumers, then advance the shared
@@ -148,7 +182,7 @@ All entries construct `SceneBoundary` with the existing backend/box policy.
 
 | Scheme entry | Density W integral | Pressure/frame contract | Viscosity | Additional wall work |
 |---|---|---|---|---|
-| delta-SPH | Canonical W snapshot feeds completeness; continuity evolution unchanged | Canonical G/Cov and contractions; Scene contact/frame and scheme closures retained | Canonical Laplacian feeds the unchanged mirror closure; separate Morris moment closure retained | Cone cover/area, W⁵ tensile, direction extrema, rotation/friction moments retained |
+| delta-SPH | Canonical W snapshot feeds completeness; continuity evolution unchanged | Canonical G/Cov and contractions; Scene contact/frame and scheme closures retained | Canonical Laplacian feeds the unchanged mirror closure; separate Morris moment closure retained | Canonical normalized cover/first moment; explicit retained W⁵ plus Scene cone-area/extrema; motion/rotation scopes retained |
 | IISPH | Canonical polygon density in the declared box scope | Canonical projection G/Cov; contact and gravity closure unchanged | Canonical Laplacian / unchanged mirror closure | Existing solve/pressure policy retained |
 | DFSPH | Same canonical density contract | Canonical G/Cov in shared geometry; DF/divergence and density solves unchanged | Same canonical Laplacian / mirror closure | Existing order and pressure histories retained |
 | DFSPH Predictor | Same canonical density contract | Canonical G/Cov at its actual projection stages | Same canonical Laplacian / mirror closure | Predictor-first order retained |
@@ -166,19 +200,20 @@ after all its channels, units, products and lifecycle behavior are replaced.
 
 | Lazy initialization / owner | Remaining reason | Condition for dropping it from migrated consumers |
 |---|---|---|
-| Legacy W edge coefficient/device plans (`native.edge.EdgePlan`, provider lean/full layouts) | Still prepared in delta-SPH extra-profile aggregates and unported geometry/motion scopes | Canonical density and pressure moments bypass them. Projection entries no longer prepare it in the qualified scope. Remove delta-SPH's remaining dependency after extra-profile migration; preserve references and unported scopes. |
+| Legacy W edge coefficient/device plans (`native.edge.EdgePlan`, provider lean/full layouts) | Unported geometry/motion/capture scopes only | All five qualified eager entries bypass this plan; preserve references and unported scopes. |
 | Registered `lw2`/`lw4` profile and its coefficient plan | Unported geometry/motion/capture scopes only | Retired from all five qualified entries through canonical physical Laplacian/products and pre-narrowing coverage activity. Preserve the reference and fallback scopes. The public `wcsph` primal Laplacian is already in physical inverse-length-squared units; never apply the old `lap_factor` again. |
-| Cone profile plan and W⁵ tensile profile/plan | Delta-SPH detector and tensile shifting; no longer initialized by qualified projection viscosity | Separate consumed-channel requests, then qualified cone/area/extrema and tensile replacements across actual consumers. Do not infer their coverage from a general W Hessian. |
-| `m1`/higher moment output preparation | Rotation/friction and the separate no-slip moment closure when selected | Qualified matching moment/contraction products and reaction balance; a mirror-Laplacian replacement does not retire this closure. |
+| Cone profile coefficient plan | Unported detector geometry/motion/capture scopes | Retired from the qualified detector channel through explicit normalized-cone values/products. Scene cone-area/extrema geometry remains a separate required query. |
+| W⁵ tensile profile/plan | Delta-SPH tensile shifting; explicitly requested alone | Preserve stable W⁵ evaluation until a matching canonical profile/product contract is qualified. Next omit preparation where no consumer needs it; W Hessians do not replace this profile. |
+| `m1`/higher moment output preparation | Motion/rotation/friction and the separate no-slip moment closure when selected | Static first moments/products are canonical; moving/rotating and higher-moment consumers still require qualification and reaction balance. |
 | Scene fixed adjacency, frame/contact caches and full-wall output layouts | Every still-retained evaluation route, including motion/periodic/other representations | Retire old evaluation storage per qualified scope. Keep Scene/Body representations, poses and kinematics as maintained abstractions. |
 | Canonical polygon geometry/classification, native extension and workspace/VJP buffers | Required replacement preparation, keyed by geometry/count/kernel/device/precision | Reuse when keys match; rebuild on geometry/count changes. These are required lazy initializations, not legacy coefficient plans. Warm before capture. |
 | Shared frontend native extension build | A cold build also assembles kernels for other scheme families | Track build time separately from operator/step timing. Narrowing compilation scope requires a separate qualified build change; it does not justify removing other schemes or numerical references. |
 
-The current boundary pin is `2684a05688351e28e0068943415fff8710289a89`,
+The current boundary pin is `e5397e8fc78b08372f682be216b1310c6df7df99`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
-baseline. Compact polygon W and physical-Laplacian query/support products are
-consumed in the scope above. Next separate cover/first-moment and tensile
-requests across their actual consumers. The stable W⁵ tensile path remains
+baseline. Compact W/Laplacian/first-moment/cover products and selective retained
+profile requests are consumed in the scope above. Next omit tensile preparation
+where no active consumer needs it, then extend the bounded geometry/body scope. The stable W⁵ tensile path remains
 required until a matching canonical profile/product contract is qualified;
 ordinary W Hessians do not replace it. Isolate numerical capability additions
 in the boundary library, keep closures in warpSPH, and select exact qualified pins.

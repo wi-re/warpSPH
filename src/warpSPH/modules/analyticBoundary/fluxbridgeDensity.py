@@ -25,7 +25,7 @@ def _token(value):
     return value
 
 
-def _workspace(provider, state, kernel):
+def _workspace(provider, state, kernel, *, extended=False):
     # Structural/custom providers must not acquire an optional dependency just
     # because they implement the density protocol. The exact type check below
     # remains authoritative for the one canonical class we actually ported.
@@ -63,7 +63,10 @@ def _workspace(provider, state, kernel):
     key = (id(body), id(rep), rep.solid, kernel, dtype, state.positions.device,
            len(state.positions), tuple(_token(v) for v in sources))
     cache = getattr(provider, '_fluxbridgeDensity', None)
-    if cache is not None and cache.key == key and cache.motion_key == motion_key:
+    compatible = (cache is None or not extended or not getattr(cache, 'stationary', False)
+                  or (cache.step.evaluator.bundle == 'wcsph_extended'
+                      and cache.step.evaluator.cover_mode == 'gradient'))
+    if compatible and cache is not None and cache.key == key and cache.motion_key == motion_key:
         return cache.step if cache.stationary else None
     if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
         # Eligibility can require host reads and geometry preparation. Capture
@@ -80,10 +83,12 @@ def _workspace(provider, state, kernel):
         cache.stationary = False
         provider._fluxbridgeDensity = cache
         return None
-    if cache.step is None:
+    if cache.step is None or (extended and (cache.step.evaluator.bundle != 'wcsph_extended'
+                                                or cache.step.evaluator.cover_mode != 'gradient')):
         evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
             solid=rep.solid, backend='native', device=str(state.positions.device),
-            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='wcsph', laplacian_activity=True)
+            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='wcsph_extended' if extended else 'wcsph', laplacian_activity=True,
+            cover_mode='gradient' if extended else 'area')
         # Every rectangle has four segments: 4N is an exact capacity bound.
         # No growth or retry inside an evaluation.
         cache.step = evaluator.simulation(len(state.positions), 4 * len(state.positions))
@@ -148,8 +153,8 @@ def _checkStatus(step, guard):
 class _Density(torch.autograd.Function):
     @staticmethod
     def forward(ctx, step, positions, supports, controls, differentiating):
-        sources, guard = controls
-        extra = len(supports) * 5 * supports.element_size() + 16
+        sources, guard, allowed = controls
+        extra = len(supports) * (5 * supports.element_size() + 2) + 16
         if differentiating and not hasattr(step, '_density_vjp_buffers'):
             extra += len(supports) * 3 * supports.element_size()
         if step.array_bytes + extra > MAX_BYTES:
@@ -157,12 +162,15 @@ class _Density(torch.autograd.Function):
         step.update(positions.detach(), supports.detach())
         _checkStatus(step, guard)  # Check eagerly or before accepting the recorded step.
         result = step.aggregate[0].clone()
+        if allowed is not None:result.masked_fill_(~allowed,0)
         if differentiating:
             # Density is pointwise. The existing VJP for unit loads supplies
             # its query/support Jacobian, used for both products without a new
             # integral or derivative implementation. Snapshot reusable buffers.
             derivative = step.density_vjp(torch.ones_like(supports))
             dx, dh = derivative.positions.clone(), derivative.supports.clone()
+            if allowed is not None:
+                dx.masked_fill_(~allowed[:,None],0);dh.masked_fill_(~allowed,0)
             saved = (positions, supports, dx, dh, *sources)
             ctx.save_for_backward(*saved)
             ctx.save_for_forward(*saved)
@@ -189,8 +197,8 @@ class _Density(torch.autograd.Function):
 class _Moments(torch.autograd.Function):
     @staticmethod
     def forward(ctx, step, positions, supports, controls, differentiating):
-        sources, guard = controls
-        extra = len(supports) * (24 if differentiating else 6) * supports.element_size() + 16
+        sources, guard, allowed = controls
+        extra = len(supports) * ((24 if differentiating else 6) * supports.element_size() + 2) + 16
         if differentiating and not hasattr(step, '_moment_buffers'):
             extra += (18 * step.pair_capacity + 48 * len(supports)) * supports.element_size()
         if step.array_bytes + extra > MAX_BYTES:
@@ -198,8 +206,10 @@ class _Moments(torch.autograd.Function):
         step.update(positions.detach(), supports.detach())
         _checkStatus(step, guard)
         result = step.aggregate[:6].clone()
+        if allowed is not None:result.masked_fill_(~allowed[None],0)
         if differentiating:
             jac = step.moment_jacobian().clone()
+            if allowed is not None:jac.masked_fill_(~allowed[None,:,None],0)
             saved = (positions, supports, jac, *sources)
             ctx.save_for_backward(*saved)
             ctx.save_for_forward(*saved)
@@ -225,9 +235,9 @@ class _Moments(torch.autograd.Function):
 class _Laplacian(torch.autograd.Function):
     @staticmethod
     def forward(ctx, step, positions, supports, controls, differentiating):
-        sources, guard = controls
+        sources, guard, allowed = controls
         n = len(supports)
-        extra = n * (4 if differentiating else 1) * supports.element_size() + 8*n + 16
+        extra = n * (4 if differentiating else 1) * supports.element_size() + 10*n + 16
         if differentiating and not hasattr(step, '_laplacian_buffers'):
             extra += (3*step.pair_capacity + 13*n) * supports.element_size()
         if step.array_bytes + extra > MAX_BYTES:
@@ -236,9 +246,12 @@ class _Laplacian(torch.autograd.Function):
         _checkStatus(step, guard)
         result = step.aggregate[6].clone()
         activity = step.laplacian_activity().clone()
+        if allowed is not None:
+            result.masked_fill_(~allowed,0);activity.masked_fill_(~allowed,0)
         ctx.mark_non_differentiable(activity)
         if differentiating:
             jac = step.laplacian_jacobian().clone()
+            if allowed is not None:jac.masked_fill_(~allowed[:,None],0)
             saved = (positions, supports, jac, *sources)
             ctx.save_for_backward(*saved)
             ctx.save_for_forward(*saved)
@@ -259,7 +272,47 @@ class _Laplacian(torch.autograd.Function):
         return (jac[:, :2]*dx).sum(1) + jac[:, 2]*dh, None
 
 
-def _selectedWorkspace(provider, state, kernel, support):
+class _WallChannels(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, step, positions, supports, controls, differentiating):
+        sources, guard, allowed = controls
+        n = len(supports)
+        extra = n*(44 if differentiating else 11)*supports.element_size() + 10*n + 16
+        if differentiating:
+            for attr, pairs, queries in (('_moment_buffers',18,48),('_laplacian_buffers',3,13),('_extra_buffers',12,34)):
+                if not hasattr(step,attr):extra += (pairs*step.pair_capacity+queries*n)*supports.element_size()
+        if step.array_bytes + extra > MAX_BYTES:
+            raise ValueError('FluxBridge wall channels exceed workspace/snapshot budget')
+        step.update(positions.detach(), supports.detach())
+        _checkStatus(step, guard)
+        result, activity = step.aggregate.clone(), step.laplacian_activity().clone()
+        if allowed is not None:
+            result.masked_fill_(~allowed[None],0);activity.masked_fill_(~allowed,0)
+        ctx.mark_non_differentiable(activity)
+        if differentiating:
+            jac = torch.cat((step.moment_jacobian(),step.laplacian_jacobian()[None],step.extra_jacobian()))
+            if allowed is not None:jac.masked_fill_(~allowed[None,:,None],0)
+            saved = (positions,supports,jac,*sources)
+            ctx.save_for_backward(*saved);ctx.save_for_forward(*saved)
+        return result, activity
+
+    @staticmethod
+    def backward(ctx, load, ignored_activity):
+        if torch.is_grad_enabled():
+            raise NotImplementedError('FluxBridge wall channels support first-order AD only')
+        _, _, jac, *_ = ctx.saved_tensors
+        product = (load[:,:,None]*jac).sum(0)
+        return None, product[:,:2], product[:,2], None, None
+
+    @staticmethod
+    def jvp(ctx, ignored, positions, supports, ignored_controls, ignored_flag):
+        x, h, jac, *_ = ctx.saved_tensors
+        dx = torch.zeros_like(x) if positions is None else positions
+        dh = torch.zeros_like(h) if supports is None else supports
+        return (jac*torch.cat((dx,dh[:,None]),dim=1)[None]).sum(2), None
+
+
+def _selectedWorkspace(provider, state, kernel, support, *, extended=False):
     if support is None:
         return None
     if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
@@ -270,7 +323,7 @@ def _selectedWorkspace(provider, state, kernel, support):
         # the new collected scope is component replay with fixed input storage.
         if recordingStepDecisions() is None or _OUTER_CAPTURE[0]:
             return None
-    return _workspace(provider, state, kernel)
+    return _workspace(provider, state, kernel, extended=extended)
 
 
 def _inputs(provider, state, step):
@@ -281,7 +334,11 @@ def _inputs(provider, state, step):
     rep = provider.bodies[0].reps[0]
     from ...utils.stepDecisions import recordingStepDecisions
     guard = _captureGuard(provider) if recordingStepDecisions() is not None else None
-    return kin, local, supports, ((rep.lo, rep.hi), guard)
+    # Scene's BoundaryToFluid request excludes boundary/ghost query rows.
+    # Snapshot this discrete mask; do not alter the standalone geometry API.
+    kinds = getattr(state,'kinds',None)
+    allowed = None if kinds is None else kinds.to(device=local.device)==0
+    return kin, local, supports, ((rep.lo, rep.hi), guard, allowed)
 
 
 def densityIntegral(provider, state, kernel, support):
@@ -300,6 +357,10 @@ def momentIntegrals(provider, state, kernel, support):
         return None
     kin, local, supports, controls = _inputs(provider, state, step)
     values = _Moments.apply(step, local, supports, controls, _live(local) or _live(supports))
+    return SimpleNamespace(out=_worldMoments(provider,values), adj=SimpleNamespace(_kinematics=kin))
+
+
+def _worldMoments(provider, values):
     rotation = provider.bodies[0].pose.R.to(values)
     c, s = rotation[0, 0], rotation[1, 0]
     gx, gy = values[1:3]
@@ -310,8 +371,7 @@ def momentIntegrals(provider, state, kernel, support):
     xy = cs*(a-d) + (cc-ss)*b
     yy = ss*a + 2*cs*b + cc*d
     covariance = torch.stack((torch.stack((xx, xy), -1), torch.stack((xy, yy), -1)), -2)
-    return SimpleNamespace(out={'lam': values[0][None], 'G': gradient[None], 'Cov': covariance[None]},
-                           adj=SimpleNamespace(_kinematics=kin))
+    return {'lam': values[0][None], 'G': gradient[None], 'Cov': covariance[None]}
 
 
 def laplacianIntegral(provider, state, kernel, support):
@@ -331,3 +391,59 @@ def laplacianIntegral(provider, state, kernel, support):
     return SimpleNamespace(out={'lap': value[None]}, _fluxbridgePhysicalLap=True,
                            _fluxbridgeLaplacianActivity=activity[None],
                            adj=SimpleNamespace(_kinematics=kin))
+
+
+
+def wallIntegrals(provider, state, kernel, support):
+    """One owned W/Laplacian/first-moment/cover snapshot for the wall stage.
+
+    Projection-only requests keep the smaller wcsph workspace. An extended
+    workspace can also satisfy later smaller requests without a downgrade.
+    """
+    step = _selectedWorkspace(provider,state,kernel,support,extended=True)
+    if step is None:
+        return None
+    kin, local, supports, controls = _inputs(provider,state,step)
+    values, activity = _WallChannels.apply(step,local,supports,controls,_live(local) or _live(supports))
+    out = _worldMoments(provider,values)
+    rotation = provider.bodies[0].pose.R.to(values)
+    c, s = rotation[0,0], rotation[1,0]
+    def rotate(a,b):return torch.stack((c*a-s*b,s*a+c*b),dim=-1)[None]
+    out['m1'] = rotate(*values[7:9])
+    # Explicit normalized-cone mode avoids an h^2 area intermediate followed
+    # by h^-3 rescaling. The detector retains its existing common-H factor.
+    out['cover'] = rotate(*values[9:11])
+    common_support = support.to(supports) if isinstance(support,torch.Tensor) else support
+    out['lap'] = (values[6]*(supports/common_support).square())[None]
+    return SimpleNamespace(out=out,adj=SimpleNamespace(_kinematics=kin),
+        _fluxbridgeW=True,_fluxbridgePhysicalLap=True,_fluxbridgeLaplacianActivity=activity[None])
+
+
+def combineProfiles(integrals, profiles):
+    """Attach explicit retained profiles/contact to an owned canonical snapshot.
+
+    WallState consumers use W group zero for their supported moment queries.
+    Preserve those meanings rather than exposing the retained profile's group
+    zero (tensile) as if it were the scheme kernel.
+    """
+    integrals.out.update(profiles.out)
+    integrals.cone_area = profiles.cone_area
+    integrals.dir_extreme = profiles.dir_extreme
+    def evaluate(outputs,a1=None):
+        result={}
+        for output in outputs:
+            if output.group!=0:
+                raise NotImplementedError('Canonical wall packet supports scheme-W moment requests only')
+            key={'lam':'lam','g0':'G','cov':'Cov','m1':'m1'}.get(output.kind)
+            if key is not None:
+                result[output.name]=integrals.out[key]
+            elif output.kind=='a1g1':
+                cov=integrals.out['Cov']
+                if a1 is None or a1.numel()!=cov.shape[0]*cov.shape[1]*2:
+                    raise ValueError('a1 [B,N,2] is required')
+                result[output.name]=torch.einsum('bna,bnaj->bnj',a1.to(cov).reshape(*cov.shape[:2],2),cov)
+            else:
+                raise NotImplementedError('Unported canonical wall contraction: '+output.kind)
+        return result
+    integrals.evaluate=evaluate
+    return integrals

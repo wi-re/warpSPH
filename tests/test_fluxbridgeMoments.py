@@ -113,13 +113,13 @@ def test_delta_stage_selected_moments_and_physical_scaling(pressure):
 @pytest.mark.parametrize('pressure',['hydrostatic','normal'])
 def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path):
     from test_nativeAnalyticWallAD import trajectory
-    original=module.momentIntegrals
+    original=module.wallIntegrals
     seen=[]
     def observed(*a,**k):
         out=original(*a,**k)
         if out is not None:seen.append(1)
         return out
-    monkeypatch.setattr(module,'momentIntegrals',observed)
+    monkeypatch.setattr(module,'wallIntegrals',observed)
     base={}
     def execute(control):return trajectory(control,boxes=True,pressure=pressure,base=base,shapeControls=False)
     control=torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True)

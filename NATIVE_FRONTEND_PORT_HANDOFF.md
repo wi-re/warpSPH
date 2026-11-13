@@ -29,7 +29,7 @@ Construction uses `fluxbridge.SceneBoundary` with explicit backend and box
 policy, including mixed stacks. Exact layout/checkpoint allowlists accept only
 the old provider and `SceneBoundary.provider_type()`. Scene/Body geometry,
 representations, poses and kinematics remain maintained and scheme-independent.
-The exact boundary pin is `2684a05688351e28e0068943415fff8710289a89`, a qualified descendant
+The exact boundary pin is `e5397e8fc78b08372f682be216b1310c6df7df99`, a qualified descendant
 of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`.
 
 The selected evaluation scope is native/native, 2D, a stationary nondynamic
@@ -41,7 +41,7 @@ support and C2/C4 in the existing compute precision. Other scopes retain Scene.
 | Density | Projection entries use canonical W; delta-SPH consumes canonical completeness within its wall stage and retains continuity evolution. |
 | Pressure moments | All five entries consume canonical lambda/G/Cov and live frame contractions; closures and contact remain scheme-owned. |
 | Mirror viscosity | All five entries consume canonical physical Laplacian/products. Common-support normalization, physical/artificial coefficients, policies, masks and loads are unchanged. |
-| Extra profiles | Delta-SPH still evaluates cone/tensile and an unused old W group. Its old viscosity profile is disabled. Qualified projection entries request no old aggregate. |
+| Extra profiles | Delta-SPH consumes canonical normalized cover/first moment in one shared snapshot. It explicitly retains only W⁵ and Scene cone-area/extrema geometry. No qualified entry prepares old W/cone/viscosity groups. Moving/rotating scopes remain retained. |
 | Derivatives/lifetimes | Owned first-order query/support/pose snapshots; geometry/version/budget guards, cache reuse/rebuild, config copies and complete restart qualified. Live shapes/motion retain Scene. |
 | Capture | Warmed collected component replay/status recovery qualified; whole integrator capture retains Scene and its existing free-slip restriction. |
 
@@ -51,27 +51,30 @@ FP64 guard metadata; ordinary channels retain their compute precision. No old
 `lap_factor` is applied to canonical values. The explicit query/common-support
 ratio preserves the existing unequal-support closure and its products.
 
-Final CPU frontend suite: 83 passes / 5 CUDA-only skips per precision, including
+Final CPU frontend suite: 96 passes / 6 CUDA-only skips per precision, including
 all five matched complete/restart controls and actual fixed-shape trajectory
-products. CUDA frontend components: 59 passes per precision, with an additional
-live common-support product screen. Library: 94 reference/regression passes /
-6 CUDA skips plus two extended-bundle CPU checks; 31 standalone CUDA W/Laplacian
-checks plus two extended-bundle CUDA checks. Sixty original generated primal
-sources remain byte-identical. Source import freedom is separate from installed
-no-Warp qualification; no new installed or full-GPU-trajectory claim. The earlier
-full-GPU attempt stopped at a fresh unchanged Core build. FP32 normal trajectory
-differences retain the matched FP64 reference and original budgets.
+products. CUDA frontend components: 73 passes per precision. Boundary reference
+regression: 121 passes / 10 skips; standalone CUDA W/Laplacian/extras: 62 passes.
+Sixty original generated primal sources remain byte-identical. Query-kind masks
+and their products now match BoundaryToFluid, including full-solid nonfluid rows;
+wall-cache keys include kind identity/version and solid policy. The field guard
+for W-group-zero a1g1 remains intact. Explicit normalized-cone units avoid area
+rescaling range loss without changing default primitives or precision.
 
-Next qualify cover/first-moment products and separate remaining extra-profile
-requests across detector/shifting/XSPH consumers. Keep stable W⁵ tensile
-preparation until its matching canonical contract is qualified. Follow the
+Source import freedom remains separate from installed no-Warp qualification;
+no new installed or full-GPU-trajectory claim. The earlier full-GPU attempt
+stopped at a fresh unchanged Core build. FP32 normal trajectory differences
+retain the matched FP64 reference and original budgets.
+
+Next omit tensile preparation where no active consumer needs it, retaining the
+stable W⁵ path for actual consumers; then expand body/geometry scope. Follow the
 [scheme matrix/dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
-No new physical closure, integral algorithm, performance gain or porous pressure
-coupling is claimed. Current receipts: `reports/fluxbridge-viscosity/`; earlier
-construction, density, cold-step attribution, lifecycle and W-product receipts
-remain in `reports/fluxbridge-migration/`, `reports/fluxbridge-density/`,
-`reports/fluxbridge-density-first-step/`, `reports/fluxbridge-shared-contracts/`
-and `reports/fluxbridge-pressure/`.
+No new physical closure, integral algorithm, speedup or porous coupling is
+claimed. Current receipts: `reports/fluxbridge-extras/`; earlier construction,
+density, cold-step attribution, lifecycle, W and viscosity receipts remain under
+`reports/fluxbridge-migration/`, `reports/fluxbridge-density/`,
+`reports/fluxbridge-density-first-step/`, `reports/fluxbridge-shared-contracts/`,
+`reports/fluxbridge-pressure/` and `reports/fluxbridge-viscosity/`.
 
 Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)

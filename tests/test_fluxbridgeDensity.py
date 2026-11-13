@@ -199,7 +199,7 @@ def test_collected_status_keeps_each_evaluation_and_rejects_before_acceptance(mo
     # would overwrite the same reusable status buffer.
     tiny = step.evaluator.simulation(len(state.positions), 0)
     with collectStepDecisions() as overflow:
-        module._Density.apply(tiny, state.positions, support, ((), None), False)
+        module._Density.apply(tiny, state.positions, support, ((), None, None), False)
     with pytest.raises(OverflowError, match='capacity is 0'):
         overflow[0].redo(overflow[0].values.cpu().tolist())
 
@@ -392,6 +392,7 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     original = module.densityIntegral
     original_moments = module.momentIntegrals
     original_laplacian = module.laplacianIntegral
+    original_wall = module.wallIntegrals
     observed = []
     observed_moments = []
     observed_laplacian = []
@@ -402,6 +403,12 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     provider_type = SceneBoundary.provider_type()
     aggregate = provider_type.aggregate
     contracts = set()
+    profile_contracts = []
+    profiles = provider_type.profiles
+    def traced_profiles(self, *args, **kwargs):
+        profile_contracts.append(kwargs['profiles'])
+        return profiles(self, *args, **kwargs)
+    monkeypatch.setattr(provider_type, 'profiles', traced_profiles)
     def traced(self, *args, **kwargs):
         contracts.add((kwargs.get('lean', False), kwargs.get('laplacian', False)))
         return aggregate(self, *args, **kwargs)
@@ -422,17 +429,24 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
         if result is not None:
             observed_laplacian.append(args[0]._fluxbridgeDensity.step)
         return result
+    def modern_wall(*args, **kwargs):
+        result = original_wall(*args, **kwargs)
+        if result is not None:
+            observed_moments.append(args[0]._fluxbridgeDensity.step)
+            observed_laplacian.append(args[0]._fluxbridgeDensity.step)
+        return result
+    monkeypatch.setattr(module, 'wallIntegrals', modern_wall)
     monkeypatch.setattr(module, 'laplacianIntegral', modern_laplacian)
     monkeypatch.setattr(module, 'densityIntegral', modern)
     monkeypatch.setattr(module, 'momentIntegrals', modern_moments)
     full = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'modern'))
     assert observed_laplacian  # Shared mirror viscosity selects the canonical contract.
     assert all(step is observed_laplacian[-1] for step in observed_laplacian[-4:])
-    assert (False, True) not in contracts  # No old viscosity profile request.
+    assert not contracts  # No old full/lean aggregate requests in the selected scope.
     if scheme_name == 'deltaSPH':
-        assert (False, False) in contracts  # Cone/tensile extras still use Scene.
+        assert profile_contracts and all(p == ('tens',) for p in profile_contracts)
     else:
-        assert not contracts  # Projection entries no longer request any old aggregate.
+        assert not profile_contracts
     assert observed_moments  # The shared W contract is consumed in all five entries.
     assert all(step is observed_moments[-1] for step in observed_moments[-4:])
     # Delta-SPH evolves continuity and consumes density within its full wall
@@ -454,6 +468,7 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     monkeypatch.setattr(module, 'densityIntegral', lambda *args, **kwargs: None)
     monkeypatch.setattr(module, 'momentIntegrals', lambda *args, **kwargs: None)
     monkeypatch.setattr(module, 'laplacianIntegral', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'wallIntegrals', lambda *args, **kwargs: None)
     old = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'legacy'))
     for name, result in [('modern', full), ('resumed', resumed), ('legacy', old)]:
         assert not result.diverged
