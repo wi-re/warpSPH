@@ -64,7 +64,9 @@ integral or geometric-derivative implementation. Higher-order AD rejects.
 Live box-shape controls retain Scene's existing derivative route.
 
 Workspace keys retain local geometry inputs and track their versions, query
-count, compute precision, kernel and device. Changed geometry/count rebuilds;
+count, compute precision, kernel and device. Motion eligibility has a separate
+key: replacing stationary zero-rate tensors rechecks motion without rebuilding
+unchanged geometry. Changed geometry/count rebuilds;
 layout/config copies clear mutable workspace ownership, and restart recreates
 it from geometry. Every selected eager update calls `check()` before returning,
 so invalid geometry/support/capacity and preparation errors propagate without

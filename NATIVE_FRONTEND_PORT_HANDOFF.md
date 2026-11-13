@@ -52,6 +52,14 @@ IISPH/DFSPH short controls and complete restart pass in both precisions, as do
 CPU/CUDA component products and retained Scene capture compatibility. Boundary
 sources and the pinned revision remain unchanged.
 
+First-step profiling attributes the large CPU cold spike mainly to shared legacy
+wall-viscosity coefficient-plan construction; running legacy first moves the
+spike there. Motion eligibility is now keyed separately from polygon geometry,
+so replacement zero-rate body tensors no longer recreate density workspaces each
+step. The timing table includes the first actual step; its original
+"noninitial" label excluded only the dummy time-zero row. Attribution receipts:
+`reports/fluxbridge-density-first-step/`.
+
 Next connect the polygon density status buffer to an accepted solver graph
 checkpoint before enabling the new workspace in capture; eager checks currently
 read status back to the host. Then extend lean pressure channels separately.

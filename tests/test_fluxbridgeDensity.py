@@ -73,10 +73,29 @@ def test_physical_density_parity_and_workspace_reuse(solid, kernel, monkeypatch)
         torch.testing.assert_close(density(state, config, scheme), density(state, config, old), atol=TOL, rtol=TOL)
         assert scheme.boundaryProvider._fluxbridgeDensity.step is workspace
         torch.testing.assert_close(actual, snapshot, atol=0, rtol=0)
+        rb = scheme.rigidBodies[0]
+        rb.linearVelocity, rb.angularVelocity = rb.linearVelocity.clone(), rb.angularVelocity.clone()
+        density(state, config, scheme)
+        assert scheme.boundaryProvider._fluxbridgeDensity.step is workspace
     rep = scheme.rigidBodies[0].representation.reps[0]
     rep.hi.add_(.02)
     torch.testing.assert_close(density(state, config, scheme), density(state, config, old), atol=TOL, rtol=TOL)
     assert scheme.boundaryProvider._fluxbridgeDensity.step is not workspace
+
+
+def test_motion_eligibility_changes_retain_geometry_workspace():
+    state, config, scheme = fixture()
+    density(state, config, scheme)
+    provider = scheme.boundaryProvider
+    step = provider._fluxbridgeDensity.step
+    rb = scheme.rigidBodies[0]
+    rb.linearVelocity = rb.linearVelocity + .1
+    assert module.densityIntegral(provider, state, config.kernel, .35) is None
+    assert provider._fluxbridgeDensity.step is step
+    assert module.densityIntegral(provider, state, config.kernel, .35) is None
+    rb.linearVelocity = torch.zeros_like(rb.linearVelocity)
+    density(state, config, scheme)
+    assert provider._fluxbridgeDensity.step is step
 
 
 @pytest.mark.parametrize('solid', ['inside', 'outside'])
@@ -236,13 +255,17 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
         store=True, storeMode='states', storeInterval=1, params=dict(wallRepresentation='analytic'))
     original = module.densityIntegral
     observed = []
+    workspaces = []
     def modern(*args, **kwargs):
         result = original(*args, **kwargs)
-        if result is not None:observed.append(1)
+        if result is not None:
+            observed.append(1)
+            workspaces.append(args[0]._fluxbridgeDensity.step)
         return result
     monkeypatch.setattr(module, 'densityIntegral', modern)
     full = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'modern'))
     assert observed
+    assert all(step is workspaces[-1] for step in workspaces[-4:])
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
     workspace = provider._fluxbridgeDensity

@@ -55,25 +55,35 @@ def _workspace(provider, state, kernel):
     rb = bodies[0]
     # The evaluator holds body-local geometry. Pose remains live in Scene's
     # transform, so replacing a static pose tensor must not recompile geometry.
-    sources = (rep.lo, rep.hi, rb.linearVelocity, rb.angularVelocity)
+    sources = (rep.lo, rep.hi)
+    motion = (rb.linearVelocity, rb.angularVelocity)
+    motion_key = tuple(_token(v) for v in motion)
     dtype = provider.compute_dtype(state)
     key = (id(body), id(rep), rep.solid, kernel, dtype, state.positions.device,
            len(state.positions), tuple(_token(v) for v in sources))
     cache = getattr(provider, '_fluxbridgeDensity', None)
-    if cache is not None and cache.key == key:
-        return cache.step
-    # Retain keyed inputs, including negative selections, to prevent id reuse.
-    cache = SimpleNamespace(key=key, sources=sources, step=None)
+    if cache is not None and cache.key == key and cache.motion_key == motion_key:
+        return cache.step if cache.stationary else None
+    if cache is None or cache.key != key:
+        cache = SimpleNamespace(key=key, sources=sources, step=None)
+    # Motion selects eligibility, not local geometry. Static integration can
+    # replace zero-valued rate tensors every step; recheck them without rebuilding
+    # the unchanged polygon. Retain keyed inputs for both positive/negative hits.
     if (_live(rb.linearVelocity) or _live(rb.angularVelocity)
             or bool((rb.linearVelocity != 0).any()) or bool(rb.angularVelocity != 0)):
+        cache.motion_key, cache.motion = motion_key, motion
+        cache.stationary = False
         provider._fluxbridgeDensity = cache
         return None
-    evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
-        solid=rep.solid, backend='native', device=str(state.positions.device),
-        kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='lean')
-    # Every rectangle has four segments: 4N is an exact capacity bound, including
-    # interior/exterior classification. No growth or retry inside an evaluation.
-    cache.step = evaluator.simulation(len(state.positions), 4 * len(state.positions))
+    if cache.step is None:
+        evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
+            solid=rep.solid, backend='native', device=str(state.positions.device),
+            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='lean')
+        # Every rectangle has four segments: 4N is an exact capacity bound.
+        # No growth or retry inside an evaluation.
+        cache.step = evaluator.simulation(len(state.positions), 4 * len(state.positions))
+    cache.motion_key, cache.motion = motion_key, motion
+    cache.stationary = True
     provider._fluxbridgeDensity = cache
     return cache.step
 

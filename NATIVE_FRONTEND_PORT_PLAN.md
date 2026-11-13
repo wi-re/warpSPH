@@ -34,6 +34,13 @@ nonperiodic single box with explicit support, preserving
 products, mutable workspace ownership, failure propagation, rebuild and complete
 restart are qualified; capture explicitly retains the Scene route.
 
+First-step CPU attribution found shared legacy wall-viscosity Chebyshev-plan
+construction dominating the cold spike; reversing the comparison order moves
+the spike to legacy. The adapter's separate recurring workspace rebuild on
+replacement zero-rate body tensors is repaired by separating motion eligibility
+from local geometry ownership. Keep cold setup, warm order-balanced step timing
+and actual density evaluation costs separate; no new speedup is claimed.
+
 Next wire the polygon density status buffer into the accepted solver graph
 checkpoint, then qualify changed-query replay, failures/recovery, recreation and
 restart before enabling the new workspace during capture. Eager status readbacks
