@@ -59,6 +59,13 @@ are small and order-sensitive (~2% pooled at N960, ~0.7% at N61440 FP32). Keep t
 adapter in research; combine larger fused tensor regions with fewer staging
 boundaries. Geometry/coverage checks remain outside capture; guards are unchanged.
 
+The [single-launch Warp proof](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r1/REPORT.md)
+fuses pressure/load primal arithmetic: FP32 45→1 kernels and N960 174→76 µs,
+N61440 240→174 µs including wrapping. Both precisions meet the primal budget;
+large FP64 is slower because the simple reduction exposes few blocks. This is
+an external primal-only proof, as requested; native, AD and whole-step integration
+are pending. Keep defaults and guards intact.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error

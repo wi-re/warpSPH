@@ -128,6 +128,19 @@ precision and six numerical host readbacks are unchanged. Keep defaults intact;
 combine larger connected tensor fusion/graphs and reduce staging boundaries.
 These are short local numerical controls, not a long-flow qualification.
 
+The [primal-only Warp proof of concept](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r1/REPORT.md)
+fuses the existing pressure switch/clamp and force/torque reduction into one
+launch, with ordinary FP32 block sums and no floating global atomics. Kernel
+counts 45→1 FP32 (49→1 FP64); direct N960 FP32 helper time 174→76 µs including
+Torch/Warp wrapping; N61440 FP32 240→174 µs. Both sizes/precisions meet the
+existing primal load budget. One block per output component limits occupancy:
+N61440 FP64 regresses 255→791 µs; FP32 device kernel time also grows
+63.5→165.2 µs despite the host helper gain. This is an external primal-only prototype;
+center packing/body storage remain outside it, and no AD/full-step/native
+qualification or runtime-default change is claimed. User requested this small
+Warp proof before native and derivative engineering. Next assess the reduction
+schedule and direct native dispatch before completing production AD/integration.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce
