@@ -229,7 +229,12 @@ after all its channels, units, products and lifecycle behavior are replaced.
 | Canonical polygon geometry/classification, native extension and workspace/VJP buffers | Required replacement preparation, keyed by geometry/count/kernel/device/precision | Reuse when keys match; rebuild on geometry/count changes. These are required lazy initializations, not legacy coefficient plans. Warm before capture. |
 | Shared frontend native extension build | A cold build also assembles kernels for other scheme families | Track build time separately from operator/step timing. Narrowing compilation scope requires a separate qualified build change; it does not justify removing other schemes or numerical references. |
 
-The current boundary pin is `b111e525652e84fd12780a73189cc49f1b8bae21`,
+Eager canonical queries validate with `check_status()`, avoiding the unused
+successful pair-count readback. Error checks and overflow diagnostics remain;
+recorded/captured components still own status plus overflow-count snapshots
+for their accepted-step checkpoint. This is bookkeeping only.
+
+The current boundary pin is `8059583e0171f26dfa4a65f8a051e6cf866f7d90`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
 baseline. Compact W/Laplacian/first-moment/cover products and selective retained
 profile requests are consumed in the scope above. Unused tensile preparation is

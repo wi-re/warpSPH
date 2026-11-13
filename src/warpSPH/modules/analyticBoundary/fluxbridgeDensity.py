@@ -130,7 +130,7 @@ def _checkStatus(step, guard):
     from ...utils.stepDecisions import recordingStepDecisions, StepDecision
     decisions = recordingStepDecisions()
     if decisions is None:
-        step.check()
+        step.check_status()
         return
     # A workspace can be updated several times within one integrator step.
     # Own each status snapshot: a later successful stage must not erase a

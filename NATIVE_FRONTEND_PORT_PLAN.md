@@ -12,7 +12,7 @@ none implies universal scheme, geometry, AD or distributed support.
 
 | Area | Result / remaining limitation |
 |---|---|
-| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `b111e525652e84fd12780a73189cc49f1b8bae21` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
+| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `8059583e0171f26dfa4a65f8a051e6cf866f7d90` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
 | FluxBridge wall density | Eligible static single-box density uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
 | FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH uses a combined canonical snapshot and explicitly retains only W⁵/contact geometry; qualified projection entries request no old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
 | FluxBridge shared mirror viscosity | Canonical physical Laplacian and first-order products feed all five entries, preserving common-support normalization, policies, loads and the pre-narrowing coverage guard. Projection entries bypass all old aggregates; delta-SPH removes its old viscosity profile. [Contract](docs/analytic-boundaries.md#shared-mirror-viscosity-through-fluxbridge). |
@@ -100,6 +100,14 @@ the actual hydrostatic/normal fixed-shape GPU trajectory products pass (2 cases
 per precision). Core build source hashes remain unchanged at `eea63bdb`;
 521.91 s build time is separate from simulations. Whole-step graph restrictions
 and installed-no-Warp qualification remain separate.
+
+The shared eager status path now uses public `check_status()` instead of
+requesting an unused pair count. Guards and error messages are unchanged;
+collected status/overflow snapshots are unchanged. A four-step counting window
+removes 5 successful readbacks per step for delta-SPH/DFSPH Shift and 3 for
+IISPH/DFSPH/Predictor. These are host-read counts, not native kernel counts or
+a throughput claim. CPU 114 passes / 7 skips per precision; CUDA guard/replay
+and five-entry matched/restart matrix 23 passes per precision.
 
 The tiny fixed-order GPU screen still shows cold initialization and extra warm
 delta-SPH cost (roughly 15–25% here); it is not a throughput qualification or a

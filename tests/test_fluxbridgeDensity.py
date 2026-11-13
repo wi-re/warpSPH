@@ -176,7 +176,7 @@ def test_collected_status_keeps_each_evaluation_and_rejects_before_acceptance(mo
     density(state, config, scheme)
     step = scheme.boundaryProvider._fluxbridgeDensity.step
     def forbidden():raise AssertionError('deferred evaluation read status on the host')
-    monkeypatch.setattr(step, 'check', forbidden)
+    monkeypatch.setattr(step, 'check_status', forbidden)
     support = state.supports.clone()
     with collectStepDecisions() as decisions:
         state.supports = -support
@@ -345,7 +345,7 @@ def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_d
     density(state, config, scheme)  # Prepare immutable geometry and motion eligibility.
     step = scheme.boundaryProvider._fluxbridgeDensity.step
     def forbidden(*a, **k):raise AssertionError('collected capture entered Scene or read status')
-    monkeypatch.setattr(step, 'check', forbidden)
+    monkeypatch.setattr(step, 'check_status', forbidden)
     monkeypatch.setattr(scheme.boundaryProvider, 'aggregate', forbidden)
     first = state.supports
     second = first.clone()

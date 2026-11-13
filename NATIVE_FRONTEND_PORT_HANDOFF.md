@@ -29,7 +29,7 @@ Construction uses `fluxbridge.SceneBoundary` with explicit backend and box
 policy, including mixed stacks. Exact layout/checkpoint allowlists accept only
 the old provider and `SceneBoundary.provider_type()`. Scene/Body geometry,
 representations, poses and kinematics remain maintained and scheme-independent.
-The exact boundary pin is `b111e525652e84fd12780a73189cc49f1b8bae21`, a qualified descendant
+The exact boundary pin is `8059583e0171f26dfa4a65f8a051e6cf866f7d90`, a qualified descendant
 of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`.
 
 The selected evaluation scope is native/native, 2D, a stationary nondynamic
@@ -73,6 +73,14 @@ separate. The small fixed-order GPU run still includes cold spikes, and delta-SP
 warm steps were about 15–25% slower in this screen. Other entries were much
 closer. These tiny runs do not establish a general speedup/throughput result;
 shared postprocessing/status costs need attribution before optimization.
+
+Shared eager validation now avoids reading a successful pair count. The
+public polygon `check_status()` preserves all errors; collected status/overflow
+snapshots and capture guards are unchanged. CPU 114 passes / 7 skips per
+precision and CUDA status/replay/five-entry restart 23 passes per precision.
+The audit confirms one readback removed per eager canonical evaluation (5 per
+step for delta-SPH/DFSPH Shift, 3 for the other entries in this fixture). Required
+status reads and frame tensor work remain. Receipts: `reports/fluxbridge-status/`.
 
 Next widen body/geometry scope, preserving supported admission, motion/precision
 and physical closure guards. Follow the
