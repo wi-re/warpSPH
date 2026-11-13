@@ -38,10 +38,12 @@ class NoDouble(TorchDispatchMode):
         return result
 
 
-def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,shapeControls=True):
+def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,shapeControls=True,twoBoxes=False):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=steps,maxDt=1e-4,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,params=dict(dambreakCase.params,wallRepresentation='analytic'))
+    if twoBoxes:
+        spec=spec.merged(params=dict(spec.params,obstacleActive=True,obstacleType='squareMiddle',maxExtent=.375,offsetX=-1.25,aoa=11.))
     # Sampling SDF normals need their own gradient even in an outer primal-only
     # numerical control. The live optimization inputs enter after construction.
     with torch.enable_grad():
@@ -50,6 +52,12 @@ def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,sha
         dambreakCase.initialConditions(ctx,system)
     ctx.schemeConfig.analyticWallPressure=pressure
     body=ctx.schemeConfig.boundaryProvider.rigidBodies[0]
+    if twoBoxes:
+        # Derivative controls need a differentiable pressure branch. At exactly
+        # rho=rho0, P=0 has the existing selected max(P,0) derivative, whereas
+        # central differences cross both sides. Capture the small positive bias
+        # in the common rounded inputs before the FP64 reference is constructed.
+        system.state.densities=system.state.densities*(1+system.state.densities.new_tensor(1e-5))
     if base is not None:
         assert boxes
         cfg=ctx.schemeConfig
@@ -65,11 +73,23 @@ def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,sha
             pattern=torch.sin(torch.arange(len(state.positions),dtype=controls.dtype,device=DEVICE)+.31)
             base['position_direction']=(pattern[:,None]*state.positions.new_tensor([.3,.2])).cpu()
             base['support_pattern']=pattern.cpu()
+            if twoBoxes:
+                second=cfg.boundaryProvider.rigidBodies[1]
+                base['second_body']={name:getattr(second,name).detach().cpu().clone() for name in ('centerOfMass','orientation','linearVelocity','angularVelocity')}
+                base['second_geometry']={name:getattr(second.representation.reps[0],name).detach().cpu().clone() for name in ('lo','hi')}
         for name,value in base['state'].items():setattr(state,name,value.to(controls).clone())
         for name,value in base['body'].items():setattr(body,name,value.to(controls).clone())
         for name,value in base['geometry'].items():setattr(body.representation.reps[0],name,value.to(controls).clone())
         cfg._analyticSupport=base['support'];cfg.fluid.fixedSoundSpeed=base['sound']
         cfg.gravityConfig.magnitude=base['gravity']
+        if twoBoxes:
+            second=cfg.boundaryProvider.rigidBodies[1]
+            for name,value in base['second_body'].items():setattr(second,name,value.to(controls).clone())
+            for name,value in base['second_geometry'].items():setattr(second.representation.reps[0],name,value.to(controls).clone())
+    if twoBoxes:
+        second=ctx.schemeConfig.boundaryProvider.rigidBodies[1]
+        second.centerOfMass=second.centerOfMass+controls[6:8]
+        second.orientation=second.orientation+controls[8]
     body.centerOfMass=body.centerOfMass+controls[:2]
     body.orientation=body.orientation+controls[2]
     # Exercise a continuous wall-shape control through the same production
@@ -606,7 +626,7 @@ if __name__=='__main__':
     differences=[]
     for d in (*direction.diag(),direction):
         with torch.no_grad():
-            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True))
-            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True))
+            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False))
+            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True),twoBoxes=inputs.get('twoBoxes',False))
         differences.append((plus-minus)/2e-4)
     torch.save(dict(difference=torch.stack(differences)),sys.argv[2])

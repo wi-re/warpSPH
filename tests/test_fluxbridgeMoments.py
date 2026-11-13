@@ -111,19 +111,24 @@ def test_delta_stage_selected_moments_and_physical_scaling(pressure):
 
 
 @pytest.mark.parametrize('pressure',['hydrostatic','normal'])
-def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path):
+def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path,*,two_boxes=False):
     from test_nativeAnalyticWallAD import trajectory
     original=module.wallIntegrals
     seen=[]
     def observed(*a,**k):
         out=original(*a,**k)
-        if out is not None:seen.append(1)
+        if out is not None:
+            seen.append(1)
+            if two_boxes:assert len(a[0]._fluxbridgeDensity.steps)==2 and out.out['lam'][1].abs().sum()>0
         return out
     monkeypatch.setattr(module,'wallIntegrals',observed)
     base={}
-    def execute(control):return trajectory(control,boxes=True,pressure=pressure,base=base,shapeControls=False)
+    def execute(control):return trajectory(control,boxes=True,pressure=pressure,base=base,shapeControls=False,twoBoxes=two_boxes)
     control=torch.tensor([0.,0.,.013,0.,0.,0.],device=DEVICE,dtype=DTYPE,requires_grad=True)
     direction=control.new_tensor([.03,-.02,.01,.02,.01,0.])
+    if two_boxes:
+        control=torch.cat((control.detach(),control.new_zeros(3))).requires_grad_()
+        direction=torch.cat((direction,direction.new_tensor([.02,-.01,.013])))
     value=execute(control)
     assert seen
     load=torch.cos(torch.arange(value.numel(),device=DEVICE,dtype=DTYPE)*.31)
@@ -138,7 +143,7 @@ def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path):
         # Preserve the existing normal-pressure qualification policy: direct
         # FP32 differences do not resolve this fixture's unchanged error budget.
         source=tmp_path/'fixed-shape-input.pt';target=tmp_path/'fixed-shape-output.pt'
-        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),shapeControls=False),source)
+        torch.save(dict(base=base,control=control.detach().cpu(),direction=direction.cpu(),shapeControls=False,twoBoxes=two_boxes),source)
         env=os.environ|dict(warpSPHCore_PRECISION='float64',BOUNDARIES_TEST_PRECISION='float64',
             WARPSPH_TEST_DEVICE='cpu',WARPSPHCORE_NATIVE_BUILD='cpu',WARPSPHBOUNDARIES_NATIVE_BUILD='cpu')
         if 'WARPSPH_TEST_FP64_REFERENCE_EXTENSIONS' in env:
@@ -146,10 +151,12 @@ def test_actual_fixed_shape_trajectory_products(pressure,monkeypatch,tmp_path):
         subprocess.run([sys.executable,'-I',str(Path(sys.modules[trajectory.__module__].__file__).resolve()),str(source),str(target)],env=env,check=True,timeout=600)
         reference=torch.load(target,weights_only=True,map_location=DEVICE)['difference']
     eps=1e-2 if single else 1e-4
-    for index,d in enumerate((*torch.nn.functional.pad(direction[:5].diag(),(0,1)),direction)):
+    selected=[*range(5),*range(6,len(control))]
+    for index in (*selected,-1):
+        d=direction if index==-1 else direction.diag()[index]
         with torch.autograd.forward_ad.dual_level():
             product=torch.autograd.forward_ad.unpack_dual(execute(torch.autograd.forward_ad.make_dual(control,d))).tangent
         if reference is None:
             with torch.no_grad():difference=(execute(control+eps*d)-execute(control-eps*d))/(2*eps)
-        else:difference=reference[index if index<5 else -1]
+        else:difference=reference[index]
         torch.testing.assert_close(product.double(),difference.double(),rtol=4e-3 if single else 3e-7,atol=4e-5 if single else 3e-9)

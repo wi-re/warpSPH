@@ -1,6 +1,6 @@
 """Bounded shared W/Laplacian consumers; Scene still owns the rigid frame.
 
-Only a stationary single BoxRep under the native polygon policy is selected.
+Only one or two stationary BoxRep bodies under the native polygon policy are selected.
 Component capture requires a warmed workspace and a deferred status collector. Live
 shape controls and other provider/geometry policies retain the Scene route.
 Errors on the selected route propagate without fallback.
@@ -27,101 +27,114 @@ def _token(value):
 
 def _workspace(provider, state, kernel, *, extended=False):
     # Structural/custom providers must not acquire an optional dependency just
-    # because they implement the density protocol. The exact type check below
-    # remains authoritative for the one canonical class we actually ported.
+    # because they implement the protocol. Only the exact canonical class is ported.
     if backend() != 'native' or type(provider).__module__ != 'warpSPHBoundaries.fluxbridge.warpsph':
         return None
     from warpSPHBoundaries.fluxbridge import SceneBoundary, PolygonEvaluator
     from warpSPHBoundaries.scene import BoxRep
     from warpSPHBoundaries.native.backend import is_native
     from warpSPHCore import KernelFunctions
+    bodies = provider.bodies
+    rigid = getattr(provider, 'rigidBodies', ())
     if (not is_native()
             or state.positions.ndim != 2 or state.positions.shape[1] != 2
             or state.positions.dtype not in (torch.float32, torch.float64)
             or type(provider) is not SceneBoundary.provider_type()
             or provider.backend != 'native' or provider.box_mode != 'polygon'
-            or len(provider.bodies) != 1 or len(provider.bodies[0].reps) != 1):
+            or not 1 <= len(bodies) <= 2 or len(rigid) != len(bodies)):
         return None
-    body = provider.bodies[0]
-    rep = body.reps[0]
-    bodies = getattr(provider, 'rigidBodies', ())
-    if (type(rep) is not BoxRep or body.periodic is not None
-            or len(bodies) != 1 or bodies[0].representation is not body
-            or getattr(bodies[0], 'dynamic', True)
-            or _live(rep.lo) or _live(rep.hi)):
-        return None
+    # Preserve Scene/body/load order. A mixed or partially eligible stack keeps
+    # its complete existing route; never reorder bodies or split a provider.
+    for body, rb in zip(bodies, rigid):
+        if (len(body.reps) != 1 or type(body.reps[0]) is not BoxRep
+                or body.periodic is not None or rb.representation is not body
+                or getattr(rb, 'dynamic', True)
+                or _live(body.reps[0].lo) or _live(body.reps[0].hi)):
+            return None
     families = {KernelFunctions.Wendland2: 'w2', KernelFunctions.Wendland4: 'w4'}
     if kernel not in families:
-        return None  # Preserve the provider's own unsupported-kernel guard.
-    rb = bodies[0]
-    # The evaluator holds body-local geometry. Pose remains live in Scene's
-    # transform, so replacing a static pose tensor must not recompile geometry.
-    sources = (rep.lo, rep.hi)
-    motion = (rb.linearVelocity, rb.angularVelocity)
+        return None
+    sources = tuple(v for b in bodies for v in (b.reps[0].lo, b.reps[0].hi))
+    motion = tuple(v for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity))
     motion_key = tuple(_token(v) for v in motion)
     dtype = provider.compute_dtype(state)
-    key = (id(body), id(rep), rep.solid, kernel, dtype, state.positions.device,
-           len(state.positions), tuple(_token(v) for v in sources))
+    common = (kernel, dtype, state.positions.device, len(state.positions))
+    geometry = tuple((id(b), id(b.reps[0]), b.reps[0].solid,
+                      _token(b.reps[0].lo), _token(b.reps[0].hi)) for b in bodies)
+    key = (common, geometry)
     cache = getattr(provider, '_fluxbridgeDensity', None)
-    compatible = (cache is None or not extended or not getattr(cache, 'stationary', False)
-                  or (cache.step.evaluator.bundle == 'wcsph_extended'
-                      and cache.step.evaluator.cover_mode == 'gradient'))
-    if compatible and cache is not None and cache.key == key and cache.motion_key == motion_key:
-        return cache.step if cache.stationary else None
+    def compatible(step):
+        return not extended or (step.evaluator.bundle == 'wcsph_extended'
+                               and step.evaluator.cover_mode == 'gradient')
+    if (cache is not None and cache.key == key and cache.motion_key == motion_key
+            and (not cache.stationary or all(compatible(step) for step in cache.steps))):
+        return cache.steps if cache.stationary else None
     if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
-        # Eligibility can require host reads and geometry preparation. Capture
-        # only an already qualified cache hit; never compile or read motion here.
+        # Eligibility/preparation can read the host: only warmed cache hits capture.
         return None
+    previous = cache
     if cache is None or cache.key != key:
-        cache = SimpleNamespace(key=key, sources=sources, step=None)
-    # Motion selects eligibility, not local geometry. Static integration can
-    # replace zero-valued rate tensors every step; recheck them without rebuilding
-    # the unchanged polygon. Retain keyed inputs for both positive/negative hits.
-    if (_live(rb.linearVelocity) or _live(rb.angularVelocity)
-            or bool((rb.linearVelocity != 0).any()) or bool(rb.angularVelocity != 0)):
-        cache.motion_key, cache.motion = motion_key, motion
-        cache.stationary = False
+        cache = SimpleNamespace(key=key, sources=sources, steps=(), step=None)
+    # Motion eligibility is separate from local geometry ownership. Replacing
+    # static zero-rate tensors does not rebuild the unchanged workspaces.
+    if any(_live(v) or bool((torch.as_tensor(v) != 0).any()) for v in motion):
+        cache.motion_key, cache.motion, cache.stationary = motion_key, motion, False
         provider._fluxbridgeDensity = cache
         return None
-    if cache.step is None or (extended and (cache.step.evaluator.bundle != 'wcsph_extended'
-                                                or cache.step.evaluator.cover_mode != 'gradient')):
+    reusable = {}
+    if previous is not None and previous.key[0] == common:
+        reusable = dict(zip(previous.key[1], previous.steps))
+    candidates = []
+    for body, geom in zip(bodies, geometry):
+        step = reusable.get(geom)
+        if step is not None and compatible(step):
+            candidates.append(step)
+            continue
+        rep = body.reps[0]
         evaluator = PolygonEvaluator.box(rep.lo.detach().cpu().numpy(), rep.hi.detach().cpu().numpy(),
             solid=rep.solid, backend='native', device=str(state.positions.device),
-            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'), bundle='wcsph_extended' if extended else 'wcsph', laplacian_activity=True,
+            kernel=families[kernel], precision=str(dtype).removeprefix('torch.'),
+            bundle='wcsph_extended' if extended else 'wcsph', laplacian_activity=True,
             cover_mode='gradient' if extended else 'area')
-        # Every rectangle has four segments: 4N is an exact capacity bound.
-        # No growth or retry inside an evaluation.
-        cache.step = evaluator.simulation(len(state.positions), 4 * len(state.positions))
-    cache.motion_key, cache.motion = motion_key, motion
-    cache.stationary = True
+        candidates.append(evaluator)
+    n = len(state.positions)
+    # Four edges per rectangle is an exact bound. Preflight all body workspaces
+    # together before allocating any new one, including already-warmed products.
+    required = sum(v.array_bytes if hasattr(v, 'query_count') else v.simulation_bytes(n, 4*n)
+                   for v in candidates)
+    if required > MAX_BYTES:
+        raise ValueError('FluxBridge wall stack exceeds workspace/snapshot budget')
+    steps = tuple(v if hasattr(v, 'query_count') else v.simulation(n, 4*n) for v in candidates)
+    cache.steps, cache.step = steps, steps[0]  # first workspace retained for compatibility/debugging
+    cache.motion_key, cache.motion, cache.stationary = motion_key, motion, True
     provider._fluxbridgeDensity = cache
-    return cache.step
+    return steps
 
 
 def _captureGuard(provider):
-    """Freeze structural ownership, while allowing in-place query/support/pose updates."""
-    body, = provider.bodies
-    rep, = body.reps
-    rb, = provider.rigidBodies
-    sources = (rep.lo, rep.hi)
+    """Freeze every body's ownership, allowing in-place query/support/pose updates."""
+    bodies, rigid = tuple(provider.bodies), tuple(provider.rigidBodies)
+    reps = tuple(b.reps[0] for b in bodies)
+    sources = tuple(v for rep in reps for v in (rep.lo, rep.hi))
     geometry = tuple(_token(v) for v in sources)
-    motion = (rb.linearVelocity, rb.angularVelocity)
+    motion = tuple(v for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity))
     motion_key = tuple(_token(v) for v in motion)
-    pose = (rb.centerOfMass, rb.orientation)
-    solid = rep.solid
+    poses = tuple((rb.centerOfMass, rb.orientation) for rb in rigid)
+    solids = tuple(rep.solid for rep in reps)
     def check():
-        if (provider.backend != 'native' or provider.box_mode != 'polygon'
-                or len(provider.bodies) != 1 or provider.bodies[0] is not body
-                or len(body.reps) != 1 or body.reps[0] is not rep
-                or body.periodic is not None or rep.solid != solid
-                or len(provider.rigidBodies) != 1 or provider.rigidBodies[0] is not rb
-                or rb.representation is not body or getattr(rb, 'dynamic', True)
-                or tuple(_token(v) for v in (rep.lo, rep.hi)) != geometry
-                or tuple(_token(v) for v in (rb.linearVelocity, rb.angularVelocity)) != motion_key
-                or rb.centerOfMass is not pose[0] or rb.orientation is not pose[1]):
+        changed = (provider.backend != 'native' or provider.box_mode != 'polygon'
+                   or len(provider.bodies) != len(bodies) or len(provider.rigidBodies) != len(rigid))
+        if not changed:
+            changed = any(b is not old or rb is not oldrb or len(b.reps) != 1
+                          or b.reps[0] is not rep or b.periodic is not None
+                          or rep.solid != solid or rb.representation is not b
+                          or getattr(rb, 'dynamic', True)
+                          or rb.centerOfMass is not pose[0] or rb.orientation is not pose[1]
+                          for b, old, rb, oldrb, rep, solid, pose in
+                          zip(provider.bodies, bodies, provider.rigidBodies, rigid, reps, solids, poses))
+        if (changed or tuple(_token(v) for rep in reps for v in (rep.lo, rep.hi)) != geometry
+                or tuple(_token(v) for rb in rigid for v in (rb.linearVelocity, rb.angularVelocity)) != motion_key):
             raise RuntimeError('FluxBridge density capture scope changed; recreate the graph')
-        # Retain every tokenized source to prevent Python id reuse after a
-        # replacement. Pose values can change in place; their storage is fixed.
         return sources, motion
     return check
 
@@ -154,9 +167,7 @@ class _Density(torch.autograd.Function):
     @staticmethod
     def forward(ctx, step, positions, supports, controls, differentiating):
         sources, guard, allowed = controls
-        extra = len(supports) * (5 * supports.element_size() + 2) + 16
-        if differentiating and not hasattr(step, '_density_vjp_buffers'):
-            extra += len(supports) * 3 * supports.element_size()
+        extra = _extraBytes(step, len(supports), supports.element_size(), differentiating, 'density')
         if step.array_bytes + extra > MAX_BYTES:
             raise ValueError('FluxBridge wall density exceeds workspace/snapshot budget')
         step.update(positions.detach(), supports.detach())
@@ -198,9 +209,7 @@ class _Moments(torch.autograd.Function):
     @staticmethod
     def forward(ctx, step, positions, supports, controls, differentiating):
         sources, guard, allowed = controls
-        extra = len(supports) * ((24 if differentiating else 6) * supports.element_size() + 2) + 16
-        if differentiating and not hasattr(step, '_moment_buffers'):
-            extra += (18 * step.pair_capacity + 48 * len(supports)) * supports.element_size()
+        extra = _extraBytes(step, len(supports), supports.element_size(), differentiating, 'moments')
         if step.array_bytes + extra > MAX_BYTES:
             raise ValueError('FluxBridge wall moments exceed workspace/snapshot budget')
         step.update(positions.detach(), supports.detach())
@@ -237,9 +246,7 @@ class _Laplacian(torch.autograd.Function):
     def forward(ctx, step, positions, supports, controls, differentiating):
         sources, guard, allowed = controls
         n = len(supports)
-        extra = n * (4 if differentiating else 1) * supports.element_size() + 10*n + 16
-        if differentiating and not hasattr(step, '_laplacian_buffers'):
-            extra += (3*step.pair_capacity + 13*n) * supports.element_size()
+        extra = _extraBytes(step, n, supports.element_size(), differentiating, 'laplacian')
         if step.array_bytes + extra > MAX_BYTES:
             raise ValueError('FluxBridge wall Laplacian exceeds workspace/snapshot budget')
         step.update(positions.detach(), supports.detach())
@@ -277,10 +284,7 @@ class _WallChannels(torch.autograd.Function):
     def forward(ctx, step, positions, supports, controls, differentiating):
         sources, guard, allowed = controls
         n = len(supports)
-        extra = n*(44 if differentiating else 11)*supports.element_size() + 10*n + 16
-        if differentiating:
-            for attr, pairs, queries in (('_moment_buffers',18,48),('_laplacian_buffers',3,13),('_extra_buffers',12,34)):
-                if not hasattr(step,attr):extra += (pairs*step.pair_capacity+queries*n)*supports.element_size()
+        extra = _extraBytes(step, n, supports.element_size(), differentiating, 'wall')
         if step.array_bytes + extra > MAX_BYTES:
             raise ValueError('FluxBridge wall channels exceed workspace/snapshot budget')
         step.update(positions.detach(), supports.detach())
@@ -326,42 +330,81 @@ def _selectedWorkspace(provider, state, kernel, support, *, extended=False):
     return _workspace(provider, state, kernel, extended=extended)
 
 
-def _inputs(provider, state, step):
-    dtype = step.evaluator.dtype
+def _inputs(provider, state, steps):
+    dtype = steps[0].evaluator.dtype
     kin = provider.scene.kinematics(state.positions.to(dtype), dtype=dtype)
-    local = kin.local[0].contiguous()
     supports = state.supports.to(dtype).contiguous()
-    rep = provider.bodies[0].reps[0]
     from ...utils.stepDecisions import recordingStepDecisions
     guard = _captureGuard(provider) if recordingStepDecisions() is not None else None
-    # Scene's BoundaryToFluid request excludes boundary/ghost query rows.
-    # Snapshot this discrete mask; do not alter the standalone geometry API.
-    kinds = getattr(state,'kinds',None)
-    allowed = None if kinds is None else kinds.to(device=local.device)==0
-    return kin, local, supports, ((rep.lo, rep.hi), guard, allowed)
+    kinds = getattr(state, 'kinds', None)
+    allowed = None if kinds is None else kinds.to(device=state.positions.device) == 0
+    controls = tuple(((b.reps[0].lo, b.reps[0].hi), guard, allowed) for b in provider.bodies)
+    return kin, supports, controls
+
+
+def _evaluate(provider, state, steps, kind):
+    kin, supports, controls = _inputs(provider, state, steps)
+    local = tuple(kin.local[i].contiguous() for i in range(len(steps)))
+    differentiating = tuple(_live(x) or _live(supports) for x in local)
+    if len(steps) > 1:
+        # Enforce one combined active workspace/product/snapshot budget before
+        # updating any body. Per-body autograd functions keep their own guards.
+        n, scalar = len(supports), supports.element_size()
+        required = sum(step.array_bytes + _extraBytes(step, n, scalar, diff, kind)
+                       for step, diff in zip(steps, differentiating))
+        channels = {'density': 1, 'moments': 7, 'laplacian': 1, 'wall': 12}[kind]
+        required += len(steps)*n*(channels*scalar + (8 if kind in ('laplacian','wall') else 0))
+        if kind == 'density':required += n*scalar  # owned body sum
+        if required > MAX_BYTES:
+            raise ValueError('FluxBridge wall stack exceeds workspace/snapshot budget')
+    operation = {'density': _Density, 'moments': _Moments, 'laplacian': _Laplacian, 'wall': _WallChannels}[kind]
+    values = tuple(operation.apply(step, x, supports, control, diff)
+                   for step, x, control, diff in zip(steps, local, controls, differentiating))
+    return kin, supports, values
+
+
+def _extraBytes(step, n, scalar, differentiating, kind):
+    if kind == 'density':
+        extra = n*(5*scalar+2)+16
+        if differentiating and not hasattr(step, '_density_vjp_buffers'):extra += 3*n*scalar
+    elif kind == 'moments':
+        extra = n*((24 if differentiating else 6)*scalar+2)+16
+        if differentiating and not hasattr(step, '_moment_buffers'):extra += (18*step.pair_capacity+48*n)*scalar
+    elif kind == 'laplacian':
+        extra = n*(4 if differentiating else 1)*scalar+10*n+16
+        if differentiating and not hasattr(step, '_laplacian_buffers'):extra += (3*step.pair_capacity+13*n)*scalar
+    else:
+        extra = n*(44 if differentiating else 11)*scalar+10*n+16
+        if differentiating:
+            for attr, pairs, queries in (('_moment_buffers',18,48),('_laplacian_buffers',3,13),('_extra_buffers',12,34)):
+                if not hasattr(step, attr):extra += (pairs*step.pair_capacity+queries*n)*scalar
+    return extra
 
 
 def densityIntegral(provider, state, kernel, support):
-    """Owned W integral in the qualified box scope; otherwise retain Scene."""
-    step = _selectedWorkspace(provider, state, kernel, support)
-    if step is None:
-        return None
-    _, local, supports, controls = _inputs(provider, state, step)
-    return _Density.apply(step, local, supports, controls, _live(local) or _live(supports))
+    """Owned sum of W integrals in the qualified box scope; otherwise retain Scene."""
+    steps = _selectedWorkspace(provider, state, kernel, support)
+    if steps is None:return None
+    _, _, values = _evaluate(provider, state, steps, 'density')
+    return values[0] if len(values) == 1 else torch.stack(values).sum(0)
+
+
+def _joinOutputs(outputs):
+    if len(outputs) == 1:return outputs[0]
+    return {key: torch.cat([out[key] for out in outputs], dim=0) for key in outputs[0]}
 
 
 def momentIntegrals(provider, state, kernel, support):
     """Owned unscaled per-body W moments, with live Scene frame transforms."""
-    step = _selectedWorkspace(provider, state, kernel, support)
-    if step is None:
-        return None
-    kin, local, supports, controls = _inputs(provider, state, step)
-    values = _Moments.apply(step, local, supports, controls, _live(local) or _live(supports))
-    return SimpleNamespace(out=_worldMoments(provider,values), adj=SimpleNamespace(_kinematics=kin))
+    steps = _selectedWorkspace(provider, state, kernel, support)
+    if steps is None:return None
+    kin, _, values = _evaluate(provider, state, steps, 'moments')
+    out = _joinOutputs([_worldMoments(provider, value, i) for i, value in enumerate(values)])
+    return SimpleNamespace(out=out, adj=SimpleNamespace(_kinematics=kin))
 
 
-def _worldMoments(provider, values):
-    rotation = provider.bodies[0].pose.R.to(values)
+def _worldMoments(provider, values, body_index=0):
+    rotation = provider.bodies[body_index].pose.R.to(values)
     c, s = rotation[0, 0], rotation[1, 0]
     gx, gy = values[1:3]
     gradient = torch.stack((c * gx - s * gy, s * gx + c * gy), dim=-1)
@@ -375,48 +418,39 @@ def _worldMoments(provider, values):
 
 
 def laplacianIntegral(provider, state, kernel, support):
-    """Owned physical Laplacian and raw coverage activity; otherwise retain Scene.
-
-    The library integral contains each query h^-2. Preserve the existing
-    mirror closure's common-support normalization explicitly, including live
-    per-query supports. Activity is guard metadata only, never a coefficient.
-    """
-    step = _selectedWorkspace(provider, state, kernel, support)
-    if step is None:
-        return None
-    kin, local, supports, controls = _inputs(provider, state, step)
-    value, activity = _Laplacian.apply(step, local, supports, controls, _live(local) or _live(supports))
+    """Owned physical Laplacian and raw activity with existing common-H scaling."""
+    steps = _selectedWorkspace(provider, state, kernel, support)
+    if steps is None:return None
+    kin, supports, values = _evaluate(provider, state, steps, 'laplacian')
     common_support = support.to(supports) if isinstance(support, torch.Tensor) else support
-    value = value * (supports / common_support).square()
-    return SimpleNamespace(out={'lap': value[None]}, _fluxbridgePhysicalLap=True,
-                           _fluxbridgeLaplacianActivity=activity[None],
-                           adj=SimpleNamespace(_kinematics=kin))
-
+    ratio = (supports/common_support).square()
+    out = _joinOutputs([{'lap': (value*ratio)[None], 'activity': activity[None]} for value, activity in values])
+    return SimpleNamespace(out={'lap': out['lap']}, _fluxbridgePhysicalLap=True,
+                           _fluxbridgeLaplacianActivity=out['activity'], adj=SimpleNamespace(_kinematics=kin))
 
 
 def wallIntegrals(provider, state, kernel, support):
-    """One owned W/Laplacian/first-moment/cover snapshot for the wall stage.
-
-    Projection-only requests keep the smaller wcsph workspace. An extended
-    workspace can also satisfy later smaller requests without a downgrade.
-    """
-    step = _selectedWorkspace(provider,state,kernel,support,extended=True)
-    if step is None:
-        return None
-    kin, local, supports, controls = _inputs(provider,state,step)
-    values, activity = _WallChannels.apply(step,local,supports,controls,_live(local) or _live(supports))
-    out = _worldMoments(provider,values)
-    rotation = provider.bodies[0].pose.R.to(values)
-    c, s = rotation[0,0], rotation[1,0]
-    def rotate(a,b):return torch.stack((c*a-s*b,s*a+c*b),dim=-1)[None]
-    out['m1'] = rotate(*values[7:9])
-    # Explicit normalized-cone mode avoids an h^2 area intermediate followed
-    # by h^-3 rescaling. The detector retains its existing common-H factor.
-    out['cover'] = rotate(*values[9:11])
-    common_support = support.to(supports) if isinstance(support,torch.Tensor) else support
-    out['lap'] = (values[6]*(supports/common_support).square())[None]
-    return SimpleNamespace(out=out,adj=SimpleNamespace(_kinematics=kin),
-        _fluxbridgeW=True,_fluxbridgePhysicalLap=True,_fluxbridgeLaplacianActivity=activity[None])
+    """One owned per-body W/Laplacian/first-moment/cover wall-stage snapshot."""
+    steps = _selectedWorkspace(provider, state, kernel, support, extended=True)
+    if steps is None:return None
+    kin, supports, values = _evaluate(provider, state, steps, 'wall')
+    common_support = support.to(supports) if isinstance(support, torch.Tensor) else support
+    ratio = (supports/common_support).square()
+    outputs = []
+    for i, (value, activity) in enumerate(values):
+        out = _worldMoments(provider, value, i)
+        rotation = provider.bodies[i].pose.R.to(value)
+        c, s = rotation[0, 0], rotation[1, 0]
+        def rotate(a,b):return torch.stack((c*a-s*b,s*a+c*b),dim=-1)[None]
+        out['m1'] = rotate(*value[7:9])
+        out['cover'] = rotate(*value[9:11])  # direct normalized-cone units
+        out['lap'] = (value[6]*ratio)[None]
+        out['activity'] = activity[None]
+        outputs.append(out)
+    out = _joinOutputs(outputs)
+    activity = out.pop('activity')
+    return SimpleNamespace(out=out, adj=SimpleNamespace(_kinematics=kin), _fluxbridgeW=True,
+                           _fluxbridgePhysicalLap=True, _fluxbridgeLaplacianActivity=activity)
 
 
 def combineProfiles(integrals, profiles):

@@ -383,13 +383,15 @@ def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_d
 
 @pytest.mark.parametrize('scheme_name', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
 @pytest.mark.parametrize('shifting', [None, False])
-def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting):
+def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting, *, two_boxes=False):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
     opts = dict(scheme=scheme_name, device=DEVICE, nx=8, dt=1e-4, maxDt=1e-4, adaptiveDt=False,
         neighborBackend='native', execution='eager', cudaGraph=False, particleOrder='morton',
         plot=False, video=False, quiet=True, progress=True, show=False, pipelineOutputs=False,
         store=True, storeMode='states', storeInterval=1, params=dict(wallRepresentation='analytic',shifting=shifting))
+    if two_boxes:
+        opts['params'].update(obstacleActive=True,obstacleType='squareMiddle',maxExtent=.375,offsetX=-1.25,aoa=11.)
     original = module.densityIntegral
     original_moments = module.momentIntegrals
     original_laplacian = module.laplacianIntegral
@@ -462,9 +464,17 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
     workspace = getattr(provider, '_fluxbridgeDensity', None)
+    assert len(workspace.steps)==(2 if two_boxes else 1)
+    if two_boxes:
+        from warpSPH.boundary import bindBodies
+        bindBodies(provider,provider.rigidBodies,dtype=provider.compute_dtype(full.state.state))
+        active=original_moments(provider,full.state.state,full.ctx.config.kernel,.55)
+        assert active.out['lam'][1].abs().sum()>0, 'second body must affect the numerical control'
     _, copied = config_view(full.ctx.config, full.ctx.schemeConfig, full.state.state)
     assert not hasattr(copied.boundaryProvider, '_fluxbridgeDensity')
     assert getattr(provider, '_fluxbridgeDensity', None) is workspace
+    assert len(copied.boundaryProvider.bodies)==len(provider.bodies)
+    assert all(b is rb.representation for b,rb in zip(copied.boundaryProvider.bodies,copied.rigidBodies))
     checkpoint = Path(full.exportPath)/'trajectory/state_0001.h5'
     resumed = run(dambreakCase, **opts, nSteps=2, resumeFrom=str(checkpoint), resumeStepOffset=2,
                   exportRoot=str(tmp_path/'resumed'))
@@ -480,3 +490,22 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
         for name in ('positions', 'velocities', 'densities', 'pressures'):
             torch.testing.assert_close(getattr(full.state.state, name), getattr(other.state.state, name),
                 rtol=0 if other is resumed else TOL, atol=0 if other is resumed else TOL)
+
+    # Complete restart owns particle fields, integrator/solver histories and
+    # every body's state, beyond the primary numerical A/B field comparison.
+    def identical(a,b):
+        if isinstance(a,torch.Tensor):torch.testing.assert_close(a,b,rtol=0,atol=0,equal_nan=True)
+        elif hasattr(a,'__dataclass_fields__'):
+            for name in a.__dataclass_fields__:identical(getattr(a,name),getattr(b,name))
+        elif isinstance(a,dict):
+            assert a.keys()==b.keys()
+            for name in a:identical(a[name],b[name])
+        else:assert a==b
+    for name,value in vars(full.state.state).items():
+        if isinstance(value,torch.Tensor):identical(value,getattr(resumed.state.state,name))
+    from warpSPH.evaluation.nativeLayout import HISTORY_ROWS
+    for name in (*HISTORY_ROWS,'dtPrev','deltaStages'):
+        if hasattr(full.state,name):identical(getattr(full.state,name),getattr(resumed.state,name))
+    for a,b in zip(provider.rigidBodies,resumed.ctx.schemeConfig.boundaryProvider.rigidBodies):
+        for name in ('centerOfMass','orientation','linearVelocity','angularVelocity','load'):
+            identical(getattr(a,name,None),getattr(b,name,None))

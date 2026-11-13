@@ -41,8 +41,8 @@ Higher-order AD and whole analytic-step CUDA graph capture are not implied.
 ## Lean wall density through FluxBridge
 
 `computeWallDensity` evaluates the solid W integral with the canonical native
-`fluxbridge.PolygonEvaluator.box(..., bundle='wcsph', laplacian_activity=True)` for a stationary single
-`BoxRep`, with no periodic geometry, explicit host support and the native polygon
+`fluxbridge.PolygonEvaluator.box(..., bundle='wcsph', laplacian_activity=True)` for one or two stationary
+`BoxRep` bodies, with no periodic geometry, explicit host support and the native polygon
 provider policy. It supports Wendland C2/C4 in the provider's existing qualified
 FP32/FP64 compute precision. The body-local evaluator uses four segments and an
 exact `4 * particle_count` pair-capacity bound. Scene continues to supply live
@@ -99,7 +99,7 @@ rejection, until integrated rigid-state rebinding is qualified.
 
 ## Shared W moments through FluxBridge
 
-The same bounded native single-box scope now evaluates all six W channels:
+The same bounded native scope of one or two boxes now evaluates all six W channels:
 `lam`, world-frame `G`, and symmetric world-frame `Cov`. Projection geometry in
 IISPH and all DFSPH entries consumes this canonical snapshot. Delta-SPH uses it
 for wall completeness, continuity, pressure/gradient moments and hydrostatic or
@@ -193,6 +193,48 @@ empty contraction. This removes optional initialization from consumers that do
 not need it; the W⁵ stable plan remains required where requested. The ordinary
 closures and timestep/admission guards are unchanged.
 
+## One or two stationary box bodies
+
+The shared canonical adapters qualify exactly one or two native 2D polygon-box
+bodies, each with one exact BoxRep, fixed local shape, no periodic geometry and
+nondynamic zero-rate motion. All bodies must qualify together and the rigid-body
+representations must match Scene order exactly. Mixed stacks, additional bodies,
+moving/dynamic bodies and live shapes retain the existing Scene route. This
+qualification applies to shared contracts across all five supported entries;
+it does not enable another scheme or change a closure.
+
+Each body owns an exact 4N-capacity local workspace. Scene still computes local
+queries and rigid kinematics; canonical outputs are transformed in that body's
+frame and concatenated in Scene order. Density sums those body contributions.
+Pressure, viscosity, contact and reaction loads preserve their per-body meaning.
+The single-body path avoids an additional concatenation/reduction.
+
+Geometry/version, count, kernel, device and precision keys select local storage;
+a shape change replaces only that body's workspace. Motion eligibility is
+separate from local geometry ownership. Config/layout copies and restart clear
+the stack cache. A stack preflight checks the combined base allocations through
+public metadata-only `simulation_bytes`, then checks all active workspaces,
+missing derivative companions and owned/combined snapshots before any update.
+The existing per-body resource and version guards remain in force.
+
+Collected/captured evaluations own one status/overflow snapshot per body per
+query. Every guard freezes the complete stack and checks both bodies' geometry,
+order, motion and pose storage. A later successful update cannot erase an earlier
+body failure. Fixed-input component replay allows in-place poses/queries/supports;
+whole-integrator capture retains Scene and its existing restrictions.
+
+CPU/CUDA matched four-step controls and complete restart span all five entries,
+default and disabled shifting, and a second box that contributes to the fluid.
+Local independent products cover both poses, query/support, pressure/viscous loads
+and contact. Actual two-body hydrostatic/normal trajectory products use the same
+first-order scope and FP32/matched-FP64 budgets as the one-body controls. The two-body derivative fixture uses a small positive initial pressure, captured
+in identical rounded inputs, to avoid the max(P,0) kink at exactly zero pressure.
+AD at that tie retains its existing selected-branch derivative; a centred finite
+difference crosses branches. The failed zero-pressure screens remain in the
+receipts. No production clamp, guard or tolerance changed. These
+short controls do not qualify long-horizon inverse design or a new performance
+claim. Required W⁵/contact preparation and its retirement ledger remain below.
+
 ## Migration matrix and dependency retirement
 
 Port evaluation contracts across their consumers, then advance the shared
@@ -234,11 +276,13 @@ successful pair-count readback. Error checks and overflow diagnostics remain;
 recorded/captured components still own status plus overflow-count snapshots
 for their accepted-step checkpoint. This is bookkeeping only.
 
-The current boundary pin is `8059583e0171f26dfa4a65f8a051e6cf866f7d90`,
+The current boundary pin is `aaf5fb1b83aed247109216951118c1f692356a3e`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
 baseline. Compact W/Laplacian/first-moment/cover products and selective retained
 profile requests are consumed in the scope above. Unused tensile preparation is
-now omitted explicitly. Next extend the bounded body/geometry scope. The stable W⁵ tensile path remains
+now omitted explicitly. One or two static boxes are qualified. Extend the static body/geometry scope
+across all five entries before scheme-specific motion. Projection schemes retain
+their explicit static-only admission; moving those schemes needs a closure change. The stable W⁵ tensile path remains
 required until a matching canonical profile/product contract is qualified;
 ordinary W Hessians do not replace it. Isolate numerical capability additions
 in the boundary library, keep closures in warpSPH, and select exact qualified pins.

@@ -29,11 +29,11 @@ Construction uses `fluxbridge.SceneBoundary` with explicit backend and box
 policy, including mixed stacks. Exact layout/checkpoint allowlists accept only
 the old provider and `SceneBoundary.provider_type()`. Scene/Body geometry,
 representations, poses and kinematics remain maintained and scheme-independent.
-The exact boundary pin is `8059583e0171f26dfa4a65f8a051e6cf866f7d90`, a qualified descendant
+The exact boundary pin is `aaf5fb1b83aed247109216951118c1f692356a3e`, a qualified descendant
 of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`.
 
-The selected evaluation scope is native/native, 2D, a stationary nondynamic
-single polygon box, no periodic geometry or live shape controls, with explicit
+The selected evaluation scope is native/native, 2D, one or two stationary nondynamic
+polygon-box bodies, no periodic geometry or live shape controls, with explicit
 support and C2/C4 in the existing compute precision. Other scopes retain Scene.
 
 | Contract | Current port / retained work |
@@ -58,7 +58,7 @@ retain it. Empty bridge requests prepare geometry only. Cached supersets can
 serve smaller requests; a missing profile rebuilds the wall snapshot. This
 changes preparation only, not physical closures.
 
-Final CPU suite: 110 passes / 7 CUDA skips per precision. CUDA components: 83
+Prior single-box/selective-preparation baseline: CPU 110 passes / 7 CUDA skips per precision. CUDA components: 83
 passes per precision. Full eager GPU matched/control/restart: all five entries
 with default and disabled shifting (10 cases per precision). Actual fixed-shape
 hydrostatic/normal GPU trajectory products: 2 cases per precision. The matched
@@ -72,7 +72,7 @@ Whole integrator graph restrictions and installed-no-Warp qualification remain
 separate. The small fixed-order GPU run still includes cold spikes, and delta-SPH
 warm steps were about 15–25% slower in this screen. Other entries were much
 closer. These tiny runs do not establish a general speedup/throughput result;
-shared postprocessing/status costs need attribution before optimization.
+the audit below attributes redundant status reads and remaining frame tensor work.
 
 Shared eager validation now avoids reading a successful pair count. The
 public polygon `check_status()` preserves all errors; collected status/overflow
@@ -82,14 +82,40 @@ The audit confirms one readback removed per eager canonical evaluation (5 per
 step for delta-SPH/DFSPH Shift, 3 for the other entries in this fixture). Required
 status reads and frame tensor work remain. Receipts: `reports/fluxbridge-status/`.
 
-Next widen body/geometry scope, preserving supported admission, motion/precision
-and physical closure guards. Follow the
-[scheme matrix/dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
-W⁵'s matching modern numerical capability, moving/rotating XSPH, Morris and
-broader geometry remain separate work. No new integral algorithm or porous
-coupling is claimed. Current receipts: `reports/fluxbridge-profile-selection/`,
-including build/source provenance and full GPU timings; earlier receipts remain
-under the construction/density/shared-contract/W/viscosity/extras report folders.
+The shared route now qualifies one or two stationary polygon-box bodies, in
+Scene order. Each has independent local geometry/workspace storage and owned
+snapshots. One shape change rebuilds just that workspace; a combined budget
+preflight uses pure library size metadata before allocation and accounts for
+lazy products/snapshots before updating any body. Mixed/partially eligible
+stacks, >2 bodies, motion/dynamics, periodic geometry and live shape retain Scene.
+Component decisions freeze the entire stack and own per-body failure snapshots.
+
+The contributing-obstacle matrix covers all five entries/default+disabled
+shifting on CPU/CUDA with complete history/body restart (22 strengthened
+checks per precision, including active per-body contact/load controls). CUDA
+shared components/matrix: 120 checks per precision; library products/metadata:
+82 checks. Final CPU product/status controls: 7 checks per precision; actual
+CUDA trajectories: 2 positive-pressure two-body cases per precision, with the
+FP64 run also retaining single-body and local-normal controls (6 checks). Local products cover
+both poses, query/support, pressure/viscous reaction loads and contact; actual
+hydrostatic/normal trajectories include separate directions for both poses.
+Existing first-order and matched-FP64 policies/budgets remain. Two-body
+trajectory fixtures capture a small positive pressure bias in common rounded
+inputs: the original zero-pressure screen crosses max(P,0) branches. Its
+3.29e-9 FP64 centred-difference miss is reproduced on Scene, attributed to that
+clamp tie and retained. Production formulas, tie derivatives and tolerances
+are unchanged. Required W⁵ and
+contact geometry are retained, as are whole-step graph restrictions and the
+installed-consumer qualification gap. No new integral algorithm, porous coupling
+or throughput improvement is claimed. Current receipts:
+`reports/fluxbridge-body-stack/`; earlier report folders remain intact.
+
+Next extend static body-count/geometry coverage across all five entries. The
+four projection entries explicitly reject moving/dynamic bodies; keep those
+admission guards. Prescribed motion can migrate where already admitted, with
+projection motion/physical closures a separate extension. Keep
+precision, graph and physical closure guards and the
+[dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
 
 Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)
