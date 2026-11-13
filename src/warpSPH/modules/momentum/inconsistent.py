@@ -39,7 +39,7 @@ def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: A
             consistentDivergence = False
         )
         from ..analyticBoundary import resolveWall
-        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall)
+        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=())
         if wall is not None:
             from ..analyticBoundary import wallContinuity
             drhodt = drhodt + wallContinuity(wall, currentState.densities, currentState.velocities)

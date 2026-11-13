@@ -108,7 +108,7 @@ def detectFreeSurface(
             return (fsm, fsm, None, None) if not returnNormals else (fsm, fsm, normals, None, None)
 
         from ..analyticBoundary import resolveWall
-        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall)
+        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=())
         if wall is not None:
             # analytic walls: the wall continuum is added to the detector's partial sums before the decisions (modules/analyticBoundary/detector.py)
             from ..analyticBoundary.detector import detectFreeSurfaceAnalytic

@@ -51,7 +51,7 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             renormalizationState = renormalizationState,
         )
         from ..analyticBoundary import resolveWall
-        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall)
+        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=())
         if wall is not None:
             from ..analyticBoundary import wallPressureAcceleration
             sw = antuonoSwitch(currentState.pressures, currentState.surfaceIndicators)

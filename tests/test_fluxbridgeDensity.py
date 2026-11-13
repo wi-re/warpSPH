@@ -382,13 +382,14 @@ def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_d
 
 
 @pytest.mark.parametrize('scheme_name', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
-def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch):
+@pytest.mark.parametrize('shifting', [None, False])
+def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch, shifting):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
     opts = dict(scheme=scheme_name, device=DEVICE, nx=8, dt=1e-4, maxDt=1e-4, adaptiveDt=False,
         neighborBackend='native', execution='eager', cudaGraph=False, particleOrder='morton',
         plot=False, video=False, quiet=True, progress=True, show=False, pipelineOutputs=False,
-        store=True, storeMode='states', storeInterval=1, params=dict(wallRepresentation='analytic'))
+        store=True, storeMode='states', storeInterval=1, params=dict(wallRepresentation='analytic',shifting=shifting))
     original = module.densityIntegral
     original_moments = module.momentIntegrals
     original_laplacian = module.laplacianIntegral
@@ -444,7 +445,9 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     assert all(step is observed_laplacian[-1] for step in observed_laplacian[-4:])
     assert not contracts  # No old full/lean aggregate requests in the selected scope.
     if scheme_name == 'deltaSPH':
-        assert profile_contracts and all(p == ('tens',) for p in profile_contracts)
+        assert profile_contracts and all(p in ((),('tens',)) for p in profile_contracts)
+        if shifting is False:assert all(p == () for p in profile_contracts)
+        else:assert ('tens',) in profile_contracts
     else:
         assert not profile_contracts
     assert observed_moments  # The shared W contract is consumed in all five entries.

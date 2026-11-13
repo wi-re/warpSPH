@@ -67,7 +67,7 @@ def test_owned_full_packet_units_queries_and_retired_plan_requests(kernel,solid,
         actual.agg.evaluate((WallOutput('bad',0,'unknown'),))
 
 
-@pytest.mark.parametrize('profiles',[('cover',),('tens',),('cover','tens'),('tens','cover')])
+@pytest.mark.parametrize('profiles',[(),('cover',),('tens',),('cover','tens'),('tens','cover')])
 def test_explicit_profile_bridge_selects_only_named_groups(profiles):
     state,config,scheme=viscosity.fixture();provider=scheme.boundaryProvider
     expected=wall(state,config,density.legacy(scheme))
@@ -77,7 +77,7 @@ def test_explicit_profile_bridge_selects_only_named_groups(profiles):
     assert set(selected.out)==set(profiles)
     assert tuple(g.kernel for g in selected.groups)==tuple('cone' if p=='cover' else 'w2p5' for p in profiles)
     for p in profiles:torch.testing.assert_close(selected.out[p],expected.agg.out[p],atol=0,rtol=0)
-    for bad in ((),('cover','cover'),('w',),('lap',)):
+    for bad in (('cover','cover'),('w',),('lap',)):
         with pytest.raises(ValueError,match='profiles'):provider.profiles(state,.35,config.kernel,profiles=bad)
     with pytest.raises(NotImplementedError,match='fixed adjacency'):
         provider.profiles(state,.35,config.kernel,profiles=profiles,fixedAdjacency=False)

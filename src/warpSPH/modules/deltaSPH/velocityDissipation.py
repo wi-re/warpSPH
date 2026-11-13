@@ -76,7 +76,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             return (dvdt_diss, None) if returnWallParts else dvdt_diss
         if wall is None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
             from ..analyticBoundary import resolveWall
-            wall = resolveWall(currentState, config, schemeConfig, adjacency)
+            wall = resolveWall(currentState, config, schemeConfig, adjacency, profiles=())
         if wall is not None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
             # the no-slip wall closure of the Morris viscosity (modules/analyticBoundary/wallViscosity.py): the wall moments balance the particle's own fluid sum
             dp = schemeConfig.diffusionParams

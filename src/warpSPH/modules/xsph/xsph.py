@@ -57,7 +57,7 @@ def computeBoundaryFriction(state: Any, config: Any, schemeConfig: Any, adjacenc
     zeros = torch.zeros_like(state.velocities)
     if c == 0.0:
         return zeros
-    wall = resolveWall(state, config, schemeConfig, adjacency, wall)
+    wall = resolveWall(state, config, schemeConfig, adjacency, wall,profiles=())
     if wall is None:
         return zeros
     parts = []

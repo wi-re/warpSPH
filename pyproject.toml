@@ -50,7 +50,7 @@ notebooks = [
     "ipywidgets",
 ]
 boundaries = [
-    "warpSPHBoundaries @ git+https://github.com/wi-re/curvatureBoundaries.git@e5397e8fc78b08372f682be216b1310c6df7df99",
+    "warpSPHBoundaries @ git+https://github.com/wi-re/curvatureBoundaries.git@b111e525652e84fd12780a73189cc49f1b8bae21",
 ]
 dev = [
     "pytest",

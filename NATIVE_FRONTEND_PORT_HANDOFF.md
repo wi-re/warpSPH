@@ -29,7 +29,7 @@ Construction uses `fluxbridge.SceneBoundary` with explicit backend and box
 policy, including mixed stacks. Exact layout/checkpoint allowlists accept only
 the old provider and `SceneBoundary.provider_type()`. Scene/Body geometry,
 representations, poses and kinematics remain maintained and scheme-independent.
-The exact boundary pin is `e5397e8fc78b08372f682be216b1310c6df7df99`, a qualified descendant
+The exact boundary pin is `b111e525652e84fd12780a73189cc49f1b8bae21`, a qualified descendant
 of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`.
 
 The selected evaluation scope is native/native, 2D, a stationary nondynamic
@@ -51,30 +51,37 @@ FP64 guard metadata; ordinary channels retain their compute precision. No old
 `lap_factor` is applied to canonical values. The explicit query/common-support
 ratio preserves the existing unequal-support closure and its products.
 
-Final CPU frontend suite: 96 passes / 6 CUDA-only skips per precision, including
-all five matched complete/restart controls and actual fixed-shape trajectory
-products. CUDA frontend components: 73 passes per precision. Boundary reference
-regression: 121 passes / 10 skips; standalone CUDA W/Laplacian/extras: 62 passes.
-Sixty original generated primal sources remain byte-identical. Query-kind masks
-and their products now match BoundaryToFluid, including full-solid nonfluid rows;
-wall-cache keys include kind identity/version and solid policy. The field guard
-for W-group-zero a1g1 remains intact. Explicit normalized-cone units avoid area
-rescaling range loss without changing default primitives or precision.
+Consumer-specific preparation now omits W⁵ for pure pressure, momentum,
+density, surface/contact, viscosity and friction requests, and for RHS stages
+with disabled/zero/no shifting. Sun/Michel and the implicit fallback explicitly
+retain it. Empty bridge requests prepare geometry only. Cached supersets can
+serve smaller requests; a missing profile rebuilds the wall snapshot. This
+changes preparation only, not physical closures.
 
-Source import freedom remains separate from installed no-Warp qualification;
-no new installed or full-GPU-trajectory claim. The earlier full-GPU attempt
-stopped at a fresh unchanged Core build. FP32 normal trajectory differences
-retain the matched FP64 reference and original budgets.
+Final CPU suite: 110 passes / 7 CUDA skips per precision. CUDA components: 83
+passes per precision. Full eager GPU matched/control/restart: all five entries
+with default and disabled shifting (10 cases per precision). Actual fixed-shape
+hydrostatic/normal GPU trajectory products: 2 cases per precision. The matched
+FP64 reference and original FP32 budgets remain intact. All source hashes stayed
+unchanged during GPU checks. Core `eea63bdb4d03e8975180eb3243811c55e2146029`
+was clean before/after its 521.91 s CUDA build; build time is separate. Boundary
+reference regression remains 121 passes / 10 skips; standalone CUDA products
+62 passes; all 60 original generated primal sources remain byte-identical.
 
-Next omit tensile preparation where no active consumer needs it, retaining the
-stable W⁵ path for actual consumers; then expand body/geometry scope. Follow the
+Whole integrator graph restrictions and installed-no-Warp qualification remain
+separate. The small fixed-order GPU run still includes cold spikes, and delta-SPH
+warm steps were about 15–25% slower in this screen. Other entries were much
+closer. These tiny runs do not establish a general speedup/throughput result;
+shared postprocessing/status costs need attribution before optimization.
+
+Next widen body/geometry scope, preserving supported admission, motion/precision
+and physical closure guards. Follow the
 [scheme matrix/dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
-No new physical closure, integral algorithm, speedup or porous coupling is
-claimed. Current receipts: `reports/fluxbridge-extras/`; earlier construction,
-density, cold-step attribution, lifecycle, W and viscosity receipts remain under
-`reports/fluxbridge-migration/`, `reports/fluxbridge-density/`,
-`reports/fluxbridge-density-first-step/`, `reports/fluxbridge-shared-contracts/`,
-`reports/fluxbridge-pressure/` and `reports/fluxbridge-viscosity/`.
+W⁵'s matching modern numerical capability, moving/rotating XSPH, Morris and
+broader geometry remain separate work. No new integral algorithm or porous
+coupling is claimed. Current receipts: `reports/fluxbridge-profile-selection/`,
+including build/source provenance and full GPU timings; earlier receipts remain
+under the construction/density/shared-contract/W/viscosity/extras report folders.
 
 Use the maintained [analytic boundary guide](docs/analytic-boundaries.md) for
 current precision/AD contracts and [artifact locations](docs/development-artifacts.md)

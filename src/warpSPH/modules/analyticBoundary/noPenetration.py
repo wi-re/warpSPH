@@ -39,7 +39,7 @@ def _normalImpulse(velocity, wallVelocity, distance, normal, near, covered, spac
 
 def analyticNoPenShift(provider, state, config, schemeConfig, dx):
     """The velocity correction [N, 2] (state dtype), zero where the law does not act."""
-    wall = evaluateWall(provider, state, config, schemeConfig, computeGravity(state, config, schemeConfig, None))
+    wall = evaluateWall(provider, state, config, schemeConfig, computeGravity(state, config, schemeConfig, None), profiles=())
     dtype = provider.compute_dtype(state) if hasattr(provider, 'compute_dtype') else F64
     x, v = state.positions.to(dtype), state.velocities.to(dtype)
     # Only the qualified native nonperiodic box route requests FP32 here.

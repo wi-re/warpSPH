@@ -12,7 +12,7 @@ none implies universal scheme, geometry, AD or distributed support.
 
 | Area | Result / remaining limitation |
 |---|---|
-| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `e5397e8fc78b08372f682be216b1310c6df7df99` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
+| FluxBridge frontend | Provider construction uses `fluxbridge.SceneBoundary` with explicit execution backend and the previous polygon/table matrix, including mixed stacks. Boundary dependency pinned to qualified W/Laplacian/extra-product extension `b111e525652e84fd12780a73189cc49f1b8bae21` (original construction baseline `5a90e205`). Exact layout/checkpoint allowlists retain legacy compatibility and reject arbitrary subclasses. The bridge still delegates to Scene evaluation. [Contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction). |
 | FluxBridge wall density | Eligible static single-box density uses the canonical polygon evaluator with owned first-order query/support products and Scene pose transforms. Shared status snapshots integrate with the solver acceptance checkpoint; component capture requires a warmed cache and a decision collector; whole steps retain Scene. The same workspace now serves shared pressure moments and mirror viscosity. [Contract](docs/analytic-boundaries.md#lean-wall-density-through-fluxbridge). |
 | FluxBridge shared W moments | Canonical lam/G/Cov and first-order query/support/pose products feed all four projection entries and delta-SPH W consumers in the bounded box scope. Owned snapshots and actual fixed-shape trajectory products pass. Delta-SPH uses a combined canonical snapshot and explicitly retains only W⁵/contact geometry; qualified projection entries request no old aggregate. [Contract](docs/analytic-boundaries.md#shared-w-moments-through-fluxbridge). |
 | FluxBridge shared mirror viscosity | Canonical physical Laplacian and first-order products feed all five entries, preserving common-support normalization, policies, loads and the pre-narrowing coverage guard. Projection entries bypass all old aggregates; delta-SPH removes its old viscosity profile. [Contract](docs/analytic-boundaries.md#shared-mirror-viscosity-through-fluxbridge). |
@@ -86,12 +86,27 @@ shared adapter; cache keys now retain query-kind identity/version and solid
 policy. First-order products, units, status ownership and the five-scheme
 complete/restart controls pass on CPU/CUDA within their declared scopes.
 
-Next omit tensile preparation where no active consumer needs it, while retaining
-stable W⁵ for actual consumers. Then expand the qualified geometry/body scope
-systematically. W⁵'s matching modern numerical capability, rotating/moving XSPH,
-the separate Morris closure and whole-step capture remain separate. No new
-integral algorithm, physical closure, speedup or porous pressure coupling is
-claimed.
+Consumer-specific retained preparation is implemented. Geometry-only requests
+skip all profile plans and empty contractions. Pure pressure/density/momentum,
+surface/contact, viscosity and friction helpers use that request; the RHS omits
+W⁵ for disabled/zero/no shifting. Sun/Michel and the implicit fallback preserve
+explicit tensile requests. Superset cache reuse and missing-profile upgrades
+retain ownership/version guards.
+
+CPU suites: 110 passes / 7 CUDA skips per precision. CUDA component suites: 83
+passes per precision. Full eager GPU matched/restart controls now cover all five
+entries with both default and disabled shifting (10 cases per precision), and
+the actual hydrostatic/normal fixed-shape GPU trajectory products pass (2 cases
+per precision). Core build source hashes remain unchanged at `eea63bdb`;
+521.91 s build time is separate from simulations. Whole-step graph restrictions
+and installed-no-Warp qualification remain separate.
+
+The tiny fixed-order GPU screen still shows cold initialization and extra warm
+delta-SPH cost (roughly 15–25% here); it is not a throughput qualification or a
+10× steady-state gap across schemes. Keep first-step initialization separate from
+warm costs. Attribute shared postprocessing/status overhead before optimization;
+no performance gain is claimed. Next widen the bounded body/geometry scope while
+retaining W⁵, Morris, precision and graph guards and the dependency ledger.
 
 User direction: integrate the current fast analytic geometry into complete
 simulations, extend missing consumers including ACSPH, and build AD through the

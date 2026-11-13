@@ -76,7 +76,7 @@ def detectFreeSurfaceAnalytic(currentState, config, schemeConfig, surfaceConfig,
     or without the normals. `wall`: the aggregates at these positions when the caller has them."""
     provider = schemeConfig.boundaryProvider
     if wall is None:
-        wall = evaluateWall(provider, currentState, config, schemeConfig, computeGravity(currentState, config, schemeConfig, adjacency))
+        wall = evaluateWall(provider, currentState, config, schemeConfig, computeGravity(currentState, config, schemeConfig, adjacency),profiles=())
     tp = get_torch_precision()
     domain = config.domain
     op = OperationProperties(kernel=config.kernel, supportMode=SupportScheme.SuperSymmetric, operationMode=OperationDirection.AllToAll, gradientMode=GradientScheme.Naive)

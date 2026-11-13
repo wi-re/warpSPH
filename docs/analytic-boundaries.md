@@ -173,6 +173,26 @@ qualified stage, without deleting their implementations or references. The
 W⁵ plan remains required by its actual tensile consumer; general W derivatives
 do not replace it. No new integral algorithm or whole-solver speedup is claimed.
 
+## Consumer-specific retained preparation
+
+`evaluateWall(..., profiles=())` explicitly omits tensile evaluation while
+retaining the canonical wall snapshot and Scene contact geometry. The default
+retains tensile data for compatibility. Cached supersets serve smaller requests;
+a missing requested profile causes a fresh evaluation. Query/geometry/version
+and AD lifetime rules apply to both choices.
+
+Pressure, momentum, density, surface/contact, viscosity and friction-only
+consumers request no tensile profile. The RHS wall stage also omits it when
+shifting is disabled, has zero iterations or selects no shifting. Sun/Michel
+shifting and the implicit shifting fallback explicitly retain tensile data.
+The fallback's potential use is preserved. Retained geometry/motion/capture
+routes still use their full Scene request; this does not change their policy.
+
+The geometry-only bridge request builds no edge coefficient plan and skips an
+empty contraction. This removes optional initialization from consumers that do
+not need it; the W⁵ stable plan remains required where requested. The ordinary
+closures and timestep/admission guards are unchanged.
+
 ## Migration matrix and dependency retirement
 
 Port evaluation contracts across their consumers, then advance the shared
@@ -203,17 +223,17 @@ after all its channels, units, products and lifecycle behavior are replaced.
 | Legacy W edge coefficient/device plans (`native.edge.EdgePlan`, provider lean/full layouts) | Unported geometry/motion/capture scopes only | All five qualified eager entries bypass this plan; preserve references and unported scopes. |
 | Registered `lw2`/`lw4` profile and its coefficient plan | Unported geometry/motion/capture scopes only | Retired from all five qualified entries through canonical physical Laplacian/products and pre-narrowing coverage activity. Preserve the reference and fallback scopes. The public `wcsph` primal Laplacian is already in physical inverse-length-squared units; never apply the old `lap_factor` again. |
 | Cone profile coefficient plan | Unported detector geometry/motion/capture scopes | Retired from the qualified detector channel through explicit normalized-cone values/products. Scene cone-area/extrema geometry remains a separate required query. |
-| W⁵ tensile profile/plan | Delta-SPH tensile shifting; explicitly requested alone | Preserve stable W⁵ evaluation until a matching canonical profile/product contract is qualified. Next omit preparation where no consumer needs it; W Hessians do not replace this profile. |
+| W⁵ tensile profile/plan | Sun/Michel shifting and the current implicit fallback; explicitly requested | Omitted by the other qualified consumers and disabled/zero/no-shift RHS paths. Preserve stable W⁵ evaluation until a matching canonical profile/product contract is qualified; W Hessians do not replace this profile. |
 | `m1`/higher moment output preparation | Motion/rotation/friction and the separate no-slip moment closure when selected | Static first moments/products are canonical; moving/rotating and higher-moment consumers still require qualification and reaction balance. |
 | Scene fixed adjacency, frame/contact caches and full-wall output layouts | Every still-retained evaluation route, including motion/periodic/other representations | Retire old evaluation storage per qualified scope. Keep Scene/Body representations, poses and kinematics as maintained abstractions. |
 | Canonical polygon geometry/classification, native extension and workspace/VJP buffers | Required replacement preparation, keyed by geometry/count/kernel/device/precision | Reuse when keys match; rebuild on geometry/count changes. These are required lazy initializations, not legacy coefficient plans. Warm before capture. |
 | Shared frontend native extension build | A cold build also assembles kernels for other scheme families | Track build time separately from operator/step timing. Narrowing compilation scope requires a separate qualified build change; it does not justify removing other schemes or numerical references. |
 
-The current boundary pin is `e5397e8fc78b08372f682be216b1310c6df7df99`,
+The current boundary pin is `b111e525652e84fd12780a73189cc49f1b8bae21`,
 a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
 baseline. Compact W/Laplacian/first-moment/cover products and selective retained
-profile requests are consumed in the scope above. Next omit tensile preparation
-where no active consumer needs it, then extend the bounded geometry/body scope. The stable W⁵ tensile path remains
+profile requests are consumed in the scope above. Unused tensile preparation is
+now omitted explicitly. Next extend the bounded body/geometry scope. The stable W⁵ tensile path remains
 required until a matching canonical profile/product contract is qualified;
 ordinary W Hessians do not replace it. Isolate numerical capability additions
 in the boundary library, keep closures in warpSPH, and select exact qualified pins.

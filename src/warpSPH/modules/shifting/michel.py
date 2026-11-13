@@ -106,7 +106,7 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
         )
 
         from ..analyticBoundary import resolveWall
-        wallNow = resolveWall(currentState, config, schemeConfig, adjacency, wall if iteration == 0 else None)      # a passed wall is valid for the input positions only
+        wallNow = resolveWall(currentState, config, schemeConfig, adjacency, wall if iteration == 0 else None, profiles=('tens',))      # a passed wall is valid for the input positions only
         if wallNow is not None:
             # analytic walls: the wall continuum's share of the same two ingredients (modules/analyticBoundary/shifting.py)
             from ..analyticBoundary import wallShiftRaw, wallUChar

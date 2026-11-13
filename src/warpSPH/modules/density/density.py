@@ -69,7 +69,7 @@ def computeDensities(currentState: Any, config: SimulationConfig, schemeConfig: 
         elif isinstance(wall, torch.Tensor):
             densities = densities + wall
         else:
-            wall = resolveWall(currentState, config, schemeConfig, adjacency, wall)
+            wall = resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=())
             if wall is not None:
                 densities = densities + wallDensity(wall)
         # The D&A (2012) eq. 18/19 self-term correction: a per-particle

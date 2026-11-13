@@ -52,7 +52,7 @@ class WallState:
     omega: Any = None           # [B] angular velocity of every body (the rigid wall velocity of a rotating body: friction), or None
 
 
-def resolveWall(state, config, schemeConfig, adjacency, wall=None):
+def resolveWall(state, config, schemeConfig, adjacency, wall=None, *, profiles=('tens',)):
     """The wall of a module's wall term: `wall` when the caller passes it, else the aggregates of the scheme's boundary provider at these positions (shared through
     the `evaluateWall` cache), else `None` (boundary particles, or no wall). The one convention of every module that takes a `wall` argument: `wall=None` never means
     "skip the wall" on a scene that has analytic bodies; `wall=False` does (an explicit "no wall": a solve that leaves the wall out, `omniIncompressible`'s divergence solve)."""
@@ -64,7 +64,7 @@ def resolveWall(state, config, schemeConfig, adjacency, wall=None):
     if provider is None:
         return None
     from ..gravity import computeGravity
-    return evaluateWall(provider, state, config, schemeConfig, computeGravity(state, config, schemeConfig, adjacency))
+    return evaluateWall(provider, state, config, schemeConfig, computeGravity(state, config, schemeConfig, adjacency),profiles=profiles)
 
 
 def _policies(provider):
@@ -89,11 +89,16 @@ def _wallPinned(provider):
     return _policies(provider)[0]
 
 
-def evaluateWall(provider, state, config, schemeConfig, gravity):
+def evaluateWall(provider, state, config, schemeConfig, gravity, *, profiles=('tens',)):
     """The wall aggregates at the fluid particles of `state`. `gravity`: [N, 2] or [2], uniform. The last evaluation is kept
     while the positions (storage and version) and every body's integrated state are unchanged, so the right-hand side, the
-    surface detector and the shifting share one provider call per position set."""
-    from warpSPHBoundaries.scene import WallOutput
+    surface detector and the shifting share one provider call per position set.
+    Explicit empty profiles omit tensile preparation; cached supersets can serve
+    smaller requests, while missing profiles trigger a fresh evaluation.
+    """
+    profiles=tuple(profiles)
+    if profiles not in ((),('tens',)):
+        raise ValueError('Wall-stage profiles must be empty or select tensile')
     from ..gravity import bodyForceVector
     x0 = state.positions
     representations = tuple(rep for body in getattr(getattr(provider, 'scene', None), 'bodies', ()) for rep in body.reps)
@@ -121,15 +126,18 @@ def evaluateWall(provider, state, config, schemeConfig, gravity):
            _token(bodyForceVector(schemeConfig)),
            id(provider), x0._version, tuple(x0.shape),
            tuple((_token(rb.centerOfMass), _token(rb.orientation), _token(rb.linearVelocity),
-                  _token(rb.angularVelocity), rb.kind) for rb in provider.rigidBodies))
+                  _token(rb.angularVelocity), rb.kind) for rb in provider.rigidBodies), profiles)
     hit = getattr(provider, '_wallCache', None)
-    if cacheable and hit is not None and hit[0] == key and hit[1] is x0:
+    if (cacheable and hit is not None and hit[0][:-1] == key[:-1] and hit[1] is x0
+            and all(p in hit[0][-1] for p in profiles)):
         return hit[2]
-    wall = _evaluateWall(provider, state, config, schemeConfig, gravity)
+    wall = _evaluateWall(provider, state, config, schemeConfig, gravity, profiles)
     if cacheable:
         # Tokens include object identities. Keep every keyed tensor/representation
         # alive so a freed object's reused Python id cannot produce a false hit.
-        provider._wallCache = (key, x0, wall, controls, representations)
+        out = getattr(getattr(wall,'agg',None),'out',None)
+        available = profiles if out is None else (('tens',) if 'tens' in out else ())
+        provider._wallCache = ((*key[:-1],available), x0, wall, controls, representations)
     else:
         provider._wallCache = None
     return wall
@@ -158,7 +166,7 @@ def _wallFirstGradient(aggregate, field):
     return aggregate.evaluate((WallOutput('A', 0, 'a1g1'),), a1=field)['A']
 
 
-def _evaluateWall(provider, state, config, schemeConfig, gravity):
+def _evaluateWall(provider, state, config, schemeConfig, gravity, profiles=('tens',)):
     bindBodies(provider, provider.rigidBodies, dtype=provider.compute_dtype(state) if hasattr(provider, 'compute_dtype') else F64)
     pinned, mirror = _policies(provider)
     wm = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
@@ -169,9 +177,9 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
         agg = provider.aggregate(state,support,config.kernel,laplacian=True,fixedAdjacency=True)
     else:
         # W, Laplacian and cone values come from one canonical update. Retain
-        # only the stable tensile profile and the existing contact geometry.
-        profiles = provider.profiles(state,support,config.kernel,profiles=('tens',),fixedAdjacency=True)
-        agg = combineProfiles(agg,profiles)
+        # only explicitly requested profiles and the existing contact geometry.
+        retained = provider.profiles(state,support,config.kernel,profiles=profiles,fixedAdjacency=True)
+        agg = combineProfiles(agg,retained)
     # Fixed adjacency already evaluated these live query/body transforms.
     # Reusing that same-stage frame avoids a second FP32 -> FP64 query copy
     # and a false kinematics-cache miss. Other providers keep the old path.

@@ -24,7 +24,14 @@ def evaluateStageWall(currentState, config, schemeConfig, adjacency):
         return None
     if getattr(schemeConfig, 'analyticWallPressure', 'hydrostatic') == 'mls':
         raise NotImplementedError("analyticWallPressure='mls' is an omniIncompressible option (the delta+ wall pressure is hydrostatic or normal)")
-    return evaluateWall(provider, currentState, config, schemeConfig, computeGravity(currentState, config, schemeConfig, adjacency))
+    profiles=('tens',)
+    shifting=getattr(schemeConfig,'shiftProperties',None)
+    if shifting is not None:
+        from ...configurations.moduleConfigurations.shifting import ShiftingScheme
+        if (not shifting.active or shifting.iterations <= 0 or shifting.scheme == ShiftingScheme.none):
+            profiles=()
+    return evaluateWall(provider, currentState, config, schemeConfig,
+        computeGravity(currentState, config, schemeConfig, adjacency),profiles=profiles)
 
 
 def wallPressureViscousAcceleration(wall, schemeConfig, dvdt_diss, currentState):
