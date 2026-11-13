@@ -27,6 +27,35 @@ first gate; index-width tuning and distributed scaling follow.
 
 ## Analytic-wall precision scaling
 
+The [post-fusion scaling follow-up](../warpSPHDevelopment/core/experiments/native-postfusion-scaling/2026-11-13-r1/REPORT.md)
+compares frozen pre-audit sources with `c7a9301f` using identical rounded inputs,
+corrected numerical timings and separate historical guarded timings. Moving-square
+FP32 host submission is about **8.8→6.8 ms**; GPU-work/host-cost crossover shifts
+from **138–188k to 96–138k particles**. Tank FP32 submission is **9.7→8.4 ms**;
+both cross within **131–166k**, so a distinct tank breakpoint shift is unresolved.
+Moving FP64 crosses **540–960→240–540 particles**; tank FP64
+**2048–4608→512–2048**. These are approximate/mixed transition bands, not exact
+CPU-cycle accounting. Independent GPU activity overlaps host submission; activity
+above half the wall duration alone is not the crossover criterion.
+
+Matched numerical moving-square steps at N960: FP32 **9.044→6.906 ms**, FP64
+**16.045→12.903 ms**; at N245760: FP32 **17.719→15.299 ms**, FP64
+**92.481→89.116 ms**. The published pre-audit protocol included a 59-kernel/
+13-readback benchmark observer; its separate reproduction tracks endpoint times
+within about 2%. No old timing is adjusted by subtracting launch counts. The
+campaign has 104 primary timing workers and 56 bool-read timing workers; all GPU
+jobs are serial, warmed and watchdog-bounded. Raw output and failed setup/
+instrumentation controls remain external; no substantial trajectory was run.
+
+Saved particle fields and prescribed poses are bitwise identical in 44 paired
+configurations, with finite/density/speed guards and zero mass drift. Four
+hydrostatic configurations fail the unchanged near-zero-component gate:
+FP32 pressure force/torque differences up to 1.49e-7, FP64 2.22e-16. Preserve
+these as failures, not evidence for wider/paired bookkeeping or a reason to
+relax tolerances. These performance controls do not qualify dynamic-body/load
+accuracy. Whole-step analytic replay remains restricted. Runtime sources and
+numerical laws are unchanged by this campaign.
+
 The [phase/implementation attribution](../warpSPHDevelopment/core/experiments/native-launch-phase-attribution/2026-11-12-r1/analysis/REPORT.md)
 now reconciles every launch in reused/rebuilt-list controls. Moving-square FP32
 numerical step: 957 launches = 7 custom Core + 10 custom frontend + 57 custom
