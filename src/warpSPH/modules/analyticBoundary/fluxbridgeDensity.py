@@ -1,8 +1,9 @@
-"""Bounded eager polygon density consumer; Scene still owns the rigid frame.
+"""Bounded polygon density consumer; Scene still owns the rigid frame.
 
 Only a stationary single BoxRep under the native polygon policy is selected.
-Capture, live shape controls and other provider/geometry policies retain the
-existing Scene route. Errors on the selected route propagate without fallback.
+Component capture requires a warmed workspace and a deferred status collector. Live
+shape controls and other provider/geometry policies retain the Scene route.
+Errors on the selected route propagate without fallback.
 """
 from types import SimpleNamespace
 
@@ -64,6 +65,10 @@ def _workspace(provider, state, kernel):
     cache = getattr(provider, '_fluxbridgeDensity', None)
     if cache is not None and cache.key == key and cache.motion_key == motion_key:
         return cache.step if cache.stationary else None
+    if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
+        # Eligibility can require host reads and geometry preparation. Capture
+        # only an already qualified cache hit; never compile or read motion here.
+        return None
     if cache is None or cache.key != key:
         cache = SimpleNamespace(key=key, sources=sources, step=None)
     # Motion selects eligibility, not local geometry. Static integration can
@@ -88,16 +93,69 @@ def _workspace(provider, state, kernel):
     return cache.step
 
 
+def _captureGuard(provider):
+    """Freeze structural ownership, while allowing in-place query/support/pose updates."""
+    body, = provider.bodies
+    rep, = body.reps
+    rb, = provider.rigidBodies
+    sources = (rep.lo, rep.hi)
+    geometry = tuple(_token(v) for v in sources)
+    motion = (rb.linearVelocity, rb.angularVelocity)
+    motion_key = tuple(_token(v) for v in motion)
+    pose = (rb.centerOfMass, rb.orientation)
+    solid = rep.solid
+    def check():
+        if (provider.backend != 'native' or provider.box_mode != 'polygon'
+                or len(provider.bodies) != 1 or provider.bodies[0] is not body
+                or len(body.reps) != 1 or body.reps[0] is not rep
+                or body.periodic is not None or rep.solid != solid
+                or len(provider.rigidBodies) != 1 or provider.rigidBodies[0] is not rb
+                or rb.representation is not body or getattr(rb, 'dynamic', True)
+                or tuple(_token(v) for v in (rep.lo, rep.hi)) != geometry
+                or tuple(_token(v) for v in (rb.linearVelocity, rb.angularVelocity)) != motion_key
+                or rb.centerOfMass is not pose[0] or rb.orientation is not pose[1]):
+            raise RuntimeError('FluxBridge density capture scope changed; recreate the graph')
+        # Retain every tokenized source to prevent Python id reuse after a
+        # replacement. Pose values can change in place; their storage is fixed.
+        return sources, motion
+    return check
+
+
+def _checkStatus(step, guard):
+    from ...utils.stepDecisions import recordingStepDecisions, StepDecision
+    decisions = recordingStepDecisions()
+    if decisions is None:
+        step.check()
+        return
+    # A workspace can be updated several times within one integrator step.
+    # Own each status snapshot: a later successful stage must not erase a
+    # failure before the accepted-step checkpoint consumes it.
+    values = torch.stack((step.status[0].to(torch.int64), step.adjacency.offsets[-1]))
+    def check(host):
+        # The callback also owns the workspace for the graph's lifetime, even
+        # if an eager evaluation installs a new geometry/count cache meanwhile.
+        if guard is not None:
+            guard()
+        code, count = host
+        if code == 3:
+            raise OverflowError(f'adjacency needs {int(count)} pairs; capacity is {step.pair_capacity}; recreate workspace')
+        if code:
+            raise ValueError('finite positions, positive supports and solid indicators in [0,1] required')
+        return False
+    decisions.append(StepDecision(values, check, lambda host, system: None))
+
+
 class _Density(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, step, positions, supports, sources, differentiating):
-        extra = len(supports) * 5 * supports.element_size()
+    def forward(ctx, step, positions, supports, controls, differentiating):
+        sources, guard = controls
+        extra = len(supports) * 5 * supports.element_size() + 16
         if differentiating and not hasattr(step, '_density_vjp_buffers'):
             extra += len(supports) * 3 * supports.element_size()
         if step.array_bytes + extra > MAX_BYTES:
             raise ValueError('FluxBridge wall density exceeds workspace/snapshot budget')
         step.update(positions.detach(), supports.detach())
-        step.check()  # Eager consumer: never accept a zeroed failed workspace.
+        _checkStatus(step, guard)  # Check eagerly or before accepting the recorded step.
         result = step.aggregate[0].clone()
         if differentiating:
             # Density is pointwise. The existing VJP for unit loads supplies
@@ -129,14 +187,22 @@ class _Density(torch.autograd.Function):
 
 
 def densityIntegral(provider, state, kernel, support):
-    """Owned per-query integral, or None outside the declared eager scope.
+    """Owned per-query integral, or None outside the declared scope.
 
-    Explicit host support comes from fixed-support scheme setup. Captured
-    evaluations keep the existing checked Scene machinery until the new status
-    buffer is integrated into an accepted-step graph checkpoint.
+    Explicit host support comes from fixed-support scheme setup. Component
+    capture can reuse warmed geometry with a deferred acceptance check. Whole
+    steps and capture without a collector keep the checked Scene machinery.
     """
-    if support is None or (state.positions.is_cuda and torch.cuda.is_current_stream_capturing()):
+    if support is None:
         return None
+    if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
+        from ...utils.stepDecisions import recordingStepDecisions
+        from ...utils.cudaGraph import _OUTER_CAPTURE
+        # Integrated rigid state can be rebound during a whole step. Keep its
+        # existing Scene route until that ownership contract is qualified;
+        # the new collected scope is component replay with fixed input storage.
+        if recordingStepDecisions() is None or _OUTER_CAPTURE[0]:
+            return None
     step = _workspace(provider, state, kernel)
     if step is None:
         return None
@@ -144,4 +210,6 @@ def densityIntegral(provider, state, kernel, support):
     local = provider.scene.kinematics(state.positions.to(dtype), dtype=dtype).local[0].contiguous()
     supports = state.supports.to(dtype).contiguous()
     rep = provider.bodies[0].reps[0]
-    return _Density.apply(step, local, supports, (rep.lo, rep.hi), _live(local) or _live(supports))
+    from ...utils.stepDecisions import recordingStepDecisions
+    guard = _captureGuard(provider) if recordingStepDecisions() is not None else None
+    return _Density.apply(step, local, supports, ((rep.lo, rep.hi), guard), _live(local) or _live(supports))

@@ -98,6 +98,19 @@ def test_motion_eligibility_changes_retain_geometry_workspace():
     assert provider._fluxbridgeDensity.step is step
 
 
+def test_density_does_not_initialize_legacy_coefficient_plans(monkeypatch):
+    from warpSPHBoundaries.native import edge
+    from warpSPHBoundaries.edge import channel_plan
+    state, config, scheme = fixture()
+    expected = density(state, config, legacy(scheme))
+    def forbidden(*a, **k):raise AssertionError('modern density initialized a legacy edge plan')
+    monkeypatch.setattr(edge, '_plan', forbidden)
+    monkeypatch.setattr(edge, 'build_plan', forbidden)
+    monkeypatch.setattr(edge, 'build_cheb_plan', forbidden)
+    monkeypatch.setattr(channel_plan, 'build_cheb_plan', forbidden)
+    torch.testing.assert_close(density(state, config, scheme), expected, atol=TOL, rtol=TOL)
+
+
 @pytest.mark.parametrize('solid', ['inside', 'outside'])
 def test_query_support_pose_products_and_interleaved_ownership(solid):
     state, config, scheme = fixture(solid)
@@ -154,6 +167,65 @@ def test_status_budget_guards_and_recovery(monkeypatch):
     monkeypatch.setattr(module, 'MAX_BYTES', 1)
     with pytest.raises(ValueError, match='budget'):
         density(state, config, scheme)
+
+
+def test_collected_status_keeps_each_evaluation_and_rejects_before_acceptance(monkeypatch):
+    from warpSPH.utils.stepDecisions import collectStepDecisions
+    from warpSPH.utils.cudaGraph import GraphedIntegratorStep
+    state, config, scheme = fixture()
+    density(state, config, scheme)
+    step = scheme.boundaryProvider._fluxbridgeDensity.step
+    def forbidden():raise AssertionError('deferred evaluation read status on the host')
+    monkeypatch.setattr(step, 'check', forbidden)
+    support = state.supports.clone()
+    with collectStepDecisions() as decisions:
+        state.supports = -support
+        density(state, config, scheme)
+        state.supports = support
+        valid = density(state, config, scheme)
+    assert len(decisions) == 2
+    assert decisions[0].values.data_ptr() != decisions[1].values.data_ptr()
+    assert int(decisions[0].values[0]) != 0 and int(decisions[1].values[0]) == 0
+    assert decisions[1].redo(decisions[1].values.cpu().tolist()) is False
+    torch.testing.assert_close(valid, density(state, config, legacy(scheme)), atol=TOL, rtol=TOL)
+    # Exercise the actual solver checkpoint ordering: invalid geometry must
+    # raise before replay results or body loads are materialized/accepted.
+    integrator = GraphedIntegratorStep(None, None)
+    monkeypatch.setattr(integrator, '_materialize', lambda *a: pytest.fail('accepted a failed density stage'))
+    pending = torch.cat([state.supports.new_zeros(2)] + [d.values.to(DTYPE) for d in decisions])
+    with pytest.raises(ValueError, match='positive supports'):
+        integrator._finishReplay({'decisions': decisions}, None, None, None, None, pending)
+    # Overflow remains a hard resource error, including when a later stage
+    # would overwrite the same reusable status buffer.
+    tiny = step.evaluator.simulation(len(state.positions), 0)
+    with collectStepDecisions() as overflow:
+        module._Density.apply(tiny, state.positions, support, ((), None), False)
+    with pytest.raises(OverflowError, match='capacity is 0'):
+        overflow[0].redo(overflow[0].values.cpu().tolist())
+
+
+@pytest.mark.parametrize('change', ['bounds', 'replacement', 'motion', 'pose_storage'])
+def test_collected_status_rejects_stale_scope_and_owns_workspace(change):
+    import gc
+    import weakref
+    from warpSPH.utils.stepDecisions import collectStepDecisions
+    state, config, scheme = fixture()
+    provider = scheme.boundaryProvider
+    with collectStepDecisions() as decisions:
+        density(state, config, scheme)
+    old = weakref.ref(provider._fluxbridgeDensity.step)
+    rep = provider.bodies[0].reps[0]
+    rb = scheme.rigidBodies[0]
+    if change == 'bounds':rep.hi.add_(.01)
+    if change == 'replacement':rep.hi = rep.hi.clone()
+    if change == 'motion':rb.linearVelocity = rb.linearVelocity.clone()
+    if change == 'pose_storage':rb.centerOfMass = rb.centerOfMass.clone()
+    del provider._fluxbridgeDensity
+    density(state, config, scheme)
+    gc.collect()
+    assert old() is not None and old() is not provider._fluxbridgeDensity.step
+    with pytest.raises(RuntimeError, match='scope changed; recreate'):
+        decisions[0].redo(decisions[0].values.cpu().tolist())
 
 
 def test_failed_preparation_never_changes_route_on_retry(monkeypatch):
@@ -245,7 +317,71 @@ def test_capture_compatibility_retains_scene_route(capture_without_device_gc, mo
     torch.testing.assert_close(result, density(state, config, old), atol=0, rtol=0)
 
 
-@pytest.mark.parametrize('scheme_name', ['iisph', 'dfsph'])
+@pytest.mark.skipif(not DEVICE.startswith('cuda'), reason='CUDA whole-step admission guard')
+def test_outer_capture_retains_existing_scene_admission(capture_without_device_gc, monkeypatch):
+    from warpSPH.utils.stepDecisions import collectStepDecisions
+    from warpSPH.utils.cudaGraph import _OUTER_CAPTURE
+    state, config, scheme = fixture()
+    density(state, config, scheme)
+    step = scheme.boundaryProvider._fluxbridgeDensity.step
+    def forbidden(*a, **k):raise AssertionError('whole step entered the component-only workspace')
+    monkeypatch.setattr(step, 'update', forbidden)
+    graph = torch.cuda.CUDAGraph()
+    torch.cuda.synchronize()
+    _OUTER_CAPTURE[0] = True
+    try:
+        with collectStepDecisions() as decisions, torch.cuda.graph(graph):
+            result = module.densityIntegral(scheme.boundaryProvider, state, config.kernel, .35)
+    finally:
+        _OUTER_CAPTURE[0] = False
+    assert result is None and not decisions
+
+
+@pytest.mark.skipif(not DEVICE.startswith('cuda'), reason='CUDA capture status/replay')
+def test_collected_capture_changed_inputs_failure_and_recovery(capture_without_device_gc, monkeypatch):
+    from warpSPH.utils.stepDecisions import collectStepDecisions
+    state, config, scheme = fixture()
+    old = legacy(scheme)
+    density(state, config, scheme)  # Prepare immutable geometry and motion eligibility.
+    step = scheme.boundaryProvider._fluxbridgeDensity.step
+    def forbidden(*a, **k):raise AssertionError('collected capture entered Scene or read status')
+    monkeypatch.setattr(step, 'check', forbidden)
+    monkeypatch.setattr(scheme.boundaryProvider, 'aggregate', forbidden)
+    first = state.supports
+    second = first.clone()
+    graph = torch.cuda.CUDAGraph()
+    torch.cuda.synchronize()
+    with collectStepDecisions() as decisions, torch.cuda.graph(graph):
+        a = density(state, config, scheme)
+        state.supports = second
+        b = density(state, config, scheme)
+    assert len(decisions) == 2
+    for invalid in ('support', 'query', None):
+        first.fill_(.31)
+        second.fill_(.31)
+        state.positions.copy_(state.positions.new_tensor([[.42, .09], [-.4, .11], [.37, .3], [.01, .01], [.8, .8]]))
+        scheme.rigidBodies[0].centerOfMass.add_(.001)
+        if invalid == 'support':first[0] = -1
+        if invalid == 'query':state.positions[0, 0] = float('nan')
+        graph.replay()
+        if invalid is not None:
+            with pytest.raises(ValueError, match='positive supports'):
+                decisions[0].redo(decisions[0].values.cpu().tolist())
+        else:
+            assert decisions[0].redo(decisions[0].values.cpu().tolist()) is False
+            torch.testing.assert_close(a, density(state, config, old), atol=TOL, rtol=TOL)
+            torch.testing.assert_close(b, a, atol=0, rtol=0)
+        if invalid == 'support':
+            assert decisions[1].redo(decisions[1].values.cpu().tolist()) is False
+            torch.testing.assert_close(b, density(state, config, old), atol=TOL, rtol=TOL)
+    # Replacing prepared geometry cannot silently replay the frozen polygon.
+    scheme.boundaryProvider.bodies[0].reps[0].hi.add_(.01)
+    graph.replay()
+    with pytest.raises(RuntimeError, match='scope changed; recreate'):
+        decisions[0].redo(decisions[0].values.cpu().tolist())
+
+
+@pytest.mark.parametrize('scheme_name', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
 def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
@@ -256,6 +392,16 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     original = module.densityIntegral
     observed = []
     workspaces = []
+    # Observe contracts at their shared provider boundary, rather than keying
+    # the coverage claim on module names (the "IISPH" geometry also serves DFSPH).
+    from warpSPHBoundaries.fluxbridge import SceneBoundary
+    provider_type = SceneBoundary.provider_type()
+    aggregate = provider_type.aggregate
+    contracts = set()
+    def traced(self, *args, **kwargs):
+        contracts.add((kwargs.get('lean', False), kwargs.get('laplacian', False)))
+        return aggregate(self, *args, **kwargs)
+    monkeypatch.setattr(provider_type, 'aggregate', traced)
     def modern(*args, **kwargs):
         result = original(*args, **kwargs)
         if result is not None:
@@ -264,14 +410,21 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
         return result
     monkeypatch.setattr(module, 'densityIntegral', modern)
     full = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'modern'))
-    assert observed
-    assert all(step is workspaces[-1] for step in workspaces[-4:])
+    assert (False, True) in contracts  # Shared legacy full/viscosity dependency.
+    # Delta-SPH evolves continuity and consumes density within its full wall
+    # bundle. Its unchanged path is a matrix entry, not a migrated-density claim.
+    if scheme_name == 'deltaSPH':
+        assert not observed
+    else:
+        assert observed
+        assert (True, False) in contracts  # Shared pressure moment dependency.
+        assert all(step is workspaces[-1] for step in workspaces[-4:])
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
-    workspace = provider._fluxbridgeDensity
+    workspace = getattr(provider, '_fluxbridgeDensity', None)
     _, copied = config_view(full.ctx.config, full.ctx.schemeConfig, full.state.state)
     assert not hasattr(copied.boundaryProvider, '_fluxbridgeDensity')
-    assert provider._fluxbridgeDensity is workspace
+    assert getattr(provider, '_fluxbridgeDensity', None) is workspace
     checkpoint = Path(full.exportPath)/'trajectory/state_0001.h5'
     resumed = run(dambreakCase, **opts, nSteps=2, resumeFrom=str(checkpoint), resumeStepOffset=2,
                   exportRoot=str(tmp_path/'resumed'))

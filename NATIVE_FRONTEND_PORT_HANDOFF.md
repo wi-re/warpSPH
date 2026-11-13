@@ -60,9 +60,31 @@ step. The timing table includes the first actual step; its original
 "noninitial" label excluded only the dummy time-zero row. Attribution receipts:
 `reports/fluxbridge-density-first-step/`.
 
-Next connect the polygon density status buffer to an accepted solver graph
-checkpoint before enabling the new workspace in capture; eager checks currently
-read status back to the host. Then extend lean pressure channels separately.
+The shared density status/lifetime slice now records an owned `StepDecision`
+for every collected evaluation. The solver validates these snapshots before
+accepting a replay, so a later successful update cannot overwrite an earlier
+failure. Collected component capture requires a warmed eligible cache and fixed
+input storage. Decisions retain the workspace and reject stale geometry/scope.
+Whole integrator capture retains Scene pending rigid-state rebinding
+qualification; existing whole-step free-slip restrictions remain.
+The cross-scheme matched-control/restart matrix covers delta-SPH, IISPH, DFSPH,
+DFSPH Predictor and DFSPH Shift together. Delta-SPH still consumes its full wall
+bundle; the four projection entries exercise canonical density.
+Final CPU suites have 53 passes / 4 CUDA-only skips per precision, with Warp
+imports blocked; CUDA component suites have 30 passes per precision. Full GPU
+simulation qualification is not claimed: its fresh unchanged Core build was
+interrupted after the shared frontend extension compiled. Receipts and separate
+build/step timing records are under `reports/fluxbridge-shared-contracts/`.
+
+Follow the maintained
+[contract matrix and dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
+Next qualify compact-polygon query/support products for G/Cov in the boundary
+library, then move the shared pressure contract across its qualified consumers.
+The pinned public contraction VJP stops at moment cotangents; it cannot replace
+live geometry products. Shared mirror viscosity and extra profiles follow with
+their own products, scaling and lifecycle checks. Record and retire legacy lazy
+initializations per contract. Keep the current boundary pin until a separately
+qualified library extension is selected.
 Local receipts are under `reports/fluxbridge-density/`.
 See [the plan](NATIVE_FRONTEND_PORT_PLAN.md#next-phase) and
 [the construction contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction).

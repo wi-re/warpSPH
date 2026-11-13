@@ -38,7 +38,7 @@ mutable FluxBridge density workspace. Integrated body views, live binding and
 fresh position/support evaluations retain their existing ownership rules.
 Higher-order AD and whole analytic-step CUDA graph capture are not implied.
 
-## Lean eager wall density through FluxBridge
+## Lean wall density through FluxBridge
 
 `computeWallDensity` evaluates the solid W integral with the canonical native
 `fluxbridge.PolygonEvaluator.box(..., bundle='lean')` for a stationary single
@@ -74,11 +74,66 @@ switching evaluation paths. Workspace and derivative snapshots retain the 1-GiB
 budget.
 
 Moving/dynamic bodies, other representations/providers, mixed execution stacks,
-table boxes, implicit host support and captured evaluations retain the existing
-Scene path. Capture therefore retains its existing warmup requirements and
-guards. The new eager path performs host status readbacks; no speed improvement
-or new graph support is claimed. Next connect its device status to an accepted
-solver graph checkpoint before enabling this workspace during capture.
+table boxes and implicit host support retain the existing Scene path.
+Component capture selects the polygon workspace only for a warmed geometry/motion
+cache hit inside `collectStepDecisions()`, with fixed input storage. Otherwise it retains Scene. Each update
+owns a snapshot of its status and required pair count; a later update of the
+same workspace cannot erase an earlier failure. `GraphedIntegratorStep` consumes
+those decisions before materializing/accepting the replay, raising the existing
+invalid-input or capacity error. No automatic fallback/retry follows an operator
+failure. Eager calls without a collector still call `check()` immediately.
+The decisions retain workspace ownership, and reject changed geometry/scope or
+replaced pose storage before accepting a replay. In-place query/support/pose
+updates are supported. Changed-input component replay, failure/recovery and
+acceptance ordering are qualified separately from whole-step graph admission.
+Whole integrator capture retains Scene, including its existing free-slip replay
+rejection, until integrated rigid-state rebinding is qualified.
+
+## Migration matrix and dependency retirement
+
+Port evaluation contracts across their consumers, then advance the shared
+contract. The five supported analytic entries have matched tiny complete-run
+and restart controls; this does not widen their physical admission limits.
+All entries construct `SceneBoundary` with the existing backend/box policy.
+
+| Scheme entry | Density W integral | Pressure/frame contract | Viscosity | Additional wall work |
+|---|---|---|---|---|
+| delta-SPH | Within the retained full stage bundle; continuity evolution is unchanged | G, Cov, hydrostatic contraction, continuity and body loads retained | Shared mirror closure, or separately selected Morris moment closure | Cone cover/area, W⁵ tensile, direction extrema, rotation/friction moments retained |
+| IISPH | Canonical polygon density in the declared box scope | Shared projection G/Cov, contact and gravity extrapolation retained | Shared mirror closure retained | Existing solve/pressure policy retained |
+| DFSPH | Same canonical density contract | Same projection geometry, with DF/divergence and density solves | Same mirror closure | Existing order and pressure histories retained |
+| DFSPH Predictor | Same canonical density contract | Same projection geometry at its actual stages | Same mirror closure | Predictor-first order retained |
+| DFSPH Shift | Same canonical density contract, including post-drift queries | Same projection geometry at original and shifted positions | Same mirror closure | Density-position solve and velocity resampling retained; this is not delta-SPH's tensile shift |
+| ACSPH | Analytic route remains rejected | Needs physical pseudo-time pressure/transport closures | Needs its own qualified closure | Surface/shifting and stage coupling must be established first |
+| Compressible / CRKSPH / MFM / MFV | Analytic route remains rejected | Geometry alone does not specify EOS, energy or boundary fluxes | Scheme-specific closure required | Planar reflection/piston controls precede curved-wall cases |
+
+Band-2018 DFSPH pressure unknowns still require sampled walls. The migration
+does not enable that option for analytic geometry. Porous pressure coupling
+also remains separate.
+
+The following ledger records lazy work, not a request to remove shared numerical
+implementations or reference code. A dependency retires from a consumer only
+after all its channels, units, products and lifecycle behavior are replaced.
+
+| Lazy initialization / owner | Remaining reason | Condition for dropping it from migrated consumers |
+|---|---|---|
+| Legacy W edge coefficient/device plans (`native.edge.EdgePlan`, provider lean/full layouts) | Projection pressure G/Cov and delta-SPH W contractions still use them | Canonical polygon moment query/support/pose VJP **and** JVP, owned output snapshots and all shared consumer checks. Modern density already bypasses these plans; a regression test forbids creating them. |
+| Registered `lw2`/`lw4` profile and its coefficient plan | Shared mirror viscosity, in every supported entry | Canonical physical Laplacian with query/support/pose products and existing mirror/contact/load guards. The public `wcsph` primal Laplacian is already in physical inverse-length-squared units; never apply the old `lap_factor` again. |
+| Cone profile plan and W⁵ tensile profile/plan | Delta-SPH detector and tensile shifting; also initialized unnecessarily by the current full viscosity request in projection entries | Separate consumed-channel requests, then qualified cone/area/extrema and tensile replacements across actual consumers. Do not infer their coverage from a general W Hessian. |
+| `m1`/higher moment output preparation | Rotation/friction and the separate no-slip moment closure when selected | Qualified matching moment/contraction products and reaction balance; a mirror-Laplacian replacement does not retire this closure. |
+| Scene fixed adjacency, frame/contact caches and full-wall output layouts | Every still-retained evaluation route, including motion/periodic/other representations | Retire old evaluation storage per qualified scope. Keep Scene/Body representations, poses and kinematics as maintained abstractions. |
+| Canonical polygon geometry/classification, native extension and workspace/VJP buffers | Required replacement preparation, keyed by geometry/count/kernel/device/precision | Reuse when keys match; rebuild on geometry/count changes. These are required lazy initializations, not legacy coefficient plans. Warm before capture. |
+| Shared frontend native extension build | A cold build also assembles kernels for other scheme families | Track build time separately from operator/step timing. Narrowing compilation scope requires a separate qualified build change; it does not justify removing other schemes or numerical references. |
+
+At boundary revision `5a90e20517e8970e3a6b19ae04ea7411a512ece3`, the compact
+polygon workspace supplies density query/support products. Its pressure
+contraction transpose returns **moment-buffer** cotangents, without pulling G/Cov
+back to queries/supports; the Laplacian lacks those public products too. The
+next bounded operator slice is that shared moment product contract in the
+boundary library, followed by all its qualified frontend consumers together.
+Isolate that library extension rather than copying a new integral/derivative
+implementation into warpSPH or silently detaching live controls. Then replace
+shared mirror-viscosity evaluation and qualify extra profiles. Keep the exact
+boundary pin until a separately qualified library revision is selected.
 
 ## Native delta-SPH box path
 
