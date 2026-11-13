@@ -390,7 +390,9 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
         plot=False, video=False, quiet=True, progress=True, show=False, pipelineOutputs=False,
         store=True, storeMode='states', storeInterval=1, params=dict(wallRepresentation='analytic'))
     original = module.densityIntegral
+    original_moments = module.momentIntegrals
     observed = []
+    observed_moments = []
     workspaces = []
     # Observe contracts at their shared provider boundary, rather than keying
     # the coverage claim on module names (the "IISPH" geometry also serves DFSPH).
@@ -408,16 +410,23 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
             observed.append(1)
             workspaces.append(args[0]._fluxbridgeDensity.step)
         return result
+    def modern_moments(*args, **kwargs):
+        result = original_moments(*args, **kwargs)
+        if result is not None:
+            observed_moments.append(args[0]._fluxbridgeDensity.step)
+        return result
     monkeypatch.setattr(module, 'densityIntegral', modern)
+    monkeypatch.setattr(module, 'momentIntegrals', modern_moments)
     full = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'modern'))
     assert (False, True) in contracts  # Shared legacy full/viscosity dependency.
+    assert observed_moments  # The shared W contract is consumed in all five entries.
+    assert all(step is observed_moments[-1] for step in observed_moments[-4:])
     # Delta-SPH evolves continuity and consumes density within its full wall
     # bundle. Its unchanged path is a matrix entry, not a migrated-density claim.
     if scheme_name == 'deltaSPH':
         assert not observed
     else:
         assert observed
-        assert (True, False) in contracts  # Shared pressure moment dependency.
         assert all(step is workspaces[-1] for step in workspaces[-4:])
     from warpSPH.evaluation.nativeLayout import config_view
     provider = full.ctx.schemeConfig.boundaryProvider
@@ -429,6 +438,7 @@ def test_matched_short_simulation_and_restart(tmp_path, scheme_name, monkeypatch
     resumed = run(dambreakCase, **opts, nSteps=2, resumeFrom=str(checkpoint), resumeStepOffset=2,
                   exportRoot=str(tmp_path/'resumed'))
     monkeypatch.setattr(module, 'densityIntegral', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'momentIntegrals', lambda *args, **kwargs: None)
     old = run(dambreakCase, **opts, nSteps=4, exportRoot=str(tmp_path/'legacy'))
     for name, result in [('modern', full), ('resumed', resumed), ('legacy', old)]:
         assert not result.diverged

@@ -33,9 +33,9 @@ def wallPressureViscousAcceleration(wall, schemeConfig, dvdt_diss, currentState)
     term): matters where the pressure is viscous-dominated (flow past a curved wall at low Re). Shape ``[B, N, dim]``."""
     if wall is None or not getattr(schemeConfig, 'wallPressureViscous', False):
         return None
-    from warpSPHBoundaries.scene import WallOutput
+    from .wallTerms import _wallFirstGradient
     a1v = (schemeConfig.fluid.restDensity * dvdt_diss.double())[None].expand(wall.G.shape[0], -1, -1).contiguous()
-    Av = wall.wm * wall.agg.evaluate((WallOutput('A', 0, 'a1g1'),), a1=a1v)['A']
+    Av = wall.wm * _wallFirstGradient(wall.agg, a1v)
     return -Av / currentState.densities.double()[None, :, None]
 
 

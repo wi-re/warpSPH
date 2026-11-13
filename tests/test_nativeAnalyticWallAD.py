@@ -38,7 +38,7 @@ class NoDouble(TorchDispatchMode):
         return result
 
 
-def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None):
+def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None,shapeControls=True):
     spec=CaseSpec(caseName=dambreakCase.name,scheme='deltaSPH',params=dict(dambreakCase.params)).merged(**dambreakCase.defaults).merged(
         device=DEVICE,nx=8,nSteps=steps,maxDt=1e-4,adaptiveDt=False,neighborBackend='native',cudaGraph=False,
         plot=False,video=False,store=False,progress=True,quiet=True,params=dict(dambreakCase.params,wallRepresentation='analytic'))
@@ -78,8 +78,9 @@ def trajectory(controls,steps=2,boxes=False,pressure='hydrostatic',base=None):
     rep=body.representation.reps[0]
     if boxes:
         assert isinstance(rep,BoxRep)
-        rep.lo=rep.lo+controls[5]*rep.lo.new_tensor([.2,-.1])
-        rep.hi=rep.hi+controls[5]*rep.hi.new_tensor([.1,.3])
+        if shapeControls:
+            rep.lo=rep.lo+controls[5]*rep.lo.new_tensor([.2,-.1])
+            rep.hi=rep.hi+controls[5]*rep.hi.new_tensor([.1,.3])
     else:
         surface=rep.surface() if isinstance(rep,BoxRep) else rep
         vertex_pattern=torch.sin(torch.arange(len(surface.vertices),device=DEVICE,dtype=surface.vertices.dtype)+.47)
@@ -605,7 +606,7 @@ if __name__=='__main__':
     differences=[]
     for d in (*direction.diag(),direction):
         with torch.no_grad():
-            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'])
-            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'])
+            plus=trajectory(control+1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True))
+            minus=trajectory(control-1e-4*d,boxes=True,pressure='normal',base=inputs['base'],shapeControls=inputs.get('shapeControls',True))
         differences.append((plus-minus)/2e-4)
     torch.save(dict(difference=torch.stack(differences)),sys.argv[2])

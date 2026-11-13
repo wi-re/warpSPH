@@ -186,13 +186,42 @@ class _Density(torch.autograd.Function):
         return result
 
 
-def densityIntegral(provider, state, kernel, support):
-    """Owned per-query integral, or None outside the declared scope.
+class _Moments(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, step, positions, supports, controls, differentiating):
+        sources, guard = controls
+        extra = len(supports) * (24 if differentiating else 6) * supports.element_size() + 16
+        if differentiating and not hasattr(step, '_moment_buffers'):
+            extra += (18 * step.pair_capacity + 48 * len(supports)) * supports.element_size()
+        if step.array_bytes + extra > MAX_BYTES:
+            raise ValueError('FluxBridge wall moments exceed workspace/snapshot budget')
+        step.update(positions.detach(), supports.detach())
+        _checkStatus(step, guard)
+        result = step.aggregate[:6].clone()
+        if differentiating:
+            jac = step.moment_jacobian().clone()
+            saved = (positions, supports, jac, *sources)
+            ctx.save_for_backward(*saved)
+            ctx.save_for_forward(*saved)
+        return result
 
-    Explicit host support comes from fixed-support scheme setup. Component
-    capture can reuse warmed geometry with a deferred acceptance check. Whole
-    steps and capture without a collector keep the checked Scene machinery.
-    """
+    @staticmethod
+    def backward(ctx, load):
+        if torch.is_grad_enabled():
+            raise NotImplementedError('FluxBridge wall moments support first-order AD only')
+        _, _, jac, *_ = ctx.saved_tensors
+        product = (load[:, :, None] * jac).sum(0)
+        return None, product[:, :2], product[:, 2], None, None
+
+    @staticmethod
+    def jvp(ctx, ignored, positions, supports, ignored_controls, ignored_flag):
+        x, h, jac, *_ = ctx.saved_tensors
+        dx = torch.zeros_like(x) if positions is None else positions
+        dh = torch.zeros_like(h) if supports is None else supports
+        return (jac * torch.cat((dx, dh[:, None]), dim=1)[None]).sum(2)
+
+
+def _selectedWorkspace(provider, state, kernel, support):
     if support is None:
         return None
     if state.positions.is_cuda and torch.cuda.is_current_stream_capturing():
@@ -203,13 +232,45 @@ def densityIntegral(provider, state, kernel, support):
         # the new collected scope is component replay with fixed input storage.
         if recordingStepDecisions() is None or _OUTER_CAPTURE[0]:
             return None
-    step = _workspace(provider, state, kernel)
-    if step is None:
-        return None
+    return _workspace(provider, state, kernel)
+
+
+def _inputs(provider, state, step):
     dtype = step.evaluator.dtype
-    local = provider.scene.kinematics(state.positions.to(dtype), dtype=dtype).local[0].contiguous()
+    kin = provider.scene.kinematics(state.positions.to(dtype), dtype=dtype)
+    local = kin.local[0].contiguous()
     supports = state.supports.to(dtype).contiguous()
     rep = provider.bodies[0].reps[0]
     from ...utils.stepDecisions import recordingStepDecisions
     guard = _captureGuard(provider) if recordingStepDecisions() is not None else None
-    return _Density.apply(step, local, supports, ((rep.lo, rep.hi), guard), _live(local) or _live(supports))
+    return kin, local, supports, ((rep.lo, rep.hi), guard)
+
+
+def densityIntegral(provider, state, kernel, support):
+    """Owned W integral in the qualified box scope; otherwise retain Scene."""
+    step = _selectedWorkspace(provider, state, kernel, support)
+    if step is None:
+        return None
+    _, local, supports, controls = _inputs(provider, state, step)
+    return _Density.apply(step, local, supports, controls, _live(local) or _live(supports))
+
+
+def momentIntegrals(provider, state, kernel, support):
+    """Owned unscaled per-body W moments, with live Scene frame transforms."""
+    step = _selectedWorkspace(provider, state, kernel, support)
+    if step is None:
+        return None
+    kin, local, supports, controls = _inputs(provider, state, step)
+    values = _Moments.apply(step, local, supports, controls, _live(local) or _live(supports))
+    rotation = provider.bodies[0].pose.R.to(values)
+    c, s = rotation[0, 0], rotation[1, 0]
+    gx, gy = values[1:3]
+    gradient = torch.stack((c * gx - s * gy, s * gx + c * gy), dim=-1)
+    a, b, d = values[3:6]
+    cc, ss, cs = c*c, s*s, c*s
+    xx = cc*a - 2*cs*b + ss*d
+    xy = cs*(a-d) + (cc-ss)*b
+    yy = ss*a + 2*cs*b + cc*d
+    covariance = torch.stack((torch.stack((xx, xy), -1), torch.stack((xy, yy), -1)), -2)
+    return SimpleNamespace(out={'lam': values[0][None], 'G': gradient[None], 'Cov': covariance[None]},
+                           adj=SimpleNamespace(_kinematics=kin))

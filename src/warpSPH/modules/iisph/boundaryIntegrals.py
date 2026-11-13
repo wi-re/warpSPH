@@ -8,4 +8,6 @@ def computeIISPHBoundaryIntegrals(state, provider, support, kernel):
     evaluated here. The provider owns the definitions and precision of its
     integral outputs; each physical operator applies its own mass factor.
     """
-    return provider.aggregate(state, support, kernel, lean=True)
+    from ..analyticBoundary.fluxbridgeDensity import momentIntegrals
+    moments = momentIntegrals(provider, state, kernel, support)
+    return moments if moments is not None else provider.aggregate(state, support, kernel, lean=True)

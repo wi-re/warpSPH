@@ -25,9 +25,10 @@ from this consolidation. Inspect current status/processes before starting work.
 
 ## Next action
 
-The bounded FluxBridge construction migration now uses
-`fluxbridge.SceneBoundary` and pins boundaries to
-`5a90e20517e8970e3a6b19ae04ea7411a512ece3`. Backend and box choices are explicit,
+The bounded FluxBridge construction migration uses
+`fluxbridge.SceneBoundary`. Its original boundary baseline was
+`5a90e20517e8970e3a6b19ae04ea7411a512ece3`; the current qualified W-product pin
+is `39cdf87c6b0d9d68e2dd0967b7f470e436d332a1`. Backend and box choices are explicit,
 including the previous mixed-stack table policy. Native layout/checkpoint guards
 allow exactly the legacy provider and `SceneBoundary.provider_type()`.
 Scene/Body, poses, representations and kinematics remain maintained reusable
@@ -78,13 +79,24 @@ build/step timing records are under `reports/fluxbridge-shared-contracts/`.
 
 Follow the maintained
 [contract matrix and dependency ledger](docs/analytic-boundaries.md#migration-matrix-and-dependency-retirement).
-Next qualify compact-polygon query/support products for G/Cov in the boundary
-library, then move the shared pressure contract across its qualified consumers.
-The pinned public contraction VJP stops at moment cotangents; it cannot replace
-live geometry products. Shared mirror viscosity and extra profiles follow with
-their own products, scaling and lifecycle checks. Record and retire legacy lazy
-initializations per contract. Keep the current boundary pin until a separately
-qualified library extension is selected.
+The shared W moment products are now implemented in the boundary library and
+consumed by projection geometry across IISPH/DFSPH variants and by delta-SPH W
+channels/contractions in the bounded static-box scope. The old full aggregate
+still prepares viscosity/extra profiles and an unused W group in that delta-SPH
+scope. Snapshots, first-order products and Scene pose rotations are preserved.
+
+CPU matrix/lifecycle checks: 64 passes / 4 CUDA skips per precision, including
+the five-scheme complete/restart controls and actual fixed-shape trajectory
+products. CUDA frontend components: 39 passes per precision. Library checks:
+50 CPU passes / 2 CUDA skips, 15 CUDA product passes, and 60 byte-identical pinned
+primal source combinations. Source Warp/Core import freedom is qualified
+separately; no new installed or full-GPU-trajectory claim. FP32 normal-pressure
+trajectory differences retain the existing matched FP64 reference and budgets.
+
+Next qualify Laplacian products plus pre-narrowing coverage activity, then port
+shared mirror viscosity. Separate extra profiles follow across actual consumers.
+The current exact library pin includes W products; update only to another
+qualified extension. Receipts: `reports/fluxbridge-pressure/`.
 Local receipts are under `reports/fluxbridge-density/`.
 See [the plan](NATIVE_FRONTEND_PORT_PLAN.md#next-phase) and
 [the construction contract](docs/analytic-boundaries.md#evaluation-frontend-and-construction).

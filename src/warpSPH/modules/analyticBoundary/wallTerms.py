@@ -146,14 +146,32 @@ def _wallHydrostaticField(gravity, acceleration, restDensity):
     return restDensity * (g[None, None, :] - acceleration)
 
 
-def _evaluateWall(provider, state, config, schemeConfig, gravity):
+def _wallFirstGradient(aggregate, field):
+    """Contract the selected W moment with a live world-frame field."""
+    if getattr(aggregate, '_fluxbridgeW', False):
+        covariance = aggregate.out['Cov']
+        # The normal projection keeps its protected precision above. The
+        # existing native contraction narrows the completed field at this
+        # boundary and returns the provider's compute/storage precision.
+        return torch.einsum('bna,bnaj->bnj', field.to(covariance), covariance)
     from warpSPHBoundaries.scene import WallOutput
+    return aggregate.evaluate((WallOutput('A', 0, 'a1g1'),), a1=field)['A']
+
+
+def _evaluateWall(provider, state, config, schemeConfig, gravity):
     bindBodies(provider, provider.rigidBodies, dtype=provider.compute_dtype(state) if hasattr(provider, 'compute_dtype') else F64)
     pinned, mirror = _policies(provider)
     wm = float(getattr(schemeConfig, 'analyticWallMass', 1.0))
     needLap = True                                         # the Laplacian channel serves the free-slip and the mirror form
     support = float(getattr(schemeConfig, '_analyticSupport', None) or state.supports.max())
     agg = provider.aggregate(state, support, config.kernel, laplacian=needLap, fixedAdjacency=True)
+    from .fluxbridgeDensity import momentIntegrals
+    moments = momentIntegrals(provider, state, config.kernel, support)
+    if moments is not None:
+        # Extra profiles still use their qualified Scene groups. All W-channel
+        # consumers and hydrostatic contractions use the canonical snapshot.
+        agg.out.update(moments.out)
+        agg._fluxbridgeW = True
     # Fixed adjacency already evaluated these live query/body transforms.
     # Reusing that same-stage frame avoids a second FP32 -> FP64 query copy
     # and a false kinematics-cache miss. Other providers keep the old path.
@@ -179,7 +197,7 @@ def _evaluateWall(provider, state, config, schemeConfig, gravity):
         projectionG = G.to(F64)
         nb = projectionG / projectionG.norm(dim=2, keepdim=True).clamp(min=1e-300)
         a1 = (a1 * nb).sum(-1, keepdim=True) * nb
-    A = wm * agg.evaluate((WallOutput('A', 0, 'a1g1'),), a1=a1)['A']
+    A = wm * _wallFirstGradient(agg, a1)
     near = lam.sum(0) > 1e-9
     omega = torch.stack([torch.as_tensor(b.angularVelocity).to(agg.out['lam'].dtype) for b in provider.scene.bodies])
     return WallState(agg, kin, lam, G, A, near, pinned, mirror, state.positions.dtype, support, wm, omega)
