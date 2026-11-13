@@ -153,6 +153,18 @@ launch floors ~13/20 µs are measurement controls, not a replacement API. Dimens
 and precision already specialize outside the hot path. Most cost is interop and
 dispatch, not runtime behavior choices; quantify native Tensor binding next.
 
+The [equivalent native primal comparison](../warpSPHDevelopment/core/experiments/native-wall-load-poc/2026-11-13-r1/REPORT.md)
+implements the same guarded 2D/3D single/tiled operator through the stable Tensor
+ABI. 56 primal cases +14 controls pass unchanged budgets; native FP32 PTX has no
+FP64 arithmetic/FMA. Matched FP32 N960 single helper ~8.9/10.0 µs versus Warp
+~79/82 µs; N61440 tiled ~13.3/13.1 µs versus Warp ~101/101 µs and Torch ~240/215 µs
+(2D/3D). Tiled device time ~4.6/5.1 µs versus Warp ~5.8/6.3 µs, confirming most
+helper cost difference is outside GPU execution. Large FP64 native tiled ~21/33 µs;
+large single-block regressions remain explicit. Native-only execution with Warp
+imports blocked passes; installation without Warp is untested. Isolated two-unit
+build ~2.9 s, not a full frontend build. Research remains primal-only; complete
+AD and real-step/replay/rebuild/restart contracts before runtime promotion.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce

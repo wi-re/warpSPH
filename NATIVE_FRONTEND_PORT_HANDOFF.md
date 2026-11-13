@@ -69,6 +69,14 @@ Research remains primal-only; native/AD, full-step and 3D geometry integration
 are pending. FP32 PTX has no FP64 arithmetic/FMA; report corrects the first
 proof's unsupported fusion-option name. Defaults and geometry guards are intact.
 
+The [equivalent native primal](../warpSPHDevelopment/core/experiments/native-wall-load-poc/2026-11-13-r1/REPORT.md)
+now implements the same 2D/3D single/tiled loads with C++ metadata guards and fresh
+owned outputs. Primal checks pass unchanged; FP32 N960 single ~9/10 µs and N61440
+tiled ~13/13 µs (2D/3D), versus Warp ~79/82 and ~101/101 µs. GPU time is similar;
+the Tensor binding removes most interop cost. Native-only launches pass with Warp
+imports blocked; installed-without-Warp is untested. Keep this research primal
+separate until AD and real-step/replay/rebuild/restart integration are qualified.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error
