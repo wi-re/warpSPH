@@ -143,6 +143,16 @@ mode uses 5.6/11.3 KiB of FP32 partials in 2D/3D. Wrapping dominates tiled helpe
 time. This remains external, primal-only work; no native, AD, full-step or 3D
 geometry qualification/default change. Next complete those integration contracts.
 
+The [wrapper ablation](../warpSPHDevelopment/core/experiments/warp-wall-load-wrapper-audit/2026-11-13-r1/REPORT.md)
+finds guards cost ~7–9 µs/call and fixed shape/schedule/dtype metadata specialization
+saves another ~2–6 µs, retaining fresh views/current controls/owned outputs.
+Remaining fixed-path time is ~68 µs single or ~83 µs tiled: fresh Tensor/Warp views
+~30–34 µs, stream lookup ~5 µs, allocation ~3.5 µs, and fresh argument packing plus
+launch ~25/37 µs in separate instrumented observations. Prewrapped borrowed-output
+launch floors ~13/20 µs are measurement controls, not a replacement API. Dimension
+and precision already specialize outside the hot path. Most cost is interop and
+dispatch, not runtime behavior choices; quantify native Tensor binding next.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce
