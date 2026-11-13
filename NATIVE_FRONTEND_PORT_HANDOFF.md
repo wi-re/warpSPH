@@ -50,6 +50,15 @@ helper-only compilation makes the measured whole step slower (8.37→8.67 ms).
 Keep defaults unchanged; next test larger connected tensor regions. Details,
 large-screen failures and all compiler controls are external.
 
+The [regional graph screen](../warpSPHDevelopment/core/experiments/native-wall-regional-graphs/2026-11-13-r1/REPORT.md)
+qualifies fixed load and pressure/load regions with explicit first-order AD,
+changed-input/rebuild/restart and graph recreation in both precisions. The larger
+region submits 76 kernels through two graphs, retaining all 883 device nodes and
+adding 20 copies per step. Load-only full-step timing is flat; pressure/load gains
+are small and order-sensitive (~2% pooled at N960, ~0.7% at N61440 FP32). Keep the
+adapter in research; combine larger fused tensor regions with fewer staging
+boundaries. Geometry/coverage checks remain outside capture; guards are unchanged.
+
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture
 currently rejects the surface-normal coverage host boolean. Preserve its error

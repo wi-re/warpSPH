@@ -112,6 +112,22 @@ coverage checks outside each pure tensor region. Core `compileGlue` already
 provides opt-in compilation but its broad eager fallback is not proof of compiled
 AD support; require explicit route counters and complete products per region.
 
+The [13 November regional graph screen](../warpSPHDevelopment/core/experiments/native-wall-regional-graphs/2026-11-13-r1/REPORT.md)
+qualifies fixed load and pressure/load tensor regions with explicit primal/VJP/JVP,
+staged live inputs, owned outputs, stream ordering and shape/stride recapture.
+Independent differences/transposes, changed controls, forced rebuild and complete
+restart (also recreated graph owners) pass in FP32/FP64. A failed contiguous
+packing control is retained; preserve original layouts rather than widening FP32.
+Load-only N960 helper medians improve about 74→42–44 µs including copies, but
+pooled whole-step cost is flat (8.272→8.281 ms). The larger pressure/load region
+submits 76 device kernels through two graphs per step: individual kernel APIs
+883→807, while device nodes remain 883 and device copies rise 67→87. Pooled
+N960 FP32 cost is 8.300→8.131 ms, with order-sensitive groups (+0.33%/-1.82%);
+N61440 FP32 8.629→8.566 ms and N960 FP64 14.254→14.139 ms. Native launches,
+precision and six numerical host readbacks are unchanged. Keep defaults intact;
+combine larger connected tensor fusion/graphs and reduce staging boundaries.
+These are short local numerical controls, not a long-flow qualification.
+
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input
 replay, rebuild and restart qualification before graph timing. Separately reduce
