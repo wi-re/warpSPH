@@ -59,12 +59,15 @@ are small and order-sensitive (~2% pooled at N960, ~0.7% at N61440 FP32). Keep t
 adapter in research; combine larger fused tensor regions with fewer staging
 boundaries. Geometry/coverage checks remain outside capture; guards are unchanged.
 
-The [single-launch Warp proof](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r1/REPORT.md)
-fuses pressure/load primal arithmetic: FP32 45→1 kernels and N960 174→76 µs,
-N61440 240→174 µs including wrapping. Both precisions meet the primal budget;
-large FP64 is slower because the simple reduction exposes few blocks. This is
-an external primal-only proof, as requested; native, AD and whole-step integration
-are pending. Keep defaults and guards intact.
+The [second Warp primal pass](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r2/REPORT.md)
+supports 2D/3D force and torque with vector-shaped inputs and configurable blocks.
+Pressure is evaluated once per particle/body; single mode keeps one launch, tiled
+mode uses two for larger inputs. Primal/metadata/stream checks pass unchanged
+budgets. N61440 FP32 tiled helper ~98/97 µs in 2D/3D, with ~6 µs device work;
+small single-mode helpers ~79/80 µs. Large single-block regressions remain visible.
+Research remains primal-only; native/AD, full-step and 3D geometry integration
+are pending. FP32 PTX has no FP64 arithmetic/FMA; report corrects the first
+proof's unsupported fusion-option name. Defaults and geometry guards are intact.
 
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture

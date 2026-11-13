@@ -128,18 +128,20 @@ precision and six numerical host readbacks are unchanged. Keep defaults intact;
 combine larger connected tensor fusion/graphs and reduce staging boundaries.
 These are short local numerical controls, not a long-flow qualification.
 
-The [primal-only Warp proof of concept](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r1/REPORT.md)
-fuses the existing pressure switch/clamp and force/torque reduction into one
-launch, with ordinary FP32 block sums and no floating global atomics. Kernel
-counts 45→1 FP32 (49→1 FP64); direct N960 FP32 helper time 174→76 µs including
-Torch/Warp wrapping; N61440 FP32 240→174 µs. Both sizes/precisions meet the
-existing primal load budget. One block per output component limits occupancy:
-N61440 FP64 regresses 255→791 µs; FP32 device kernel time also grows
-63.5→165.2 µs despite the host helper gain. This is an external primal-only prototype;
-center packing/body storage remain outside it, and no AD/full-step/native
-qualification or runtime-default change is claimed. User requested this small
-Warp proof before native and derivative engineering. Next assess the reduction
-schedule and direct native dispatch before completing production AD/integration.
+The [second Warp primal pass](../warpSPHDevelopment/core/experiments/warp-wall-load-poc/2026-11-13-r2/REPORT.md)
+supports 2D force/scalar torque and 3D force/vector torque, vector-shaped inputs,
+explicit block sizes and stride-derived indexing. Pressure is evaluated once per
+particle/body for all load components. Single mode has one launch; tiled mode
+spreads particles across blocks and explicitly reduces partials in a second launch.
+56 dimensional/precision/input cases plus 14 metadata/block/stream controls pass
+the existing primal budgets. Generated FP32 PTX has no FP64 arithmetic or FMA;
+this also corrects the first proof's unsupported fusion-option name (see report).
+Matched FP32 helper times: N960 single ~79/80 µs in 2D/3D; N61440 tiled ~98/97 µs
+versus eager ~230/206 µs. Large 2D FP32 device work falls 165→5.9 µs versus the
+first proof. Large single mode regresses and remains an explicit control; tiled
+mode uses 5.6/11.3 KiB of FP32 partials in 2D/3D. Wrapping dominates tiled helper
+time. This remains external, primal-only work; no native, AD, full-step or 3D
+geometry qualification/default change. Next complete those integration contracts.
 
 Next remove the capture-blocking readback through the existing deferred step
 checks while preserving its error contract. Complete primal/VJP/JVP, changed-input

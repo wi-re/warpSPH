@@ -30,7 +30,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Qualified normal FP32 box path; shared grid build scope isolated | practical | Normal FP32 box path qualified; docs cleanup archives campaign histories externally and retains current API/precision/AD guides. Next existing IISPH/DFSPH consumer individually. | 2026-11-12 | 2026-11-11 |
 | [Student project data overview](results/student_project_data_2026-11-03/index.html) | Complete | practical | Curated project visuals and portable PNG/PDF bundles retained, including the completed nx256 triple-point image. | 2026-11-03 | 2026-11-11 |
 | [Solver output gallery](results/solver_gallery_2026-11-03/index.html) | Collected; follow-up complete | practical | Curated solver imagery and provenance retained. Cylinder-wake capture ends around t36; t60 was not completed. | 2026-11-03 | 2026-11-11 |
-| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Single-launch Warp primal proof demonstrated | practical | Pressure/load Warp proof: 45→1 FP32 kernels, N960 174→76 µs; N61440 FP32 240→174 µs. Existing primal budgets pass both precisions; large FP64 regresses from limited reduction parallelism. External primal-only prototype; native/AD and full-step integration remain next. Regional-graph gains were small and order-sensitive. | 2026-11-13 | 2026-11-11 |
+| [Operator and full-step performance/scaling](PERFORMANCE_SCALING_PLAN.md) | Warp primal second pass: 2D/3D and tiled reduction checked | practical | Vector force/torque, configurable blocks, pressure evaluated once. 56 primal cases +14 controls pass; FP32 PTX has no FP64 arithmetic/FMA. N960 single ~79/80 µs, N61440 tiled ~98/97 µs (2D/3D); explicit two-launch reduction fixes large-case occupancy. Native/AD and full-step integration remain pending. | 2026-11-13 | 2026-11-11 |
 | [Isambard 128³ four-GPU turbulence test](ISAMBARD_TURBULENCE_PLAN.md) | Stopped by user | practical | Four-GPU 128³/t10 job cancelled for runtime cost. Checkpoints retained; no continuation queued. | 2026-11-03 | 2026-11-11 |
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
@@ -87,6 +87,8 @@ with their examples.
   using the new analytic boundaries, particle walls and previous boundaries.
 - Address the measured native-boundary runtime gap as a priority; native
   execution alone is insufficient when the complete path remains slower.
+- Build a small primal-only Warp pressure/load proof before native/AD engineering;
+  the second pass must support 3D and improve indexing and reduction structure.
 - Optimize FP32 first; explain its small whole-step cost gap to FP64 before
   further FP64-focused tuning. FP32 execution should have no FP64 operations,
   except isolated justified special operations using FP64 or dual-FP32 arithmetic.
