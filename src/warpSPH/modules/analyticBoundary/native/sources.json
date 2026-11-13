@@ -1,4 +1,10 @@
 {
-  "cpu": ["csrc_loads/nt_loads.cpp"],
-  "gpu": ["csrc_loads/nt_loads.cu"]
+  "cpu": [
+    "csrc_loads/nt_loads.cpp",
+    "csrc_contact/nt_contact.cpp"
+  ],
+  "gpu": [
+    "csrc_loads/nt_loads.cu",
+    "csrc_contact/nt_contact.cu"
+  ]
 }

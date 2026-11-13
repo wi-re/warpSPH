@@ -92,7 +92,16 @@ CUDA Scene frames use a native bundle with Torch parity; default/CPU/periodic
 owner paths remain. FP32 numerical launches 797→719, N960 7.951→7.556 ms; larger
 case gain ~1.5%. Local products and complete short restart pass; component installed
 CPU/CUDA launch/import checks remain separate from full-stack qualification.
-Continue the measured workflow on remaining contact/channel preparation costs.
+The [selected-wall contact contraction](../warpSPHDevelopment/core/experiments/native-contact-fusion/2026-11-13-r1/REPORT.md)
+now completes the same workflow with native 2D/3D primal/VJP/JVP and Torch parity.
+The planar nonperiodic owner preserves geometry/coverage checks and the impulse
+law; broader storage/periodicity paths retain their existing precision contracts.
+FP32 numerical launches 719→685, final contact 147→113; N960/N61440 isolated steps
+7.515→7.400 / 8.039→7.833 ms. All 101 operator and 87 integration checks per
+precision pass, including complete restart. Installed frontend-component checks
+with Warp blocked are separate from full-stack native-wheel qualification.
+Continue measured channel/preparation fusion in aggregates, contact, drift and
+viscosity; complete each operator before moving on. See the performance plan.
 
 The [precision scaling study](../warpSPHDevelopment/core/experiments/native-precision-scaling/2026-11-12-r1/REPORT.md)
 confirms the FP32 small-case launch/host floor. Complete free-slip step capture

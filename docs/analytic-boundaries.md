@@ -114,6 +114,43 @@ retain their existing owner paths. Moment viscosity retains its fresh closure;
 shared mirror contributions must come from the same RHS. The contraction's 3D
 support does not extend the current 2D analytic geometry qualification.
 
+## Fused selected-wall contact
+
+`warpSPH.modules.analyticBoundary.contactImpulse.contactImpulse` combines the
+selected body's rigid velocity at `x-d*n` with the existing mDBC normal impulse.
+Use `backend='native'` for CUDA or `backend='torch'` for readable parity. The law
+is `delta_v = -f*vn*n` on the active branch, with
+`f=3-4*clamp(.5+d/spacing,.25,1)` and `vn=(v-u_wall) dot n`. It acts only for
+near, covered rows with `d < spacing/4` and `vn < 0`. Pinned bodies supply zero
+wall velocity. Geometry evaluation, coverage checks and load booking remain
+separate; contact velocity impulse is excluded from pressure/viscous body loads.
+
+The twelve tensor inputs are `x, v, d, n, centers, velocity, omega, spacing,
+near, covered, index, pinned`. Particle vectors have shape `[N,D]`, body vectors
+`[B,D]`, distance/masks/selected int64 body IDs `[N]`, and pinned flags `[B]`.
+Angular velocity is `[B]` in 2D or `[B,3]` in 3D; spacing has one element and
+must already be positive and finite. Nonnegative IDs must identify a body;
+negative IDs mean missing contact. Float inputs share CUDA FP32/FP64 dtype and
+device, masks are bool. Vector components must be contiguous; outer/scalar
+strides, including distance/normal channel views, are supported.
+
+The owned output has shape `[N,D]`. Native VJP and JVP support all eight
+continuous inputs, including query position, normal/distance, body center,
+linear/angular velocity and spacing. Geometry and support derivatives reach
+this contraction through their live distance/normal channels. Membership and
+body selection are discrete. Clamp ties follow Torch's inclusive self derivative;
+strict close/approach switches are inactive at equality. Higher-order products
+are unsupported. FP32 uses ordinary FP32 operations and deterministic reductions.
+Every call reads current inputs; there is no contribution cache or AD fallback.
+
+The default uses 128 threads: one primal launch; primal plus tangent for JVP;
+primal, row gradients and shared-control reduction for VJP, with a final reduction
+when more than 1024 rows are present. The owner selects native contact for CUDA,
+native geometry and nonperiodic planar bodies with compatible float storage.
+Periodic, CPU and mixed storage retain the existing Torch owner path. Standalone
+3D contraction support does not qualify 3D analytic geometry or scheme coupling.
+No Warp implementation of this contraction is maintained.
+
 ## Other consumers
 
 Existing IISPH/DFSPH analytic integrations retain their static-body/fixed-support

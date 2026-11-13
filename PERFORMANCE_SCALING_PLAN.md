@@ -202,6 +202,31 @@ conversions (689 static typed-FP32 instructions, not dynamic FLOPs). Fresh insta
 boundary-component CPU/CUDA checks pass with Warp blocked; full-stack installation
 is separate. The new two-unit family cold build took 11.44 s, not a full rebuild.
 
+The [selected-wall contact integration](../warpSPHDevelopment/core/experiments/native-contact-fusion/2026-11-13-r1/REPORT.md)
+completes a second measured Warp primal → optimization → native primal/VJP/JVP
+cycle. The selected body's velocity at the contact point and existing mDBC
+normal impulse become one native launch. Geometry, near/coverage checks, pinned
+wall policy, stage timing and exclusion from booked body loads stay unchanged.
+Standalone products support 2D/3D; the current geometry owner remains planar.
+
+FP32 numerical work falls **719→685** (Core 7/frontend 15/boundaries 57/Torch
+606), forced rebuild **757→723**, final contact **147→113**. Copies/readbacks
+are unchanged. Isolated ABBA medians: N960 FP32 **7.515→7.400 ms**, N61440 FP32
+**8.039→7.833 ms**, N960 FP64 **13.977→13.796 ms**. Sampled fields, poses and
+loads reproduce bitwise. Native 2D primal calls ~11–15 µs versus Torch ~137–190 µs;
+large FP32 VJP GPU work ~10 µs versus ~9.65 ms for the gather-based Torch reference.
+These component timings do not establish full-trajectory AD performance.
+
+All 101 operator checks and 87 real integration checks per precision pass,
+including independent differences/transpose products, changed-input replay,
+rebuild and complete restart. Ten executed FP32 variants contain zero FP64
+operations/conversions (1775 static typed-FP32 PTX instructions, not FLOPs).
+Fresh installed frontend component CPU/CUDA checks pass with Warp imports blocked;
+source-wheel/fragment qualification is separate from a full native wheel rebuild.
+The isolated two-unit cold build took 3.60 s; general build cost remains open.
+Retired Warp proofs, early-guard sweep losers and reverse reduction-order failures
+are retained externally. Guards and tolerances are unchanged.
+
 Continue the measured workflow for remaining contact/channel and preparation
 regions, one complete operator at a time. Keep current controls live and guards,
 closure/stage semantics, precision limits and frozen failures unchanged.
