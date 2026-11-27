@@ -60,7 +60,7 @@ def wallCut(ctx: RunContext) -> float:
     if c is not None:
         return float(c) * dx
     if isIncompressibleScheme(ctx.scheme):
-        from ...modules.analyticBoundary import latticeCalibration
+        raise NotImplementedError('Legacy wall calibration is removed; this geometry is not connected to FluxBridge')
         return latticeCalibration(dx, dx, float(ctx.spec.n_h) * dx)['dwallY'] - 0.01 * dx
     return 0.5 * dx
 
@@ -85,7 +85,7 @@ def initialConditions(ctx: RunContext, system) -> None:
     inner.angularVelocity = torch.tensor(float(ctx.param('omega')), dtype=inner.angularVelocity.dtype, device=inner.angularVelocity.device)      # prescribed constant rotation
     sc.analyticSpinAxisymmetric = True                              # a disk spinning about its own centre: its pose never matters, so the step can be replayed from a CUDA graph
     if isIncompressibleScheme(ctx.scheme):
-        from ...modules.analyticBoundary import latticeCalibration
+        raise NotImplementedError('Legacy wall calibration is removed; this geometry is not connected to FluxBridge')
         fl = st.kinds == 0
         cal = latticeCalibration(dx, dx, float(st.supports[fl].max()), ctx.config.kernel,
                                  calibrateNormalization=ctx.config.calibrateNormalization)

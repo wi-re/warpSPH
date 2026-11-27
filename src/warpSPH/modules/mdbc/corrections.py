@@ -29,18 +29,13 @@ def _meanBoundaryNormal(state, adjacency):
     return torch.nn.functional.normalize(acc, dim=-1)
 
 def noPenShift(self, config, schemeConfig):
-    """the no-penetration correction of this state: the boundary particles' (`computeMdbcNoPenShift`) plus, with a boundary
-    provider (analytic walls), the walls' (`modules/analyticBoundary/noPenetration.py`)."""
-    provider = getattr(schemeConfig, 'boundaryProvider', None)
-    shift = None
-    if provider is None or stateHasBoundaryParticles(self.state, config):
-        from . import computeMdbcNoPenShift
-        shift = computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
-    if provider is not None:
-        from ..analyticBoundary import analyticNoPenShift
-        analytic = analyticNoPenShift(provider, self.state, config, schemeConfig, getattr(schemeConfig, '_analyticDx', None) or float(config.dx))
-        shift = analytic if shift is None else shift + analytic
-    return shift
+    from ...boundary.provider import rejectLegacyProvider
+    rejectLegacyProvider(schemeConfig)
+    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+        return resolveFluxBridgeWall(self.state, config, schemeConfig).impulse(self.state, config.dx)
+    from . import computeMdbcNoPenShift
+    return computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
 
 def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreGravity=False):
     nopenshiftDiag = None    # (nopenshift, active) for the diagnostics block below

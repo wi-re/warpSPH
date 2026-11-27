@@ -5,6 +5,7 @@ from warpSPHCore.profiling import record_function
 from ...configurations import SimulationConfig, IncompressibleSPHConfig
 from ...configurations.compute import neighborSearchOptions
 from ...systems.incompressible import IISPHSystem
+from ...modules.analyticBoundary._plate_load import bookProjectedPlateLoad
 from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enforceUpdates
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
@@ -45,7 +46,7 @@ def iisph_step(
         acceleration = gravity + computeBodyForce(currentState, schemeConfig)
 
     with record_function('[warpSPH] - [IISPH - 05] boundary contact points'):
-        contactPoints, contactCoverageFailure = computeIISPHContactPoints(currentState, system.contactBoundaryProvider)
+        contactPoints, contactCoverageFailure = computeIISPHContactPoints(currentState, system.contactBoundaryProvider, config=config, scheme=schemeConfig)
 
     with record_function('[warpSPH] - [IISPH - 06] viscosity'):
         acceleration = acceleration + computeVelocityDiffusion(currentState, config, schemeConfig, adjacency,
@@ -62,6 +63,8 @@ def iisph_step(
                             analyticProvider=system.analyticBoundaryProvider, boundarySupport=system.boundarySupport,
                             contactPoints=contactPoints, contactCoverageFailure=contactCoverageFailure,
                             contactGravity=schemeConfig.iisph.contactGravity, gravity=gravity)
+
+    bookProjectedPlateLoad(currentState, schemeConfig, result.pressure)
 
     with record_function('[warpSPH] - [IISPH - 09] update'):
         currentState.pressures = result.pressure

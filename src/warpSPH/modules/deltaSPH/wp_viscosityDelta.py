@@ -64,6 +64,7 @@ else:
         ExtraSpec("dim", ExtraKind.SCALAR),
         ExtraSpec("approachOnly", ExtraKind.SCALAR),
         ExtraSpec("morris", ExtraKind.SCALAR),
+        ExtraSpec("referenceDensity", ExtraKind.SCALAR),
     ))
 
 
@@ -98,6 +99,7 @@ def computeVelocityDiffusionDeltaSPH(
     nu: float = 1e-3,
     approachOnly: bool = True,
     morris: bool = False,
+    referenceDensity: float = 1.0,
 
     queryVelocities: Optional[torch.Tensor] = None, referenceVelocities: Optional[torch.Tensor] = None,
 
@@ -146,7 +148,7 @@ def computeVelocityDiffusionDeltaSPH(
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
                 inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
                 dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
-                morris=_hostBool(morris),
+                morris=_hostBool(morris), referenceDensity=scalar_t(referenceDensity),
             )
 
 

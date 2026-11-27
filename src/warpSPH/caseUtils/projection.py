@@ -36,13 +36,25 @@ def initializeProjectionDensity(ctx, system):
         if isDFSPHScheme(ctx.scheme):
             schemeConfig.dfsph.validate()
         if config.calibrateNormalization:
-            from warpSPHCore.util.latticeDensity import latticeDensityFactor
-            factor = latticeDensityFactor(config.kernel, float(config.n_h), state.positions.shape[1])
-            state.masses = state.masses * factor
-            schemeConfig.analyticWallMass = float(getattr(schemeConfig, 'analyticWallMass', 1.0)) * factor
+            if hasattr(schemeConfig, 'fluxbridgeDomain'):
+                # This case has already checked C2, n_h=4 and all-fluid rows.
+                # Keep lattice normalization in the state's selected type.
+                import warp as wp
+                from ..modules.analyticBoundary.fluxbridgeDevice import _kernels, _stream
+                precision = 'float32' if state.masses.dtype == torch.float32 else 'float64'
+                with _stream(state):
+                    wp.launch(_kernels(precision, True).normalize_mass,state.masses.shape[0],
+                              [wp.from_torch(state.masses)],device=str(state.positions.device))
+                schemeConfig.fluxbridgeLatticeNormalization = True
+                ctx.scratch['initialMassCalibration'] = dict(method='device C2 n_h=4 lattice sum')
+            else:
+                from warpSPHCore.util.latticeDensity import latticeDensityFactor
+                factor = latticeDensityFactor(config.kernel, float(config.n_h), state.positions.shape[1])
+                state.masses = state.masses * factor
+                schemeConfig.analyticWallMass = float(getattr(schemeConfig, 'analyticWallMass', 1.0)) * factor
+                ctx.scratch['initialMassCalibration'] = dict(factor=factor,
+                    kernel=config.kernel.name, n_h=float(config.n_h), dimension=state.positions.shape[1])
             config.calibrateNormalization = False
-            ctx.scratch['initialMassCalibration'] = dict(factor=factor,
-                kernel=config.kernel.name, n_h=float(config.n_h), dimension=state.positions.shape[1])
         from ..modules.iisph import initializeIISPHBoundaries
         (system.boundarySupport, system.analyticBoundaryProvider,
          system.contactBoundaryProvider) = initializeIISPHBoundaries(state, schemeConfig)

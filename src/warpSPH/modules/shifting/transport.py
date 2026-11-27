@@ -2,10 +2,9 @@
 import torch
 from warpSPHCore import OperationProperties, WarpOperation, SupportScheme, OperationDirection, GradientScheme, warpOperation
 from warpSPHCore.profiling import record_function
-from ..boundaryConditions.pinned import pinnedKeepWeight
 
 
-def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=True):
+def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=True, wall=None):
     """External-shift Taylor remap (De Courcy Eq58), before moving positions.
 
     Reuse the shared difference-gradient operator: constants are preserved,
@@ -28,6 +27,8 @@ def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=T
         grad = warpOperation(state, operationProperties=props,
             queryValues=v, domain=config.domain, adjacency=adjacency)
         v = torch.where(fluid[:, None], v + torch.einsum('ncd,nd->nc', grad, dx), v)
+    if wall is not None:
+        p,v=wall.remap(state,dx,p,v,do_p=pressure,do_v=velocity)
     return p, v
 
 
@@ -44,9 +45,6 @@ def shiftTransport(self, dt, config, schemeConfig):
                 dt = dt,
             )
             # print(f"Applied shifting update with max shift magnitude: {dx.norm(dim=1).max().item()}")
-            keep = pinnedKeepWeight(self.state, config, schemeConfig)        # a pinned band is not shifted
-            if keep is not None:
-                dx = dx * keep
 
             du = dx / dt
             rho = self.state.densities

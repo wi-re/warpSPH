@@ -45,7 +45,7 @@ __all__ = ['computeMichelShift']
 
 
 def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, beta, dt, iters=-1,
-                        returnVelocity=False, wall=None):
+                        returnVelocity=False, wall=None, returnCharacteristic=False):
     """`returnVelocity=True` additionally returns Eq. (22)'s own
     `delta_u` (the last iteration's shifting *velocity*, pre-`dt`) as a third
     element -- what Michel's own `delta_u_max` convergence-rate figures (Fig.
@@ -54,12 +54,15 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
     callers are unaffected: the default is `False` and the return shape is
     unchanged, matching this codebase's `returnNormals`/`returnEigVals`
     convention for optional extra outputs elsewhere."""
-    original_positions = currentState.positions.clone()
-    original_densities = currentState.densities.clone()
+    # Position updates below rebind tensors; keep the accepted input itself.
+    resident = hasattr(schemeConfig,'fluxbridgeDomain') and hasattr(schemeConfig,'acParams')
+    original_positions = currentState.positions if resident else currentState.positions.clone()
+    original_densities = currentState.densities if resident else currentState.densities.clone()
 
     rho0 = schemeConfig.fluid.restDensity
     dim = currentState.positions.shape[1]
-    dx = config.dx if not isinstance(config.dx, torch.Tensor) else config.dx.cpu().item()
+    # The shared raw-gradient operator ignores dx (uses each reference mass).
+    dx = 0.0
 
     for iteration in range(schemeConfig.shiftProperties.iterations if iters == -1 else iters):
         # Eq. (2)/(3): the tensile-corrected, pure-volume-weighted kernel
@@ -110,8 +113,17 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
         if wallNow is not None:
             # analytic walls: the wall continuum's share of the same two ingredients (modules/analyticBoundary/shifting.py)
             from ..analyticBoundary import wallShiftRaw, wallUChar
-            gradCtilde = gradCtilde + wallShiftRaw(wallNow, currentState, config, schemeConfig, R=0.2, volumeWeighted=True).to(gradCtilde.dtype)
-            U_char = torch.maximum(U_char, wallUChar(wallNow, currentState).to(U_char.dtype))
+            from ..analyticBoundary.fluxbridgeDevice import FluxBridgeWall
+            wallGradient=wallShiftRaw(wallNow,currentState,config,schemeConfig,R=0.2,volumeWeighted=True)
+            if isinstance(wallNow, FluxBridgeWall) and wallNow.michel_fixed_wall:
+                wallNow.characteristic(currentState, fluid=U_char)
+            else:
+                wallSpeed = wallUChar(wallNow,currentState)
+                if not isinstance(wallNow, FluxBridgeWall):
+                    wallGradient = wallGradient.to(gradCtilde.dtype)
+                    wallSpeed = wallSpeed.to(U_char.dtype)
+                U_char = torch.maximum(U_char,wallSpeed)
+            gradCtilde = gradCtilde + wallGradient
 
         R_i = currentState.supports
         achievedDx_i = torch.pow(currentState.masses / rho0, 1.0 / dim)
@@ -136,6 +148,8 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
     currentState.positions = original_positions
     currentState.densities = original_densities
 
+    if returnCharacteristic:
+        return (delta,adjacency,delta_u,U_char) if returnVelocity else (delta,adjacency,U_char)
     if returnVelocity:
         return delta, adjacency, delta_u
     return delta, adjacency

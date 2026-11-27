@@ -100,7 +100,6 @@ from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
-from .._accumulation import wide, stored
 from warpSPHCore.autograd.operator_spec import RowRole
 
 __all__ = ['computeDensityDiffusionDeltaSPH']
@@ -157,7 +156,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
     outputValue: Any, # type: ignore
 ):
     # Initialize the output value
-    out     = wide(zero_like_warp(outputValue))
+    out     = (zero_like_warp(outputValue))
     
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
@@ -268,7 +267,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
 
 
 
-        out += wide(apparentVolume * prod)
+        out += (apparentVolume * prod)
         
     return out
 
@@ -306,7 +305,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return wide(zero_like_warp(outputValue))
+            return (zero_like_warp(outputValue))
 
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -320,7 +319,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     if useField != wp.int32(0):
         field_i = queryField[i]
 
-    out = wide(zero_like_warp(outputValue))
+    out = (zero_like_warp(outputValue))
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -393,7 +392,7 @@ def computeDensityDiffusionDeltaSPH_Kernel(
     if i >= numParticles:
         return
 
-    outputValues[i] = stored(computeDensityDiffusionDeltaSPH_Func_Adjacency(
+    outputValues[i] = (computeDensityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, 0, 1,
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -447,7 +446,7 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
     )
     total = laneSum(partial)
     if lane == 0:
-        outputValues[i] = stored(total)
+        outputValues[i] = (total)
 
 
 def _densityDiffusionDtype(ctx, extras):

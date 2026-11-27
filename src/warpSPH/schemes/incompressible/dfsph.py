@@ -12,6 +12,7 @@ from warpSPHCore import SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 from warpSPHIntegrators.drivers.mechanics.projection import kick, symplecticProjection
 from ...configurations.compute import neighborSearchOptions
+from ...modules.analyticBoundary._plate_load import bookProjectedPlateLoad
 from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enforceUpdates
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
@@ -49,7 +50,7 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
         enforceDirichlet(system, system.t, dt, config, schemeConfig)
 
     with record_function('[warpSPH] - [DFSPH - 04] pressure geometry'):
-        contactPoints, coverage = computeIISPHContactPoints(state, system.contactBoundaryProvider)
+        contactPoints, coverage = computeIISPHContactPoints(state, system.contactBoundaryProvider, config=config, scheme=schemeConfig)
         pressureBoundaryGeometry = None
         if schemeConfig.dfsph.pressureBoundary == 'band2018':
             from ...modules.dfsph.pressureBoundaries import buildPressureBoundaryGeometry
@@ -104,6 +105,8 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
             pressureImpulse=state.densityPressureImpulse, boundaryAcceleration=knownWall,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
             contactDenominator=contactDenominator, pressureBoundaryGeometry=pressureBoundaryGeometry)
+
+    bookProjectedPlateLoad(state, schemeConfig, divergence.pressure, density.pressure)
 
     with record_function('[warpSPH] - [DFSPH - 10] update boundary conditions'):
         update = assembleIISPHUpdate(state, acceleration, density.acceleration)

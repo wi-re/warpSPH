@@ -34,9 +34,6 @@ def portable(value):
     if type(value) is UIDValues:
         p=torch.argsort(value.ids,stable=True)
         return ['UIDValues',portable(value.ids[p]),portable(value.values[p])]
-    from ..modules.boundaryConditions.pinned import PinnedBandSdf
-    if type(value) is PinnedBandSdf:
-        return ['PinnedBandSdf',portable(value.band)]
     from ..configurations.moduleConfigurations.diffusionParameters import DiffusionParameters
     from ..configurations.crkSPH import CRKViscosity
     from warpSPHCore._backend import BACKEND

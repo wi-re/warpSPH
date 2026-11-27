@@ -20,6 +20,16 @@ def rhsIsGraphable(schemeConfig, stageIndex) -> bool:
     symplectic Euler, recomputes the diffusion every call and never reads it.)"""
     if getattr(schemeConfig, 'mdbcNoPenShiftMode', 'derivative') == 'derivative':
         return False
+    # Whole-step capture snapshots provider body loads only. The fixed wall
+    # observer reports the pressure and viscosity of its last eager RHS.
+    if (getattr(schemeConfig, '_measureFluxBridgePlateLoad', False) or
+        getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False)):
+        return False
+    # The world mesh and rigid state advance outside a captured fluid RHS.
+    if hasattr(schemeConfig, 'fluxbridgeDomain') and any(
+            getattr(body, 'representation', None) is not None
+            for body in getattr(schemeConfig, 'rigidBodies', ())):
+        return False
     # analytic walls: capturable when the support is the host constant fixed at initialisation (no device-to-host read inside the capture)
     if getattr(schemeConfig, 'boundaryProvider', None) is not None:
         if not getattr(schemeConfig, '_analyticSupport', None):

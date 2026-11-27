@@ -94,6 +94,11 @@ def computePressureSmoothing(
     """
     scheme = schemeConfig.acParams.pressureSmoothing
     p = currentState.pressures if pressures is None else pressures
+    if hasattr(schemeConfig,'fluxbridgeDomain'):
+        if scheme is not PressureSmoothingScheme.renormalizedBiLaplacian:
+            raise NotImplementedError('Canonical ACSPH currently requires AC-2L pressure smoothing')
+        from .wp_fluxbridgeSmoothing import compute
+        return compute(currentState,config,schemeConfig,adjacency,p)
 
     with record_function("[warpSPH] - (acsph) - computePressureSmoothing"):
         if scheme is PressureSmoothingScheme.laplacian:

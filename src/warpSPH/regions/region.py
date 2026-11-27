@@ -21,13 +21,14 @@ def buildRegion(
     nx: Optional[int] = None,
     kind: Optional[BCType] = BCType.zeros,
     shortEdge: bool = True,
-    representation = None
+    representation = None,
+    sample = True
 ):
     nx_ = nx if nx is not None else config.nx
 
     # An analytic boundary (`representation`) is not sampled: the lattice is evaluated against a constant
     # positive distance, which keeps nothing and returns an empty set of the right dtype / device.
-    samplingSdf = sdf if representation is None else (lambda p: (torch.ones(p.shape[0], device = p.device, dtype = p.dtype), None))
+    samplingSdf = sdf if representation is None and sample else (lambda p: (torch.ones(p.shape[0], device = p.device, dtype = p.dtype), None))
 
     return ParticleRegion(
         sdf = sdf,

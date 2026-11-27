@@ -33,8 +33,8 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
     if not bodies:
         return state.velocities
     if provider is not None:
-        from ...boundary.provider import bindBodies
-        bindBodies(provider, bodies)
+        from ...boundary.provider import rejectLegacyProvider
+        rejectLegacyProvider(schemeConfig)
     bodyIDs = particleBodyIDs(state)
     reference = state.velocities.clone()
     for body in bodies:

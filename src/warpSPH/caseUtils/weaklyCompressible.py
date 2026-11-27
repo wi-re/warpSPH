@@ -797,14 +797,6 @@ def alignInteriorDomainToLattice(domain, interiorDomain, dx, periodic=None):
     return interiorDomain
 
 
-def analyticBoxDtype(schemeConfig, dtype, allBoxes=True):
-    """Source precision for the qualified native nonperiodic polygon-box path."""
-    if dtype == torch.float32 and allBoxes and not getattr(schemeConfig, 'analyticPeriodicWalls', False):
-        from ..native import backend
-        from warpSPHBoundaries.native.backend import is_native
-        if backend() == 'native' and is_native():
-            return torch.float32
-    return torch.float64
 
 
 def analyticTankBody(interiorDomain, offset=0.0, obstacleVertices=None, *, dtype=torch.float64):
@@ -852,6 +844,15 @@ def analyticObstacleBody(obstacle, bodyId=1, *, dtype=torch.float64):
 
 
 def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, obstacle):
+    if getattr(args, 'wallRepresentation', 'particles') == 'analytic':
+        raise NotImplementedError("wallRepresentation='analytic' selects the removed provider backend; select an explicitly supported 'fluxbridge' configuration or particle walls")
+    selected = getattr(args, 'wallRepresentation', 'particles')
+    if selected not in ('particles', 'fluxbridge'):
+        raise ValueError(f'Unknown wall representation: {selected!r}')
+    if selected == 'fluxbridge' and not hasattr(schemeConfig, 'fluxbridgeDomain'):
+        raise NotImplementedError('This case has no canonical FluxBridge wall contract; unsupported requests cannot omit or replace walls')
+    if selected == 'fluxbridge' and any(getattr(args, name, False) for name in ('obstacleActive', 'obstacleDynamic', 'semiPeriodic', 'fullyPeriodic', 'wallPeriodic')):
+        raise NotImplementedError('This FluxBridge consumer does not support obstacles, moving bodies or periodic walls')
     regions, _, domain_sdf, _ = build_sdfs(config, schemeConfig, args.band, args, domain, interiorDomain, obstacle)
 
     fluidW = args.fluidWidth * simSetup.W
@@ -894,36 +895,8 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
     obstacleRegion = []
     from .attachedBoundary import floorAttachedPolygon, obstaclePolygonVertices, polygonSolidSDF
     attached = None
-    if (getattr(args, 'obstacleActive', False) and getattr(args, 'unifyAttachedObstacles', True)
-            and not getattr(args, 'obstacleDynamic', False)
-            and not (getattr(args, 'semiPeriodic', False) or getattr(args, 'fullyPeriodic', False))
-            and (getattr(args, 'wallRepresentation', 'particles') == 'particles'
-                 or getattr(args, 'obstacleRepresentation', 'analytic') == 'analytic')):
-        vertices = obstaclePolygonVertices(obstacle)
-        if vertices is not None:
-            polygon = floorAttachedPolygon(interiorDomain.min.cpu().numpy(), interiorDomain.max.cpu().numpy(), vertices)
-            if polygon is not None:
-                attached = vertices
-                domain_sdf = polygonSolidSDF(polygon)
-    if getattr(args, 'wallRepresentation', 'particles') == 'analytic':
-        allBoxes = attached is None and (not getattr(args, 'obstacleActive', False)
-            or obstacle['obstacleType'] == 'box' or getattr(args, 'obstacleRepresentation', 'analytic') == 'particles')
-        geometryDtype = analyticBoxDtype(schemeConfig, simSetup.dtype, allBoxes)
-        representation = analyticTankBody(interiorDomain, offset = float(getattr(args, 'analyticWallOffset', 0.0)) * float(simSetup.dx), obstacleVertices=attached, dtype=geometryDtype)
-        if attached is not None and not hasattr(representation, '_attachedObstacleVertices'):
-            attached = None  # an explicit wall offset can separate the objects
-        if getattr(args, 'obstacleActive', False) and attached is None:
-            # the tank and the obstacle are two analytic bodies, two (unsampled) boundary regions; the fluid is clipped against both SDFs as usual
-            tank_sdf = lambda x: sampleSDF(x, lambda y: domainSDF(y, interiorDomain, invert = False), invert = False)
-            obstacle_sdf = buildObstacleSDF(obstacle['obstacleType'], obstacle['offsetX'], obstacle['offsetY'], obstacle['maxExtent'], obstacle['aspectRatio'], obstacle['aoa'],
-                                            config, schemeConfig, args.L, args.W, interior = interiorDomain)
-            domain_sdf = tank_sdf
-            # obstacleRepresentation='particles': a MIXED scene, the tank analytic and the obstacle sampled by boundary particles (mDBC), each with its own wall treatment
-            mixed = getattr(args, 'obstacleRepresentation', 'analytic') == 'particles'
-            obstacleRegion = [buildRegion(config, schemeConfig, lambda x: sampleSDF(x, obstacle_sdf, invert = False), RegionType.Boundary, initialConditions = {}, kind = wallBC,
-                                          representation = None if mixed else analyticObstacleBody(obstacle, dtype=geometryDtype))]
     regions = [
-        buildRegion(config, schemeConfig, domain_sdf, RegionType.Boundary, initialConditions={}, kind=wallBC, representation=representation),
+        buildRegion(config, schemeConfig, domain_sdf, RegionType.Boundary, initialConditions={}, kind=wallBC, representation=representation, sample=getattr(args, 'wallRepresentation', 'particles') != 'fluxbridge'),
         *obstacleRegion,
         buildRegion(config, schemeConfig, box_sdf, RegionType.Fluid, initialConditions={}),
     ]

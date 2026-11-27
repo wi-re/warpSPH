@@ -70,6 +70,13 @@ def computeDeltaShiftWarp(
         if backend()=='native':
             from ..modules.shifting.native.nt_shift import native_spec
             selected=native_spec(selected,1)
+        else:
+            # Generic Warp arguments infer plain Python floats as FP32. Bind
+            # physical controls directly to the selected scalar ABI instead.
+            controls=(R,CFL,c_max,rho0,dx)
+            if any(isinstance(value,torch.Tensor) for value in controls):
+                raise TypeError('Delta-shift scalar controls must be fixed numeric configuration')
+            R,CFL,c_max,rho0,dx=(scalar_t(value) for value in controls)
         return launchOperator(
             selected, ctx, **({'rowStart':0} if backend()=='native' else {}),
             R=R, n=n, CFL=CFL, computeMach=computeMach, c_max=c_max,

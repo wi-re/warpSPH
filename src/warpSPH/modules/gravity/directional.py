@@ -21,11 +21,17 @@ from ...configurations.moduleConfigurations.gravity import GravityType, gravityC
 __all__ = ['computeDirectionalGravity']
 
 
-def computeDirectionalGravity(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
-    v = currentState.velocities
-    direction = schemeConfig.gravityConfig.direction
-    magnitude = schemeConfig.gravityConfig.magnitude
+def directionalAcceleration(velocities, gravityConfig):
+    """Uniform acceleration vector shared by the fluid and rigid stages."""
+    v = velocities
+    direction = gravityConfig.direction
+    magnitude = gravityConfig.magnitude
     if not isinstance(direction, torch.Tensor):
         # cached: a per-call torch.tensor(list) is a synchronous host->device copy
         direction = deviceConstant(direction, v.dtype, v.device)
-    return (direction[:v.shape[1]] * magnitude).repeat(v.shape[0], 1)
+    return direction[:v.shape[1]] * magnitude
+
+
+def computeDirectionalGravity(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
+    velocities = currentState.velocities
+    return directionalAcceleration(velocities, schemeConfig.gravityConfig).repeat(velocities.shape[0], 1)

@@ -23,7 +23,6 @@ from warpSPH.configurations.compute import neighborSearchOptions
 from ...configurations import SimulationConfig, WeaklyCompressibleSPHConfig
 from ...systems import WeaklyCompressibleSystem
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
-from ...modules.boundaryConditions.pinned import pinnedKeepWeight
 from ...modules.deltaSPH.stages import diffusionRates
 from ...modules.deltaSPH.updates import assembleUpdate, maskFluidUpdate
 from ...modules.pressure.renormalization import _gatedPressureRenormalization
@@ -145,6 +144,9 @@ def _deltaSPH_rhs(
     drhodt_diss, dvdt_diss, wallViscosityParts = diffusionRates(currentState, config, schemeConfig, adjacency,
         renormalizationState_, wall, stageIndex, owner=getattr(currentSystem, "deltaStages", None), returnWallParts=True)
 
+    if wall is not None and wall.rigid_bodies:
+        wall.prepare_rigid_rhs(currentState)
+
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency, wall=wall)      # wall: free-slip mirror in the continuity equation
 
@@ -190,8 +192,11 @@ def _deltaSPH_rhs(
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
 
+    if wall is not None and wall.rigid_bodies:
+        update.rigidRate = wall.rigid_rates(currentState)
+        update.rigidLoads = wall._rigid_load_tensor.clone()
+
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
-        keepBand = pinnedKeepWeight(currentState, config, schemeConfig)           # a pinned band: no acceleration inside (mask-free, capturable)
-        maskFluidUpdate(update, currentState.kinds, keepBand)
+        maskFluidUpdate(update, currentState.kinds)
     return update, adjacency, currentState

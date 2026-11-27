@@ -141,21 +141,6 @@ def guarded(monkeypatch):
                 return launch
         observed = Observed(extension, label)
         monkeypatch.setattr(module, 'build', lambda observed=observed: observed)
-    from warpSPHBoundaries.native import _build as boundary_build
-    import warpSPHBoundaries.native.edge as boundary_edge
-    import warpSPHBoundaries.native.fixed as boundary_fixed
-    import warpSPHBoundaries.native.wall as boundary_wall
-    import warpSPHBoundaries.native.contact as boundary_contact
-    original_boundary_build=boundary_build.build
-    def observed_boundary_build(family='edge'):
-        return Observed(original_boundary_build(family),'boundaries')
-    monkeypatch.setattr(boundary_build,'build',observed_boundary_build)
-    for owner in (boundary_edge,boundary_fixed,boundary_wall,boundary_contact):
-        monkeypatch.setattr(owner,'build',observed_boundary_build)
-    from warpSPHBoundaries.scene import scene as boundary_scene
-    def reject_box_table(*a,**kw):
-        pytest.fail('complete native provider run attempted a legacy box-table path')
-    monkeypatch.setattr(boundary_scene,'boxTables',reject_box_table)
     return calls
 
 
@@ -194,10 +179,9 @@ def test_compressible_complete_run(tmp_path, guarded, scheme):
 
 
 @pytest.mark.parametrize('scheme', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
-@pytest.mark.parametrize('representation', ['particles', 'analytic'])
+@pytest.mark.parametrize('representation', ['particles'])
 def test_sampled_wall_complete_run(tmp_path, guarded, monkeypatch, scheme, representation):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
-    if representation == 'analytic':monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
     result = run(dambreakCase,device=DEVICE,scheme=scheme,nx=8,nSteps=3,
         maxDt=.0001,tLimit=.002,neighborBackend='native',execution='eager',
         plot=False,video=False,store=True,storeMode='trajectory',exportInterval=1e-5,storeInterval=1,exportRoot=str(tmp_path),

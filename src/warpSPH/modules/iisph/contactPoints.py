@@ -4,8 +4,13 @@
 import torch
 
 
-def computeIISPHContactPoints(state, provider):
+def computeIISPHContactPoints(state, provider, *, config=None, scheme=None):
     """Return closest contacts and a device-side coverage-failure flag."""
+    if scheme is not None and hasattr(scheme,'fluxbridgeDomain'):
+        if scheme.iisph.boundaryPressure=='self':
+            return None, torch.zeros((),dtype=torch.bool,device=state.positions.device)
+        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+        return resolveFluxBridgeWall(state,config,scheme).contacts(state)
     if provider is None:
         return None, torch.zeros((), dtype=torch.bool, device=state.positions.device)
     distance, normal, hit = provider.signed_distance(state.positions)

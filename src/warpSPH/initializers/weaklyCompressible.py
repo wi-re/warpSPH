@@ -262,6 +262,9 @@ def initializeState(regions, config, schemeConfig, SimulationState, verbose = Tr
 
 
 def initializeSimulation(regions, config, schemeConfig, SimulationSystem, SimulationState, verbose = True):
+    from ..boundary import rejectLegacyProvider, validateBoundaryRepresentations
+    rejectLegacyProvider(schemeConfig)
+    validateBoundaryRepresentations(regions)
     particleState = initializeState(regions, config, schemeConfig, SimulationState, verbose = verbose)
 
 
@@ -274,7 +277,7 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     # neighborhood, sparseNeighborhood_ = buildNeighborhood(particleState, particleState, config['domain'], verletScale = config['neighborhood']['verletScale'], mode = 'superSymmetric', priorNeighborhood=None)         
     # ghostNeighbors = filterNeighborhoodByKind(particleState, sparseNeighborhood_, which = 'fluidToGhost')
 
-    rigidBodyIDs = torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
+    rigidBodyIDs = () if hasattr(schemeConfig, 'fluxbridgeDomain') else torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
     # print(rigidBodyIDs)
     rigidBodies = []
     for id in rigidBodyIDs:
@@ -283,30 +286,11 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
         if(rigidBody is not None):
             rigidBodies.append(rigidBody)
 
-    # Analytic boundaries: no particles, so no body id appears above; their RigidBody comes from the
-    # representation. Appended in region order after the particle bodies (a mixed scene keeps both kinds).
-    restDensity = schemeConfig.fluid.restDensity if hasattr(schemeConfig, 'fluid') else config.rho0
-    boundaryRegions = [r for r in regions if r.type == RegionType.Boundary]
-    for bodyId, region in enumerate(boundaryRegions):
-        if getattr(region, 'representation', None) is not None:
-            rigidBodies.append(buildAnalyticRigidBody(region, bodyId, particleState, restDensity = restDensity))
-
     # rigidBodies[0].angularVelocity = np.pi / 2
     for rigidBody in rigidBodies:
         particleState = updateBodyParticlesWCSPH(particleState, rigidBody)
     config.rigidBodies = rigidBodies
-    from ..boundary import buildBoundaryProvider
-    provider = buildBoundaryProvider(regions, particleState.positions.device, domain=config.domain if getattr(schemeConfig, 'analyticPeriodicWalls', False) else None, support=float(particleState.supports.max()))
-    if provider is not None and not isinstance(schemeConfig, (WeaklyCompressibleSPHConfig, IncompressibleSPHConfig)):
-        # any other scheme would run with no wall at all (docs/historic_plans/ANALYTIC_BOUNDARIES_PORT_SURVEY.md); the scheme itself is checked in `cases.weaklyCompressible.buildRegionSystem`
-        raise NotImplementedError(f"analytic boundaries (a region with a `representation`) are hooked into delta-SPH and native incompressible schemes only, not {type(schemeConfig).__name__}")
-    schemeConfig.boundaryProvider = provider
-    if provider is not None:
-        provider.rigidBodies = [rb for rb in rigidBodies if getattr(rb, 'representation', None) is not None]
-        schemeConfig.rigidBodies = rigidBodies          # the system's finalize integrates the analytic bodies like the particle ones
-        schemeConfig._analyticMass = float(particleState.masses[particleState.kinds == 0].mean())          # the fluid's particle mass (the tensile reference value of the shifting)
-        schemeConfig._analyticDx = float(config.dx)                                       # host constant (the no-penetration law), see _analyticSupport
-        schemeConfig._analyticSupport = float(particleState.supports.max())          # the (constant) support of the wall integrals: a host float fixed here, so the right-hand side needs no device-to-host read
+    schemeConfig.boundaryProvider = None
     config.regions = regions
     
     compressibleSystem = SimulationSystem(

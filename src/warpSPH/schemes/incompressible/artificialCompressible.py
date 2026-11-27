@@ -84,6 +84,11 @@ def artificialCompressible_step(
     schemeConfig: ArtificialCompressibleSPHConfig,
     verbose: bool = False,
 ):
+    canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+    if canonical:
+        from ...modules.artificialCompressible.fluxbridgeStep import validate
+        validate(schemeConfig)
+        schemeConfig._fluxbridgeACStep=True
     # Direct callers must obey the same one-evaluation map contract as the
     # runner. Otherwise a generic RK call repeats and blends full BDF solves.
     from ..exactDelta import requireExactDeltaIntegrator
@@ -102,7 +107,7 @@ def artificialCompressible_step(
         system.adjacency = adjacency
 
     with record_function("[warpSPH] - [acsph - 02] - boundary velocities"):
-        if schemeConfig.acParams.referenceModel == 'none':
+        if not canonical and schemeConfig.acParams.referenceModel == 'none':
             state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency)
 
     with record_function("[warpSPH] - [acsph - 03] - enforce BCs"):
@@ -122,7 +127,7 @@ def artificialCompressible_step(
 
     with record_function("[warpSPH] - [acsph - 07] - contact masks and wall bounce setup"):
         contact = contactMasks(state, config, schemeConfig, adjacency, surface)
-        bounce = makeWallBounce(state, adjacency, config, schemeConfig.acParams)
+        bounce = makeWallBounce(state, adjacency, config, schemeConfig.acParams,schemeConfig)
 
     with record_function("[warpSPH] - [acsph - 08] - dual-time problem setup"):
         problem = makeDualTimeProblem(

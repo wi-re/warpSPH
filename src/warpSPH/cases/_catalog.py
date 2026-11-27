@@ -59,8 +59,8 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'closedBox': 'Quiescent gas in a closed box with solid walls (1D), compressible SPH.',
  'columnCollapse': 'Water-column collapse in a closed tank (2D): a released column oscillates '
                    'under gravity.',
- 'cylinderWake': 'Flow past a disk / square in a periodic box with a pinned-velocity frame (drag, '
-                 'lift, Strouhal, recirculation length), analytic body.',
+ 'cylinderWake': 'Flow past a fixed disc or square with a streamwise Dirichlet freestream buffer '
+                 'in a periodic box. Reports physical drag and lift.',
  'dambreak': 'Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
  'drivenSquare': 'Square rigid body driven back and forth through fluid (2D), weakly compressible '
                  'deltaSPH.',

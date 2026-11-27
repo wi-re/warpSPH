@@ -48,7 +48,6 @@ from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
-from .._accumulation import wide, stored
 from warpSPHCore.autograd.operator_spec import RowRole
 
 __all__ = ['computeVelocityDiffusionDeltaSPH', 'nuToAlpha', 'alphaToNu']
@@ -96,13 +95,13 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t,
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
 ):
     # Initialize the output value
-    out     = wide(zero_like_warp(outputValue))
+    out     = (zero_like_warp(outputValue))
     
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
@@ -136,9 +135,9 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
         kernelXi = sphKernel_xi(kernelProperties.kernelFunction, n)
         factor = scalar_t(0.0)
         if inviscid:
-            factor = alpha * c_s * hi / kernelXi
+            factor = referenceDensity * alpha * c_s * hi / kernelXi
         else:
-            factor = scalar_t(2 * (n + 2)) * nu
+            factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
             # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
             # factor = scalar_t(2 * (n + 2)) * factor
             # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
@@ -160,7 +159,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
             # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
             morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
             contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
-        out += wide(contrib)
+        out += (contrib)
         
     return out
 
@@ -193,14 +192,14 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t,
     
     outputValue : Any, # type: ignore
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return wide(zero_like_warp(outputValue))
+            return (zero_like_warp(outputValue))
         
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -209,7 +208,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     v_i = queryVelocities[i]
 
-    out = wide(zero_like_warp(outputValue))
+    out = (zero_like_warp(outputValue))
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -246,7 +245,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
             
             v_i, referenceVelocities,
             inviscid, alpha, c_s, nu, n,
-            approachOnly, morris,
+            approachOnly, morris, referenceDensity,
 
 
             outputValue,
@@ -270,7 +269,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -280,7 +279,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     if i >= numParticles:
         return
 
-    outputValues[i] = stored(computeVelocityDiffusionDeltaSPH_Func_Adjacency(
+    outputValues[i] = (computeVelocityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, 0, 1, 
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -288,7 +287,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris,
+        approachOnly, morris, referenceDensity,
 
 
         zero_like_warp(outputValues)
@@ -308,7 +307,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -324,12 +323,12 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
         kernelProperties,
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris,
+        approachOnly, morris, referenceDensity,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
     if lane == 0:
-        outputValues[i] = stored(total)
+        outputValues[i] = (total)
 
 
 def _velocityDiffusionDtype(ctx, extras):
@@ -351,6 +350,7 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("dim", ExtraKind.SCALAR),
         ExtraSpec("approachOnly", ExtraKind.SCALAR),
         ExtraSpec("morris", ExtraKind.SCALAR),
+        ExtraSpec("referenceDensity", ExtraKind.SCALAR),
     ),
 )
 

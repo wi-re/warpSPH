@@ -209,7 +209,7 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
         if getattr(update, 'positionTarget', None) is not None:
             self.state.positions = update.positionTarget
             self.positionStep = update.positionStep.detach().clone()
-            self.positionLow = update.positionLow.detach().clone()
+            self.positionLow = None if update.positionLow is None else update.positionLow.detach().clone()
         else:
             self.positionStep = None
             self.positionLow = None
@@ -244,13 +244,23 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
                     from ..modules.artificialCompressible.dyngpusphReference import external_shift
                     dx = external_shift(self.state, config, schemeConfig, dt)
                 else:
-                    dx = solveShifting(
+                    shifted=solveShifting(
                         systemState=self.state,
                         config=config,
                         schemeConfig=schemeConfig,
                         adjacency=self.adjacency,
-                        dt=dt,
+                        dt=dt,returnAdjacency=hasattr(schemeConfig,'fluxbridgeDomain'),
                     )
+                    if hasattr(schemeConfig,'fluxbridgeDomain'):dx,shiftAdjacency=shifted
+                    else:dx=shifted
+                if hasattr(schemeConfig,'fluxbridgeDomain'):
+                    from ..modules.shifting.transport import taylorShiftFields
+                    from ..modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+                    wall=resolveFluxBridgeWall(self.state,config,schemeConfig,acsph_momentum=True)
+                    if schemeConfig.shiftProperties.iterations>1:
+                        shiftAdjacency=wall.particle_adjacency(self.state,shiftAdjacency)
+                    self.state.pressures,self.state.velocities=taylorShiftFields(
+                        self.state,dx,config,shiftAdjacency,wall=wall)
                 history_relabel = (
                     schemeConfig.acParams.referenceModel == 'dyngpusph-static-2d'
                     and getattr(getattr(schemeConfig, '_dyngpusphExecution', None),

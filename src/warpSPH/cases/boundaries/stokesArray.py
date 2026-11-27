@@ -14,14 +14,13 @@ from typing import Dict
 
 import torch
 
-from ...configurations.region import BCType
-from ...enumTypes import isIncompressibleScheme
 from ...runner import Case, RunContext, caseMain, registerCase
 from ...utils import buildDomainDescription
-from .periodicChannel import XI, configureFlow
+from .periodicChannel import XI
+from ._fixed_obstacle import buildObstacleFluid, configureFixedObstacle
 from ..common.plotting import particlePlot
-from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS, WEAKLY_COMPRESSIBLE_PARAMS, boundaryRegion,
-                                 buildRegionSystem, fluidRegion, setupTimestep, shapeSdf, weaklyCompressibleDiagnostics)
+from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS, WEAKLY_COMPRESSIBLE_PARAMS,
+                                 setupTimestep, shapeSdf, weaklyCompressibleDiagnostics)
 
 __all__ = ['stokesArrayCase', 'sanganiAcrivos']
 
@@ -32,32 +31,21 @@ def sanganiAcrivos(c: float) -> float:
     return 4.0 * math.pi / (-0.5 * math.log(c) - 0.738 + c - 0.887 * c ** 2 + 2.038 * c ** 3)
 
 
-def _body(ctx: RunContext):
-    from warpSPHBoundaries.scene import Body
-    from warpSPHBoundaries.scene.implicitBodies import DiskBody
-    from warpSPHBoundaries.scene.scene import BoxRep, ImplicitRep
-    if ctx.param('shape') == 'square':
-        a = ctx.param('a')
-        return Body(bodyId=0, center=(0.5, 0.5), reps=[BoxRep((-0.5 * a, -0.5 * a), (0.5 * a, 0.5 * a), solid='inside')])
-    return Body(bodyId=0, center=(0.5, 0.5), reps=[ImplicitRep(DiskBody(center=(0.0, 0.0), radius=ctx.param('R')))])
-
-
 def wallCut(ctx: RunContext) -> float:
-    """The distance from the body wall inside which the lattice is cut (the first particles sit beyond it), `wallCut` x dx, as the oracle's scripts: delta+ cuts the disk at half a spacing
-    (`periodic_cylinder_array.py`: `r >= R + dx / 2`), the square at its faces (the lattice half-lines: 0), and the incompressible loops keep the whole lattice (0). Set `wallCut` to override."""
-    c = ctx.param('wallCut')
-    dx = ctx.spec.L / ctx.spec.nx
-    if c is not None:
-        return float(c) * dx
-    return 0.5 * dx if (ctx.scheme.name == 'deltaSPH' and ctx.param('shape') != 'square') else 0.0
+    """Extra initial clearance in particle spacings for an explicit lattice cut."""
+    cut = ctx.param('wallCut')
+    if cut is None:
+        return 0.0
+    return float(cut) * ctx.config.dx
 
 
 def _bodySdf(ctx: RunContext):
     cut = wallCut(ctx)
+    center = [0.5 * ctx.spec.L] * 2
     if ctx.param('shape') == 'square':
         a = ctx.param('a')
-        return shapeSdf('box', args=[[0.5 * a + cut, 0.5 * a + cut]], offset=[0.5, 0.5])
-    return shapeSdf('circle', size=ctx.param('R') + cut, offset=[0.5, 0.5])
+        return shapeSdf('box', args=[[0.5 * a + cut, 0.5 * a + cut]], offset=center)
+    return shapeSdf('circle', size=ctx.param('R') + cut, offset=center)
 
 
 def configureScheme(ctx: RunContext) -> None:
@@ -70,34 +58,26 @@ def configureScheme(ctx: RunContext) -> None:
     ctx.config.dx = dx
     ctx.config.nx = ctx.spec.nx
     ctx.scratch['W'] = ctx.spec.L
-    configureFlow(ctx, dx, shear=False)
-    ctx.schemeConfig.analyticPeriodicWalls = True
+    shape = ctx.param('shape')
+    if shape not in ('disk', 'square'):
+        raise ValueError('stokesArray requires shape=disk or shape=square')
+    box = shape == 'square'
+    configureFixedObstacle(ctx, center=(ctx.spec.L / 2.,) * 2,
+                           half_size=ctx.param('a') / 2. if box else ctx.param('R'), box=box)
 
 
 def buildSystem(ctx: RunContext):
-    L = ctx.spec.L
-    regions = [fluidRegion(ctx, shapeSdf('box', args=[[0.5 * L, 0.5 * L]], offset=[0.5 * L, 0.5 * L])),
-               boundaryRegion(ctx, _bodySdf(ctx), kind=BCType[ctx.param('wallBC')], representation=_body(ctx))]
-    return buildRegionSystem(ctx, regions)
+    half = ctx.spec.L / 2.
+    fluid_sdf = shapeSdf('box', args=[[half, half]], offset=[half, half])
+    return buildObstacleFluid(ctx, fluid_sdf, _bodySdf(ctx))
 
 
 def initialConditions(ctx: RunContext, system) -> None:
     st = system.state
     st.velocities[:] = 0.0
-    sc = ctx.schemeConfig
     dx = ctx.config.dx
-    ctx.scratch['solidFraction'] = ctx.param('a') ** 2 if ctx.param('shape') == 'square' else math.pi * ctx.param('R') ** 2
-    if isIncompressibleScheme(ctx.scheme):
-        from ...modules.analyticBoundary import latticeCalibration
-        fl = st.kinds == 0
-        cal = latticeCalibration(dx, dx, float(st.supports[fl].max()), ctx.config.kernel,
-                                 calibrateNormalization=ctx.config.calibrateNormalization)
-        st.masses = torch.where(fl, torch.full_like(st.masses, sc.fluid.restDensity * cal['V']), st.masses)      # the bulk lattice at exactly rho0; the wall continuum `mu` of the flat-wall calibration (no plane offset: the body is cut from the lattice)
-        sc.analyticWallMass = 1.0 if ctx.config.calibrateNormalization else cal['mu']
-        ctx.scratch['nuNominal'] = ctx.param('nuPhysical')
-        if ctx.config.dt is None:
-            ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 2e-3
-        return
+    area = ctx.param('a') ** 2 if ctx.param('shape') == 'square' else math.pi * ctx.param('R') ** 2
+    ctx.scratch['solidFraction'] = area / ctx.spec.L ** 2
     ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * dx / (8.0 * XI[ctx.spec.kernel])
     setupTimestep(ctx, system)
 
@@ -105,23 +85,18 @@ def initialConditions(ctx: RunContext, system) -> None:
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     st = state.state
     f = st.kinds == 0
-    if isIncompressibleScheme(ctx.scheme):
-        v = st.velocities[f]
-        out = {'maxVelocity': float(torch.linalg.norm(v, dim=-1).max()), 'kineticEnergy': float(0.5 * (st.masses[f] * (v ** 2).sum(-1)).sum()),
-               'minDensity': float(st.densities[f].min()), 'maxDensity': float(st.densities[f].max())}
-    else:
-        out = weaklyCompressibleDiagnostics(ctx, state)
+    out = weaklyCompressibleDiagnostics(ctx, state)
     rho0 = ctx.schemeConfig.fluid.restDensity
     V = st.masses[f].double() / rho0
     U = float((V * st.velocities[f, 0].double()).sum()) / ctx.spec.L ** 2                      # the superficial velocity: the whole cell, the solid counting zero
     nu = ctx.param('nuReference') or ctx.scratch['nuNominal']
     out['superficialVelocity'] = U
     out['fluidMass'] = float(st.masses[f].sum())
-    loads = [rb.load[:, 0].sum() for rb in ctx.schemeConfig.boundaryProvider.rigidBodies if getattr(rb, 'load', None) is not None]
-    if loads and not isIncompressibleScheme(ctx.scheme):
-        F = float(sum(loads))
-        out['bodyLoad'] = F
-        out['dragCoefficient'] = F / (nu * U) if U > 0 else 0.0
+    load = getattr(ctx.schemeConfig, '_fluxbridgeObstacleLoad', None)
+    if load is not None:
+        pressure, viscosity, total = load.values[0].tolist()
+        out.update(bodyPressureLoad=pressure, bodyViscousLoad=viscosity, bodyLoad=total)
+        out['dragCoefficient'] = total / (rho0 * nu * U) if U > 0 and nu > 0 else 0.0
     return out
 
 
@@ -134,7 +109,7 @@ setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)
 stokesArrayCase = registerCase(Case(
     name='stokesArray',
     scheme='deltaSPH',
-    description='Stokes flow through a periodic array of cylinders / squares driven by a body force (drag coefficient against Sangani-Acrivos), analytic bodies.',
+    description='C2 delta-SPH flow through periodic fixed FluxBridge discs or squares, including instantaneous drag.',
     buildSystem=buildSystem,
     configureScheme=configureScheme,
     initialConditions=initialConditions,
@@ -161,6 +136,7 @@ stokesArrayCase = registerCase(Case(
         targetDt=2e-4,
         W=1.0,
         shape='disk',
+        wallRepresentation='fluxbridge',
         R=0.2,
         a=1.0 / 3.0,
         f=0.03,
@@ -175,7 +151,7 @@ stokesArrayCase = registerCase(Case(
         nuReference=None,
         nuPhysical=0.0185,
         calibratedLattice=False,
-        wallCut=None,
+        wallCut=0.0,
         shifting=True,
         shiftScheme='michel2022',
         shiftProjection='michel2022',

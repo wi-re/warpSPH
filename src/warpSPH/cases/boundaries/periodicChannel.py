@@ -1,7 +1,7 @@
 """Plane Poiseuille flow between two analytic plates, periodic in x, driven by a body force (rung 3 of the boundaries repo's validation ladder, the gate of the channel-flow group,
 docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md stage 3).
 
-    box [0, 1] x [0, W], the plates are two `BoxRep` bodies that span the periodic box (a wall that is itself periodic: `schemeConfig.analyticPeriodicWalls`),
+    box [0, L] x [0, W], with fixed physical plates at y=0 and W and a paired periodic cut along x,
     `schemeConfig.bodyForce = (f, 0)` the pressure-gradient driver (momentum only, also in the wall pressure condition)
 
 Steady state: `u(y) = f y (W - y) / (2 nu)`, mean `f W^2 / (12 nu)`, the plate loads sum to `rho f W L`. The viscosity is the artificial one (`alpha`, `nu = alpha c0 h / (8 xi)`: the wall term of the
@@ -12,35 +12,25 @@ amplitude of the profile over the parabola (1 = the wall is no-slip at y = 0, W 
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import math
 from typing import Dict
 
-import numpy as np
 import torch
 
-from ...caseUtils.weaklyCompressible import analyticTankBody  # noqa: F401  (kept next to the tank helper: the plates are built the same way)
-from ...configurations.region import BCType
 from ...enumTypes import *  # noqa: F401,F403
 from ...enumTypes import isIncompressibleScheme
 from ...runner import Case, RunContext, caseMain, registerCase
 from ...utils import buildDomainDescription
 from ..common.plotting import particlePlot
-from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS, WEAKLY_COMPRESSIBLE_PARAMS, boundaryRegion,
+from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS, WEAKLY_COMPRESSIBLE_PARAMS,
                                  buildRegionSystem, fluidRegion, setupTimestep, shapeSdf, weaklyCompressibleDiagnostics)
 
 __all__ = ['periodicChannelCase']
 
+C2_MORRIS_LATTICE_NH4 = 0.9849225775986866
+
 XI = {'Wendland2': 2.8213846683502197, 'Wendland4': 3.56734561920166}      # warpSPHCore sphKernel_xi(kernel, 2D)
-
-
-def _plateBody(yCenter: float, bodyId: int, offset: float = 0.0):
-    """A plate of the channel: a box 1.6 long (spanning the periodic box) and 0.3 thick. `offset`: the wall plane moved away from the fluid by this much (the calibrated lattice), by shrinking the box
-    from the fluid side so that the body centre (which the integrated state owns) stays put."""
-    from warpSPHBoundaries.scene import Body
-    from warpSPHBoundaries.scene.scene import BoxRep
-    lower = yCenter < 0.25
-    lo, hi = ((-0.15, 0.15 - offset) if lower else (-0.15 + offset, 0.15))
-    return Body(bodyId=bodyId, center=(0.5, yCenter), reps=[BoxRep((-0.8, lo), (0.8, hi))])
 
 
 def configureScheme(ctx: RunContext) -> None:
@@ -62,10 +52,15 @@ def configureScheme(ctx: RunContext) -> None:
     ctx.config.dx = dx
     ctx.config.nx = ctx.spec.nx
 
-    configureFlow(ctx, dx, shear)
+    if shear:
+        configureFlow(ctx, dx, shear=True)
+    else:
+        if ctx.param('wallRepresentation') != 'fluxbridge':
+            raise ValueError('The periodic channel plates use wallRepresentation=fluxbridge')
+        _configureFluxBridgeChannel(ctx)
 
 
-def configureFlow(ctx: RunContext, dx: float, shear: bool = False) -> None:
+def configureFlow(ctx: RunContext, dx: float, shear: bool = False, *, fixed_channel: bool = False) -> None:
     """The scheme knobs the periodic validation cases share (`periodicChannel`, `stokesArray`): no gravity, the viscosity (the alpha artificial one or the physical Morris one with the no-slip moment closure),
     the uniform body force and its wall pressure condition, the periodic wall images, the stage 2 options of the incompressible loops."""
     sc = ctx.schemeConfig
@@ -74,32 +69,25 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False) -> None:
     sc.diffusionParams.inviscid = True
     sc.diffusionParams.inviscidAlpha = ctx.param('alpha')
     sc.wallViscosityClosure = ctx.param('wallViscosityClosure')
-    if ctx.param('fluidViscosity') == 'morris':
-        # Morris et al. 1997 viscous operator (carries shear: what a no-slip wall closure needs), nu such that the REALISED long-wave viscosity is the alpha one: nu_used = nominal / cal
-        from ...enumTypes import ViscosityTerm
-        from ...modules.analyticBoundary.viscosityCalibration import morrisCalibration
-        h = float(ctx.spec.n_h) * dx
-        cal = morrisCalibration(h, dx, dx * dx)
-        sc.diffusionParams.inviscid = False
-        sc.diffusionParams.viscousTerm = ViscosityTerm.morris1997
-        sc.diffusionParams.viscidNu = ctx.param('alpha') * ctx.param('soundSpeed') * h / (8.0 * XI[ctx.spec.kernel]) / cal
-        sc.morrisCalibration = None
-        sc.complementMoments = ctx.param('complementMoments')
-        ctx.scratch['morrisCal'] = cal
     inc = isIncompressibleScheme(ctx.scheme)
-    if inc:
-        # the incompressible loops (omniIncompressible, divergenceFree, ...): the viscosity is the physical Morris one (`nuPhysical`, the realised long-wave value), the loop's own explicit term
+    if inc or ctx.param('fluidViscosity') == 'morris':
         from ...enumTypes import ViscosityTerm
-        from ...modules.analyticBoundary.viscosityCalibration import morrisCalibration
         h = float(ctx.spec.n_h) * dx
-        cal = morrisCalibration(h, dx, dx * dx)
+        if fixed_channel:
+            # Exact C2 n_h=4 dimensionless square-lattice Morris factor.
+            cal = C2_MORRIS_LATTICE_NH4
+        else:
+            from ...modules.analyticBoundary.viscosityCalibration import morrisCalibration
+            cal = morrisCalibration(h, dx, dx * dx)
+        nu = ctx.param('nuPhysical') if inc else ctx.param('alpha') * ctx.param('soundSpeed') * h / (8.0 * XI[ctx.spec.kernel])
         sc.diffusionParams.inviscid = False
         sc.diffusionParams.viscousTerm = ViscosityTerm.morris1997
-        sc.diffusionParams.viscidNu = ctx.param('nuPhysical') / cal
+        sc.diffusionParams.viscidNu = nu / cal
         sc.morrisCalibration = None
         sc.complementMoments = ctx.param('complementMoments')
-        sc.freeSurface = False
         ctx.scratch['morrisCal'] = cal
+    if inc:
+        sc.freeSurface = False
     sc.analyticPeriodicWalls = not shear
     sc.wallPressureViscous = bool(ctx.param('wallPressureViscous', False))
     sc.pressureConsistent = bool(ctx.param('pressureConsistent', False))          # delta+: the force of a uniform pressure removed (the cut lattice on a curved wall)
@@ -116,46 +104,68 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False) -> None:
 
 
 
+def _configureFluxBridgeChannel(ctx):
+    from warpSPHCore import KernelFunctions
+    from warpSPHBoundaries.fluxbridge import Geometry
+    import warp as wp
+
+    sc = ctx.schemeConfig
+    projection = isIncompressibleScheme(ctx.scheme)
+    if (ctx.spec.dim != 2 or (ctx.spec.scheme != 'deltaSPH' and not projection)
+            or ctx.config.kernel != KernelFunctions.Wendland2):
+        raise NotImplementedError('Fixed periodic plates support 2D C2 delta-SPH, IISPH and DFSPH')
+    if projection:
+        from ...caseUtils.projection import validateProjectionOptions
+        validateProjectionOptions(ctx)
+        if sc.iisph.boundaryPressure != 'self' or sc.dfsph.pressureBoundary != 'native':
+            raise NotImplementedError('The projected periodic channel uses the IISPH self-pressure wall operator')
+        if ctx.param('shifting'):
+            raise NotImplementedError('Projected channels require --no-shifting')
+    if ctx.param('fluidViscosity') not in ('alpha', 'morris'):
+        raise ValueError('The fixed channel supports alpha and Morris viscosity')
+    closures = ('mirror', 'noslipMoment') if projection else ('mirror', 'alphaMirror')
+    if ctx.param('wallViscosityClosure') not in closures or ctx.param('wallPressureViscous', False):
+        raise NotImplementedError('Unsupported viscosity closure for the fixed periodic channel scheme')
+    if ctx.param('shifting') and ctx.param('shiftScheme') not in ('deltaSPH', 'michel2022'):
+        raise NotImplementedError('The fixed periodic polygon channel supports deltaSPH and Michel 2022 shifting')
+    if ctx.param('wallBC') not in ('freeSlip', 'noSlip'):
+        raise ValueError('The fixed channel requires freeSlip or noSlip plates')
+    if (projection or ctx.param('fluidViscosity') == 'morris') and ctx.spec.n_h != 4:
+        raise NotImplementedError('The fixed periodic Morris channel requires n_h=4 for its lattice calibration')
+    if not 0 < ctx.spec.n_h < ctx.spec.nx / 2:
+        raise ValueError('The fixed periodic channel requires support shorter than half the period')
+    L, width = ctx.spec.L, ctx.scratch['W']
+    if width < 2 * ctx.spec.n_h * ctx.config.dx:
+        raise ValueError('A support may touch at most one fixed channel plate')
+    configureFlow(ctx, ctx.config.dx, fixed_channel=True)
+    half = L / 2
+    edges = torch.tensor([[[-half, 0], [half, 0]], [[half, 0], [half, width]],
+                          [[half, width], [-half, width]], [[-half, width], [-half, 0]]],
+                         dtype=ctx.dtype, device=ctx.device)
+    seams = torch.tensor([[1, 3]], dtype=torch.int32, device=ctx.device)
+    stream = wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device))) if ctx.device.type == 'cuda' else nullcontext()
+    with stream:
+        sc.fluxbridgeDomain = Geometry.polygon(wp.from_torch(edges), solid='outside', periodic_seams=wp.from_torch(seams))
+    sc.fluxbridgePeriodicOrigin = torch.tensor([half, 0], dtype=ctx.dtype, device=ctx.device)
+    sc._fluxbridgeMichelPlates = (sc.fluxbridgeDomain, width / 2)
+    sc.fluxbridgePairCapacity = 4 * ctx.spec.nx * int(round(width / ctx.config.dx))
+    sc.fluxbridgeCellCapacity = 16 * (ctx.spec.nx + 4)
+    sc.fluxbridgeWallBC = ctx.param('wallBC')
+    sc.analyticWallLoads = False
+    sc.fluxbridgeProjection = projection
+    if ctx.scheme == IncompressibleSPHScheme.iisph:
+        # The C2 pressure operator here is shared with DFSPH. Use its
+        # relaxation default for the same lattice and self-pressure wall.
+        sc.iisph.relaxationFactor = sc.dfsph.density.relaxationFactor
+    sc._measureFluxBridgePlateLoad = ctx.param('measurePlateLoad')
+    ctx.config._hasBoundaryParticles = False
+
+
 def buildSystem(ctx: RunContext):
     Lx, W = ctx.spec.L, ctx.scratch['W']
     dx = ctx.config.dx
     fluidSdf = shapeSdf('box', args=[[0.5 * Lx, 0.5 * W]], offset=[0.5 * Lx, 0.5 * W])
-    regions = [fluidRegion(ctx, fluidSdf)]
-    if not ctx.param('shearWave'):
-        kind = BCType[ctx.param('wallBC')]
-        for i, yc in enumerate((-0.15, W + 0.15)):
-            plateSdf = shapeSdf('box', args=[[0.8, 0.15]], offset=[0.5 * Lx, yc])
-            regions.append(boundaryRegion(ctx, plateSdf, kind=kind, representation=_plateBody(yc, i)))
-    return buildRegionSystem(ctx, regions)
-
-
-def calibrateChannel(ctx: RunContext, system) -> None:
-    """The calibrated lattice of the incompressible loops for the channel (`boundary/calibration.py` for the tank): particle mass `rho0 V'`, wall mass `mu`, the plates moved so that the first rows sit at the distance
-    that gives them the bulk density (`latticeCalibration`, flat wall, Wendland C2); the plates are rebuilt with the new box extents and the provider with them."""
-    from ...boundary import buildBoundaryProvider
-    from ...modules.analyticBoundary import latticeCalibration
-    sc = ctx.schemeConfig
-    st = system.state
-    fluid = st.kinds == 0
-    dx = ctx.config.dx
-    h = float(st.supports[fluid].max())
-    cal = latticeCalibration(dx, dx, h, ctx.config.kernel,
-                             calibrateNormalization=ctx.config.calibrateNormalization)
-    st.masses = torch.where(fluid, torch.full_like(st.masses, sc.fluid.restDensity * cal['V']), st.masses)
-    sc.analyticWallMass = 1.0 if ctx.config.calibrateNormalization else cal['mu']
-    off = cal['dwallY'] - 0.5 * dx                              # the first row is at dx / 2 from the plate plane: the plane moves outward by the difference
-    W = ctx.scratch['W']
-    old = sc.boundaryProvider
-    regions = [r for r in ctx.config.regions if getattr(r, 'representation', None) is not None]
-    for i, (rb, region, yc) in enumerate(zip(old.rigidBodies, regions, (-0.15, W + 0.15))):
-        body = _plateBody(yc, i, off)
-        body.bodyId = rb.representation.bodyId
-        region.representation = body
-        rb.representation = body
-    newProvider = buildBoundaryProvider(ctx.config.regions, st.positions.device, domain=ctx.config.domain, support=float(st.supports.max()))
-    newProvider.rigidBodies = old.rigidBodies
-    sc.boundaryProvider = newProvider
-    ctx.scratch['latticeCalibration'] = cal
+    return buildRegionSystem(ctx, [fluidRegion(ctx, fluidSdf)])
 
 
 def initialConditions(ctx: RunContext, system) -> None:
@@ -168,15 +178,17 @@ def initialConditions(ctx: RunContext, system) -> None:
     if isIncompressibleScheme(ctx.scheme):
         ctx.scratch['nuNominal'] = ctx.param('nuPhysical')
         if ctx.param('shearWave'):
-            from ...modules.analyticBoundary import latticeCalibration
-            fl = st.kinds == 0
-            cal = latticeCalibration(ctx.config.dx, ctx.config.dx, float(st.supports[fl].max()), ctx.config.kernel,
-                                     calibrateNormalization=ctx.config.calibrateNormalization)
-            st.masses = torch.where(fl, torch.full_like(st.masses, ctx.schemeConfig.fluid.restDensity * cal['V']), st.masses)           # a fluid-only lattice: the bulk density is exactly rho0
-        elif ctx.param('calibratedLattice'):
-            calibrateChannel(ctx, system)
+            raise NotImplementedError('The incompressible periodic shear-wave lattice calibration is unavailable')
+        if ctx.param('calibratedLattice'):
+            from ...modules.analyticBoundary.fluxbridgeDevice import calibrateFluxBridgePeriodicPlates
+            calibrateFluxBridgePeriodicPlates(ctx, system, ctx.scratch['W'])
         if ctx.config.dt is None:
             ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 2e-3
+        if ctx.scheme != IncompressibleSPHScheme.dfsphShift:
+            # Let the initial sampling recover from its mixed discrete/analytic
+            # density error before a velocity projection advances physical time.
+            from ...caseUtils.incompressible import relaxLattice
+            relaxLattice(ctx, system, steps=32, dt=ctx.config.dt, jitter=0.)
         return
     ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * ctx.config.dx / (8.0 * XI[ctx.spec.kernel])
     setupTimestep(ctx, system)
@@ -202,11 +214,12 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     out['profileAmplitude'] = float((u * exact).sum() / (exact * exact).sum())
     out['meanVelocity'] = float(u.mean())
     out['meanVelocityRef'] = ctx.param('f') * W * W / (12.0 * nu)
-    loads = [rb.load[:, 0].sum() for rb in ctx.schemeConfig.boundaryProvider.rigidBodies if getattr(rb, 'load', None) is not None]
     out['fluidMass'] = float(st.masses[f].sum())
-    if loads and not isIncompressibleScheme(ctx.scheme):
-        out['plateLoad'] = float(sum(loads))                 # the load of the fluid on both plates, x (pressure + viscous), per unit depth
-        out['fluidMass'] = float(st.masses[f].sum())
+    load = getattr(ctx.schemeConfig, '_fluxbridgePlateLoad', None)
+    if load is not None:
+        # Diagnostic readback after the integrator's last RHS.
+        pressure, viscosity, total = load.values.tolist()
+        out.update(platePressureLoad=pressure, plateViscousLoad=viscosity, plateLoad=total)
     return out
 
 
@@ -219,7 +232,10 @@ setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)
 periodicChannelCase = registerCase(Case(
     name='periodicChannel',
     scheme='deltaSPH',
-    description='Plane Poiseuille flow between two periodic analytic plates, driven by a body force (delta+ on analytic walls).',
+    description=('Plane Poiseuille flow between two periodic plates with a streamwise body force. '
+                 'The fixed Wendland C2 delta-SPH case uses FluxBridge walls and Michel shifting. '
+                 'For IISPH or DFSPH select semiImplicitEuler, noslipMoment and --no-shifting. '
+                 'plateLoad is the total horizontal reaction on both plates for the last step.'),
     buildSystem=buildSystem,
     configureScheme=configureScheme,
     initialConditions=initialConditions,
@@ -235,6 +251,7 @@ periodicChannelCase = registerCase(Case(
         n_h=4.0,
         kernel='Wendland2',          # the analytic wall shifting is C2 only
         integrationScheme='rungeKutta2',
+        execution='eager',
         periodic=True,
         tLimit=12.0,
         plotInterval=200,
@@ -247,6 +264,8 @@ periodicChannelCase = registerCase(Case(
         W=0.5,
         f=0.05,
         wallBC='noSlip',
+        wallRepresentation='fluxbridge',
+        measurePlateLoad=True,
         fluidViscosity='alpha',           # 'alpha' (the artificial viscosity, delta+'s default) | 'morris' (Morris 1997, the shear-carrying operator the no-slip closure is built for)
         wallViscosityClosure='mirror',    # 'mirror' (the exact wall Laplacian with the antisymmetric mirror) | 'noslipMoment' (the moment closure, Morris only)
         complementMoments=True,
@@ -255,7 +274,7 @@ periodicChannelCase = registerCase(Case(
         fShear=0.0,                  # the body force of the plate-free box (a uniform force on a periodic fluid: the mean velocity grows as f t)
         u0=0.05,
         nuReference=None,
-        # the incompressible loops (--scheme omniIncompressible | divergenceFree): physical Morris viscosity, calibrated lattice, the projection / shift options of the stage 2 schemes
+        # Native pressure projection uses physical Morris viscosity and the calibrated lattice.
         nuPhysical=0.0185,
         calibratedLattice=True,
         shifting=True,

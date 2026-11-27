@@ -21,6 +21,12 @@ case covers the whole family the two notebooks were two points of:
   dicts, one per body, bypassing the arrangement entirely (config file or
   notebook only -- a list has no sensible command-line form).
 
+Set `fixedDiscRadius` to enable a stationary circular obstacle at the origin.
+Use nonperiodic 2D delta-SPH with Wendland2 and eager execution. The obstacle
+uses free-slip mirror viscosity. Set `inviscid=False` and a positive `nu` for
+physical Morris viscosity instead of artificial viscosity. Use `bodies` to
+place the incident fluid clear of the obstacle.
+
 Momentum is zero in every arrangement above -- the bodies are placed and given
 their velocities as a mirrored pair (or an N-fold symmetric ring) -- so the
 collision stays in the middle of the box, and what the run shows is the
@@ -204,10 +210,57 @@ def _velocityField(velocity, spin: float):
     return field
 
 
+def _configureFixedDisc(ctx: RunContext, radius: float) -> None:
+    from contextlib import nullcontext
+
+    import warp as wp
+    from warpSPHBoundaries.fluxbridge import Geometry
+    from warpSPHCore import KernelFunctions
+
+    from ...configurations import requestedExecution
+    from ...enumTypes import ViscosityTerm
+
+    if not math.isfinite(radius) or radius <= 0.0:
+        raise ValueError('fixedDiscRadius must be finite and positive, or zero to disable the obstacle')
+    if ctx.spec.dim != 2 or ctx.spec.periodic or ctx.config.kernel != KernelFunctions.Wendland2 or ctx.spec.n_h != 4.:
+        raise NotImplementedError('fixedDiscRadius requires nonperiodic 2D Wendland2 and n_h=4')
+    if requestedExecution(ctx.config, ctx.schemeConfig, ctx.spec) != 'eager':
+        raise NotImplementedError('fixedDiscRadius requires eager stepping (set execution=eager or cudaGraph=False)')
+    if 2 * radius >= ctx.spec.L:
+        raise ValueError('fixedDiscRadius must fit inside the impact domain')
+    h = ctx.spec.n_h * ctx.config.dx
+    if not 0.125 <= radius / h <= 16.:
+        raise ValueError('fixedDiscRadius requires 0.125 <= radius/support <= 16')
+    scheme = ctx.schemeConfig
+    if not scheme.diffusionParams.inviscid:
+        nu = scheme.diffusionParams.viscidNu
+        if not math.isfinite(nu) or nu <= 0.0:
+            raise ValueError('physical Morris viscosity on a fixed impact disc requires positive finite nu')
+        scheme.diffusionParams.viscousTerm = ViscosityTerm.morris1997
+    real = wp.float32 if ctx.dtype == torch.float32 else wp.float64
+    device = str(ctx.device)
+    stream = (wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device)))
+              if ctx.device.type == 'cuda' else nullcontext())
+    with stream:
+        scheme.fluxbridgeDomain = Geometry.discs(wp.zeros((1, 2), dtype=real, device=device),
+                                                wp.full(1, radius, dtype=real, device=device))
+    scheme.fluxbridgeWallBC = 'freeSlip'
+    scheme.wallViscosityClosure = 'mirror'
+    ctx.config._hasBoundaryParticles = False
+    # The Core cells are at least one support wide. Allow the support pad
+    # and the two inclusive endpoints when counting the touched cells.
+    scheme.fluxbridgeCellCapacity = (math.ceil(2 * radius / h) + 4) ** 2
+
+
 def configureScheme(ctx: RunContext) -> None:
+    radius = ctx.param('fixedDiscRadius', 0.0)
+    if radius and ctx.scheme.name != 'deltaSPH':
+        raise NotImplementedError('fixedDiscRadius requires deltaSPH')
     if isArtificialCompressibleScheme(ctx.scheme):
         return _configureArtificialCompressible(ctx)
     configureWeaklyCompressible(ctx)
+    if radius:
+        _configureFixedDisc(ctx, radius)
     if not isIncompressibleScheme(ctx.scheme):
         return
     # `configureWeaklyCompressible` wires the shared `inviscid`/`alpha`
@@ -304,6 +357,9 @@ def initialConditions(ctx: RunContext, system) -> None:
     # mirrored placement actually produces (exactly zero up to one stray
     # particle's worth of sampling error), not from the nominal origin.
     particles = system.state
+    if ctx.param('fixedDiscRadius', 0.0):
+        # Each query can overlap at most one image of this nonperiodic disc.
+        ctx.schemeConfig.fluxbridgePairCapacity = particles.positions.shape[0]
     fluid = particles.kinds == 0
     ctx.scratch['initialCenterOfMass'] = (
         particles.positions[fluid] * particles.masses[fluid, None]).sum(dim=0) \
@@ -390,6 +446,8 @@ impactCase = registerCase(Case(
     params=dict(
         WEAKLY_COMPRESSIBLE_PARAMS,
         freeSurface=True,
+        soundSpeed=None,
+        fixedDiscRadius=0.0,
 
         # -- the bodies ------------------------------------------------------
         shape='circle',

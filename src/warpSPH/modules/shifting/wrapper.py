@@ -133,7 +133,16 @@ def _lambdaGateShift(update, gateEvals, inF, threshold: float, taper: float):
 
 
 @compileGlue
-def _capAndClampShift(update, velocities, kinds, maxShiftVelocityFraction: float, dt, bound):
+def _michelSurfaceShift(update, distance, normal, supports, lmin, surface):
+    """Eq48 projection using the inherited raw-surface normal (Eq47)."""
+    sigma=torch.clamp((distance-supports)/(-0.5*supports),0.,1.)
+    projected=update-(sigma*torch.einsum('ij,ij->i',update,normal))[:,None]*normal
+    weight=torch.where(lmin>=.4,lmin*lmin,torch.zeros_like(lmin))
+    return torch.where(surface[:,None],weight[:,None]*projected,update)
+
+
+@compileGlue
+def _capAndClampShift(update, velocities, kinds, maxShiftVelocityFraction: float, dt, bound, characteristic=None):
     """The shift limits: Sun et al. 2019 Eq. (14)'s magnitude cap at a
     fraction of Umax * dt (Umax = max finite particle speed; skipped at
     fraction 0), the per-component clamp at `bound`, and zero on every
@@ -141,7 +150,7 @@ def _capAndClampShift(update, velocities, kinds, maxShiftVelocityFraction: float
     values as the `velMag[isfinite]` / `if capLength > 0` form it replaced.
     Pure torch (`compileGlue`)."""
     if maxShiftVelocityFraction > 0.0:
-        velMag = torch.linalg.norm(velocities, dim=-1)
+        velMag = torch.linalg.norm(velocities, dim=-1) if characteristic is None else characteristic
         finiteV = torch.isfinite(velMag)
         uMax = torch.where(
             finiteV.any(),
@@ -160,7 +169,7 @@ def solveShifting(
     config: SimulationConfig, schemeConfig: Any,
     adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
     dt: float,
-    verbose: bool = False):
+    verbose: bool = False, returnAdjacency: bool = False):
     with record_function("[warpSPH] - shift"):
         domain = config.domain
         kernel = config.kernel
@@ -177,23 +186,28 @@ def solveShifting(
         maxShiftVelocityFraction = getattr(schemeConfig.shiftProperties, 'maxShiftVelocityFraction', 0.5)
 
         rho0 = schemeConfig.fluid.restDensity
-        # kept on the device (no host read); the clamp bounds below are formed
-        # in float64 exactly as the host float arithmetic used to form them
+        # Kept on the device in the selected precision, including clamp bounds.
         spacing = torch.pow(systemState.masses / rho0, 1/systemState.positions.shape[1]).mean()
 
-        initialPositions = systemState.positions.clone()
-        initialDensities = systemState.densities.clone()
+        resident = hasattr(schemeConfig,'fluxbridgeDomain') and hasattr(schemeConfig,'acParams')
+        initialPositions = systemState.positions if resident else systemState.positions.clone()
+        initialDensities = systemState.densities if resident else systemState.densities.clone()
 
         for i in range(shiftIters):
             with record_function(f"[warpSPH] - (shift) - adjacency"):
-                adjacency = buildVerletList(
-                    systemState,
-                    config.domain,
-                    verletScale=config.verletScale,
-                    supportMode=SupportScheme.SuperSymmetric,
-                    priorNeighborhood=adjacency,
-                    verbose=False,
-                    **neighborSearchOptions(config))
+                if hasattr(schemeConfig,'fluxbridgeDomain') and hasattr(schemeConfig,'acParams'):
+                    from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+                    wall=resolveFluxBridgeWall(systemState,config,schemeConfig)
+                    adjacency=wall.particle_adjacency(systemState,adjacency)
+                else:
+                    adjacency = buildVerletList(
+                        systemState,
+                        config.domain,
+                        verletScale=config.verletScale,
+                        supportMode=SupportScheme.SuperSymmetric,
+                        priorNeighborhood=adjacency,
+                        verbose=False,
+                        **neighborSearchOptions(config))
 
             if summationDensity:
                 with record_function(f"[warpSPH] - (shift) - computeDensities"):
@@ -257,7 +271,7 @@ def solveShifting(
                         # ...)`, and this file's own unpacking above binds
                         # position 1 to the name `fs`) -- always freshly bound
                         # for michel2022, see `reuseCached`.
-                        rawSurfaceMask = fs.to(n.dtype)
+                        rawSurfaceMask = torch.where(fs != 0, torch.ones_like(R_i), torch.zeros_like(R_i))
                         michelDFS, michelNTilde = computeNearestSurfaceNormalWarp(
                             systemState,
                             operationProperties=OperationProperties(
@@ -285,7 +299,7 @@ def solveShifting(
                 elif schemeConfig.shiftProperties.scheme == ShiftingScheme.dynamic:
                     update, adjacency = _selectedShift('computeDynamicImplicitShift')(systemState, config, schemeConfig, domain, adjacency, iters = 1)
                 elif schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022:
-                    update, adjacency = _selectedShift('computeMichelShift')(systemState, config, schemeConfig, domain, adjacency, beta = michelBeta, dt = dt, iters = 1)
+                    update, adjacency, michelUChar = _selectedShift('computeMichelShift')(systemState, config, schemeConfig, domain, adjacency, beta = michelBeta, dt = dt, iters = 1, returnCharacteristic=True)
                 else:
                     update, adjacency = computeDeltaShift(systemState, config, schemeConfig, domain, adjacency, iters = 1)
             # print(f"Iteration {i} [inside solveShifting], max shift magnitude: {update.norm(dim=1).max().item()}")
@@ -358,15 +372,8 @@ def solveShifting(
                         # Michel et al. 2022 (literature/michel2022) Eq. (48).
                         # `n` here plays no role -- the projection uses the
                         # *inherited* normal `michelNTilde` (Eq. 47) instead.
-                        R_i = systemState.supports
-                        sigma = torch.clamp(
-                            (michelDFS - R_i) / (0.5 * R_i - R_i), 0.0, 1.0
-                        )
-                        outward = torch.einsum('ij,ij->i', update, michelNTilde)
-                        projected = update - (sigma * outward).view(-1, 1) * michelNTilde
-                        lambdaGate = (lMin >= 0.4).to(update.dtype)
-                        result = (lambdaGate * lMin.pow(2.0)).view(-1, 1) * projected
-                        update = torch.where(surfaceIndicator.view(-1, 1), result, update)
+                        update=_michelSurfaceShift(update,michelDFS,michelNTilde,
+                            systemState.supports,lMin,surfaceIndicator)
                     else:
                         update[fsm > 0.5] = 0
                         update[lMin < 0.4] = 0
@@ -377,21 +384,25 @@ def solveShifting(
             # the flow, unlike the fixed per-component `threshold` clamp below,
             # and the thing that stops a locally exploding grad(C) from feeding
             # an oversized shift into `correctdrhodt`.
-            bound = (shiftingThreshold * spacing.double()).to(update.dtype)
+            bound = shiftingThreshold * spacing
             if compileGlueEnabled() and not isinstance(dt, torch.Tensor):
                 # one compiled version for the host-float dt of an eager step
                 # and the device dt of a captured one (a float is specialized
                 # on its value); float32 either way, as the scalar product was
                 dt = torch.tensor(dt, dtype=update.dtype, device=update.device)
             update = _capAndClampShift(update, systemState.velocities, systemState.kinds,
-                                       float(maxShiftVelocityFraction), dt, bound)
+                                       float(maxShiftVelocityFraction), dt, bound,
+                                       michelUChar if schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022 else None)
 
-            systemState.positions += update# * dt
+            # Rebind the proposal; never modify the accepted input or its
+            # version. It remains the source for field transport.
+            if resident:systemState.positions = systemState.positions + update
+            else:systemState.positions += update
                         
         dx = systemState.positions - initialPositions
         systemState.positions = initialPositions
         systemState.densities = initialDensities
 
 
-        return dx
+        return (dx,adjacency) if returnAdjacency else dx
                 

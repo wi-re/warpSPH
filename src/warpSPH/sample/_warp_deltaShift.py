@@ -72,8 +72,8 @@ def computeDeltaShift_Func_i(
     outputValue: Any, # type: ignore
 
     # DeltaShift function parameters begin here
-    R: float, n: int, CFL: float, computeMach: bool, c_max: float,
-    rho0: float, dx: float, volumeWeighted: bool,
+    R: scalar_t, n: int, CFL: scalar_t, computeMach: bool, c_max: scalar_t,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool,
 
 ):
     # Initialize the output value
@@ -171,8 +171,8 @@ def computeDeltaShift_Func_Adjacency(
 
     outputValue : Any, # type: ignore
 
-    R: float, n: int, CFL: float, computeMach: bool, c_max: float,
-    rho0: float, dx: float, volumeWeighted: bool,
+    R: scalar_t, n: int, CFL: scalar_t, computeMach: bool, c_max: scalar_t,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool,
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
@@ -243,8 +243,8 @@ def computeDeltaShift_Kernel(
     kernelProperties: kernelState,
     # Do not change the parameters above
 
-    R: float, n: wp.int32, CFL: float, computeMach: wp.bool, c_max: float,
-    rho0: float, dx: float, volumeWeighted: wp.bool,
+    R: scalar_t, n: wp.int32, CFL: scalar_t, computeMach: wp.bool, c_max: scalar_t,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any) # type: ignore
@@ -279,8 +279,8 @@ def computeDeltaShift_KernelTiled(
     kernelProperties: kernelState,
     # Do not change the parameters above
 
-    R: float, n: wp.int32, CFL: float, computeMach: wp.bool, c_max: float,
-    rho0: float, dx: float, volumeWeighted: wp.bool,
+    R: scalar_t, n: wp.int32, CFL: scalar_t, computeMach: wp.bool, c_max: scalar_t,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any) # type: ignore

@@ -9,8 +9,30 @@ from ..pressure import computePressureForceSurfaceAware
 from .wallClosure import unilateralWallDivergence, unilateralWallForce
 
 
+def pressureEvolution(view, config, schemeConfig, adjacency, k1, k2, diffusion, *,
+                      divergence=None, taper=None):
+    """Eq. (23): pressure rate, including canonical reflected-wall divergence.
+
+    Supplying an existing fluid divergence shares pair work with a fused caller.
+    Pressure smoothing is an explicit input; this term does not invent its wall
+    boundary condition. All arrays retain their current precision and device.
+    """
+    if divergence is None:
+        divergence = warpOperation(view,
+            OperationProperties(kernel=config.kernel,operation=WarpOperation.Divergence,
+                supportMode=SupportScheme.SuperSymmetric,operationMode=OperationDirection.AllToAll,
+                gradientMode=GradientScheme.Difference),
+            queryValues=view.velocities,domain=config.domain,adjacency=adjacency)
+    if hasattr(schemeConfig,'fluxbridgeDomain'):
+        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+        return resolveFluxBridgeWall(view,config,schemeConfig).pressure_rate(
+            view,divergence,k1,k2,diffusion,taper)
+    smoothing=diffusion if taper is None else diffusion*taper
+    return -k1*view.densities*divergence+k2*smoothing
+
+
 def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
-                     bodyForce, nu, unilateralWall=False, taper=None, preparedViscosity=False):
+                     bodyForce, nu, unilateralWall=False, taper=None, preparedViscosity=False, pressure_step=0., pressure_base=None):
     """`(r_p, r_v)`: the right-hand sides of Eqs. (23) and (25) at `view`.
 
     Eq. (23):  Dp/Dtau = -k1 rho sum_j (v_j - v_i).gradW V_j + k2 D^p
@@ -22,14 +44,24 @@ def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
     dual-time iteration. `view.pressures` is expected to already carry the
     extrapolated wall values (`wallPressures`).
     """
+    if hasattr(schemeConfig,'fluxbridgeDomain'):
+        if unilateralWall and schemeConfig.acParams.cavitationProjection!='wall':
+            raise ValueError("Request unilateral wall pressure with cavitationProjection='wall'")
+        from .wp_residual import residentSpatialResidual
+        return residentSpatialResidual(view,config,schemeConfig,adjacency,nu,k1,k2,diffusion,bodyForce,taper,pressure_step=pressure_step,pressure_base=pressure_base)
+    if not isinstance(pressure_step,(int,float)) or isinstance(pressure_step,bool) or pressure_step!=0 or pressure_base is not None:
+        raise ValueError('pressure_step requires the canonical pressure-clipped FluxBridge consumer')
+    from ...enumTypes import ViscosityTerm
+    if getattr(schemeConfig,'viscousTerm',ViscosityTerm.monaghanGingold) is not ViscosityTerm.monaghanGingold:
+        raise NotImplementedError('ACSPH Morris viscosity requires the canonical FluxBridge consumer')
     rho = view.densities
 
     if (schemeConfig.acParams.fusedResidual and not unilateralWall
             and getattr(schemeConfig, 'boundaryProvider', None) is None):
         divV, pressure, visc, _ = fusedResidualTerms(view,config,schemeConfig,adjacency,nu,
             referenceVelocities=view.velocities if preparedViscosity else None)
-        smoothing = diffusion if taper is None else diffusion*taper
-        return -k1*rho*divV + k2*smoothing, pressure + visc + bodyForce
+        rP=pressureEvolution(view,config,schemeConfig,adjacency,k1,k2,diffusion,divergence=divV,taper=taper)
+        return rP, pressure + visc + bodyForce
 
     divV = warpOperation(
         view,
@@ -40,9 +72,7 @@ def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
         queryValues=view.velocities, domain=config.domain, adjacency=adjacency)
     if unilateralWall:
         divV = unilateralWallDivergence(view, config, adjacency, divV)
-    if taper is not None:
-        diffusion = diffusion * taper
-    rP = -k1 * rho * divV + k2 * diffusion
+    rP=pressureEvolution(view,config,schemeConfig,adjacency,k1,k2,diffusion,divergence=divV,taper=taper)
 
     # The shared pressure operator already returns acceleration,
     # `-sum_j V_j p_ij gradW / rho_i` (Eq. 25). The unilateral wrapper is a

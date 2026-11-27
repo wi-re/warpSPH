@@ -18,7 +18,6 @@ from typing import Optional, Any
 from warpSPHCore import AdjacencyList, DomainDescription
 
 
-from ..modules.boundaryConditions.pinned import applyPinnedVelocity
 
 __all__ = [
     "IncompressibleState",
@@ -144,7 +143,6 @@ class IISPHSystem(IncompressibleSystem):
         if schemeConfig is not None:
             from ..rigidBody.stages import advanceUnforcedBodies
             advanceUnforcedBodies(self, dt, schemeConfig)
-        applyPinnedVelocity(self.state, kwargs.get('config', None), schemeConfig)
         return BaseIntegrationSystem.finalize(
             self, initialState, dt, returnValues, updateValues, weights, *args, **kwargs)
 
@@ -191,9 +189,6 @@ class ProjectedSystem(IncompressibleSystem):
 
             advanceUnforcedBodies(self, dt, schemeConfig)
 
-        applyPinnedVelocity(
-            self.state, kwargs.get("config", None), kwargs.get("schemeConfig", None)
-        )
         # The full map already advanced positions and velocities.
         return BaseIntegrationSystem.finalize(
             self, initialState, dt, returnValues, updateValues, weights, *args, **kwargs

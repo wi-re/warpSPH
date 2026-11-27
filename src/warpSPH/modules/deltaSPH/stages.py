@@ -28,11 +28,13 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
     freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
     wallParts = None
     provider = getattr(schemeConfig, 'boundaryProvider', None)
-    shareParts = (returnWallParts and wall is not None and wall is not False
-                  and provider is not None and not freezeDiffusion
-                  and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'mirror'
-                  and (getattr(schemeConfig, 'analyticWallLoads', False)
-                       or any(rb.dynamic for rb in provider.rigidBodies)))
+    shareParts = returnWallParts and wall is not None and wall is not False
+    if shareParts and not (getattr(schemeConfig, '_measureFluxBridgePlateLoad', False) or
+        getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False)):
+        shareParts = (provider is not None and not freezeDiffusion
+                      and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'mirror'
+                      and (getattr(schemeConfig, 'analyticWallLoads', False)
+                           or any(rb.dynamic for rb in provider.rigidBodies)))
     isFirstStage = stageIndex is None or stageIndex == 0
     cached = (owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)) if freezeDiffusion else None
     diffusionTerm = schemeConfig.diffusionParams.densityDiffusionTerm

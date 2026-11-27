@@ -15,7 +15,6 @@ from warpSPHCore import *
 
 from ...enumTypes import *
 from ..analyticBoundary import resolveWall
-from ..analyticBoundary.wallTerms import _wallVelocity
 
 __all__ = ['computeXSPH', 'computeBoundaryFriction']
 
@@ -41,50 +40,11 @@ def computeXSPH(state: Any, config: Any, schemeConfig: Any, adjacency: Any,
     return torch.where(fluid.unsqueeze(-1), dv, torch.zeros_like(dv))
 
 
-def computeBoundaryFriction(state: Any, config: Any, schemeConfig: Any, adjacency: Any,
-                            coefficient: Optional[float] = None, wall: Optional[Any] = None, perBody: bool = False) -> torch.Tensor:
-    """The boundary-friction velocity increment of the analytic walls (`DFSPH2D`'s `boundaryFriction`), per body `b`:
-
-        dv = - min(c lambda_b, 1) * T_b (v - v_wall,b),      T_b = I - n_b (x) n_b,   n_b = -G_b / |G_b|
-
-    the tangential velocity relative to the wall continuum drag; `lambda_b = wm int W dA` (`WallState.lam`) the completeness of the wall at the particle, so the drag fades as the particle leaves the
-    wall's support and saturates at 1 (the whole relative tangential velocity removed) in contact. `v_wall,b = int v_b W dA / int W dA = v_b(x) + omega J m1 / lambda` for a moving body (`m1 = int y W`,
-    the provider's first moment). `coefficient` defaults to `schemeConfig.boundaryFriction` (0: off, zeros returned without touching the wall); `perBody` returns the increment of every body, [B, N, 2]. Evaluate at the positions and the body poses the
-    friction acts at (the start of a step is the end of the last: `wall=None` resolves the scheme's provider there, shared with the rest of the step).
-
-    No wall (boundary particles, or `wall=False`) returns zeros: their drag is `computeXSPH`'s `boundaryCoefficient`."""
+def computeBoundaryFriction(state, config, schemeConfig, adjacency, coefficient=None, wall=None, perBody=False):
     c = float(getattr(schemeConfig, 'boundaryFriction', 0.0) if coefficient is None else coefficient)
-    zeros = torch.zeros_like(state.velocities)
     if c == 0.0:
-        return zeros
-    wall = resolveWall(state, config, schemeConfig, adjacency, wall,profiles=())
+        return torch.zeros_like(state.velocities)
+    wall = resolveWall(state, config, schemeConfig, adjacency, wall)
     if wall is None:
-        return zeros
-    parts = []
-    from warpSPHBoundaries.scene import WallOutput
-    v = state.velocities.to(F64)
-    out = torch.zeros_like(v)
-    m1 = None
-    for bi in range(wall.G.shape[0]):
-        lam, G = wall.lam[bi], wall.G[bi]
-        vw = _wallVelocity(wall, bi)
-        omega = wall.omega[bi] if wall.omega is not None else None
-        if omega is not None and not wall.pinned[bi] and bool(omega != 0):
-            if m1 is None:
-                m1 = wall.agg.evaluate((WallOutput('m1', 0, 'm1'),))['m1']
-            lb = lam / wall.wm
-            ok = lb > 1e-8
-            num = vw * lb[:, None] + omega * torch.stack([-m1[bi][:, 1], m1[bi][:, 0]], dim=1)
-            vw = torch.where(ok[:, None], num / lb.clamp(min=1e-300)[:, None], torch.zeros_like(num))
-        nrm = G.norm(dim=1, keepdim=True)
-        n = -G / nrm.clamp(min=1e-300)
-        vr = v - vw
-        tang = vr - (vr * n).sum(1, keepdim=True) * n
-        fac = (c * lam).clamp(max=1.0)
-        part = torch.where((nrm[:, 0] > 0)[:, None], -fac[:, None] * tang, torch.zeros_like(tang))
-        parts.append(part)
-        out = out + part
-    fluid = (state.kinds == 0).unsqueeze(-1)
-    if perBody:                                                       # [B, N, 2], for the load of every body
-        return torch.where(fluid.unsqueeze(0), torch.stack(parts).to(state.velocities.dtype), torch.zeros_like(torch.stack(parts)).to(state.velocities.dtype))
-    return torch.where(fluid, out.to(state.velocities.dtype), zeros)
+        return torch.zeros_like(state.velocities)
+    raise NotImplementedError('XSPH boundary friction is not connected to FluxBridge')

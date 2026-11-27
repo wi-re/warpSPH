@@ -14,7 +14,6 @@ from .identity import ParticleIdentityState
 from ..modules.mdbc._util import stateHasBoundaryParticles
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
 from ..modules.shifting.transport import shiftTransport
-from ..modules.boundaryConditions.pinned import applyPinnedVelocity
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
 from ..rigidBody.stages import advanceBodies
 
@@ -57,6 +56,9 @@ class WeaklyCompressibleState(ParticleIdentityState):
     # hardcoded to zero because no such field existed at all;
     # WCSPH_DEFAULT_CLOSEOUT_PLAN.md item D).
     boundaryAccelerations : torch.Tensor = constant(tags=('boundaryAcceleration',), default=None)
+    # Rigid rows are COM x/y, angle, linear u/v and spin. Explicit RK advances
+    # these alongside the fluid so every RHS sees its own pose and velocity.
+    rigidMotion: Optional[torch.Tensor] = integrated('rigidRate', tags=('rigid_motion',), default=None)
 
 @dataclass
 class WeaklyCompressibleSystemUpdate:
@@ -67,6 +69,8 @@ class WeaklyCompressibleSystemUpdate:
     #: the continuity part of `drhodt` (`-rho div v`, wall pairs included), the
     #: density's velocity-linear rate; None from schemes that do not report it
     drhodt_kin: Optional[torch.Tensor] = tagged(default=None)
+    rigidRate: Optional[torch.Tensor] = tagged(tags=('rigid_rate',), default=None)
+    rigidLoads: Optional[torch.Tensor] = tagged(default=None)
 
 
 @dataclass
@@ -79,6 +83,23 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     canonicalExport: bool = False
     def initialize(self, dt, *args, **kwargs):
         config = kwargs.get('schemeConfig')
+        bodies = getattr(config, 'rigidBodies', ())
+        if hasattr(config, 'fluxbridgeDomain') and any(b.representation is not None for b in bodies):
+            if any(b.representation is None for b in bodies):
+                raise ValueError('Analytic triangle coupling requires analytic representations for all bodies')
+            rows = []
+            position = self.state.positions
+            for body in bodies:
+                fields = (body.centerOfMass, body.orientation, body.linearVelocity,
+                          body.angularVelocity, body.mass, body.inertia)
+                for value, shape in zip(fields, ((2,), (), (2,), (), (), ())):
+                    if (not isinstance(value, torch.Tensor) or value.shape != shape
+                            or value.dtype != position.dtype or value.device != position.device):
+                        raise ValueError('Rigid state and inertia must match the fluid dtype and device')
+                    if value.requires_grad or torch.autograd.forward_ad.unpack_dual(value).tangent is not None:
+                        raise NotImplementedError('Rigid triangle integration uses primal body state')
+                rows.append(torch.cat((fields[0], fields[1].reshape(1), fields[2], fields[3].reshape(1))))
+            self.state.rigidMotion = torch.stack(rows)
         if any(getattr(config, name, False) for name in ('freezeDiffusionAcrossStages', 'freezeSurfaceMaskAcrossStages', 'surfaceMaskDiagnostics')):
             from ..modules.deltaSPH.stages import DeltaStages
             previous = self.deltaStages.surfaceStart if self.deltaStages is not None else None
@@ -109,6 +130,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         self.apply_position_update(update, position_spec, **kwargs)
         self.apply_velocity_update(update, spec, **kwargs)
         self.apply_quantity_update(update, spec, **kwargs)
+        if self.state.rigidMotion is not None:
+            update_component(self, update, spec, 'rigid_motion', 'rigid_rate')
         return self
     
     def drift_fields_enabled(self, schemeConfig=None, **kwargs):
@@ -211,11 +234,21 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
             restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN)
-        advanceBodies(self, dt, config, schemeConfig)
+        if self.state.rigidMotion is None:
+            advanceBodies(self, dt, config, schemeConfig)
+        else:
+            loads = torch.zeros_like(updateValues[0].rigidLoads)
+            for weight, stage in zip(weights, updateValues):
+                if weight:
+                    loads.add_(stage.rigidLoads, alpha=float(weight))
+            for i, body in enumerate(schemeConfig.rigidBodies):
+                row = self.state.rigidMotion[i]
+                body.centerOfMass, body.orientation = row[:2], row[2]
+                body.linearVelocity, body.angularVelocity = row[3:5], row[5]
+                body.load.copy_(loads[:,i])
 
         fluidMask = self.state.kinds == 0
         accelAll = (self.state.velocities - initialState.state.velocities) / dt
         self.stepDiagnostics = _LazyStepDiagnostics(accelAll, fluidMask, nopenshiftDiag)
 
-        applyPinnedVelocity(self.state, kwargs.get('config', None), kwargs.get('schemeConfig', None))
         return super().finalize(initialState, dt, returnValues, updateValues, weights, *args, **kwargs)

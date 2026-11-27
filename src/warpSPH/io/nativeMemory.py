@@ -171,9 +171,8 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
             for name,value in restored.items()})
     schemeConfig.rigidBodies=config.rigidBodies=bodies
     if getattr(schemeConfig,'boundaryProvider',None) is not None:
-        schemeConfig.boundaryProvider.rigidBodies=[b for b in bodies if b.representation is not None]
-        from ..boundary.provider import bindBodies
-        bindBodies(schemeConfig.boundaryProvider,bodies)
+        from ..boundary.provider import rejectLegacyProvider
+        rejectLegacyProvider(schemeConfig)
     config.dt=dt
     schedule=json.loads(group.attrs['iterationHistory'])
     if not isinstance(schedule,dict) or set(schedule)-{'acsphDualTime'} or any(type(v) is not int or v<1 for v in schedule.values()):

@@ -114,6 +114,9 @@ def computeMdbcNoPenShiftWarp(
 
 
 def computeMdbcNoPenShift(currentState: Any, config: Any, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> Tuple[torch.Tensor, torch.Tensor]:
+    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+        return resolveFluxBridgeWall(currentState, config, schemeConfig).impulse(currentState, config.dx)
     if not stateHasBoundaryParticles(currentState, config):
         # No boundary particles, return zero shift
         return torch.zeros_like(currentState.velocities)

@@ -1,46 +1,5 @@
-"""Free-surface detection with analytic walls: the Barecasco detector of `modules/surfaceDetection` with the wall
-as a continuum of wall particles (density mu / dx^2) added to its partial sums BEFORE the decisions are taken.
-
-warpSPH's `detectFreeSurfaceBarecasco` decides inside one kernel (cover vector, then the wedge count). With walls the
-decision needs sums the fluid kernel does not have: this module runs the two passes as separate launches
-(`computeBarecascoCoverWarp`, `computeBarecascoConeCountWarp`, partial sums over the fluid pairs) and adds the wall's
-share between them:
-
-    C        = C_fluid - nw (pi H^3 / 3) sum_b cover_b            cover = g0 of the degree-1 cone kernel over the wall (exact edge reduction)
-    count    = count_fluid + nw cone_area(c, half angle)          closed-form area of the wall inside the wedge around c = C / |C|
-    allcount = n_fluid     + nw cone_area(c, pi)                  (the whole support; used where C vanishes)
-    surface  = count < 1/2
-
-The normals are warpSPH's own `computeNormalsLambdaGrad` with the renormalisation matrix of the fluid PLUS the wall
-(Mt = Mf + mu sum_b Cov_b): the minimum eigenvalue lMin and the normal -grad(lMin)/|grad(lMin)|, as the boundary-
-particle flavour gets from its AllToAll pass (ghosts included). The mask is then dilated as in `detectFreeSurface`.
-"""
-import math
-from dataclasses import replace
-
+"""Canonical wall-aware detector and shared symmetric matrix algebra."""
 import torch
-
-from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties, RenormalizationState, SupportScheme, WarpOperation, warpOperation)
-from warpSPHCore.type_config import get_torch_precision
-from warpSPHCore._backend import BACKEND
-if BACKEND == "native":
-    scalar_t = float
-else:
-    from warpSPHCore.type_config import scalar_t
-
-from ..gravity import computeGravity
-from ..surfaceDetection.dilation import dilateSurface
-from ..surfaceDetection.lambdaGrad import computeNormalsLambdaGrad
-from ..surfaceDetection.wp_barecascoCone import computeBarecascoConeCountWarp
-from ..surfaceDetection.wp_barecascoCover import computeBarecascoCoverWarp
-from ..util import countNeighbors
-from .wallTerms import evaluateWall
-
-__all__ = ['detectFreeSurfaceAnalytic', 'sym2LamPinv']
-
-F64 = torch.float64
-
-
 def sym2LamPinv(M, pinv=True):
     """(min |eigenvalue| [N], pseudo-inverse [N,2,2]) of 2 x 2 matrices that are symmetric to round-off, in closed form (the lower
     triangle defines the matrix; the pseudo-inverse drops eigenvalues below 2 eps max|lambda|, torch's default rtol)."""
@@ -63,48 +22,10 @@ def sym2LamPinv(M, pinv=True):
     L = c1[:, None, None] * u[:, :, None] * u[:, None, :] + c2[:, None, None] * w[:, :, None] * w[:, None, :]
     return lam, L
 
-
-def _spacing(config, state, schemeConfig):
-    dx = getattr(config, 'dx', None)
-    if dx is None:
-        dx = (state.masses / schemeConfig.fluid.restDensity).pow(0.5).mean()
-    return float(dx)
-
-
 def detectFreeSurfaceAnalytic(currentState, config, schemeConfig, surfaceConfig, adjacency, returnNormals=True, wall=None):
-    """`detectFreeSurface` for a scene with a boundary provider: (raw mask, dilated mask, normals, renormalisation state, lMin),
-    or without the normals. `wall`: the aggregates at these positions when the caller has them."""
-    provider = schemeConfig.boundaryProvider
+    from .wallTerms import resolveWall
+    from .fluxbridgeDevice import detectFluxBridgeSurface
+    wall = resolveWall(currentState, config, schemeConfig, adjacency, wall=wall)
     if wall is None:
-        wall = evaluateWall(provider, currentState, config, schemeConfig, computeGravity(currentState, config, schemeConfig, adjacency),profiles=())
-    tp = get_torch_precision()
-    domain = config.domain
-    op = OperationProperties(kernel=config.kernel, supportMode=SupportScheme.SuperSymmetric, operationMode=OperationDirection.AllToAll, gradientMode=GradientScheme.Naive)
-    H, wm = wall.support, wall.wm
-    nw = wm / _spacing(config, currentState, schemeConfig) ** 2
-    near = wall.near
-
-    C = computeBarecascoCoverWarp(currentState, op, domain, adjacency=adjacency).to(F64)
-    nAll = countNeighbors(currentState, config, schemeConfig, adjacency).to(F64) - 1.0                      # the list's neighbours within the support, the particle itself excluded
-    C = C - nw * (math.pi * H ** 3 / 3) * wall.agg.out['cover'].sum(0) * near[:, None]
-    norm = C.norm(dim=1)
-    c = C / norm.clamp(min=1e-300)[:, None]
-    half = surfaceConfig.barecascoThreshold / 2
-    count = computeBarecascoConeCountWarp(currentState, op, domain, coverAxes=c.to(tp).contiguous(), halfAngle=scalar_t(half), adjacency=adjacency).to(F64)
-    areas = wall.agg.cone_area(c, half) * near                                                              # [2, N]: the wedge, the whole disk (the wall continuum)
-    count, allcount = count + nw * areas[0], nAll + nw * areas[1]
-    raw = torch.where(norm > 1e-12, count, allcount) < 0.5
-
-    fs = raw.clone().to(dtype=currentState.positions.dtype)
-    for _ in range(surfaceConfig.expansionIterations):
-        fs = dilateSurface(currentState, fs, config, schemeConfig, surfaceConfig, adjacency, overrideIterations=1)
-
-    Mf = warpOperation(currentState, replace(op, operation=WarpOperation.Covariance), domain, adjacency=adjacency, covarianceReturnNumNeighbors=True)[0].to(F64)
-    Mt = Mf + wm * wall.agg.out['Cov'].sum(0)
-    lam, L = sym2LamPinv(Mt)
-    renorm = RenormalizationState(renormalizationMatrices=L.to(tp))
-    lMin = lam.to(currentState.positions.dtype)
-    if not returnNormals:
-        return raw, fs, renorm, lMin
-    normals = computeNormalsLambdaGrad(currentState, config, schemeConfig, surfaceConfig, adjacency, lambdas=lam.to(tp), renormalizationState=renorm)
-    return raw, fs, normals, renorm, lMin
+        raise NotImplementedError('Wall-aware detection requires canonical FluxBridge geometry')
+    return detectFluxBridgeSurface(currentState, config, schemeConfig, surfaceConfig, adjacency, returnNormals, wall)

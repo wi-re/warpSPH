@@ -372,6 +372,39 @@ def buildSystem(ctx: RunContext):
                          f'Known: {sorted(presets)}')
     obstacle['offsetY'] = round(obstacle['offsetY'] / dx) * dx
 
+    if ctx.param('wallRepresentation') == 'fluxbridge':
+        from ...configurations.moduleConfigurations.shifting import ShiftingScheme
+        from warpSPHCore import KernelFunctions
+        unsupported = []
+        if ctx.spec.cudaGraph is not False or ctx.spec.execution == 'graph': unsupported.append('whole-step graph capture (set cudaGraph=False)')
+        if ctx.scheme.name not in ('deltaSPH', 'sun2017DeltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift','artificialCompressible'): unsupported.append('unconnected fluid scheme')
+        if ctx.spec.n_h != 4.: unsupported.append('support other than n_h=4')
+        if ctx.config.kernel != KernelFunctions.Wendland2: unsupported.append('kernel other than C2')
+        if ctx.param('semiPeriodic') or ctx.param('fullyPeriodic') or ctx.param('wallPeriodic'): unsupported.append('periodic walls')
+        if ctx.param('obstacleActive') or ctx.param('obstacleDynamic'): unsupported.append('obstacles/moving bodies')
+        if ctx.param('wallBC') not in ('freeSlip','noSlip'): unsupported.append('boundary condition other than freeSlip/noSlip')
+        if ctx.param('analyticWallPressure') != 'hydrostatic': unsupported.append('wall pressure other than hydrostatic')
+        if ctx.param('calibratedLattice') is True and ctx.scheme.name not in ('iisph','dfsph','dfsphPredictor','dfsphShift'): unsupported.append('lattice calibration outside IISPH/DFSPH')
+        if ctx.schemeConfig.shiftProperties.active and ctx.schemeConfig.shiftProperties.scheme not in ((ShiftingScheme.michel2022,) if isArtificialCompressibleScheme(ctx.scheme) else (ShiftingScheme.deltaSPH,ShiftingScheme.none)): unsupported.append('unconnected shifting scheme')
+        if getattr(ctx.schemeConfig, 'wallPressureViscous', False): unsupported.append('viscous wall-pressure closure')
+        if getattr(ctx.schemeConfig, 'pressureConsistent', False): unsupported.append('pressure-consistency correction')
+        if getattr(ctx.schemeConfig, 'analyticWallLoads', False): unsupported.append('body-load assembly')
+        if getattr(ctx.schemeConfig, 'wallViscosityClosure', 'mirror') not in ('mirror', 'alphaMirror', 'noslipMoment'): unsupported.append('unsupported viscosity closure')
+        if unsupported: raise NotImplementedError('First FluxBridge dam break does not support: '+', '.join(unsupported))
+        ctx.schemeConfig.fluxbridgeWallBC = ctx.param('wallBC')
+        ctx.schemeConfig.fluxbridgeProjection = isIncompressibleScheme(ctx.scheme)
+        ctx.schemeConfig.fluxbridgeDomain = (ctx.scratch['interiorDomain'].min, ctx.scratch['interiorDomain'].max)
+        ctx.schemeConfig.fluxbridgeOffset = float(ctx.param('analyticWallOffset'))*dx
+        # Four axis-aligned edges, at most five transverse cells per support
+        # tube. Bound longitudinal cells by the nominal sampling intervals;
+        # n_h=4 makes this conservative without reading device grid counts.
+        import math
+        intervals = math.ceil(max(simSetup.W, simSetup.L)/dx)+2*simSetup.band
+        ctx.schemeConfig.fluxbridgeCellCapacity = max(512,20*(intervals+4))
+        # The layout is known from the case contract; avoid a device kind readback.
+        ctx.config._hasBoundaryParticles = False
+        ctx.schemeConfig.cudaGraph = False  # first trajectory qualification is eager
+
     ctx.schemeConfig.regions = buildRegions(ctx.config, ctx.schemeConfig, simSetup, args,
                                             ctx.config.domain, ctx.scratch['interiorDomain'],
                                             obstacle)
@@ -427,11 +460,15 @@ def initialConditions(ctx: RunContext, system) -> None:
 
     latticeCal = ctx.param('calibratedLattice')
     if latticeCal == 'auto':
-        latticeCal = ctx.param('wallRepresentation') == 'analytic' and isIncompressibleScheme(ctx.scheme)
+        latticeCal = ctx.param('wallRepresentation') in ('analytic','fluxbridge') and isIncompressibleScheme(ctx.scheme)
     if latticeCal:
         # analytic tank under an incompressible scheme: particle mass, wall mass and wall planes of the rest lattice (boundary/calibration.py, OPEN_PROBLEMS 31)
-        from ...boundary.calibration import calibrateAnalyticLattice
-        calibrateAnalyticLattice(ctx, system, ctx.scratch['interiorDomain'], verbose=ctx.spec.verbose)
+        if ctx.param('wallRepresentation') == 'fluxbridge':
+            from ...modules.analyticBoundary.fluxbridgeDevice import calibrateFluxBridgeLattice
+            calibrateFluxBridgeLattice(ctx, system, ctx.scratch['interiorDomain'])
+        else:
+            from ...boundary.calibration import calibrateAnalyticLattice
+            calibrateAnalyticLattice(ctx, system, ctx.scratch['interiorDomain'], verbose=ctx.spec.verbose)
 
     sampleNoise(system, ctx.config, ctx.schemeConfig, simSetup, args)
     setupFreestream(system, ctx.config, ctx.schemeConfig, simSetup, args)

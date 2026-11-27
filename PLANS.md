@@ -25,6 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
+| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Open | practical | Align the Python floor and document a reproducible install, verify the optional dependency and runner, reconcile worktree provenance. | 2026-11-18 | 2026-11-18 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-11-13 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Shared contracts qualified for one or two stationary boxes; motion next | practical | All-five-entry controls/restart and FP64 surface products/replay pass. FP32 surfaces/wider box queries retain Scene: frame/output dtype differs from execution. Next separate topology/query and execution precision in the boundary API; conditioning and physical guards remain. | 2026-11-13 | 2026-11-13 |
@@ -47,7 +48,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) | Integrated tracks; numerical work remains | ambitious | Dissipation, meshless migration and PESPH work retained. Shock/shear accuracy, remaining Godunov cases and guarded PESPH policies stay explicit. | 2026-10-23 | 2026-11-11 |
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
-| [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Case-study drafts/acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. Owner repo holds next study decisions. | 2026-10-19 | 2026-11-11 |
+| [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
 ## Finished plans
@@ -59,6 +60,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- 18 November 2026 maintenance planning covers the frontend, Core, Integrators, Cases, Plotting and Remote. Boundaries is maintained separately during its ongoing redesign.
 
 - Apply the measured Warp primal → optimize → native → native JVP/VJP → retire
   active Warp workflow to the other launch-heavy simulation regions, one complete

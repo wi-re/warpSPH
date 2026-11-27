@@ -36,7 +36,7 @@ import torch
 from warpSPHCore import *
 
 from ..enumTypes import (AdaptiveSupportScheme, PressureForceScheme,
-                         PressureSmoothingScheme, ViscositySwitch)
+                         PressureSmoothingScheme, ViscositySwitch, ViscosityTerm)
 from .moduleConfigurations import *
 from .moduleConfigurations.boundaryConditions import (BoundaryCondition,
                                                       boundaryConditionToDict,
@@ -142,6 +142,7 @@ class ArtificialCompressibilityParams:
     #: (Eqs. 43-45). The paper reports `alpha_PI = 1` works fine here.
     usePointImplicit: bool = field(default=True, metadata={'description': 'point-implicit alpha_PI (Eq. 43)'})
     incrementalPositions: bool = field(default=True, metadata={'description': 'Solve and retain position increments for cancellation-safe BDF arithmetic'})
+    wallPressureImplicit: bool = field(default=True, metadata={'description': 'Point-implicit pressure source and zero-pressure active set for canonical clipped walls; no retained field'})
     fusedResidual: bool = field(default=True, metadata={'description': 'Fuse sampled-wall ACSPH spatial residual neighbour sums'})
     referenceModel: str = field(default='none', metadata={'description': 'Explicit compiled-code model: none or dyngpusph-static-2d'})
     #: The `tilde v` material-derivative corrections, Eqs. (27)-(31). The paper
@@ -257,6 +258,8 @@ class ArtificialCompressibilityParams:
             raise NotImplementedError(
                 "acParams.k3 (Eqs. 9/22) is not implemented -- the paper zeroes it. "
                 "ACSPH_PLAN.md step 10.")
+        if not isinstance(self.wallPressureImplicit,bool):
+            raise TypeError('wallPressureImplicit must be a Python bool')
         if self.rkStages not in RK_TABLEAUS:
             raise ValueError(f"acParams.rkStages must be one of {sorted(RK_TABLEAUS)}, got {self.rkStages}")
         if self.wallBounceTarget not in ('position', 'stage', 'both'):
@@ -314,6 +317,11 @@ class ArtificialCompressibleSPHConfig:
     #: antisymmetric form for negative-pressure non-surface pairs as a
     #: tensile-instability guard; the paper does not, so it is not the default.
     pressureForceTerm: PressureForceScheme = field(default=PressureForceScheme.nonConservative, metadata={'description': 'Pressure force term (Eq. 25 is nonConservative == (p_i+p_j))'})
+
+    #: Explicit physical viscous operator. MG is Eq. (25); Morris retains the
+    #: library's density-weighted full-vector Laplacian with eta^2=.0025 H^2.
+    viscousTerm: ViscosityTerm = field(default=ViscosityTerm.monaghanGingold,
+        metadata={'description': 'Physical viscosity law; canonical 2D MG or Morris'})
 
     #: The repo's mDBC no-penetration correction, applied as an acceleration the
     #: way `deltaSPH_step` applies it. **A safeguard, not particle shifting** --
@@ -375,6 +383,7 @@ def _acParamsToDict(p: ArtificialCompressibilityParams) -> Dict[str, Any]:
         'jstUsePrintedMin': p.jstUsePrintedMin, 'k3': p.k3,
         'usePointImplicit': p.usePointImplicit,
         'incrementalPositions': p.incrementalPositions,
+        'wallPressureImplicit': p.wallPressureImplicit,
         'fusedResidual': p.fusedResidual,
         'referenceModel': p.referenceModel,
         'isolatedZeroPressure': p.isolatedZeroPressure,
@@ -420,6 +429,7 @@ def _dictToAcParams(d: Optional[Dict[str, Any]]) -> ArtificialCompressibilityPar
         k3=float(d.get('k3', defaults.k3)),
         usePointImplicit=bool(d.get('usePointImplicit', defaults.usePointImplicit)),
         incrementalPositions=bool(d.get('incrementalPositions', defaults.incrementalPositions)),
+        wallPressureImplicit=d.get('wallPressureImplicit', defaults.wallPressureImplicit),
         fusedResidual=bool(d.get('fusedResidual', defaults.fusedResidual)),
         referenceModel=str(d.get('referenceModel', defaults.referenceModel)),
         isolatedZeroPressure=bool(d.get('isolatedZeroPressure', defaults.isolatedZeroPressure)),
@@ -464,6 +474,7 @@ def artificialCompressibleConfigToDict(config: ArtificialCompressibleSPHConfig) 
         'schemeName': config.schemeName,
         'boundaryConditions': [boundaryConditionToDict(bc) for bc in config.boundaryConditions],
         'pressureForceTerm': config.pressureForceTerm.name,
+        'viscousTerm': config.viscousTerm.name,
         'noPenetrationShift': config.noPenetrationShift,
         'dt_viscosityConstraint': config.dt_viscosityConstraint,
         'dt_accelerationConstraint': config.dt_accelerationConstraint,
@@ -520,6 +531,8 @@ def dictToArtificialCompressibleConfig(configDict: Dict[str, Any]) -> Artificial
     config.schemeName = configDict['schemeName']
     config.boundaryConditions = [dictToBoundaryCondition(bcDict) for bcDict in configDict['boundaryConditions']]
     config.pressureForceTerm = PressureForceScheme[configDict['pressureForceTerm']] if isinstance(configDict['pressureForceTerm'], str) else configDict['pressureForceTerm']
+    viscosity=configDict.get('viscousTerm','monaghanGingold')
+    config.viscousTerm=ViscosityTerm[viscosity] if isinstance(viscosity,str) else viscosity
     config.noPenetrationShift = bool(configDict.get('noPenetrationShift', False))
     config.dt_viscosityConstraint = bool(configDict['dt_viscosityConstraint'])
     config.dt_accelerationConstraint = bool(configDict['dt_accelerationConstraint'])

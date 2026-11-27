@@ -40,14 +40,16 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             approachOnly = schemeConfig.diffusionParams.approachOnly
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
-        rho0 = float(getattr(schemeConfig.fluid, 'restDensity', 1.0))
+        rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
+        canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+        if canonical and isinstance(rho0,torch.Tensor):raise TypeError('Canonical reference density must be a fixed scalar')
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
         # Morris already forms dynamic viscosity from each particle's density.
-        nu = dp.viscidNu if morris else rho0 * dp.viscidNu
+        nu = dp.viscidNu if morris or canonical else rho0 * dp.viscidNu
         provider = getattr(schemeConfig, 'boundaryProvider', None)
         analytic = boundaryRepresentation == 'analytic' or (
-            boundaryRepresentation == 'auto' and provider is not None)
+            boundaryRepresentation == 'auto' and (provider is not None or hasattr(schemeConfig, 'fluxbridgeDomain')))
         referenceVelocities = currentState.velocities
         if not analytic and wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
@@ -67,13 +69,20 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             referenceVelocities = referenceVelocities,
             inviscid = schemeConfig.diffusionParams.inviscid,
             c_s = schemeConfig.fluid.fixedSoundSpeed,
-            alpha = rho0 * dp.inviscidAlpha,
+            alpha = dp.inviscidAlpha if canonical else rho0 * dp.inviscidAlpha,
+            referenceDensity = rho0 if canonical else 1.,
             nu = nu,
             approachOnly = approachOnly,
             morris = morris,
         )
         if wall is False or not analytic:
             return (dvdt_diss, None) if returnWallParts else dvdt_diss
+        if hasattr(schemeConfig,'fluxbridgeDomain') and getattr(schemeConfig,'wallViscosityClosure','mirror')=='noslipMoment':
+            from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+            canonical=resolveFluxBridgeWall(currentState,config,schemeConfig)
+            wall_acceleration=canonical.no_slip_viscosity(currentState,dvdt_diss,adjacency)
+            result=dvdt_diss+wall_acceleration
+            return (result,wall_acceleration[None]) if returnWallParts else result
         if wall is None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
             from ..analyticBoundary import resolveWall
             wall = resolveWall(currentState, config, schemeConfig, adjacency, profiles=())
@@ -82,9 +91,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             dp = schemeConfig.diffusionParams
             if dp.inviscid or getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) != ViscosityTerm.morris1997:
                 raise NotImplementedError("wallViscosityClosure='noslipMoment' is written for the Morris viscosity (inviscid=False, viscousTerm=morris1997)")
-            from ..analyticBoundary.wallViscosity import wallNoSlipAcceleration
-            result = dvdt_diss + wallNoSlipAcceleration(currentState, config, schemeConfig, adjacency, wall, dvdt_diss)
-            return (result, None) if returnWallParts else result
+            raise NotImplementedError('Legacy no-slip moment execution is removed; use canonical FluxBridge viscosity')
         from ..analyticBoundary.viscosity import computeWallViscosity
         if returnWallParts:
             wallAcceleration, parts = computeWallViscosity(currentState, config, schemeConfig, wall,

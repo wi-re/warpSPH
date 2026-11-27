@@ -44,9 +44,17 @@ def detectSurface(state, config, schemeConfig, adjacency, store=True) -> Surface
         lam = torch.ones_like(state.densities)
     acParams = schemeConfig.acParams
     taper = (diffusionTaper(lam, acParams.diffusionTaperLambdaZero, acParams.diffusionTaperLambdaOne)
-             .to(state.densities.dtype) if acParams.diffusionLambdaTaper else None)
+             if acParams.diffusionLambdaTaper else None)
+    if taper is not None and not hasattr(schemeConfig,'fluxbridgeDomain'):
+        taper=taper.to(state.densities.dtype)
     if store:
-        state.surfaceIndicators = (fsm > 0.5).to(torch.int32)
+        if hasattr(schemeConfig,'fluxbridgeDomain'):
+            # Exact categorical classification, not a physical precision cast.
+            current=getattr(state,'surfaceIndicators',None)
+            if current is None:current=torch.empty(fsm.shape,dtype=torch.int32,device=fsm.device)
+            current.copy_(fsm>0.5)
+            state.surfaceIndicators=current
+        else:state.surfaceIndicators = (fsm > 0.5).to(torch.int32)
         state.surfaceNormals = normals
         state.surfaceLambdas = lam
     return SurfaceFlags(fs > 0.5, fsm > 0.5, normals, lam, renormalization, taper)

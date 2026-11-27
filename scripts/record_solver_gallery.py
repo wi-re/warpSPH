@@ -15,7 +15,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--case', choices=['triple', 'khh', 'sloshing', 'random', 'tgv', 'wake'], required=True)
     p.add_argument('--shape', choices=['disk','square'], default='disk')
-    p.add_argument('--wake-layout', choices=['pinned-frame', 'periodic'], default='pinned-frame')
     p.add_argument('--wake-length', type=float, default=24.0)
     p.add_argument('--wake-height', type=float, default=12.0)
     p.add_argument('--output', type=Path, required=True)
@@ -151,23 +150,8 @@ def main():
         # Preserve the reference acoustic timestep / particle-spacing ratio.
         params=dict(targetDt=.0001 * 200 / nx)
     elif args.case == 'wake':
-        params=dict(shape=args.shape,Re=100.0,Ly=6.0,xb=4.0,band=.75,soundSpeed=10.0,fluidViscosity='alpha',targetDt=.001)
-        if args.wake_layout == 'periodic':
-            if min(args.wake_length, args.wake_height) < 8:
-                p.error('The periodic wake layout requires at least eight diameters per axis')
-            params.update(Ly=args.wake_height, xb=args.wake_length / 4)
-            original_initial_conditions = case.initialConditions
-
-            def periodic_initial_conditions(ctx, system):
-                original_initial_conditions(ctx, system)
-                # Keep the case's uniform initial velocity and analytic cylinder;
-                # remove the prescribed-velocity bands on both periodic seams.
-                ctx.schemeConfig.boundaryConditions = []
-                ctx.scratch['blockage'] = ctx.param('D') / args.wake_height
-                output.attrs.update(wakeLayout='fully periodic; no pinned velocity bands; no forcing',
-                                    initialReynoldsNumber=100.0, cylinderDiameter=1.0)
-
-            case = replace(case, initialConditions=periodic_initial_conditions)
+        params=dict(shape=args.shape, Re=100.0, Ly=args.wake_height,
+                    xb=args.wake_length / 4, soundSpeed=10.0, targetDt=.001)
     if args.case == 'random':
         output.attrs.update(seed=args.seed, kinematicViscosity=args.viscosity,
                             initialVelocity='tileable divergence-free Perlin potential; max speed 1',
@@ -175,7 +159,7 @@ def main():
     try:
         recorded_case = publisher.bind_case(replace(case, postStep=post_step))
         result = run(recorded_case, nx=nx, tLimit=duration,
-                     **(dict(L=args.wake_length if args.wake_layout=='periodic' else 12.0,cudaGraph=True) if args.case=='wake' else {}),
+                     **(dict(L=args.wake_length, execution='eager') if args.case=='wake' else {}),
                      plot=True, video=True, plotInterval=100, exportRoot=str(args.output / 'preview'),
                      store=False, show=False, holdPlot=False, progress=True, velocityAlarmPlotInterval=1,
                      device='cuda', params=params, stallDtSteps=500, stallProgress=1e-5)
@@ -194,10 +178,9 @@ def main():
                        kinematicViscosity=args.viscosity if args.case == 'random' else None,
                        fixedSoundSpeed=float(result.ctx.schemeConfig.fluid.fixedSoundSpeed) if args.case == 'random' else None)
         if args.case == 'wake':
-            summary.update(wakeLayout=args.wake_layout,
-                           domainLength=args.wake_length if args.wake_layout=='periodic' else 12.0,
-                           domainHeight=args.wake_height if args.wake_layout=='periodic' else 6.0,
-                           flowMaintenance='unforced initial uniform velocity; bulk speed may decay' if args.wake_layout=='periodic' else 'pinned velocity frame')
+            summary.update(domainLength=args.wake_length, domainHeight=args.wake_height,
+                           flowMaintenance='uniform streamwise body acceleration',
+                           streamwiseAcceleration=result.ctx.param('f'))
         output.attrs.update(completed=not result.diverged and result.stopReason is None,
                             steps=result.nSteps, wallSeconds=result.wallTime)
         (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')

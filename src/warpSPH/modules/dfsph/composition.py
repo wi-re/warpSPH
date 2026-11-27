@@ -8,6 +8,7 @@ import torch
 from warpSPHCore import (SupportScheme,buildVerletList,OperationProperties,OperationDirection,
     WarpOperation,GradientScheme,warpOperation)
 from warpSPH.configurations.compute import neighborSearchOptions
+from warpSPH.modules.analyticBoundary._plate_load import bookProjectedPlateLoad
 from warpSPH.modules.boundaryConditions import enforceDirichlet,computeForcing,enforceUpdates
 from warpSPH.modules.density import computeDensities
 from warpSPH.modules.gravity import computeGravity,computeBodyForce
@@ -33,7 +34,7 @@ def geometry(system,cfg,sc,*,dt=None):
     # auxiliary shift instead measures density on its new geometry.
     if dt is not None:
         enforceDirichlet(system,system.t,dt,cfg,sc)
-    cp,coverage=computeIISPHContactPoints(st,system.contactBoundaryProvider)
+    cp,coverage=computeIISPHContactPoints(st,system.contactBoundaryProvider,config=cfg,scheme=sc)
     pressureBoundaryGeometry=None
     if sc.dfsph.pressureBoundary=='band2018':
         from .pressureBoundaries import buildPressureBoundaryGeometry
@@ -102,12 +103,14 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
         events.append('density_velocity')
         predictor=st.velocities+dt*physical if order=='df_np_cd' else st.velocities
         density=solve(st,cfg,sc,dt,g,'density',predictor,st.densityPressureImpulse)
+        bookProjectedPlateLoad(st, sc, divergence.pressure, density.pressure)
         total=physical+density.acceleration if order=='df_np_cd' else density.acceleration
         update=assembleIISPHUpdate(st,total,torch.zeros_like(total))
         enforceUpdates(update,system,dt,system.t,cfg,sc);maskIISPHUpdate(update,st.kinds)
         symplecticProjection(st,dt,update.dvdt,mask=mask)
         events.append('drift')
     else:
+        bookProjectedPlateLoad(st, sc, divergence.pressure)
         update=assembleIISPHUpdate(st,torch.zeros_like(st.velocities),torch.zeros_like(st.velocities))
         enforceUpdates(update,system,dt,system.t,cfg,sc);maskIISPHUpdate(update,st.kinds)
         st.velocities=kick(st.velocities,dt,update.dvdt,mask=mask)

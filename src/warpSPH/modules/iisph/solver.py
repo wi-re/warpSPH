@@ -80,13 +80,15 @@ def computeIISPHCoefficients(state, config, schemeConfig, adjacency, *, boundary
     # region Contact-pressure interpolation and diagonal contribution
     contactAdjacency = None
     contactDenominator = None
-    missingContactSupport = torch.zeros((), dtype=torch.bool, device=state.positions.device)
+    missingContactSupport = None
     if contactPoints is not None:
         contactAdjacency, contactDenominator, missingContactSupport = computeIISPHContactWeights(
             state, config, contactPoints, wallGradient, restVolumes)
         contactDiagonal = computeIISPHContactPressureDiagonal(state, config, adjacency,
             restVolumes, wallGradient, gradientSum, contactPoints, contactDenominator)
         diagonal = diagonal + contactDiagonal
+    else:
+        missingContactSupport = torch.zeros((), dtype=torch.bool, device=state.positions.device)
     # endregion
 
     return (restVolumes, densityRatio, wallGradient, gradientSum, diagonal,
@@ -103,7 +105,10 @@ def computeIISPHProjectionGeometry(state, config, schemeConfig, adjacency, *,
     Both native pressure schemes share these terms; gravity is evaluated later.
     """
     integrals = None
-    if analyticProvider is not None:
+    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+        integrals = resolveFluxBridgeWall(state, config, schemeConfig)
+    elif analyticProvider is not None:
         integrals = computeIISPHBoundaryIntegrals(state, analyticProvider, boundarySupport, config.kernel)
     (restVolumes, densityRatio, wallGradient, gradientSum, diagonal,
      contactAdjacency, contactDenominator, missingSupport) = computeIISPHCoefficients(

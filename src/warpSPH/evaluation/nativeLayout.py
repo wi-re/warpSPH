@@ -90,11 +90,8 @@ def bodies_view(bodies,state):
 
 
 def _validate_provider(provider):
-    if provider is None:return
-    from warpSPHBoundaries.scene import AnalyticBoundary
-    from warpSPHBoundaries.fluxbridge import SceneBoundary
-    if type(provider) not in (AnalyticBoundary, SceneBoundary.provider_type()):
-        raise ValueError('native provider requires an audited pointwise geometry adapter')
+    if provider is not None:
+        raise NotImplementedError('Legacy analytic boundary providers are removed; this layout does not support FluxBridge walls')
     # Both audited providers refresh geometry at each RHS position set. The
     # optional density workspace owns mutable query buffers; copies clear it.
 

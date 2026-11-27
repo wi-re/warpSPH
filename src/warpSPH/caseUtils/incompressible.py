@@ -53,10 +53,11 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
     # Region-built states have not yet allocated a pressure carry.
     if state.state.pressures is None:
         state.state.pressures = torch.zeros_like(state.state.densities)
-    seed = ctx.spec.params.get('shuffleSeed')
-    generator = None if seed is None else torch.Generator(device=state.state.positions.device).manual_seed(seed)
-    state.state.positions = shuffleParticles(state.state, ctx.config, ctx.schemeConfig, 0,
-        jitterAmount=jitter, adjacency=system.adjacency, generator=generator)
+    if jitter:
+        seed = ctx.spec.params.get('shuffleSeed')
+        generator = None if seed is None else torch.Generator(device=state.state.positions.device).manual_seed(seed)
+        state.state.positions = shuffleParticles(state.state, ctx.config, ctx.schemeConfig, 0,
+            jitterAmount=jitter, adjacency=system.adjacency, generator=generator)
     state.state.velocities = torch.zeros_like(state.state.velocities)
 
     from warpSPHCore.radiusSearch import ChunkedAdjacency, buildChunkedVerletList

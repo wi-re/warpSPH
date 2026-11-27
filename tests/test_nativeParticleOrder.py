@@ -117,98 +117,21 @@ def test_native_moving_body_keeps_local_geometry_and_global_ghost_scatter():
             torch.testing.assert_close(getattr(a,name),getattr(b,name),rtol=0,atol=0)
 
 
-def test_native_uid_forcing_and_pinned_geometry_follow_rows():
+def test_native_uid_forcing_follows_rows():
     from warpSPH.evaluation import UIDValues,AllParticles
     from warpSPH.configurations.moduleConfigurations.boundaryConditions import BoundaryCondition,BoundaryConditionType
-    from warpSPH.modules.boundaryConditions.pinned import PinnedBand,pinnedBandBC
     case,opts=fixture('deltaSPH')
     initialize=case.initialConditions
     def initial(ctx,system):
         initialize(ctx,system)
         values=torch.stack((torch.sin(system.state.UIDs.float()),torch.cos(system.state.UIDs.float())),dim=-1).to(system.state.positions)*.001
-        ctx.schemeConfig.boundaryConditions += [BoundaryCondition(type=BoundaryConditionType.dynamic,sdf=AllParticles(),forcingFunctions=[UIDValues(system.state.UIDs,values)]),
-            pinnedBandBC(PinnedBand(((0,.2,.15),),velocity=(.1,0.),hi=(float(ctx.spec.L),)*2))]
+        ctx.schemeConfig.boundaryConditions += [BoundaryCondition(type=BoundaryConditionType.dynamic,sdf=AllParticles(),forcingFunctions=[UIDValues(system.state.UIDs,values)])]
     case=replace(case,initialConditions=initial)
     baseline=run(case,**opts)
     ordered=run(case,**opts,particleOrder='morton')
     close(ordered.state,baseline.state)
 
 
-@pytest.mark.parametrize('solid',['inside','outside'])
-@pytest.mark.parametrize('box_mode',['table','polygon'])
-@pytest.mark.parametrize('frontend',['legacy','fluxbridge'])
-def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,monkeypatch,frontend):
-    from warpSPHCore._backend import BACKEND
-    if box_mode == 'polygon' and BACKEND == 'warp':
-        import warp as wp
-        def reject(*args, **kwargs):
-            pytest.fail('native polygon checkpoint path attempted Warp execution')
-        for name in ('launch', 'launch_tiled', 'capture_launch', 'capture_begin'):
-            if hasattr(wp, name):monkeypatch.setattr(wp,name,reject)
-        monkeypatch.setattr(wp.Launch,'launch',reject)
-    from types import SimpleNamespace
-    from warpSPH.runner import prepareContext,CaseSpec
-    from warpSPH.evaluation import AllParticles
-    from warpSPH.evaluation.nativeLayout import system_view,config_view
-    from warpSPH.io.export import exportSimulationSystem
-    from warpSPH.io.particleLayout import restoreCheckpoint
-    from warpSPH.io.nativeMemory import readNativeMemory
-    from warpSPH.rigidBody import buildAnalyticRigidBody
-    from warpSPH.configurations.region import BCType
-    from warpSPH.boundary.provider import bindBodies
-    from warpSPHBoundaries.scene import Body,Scene,AnalyticBoundary
-    from warpSPHBoundaries.scene.scene import BoxRep
-    import os
-    device = os.environ.get('WARPSPH_TEST_DEVICE', 'cpu')
-    ctx=prepareContext(tgvWeaklyCompressibleCase,CaseSpec(scheme='deltaSPH',device=device,nx=8,
-        params=dict(tgvWeaklyCompressibleCase.params,shuffleIters=0,jitter=0,shifting=False)))
-    system=tgvWeaklyCompressibleCase.buildSystem(ctx)
-    geometry=Body(center=(.5,.5),reps=[BoxRep((-.1,-.1),(.1,.1),solid=solid)])
-    if box_mode == 'polygon':
-        monkeypatch.setenv('WARPSPHBOUNDARIES_BACKEND','native')
-    scene=Scene([geometry],device)
-    if frontend == 'fluxbridge':
-        from warpSPHBoundaries.fluxbridge import SceneBoundary
-        from warpSPHBoundaries.native.backend import is_native
-        provider=SceneBoundary(scene,backend='native' if is_native() else 'warp',box_mode=box_mode)
-    else:
-        provider=AnalyticBoundary(scene,box_mode=box_mode)
-    body=buildAnalyticRigidBody(SimpleNamespace(sdf=AllParticles(),kind=BCType.constant,representation=geometry),0,system.state)
-    ctx.schemeConfig.rigidBodies=[body];ctx.schemeConfig.boundaryProvider=provider
-    p=torch.arange(len(system.state.UIDs)-1,-1,-1,device=system.state.UIDs.device)
-    ordered=system_view(system,p)
-    cfg,sc=config_view(ctx.config,ctx.schemeConfig,ordered.state)
-    assert sc.boundaryProvider is not provider
-    assert type(sc.boundaryProvider) is type(provider)
-    assert sc.boundaryProvider.box_mode == box_mode
-    assert sc.boundaryProvider.rigidBodies[0] is sc.rigidBodies[0]
-    old=provider.signed_distance(system.state.positions)
-    new=sc.boundaryProvider.signed_distance(ordered.state.positions)
-    for a,b in zip(old,new):torch.testing.assert_close(b,a[p],rtol=0,atol=0)
-    if box_mode == 'polygon':
-        # Warm the original native cache before restoring a different pose.
-        provider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
-    body=sc.rigidBodies[0]
-    body.centerOfMass.add_(.03);body.orientation.add_(.2)
-    bindBodies(sc.boundaryProvider,sc.rigidBodies)
-    if box_mode == 'polygon':
-        expected=sc.boundaryProvider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
-        expected={name:value.clone() for name,value in expected.out.items()}
-    ordered.t=.1
-    exportSimulationSystem(str(tmp_path),'analytic',ctx.scheme,ordered,config=cfg,
-        schemeConfig=sc,integrator=ctx.integrator,next_dt=.001)
-    template=system.initializeNewState()
-    with h5py.File(tmp_path/'trajectory/analytic.h5') as file:
-        restoreCheckpoint(file,template,ctx.config,ctx.scheme)
-        readNativeMemory(file,template,config=ctx.config,schemeConfig=ctx.schemeConfig,integrator=ctx.integrator)
-    restored=ctx.schemeConfig.rigidBodies[0]
-    torch.testing.assert_close(restored.centerOfMass,body.centerOfMass,rtol=0,atol=0)
-    torch.testing.assert_close(restored.orientation,body.orientation,rtol=0,atol=0)
-    if box_mode == 'polygon':
-        assert ctx.schemeConfig.boundaryProvider.box_mode == box_mode
-        actual=ctx.schemeConfig.boundaryProvider.aggregate(ordered.state,float(ordered.state.supports.max()),ctx.config.kernel)
-        for name,value in expected.items():
-            torch.testing.assert_close(actual.out[name],value,rtol=0,atol=0)
 
 
 def test_canonical_body_header_and_ghost_offsets_keep_declared_axes(tmp_path):

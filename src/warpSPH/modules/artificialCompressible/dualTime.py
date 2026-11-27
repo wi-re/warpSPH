@@ -85,10 +85,11 @@ def makeDualTimeProblem(state, config, schemeConfig, adjacency, *, dtau, k1, k2,
                         bodyForce, wallBodyForce, surface, contact, bounce,
                         positionLow=None, previousPositionStep=None) -> DualTimeProblem:
     fluid = state.kinds == 0
-    fluidIndex = fluid.nonzero().squeeze(1)
+    fluidIndex = (torch.arange(state.positions.shape[0],device=state.positions.device)
+                  if hasattr(schemeConfig,'fluxbridgeDomain') else fluid.nonzero().squeeze(1))
     # The topology is frozen for this real-step solve. Hoist the shared
     # viscosity helper's first two guards before CUDA graph capture.
-    sampled = getattr(schemeConfig,'boundaryProvider',None) is None
+    sampled = not hasattr(schemeConfig,'fluxbridgeDomain') and getattr(schemeConfig,'boundaryProvider',None) is None
     prepared = sampled and (not bool((state.kinds==1).any()) or bool((state.kinds==2).any()))
     return DualTimeProblem(
         state, config, schemeConfig, adjacency, dtau, k1, k2, nu, tuple(bdf), tuple(history),
@@ -121,6 +122,8 @@ def surfaceAt(problem: DualTimeProblem, stage) -> SurfaceFlags:
 def closedWallPressure(problem: DualTimeProblem, view, flags: SurfaceFlags):
     """Eq. (61) wall pressure of `view`, then the contact projection."""
     acParams = problem.schemeConfig.acParams
+    if hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+        return projectPressure(problem.contact,view.pressures)
     p = wallPressures(view, problem.config, problem.adjacency, problem.wallBodyForce,
                       edgeRelax=acParams.wallPressureEdgeRelax,
                       edgeFlags=flags.rawEdge, lambdas=flags.lambdas)
@@ -144,7 +147,7 @@ def positionCoordinates(problem, x):
     """The neighbour operators see world coordinates; BDF can solve increments."""
     if problem.positionOrigin is None:
         return x
-    return problem.positionOrigin + (problem.positionLow + x)
+    return problem.positionOrigin + (x if problem.positionLow is None else problem.positionLow + x)
 
 
 def pointImplicit(problem: DualTimeProblem, stageIndex: int) -> float:
@@ -182,14 +185,26 @@ def stageSlopes(problem: DualTimeProblem, stageIndex, stage0, slopes, diffusion,
     vsBounced = bounceVelocities(problem.bounce, coordinates, vs)
     vsResidual = vs if acParams.wallBounceTarget == 'position' else vsBounced
     view = workingState(problem.state, coordinates, vsResidual, ps)
+    if hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+        view.surfaceIndicators=flags.dilated
+        view.acWallRawEdge=flags.rawEdge
+        view.acWallLambdas=flags.lambdas
     view.pressures = closedWallPressure(problem, view, flags)
     # the wall velocity is a closure of the *current* fluid velocity, re-applied per stage
-    view.velocities = computeBoundaryVelocities(view, problem.config, problem.schemeConfig, problem.adjacency)
+    if not hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+        view.velocities = computeBoundaryVelocities(view, problem.config, problem.schemeConfig, problem.adjacency)
+    alphaPI = pointImplicit(problem, stageIndex)
+    pressureStep=0.0
+    if (hasattr(problem.schemeConfig,'fluxbridgeDomain') and acParams.cavitationProjection=='wall'
+            and acParams.wallPressureImplicit):
+        nextStage=stageIndex+1
+        fraction=1.0 if nextStage>=acParams.rkStages else float(tableau.c[nextStage])
+        pressureStep=dtau*fraction/alphaPI
     rP, rV = spatialResidual(view, problem.config, problem.schemeConfig, problem.adjacency,
                              problem.k1, problem.k2, diffusion, problem.bodyForce, problem.nu,
                              unilateralWall=acParams.cavitationProjection == 'wall',
-                             taper=flags.taper, preparedViscosity=problem.preparedViscosity)
-    alphaPI = pointImplicit(problem, stageIndex)
+                             taper=flags.taper, preparedViscosity=problem.preparedViscosity,pressure_step=pressureStep,
+                             pressure_base=stage0[2] if pressureStep>0 else None)
     zero = torch.zeros_like
     dxdtBdf, dvdtBdf = bdfRates
     return (torch.where(problem.fluidRows, (vsBounced - dxdtBdf) / alphaPI, zero(vsBounced)),
@@ -270,7 +285,8 @@ def solveDualTime(problem: DualTimeProblem, x0, v0, p0, verbose=False) -> DualTi
         # Eq. (42), using alpha+beta+gamma=0: Dx/Dt =
         # alpha*(x^{n+1}-x^n) - gamma*(x^n-x^{n-1}). Keep both
         # displacements independently of rounded absolute coordinates.
-        low = problem.positionLow if problem.positionLow is not None else torch.zeros_like(x0)
+        canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+        low = None if canonical else (torch.zeros_like(x0) if problem.positionLow is None else problem.positionLow)
         previous = problem.previousPositionStep
         if previous is None:
             previous = problem.history[0] - problem.history[1]
@@ -305,7 +321,7 @@ def solveDualTime(problem: DualTimeProblem, x0, v0, p0, verbose=False) -> DualTi
     schedule.record([e < acParams.epsilonV for e in epsHost])
     if problem.positionOrigin is not None:
         coordinates = positionCoordinates(problem, x)
-        low = (problem.positionOrigin - coordinates) + (problem.positionLow + x)
+        low = None if hasattr(schemeConfig,'fluxbridgeDomain') else (problem.positionOrigin - coordinates) + (problem.positionLow + x)
         return DualTimeResult(coordinates, v, p, iterations, epsHost[-1], x, low)
     return DualTimeResult(x, v, p, iterations, epsHost[-1])
 
@@ -344,6 +360,10 @@ def reconcilePositionUpdate(update, dt):
     if update.positionStep is None:
         return
     correction = dt * (update.dxdt - update.positionDxdt)
+    if update.positionLow is None:
+        update.positionTarget=update.positionTarget+correction
+        update.positionStep=update.positionStep+correction
+        return
     low = update.positionLow + correction
     high = update.positionTarget
     target = high + low

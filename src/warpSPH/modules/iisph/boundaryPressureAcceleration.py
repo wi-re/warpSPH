@@ -15,9 +15,11 @@ def computeIISPHBoundaryPressureAcceleration(state, config, adjacency,
     handled by the linear pressure operator, independently of this known
     acceleration. Analytic integrals remain raw until used in this equation.
     """
-    acceleration = torch.zeros_like(state.positions)
+    from ..analyticBoundary.fluxbridgeDevice import FluxBridgeWall
+    if isinstance(boundaryIntegrals,FluxBridgeWall):
+        return boundaryIntegrals.pressure_gravity(state,contactPoints,gravity,massFactor,contactGravity)
     if contactPoints is None or gravity is None or not contactGravity:
-        return acceleration
+        return torch.zeros_like(state.positions)
     if boundaryIntegrals is None:
         return computeIISPHSampledGravityWarp(state, OperationProperties(kernel=config.kernel),
             config.domain, adjacency=adjacency,
