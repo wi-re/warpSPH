@@ -3,7 +3,7 @@ from functools import lru_cache
 
 import mpmath as mp
 
-from warpSPHBoundaries.edge.kernels import kernel as profile, ppow
+from warpSPHBoundaries.kernels import kernel as profile, ppow
 
 
 @lru_cache(maxsize=None)

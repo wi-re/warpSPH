@@ -21,7 +21,7 @@ from wall_traces import edge_trace, half_plane_occupancy
 ])
 def test_periodic_morris_normalization_matches_discrete_shear(kernel, key):
     from warpSPH.modules.analyticBoundary.viscosityCalibration import morrisLatticeFactor
-    from warpSPHBoundaries.edge.kernels import KERNELS, peval
+    from warpSPHBoundaries.kernels import KERNELS, peval
 
     terms = []
     for x in range(-3, 4):

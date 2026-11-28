@@ -31,19 +31,30 @@ def wall_kernel_name(kernel):
 @lru_cache(None)
 def _radial_profile(precision, kernel_name):
     real = getattr(wp, precision)
-    from warpSPHBoundaries.curvbound.kernels import kernel as radial_kernel
+    from warpSPHBoundaries.kernels import kernel as radial_kernel
     profile = radial_kernel(kernel_name)
-    profile_coefficients = tuple(float(value) for _, value in profile.poly)
+    spline = profile.spline
+    terms = tuple((float(c), float(knot), power) for c, knot, power in profile.terms)
+    dense = [0.0]*(1+max((power for power, _ in profile.poly), default=0))
+    for power, value in profile.poly:
+        dense[power] += float(value)
+    profile_coefficients = tuple(dense)
     profile_normalization = float(profile.c2_pi)
     support_power = profile.n
-    cubic = profile.kind == 'cubic'
 
     @wp.func
     def radial_shape(q: real):
+        if wp.static(spline):
+            # sum_t c_t (k_t - q)_+^p_t
+            shape = real(0)
+            for t in range(wp.static(len(terms))):
+                v = wp.max(real(wp.static(terms[t][1]))-q, real(0))
+                term = real(wp.static(terms[t][0]))
+                for _ in range(wp.static(terms[t][2])):
+                    term *= v
+                shape += term
+            return shape
         u = wp.max(real(1)-q, real(0))
-        if wp.static(cubic):
-            inner = wp.max(real(.5)-q, real(0))
-            return u*u*u-real(4)*inner*inner*inner
         shape = real(0)
         for term in range(wp.static(len(profile_coefficients))):
             shape = shape*q+real(wp.static(profile_coefficients[len(profile_coefficients)-1-term]))

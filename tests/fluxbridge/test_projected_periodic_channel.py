@@ -253,7 +253,7 @@ def test_projection_mass_normalization_uses_selected_kernel(device, kernel_name)
     import math
     import warp as wp
     from warpSPH.modules.analyticBoundary.fluxbridgeDevice import _kernels
-    from warpSPHBoundaries.edge.kernels import KERNELS, peval
+    from warpSPHBoundaries.kernels import KERNELS, peval
 
     dtype = get_torch_precision()
     precision = str(dtype).removeprefix('torch.')
