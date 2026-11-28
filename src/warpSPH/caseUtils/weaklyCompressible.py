@@ -851,7 +851,7 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
         raise ValueError(f'Unknown wall representation: {selected!r}')
     if selected == 'fluxbridge' and not hasattr(schemeConfig, 'fluxbridgeDomain'):
         raise NotImplementedError('This case has no canonical FluxBridge wall contract; unsupported requests cannot omit or replace walls')
-    if selected == 'fluxbridge' and any(getattr(args, name, False) for name in ('obstacleActive', 'obstacleDynamic', 'semiPeriodic', 'fullyPeriodic', 'wallPeriodic')):
+    if selected == 'fluxbridge' and any(getattr(args, name, False) for name in ('obstacleActive', 'semiPeriodic', 'fullyPeriodic', 'wallPeriodic')):
         raise NotImplementedError('This FluxBridge consumer does not support obstacles, moving bodies or periodic walls')
     regions, _, domain_sdf, _ = build_sdfs(config, schemeConfig, args.band, args, domain, interiorDomain, obstacle)
 

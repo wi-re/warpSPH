@@ -145,9 +145,8 @@ def make_prepared_plan(make_plan, methods=METHODS, scale='full', revision='sampl
                 spec['periodic'] = periodic
                 r['params'].update(rho0=1., markerSize=3)
             elif r['test'] != 'taylorCouette':
-                # Case geometry is calibrated once in the common fixture path;
-                # avoid fitted mass/positions being applied twice by its hooks.
-                r['params'].update(calibratedLattice=False, calibrateRestDensity=False)
+                # The common fixture applies its own mass normalization.
+                r['params'].update(calibrateRestDensity=False)
             r['notes'] = (LABELS[method] + '; shared prepared fixture; density source: ' +
                 r['density_source_policy'] + '; fixed declared tolerances; no outcome-driven tuning.')
             rows.append(r)

@@ -37,7 +37,7 @@ def test_live_roll_pressure_matches_cartesian_oracle(device, precision, budget):
     config = SimpleNamespace(dx=.03125, kernel=KernelFunctions.Wendland2, domain=SimpleNamespace(
         min=data([-.25, -.25]), max=data([.75, 1.25]), periodic=torch.tensor([False, False], device=device)))
     sc = SimpleNamespace(fluxbridgeDomain=(data([0., 0.]), data([.5625, 1.])),
-        fluxbridgeOffset=0., fluxbridgeCellCapacity=512,
+        fluxbridgeCellCapacity=512,
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=20.),
         gravityConfig=SimpleNamespace(active=True, type=GravityType.Directional,
                                      direction=data([0., -1.]), magnitude=9.81),

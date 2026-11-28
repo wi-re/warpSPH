@@ -22,7 +22,7 @@ def fixture(device,precision):
     cfg=NS(domain=NS(dim=2,min=f([-.5,-.5]),max=f([2.5,2.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)),
         kernel=KernelFunctions.Wendland2,dx=.1,dim=2)
     sc=ArtificialCompressibleSPHConfig();sc.fluid.restDensity=2.3
-    sc.fluxbridgeDomain=(f([0.,0.]),f([2.,2.]));sc.fluxbridgeOffset=0.;sc.fluxbridgeCellCapacity=512
+    sc.fluxbridgeDomain=(f([0.,0.]),f([2.,2.]));sc.fluxbridgeCellCapacity=512
     sc.analyticWallMass=.93
     div=f([.12,-.3,.4,-.5,.06,-.02,.13]);k1=f([2.,3.,4.,5.,6.,7.,8.]);k2=f([.1,.2,.3,.4,.5,.6,.7])
     diffusion=f([-.1,.4,-.2,.8,-.3,.2,-.4]);taper=f([0.,.1,.25,.5,.7,.9,1.])
@@ -255,7 +255,7 @@ def test_constant_pressure_geometry_cancellation_on_local_wall_tank_stencil(devi
     cfg=NS(kernel=__import__('warpSPHCore').KernelFunctions.Wendland2,dx=.125,dim=2,
         domain=NS(dim=2,min=f([-.5,-.5]),max=f([64.5,64.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)))
     sc=ArtificialCompressibleSPHConfig();sc.fluid.restDensity=2.
-    sc.fluxbridgeDomain=(f([0.,0.]),f([64.,64.]));sc.fluxbridgeOffset=0.;sc.fluxbridgeCellCapacity=4096
+    sc.fluxbridgeDomain=(f([0.,0.]),f([64.,64.]));sc.fluxbridgeCellCapacity=4096
     adj=buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
     rate,acc=spatialResidual(st,cfg,sc,adj,full(1),full(0),full(0),torch.zeros_like(x),full(0))
     center=24;X=x.cpu().double();P=st.pressures.cpu().double();expected=torch.zeros(2,dtype=torch.float64)

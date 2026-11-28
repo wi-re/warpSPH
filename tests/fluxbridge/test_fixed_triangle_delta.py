@@ -21,8 +21,12 @@ def array_view(array):
 @pytest.mark.parametrize("device", ["cpu", "cuda:0"])
 @pytest.mark.parametrize("precision,budget", [("float32", 1e-5), ("float64", 1e-10)])
 @pytest.mark.parametrize("wall_bc", ["freeSlip", "noSlip"])
+@pytest.mark.parametrize("kernel", [
+    KernelFunctions.Wendland2, KernelFunctions.Wendland4,
+    KernelFunctions.Wendland6, KernelFunctions.CubicSpline,
+], ids=lambda kernel: kernel.name)
 @pytest.mark.parametrize("morris", [False, True], ids=["laplacian", "morris"])
-def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, wall_bc, morris):
+def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, wall_bc, kernel, morris):
     if device.startswith("cuda") and not torch.cuda.is_available():
         pytest.skip("CUDA unavailable")
 
@@ -41,7 +45,7 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
                                            [.0625, .21875], [.625, -.125]]),
         supports=data([.1875]*5), densities=data([1., .97, 1.02, 1., 1.]),
         velocities=data([[.4, .1], [.15, -.4], [-.3, -.3], [.1, -.25], [-.1, .1]]))
-    config = SimpleNamespace(dx=.0625, kernel=KernelFunctions.Wendland2, domain=SimpleNamespace(
+    config = SimpleNamespace(dx=.0625, kernel=kernel, domain=SimpleNamespace(
         min=data([-1., -1.]), max=data([1., 1.]),
         periodic=torch.zeros(2, dtype=torch.bool, device=device)))
     scheme = SimpleNamespace(fluxbridgeDomain=polygon, fluxbridgePairCapacity=20, fluxbridgeCellCapacity=512,
@@ -104,6 +108,21 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
     torch.testing.assert_close(wall.output_views['viscosity'].double(), expected, atol=budget, rtol=budget)
     assert float((wall.output_views['viscosity'][0]*state.velocities[0]).sum()) < 0.
     assert float(wall.output_views['impulse'][3, 1]) > 0.
+
+    # At the top-right corner the rays into the solid have two nonpositive
+    # components. An axis along (1,-1) attains 1 on either incident edge.
+    state.positions[-1] = corners[2]
+    axes[-1] = data([1., -1., 0.])
+    speeds = []
+    for selected in (baseline, wall):
+        speed = data([.02]*len(axes))
+        selected.update(state)
+        selected.axes.assign(wp.from_torch(axes, dtype=selected.k.vec))
+        with ResidentExecution(device, allocations=True, precision=precision):
+            selected.batch.merge_directional_speed_device(selected.axes, wp.from_torch(speed), distance=selected.distance)
+        torch.testing.assert_close(speed[-1], data(1.), atol=budget, rtol=budget)
+        speeds.append(speed)
+    torch.testing.assert_close(*speeds, atol=budget, rtol=budget)
 
     scheme.fluxbridgeDomain = Geometry(wp.from_torch(vertices), 2)
     with pytest.raises(NotImplementedError, match="authored exterior sides"):

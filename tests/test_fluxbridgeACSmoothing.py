@@ -21,7 +21,7 @@ def fixture(device,field):
         velocities=torch.zeros_like(x),densities=torch.full_like(p,2.),masses=torch.full_like(p,2/64),kinds=torch.zeros(64,dtype=torch.int32,device=device))
     cfg=NS(kernel=KernelFunctions.Wendland2,dim=2,dx=.125,domain=NS(dim=2,min=f([-.5,-.5]),max=f([1.5,1.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)))
     sc=ArtificialCompressibleSPHConfig();sc.fluid.restDensity=2.;sc.gravityConfig.active=True;sc.gravityConfig.direction=[0.,-1.];sc.gravityConfig.magnitude=1.
-    sc.fluxbridgeDomain=(f([0.,0.]),f([1.,1.]));sc.fluxbridgeOffset=0.;sc.fluxbridgeCellCapacity=512
+    sc.fluxbridgeDomain=(f([0.,0.]),f([1.,1.]));sc.fluxbridgeCellCapacity=512
     return st,cfg,sc,buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
 
 

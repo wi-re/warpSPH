@@ -182,6 +182,8 @@ def solverParameters(scheme):
     if scheme in ('deltaSPH', 'sun2017DeltaSPH'):
         return {
             'diffusionParams.densityDelta': positive('Density-diffusion strength.'),
+            'diffusionParams.viscousTerm': P('string', 'Physical viscosity law.', 'diffusion',
+                                            choices=('monaghanGingold', 'morris1997')),
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
     if scheme in ('GSPH', 'InutsukaGSPH'):
@@ -446,10 +448,11 @@ def _merge(base, overrides):
 def _solverEnums():
     from ..configurations.moduleConfigurations.diffusionParameters import (
         ViscosityTerms, BetaMode, VelocityPairPolicy, RiemannSolver, StateLimiter)
-    from ..enumTypes import DensityDiffusionScheme, ViscositySwitch, PESPHVariant, AdaptiveSupportScheme
+    from ..enumTypes import DensityDiffusionScheme, ViscositySwitch, PESPHVariant, AdaptiveSupportScheme, ViscosityTerm
     return {'diffusionParams.viscosityTerm': ViscosityTerms, 'diffusionParams.thermalConductivityTerm': ViscosityTerms, 'diffusionParams.betaMode': BetaMode,
             'diffusionParams.velocityPairPolicy': VelocityPairPolicy, 'diffusionParams.riemannSolver': RiemannSolver,
             'diffusionParams.stateLimiter': StateLimiter, 'diffusionParams.densityDiffusionTerm': DensityDiffusionScheme,
+            'diffusionParams.viscousTerm': ViscosityTerm,
             'viscositySwitchParams.scheme': ViscositySwitch, 'variant': PESPHVariant,
             'adaptiveSupportScheme': AdaptiveSupportScheme}
 

@@ -16,10 +16,36 @@ from warpSPHBoundaries.validation.power5 import scalar_oracle
 from warpSPHCore import KernelFunctions
 
 
+@pytest.mark.parametrize("kernel,key", [
+    (KernelFunctions.Wendland2, "w2"), (KernelFunctions.Wendland4, "w4"),
+    (KernelFunctions.Wendland6, "w6"), (KernelFunctions.CubicSpline, "cubic"),
+])
+def test_periodic_morris_normalization_matches_discrete_shear(kernel, key):
+    from warpSPH.modules.analyticBoundary.viscosityCalibration import morrisLatticeFactor
+    from warpSPHBoundaries.edge.kernels import KERNELS, peval
+
+    terms = []
+    for x in range(-3, 4):
+        for y in range(-3, 4):
+            distance = math.hypot(x, y)/4
+            if 0 < distance < 1:
+                for lo, hi, coefficients in KERNELS[key].pieces:
+                    if lo <= distance < hi:
+                        derivative = tuple(i*c for i, c in enumerate(coefficients) if i)
+                        gradient = float(peval(derivative, distance))/math.pi
+                        terms.append(-gradient*distance*y*y/(4**4*(distance**2+.0025)))
+                        break
+    assert morrisLatticeFactor(kernel, 4) == pytest.approx(math.fsum(terms), abs=5e-13)
+
+
 @pytest.mark.parametrize("device", ["cpu", "cuda:0"])
 @pytest.mark.parametrize("precision,budget", [("float32", 1e-5), ("float64", 1e-10)])
+@pytest.mark.parametrize("kernel,key", [
+    (KernelFunctions.Wendland2, "w2"), (KernelFunctions.Wendland4, "w4"),
+    (KernelFunctions.Wendland6, "w6"), (KernelFunctions.CubicSpline, "cubic"),
+])
 @pytest.mark.parametrize("law", ["morris", "alpha"])
-def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, law):
+def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, kernel, key, law):
     if device.startswith("cuda") and not torch.cuda.is_available():
         pytest.skip("CUDA unavailable")
 
@@ -43,7 +69,7 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, la
                             masses=data([.03125**2]*5),
                             velocities=data([[.25, .1], [.25, .1], [.21, -.2], [.3, -.1], [.24, -.2]]))
     def config(flags):
-        return SimpleNamespace(dx=.03125, kernel=KernelFunctions.Wendland2, domain=SimpleNamespace(
+        return SimpleNamespace(dx=.03125, kernel=kernel, domain=SimpleNamespace(
             min=data([0., -.3125]), max=data([1., .8125]), periodic=flags))
     def scheme(geometry):
         return SimpleNamespace(fluxbridgeDomain=geometry, fluxbridgePairCapacity=20, fluxbridgeCellCapacity=512,
@@ -95,7 +121,7 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, la
             continue
         lo, hi = (-1., -y/.125) if y < .25 else ((.5-y)/.125, 1.)
         area = [(-1., lo), (1., lo), (1., hi), (-1., hi)]
-        expected.append([scalar_oracle(area, (0.,0.), 160, kernel="w2", profile=r.profile,
+        expected.append([scalar_oracle(area, (0.,0.), 160, kernel=key, profile=r.profile,
                                        alpha=r.alpha, derivative=r.derivative) for r in req])
     expected = np.asarray(expected)
     actual = wall.batch.numpy().astype(float)
@@ -110,7 +136,10 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, la
     else:
         xx, xy, yy = raw[:,-3:].T
         force = np.column_stack((xx*v[:,0]+xy*v[:,1], xy*v[:,0]+yy*v[:,1]))
-        force *= (2*.17*10*.125/2.8213846683502197/state.densities.cpu().numpy())[:,None]
+        from warpSPHCore.kernels import sphKernel_xi
+        from warpSPH.modules.analyticBoundary.wallTerms import XI
+        xi = XI.get(kernel, float(sphKernel_xi(kernel.value, 2)))
+        force *= (2*.17*10*.125/xi/state.densities.cpu().numpy())[:,None]
     observed = wall.output_views["viscosity"].cpu().numpy()
     np.testing.assert_allclose(observed, force, atol=budget, rtol=budget)
     assert (force[[0,1,2,4],0] < 0).all()
@@ -178,11 +207,6 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
     wall = resolveFluxBridgeWall(state, config, scheme)
     initial = data([.02, .02, .02, .7, .2, .02])
     result = initial.clone()
-    with pytest.raises(ValueError, match="authored fixed parallel plates"):
-        wall.characteristic(state, fluid=result)
-    scheme._fluxbridgeMichelPlates = (geometry, .25)
-    del scheme._fluxbridgeWall
-    wall = resolveFluxBridgeWall(state, config, scheme)
 
     def expected_characteristic():
         ref = initial.cpu().numpy().astype(float).copy()
@@ -254,10 +278,17 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
         torch.testing.assert_close(gradient[3:5], data([[0., 0.]]*2), rtol=0., atol=0.)
     wall.batch.check()
 
-    # Live geometry mutation cannot reuse the authored fixed-plane formula.
+    # A stale search is invalid, while rebuilding the same layout publishes
+    # usable geometry independently of its generation.
     geometry.update_device(wp.from_torch(edges))
     wall.characteristic(state, fluid=result)
     assert torch.isnan(result).all()
+    wall.search.rebuild_device()
+    state.positions = state.positions.clone()
+    state.velocities = data([[.6, .07]]*len(y))
+    result.copy_(initial)
+    wall.characteristic(state, fluid=result)
+    np.testing.assert_allclose(result.cpu(), expected_characteristic(), rtol=budget, atol=budget*.02)
 
 
 def test_periodic_channel_registered_michel_and_plate_load_defaults(monkeypatch):

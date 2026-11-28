@@ -215,15 +215,12 @@ def _configureFixedDisc(ctx: RunContext, radius: float) -> None:
 
     import warp as wp
     from warpSPHBoundaries.fluxbridge import Geometry
-    from warpSPHCore import KernelFunctions
-
     from ...configurations import requestedExecution
-    from ...enumTypes import ViscosityTerm
 
     if not math.isfinite(radius) or radius <= 0.0:
         raise ValueError('fixedDiscRadius must be finite and positive, or zero to disable the obstacle')
-    if ctx.spec.dim != 2 or ctx.spec.periodic or ctx.config.kernel != KernelFunctions.Wendland2 or ctx.spec.n_h != 4.:
-        raise NotImplementedError('fixedDiscRadius requires nonperiodic 2D Wendland2 and n_h=4')
+    if ctx.spec.dim != 2 or ctx.spec.periodic:
+        raise NotImplementedError('The fixed impact disc requires a nonperiodic 2D domain')
     if requestedExecution(ctx.config, ctx.schemeConfig, ctx.spec) != 'eager':
         raise NotImplementedError('fixedDiscRadius requires eager stepping (set execution=eager or cudaGraph=False)')
     if 2 * radius >= ctx.spec.L:
@@ -235,8 +232,7 @@ def _configureFixedDisc(ctx: RunContext, radius: float) -> None:
     if not scheme.diffusionParams.inviscid:
         nu = scheme.diffusionParams.viscidNu
         if not math.isfinite(nu) or nu <= 0.0:
-            raise ValueError('physical Morris viscosity on a fixed impact disc requires positive finite nu')
-        scheme.diffusionParams.viscousTerm = ViscosityTerm.morris1997
+            raise ValueError('Physical viscosity on a fixed impact disc requires positive finite nu')
     real = wp.float32 if ctx.dtype == torch.float32 else wp.float64
     device = str(ctx.device)
     stream = (wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device)))

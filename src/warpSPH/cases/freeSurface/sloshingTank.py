@@ -235,24 +235,19 @@ def configureScheme(ctx: RunContext) -> None:
 
 
 def _configureFluxBridgeTank(ctx: RunContext, interior, band: int) -> None:
-    from warpSPHCore import KernelFunctions
-
-    if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2 or ctx.config.kernel != KernelFunctions.Wendland2:
-        raise NotImplementedError('The fixed FluxBridge sloshing tank requires 2D C2 delta-SPH')
+    if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2:
+        raise NotImplementedError('The fixed FluxBridge sloshing tank requires 2D delta-SPH')
     if ctx.spec.cudaGraph or ctx.spec.execution == 'graph':
         raise NotImplementedError('FluxBridge sloshing requires eager execution (set cudaGraph=False)')
     if ctx.param('wallBC') not in ('freeSlip', 'noSlip') or ctx.param('analyticWallPressure') != 'hydrostatic':
         raise NotImplementedError('FluxBridge sloshing requires freeSlip/noSlip walls and hydrostatic wall pressure')
     if ctx.param('shifting') or getattr(ctx.schemeConfig, 'wallPressureViscous', False):
         raise NotImplementedError('FluxBridge sloshing requires shifting and viscous wall pressure to be off')
-    if ctx.param('calibratedLattice') is True:
-        raise NotImplementedError('FluxBridge delta-SPH sloshing does not use a calibrated wall lattice')
     if not 0 < ctx.spec.n_h <= band:
         raise ValueError('The tank search padding must cover one support length')
     sc = ctx.schemeConfig
     sc.fluxbridgeDomain = (interior.min, interior.max)
     sc.fluxbridgeWallBC = ctx.param('wallBC')
-    sc.fluxbridgeOffset = ctx.param('analyticWallOffset')*ctx.config.dx
     intervals = math.ceil(max(ctx.spec.L, ctx.param('tankHeight'))/ctx.config.dx) + 2*band
     sc.fluxbridgeCellCapacity = max(512, 20*(intervals+4))
     ctx.config.domain.periodic[:] = False
@@ -343,14 +338,6 @@ def initialConditions(ctx: RunContext, system) -> None:
             raise ValueError(
                 f'calibrateRestDensity must be True/False/"auto", got {calibrate!r}')
         calibrate = isIncompressibleScheme(ctx.scheme)
-    # analytic walls under an incompressible scheme: the calibrated lattice (particle mass, wall mass, wall plane; boundary/calibration.py) replaces the rest-density calibration
-    latticeCal = ctx.param('calibratedLattice')
-    if latticeCal == 'auto':
-        latticeCal = ctx.param('wallRepresentation') == 'fluxbridge' and isIncompressibleScheme(ctx.scheme)
-    if latticeCal:
-        from ...boundary.calibration import calibrateAnalyticLattice
-        calibrateAnalyticLattice(ctx, system, ctx.scratch['interiorDomain'], verbose=ctx.spec.verbose)
-        calibrate = False
     if calibrate:
         calibrateRestDensity(ctx, system, verbose=ctx.spec.verbose)
 
@@ -600,13 +587,9 @@ sloshingTankCase = registerCase(Case(
         wallBC='freeSlip',
         # 'particles' (mDBC) or 'fluxbridge' (fixed C2 delta-SPH wall, eager)
         wallRepresentation='particles',
-        # analytic walls under an incompressible scheme: the calibrated lattice (OPEN_PROBLEMS 31); 'auto' = on there, True / False force it
-        calibratedLattice='auto',
         # Explicit pressure-seeded comparison IC; the historical cold-start
         # control remains available independently of density calibration.
         hydrostaticInit=False,
-        # analytic walls: the wall plane moved outward by this fraction of dx (the calibrated lattice of the incompressible schemes, OPEN_PROBLEMS 31)
-        analyticWallOffset=0.0,
         # analytic walls only: 'hydrostatic', 'normal' (see dambreak) or 'mls' (omniIncompressible: the wall pressure gradient fitted to the fluid's pressure iterate)
         analyticWallPressure='hydrostatic',
         gravityMagnitude=9.81,

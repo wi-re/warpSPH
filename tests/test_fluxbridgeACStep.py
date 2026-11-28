@@ -18,7 +18,7 @@ def test_full_unshifted_ac_step_and_resident_iteration(device):
     importAll();case=getCase('dambreak')
     precision='float32' if get_torch_precision()==torch.float32 else 'float64'
     spec=CaseSpec(caseName=case.name,scheme='artificialCompressible',params={**case.params,
-        'wallRepresentation':'fluxbridge','shifting':False,'calibratedLattice':False,
+        'wallRepresentation':'fluxbridge','shifting':False,
         'acBounceBack':False,'acLowCostAlign':False,'acAuthors':False,'acAuthorsOff':'d5'})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=3,dt=.0005,adaptiveDt=False,precision=precision,device=device,
         integrationScheme='forwardEuler',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)
@@ -61,7 +61,6 @@ def test_full_unshifted_ac_step_and_resident_iteration(device):
     with ResidentExecution(device,precision=precision,allocations=True):
         contacts=wall.contact_geometry(stage)
     lo,hi=[bound.cpu().double() for bound in sc.fluxbridgeDomain]
-    lo-=sc.fluxbridgeOffset;hi+=sc.fluxbridgeOffset
     q=x.cpu().double()
     expected=torch.stack((q[:,1]-lo[1],hi[0]-q[:,0],hi[1]-q[:,1],q[:,0]-lo[0]),1).min(1).values
     budget=1e-5 if precision=='float32' else 1e-10

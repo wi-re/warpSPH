@@ -256,7 +256,7 @@ def test_shifted_real_step_remap_order_and_bdf_history(device,monkeypatch,iterat
         configure(ctx);ctx.schemeConfig.shiftProperties.iterations=iterations
     case=replace(case,configureScheme=configuration)
     spec=CaseSpec(caseName=case.name,scheme='artificialCompressible',params={**case.params,
-        'wallRepresentation':'fluxbridge','shifting':True,'calibratedLattice':False,
+        'wallRepresentation':'fluxbridge','shifting':True,
         'acBounceBack':False,'acLowCostAlign':False,'acAuthors':False,'acAuthorsOff':'d5'})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=3,dt=.0005,adaptiveDt=False,precision=precision,device=device,
         integrationScheme='forwardEuler',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)

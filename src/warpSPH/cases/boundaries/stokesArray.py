@@ -16,7 +16,7 @@ import torch
 
 from ...runner import Case, RunContext, caseMain, registerCase
 from ...utils import buildDomainDescription
-from .periodicChannel import XI
+from warpSPHCore.kernels import sphKernel_xi
 from ._fixed_obstacle import buildObstacleFluid, configureFixedObstacle
 from ..common.plotting import particlePlot
 from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS, WEAKLY_COMPRESSIBLE_PARAMS,
@@ -78,7 +78,7 @@ def initialConditions(ctx: RunContext, system) -> None:
     dx = ctx.config.dx
     area = ctx.param('a') ** 2 if ctx.param('shape') == 'square' else math.pi * ctx.param('R') ** 2
     ctx.scratch['solidFraction'] = area / ctx.spec.L ** 2
-    ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * dx / (8.0 * XI[ctx.spec.kernel])
+    ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * dx / (8.0 * float(sphKernel_xi(ctx.config.kernel.value, 2)))
     setupTimestep(ctx, system)
 
 
@@ -150,12 +150,10 @@ stokesArrayCase = registerCase(Case(
         u0=0.05,
         nuReference=None,
         nuPhysical=0.0185,
-        calibratedLattice=False,
         wallCut=0.0,
         shifting=True,
         shiftScheme='michel2022',
         shiftProjection='michel2022',
-        pressureConsistent=False,
         wallPressureViscous=False,
     ),
 ))

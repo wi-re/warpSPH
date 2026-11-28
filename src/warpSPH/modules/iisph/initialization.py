@@ -19,6 +19,10 @@ def initializeIISPHBoundaries(state, schemeConfig):
         # Fixed all-fluid layout/common support are the explicit case contract.
         # Live support stays on device; the canonical search validates it.
         policy.boundaryRepresentation = 'analytic'
+        schemeConfig.fluxbridgeProjection = True
+        if any(body.representation is not None for body in getattr(schemeConfig, 'rigidBodies', ())):
+            from ...rigidBody.stages import initializeCoupledBodies
+            initializeCoupledBodies(state, schemeConfig)
         return state.supports, None, None
     bodies = getattr(schemeConfig, 'rigidBodies', ())
     if any(bool((body.linearVelocity != 0).any()) or bool(body.angularVelocity != 0)

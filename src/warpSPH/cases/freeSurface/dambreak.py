@@ -374,27 +374,29 @@ def buildSystem(ctx: RunContext):
 
     if ctx.param('wallRepresentation') == 'fluxbridge':
         from ...configurations.moduleConfigurations.shifting import ShiftingScheme
-        from warpSPHCore import KernelFunctions
         unsupported = []
         if ctx.spec.cudaGraph is not False or ctx.spec.execution == 'graph': unsupported.append('whole-step graph capture (set cudaGraph=False)')
         if ctx.scheme.name not in ('deltaSPH', 'sun2017DeltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift','artificialCompressible'): unsupported.append('unconnected fluid scheme')
         if ctx.spec.n_h != 4.: unsupported.append('support other than n_h=4')
-        if ctx.config.kernel != KernelFunctions.Wendland2: unsupported.append('kernel other than C2')
         if ctx.param('semiPeriodic') or ctx.param('fullyPeriodic') or ctx.param('wallPeriodic'): unsupported.append('periodic walls')
-        if ctx.param('obstacleActive') or ctx.param('obstacleDynamic'): unsupported.append('obstacles/moving bodies')
+        if ctx.param('obstacleActive'): unsupported.append('obstacles')
         if ctx.param('wallBC') not in ('freeSlip','noSlip'): unsupported.append('boundary condition other than freeSlip/noSlip')
         if ctx.param('analyticWallPressure') != 'hydrostatic': unsupported.append('wall pressure other than hydrostatic')
-        if ctx.param('calibratedLattice') is True and ctx.scheme.name not in ('iisph','dfsph','dfsphPredictor','dfsphShift'): unsupported.append('lattice calibration outside IISPH/DFSPH')
-        if ctx.schemeConfig.shiftProperties.active and ctx.schemeConfig.shiftProperties.scheme not in ((ShiftingScheme.michel2022,) if isArtificialCompressibleScheme(ctx.scheme) else (ShiftingScheme.deltaSPH,ShiftingScheme.none)): unsupported.append('unconnected shifting scheme')
+        if isArtificialCompressibleScheme(ctx.scheme):
+            shifting = (ShiftingScheme.michel2022,)
+        elif ctx.scheme.name in ('deltaSPH', 'sun2017DeltaSPH'):
+            shifting = (ShiftingScheme.deltaSPH, ShiftingScheme.michel2022, ShiftingScheme.none)
+        else:
+            shifting = (ShiftingScheme.deltaSPH, ShiftingScheme.none)
+        if ctx.schemeConfig.shiftProperties.active and ctx.schemeConfig.shiftProperties.scheme not in shifting:
+            unsupported.append('unconnected shifting scheme')
         if getattr(ctx.schemeConfig, 'wallPressureViscous', False): unsupported.append('viscous wall-pressure closure')
-        if getattr(ctx.schemeConfig, 'pressureConsistent', False): unsupported.append('pressure-consistency correction')
         if getattr(ctx.schemeConfig, 'analyticWallLoads', False): unsupported.append('body-load assembly')
         if getattr(ctx.schemeConfig, 'wallViscosityClosure', 'mirror') not in ('mirror', 'alphaMirror', 'noslipMoment'): unsupported.append('unsupported viscosity closure')
         if unsupported: raise NotImplementedError('First FluxBridge dam break does not support: '+', '.join(unsupported))
         ctx.schemeConfig.fluxbridgeWallBC = ctx.param('wallBC')
         ctx.schemeConfig.fluxbridgeProjection = isIncompressibleScheme(ctx.scheme)
         ctx.schemeConfig.fluxbridgeDomain = (ctx.scratch['interiorDomain'].min, ctx.scratch['interiorDomain'].max)
-        ctx.schemeConfig.fluxbridgeOffset = float(ctx.param('analyticWallOffset'))*dx
         # Four axis-aligned edges, at most five transverse cells per support
         # tube. Bound longitudinal cells by the nominal sampling intervals;
         # n_h=4 makes this conservative without reading device grid counts.
@@ -431,16 +433,6 @@ def buildSystem(ctx: RunContext):
     system = initializeWeaklyCompressibleSimulation(
         ctx.schemeConfig.regions, ctx.config, ctx.schemeConfig,
         ctx.SimulationSystem, ctx.SimulationState, verbose=ctx.spec.verbose)
-    if ctx.param('obstacleDynamic'):
-        # a free obstacle (analytic walls only): the fluid's load drives it, mass and inertia of the solid at `obstacleDensity` (the analytic body is made at the fluid's rest density)
-        provider = getattr(ctx.schemeConfig, 'boundaryProvider', None)
-        if provider is None or len(provider.rigidBodies) < 2 or not ctx.param('obstacleActive'):
-            raise ValueError("obstacleDynamic needs wallRepresentation='analytic', obstacleRepresentation='analytic' and an obstacle")
-        ratio = float(ctx.param('obstacleDensity')) / float(ctx.schemeConfig.fluid.restDensity)
-        for rb in provider.rigidBodies[1:]:
-            rb.dynamic = True
-            rb.mass = rb.mass * ratio
-            rb.inertia = rb.inertia * ratio
     return system
 
 
@@ -458,18 +450,6 @@ def initialConditions(ctx: RunContext, system) -> None:
     ctx.velocityScaleSource = ('referenceVelocity' if ctx.param('referenceVelocity') is not None
                                else 'dam-break front speed sqrt(2 g H)')
 
-    latticeCal = ctx.param('calibratedLattice')
-    if latticeCal == 'auto':
-        latticeCal = ctx.param('wallRepresentation') in ('analytic','fluxbridge') and isIncompressibleScheme(ctx.scheme)
-    if latticeCal:
-        # analytic tank under an incompressible scheme: particle mass, wall mass and wall planes of the rest lattice (boundary/calibration.py, OPEN_PROBLEMS 31)
-        if ctx.param('wallRepresentation') == 'fluxbridge':
-            from ...modules.analyticBoundary.fluxbridgeDevice import calibrateFluxBridgeLattice
-            calibrateFluxBridgeLattice(ctx, system, ctx.scratch['interiorDomain'])
-        else:
-            from ...boundary.calibration import calibrateAnalyticLattice
-            calibrateAnalyticLattice(ctx, system, ctx.scratch['interiorDomain'], verbose=ctx.spec.verbose)
-
     sampleNoise(system, ctx.config, ctx.schemeConfig, simSetup, args)
     setupFreestream(system, ctx.config, ctx.schemeConfig, simSetup, args)
     setupKolmogorov(system, ctx.config, ctx.schemeConfig, simSetup, args)
@@ -481,6 +461,9 @@ def initialConditions(ctx: RunContext, system) -> None:
         return
 
     if isIncompressibleScheme(ctx.scheme):
+        if ctx.param('wallRepresentation') == 'fluxbridge':
+            from ...caseUtils.projectionWall import calibrateProjectionWall
+            calibrateProjectionWall(ctx, system.state, *ctx.schemeConfig.fluxbridgeDomain)
         # Projection has no acoustic CFL. Respect the requested startup step;
         # the projection timestep hook enforces advection/viscosity limits.
         ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 1e-3
@@ -1106,18 +1089,8 @@ dambreakCase = registerCase(Case(
         # Pass `'constant'` to reproduce a pre-flip number, or `'noSlip'` for
         # Marrone Sec. 3.4.2's viscous half, which genuinely wants it.
         wallBC='freeSlip',
-        # 'particles' (default): boundary particles + ghost nodes (mDBC). 'analytic': the tank walls are a
-        # warpSPHBoundaries body (exact boundary integrals, no wall particles); plain tank only.
+        # 'particles' uses mDBC. 'fluxbridge' uses the authored tank walls.
         wallRepresentation='particles',
-        # analytic walls: the wall plane moved outward by this fraction of dx (the calibrated lattice of the incompressible schemes, OPEN_PROBLEMS 31)
-        analyticWallOffset=0.0,
-        # analytic walls under an incompressible scheme: the calibrated lattice (particle mass, wall mass, wall planes; OPEN_PROBLEMS 31); 'auto' = on there, True / False force it
-        calibratedLattice='auto',
-        # with wallRepresentation='analytic' and an obstacle: 'analytic' (the obstacle is an analytic body too) or 'particles' (a mixed scene: the obstacle stays boundary particles)
-        obstacleRepresentation='analytic',
-        # obstacleDynamic: the analytic obstacle is a free body driven by the fluid's load and gravity, of density obstacleDensity
-        obstacleDynamic=False,
-        obstacleDensity=0.5,
         # analytic walls only: 'hydrostatic' (the wall pressure gradient rho (g - a_w) in all directions: exact for a fluid in hydrostatic balance) or
         # 'normal' (only dp/dn = rho (g - a_w) . n, as the boundary particles' ghost extrapolation: no tangential force on a fluid in free fall)
         analyticWallPressure='hydrostatic',

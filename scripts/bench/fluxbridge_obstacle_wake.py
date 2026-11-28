@@ -9,7 +9,6 @@ import torch
 import warp as wp
 
 from warpSPH.cases.boundaries.cylinderWake import cylinderWakeCase
-from warpSPH.modules.analyticBoundary._obstacle_characteristic import obstacle_characteristic
 from warpSPH.runner import run
 from warpSPH.runner.caseSpec import CaseSpec
 
@@ -61,9 +60,9 @@ def measure(device, precision, shape):
 
     def contractions():
         wall.pressure(state.pressures, sign, state.densities)
-        wall.viscosity(state, False)
+        viscosity = wall.viscosity(state, False)
         wall.shift(state, .2, volumeWeighted=True)
-        scheme._fluxbridgeObstacleLoad.update(state)
+        scheme._fluxbridgeObstacleLoad.update(state, wall.outputs['pressure'], wp.from_torch(viscosity))
 
     def characteristic():
         return wall.characteristic(state, fluid=output)
@@ -84,40 +83,68 @@ def measure(device, precision, shape):
         record(label, action, count, wall.n, 8 if state.positions.is_cuda else 3)
     wall.batch.check()
 
-    # Replicate actual active wall rows. Report this single-kernel throughput
+    # Replicate actual active wall rows. Report the ghost and geometry throughput
     # separately from the sparse case, where most particles are far from a wall.
-    mask = wp.to_torch(wall.near_wp)
-    kernel = obstacle_characteristic(precision, shape, False)
+    active_rows = wp.to_torch(wall.near_wp).nonzero().flatten()
+    live_offsets = wp.to_torch(wall.batch.offsets)
     geometry = wall.geometry
-    geometry_args = [geometry.centers, geometry.radii] if shape == 'disk' else [geometry.facets]
+    if shape == 'disk':
+        from warpSPHBoundaries.fluxbridge._disc_sector import kernels
+        directional = kernels(precision, True).directional
+    else:
+        from warpSPHBoundaries.fluxbridge._device_polygon import kernels
+        directional = kernels(precision).directional
     sizes = (8192, 65536, 524288, 1048576, 4194304) if state.positions.is_cuda else (8192, 65536)
+    torch_device = state.positions.device
     for n in sizes:
-        indices = torch.arange(n, device=state.positions.device) % active
+        indices = active_rows[torch.arange(n, device=torch_device) % active]
 
         def repeated(array):
-            return array[mask].index_select(0, indices).contiguous()
+            return array.index_select(0, indices).contiguous()
 
-        q = repeated(wp.to_torch(wall.q))
+        start = live_offsets[indices]
+        counts = live_offsets[indices+1]-start
+        offsets = torch.empty(n+1, dtype=live_offsets.dtype, device=torch_device)
+        offsets[0] = 0
+        torch.cumsum(counts, dim=0, out=offsets[1:])
+        pair_count = int(offsets[-1])
+        source_rows = torch.repeat_interleave(start-offsets[:-1], counts, output_size=pair_count)
+        source_rows += torch.arange(pair_count, dtype=source_rows.dtype, device=torch_device)
+        elements = wp.to_torch(wall.batch.pe).index_select(0, source_rows.long())
+        shifts = wp.to_torch(wall.batch.shifts).index_select(0, source_rows.long())
+        q = repeated(wp.to_torch(wall.batch.q))
         velocity = repeated(state.velocities)
         support = repeated(state.supports)
         values = repeated(wp.to_torch(wall.batch.values))
-        near = torch.ones(n, dtype=torch.bool, device=state.positions.device)
+        distance = repeated(wp.to_torch(wall.distance))
+        normal = repeated(wp.to_torch(wall.normal))
+        axes = wp.empty(n, dtype=wall.k.vec, device=wall.device)
         result = torch.zeros_like(support)
-        args = [wp.from_torch(q, dtype=wall.k.vec), wp.from_torch(velocity), wp.from_torch(support),
-                wp.from_torch(values), wp.from_torch(near), wall.k.real(wall._michel_obstacle[1]),
-                *geometry_args, geometry.generation, wall.batch.status, wp.from_torch(result)]
+        q, normal, shifts = (wp.from_torch(t, dtype=wall.k.vec) for t in (q, normal, shifts))
+        support, distance = (wp.from_torch(t) for t in (support, distance))
+        status = wall.batch.status
+        ghost_args = [wp.from_torch(velocity), support, distance, normal, wp.from_torch(values),
+                      wall.k.real(wall.wm), status, axes]
+        common = [wp.from_torch(offsets), wp.from_torch(elements), shifts, axes]
+        if shape == 'disk':
+            direction_args = [q, support, geometry.centers, geometry.radii, *common]
+        else:
+            direction_args = [q, support, geometry.facets, None, *common, distance, False]
+        direction_args.extend((status, wp.from_torch(result)))
 
         def launch():
-            wp.launch(kernel, n, args, device=wall.device)
+            wp.launch(wall.k.fixed_ghost_velocity, n, ghost_args, device=wall.device)
+            wp.launch(directional, n, direction_args, device=wall.device)
 
-        record('dense_characteristic', launch, n, n, 20 if state.positions.is_cuda else 5)
+        record('dense_characteristic', launch, pair_count, n, 20 if state.positions.is_cuda else 5)
         torch.testing.assert_close(result, repeated(output), rtol=0, atol=0)
         assert torch.isfinite(result).all() and float(result.max()) > 0
     report = dict(device=device, precision=precision, shape=shape, particles=wall.n,
                   live_pairs=pairs, active_particles=active, results=rows)
     if state.positions.is_cuda:
+        kernel = directional
         block, = [block for context, block in kernel.module.execs if context == wall.device.context]
-        report['kernel'] = resources(kernel, str(wall.device), block)
+        report['geometry_kernel'] = resources(kernel, str(wall.device), block)
     return report
 
 

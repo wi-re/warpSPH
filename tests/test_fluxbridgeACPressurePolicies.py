@@ -194,7 +194,7 @@ def test_pressure_selectors_and_contact_policies_complete_pseudo_time_steps(devi
             sc.acParams.wallBounceBack=target is not None;sc.acParams.wallBounceTarget=target or 'position';sc.acParams.wallBounceRamp=ramp
         current=replace(case,configureScheme=configure)
         spec=CaseSpec(caseName=case.name,scheme='artificialCompressible',params={**case.params,
-            'wallRepresentation':'fluxbridge','shifting':False,'calibratedLattice':False,
+            'wallRepresentation':'fluxbridge','shifting':False,
             'acBounceBack':False,'acLowCostAlign':False,'acAuthors':False,'acAuthorsOff':'d5','wallBC':bc})
         spec=spec.merged(**case.defaults).merged(nx=24,nSteps=3,dt=.0005,adaptiveDt=False,precision=precision,device=device,
             integrationScheme='forwardEuler',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)

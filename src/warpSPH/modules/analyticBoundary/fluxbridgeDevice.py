@@ -14,28 +14,74 @@ import torch
 import warp as wp
 
 
+def wall_kernel_name(kernel):
+    from warpSPHCore import KernelFunctions
+
+    names = {
+        KernelFunctions.Wendland2: 'w2',
+        KernelFunctions.Wendland4: 'w4',
+        KernelFunctions.Wendland6: 'w6',
+        KernelFunctions.CubicSpline: 'cubic',
+    }
+    if kernel not in names:
+        raise NotImplementedError(f'No FluxBridge 2D wall integrals for {kernel.name}')
+    return names[kernel]
+
+
 @lru_cache(None)
-def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_offset=9, morris=False, free_slip=True, ac_step=False, ac_shift=False, power_offset=0, positive=None, unilateral=False, edge_relax=False, ac_moment_viscosity=False, surface_offset=9, coverage_offset=0, positive_coupling=None, live_delta_gravity=False, rigid_motion=False):
+def _radial_profile(precision, kernel_name):
+    real = getattr(wp, precision)
+    from warpSPHBoundaries.curvbound.kernels import kernel as radial_kernel
+    profile = radial_kernel(kernel_name)
+    profile_coefficients = tuple(float(value) for _, value in profile.poly)
+    profile_normalization = float(profile.c2_pi)
+    support_power = profile.n
+    cubic = profile.kind == 'cubic'
+
+    @wp.func
+    def radial_shape(q: real):
+        u = wp.max(real(1)-q, real(0))
+        if wp.static(cubic):
+            inner = wp.max(real(.5)-q, real(0))
+            return u*u*u-real(4)*inner*inner*inner
+        shape = real(0)
+        for term in range(wp.static(len(profile_coefficients))):
+            shape = shape*q+real(wp.static(profile_coefficients[len(profile_coefficients)-1-term]))
+        for term in range(wp.static(support_power)):
+            shape *= u
+        return shape
+
+    return radial_shape, profile_normalization
+
+
+@lru_cache(None)
+def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_offset=9, morris=False, free_slip=True, ac_step=False, ac_shift=False, power_offset=0, positive=None, unilateral=False, edge_relax=False, ac_moment_viscosity=False, surface_offset=9, coverage_offset=0, positive_coupling=None, live_delta_gravity=False, rigid_motion=False, kernel_name="w2", kernel_scale=1.897367, lattice_support=4.0):
     from warpSPHCore.type_config import index_t,offset_t
     real = getattr(wp, precision)
     vec = wp.vec3 if precision == 'float32' else wp.vec3d
+    radial_shape, profile_normalization = _radial_profile(precision, kernel_name)
 
-    # Exact integer shell multiplicities, used as compiler metadata only.
-    lattice_shells = tuple((r,sum(i*i+j*j==r for i in range(-3,4) for j in range(-3,4)))
-                           for r in range(16) if any(i*i+j*j==r for i in range(-3,4) for j in range(-3,4)))
+    lattice_shells = ()
+    if normalize_lattice:
+        from collections import Counter
+        if not math.isfinite(lattice_support) or lattice_support <= 0.:
+            raise ValueError('Lattice support must be a positive finite number of particle spacings')
+        span = range(1-math.ceil(lattice_support), math.ceil(lattice_support))
+        counts = Counter(x*x+y*y for x in span for y in span)
+        lattice_shells = tuple((radius2, count) for radius2, count in sorted(counts.items())
+                               if radius2 < lattice_support*lattice_support)
 
     @wp.func
     def lattice_factor():
-        total = real(1.0)
         if wp.static(normalize_lattice):
-            total = real(0.0)
-            # The actual C2 n_h=4 discrete lattice sum, not a numerical
-            # integration rule or fitted analytic-wall profile.
+            total = real(0)
+            support = real(lattice_support)
+            inverse_area = real(profile_normalization)/(real(math.pi)*support*support)
             for k in range(wp.static(len(lattice_shells))):
-                q = wp.sqrt(real(wp.static(lattice_shells[k][0])))/real(4.0)
-                u = real(1.0)-q
-                total += real(wp.static(lattice_shells[k][1]))*(real(7.0)/real(math.pi)/real(16.0))*u*u*u*u*(real(1.0)+real(4.0)*q)
-        return real(1.0)/total
+                q = wp.sqrt(real(wp.static(lattice_shells[k][0])))/support
+                total += real(wp.static(lattice_shells[k][1]))*inverse_area*radial_shape(q)
+            return real(1)/total
+        return real(1)
 
     @wp.func
     def morris_lattice_calibration():
@@ -50,78 +96,25 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
                     value+=real(140)/real(math.pi)/real(256)*q2*u*u*u/(q2+real(.0025))*real(iy*iy)
         return value*lattice_factor()
 
-    @wp.kernel(module='unique', enable_backward=False)
-    def rigid_morris_calibration(out: wp.array(dtype=real)):
-        out[0] = morris_lattice_calibration()
-
     @wp.kernel(enable_backward=False)
     def normalize_mass(m: wp.array(dtype=real)):
         i = wp.tid()
         m[i] *= lattice_factor()
 
-    @wp.func
-    def c2_halfplane(d: real):
-        value = real(.5)
-        if d > real(0.0):
-            length = wp.sqrt((real(1.0)-d)*(real(1.0)+d))
-            d2 = d*d
-            jm1 = wp.log((length+real(1.0))/d)
-            j1 = (length+d2*jm1)/real(2.0)
-            j2 = (length+real(2.0)*d2*length)/real(3.0)
-            j3 = (length+real(3.0)*d2*j1)/real(4.0)
-            j4 = (length+real(4.0)*d2*j2)/real(5.0)
-            j5 = (length+real(5.0)*d2*j3)/real(6.0)
-            line = real(.5)*length-real(2.5)*j2+real(4.0)*j3-real(2.5)*j4+(real(4.0)/real(7.0))*j5
-            value = (wp.acos(d)-real(14.0)*d*line)/real(math.pi)
-        return value
-
     @wp.kernel(enable_backward=False)
-    def calibrate_rectangle(x: wp.array2d(dtype=real), h: wp.array(dtype=real),
-                            lo: wp.array(dtype=real), hi: wp.array(dtype=real),
-                            out_lo: wp.array(dtype=real), out_hi: wp.array(dtype=real)):
-        axis = wp.tid()
-        minimum,maximum = real(wp.inf),-real(wp.inf)
-        for i in range(x.shape[0]):
-            minimum = wp.min(minimum,x[i,axis])
-            maximum = wp.max(maximum,x[i,axis])
-        # Missing discrete half-lattice density, with its physical cell volume.
-        # This is the same rest-row condition as the previous wall setup.
-        target = real(0.0)
-        for ix in range(-3,4):
-            for iy in range(-3,0):
-                q = wp.sqrt(real(ix*ix+iy*iy))/real(4.0)
-                u = wp.max(real(1.0)-q,real(0.0))
-                target += (real(7.0)/real(math.pi)/real(16.0))*u*u*u*u*(real(1.0)+real(4.0)*q)
-        lower,upper = real(.05),real(.375)
-        for k in range(wp.static(24 if precision=='float32' else 53)):
-            mid = (lower+upper)/real(2.0)
-            if c2_halfplane(mid)>target: lower=mid
-            else: upper=mid
-        distance = h[0]*(lower+upper)/real(2.0)
-        dx = h[0]/real(4.0)
-        out_lo[axis] = lo[axis]
-        out_hi[axis] = hi[axis]
-        if minimum-lo[axis]<real(1.5)*dx: out_lo[axis]=minimum-distance
-        if hi[axis]-maximum<real(1.5)*dx: out_hi[axis]=maximum+distance
-
-    @wp.kernel(enable_backward=False)
-    def calibrated_channel_edges(source: wp.array3d(dtype=real), lower: wp.array(dtype=real),
-                                 upper: wp.array(dtype=real), out: wp.array3d(dtype=real)):
-        edge, endpoint = wp.tid()
-        out[edge, endpoint, 0] = source[edge, endpoint, 0]
-        out[edge, endpoint, 1] = wp.where((edge+endpoint)%4 < 2, lower[1], upper[1])
-
-    @wp.kernel(enable_backward=False)
-    def rectangle(lo: wp.array(dtype=real), hi: wp.array(dtype=real), offset: real,
+    def rectangle(lo: wp.array(dtype=real), hi: wp.array(dtype=real),
                   edges: wp.array3d(dtype=real)):
         e = wp.tid()
         for end in range(2):
             v = (e + end) % 4
-            x, y = lo[0] - offset, lo[1] - offset
-            if v == 1 or v == 2: x = hi[0] + offset
-            if v >= 2: y = hi[1] + offset
-            edges[e,end,0] = x
-            edges[e,end,1] = y
+            if v == 1 or v == 2:
+                edges[e,end,0] = hi[0]
+            else:
+                edges[e,end,0] = lo[0]
+            if v >= 2:
+                edges[e,end,1] = hi[1]
+            else:
+                edges[e,end,1] = lo[1]
 
     @wp.kernel(enable_backward=False)
     def pack(x: wp.array2d(dtype=real), out: wp.array(dtype=vec)):
@@ -302,7 +295,7 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
     def pressure(p: wp.array(dtype=real), sign: wp.array(dtype=real), rho: wp.array(dtype=real),
                  h: wp.array(dtype=real), values: wp.array2d(dtype=real), mu: real, rho0: real,
                  gravity: vec, direction: wp.array(dtype=real), magnitude: real,
-                 clamp: bool, mean_pressure: wp.array(dtype=real), out: wp.array2d(dtype=real)):
+                 clamp: bool, out: wp.array2d(dtype=real)):
         i = wp.tid()
         if wp.static(live_delta_gravity):
             if magnitude != real(0):
@@ -311,20 +304,15 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         gx, gy = mu*values[i,1], mu*values[i,2]
         ax = mu*rho0*(gravity[0]*values[i,3]+gravity[1]*values[i,5])
         ay = mu*rho0*(gravity[0]*values[i,4]+gravity[1]*values[i,6])
-        if mean_pressure.shape[0]:
-            # Historical pressure-consistent reaction is a separate gauge.
-            # Use its unclamped hydrostatic field and no Antuono switch.
-            scale = real(2)*(p[i]-mean_pressure[0])
-        else:
-            pp = wp.max(p[i],real(0.0))
-            if clamp:
-                eps = real(1.e-5)*mu/h[i]
-                q = (ax*gx+ay*gy)/wp.max(gx*gx+gy*gy,eps*eps)
-                if q < real(0.0):
-                    removed = wp.min(q+pp,real(0.0))
-                    ax = ax-removed*gx
-                    ay = ay-removed*gy
-            scale = pp+sign[i]*p[i]
+        pp = wp.max(p[i],real(0.0))
+        if clamp:
+            eps = real(1.e-5)*mu/h[i]
+            q = (ax*gx+ay*gy)/wp.max(gx*gx+gy*gy,eps*eps)
+            if q < real(0.0):
+                removed = wp.min(q+pp,real(0.0))
+                ax = ax-removed*gx
+                ay = ay-removed*gy
+        scale = pp+sign[i]*p[i]
         out[i,0] = -(scale*gx+ax)/rho[i]
         out[i,1] = -(scale*gy+ay)/rho[i]
 
@@ -594,9 +582,8 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
               out: wp.array2d(dtype=real)):
         i = wp.tid()
         mu = mu*lattice_factor()
-        q = wp.sqrt(m[i]/rho0)/real(1.897367)/h[i]
-        u = wp.max(real(1.0)-q,real(0.0))
-        w0 = real(7.0)/real(math.pi)/(h[i]*h[i])*u*u*u*u*(real(1.0)+real(4.0)*q)
+        q = wp.sqrt(m[i]/rho0)/real(kernel_scale)/h[i]
+        w0 = real(profile_normalization)/real(math.pi)/(h[i]*h[i])*radial_shape(q)
         tensile = R/(w0*w0*w0*w0)/real(5.0)
         scale = mu*prefactor*rho0/rho[i]
         if wp.static(ac_shift):
@@ -622,23 +609,26 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         out[i]=result
 
     @wp.kernel(enable_backward=False)
-    def plate_characteristic(v: wp.array2d(dtype=real), h: wp.array(dtype=real),
+    def fixed_ghost_velocity(v: wp.array2d(dtype=real), h: wp.array(dtype=real),
                              distance: wp.array(dtype=real), normal: wp.array(dtype=vec),
-                             half_width: real, mu: real, generation: wp.array(dtype=wp.int64),
-                             status: wp.array(dtype=int), out: wp.array(dtype=real)):
+                             moments: wp.array2d(dtype=real), mu: real, status: wp.array(dtype=int),
+                             axes: wp.array(dtype=vec)):
         i = wp.tid()
-        # Polygon construction publishes generation 1; any update invalidates the fixed plates.
-        if status[0] != 0 or generation[0] != wp.int64(1) or h[i] > half_width:
-            out[i] = real(wp.nan)
-        elif mu > real(0):
+        relative = vec(real(0))
+        if status[0] == 0 and mu > real(0) and distance[i] < h[i]:
             v_i = vec(v[i,0], v[i,1], real(0))
-            n = normal[i]
+            # The mirror law uses the integrated normal. The closest physical
+            # normal supplies its direction when the gradient vanishes.
+            n = vec(moments[i,1], moments[i,2], real(0))
+            if wp.length(n) > real(0):
+                n = wp.normalize(n)
+            else:
+                n = normal[i]
             v_normal = wp.dot(v_i, n) * n
-            # Fixed channel mirrors the tangential velocity under no-slip.
             relative = -real(2) * v_i + v_normal
             if wp.static(free_slip):
                 relative = -real(2) * v_normal
-            out[i] = wp.max(out[i], cap_max(relative, n, distance[i], h[i]))
+        axes[i] = relative
 
     @wp.kernel(enable_backward=False)
     def remap(x: wp.array2d(dtype=real), v: wp.array2d(dtype=real), rho: wp.array(dtype=real),
@@ -689,7 +679,7 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
                 feature: wp.array(dtype=int), values: wp.array2d(dtype=real), mu: real, dx: real,
                 positions: wp.array(dtype=vec), owner: wp.array(dtype=int), image: wp.array(dtype=vec),
                 center: wp.array2d(dtype=real), linear: wp.array2d(dtype=real), spin: wp.array(dtype=real),
-                out: wp.array2d(dtype=real)):
+                contact_status: wp.array(dtype=int), out: wp.array2d(dtype=real)):
         i = wp.tid()
         scale = real(0.)
         if feature[i] >= 0 and mu*values[i,0] > real(1.e-9) and d[i] < real(.25)*dx:
@@ -704,6 +694,10 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
             scale = -f*wp.min(real(0.),vn)
         out[i,0] = scale*normal[i][0]
         out[i,1] = scale*normal[i][1]
+        if wp.static(rigid_motion):
+            if contact_status[0] != 0:
+                out[i,0] = real(wp.nan)
+                out[i,1] = real(wp.nan)
 
     @wp.kernel(enable_backward=False)
     def cover(fluid: wp.array2d(dtype=real), h: wp.array(dtype=real), values: wp.array2d(dtype=real),
@@ -737,7 +731,7 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         total = real(all_count[i]-1)
         wedge = real(count[i])
         if near[i]:
-            total = total+nw*values[i,wp.static(surface_offset+2 if ac_step else 13)]
+            total = total+nw*values[i,wp.static(surface_offset+2 if ac_step else viscosity_offset-1)]
             wedge = wedge+nw*area[i]
         if use_cone[i]: total = wedge
         raw[i] = total<real(.5)
@@ -781,8 +775,8 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         out[i,0] = -x/norm
         out[i,1] = -y/norm
 
-    return SimpleNamespace(normalize_mass=normalize_mass, calibrate_rectangle=calibrate_rectangle, calibrated_channel_edges=calibrated_channel_edges, c2_halfplane=c2_halfplane, rectangle=rectangle, pack=pack, real=real, vec=vec,
-        characteristic=characteristic, plate_characteristic=plate_characteristic, remap=remap, ac_contact_velocity=ac_contact_velocity, cap_max=cap_max, ghost_relative=ghost_relative, contacts=contacts, pressure_gravity=pressure_gravity, rigid_morris_calibration=rigid_morris_calibration, density=density, gradient=gradient, alpha_viscosity=alpha_viscosity, morris_viscosity=morris_viscosity, no_slip_wall=no_slip_wall, no_slip_complement_wall=no_slip_complement_wall, noslip_viscosity=noslip_viscosity, noslip_complement_viscosity=noslip_complement_viscosity, cover=cover, detect=detect, pinv=pinv, normals=normals, near=near, continuity=continuity, pressure_rate=pressure_rate, ac_force=ac_force, ac_force_coupled=ac_force_coupled, lattice_factor=lattice_factor, ac_momentum=ac_momentum, pressure=pressure, viscosity=viscosity, shift=shift, impulse=impulse)
+    return SimpleNamespace(normalize_mass=normalize_mass, rectangle=rectangle, pack=pack, real=real, vec=vec,
+        characteristic=characteristic, fixed_ghost_velocity=fixed_ghost_velocity, remap=remap, ac_contact_velocity=ac_contact_velocity, cap_max=cap_max, ghost_relative=ghost_relative, contacts=contacts, pressure_gravity=pressure_gravity, density=density, gradient=gradient, alpha_viscosity=alpha_viscosity, morris_viscosity=morris_viscosity, no_slip_wall=no_slip_wall, no_slip_complement_wall=no_slip_complement_wall, noslip_viscosity=noslip_viscosity, noslip_complement_viscosity=noslip_complement_viscosity, cover=cover, detect=detect, pinv=pinv, normals=normals, near=near, continuity=continuity, pressure_rate=pressure_rate, ac_force=ac_force, ac_force_coupled=ac_force_coupled, lattice_factor=lattice_factor, ac_momentum=ac_momentum, pressure=pressure, viscosity=viscosity, shift=shift, impulse=impulse)
 
 
 def _stream(state):
@@ -810,15 +804,15 @@ def _ac_viscosity_key(scheme):
 class FluxBridgeWall:
     """One reusable canonical batch and the live physical wall quantities.
 
-    Fixed C2 walls consume typed area or directed-edge geometry for delta-SPH.
+    Fixed walls consume typed area or directed-edge geometry.
     Authored spanning polygon cuts use a fixed, axis-aligned periodic search.
     """
     def __init__(self, state, config, scheme, *, acsph_momentum=False, acsph_smoothing=False):
         from warpSPHBoundaries.fluxbridge import Geometry, Evaluator, DeviceSearch, Request
         from warpSPHCore.radiusSearch.compactHash.slots import makeHashMapSlots
-        from warpSPHCore import KernelFunctions
-        if config.kernel != KernelFunctions.Wendland2:
-            raise NotImplementedError('The current FluxBridge solver consumer supports C2 only')
+        from warpSPHCore.kernels import sphKernelScale
+
+        kernel_name = wall_kernel_name(config.kernel)
         from ...configurations.moduleConfigurations.gravity import GravityType
         # Fixed case controls are Python configuration, never device values
         # extracted to build kernel arguments. Live tensor controls need a typed
@@ -837,8 +831,7 @@ class FluxBridgeWall:
         self.acsph_momentum = self.acsph_pressure and (acsph_momentum or self.acsph_smoothing or self.unilateral or self.edge_relax)
         self.acsph_shifting = self.acsph_step and scheme.shiftProperties.active
         if self.acsph_pressure:
-            from warpSPHCore import KernelFunctions
-            if config.kernel != KernelFunctions.Wendland2 or config.domain.dim != 2:
+            if kernel_name != 'w2' or config.domain.dim != 2:
                 raise NotImplementedError('ACSPH pressure evolution currently requires 2D C2 walls')
         g = scheme.gravityConfig
         if g.type != GravityType.Directional:
@@ -853,15 +846,9 @@ class FluxBridgeWall:
         self.rigid_bodies = analytic_bodies
         if analytic_bodies and (len(analytic_bodies) != len(bodies)
                                 or not any(body.representation is domain_geometry for body in bodies)):
-            raise ValueError('Rigid triangle walls require typed analytic bodies and a FluxBridge geometry from that set')
+            raise ValueError('Rigid walls require typed analytic bodies and a FluxBridge geometry from that set')
         periodic_origin = getattr(scheme, 'fluxbridgePeriodicOrigin', None)
         self.periodic_wall = periodic_origin is not None and not self.rigid_bodies
-        plates = getattr(scheme, '_fluxbridgeMichelPlates', None)
-        self._michel_half_width = (plates[1] if plates is not None and plates[0] is domain_geometry
-                                   and self.periodic_wall and not self.acsph_pressure else None)
-        obstacle = getattr(scheme, '_fluxbridgeMichelObstacle', None)
-        self._michel_obstacle = (obstacle[1:] if obstacle is not None and obstacle[0] is domain_geometry
-                                 and self.periodic_wall and not self.acsph_pressure else None)
         body_force = getattr(scheme, 'bodyForce', None)
         self.wall_body_force = (0., 0.)
         if body_force is not None:
@@ -891,6 +878,8 @@ class FluxBridgeWall:
             self._live_gravity_direction(g.direction)
         self.precision = 'float32' if self.dtype == torch.float32 else 'float64'
         self.projection = (bool(getattr(scheme,'fluxbridgeProjection',False)) or self.acsph_pressure) and not self.acsph_surface
+        self.delta_shifting = not (self.acsph_pressure or self.projection) and getattr(
+            getattr(scheme, 'shiftProperties', None), 'active', True)
         if self.acsph_pressure:
             self.ac_viscosity_key=_ac_viscosity_key(scheme)
             from ...enumTypes import ViscosityTerm
@@ -937,10 +926,20 @@ class FluxBridgeWall:
         self.ac_coverage_offset=self.ac_power_offset+(2 if self.acsph_shifting else 0) if self.acsph_pressure and self.complement_moments else 0
         self._ac_kernel_options=dict(ac_moment_viscosity=self.acsph_pressure and self.moment_viscosity,
             surface_offset=self.ac_surface_offset,coverage_offset=self.ac_coverage_offset)
+        viscosity_offset = 6 if self.acsph_pressure else 7 if self.projection else 12 + 2*self.delta_shifting
         self._kernel_options=(self.precision, bool(getattr(scheme, 'fluxbridgeLatticeNormalization', False)),
-                          6 if self.acsph_pressure else 7 if self.projection else 14, 7 if self.projection else 9,self.morris,self.free_slip,self.acsph_surface,self.acsph_shifting,self.ac_power_offset)
+                          viscosity_offset, 7 if self.projection else 9,self.morris,self.free_slip,self.acsph_surface,self.acsph_shifting,self.ac_power_offset)
+        if kernel_name != 'w2':
+            if self.complement_moments:
+                raise NotImplementedError(f'{config.kernel.name} discrete Morris complement is unavailable')
+            if self.moment_viscosity and self.calibration < 0:
+                raise NotImplementedError(f'{config.kernel.name} automatic Morris moment calibration is unavailable')
+            if self.rigid_bodies:
+                raise NotImplementedError(f'{config.kernel.name} moving-wall pressure and continuity are unavailable')
         self.k = _kernels(*self._kernel_options, **self._ac_kernel_options, live_delta_gravity=self.live_delta_gravity,
-                          rigid_motion=bool(self.rigid_bodies))
+                          rigid_motion=bool(self.rigid_bodies), kernel_name=kernel_name,
+                          kernel_scale=float(sphKernelScale(config.kernel.value, 2)),
+                          lattice_support=float(getattr(config, 'n_h', 4.)))
         self.device = wp.get_device(str(state.positions.device))
         self.n = state.positions.shape[0]
         self.wm = float(getattr(scheme, 'analyticWallMass', 1.0))
@@ -956,44 +955,47 @@ class FluxBridgeWall:
         if isinstance(domain_geometry, Geometry):
             spanning_projection = (self.projection and self.periodic_wall and domain_geometry.boundary_edges
                                    and domain_geometry.periodic_seams is not None and not self.acsph_pressure)
+            enclosed = not self.periodic_wall and getattr(domain_geometry,'solid','inside')=='outside'
+            if bool(getattr(domain_geometry,'is_discs',False)) and domain_geometry.solid=='outside' and self.periodic_wall:
+                raise NotImplementedError('a circular exterior wall requires a nonperiodic domain')
             valid_closures = (('mirror', 'noslipMoment') if spanning_projection else
-                              ('mirror', 'alphaMirror') if self.periodic_wall else ('mirror',))
+                              ('mirror', 'alphaMirror') if self.periodic_wall else
+                              ('mirror', 'alphaMirror', 'noslipMoment') if enclosed else ('mirror',))
             if self.rigid_bodies:
-                from warpSPHIntegrators.schemes import get_scheme
-                from warpSPHIntegrators.schemes.definitions.explicit import ExplicitDefinition
-                if (self.acsph_pressure or self.projection or self.closure != 'noslipMoment'
+                if (self.acsph_pressure or self.closure != 'noslipMoment'
                         or not self.complement_moments or scheme.shiftProperties.active):
-                    raise NotImplementedError('Rigid triangle coupling uses delta-SPH with Morris no-slip complement and shifting disabled')
-                if not isinstance(get_scheme(config.integrationScheme).definition, ExplicitDefinition):
-                    raise NotImplementedError('Rigid triangle poses and loads advance with the explicit Runge–Kutta stages')
+                    raise NotImplementedError('Rigid coupling requires the Morris no-slip complement and external shifting disabled')
+                if self.projection and (scheme.iisph.boundaryPressure != 'self'
+                        or getattr(getattr(scheme, 'dfsph', None), 'pressureBoundary', 'native') != 'native'):
+                    raise NotImplementedError('Rigid projection requires self pressure on the analytic wall')
+                if self.projection and self.wall_body_force != (0., 0.):
+                    raise NotImplementedError('Rigid projection does not support body-force pressure continuation into the solid')
                 valid_closures = ('noslipMoment',)
-            if self.acsph_pressure or (self.projection and not spanning_projection) or self.closure not in valid_closures:
-                raise NotImplementedError('A fixed typed wall currently requires a delta mirror closure')
+            if (self.acsph_pressure or (self.projection and not (spanning_projection or enclosed or self.rigid_bodies))
+                    or self.closure not in valid_closures):
+                raise NotImplementedError('The requested typed wall topology or closure is unavailable for this solver')
             authored_triangle = getattr(domain_geometry, 'boundary_sides', None) is not None
             if authored_triangle and domain_geometry.periodic_seams is not None:
                 raise NotImplementedError('A fixed triangle wall requires the nonperiodic delta mirror law')
             if not (getattr(domain_geometry, 'is_discs', False) or getattr(domain_geometry, 'boundary_edges', False)
                     or authored_triangle):
-                raise NotImplementedError('A fixed delta wall requires a disc, directed polygon or triangle mesh with authored exterior sides')
-            if getattr(domain_geometry, 'is_discs', False) and domain_geometry.element_count != 1:
+                raise NotImplementedError('A typed wall requires a disc, directed polygon or triangle mesh with authored exterior sides')
+            if not self.rigid_bodies and getattr(domain_geometry, 'is_discs', False) and domain_geometry.element_count != 1:
                 raise NotImplementedError('The delta mirror consumer requires a single fixed obstacle')
             if domain_geometry.device != self.device or domain_geometry.precision != self.precision:
                 raise TypeError('FluxBridge geometry and particles must share dtype and device')
-            if not self.rigid_bodies:
-                self.geometry = domain_geometry
-            else:
-                if not authored_triangle:
-                    raise NotImplementedError('Rigid Morris coupling requires triangle mesh exterior sides')
-                self._prepare_rigid_mesh(state, config, Geometry)
+            self.geometry = domain_geometry
+            if self.rigid_bodies:
+                self._prepare_rigid_frames(state, config, Geometry)
             pair_capacity = scheme.fluxbridgePairCapacity
         else:
             if self.rigid_bodies:
-                raise NotImplementedError('Rigid Morris coupling requires typed triangle geometry')
+                raise NotImplementedError('Rigid Morris coupling requires typed body geometry')
             lo, hi = domain_geometry
             if lo.dtype != self.dtype or hi.dtype != self.dtype or lo.device != state.positions.device or hi.device != state.positions.device:
                 raise TypeError('FluxBridge domain and state must have identical dtype/device')
             self.edges = wp.empty((4,2,2), dtype=self.k.real, device=self.device)
-            wp.launch(self.k.rectangle, 4, [wp.from_torch(lo), wp.from_torch(hi), self.k.real(scheme.fluxbridgeOffset), self.edges], device=self.device)
+            wp.launch(self.k.rectangle, 4, [wp.from_torch(lo), wp.from_torch(hi), self.edges], device=self.device)
             self.geometry = Geometry.polygon(self.edges, solid='outside')
             pair_capacity = 4*self.n
         radius = wp.empty(1, dtype=self.k.real, device=self.device)
@@ -1003,9 +1005,6 @@ class FluxBridgeWall:
         self.config_domain=config.domain
         self.grid = self.slots.update_device(wp.from_torch(state.positions), wp.from_torch(state.supports))
         search_options = {}
-        if self.rigid_bodies:
-            search_options = dict(periodic=domain.periodic, domain_max=domain.max,
-                                  image_capacity=9*self.geometry.element_count)
         self._compact_periodic = False
         if self.periodic_wall:
             from warpSPHBoundaries.fluxbridge._static_array import static_array
@@ -1028,9 +1027,15 @@ class FluxBridgeWall:
             search_options = dict(frame=(wp.from_torch(periodic_origin), rotation),
                                   periodic=domain.periodic, domain_max=domain.max, image_capacity=images)
             self._query_status = wp.empty(1, dtype=wp.int32, device=self.device)
-        self.search = DeviceSearch(self.geometry, particle_grid=self.grid, cell_width=self.slots.hCell,
-            support_bound=self.slots.radius, cell_capacity=scheme.fluxbridgeCellCapacity, device=self.device,
-            **search_options)
+        if not self.rigid_bodies:
+            self.search = DeviceSearch(self.geometry, particle_grid=self.grid, cell_width=self.slots.hCell,
+                support_bound=self.slots.radius, cell_capacity=scheme.fluxbridgeCellCapacity,
+                device=self.device, **search_options)
+        if self.rigid_bodies:
+            self._rigid_contact_sources = tuple(
+                ((body.representation,self._rigid_centers[b],self._rigid_rotation[b]),
+                 b,self._rigid_velocity[b],self._rigid_spin[b:b+1])
+                for b,body in enumerate(self.rigid_bodies))
         z = (0,0)
         req = ((Request(z),) + tuple(Request(z,(j,)) for j in range(2)) +
             tuple(Request(a,(j,)) for a in ((1,0),(0,1)) for j in range(2)))
@@ -1043,10 +1048,11 @@ class FluxBridgeWall:
         elif self.projection:
             if not self.alpha_viscosity and not self.morris: req += tuple(Request(z,(j,j)) for j in range(2))
         else:
-            req += (tuple(Request(z,(j,),profile='cone') for j in range(2)) +
-                tuple(Request(z,(j,j)) for j in range(2)) +
-                tuple(Request(z,(j,),profile='kernel_power5') for j in range(2)) +
-                (Request(z,profile='support'),))
+            req += tuple(Request(z,(j,),profile='cone') for j in range(2))
+            req += tuple(Request(z,(j,j)) for j in range(2))
+            if self.delta_shifting:
+                req += tuple(Request(z,(j,),profile='kernel_power5') for j in range(2))
+            req += (Request(z,profile='support'),)
         if self.alpha_viscosity and (not self.acsph_pressure or self.acsph_momentum):
             from warpSPHBoundaries.fluxbridge import monomials
             alphas=tuple(a for a in monomials(2,4) if sum(a)>=2) if self.moment_viscosity else ((2,0),(1,1),(0,2))
@@ -1060,7 +1066,8 @@ class FluxBridgeWall:
             if self.acsph_shifting:
                 req += tuple(Request(z,(j,),profile='kernel_power5') for j in range(2))
             if self.acsph_momentum and self.complement_moments:req += (Request(z),)
-        self.evaluator = Evaluator(self.geometry, req, kernel='w2', precision=self.precision, device=self.device, search=self.search)
+        if not self.rigid_bodies:
+            self.evaluator = Evaluator(self.geometry, req, kernel=kernel_name, precision=self.precision, device=self.device, search=self.search)
         self.positive_gradient=None
         self.positive_coupling=None
         self.pressure_curvature=None
@@ -1072,8 +1079,15 @@ class FluxBridgeWall:
             self.positive_coupling=functions(self.precision,api.direct_edge,api.direct_values,api.Plan).positive_pressure
             self.pressure_curvature=functions(self.precision,api.direct_edge,api.direct_values,api.Plan).pressure_curvature
             self.k=_kernels(*self._kernel_options,**self._ac_kernel_options,positive=self.positive_gradient,unilateral=self.unilateral,edge_relax=bool(self.edge_relax),positive_coupling=self.positive_coupling)
-        self._pack_queries(state.positions)
-        self.batch = self.evaluator.prepare_device(self.q, wp.from_torch(state.supports), pair_capacity=pair_capacity)
+        if self.rigid_bodies:
+            self.batch = Evaluator.prepare_framed_bodies_device(
+                tuple(source[0] for source in self._rigid_contact_sources),req,kernel=kernel_name,
+                particle_grid=self.grid,cell_width=self.slots.hCell,support_bound=self.slots.radius,
+                cell_capacity=scheme.fluxbridgeCellCapacity,pair_capacity=pair_capacity,
+                periodic=domain.periodic,domain_max=domain.max,project_gradient=self.projection)
+        else:
+            self._pack_queries(state.positions)
+            self.batch = self.evaluator.prepare_device(self.q, wp.from_torch(state.supports), pair_capacity=pair_capacity)
         if not self.acsph_pressure:
             self.distance = wp.empty(self.n, dtype=self.k.real, device=self.device)
             self.normal = wp.empty(self.n, dtype=self.k.vec, device=self.device)
@@ -1089,7 +1103,9 @@ class FluxBridgeWall:
         if self.acsph_momentum: shapes['ac_momentum']=(self.n,2)
         if self.acsph_smoothing: shapes['pressure_smoothing']=(self.n,)
         if not self.projection:
-            names=('cover','normals') if self.acsph_step else ('pressure','shift','impulse','cover','normals')
+            names=('cover','normals') if self.acsph_step else ('pressure','impulse','cover','normals')
+            if self.delta_shifting:
+                names += ('shift',)
             shapes.update({name:(self.n,2) for name in names})
             shapes.update({'lambda':(self.n,), 'renorm':(self.n,2,2), 'mask':(self.n,)})
             if not self.acsph_step: shapes['continuity']=(self.n,)
@@ -1110,23 +1126,30 @@ class FluxBridgeWall:
         self._key = None
         self.update(state)
         if self.rigid_bodies:
-            from ._fluxbridge_triangle import BoundaryActions
-            from .fluxbridgeActions import bindRigidBodyLoads
-            self._rigid_actions = BoundaryActions(self.batch)
             self._rigid_status = wp.empty(1, dtype=wp.int32, device=self.device)
+            self._rigid_gradient_status = wp.empty(1,dtype=wp.int32,device=self.device)
+            if not self.projection:
+                self._rigid_rhs_status = wp.empty(1,dtype=wp.int32,device=self.device)
+                self._rigid_affine_direction = wp.empty(2,dtype=self.k.real,device=self.device)
+            # Reuse one query window for the immediate pressure or viscous
+            # assembly. Projected steps only request the five viscous terms.
+            self._rigid_term_window = wp.empty((min(self.n,4096),4 if self.projection else 6),
+                                               dtype=self.k.real,device=self.device)
+            self._rigid_morris_moment_status = wp.empty(1,dtype=wp.int32,device=self.device)
             self._rigid_spacing = self._rigid_scalar_array((config.dx,))
             self._rigid_nu = self._rigid_scalar_array((scheme.diffusionParams.viscidNu,))
+            self._rigid_packing = self._rigid_scalar_array((self.wm,))
+            wp.launch(self.k.normalize_mass, 1, [self._rigid_packing], device=self.device)
+            calibration = self.calibration
+            if calibration < 0:
+                from .viscosityCalibration import morrisLatticeFactor
+                calibration = morrisLatticeFactor(config.kernel, config.n_h)
+            self._rigid_calibration = self._rigid_scalar_array((calibration,))
             if self.calibration < 0:
-                if config.n_h != 4:
-                    raise ValueError('Automatic rigid Morris calibration requires n_h=4')
-                self._rigid_calibration = wp.empty(1, dtype=self.k.real, device=self.device)
-                wp.launch(self.k.rigid_morris_calibration, 1, [self._rigid_calibration], device=self.device)
-            else:
-                self._rigid_calibration = self._rigid_scalar_array((self.calibration,))
+                wp.launch(self.k.normalize_mass, 1, [self._rigid_calibration], device=self.device)
             count = len(self.rigid_bodies)
-            self._rigid_load_tensor = torch.empty((2,count,3),dtype=self.dtype,device=self.torch_device)
-            pressure, viscosity = bindRigidBodyLoads(self.rigid_bodies, self._rigid_load_tensor)
-            self._rigid_dynamic = torch.tensor(tuple(b.dynamic for b in self.rigid_bodies),device=self.torch_device)
+            self.rigid_loads = torch.empty((2,count,3),dtype=self.dtype,device=self.torch_device)
+            pressure, viscosity = self.rigid_loads.unbind(0)
             self._rigid_pressure = wp.from_torch(pressure)
             self._rigid_viscosity = wp.from_torch(viscosity)
 
@@ -1134,70 +1157,58 @@ class FluxBridgeWall:
         from warpSPHBoundaries.fluxbridge._static_array import static_array
         return static_array(values, dtype=self.k.real, device=self.device)
 
-    def _prepare_rigid_mesh(self, state, config, Geometry):
+    def _prepare_rigid_frames(self, state, config, Geometry):
         from ._rigid_triangle import kernels
-        from warpSPHBoundaries.fluxbridge._static_array import static_array
-        meshes = tuple(body.representation for body in self.rigid_bodies)
-        for mesh in meshes:
-            if (not isinstance(mesh, Geometry) or getattr(mesh, 'boundary_sides', None) is None
-                    or mesh.periodic_seams is not None
-                    or mesh.device != self.device or mesh.precision != self.precision):
-                raise ValueError('Rigid body meshes require typed triangle geometry with authored exterior sides')
+        for body in self.rigid_bodies:
+            geometry = body.representation
+            if (not isinstance(geometry, Geometry) or geometry.dimension != 2
+                    or geometry.device != self.device or geometry.precision != self.precision):
+                raise ValueError('Rigid walls require typed planar body geometry matching particle dtype and device')
+            if not (getattr(geometry,'boundary_edges',False) or getattr(geometry,'is_discs',False)
+                    or getattr(geometry,'boundary_sides',None) is not None):
+                raise NotImplementedError('Rigid triangle geometry requires authored exterior sides')
         self._rigid_k = kernels(self.precision)
-        n = len(meshes)
+        n = len(self.rigid_bodies)
         self._rigid_centers = wp.empty((n,2),dtype=self.k.real,device=self.device)
         self._rigid_velocity = wp.empty_like(self._rigid_centers)
         self._rigid_spin = wp.empty(n,dtype=self.k.real,device=self.device)
-        self._rigid_angle = wp.empty_like(self._rigid_spin)
+        self._rigid_rotation = wp.empty((n,2,2),dtype=self.k.real,device=self.device)
+        self._rigid_contact_status = wp.empty(1,dtype=wp.int32,device=self.device)
         self._rigid_contact = wp.empty(self.n,dtype=wp.int32,device=self.device)
         self._rigid_image = wp.empty(self.n,dtype=self.k.vec,device=self.device)
         self._rigid_domain = tuple(wp.from_torch(a) for a in (config.domain.min,config.domain.max,config.domain.periodic))
-        count = sum(mesh.element_count for mesh in meshes)
-        self._rigid_local = wp.empty((count,3,2),dtype=self.k.real,device=self.device)
-        self._rigid_vertices = wp.empty_like(self._rigid_local)
-        self._rigid_owners = wp.empty(count,dtype=wp.int32,device=self.device)
-        sides = wp.empty(sum(mesh.boundary_sides.shape[0] for mesh in meshes),dtype=wp.int32,device=self.device)
-        first = 0
-        offsets = [0]
-        for b, mesh in enumerate(meshes):
-            end = first + mesh.element_count
-            self._rigid_owners[first:end].fill_(b)
-            wp.copy(self._rigid_local[first:end],mesh.elements)
-            side_end = offsets[-1] + mesh.boundary_sides.shape[0]
-            wp.launch(self._rigid_k.side_indices,mesh.boundary_sides.shape[0],
-                      [mesh.boundary_sides,first,sides[offsets[-1]:side_end]],device=self.device)
-            first = end
-            offsets.append(side_end)
-        self._rigid_sides = static_array(tuple(offsets),dtype=wp.int32,device=self.device)
-        self._rigid_motion = None
-        self._write_rigid_pose(state.rigidMotion)
-        self.geometry = Geometry(self._rigid_vertices, 2, boundary_sides=sides)
+        self._rigid_inputs = (None, None)
+        self._rigid_versions = (-1, -1)
+        self._update_rigid_state(state)
 
-    def _write_rigid_pose(self, motion):
+    def _update_rigid_state(self, state):
         from .fluxbridgeActions import _view
-        if motion is None or motion.shape != (len(self.rigid_bodies),6) or motion.dtype != self.dtype:
-            raise ValueError('Rigid triangle coupling requires the current typed integrator pose')
-        wp.launch(self._rigid_k.controls,len(self.rigid_bodies),[_view(motion),*self._rigid_domain,
-            self._rigid_centers,self._rigid_velocity,self._rigid_angle,self._rigid_spin],device=self.device)
-        wp.launch(self._rigid_k.pose,self._rigid_vertices.shape[:2],
-                  [self._rigid_local,self._rigid_owners,self._rigid_centers,self._rigid_angle,self._rigid_vertices],
-                  device=self.device)
-        self._rigid_motion = motion
-        self._rigid_motion_version = motion._version
+        controls = (state.rigidPose, state.rigidVelocity)
+        count = len(self.rigid_bodies)
+        if any(value is None or value.shape != (count, 3) or value.dtype != self.dtype
+               or value.device != self.torch_device for value in controls):
+            raise ValueError('Coupled bodies require the current typed integrator pose and velocity')
+        versions = tuple(value._version for value in controls)
+        moved, velocity_changed = (
+            value is not previous or version != old_version
+            for value, previous, version, old_version in
+            zip(controls, self._rigid_inputs, versions, self._rigid_versions)
+        )
+        if moved or velocity_changed:
+            wp.launch(self._rigid_k.controls, count, [
+                *(_view(value) for value in controls), *self._rigid_domain,
+                self._rigid_centers, self._rigid_velocity, self._rigid_spin,
+                self._rigid_rotation],
+                device=self.device)
+            self._rigid_inputs, self._rigid_versions = controls, versions
+        return moved
 
-    def rigid_rates(self, state):
-        from ..gravity.directional import directionalAcceleration
-        acceleration = self._rigid_load_tensor.sum(0)
-        mass = torch.stack(tuple(b.mass for b in self.rigid_bodies))
-        inertia = torch.stack(tuple(b.inertia for b in self.rigid_bodies))
-        translation = acceleration[:,:2] / mass[:,None]
-        g = self.scheme.gravityConfig
-        if g.active:
-            translation = translation + directionalAcceleration(translation,g)
-        dynamic = self._rigid_dynamic
-        return torch.cat((state.rigidMotion[:,3:],
-                          torch.where(dynamic[:,None],translation,0.),
-                          torch.where(dynamic,acceleration[:,2]/inertia,0.)[:,None]),dim=1)
+    def rigid_gradient(self, state, values, out, mode):
+        with _stream(state):
+            self.batch.rigid_body_gradient_device(
+                wp.from_torch(values), wp.from_torch(out), packing=self._rigid_packing,
+                status=self._rigid_gradient_status, mode=mode)
+        return out
 
     def prepare_rigid_rhs(self, state):
         with _stream(state):
@@ -1213,14 +1224,29 @@ class FluxBridgeWall:
                     x += g.direction[0]*g.magnitude
                     y += g.direction[1]*g.magnitude
             gravity = self._rigid_k.vec(x,y)
-            self._rigid_pressure.zero_()
-            wp.launch(self._rigid_k.rhs,self.n,[*self._rigid_actions._common(),self._rigid_owners,
-                self._rigid_centers,self._rigid_velocity,self._rigid_spin,
-                *(wp.from_torch(a) for a in (state.pressures,state.densities,state.masses,state.velocities,
-                  state.kinds,state.surfaceIndicators)),
-                gravity,direction,self.k.real(magnitude),
-                self.k.real(self.scheme.fluid.restDensity),self.k.real(self.wm),
-                self.outputs['pressure'],self.outputs['continuity'],self._rigid_pressure,self.batch.status],device=self.device)
+            pressure, continuity = self.outputs['pressure'], self.outputs['continuity']
+            loads, status = self._rigid_pressure, self._rigid_rhs_status
+            for out in (pressure,continuity,loads,status):
+                out.zero_()
+            wp.launch(self._rigid_k.affine_direction,1,[gravity,direction,self.k.real(magnitude),
+                self.k.real(self.scheme.fluid.restDensity),self._rigid_affine_direction],device=self.device)
+            data = tuple(wp.from_torch(a) for a in (state.pressures,state.densities,state.masses,
+                         state.velocities,state.kinds,state.surfaceIndicators))
+            supports = wp.from_torch(state.supports)
+            moments = self._rigid_term_window
+            width = moments.shape[0]
+            if width:
+                for body in range(len(self.rigid_bodies)):
+                    for first in range(0,self.n,width):
+                        count = min(width,self.n-first)
+                        window = moments if count == width else moments[:count]
+                        self.batch.rigid_body_gradient_moments_device(self._rigid_affine_direction,window,
+                            packing=self._rigid_packing,status=self._rigid_gradient_status,body=body,query_first=first)
+                        wp.launch(self._rigid_k.rhs,count,[window,first,body,supports,self._rigid_velocity,
+                            self._rigid_spin,*data,self._rigid_packing,pressure,continuity,loads,
+                            self._rigid_gradient_status,status],device=self.device)
+            wp.launch(self._rigid_k.finish_rhs,max(self.n,len(self.rigid_bodies)),
+                [data[1],pressure,continuity,loads,status],device=self.device)
 
     def _pack_queries(self, positions):
         world = wp.from_torch(positions)
@@ -1235,26 +1261,21 @@ class FluxBridgeWall:
                 or state.positions.device != self.torch_device or state.supports.device != self.torch_device):
             raise ValueError('FluxBridge particle layout/dtype changed; construct a new consumer')
         key = (id(state.positions), state.positions._version, id(state.supports), state.supports._version)
-        moved = False
-        if self.rigid_bodies:
-            pose = state.rigidMotion
-            moved = pose is not self._rigid_motion or pose._version != self._rigid_motion_version
-            if moved:
-                self._write_rigid_pose(pose)
-                self.geometry.update_device(self._rigid_vertices)
+        moved = bool(self.rigid_bodies) and self._update_rigid_state(state)
         if key != self._key:
             self.slots.update_device(wp.from_torch(state.positions), wp.from_torch(state.supports))
             self._pack_queries(state.positions)
-        if moved:
-            self.search.rebuild_device()
         if moved or key != self._key:
-            self.batch.update_device(self.q, wp.from_torch(state.supports))
+            queries = wp.from_torch(state.positions) if self.rigid_bodies else self.q
+            self.batch.update_device(queries, wp.from_torch(state.supports))
             self.batch.launch()
             if self.rigid_bodies:
-                n = self.batch.neighbors
-                wp.launch(self._rigid_k.contacts,self.n,[self.q,n.supports,n.offsets,n.element,n.shift,self._rigid_owners,
-                    self.evaluator.facets,self.geometry.boundary_sides,self.geometry.guard_pivots,self._rigid_sides,
-                    self.distance,self.normal,self.feature,self._rigid_contact,self._rigid_image,self.batch.status],device=self.device)
+                frame, body, linear, angular = self._rigid_contact_sources[0]
+                self.batch.rigid_contact_device(self.distance, self.normal, self.feature,
+                    body_frame=frame, linear_velocity=linear, angular_velocity=angular,
+                    body_id=body, status=self._rigid_contact_status, body_ids=self._rigid_contact,
+                    source_translation=self._rigid_image, world_positions=wp.from_torch(state.positions),
+                    additional_bodies=self._rigid_contact_sources[1:])
             elif self._compact_periodic:
                 self.batch.rigid_contact_device(self.distance, self.normal, self.feature,
                     linear_velocity=self._static_linear, angular_velocity=self._static_angular, body_id=0,
@@ -1392,7 +1413,7 @@ class FluxBridgeWall:
             raise ValueError('Live wall gravity requires a contiguous primal 2-vector on the state dtype/device')
         return wp.from_torch(direction, requires_grad=False)
 
-    def pressure(self, pressure, switch, rho, clamp=True, perBody=False, *, mean_pressure=None):
+    def pressure(self, pressure, switch, rho, clamp=True, perBody=False):
         if self.rigid_bodies:
             return self.output_views['pressure']
         g = self.scheme.gravityConfig
@@ -1407,7 +1428,7 @@ class FluxBridgeWall:
         gravity = self.k.vec(fx, fy, 0.)
         out = self._launch('pressure',[wp.from_torch(pressure),wp.from_torch(switch),wp.from_torch(rho),
             wp.from_torch(self.support),self.batch.values,self.k.real(self.wm),
-            self.k.real(self.scheme.fluid.restDensity),gravity,direction,self.k.real(magnitude),clamp,mean_pressure])
+            self.k.real(self.scheme.fluid.restDensity),gravity,direction,self.k.real(magnitude),clamp])
         return out[None] if perBody else out
 
     def contacts(self, state):
@@ -1442,6 +1463,7 @@ class FluxBridgeWall:
 
     def viscosity(self, state, approachOnly, *, perBody=False, returnParts=False):
         from .wallTerms import XI
+        from warpSPHCore.kernels import sphKernel_xi
         dp = self.scheme.diffusionParams
         from ...enumTypes import ViscosityTerm
         current_morris=not dp.inviscid and getattr(dp,'viscousTerm',ViscosityTerm.monaghanGingold)==ViscosityTerm.morris1997
@@ -1453,8 +1475,11 @@ class FluxBridgeWall:
             out=self.output_views['viscosity']
             if returnParts:return out,out[None]
             return out[None] if perBody else out
+        xi = XI.get(self.config.kernel)
+        if xi is None:
+            xi = float(sphKernel_xi(self.config.kernel.value, 2))
         controls = (self.scheme.fluid.restDensity,dp.inviscidAlpha,self.scheme.fluid.fixedSoundSpeed,
-                    getattr(dp,'viscidNu',0.),XI[self.config.kernel])
+                    getattr(dp,'viscidNu',0.),xi)
         if any(isinstance(value,torch.Tensor) for value in controls):
             raise NotImplementedError('Tensor viscosity controls need an explicit typed input contract')
         name = 'alpha_viscosity' if self.alpha_viscosity else 'viscosity'
@@ -1476,17 +1501,9 @@ class FluxBridgeWall:
             if not isinstance(adjacency,AdjacencyList) or adjacency.numRows!=self.n or adjacency.numCols!=self.n:
                 raise TypeError('Morris complement closure requires the existing square fluid CSR adjacency')
             if self.rigid_bodies:
-                from ._fluxbridge_morris import apply
+                from ._fluxbridge_morris import apply_rigid
                 with _stream(state):
-                    apply(self._rigid_actions, wp.from_torch(state.velocities), self._rigid_velocity,
-                          wp.from_torch(state.densities), wp.from_torch(state.masses), self._rigid_nu,
-                          self._rigid_calibration, wp.from_torch(fluid_acceleration), wp.from_torch(state.kinds),
-                          wp.from_torch(adjacency.edgeOffsets), wp.from_torch(adjacency.paddedJ),
-                          self._rigid_contact, self.distance, self._rigid_spacing, self.normal, self._rigid_owners,
-                          self._rigid_centers, force=self.outputs['viscosity'], reactions=None, body_loads=self._rigid_viscosity,
-                          status=self._rigid_status, rest_density=self.scheme.fluid.restDensity,
-                          packing=self.wm, angular_velocity=self._rigid_spin, fluid_counts=wp.from_torch(adjacency.numNeighbors),
-                          contact_shift=self._rigid_image)
+                    apply_rigid(self,state,fluid_acceleration,adjacency)
                 return self.output_views['viscosity']
             return self._launch('noslip_complement_viscosity',[wp.from_torch(state.positions),wp.from_torch(state.velocities),
                 wp.from_torch(state.densities),wp.from_torch(state.masses),wp.from_torch(self.support),wp.from_torch(fluid_acceleration),
@@ -1500,7 +1517,8 @@ class FluxBridgeWall:
         if isinstance(R,torch.Tensor):raise TypeError('Wall tensile coefficient requires fixed numeric configuration')
         if self.acsph_pressure and not self.acsph_shifting:
             raise NotImplementedError('ACSPH shifting requires its explicit powered-gradient request')
-        if self.projection and not self.acsph_shifting: raise NotImplementedError('IISPH/DFSPH consumer does not request delta+ shifting terms')
+        if not (self.delta_shifting or self.acsph_shifting):
+            raise NotImplementedError('This wall was prepared without shifting')
         return self._launch('shift',[wp.from_torch(state.masses),wp.from_torch(state.densities),
             wp.from_torch(self.support),self.batch.values,self.k.real(self.wm),self.k.real(self.scheme.fluid.restDensity),
             self.k.real(R),self.k.real(1. if volumeWeighted else .25)])
@@ -1527,35 +1545,19 @@ class FluxBridgeWall:
             self._shift_adjacency_inputs=(state.positions,state.supports,self.config_domain.min,self.config_domain.max,self.config_domain.periodic)
         return result
 
-    @property
-    def michel_plates(self):
-        return self._michel_half_width is not None
-
-    @property
-    def michel_fixed_wall(self):
-        return self.michel_plates or self._michel_obstacle is not None
-
     def characteristic(self,state,*,fluid=None):
         """Merge the fixed wall into fluid U_char, or return the AC wall speed."""
         if fluid is not None:
-            if not self.michel_fixed_wall:
-                raise ValueError('Michel characteristics require the authored fixed parallel plates or compact obstacle')
+            if not self.delta_shifting or self.rigid_bodies:
+                raise ValueError('Michel wall characteristics require the fixed wall shifting bundle')
             self._validate_ac_inputs(((state.velocities,(self.n,2)),(state.supports,(self.n,)),(fluid,(self.n,))))
             with _stream(state):
                 self.update(state)
-                if self._michel_obstacle is not None:
-                    from ._obstacle_characteristic import obstacle_characteristic
-                    shape_name, max_h = self._michel_obstacle
-                    kernel = obstacle_characteristic(self.precision, shape_name, self.free_slip)
-                    geom = self.geometry
-                    shape = [geom.centers, geom.radii] if shape_name == 'disk' else [geom.facets]
-                    wp.launch(kernel, self.n, [self.q, wp.from_torch(state.velocities),
-                        wp.from_torch(state.supports), self.batch.values, self.near_wp, self.k.real(max_h), *shape,
-                        geom.generation, self.batch.status, wp.from_torch(fluid)], device=self.device)
-                    return fluid
-                wp.launch(self.k.plate_characteristic,self.n,[wp.from_torch(state.velocities),
-                    wp.from_torch(state.supports),self.distance,self.normal,self.k.real(self._michel_half_width),
-                    self.k.real(self.wm),self.geometry.generation,self.batch.status,wp.from_torch(fluid)],device=self.device)
+                wp.launch(self.k.fixed_ghost_velocity, self.n, [
+                    wp.from_torch(state.velocities), wp.from_torch(state.supports), self.distance,
+                    self.normal, self.batch.values, self.k.real(self.wm), self.batch.status, self.axes],
+                    device=self.device)
+                self.batch.merge_directional_speed_device(self.axes, wp.from_torch(fluid), distance=self.distance)
             return fluid
         if not self.acsph_shifting: raise ValueError('Prepare the ACSPH shifting bundle')
         self._validate_ac_inputs(((state.velocities,(self.n,2)),(state.supports,(self.n,))))
@@ -1604,10 +1606,10 @@ class FluxBridgeWall:
                     wp.from_torch(state.supports),self.edges,self.batch.neighbors.status,self.k.real(self.wm),
                     self.k.real(dx),self.k.real(.25),self.k.real(0),False,self.outputs['ac_momentum']],device=self.device)
             return self.output_views['ac_momentum']
-        controls = (self.q, None, None, None, None, None)
+        controls = (self.q, None, None, None, None, None, None)
         if self.rigid_bodies:
             controls = (self.q, self._rigid_contact, self._rigid_image, self._rigid_centers,
-                        self._rigid_velocity, self._rigid_spin)
+                        self._rigid_velocity, self._rigid_spin, self._rigid_contact_status)
         return self._launch('impulse',[wp.from_torch(state.velocities),self.distance,self.normal,self.feature,
             self.batch.values,self.k.real(self.wm),self.k.real(dx),*controls])
 
@@ -1617,8 +1619,12 @@ def resolveFluxBridgeWall(state, config, scheme, *, acsph_momentum=False, acsph_
     with _stream(state):
         wall = getattr(scheme, '_fluxbridgeWall', None)
         want_contacts=acsph_contacts or (wall is not None and hasattr(wall,'contact_views'))
-        if wall is not None and wall._domain_input is not scheme.fluxbridgeDomain:
-            wall = None
+        if wall is not None:
+            shifting_changed = (not (wall.acsph_pressure or wall.projection)
+                               and wall.delta_shifting != getattr(getattr(scheme, 'shiftProperties', None), 'active', True))
+            if (wall._domain_input is not scheme.fluxbridgeDomain
+                    or wall.config.kernel != config.kernel or shifting_changed):
+                wall = None
         if wall is None or (wall.acsph_pressure and wall.ac_viscosity_key!=_ac_viscosity_key(scheme)) or (wall.acsph_pressure and (wall.unilateral!=(scheme.acParams.cavitationProjection=='wall') or wall.edge_relax!=('off','zero','lambda').index(scheme.acParams.wallPressureEdgeRelax))) or (acsph_momentum and not wall.acsph_momentum) or (acsph_smoothing and not wall.acsph_smoothing) or (getattr(scheme,'_fluxbridgeACStep',False) and not wall.acsph_step) or (getattr(scheme,'_fluxbridgeACStep',False) and scheme.shiftProperties.active and not wall.acsph_shifting):
             wall = FluxBridgeWall(state, config, scheme,acsph_momentum=acsph_momentum,acsph_smoothing=acsph_smoothing)
             scheme._fluxbridgeWall = wall
@@ -1667,41 +1673,3 @@ def detectFluxBridgeSurface(state, config, scheme, surfaceConfig, adjacency, ret
     with _stream(state):
         wp.launch(wall.k.normals,wall.n,[wp.from_torch(gradient),wall.outputs['normals']],device=wall.device)
     return wall.raw_surface_view,fs,wall.output_views['normals'],renorm,lam
-
-
-def calibrateFluxBridgeLattice(ctx, system, interior):
-    """C2 n_h=4 rest-row geometry, analytically calibrated on the device.
-
-    Two setup workers reduce actual particle bounds in local scalars;
-    no calibration profile, iterative integral, or workspace is allocated.
-    Particle masses keep their physical cell values. The shared projection
-    initializer applies the same device lattice normalization to fluid/solid.
-    """
-    state = system.state
-    precision = 'float32' if state.positions.dtype == torch.float32 else 'float64'
-    k = _kernels(precision)
-    lo,hi = torch.empty_like(interior.min),torch.empty_like(interior.max)
-    with _stream(state):
-        wp.launch(k.calibrate_rectangle,2,[wp.from_torch(state.positions),wp.from_torch(state.supports),wp.from_torch(interior.min),wp.from_torch(interior.max),wp.from_torch(lo),wp.from_torch(hi)],device=str(state.positions.device))
-    ctx.schemeConfig.fluxbridgeDomain = (lo,hi)
-    ctx.schemeConfig.fluxbridgeOffset = 0.0
-    ctx.scratch['initialWallCalibration'] = dict(method='device analytic C2 rest-row condition',iterations=24 if precision=='float32' else 53)
-
-def calibrateFluxBridgePeriodicPlates(ctx, system, width):
-    """Apply the existing C2 rest-row calibration to the transverse plate coordinates."""
-    state = system.state
-    geometry = ctx.schemeConfig.fluxbridgeDomain
-    precision = 'float32' if state.positions.dtype == torch.float32 else 'float64'
-    kernels = _kernels(precision)
-    lo = torch.tensor([0., 0.], dtype=state.positions.dtype, device=state.positions.device)
-    hi = torch.tensor([ctx.spec.L, width], dtype=lo.dtype, device=lo.device)
-    calibrated_lo, calibrated_hi = torch.empty_like(lo), torch.empty_like(hi)
-    with _stream(state):
-        edges = wp.empty_like(geometry.elements)
-        wp.launch(kernels.calibrate_rectangle, 2, [wp.from_torch(state.positions),wp.from_torch(state.supports),
-            wp.from_torch(lo),wp.from_torch(hi),wp.from_torch(calibrated_lo),wp.from_torch(calibrated_hi)],device=geometry.device)
-        wp.launch(kernels.calibrated_channel_edges, (4, 2), [geometry.elements,
-            wp.from_torch(calibrated_lo),wp.from_torch(calibrated_hi),edges],device=geometry.device)
-        geometry.update_device(edges)
-    ctx.scratch['initialWallCalibration'] = dict(method='device analytic C2 periodic rest-row condition',
-                                                  iterations=24 if precision=='float32' else 53)

@@ -130,7 +130,6 @@ def _deltaSPH_rhs(
 
     # Analytic boundaries (a boundary provider, no wall particles): the kernel integrals over the solid at the fluid particles, once per right-hand-side
     # evaluation. None without analytic bodies: the particle path above is then untouched.
-    provider = getattr(schemeConfig, 'boundaryProvider', None)
     with record_function("[warpSPH] - [deltaSPH - 07] analytic wall aggregates"):
         wall = evaluateStageWall(currentState, config, schemeConfig, adjacency)
 
@@ -163,8 +162,7 @@ def _deltaSPH_rhs(
         if accVP is not None:
             dvdt_pressure = dvdt_pressure + accVP.sum(0).to(dvdt_pressure.dtype)
 
-    bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider,
-                  wallViscosityParts=wallViscosityParts)  # region 16: only when asked for or a body is dynamic
+    bookWallLoads(wall, currentState, schemeConfig, wallViscosityParts)
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)
@@ -193,8 +191,8 @@ def _deltaSPH_rhs(
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
 
     if wall is not None and wall.rigid_bodies:
-        update.rigidRate = wall.rigid_rates(currentState)
-        update.rigidLoads = wall._rigid_load_tensor.clone()
+        from ...rigidBody.stages import recordCoupledBodyStage
+        recordCoupledBodyStage(update, currentState, wall.rigid_loads, schemeConfig)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)

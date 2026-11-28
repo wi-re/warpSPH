@@ -21,13 +21,16 @@ def input_config(device='cpu'):
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda:0'])
+@pytest.mark.parametrize('kernel', ['Wendland2', 'Wendland4', 'Wendland6', 'CubicSpline'])
 @pytest.mark.parametrize('morris', [False, True], ids=['mirror', 'morris'])
-def test_registered_fixed_disc_impact(device, morris, tmp_path):
+def test_registered_fixed_disc_impact(device, kernel, morris, tmp_path):
     if device == 'cuda:0' and not torch.cuda.is_available():
         pytest.skip('CUDA unavailable')
     config = input_config(device)
+    config['kernel'] = kernel
     if morris:
         config['params'].update(inviscid=False, nu=.001)
+        config['schemeOverrides'] = {'diffusionParams': {'viscousTerm': 'morris1997'}}
     path = tmp_path / 'impact.json'
     path.write_text(json.dumps(config))
     result = caseMain(impactCase, ['--config', str(path)])
@@ -37,7 +40,9 @@ def test_registered_fixed_disc_impact(device, morris, tmp_path):
     wall = scheme._fluxbridgeWall
     state = result.state.state
     wall.batch.check()
+    assert wall.config.kernel.name == kernel
     assert wall.geometry is scheme.fluxbridgeDomain and wall.geometry.is_discs
+    assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
     assert wall.n == scheme.fluxbridgePairCapacity == 193
     assert wall.free_slip and wall.closure == 'mirror' and wall.morris == morris
     assert bool((state.kinds == 0).all())
@@ -54,7 +59,6 @@ def test_registered_fixed_disc_impact(device, morris, tmp_path):
 
 
 @pytest.mark.parametrize('change,message', [
-    ({'kernel': 'Wendland4'}, 'Wendland2'),
     ({'periodic': True}, 'nonperiodic'),
     ({'execution': 'graph'}, 'eager stepping'),
     ({'scheme': 'iisph'}, 'requires deltaSPH'),
@@ -67,6 +71,13 @@ def test_registered_fixed_disc_rejects_unsupported_configuration(change, message
     spec = CaseSpec.fromDict(raw).merged(**change)
     with pytest.raises((ValueError, NotImplementedError), match=message):
         prepareContext(impactCase, spec)
+
+
+def test_fixed_disc_preserves_the_default_physical_viscosity():
+    raw = input_config()
+    raw['params'] = dict(impactCase.params, fixedDiscRadius=.25, inviscid=False, nu=.001)
+    ctx = prepareContext(impactCase, CaseSpec.fromDict(raw))
+    assert ctx.schemeConfig.diffusionParams.viscousTerm == ViscosityTerm.monaghanGingold
 
 
 def test_impact_without_disc_keeps_ordinary_configuration():

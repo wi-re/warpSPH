@@ -104,7 +104,7 @@ def test_live_obstacle_characteristic(device, precision, budget, shape, radius, 
     state = SimpleNamespace(positions=pos, velocities=vel, supports=data([h]*n),
                             densities=data([1.]*n), masses=data([.046875**2]*n))
     scheme = SimpleNamespace(fluxbridgeDomain=geom, fluxbridgePeriodicOrigin=origin,
-        _fluxbridgeMichelObstacle=(geom,shape,.375), fluxbridgePairCapacity=4*n, fluxbridgeCellCapacity=512,
+        fluxbridgePairCapacity=4*n, fluxbridgeCellCapacity=512,
         fluxbridgeWallBC='freeSlip' if free else 'noSlip', wallViscosityClosure='mirror',
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.),
         gravityConfig=SimpleNamespace(active=False,type=GravityType.Directional,direction=(0.,-1.),magnitude=0.),
@@ -130,11 +130,16 @@ def test_live_obstacle_characteristic(device, precision, budget, shape, radius, 
         torch.testing.assert_close(result,expected,rtol=budget,atol=budget)
         assert result[-1]==result[0] and result[-2]==base[-2]
 
-    # The caller can change h on an existing batch. No row may silently
-    # reuse the single-image speed outside the case's authored support limit.
-    state.supports.fill_(.4375)
+    # Publish a larger search bound beyond the old case tag's limit.
+    state.supports = data([.4375]*n)
+    del scheme._fluxbridgeWall
+    wall = resolveFluxBridgeWall(state, config, scheme)
+    state.velocities = vel
+    result.copy_(base)
     wall.characteristic(state,fluid=result)
-    assert torch.isnan(result).all()
+    ref = [reference(shape, np.array(p), .4375, np.array(v), radius, free)
+           for p, v in zip(local, state.velocities.cpu().double().tolist())]
+    torch.testing.assert_close(result, torch.maximum(base, data(ref)), rtol=budget, atol=budget)
 
 
 @pytest.mark.parametrize('box', [True, False])

@@ -19,7 +19,7 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
                          mode, velocity, previousPressure=None, pressureImpulse=None,
                          boundaryAcceleration=None, contactPoints=None,
                          contactAdjacency=None, contactDenominator=None, deficient=None,
-                         pressureBoundaryGeometry=None):
+                         pressureBoundaryGeometry=None, bodyWall=None):
     """Solve one constraint without mutating input geometry or velocity.
 
     Density solves dt² CF(q)=1-s-dt C(v*)-dt² C(a_wall), divergence solves
@@ -42,6 +42,8 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
     if schemeConfig.dfsph.pressureBoundary != 'native':
         raise ValueError('Band DFSPH projection requires its pressure-boundary geometry')
     density = mode == 'density'
+    from ..incompressible.stages import projectionBodies
+    bodies = projectionBodies(bodyWall, state, densityRatio)
     policy = schemeConfig.dfsph.density if density else schemeConfig.dfsph.divergence
     rho0 = schemeConfig.fluid.restDensity
     fluid = state.kinds == 0
@@ -56,11 +58,17 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
             raise ValueError('periodicMeanFree requires a signed DFSPH density solve')
         source = computeIISPHSource(state, config, adjacency, velocity, dt,
             restVolumes, densityRatio, wallGradient, boundaryAcceleration)
+        if bodies is not None:
+            source = source - dt*bodies.density_rate(state.rigidVelocity)
         source = applyDensitySourcePolicy(source, state, config,
             getattr(schemeConfig.iisph, 'densitySourcePolicy', 'absolute'))
     else:
         source = torch.where(fluid, -computeIISPHDensityRate(
             state, config, adjacency, velocity, restVolumes, wallGradient), 0)
+        if bodies is not None:
+            source = source - bodies.density_rate(state.rigidVelocity)
+    if bodies is not None:
+        pressureDiagonal = pressureDiagonal + bodies.diagonal()
     # Divergence is a homogeneous pressure correction. A known physical wall
     # acceleration is applied once by density projection, never a second time.
     known = boundaryAcceleration if density else torch.zeros_like(state.velocities)
@@ -91,11 +99,13 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
     fluidCount = fluid.sum().clamp_min(1)
 
     def iteration(old, _):
-        applied = scale*computeIISPHPressureOperator(state, config, adjacency, old,
+        applied = computeIISPHPressureOperator(state, config, adjacency, old,
             restVolumes, densityRatio, gradientSum, wallGradient,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
             contactDenominator=contactDenominator)
-        residual = source-applied
+        if bodies is not None:
+            applied = applied + bodies.pressure_response(old)
+        residual = source-scale*applied
         new = old + policy.relaxationFactor*residual/denominator
         if policy.clampPressure:
             new = new.clamp_min(0)
@@ -120,4 +130,5 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
         contactPoints=contactPoints, contactAdjacency=contactAdjacency,
         contactDenominator=contactDenominator) + known
     return IISPHResult(result.x*rho0, acceleration, result.iterations,
-                       result.stats[-1], result.termination, source)
+                       result.stats[-1], result.termination, source,
+                       None if bodies is None else bodies.reaction(result.x).clone())

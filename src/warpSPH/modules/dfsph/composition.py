@@ -17,7 +17,8 @@ from warpSPH.modules.iisph import (computeIISPHContactPoints,computeIISPHProject
     computeIISPHBoundaryPressureAcceleration,assembleIISPHUpdate,maskIISPHUpdate)
 from warpSPH.modules.iisph.solver import IISPHResult
 from warpSPH.modules.dfsph import solveDFSPHProjection
-from warpSPH.modules.incompressible.stages import requireProjectedStep
+from warpSPH.modules.incompressible.stages import (requireProjectedStep, projectedBodyViscosity,
+    kickProjectedBodies, finishProjectedBodies)
 from warpSPH.modules.util import countNeighbors
 from warpSPHIntegrators.drivers.mechanics.projection import kick,drift,symplecticProjection
 
@@ -51,14 +52,14 @@ def geometry(system,cfg,sc,*,dt=None):
         contactAdjacency=out[5],contactDenominator=out[6],pressureBoundaryGeometry=pressureBoundaryGeometry)
 
 
-def solve(st,cfg,sc,dt,g,mode,velocity,history):
+def solve(st,cfg,sc,dt,g,mode,velocity,history,*,auxiliary=False):
     deficient=None
     if mode=='divergence' and sc.dfsph.deficiencyGuard and sc.dfsph.divergence.clampPressure:
         deficient=countNeighbors(st,cfg,sc,g.adjacency)<(7 if cfg.domain.dim==2 else 20)
     return solveDFSPHProjection(st,cfg,sc,dt,g.adjacency,*g.args,mode=mode,velocity=velocity,
         pressureImpulse=history,contactPoints=g.contactPoints,contactAdjacency=g.contactAdjacency,
         contactDenominator=g.contactDenominator,deficient=deficient,
-        pressureBoundaryGeometry=g.pressureBoundaryGeometry)
+        pressureBoundaryGeometry=g.pressureBoundaryGeometry, bodyWall=None if auxiliary else g.integrals)
 
 
 def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
@@ -77,6 +78,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
         result=solve(st,cfg,sc,dt,g,'divergence',before,st.divergencePressureImpulse)
         after=kick(before,dt,result.acceleration,mask=mask)
         st.velocities=after
+        kickProjectedBodies(st, dt, sc, result.rigidPressureLoad)
         return result
 
     if order=='df_np_cd':divergence=project_div()
@@ -86,6 +88,9 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
         boundaryVelocitiesPrepared=False)
     if fluidOnlyViscosity:kwargs.update(operationMode=OperationDirection.FluidToFluid,wall=False)
     nonpressure=gravity+computeBodyForce(st,sc)+computeVelocityDiffusion(st,cfg,sc,g.adjacency,**kwargs)
+    viscosity = (torch.zeros_like(st.rigidVelocity)
+                 if fluidOnlyViscosity and st.rigidVelocity is not None else projectedBodyViscosity(st, sc))
+    kickProjectedBodies(st, dt, sc, viscosity, gravity=True)
     nonpressure=nonpressure+computeForcing(system,dt,system.t,cfg,sc)/st.masses[:,None]
     known=computeIISPHBoundaryPressureAcceleration(st,cfg,g.adjacency,g.args[0],g.args[2],g.integrals,
         g.contactPoints,gravity,contactGravity=sc.iisph.contactGravity,massFactor=float(getattr(sc,'analyticWallMass',1.)))
@@ -103,11 +108,13 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
         events.append('density_velocity')
         predictor=st.velocities+dt*physical if order=='df_np_cd' else st.velocities
         density=solve(st,cfg,sc,dt,g,'density',predictor,st.densityPressureImpulse)
+        kickProjectedBodies(st, dt, sc, density.rigidPressureLoad)
         bookProjectedPlateLoad(st, sc, divergence.pressure, density.pressure)
         total=physical+density.acceleration if order=='df_np_cd' else density.acceleration
         update=assembleIISPHUpdate(st,total,torch.zeros_like(total))
         enforceUpdates(update,system,dt,system.t,cfg,sc);maskIISPHUpdate(update,st.kinds)
         symplecticProjection(st,dt,update.dvdt,mask=mask)
+        finishProjectedBodies(update, st, dt, viscosity, divergence, density)
         events.append('drift')
     else:
         bookProjectedPlateLoad(st, sc, divergence.pressure)
@@ -115,6 +122,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
         enforceUpdates(update,system,dt,system.t,cfg,sc);maskIISPHUpdate(update,st.kinds)
         st.velocities=kick(st.velocities,dt,update.dvdt,mask=mask)
         st.positions=drift(st.positions,dt,st.velocities,mask=mask)
+        finishProjectedBodies(update, st, dt, viscosity, divergence)
         events.append('drift')
         st.positions = wrapPositions(st.positions, cfg.domain)
         if order=='np_df_shift':
@@ -122,7 +130,8 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
             gshift=geometry(system,cfg,sc)
             # Already drifted: source is 1-rho(x_advected)/rho0, with no second
             # velocity prediction and no physical wall gravity in the shift.
-            density=solve(st,cfg,sc,dt,gshift,'density',torch.zeros_like(st.velocities),st.densityPressureImpulse)
+            density=solve(st,cfg,sc,dt,gshift,'density',torch.zeros_like(st.velocities),
+                          st.densityPressureImpulse,auxiliary=True)
             shift=torch.where(mask,dt*dt*density.acceleration,0)
             gradient=warpOperation(st,OperationProperties(operation=WarpOperation.Gradient,kernel=cfg.kernel,
                 supportMode=SupportScheme.Gather,operationMode=OperationDirection.FluidToFluid,

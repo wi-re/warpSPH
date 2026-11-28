@@ -111,8 +111,8 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'staticBlob': 'Static square blob in free space (2D, periodic): nothing should happen.',
  'stokesArray': 'Stokes flow through a periodic array of cylinders / squares driven by a body '
                 'force (drag coefficient against Sangani-Acrivos), analytic bodies.',
- 'taylorCouette': 'Taylor-Couette flow between a rotating inner and a fixed outer cylinder '
-                  '(analytic curved walls; profile and torque against the exact solution).',
+ 'taylorCouette': 'Taylor-Couette flow between a rotating inner and a fixed outer cylinder. '
+                  'Requires moving-disc wall integration in FluxBridge.',
  'tgv': 'Taylor-Green vortex (2D), divergence-free incompressible SPH.',
  'tgv-wc': 'Taylor-Green vortex (2D), weakly compressible deltaSPH.',
  'triplePoint': 'Triple-point shock interaction (2D), compressible SPH.',

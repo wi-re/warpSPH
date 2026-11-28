@@ -1,4 +1,6 @@
 """Live canonical wall values at a solver stage; no provider fallback."""
+import warp as wp
+
 from .wallTerms import resolveWall
 
 def evaluateStageWall(currentState, config, schemeConfig, adjacency):
@@ -9,7 +11,7 @@ def wallPressureViscousAcceleration(wall, schemeConfig, dvdt_diss, currentState)
         raise NotImplementedError('Viscous wall-pressure continuation is not connected to FluxBridge')
     return None
 
-def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, provider, *, wallViscosityParts=None):
+def bookWallLoads(wall, currentState, schemeConfig, wallViscosityParts):
     from ...boundary.provider import rejectLegacyProvider
     rejectLegacyProvider(schemeConfig)
     if wall is None:
@@ -23,13 +25,10 @@ def bookWallLoads(wall, accVP, currentState, config, schemeConfig, adjacency, pr
         from ._plate_load import PlateLoad
 
         if wallViscosityParts is None:
-            # A frozen fluid-viscosity RHS still measures instantaneous wall
-            # reaction at this sub-stage, with its current velocity and geometry.
-            wall.viscosity(currentState, schemeConfig.diffusionParams.approachOnly)
+            raise RuntimeError('Fixed wall reaction requires the applied wall viscosity')
         result = '_fluxbridgeObstacleLoad' if obstacle else '_fluxbridgePlateLoad'
-        pressure_consistent = obstacle and getattr(schemeConfig, 'pressureConsistent', False)
         load = getattr(schemeConfig, result, None)
-        if load is None or load.source is not wall or (load.mean_pressure is not None) != pressure_consistent:
-            load = PlateLoad(wall, dimensions=2 if obstacle else 1, pressure_consistent=pressure_consistent)
+        if load is None or load.source is not wall:
+            load = PlateLoad(wall, dimensions=2 if obstacle else 1)
             setattr(schemeConfig, result, load)
-        load.update(currentState)
+        load.update(currentState, wall.outputs['pressure'], wp.from_torch(wallViscosityParts[0], requires_grad=False))

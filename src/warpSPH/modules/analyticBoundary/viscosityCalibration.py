@@ -1,9 +1,34 @@
-"""Wendland-C2 Morris calibration and periodic pair distances (no pressure solver)."""
+"""Morris reference viscosity and periodic pair distances."""
 import math
 from typing import Any
-import numpy as np
 import torch
+from warpSPHCore import KernelFunctions
+
 MORRIS_ETA2 = 0.0025
+
+_MORRIS_SQUARE_LATTICE_NH4 = {
+    KernelFunctions.Wendland2: 0.9849225775986867,
+    KernelFunctions.Wendland4: 0.9807719012767777,
+    KernelFunctions.Wendland6: 0.9780925686540919,
+    KernelFunctions.CubicSpline: 0.9866730744766049,
+}
+
+
+def morrisLatticeFactor(kernel, n_h):
+    """Long-wave viscosity factor of the Morris operator on a square lattice.
+
+    These static kernel constants are the exact finite sum of
+    -V W'(r) r y² / (r² + eta² h²) over lattice sites 0 < r < h,
+    with h/dx=4 and V=dx². They convert a nominal physical viscosity
+    to the scalar input of the fluid and wall operators.
+    """
+    if n_h != 4:
+        raise NotImplementedError('The periodic Morris lattice calibration requires n_h=4')
+    factor = _MORRIS_SQUARE_LATTICE_NH4.get(kernel)
+    if factor is None:
+        raise NotImplementedError(f'{kernel.name} periodic Morris viscosity calibration is unavailable')
+    return factor
+
 
 def _dwendland2(r, h):
     """dW/dr of Wendland C2 in 2D, support h (<= 0)."""
@@ -14,6 +39,8 @@ def _dwendland2(r, h):
 def morrisCalibration(h: float, dx: float, V: float, eta2: float = MORRIS_ETA2) -> float:
     """`nu_eff / nu` of the Morris operator `a_i = sum_j V_j nu (rho_i + rho_j) / rho_i K_ij (v_i - v_j)`, `K = (x_ij . grad W) / (r^2 + eta2 h^2)`, on a square lattice of spacing `dx` with particle volume `V`
     at rest density 1: for a shear field the long-wave rate is `-sum_j V K_ij y_j^2` (the continuum value with eta -> 0 is 1)."""
+    import numpy as np
+
     m = int(math.ceil(h / dx)) + 1
     i, j = np.meshgrid(np.arange(-m, m + 1), np.arange(-m, m + 1), indexing='ij')
     r = np.hypot(i * dx, j * dx).ravel()

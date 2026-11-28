@@ -28,9 +28,7 @@ from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRES
 
 __all__ = ['periodicChannelCase']
 
-C2_MORRIS_LATTICE_NH4 = 0.9849225775986866
-
-XI = {'Wendland2': 2.8213846683502197, 'Wendland4': 3.56734561920166}      # warpSPHCore sphKernel_xi(kernel, 2D)
+from warpSPHCore.kernels import sphKernel_xi
 
 
 def configureScheme(ctx: RunContext) -> None:
@@ -74,12 +72,12 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False, *, fixed_chan
         from ...enumTypes import ViscosityTerm
         h = float(ctx.spec.n_h) * dx
         if fixed_channel:
-            # Exact C2 n_h=4 dimensionless square-lattice Morris factor.
-            cal = C2_MORRIS_LATTICE_NH4
+            from ...modules.analyticBoundary.viscosityCalibration import morrisLatticeFactor
+            cal = morrisLatticeFactor(ctx.config.kernel, ctx.spec.n_h)
         else:
             from ...modules.analyticBoundary.viscosityCalibration import morrisCalibration
             cal = morrisCalibration(h, dx, dx * dx)
-        nu = ctx.param('nuPhysical') if inc else ctx.param('alpha') * ctx.param('soundSpeed') * h / (8.0 * XI[ctx.spec.kernel])
+        nu = ctx.param('nuPhysical') if inc else ctx.param('alpha') * ctx.param('soundSpeed') * h / (8.0 * float(sphKernel_xi(ctx.config.kernel.value, 2)))
         sc.diffusionParams.inviscid = False
         sc.diffusionParams.viscousTerm = ViscosityTerm.morris1997
         sc.diffusionParams.viscidNu = nu / cal
@@ -90,7 +88,6 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False, *, fixed_chan
         sc.freeSurface = False
     sc.analyticPeriodicWalls = not shear
     sc.wallPressureViscous = bool(ctx.param('wallPressureViscous', False))
-    sc.pressureConsistent = bool(ctx.param('pressureConsistent', False))          # delta+: the force of a uniform pressure removed (the cut lattice on a curved wall)
     sc.bodyForce = (ctx.param('fShear') if shear else ctx.param('f'), 0.0)
     sc.bodyForceAtWall = ctx.param('bodyForceAtWall')
     if not shear:
@@ -105,15 +102,13 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False, *, fixed_chan
 
 
 def _configureFluxBridgeChannel(ctx):
-    from warpSPHCore import KernelFunctions
     from warpSPHBoundaries.fluxbridge import Geometry
     import warp as wp
 
     sc = ctx.schemeConfig
     projection = isIncompressibleScheme(ctx.scheme)
-    if (ctx.spec.dim != 2 or (ctx.spec.scheme != 'deltaSPH' and not projection)
-            or ctx.config.kernel != KernelFunctions.Wendland2):
-        raise NotImplementedError('Fixed periodic plates support 2D C2 delta-SPH, IISPH and DFSPH')
+    if ctx.spec.dim != 2 or (ctx.spec.scheme != 'deltaSPH' and not projection):
+        raise NotImplementedError('Fixed periodic plates support 2D delta-SPH, IISPH and DFSPH')
     if projection:
         from ...caseUtils.projection import validateProjectionOptions
         validateProjectionOptions(ctx)
@@ -130,8 +125,6 @@ def _configureFluxBridgeChannel(ctx):
         raise NotImplementedError('The fixed periodic polygon channel supports deltaSPH and Michel 2022 shifting')
     if ctx.param('wallBC') not in ('freeSlip', 'noSlip'):
         raise ValueError('The fixed channel requires freeSlip or noSlip plates')
-    if (projection or ctx.param('fluidViscosity') == 'morris') and ctx.spec.n_h != 4:
-        raise NotImplementedError('The fixed periodic Morris channel requires n_h=4 for its lattice calibration')
     if not 0 < ctx.spec.n_h < ctx.spec.nx / 2:
         raise ValueError('The fixed periodic channel requires support shorter than half the period')
     L, width = ctx.spec.L, ctx.scratch['W']
@@ -147,16 +140,11 @@ def _configureFluxBridgeChannel(ctx):
     with stream:
         sc.fluxbridgeDomain = Geometry.polygon(wp.from_torch(edges), solid='outside', periodic_seams=wp.from_torch(seams))
     sc.fluxbridgePeriodicOrigin = torch.tensor([half, 0], dtype=ctx.dtype, device=ctx.device)
-    sc._fluxbridgeMichelPlates = (sc.fluxbridgeDomain, width / 2)
     sc.fluxbridgePairCapacity = 4 * ctx.spec.nx * int(round(width / ctx.config.dx))
     sc.fluxbridgeCellCapacity = 16 * (ctx.spec.nx + 4)
     sc.fluxbridgeWallBC = ctx.param('wallBC')
     sc.analyticWallLoads = False
     sc.fluxbridgeProjection = projection
-    if ctx.scheme == IncompressibleSPHScheme.iisph:
-        # The C2 pressure operator here is shared with DFSPH. Use its
-        # relaxation default for the same lattice and self-pressure wall.
-        sc.iisph.relaxationFactor = sc.dfsph.density.relaxationFactor
     sc._measureFluxBridgePlateLoad = ctx.param('measurePlateLoad')
     ctx.config._hasBoundaryParticles = False
 
@@ -178,19 +166,15 @@ def initialConditions(ctx: RunContext, system) -> None:
     if isIncompressibleScheme(ctx.scheme):
         ctx.scratch['nuNominal'] = ctx.param('nuPhysical')
         if ctx.param('shearWave'):
-            raise NotImplementedError('The incompressible periodic shear-wave lattice calibration is unavailable')
-        if ctx.param('calibratedLattice'):
-            from ...modules.analyticBoundary.fluxbridgeDevice import calibrateFluxBridgePeriodicPlates
-            calibrateFluxBridgePeriodicPlates(ctx, system, ctx.scratch['W'])
+            raise NotImplementedError('The projected periodic shear-wave initialization is unavailable')
+        from ...caseUtils.projectionWall import calibrateProjectionWall
+        lower = torch.zeros(2, dtype=ctx.dtype, device=ctx.device)
+        upper = torch.tensor((ctx.spec.L, ctx.scratch['W']), dtype=ctx.dtype, device=ctx.device)
+        calibrateProjectionWall(ctx, st, lower, upper, tile=ctx.schemeConfig.fluxbridgeDomain)
         if ctx.config.dt is None:
             ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 2e-3
-        if ctx.scheme != IncompressibleSPHScheme.dfsphShift:
-            # Let the initial sampling recover from its mixed discrete/analytic
-            # density error before a velocity projection advances physical time.
-            from ...caseUtils.incompressible import relaxLattice
-            relaxLattice(ctx, system, steps=32, dt=ctx.config.dt, jitter=0.)
         return
-    ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * ctx.config.dx / (8.0 * XI[ctx.spec.kernel])
+    ctx.scratch['nuNominal'] = ctx.param('alpha') * ctx.param('soundSpeed') * float(ctx.spec.n_h) * ctx.config.dx / (8.0 * float(sphKernel_xi(ctx.config.kernel.value, 2)))
     setupTimestep(ctx, system)
 
 
@@ -276,7 +260,6 @@ periodicChannelCase = registerCase(Case(
         nuReference=None,
         # Native pressure projection uses physical Morris viscosity and the calibrated lattice.
         nuPhysical=0.0185,
-        calibratedLattice=True,
         shifting=True,
         shiftScheme='michel2022',
         shiftProjection='michel2022',

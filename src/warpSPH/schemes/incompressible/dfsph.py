@@ -20,7 +20,8 @@ from ...modules.deltaSPH import computeVelocityDiffusion
 from ...modules.iisph import (computeIISPHContactPoints, computeIISPHProjectionGeometry,
     computeIISPHBoundaryPressureAcceleration, assembleIISPHUpdate, maskIISPHUpdate)
 from ...modules.dfsph import solveDFSPHProjection
-from ...modules.incompressible.stages import requireProjectedStep
+from ...modules.incompressible.stages import (requireProjectedStep, projectedBodyViscosity,
+                                             kickProjectedBodies, finishProjectedBodies)
 from ...modules.util import countNeighbors
 
 __all__ = ['dfsph_step']
@@ -78,8 +79,9 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
             pressureImpulse=state.divergencePressureImpulse,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
             contactDenominator=contactDenominator, deficient=deficient,
-            pressureBoundaryGeometry=pressureBoundaryGeometry)
+            pressureBoundaryGeometry=pressureBoundaryGeometry, bodyWall=integrals)
         state.velocities = kick(state.velocities, dt, divergence.acceleration)
+        kickProjectedBodies(state, dt, schemeConfig, divergence.rigidPressureLoad)
 
     with record_function('[warpSPH] - [DFSPH - 06] gravity and body force'):
         gravity = computeGravity(state, config, schemeConfig, adjacency)
@@ -89,6 +91,8 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
         acceleration = acceleration + computeVelocityDiffusion(state, config, schemeConfig, adjacency,
             boundaryRepresentation=schemeConfig.iisph.boundaryRepresentation, wallSupport=system.boundarySupport,
             boundaryVelocitiesPrepared=False)
+        viscosity = projectedBodyViscosity(state, schemeConfig)
+        kickProjectedBodies(state, dt, schemeConfig, viscosity, gravity=True)
 
     with record_function('[warpSPH] - [DFSPH - 08] forcing'):
         acceleration = acceleration + computeForcing(system, dt, system.t, config, schemeConfig)/state.masses[:, None]
@@ -104,7 +108,9 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
             mode='density', velocity=predictor, previousPressure=state.pressures,
             pressureImpulse=state.densityPressureImpulse, boundaryAcceleration=knownWall,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
-            contactDenominator=contactDenominator, pressureBoundaryGeometry=pressureBoundaryGeometry)
+            contactDenominator=contactDenominator, pressureBoundaryGeometry=pressureBoundaryGeometry,
+            bodyWall=integrals)
+        kickProjectedBodies(state, dt, schemeConfig, density.rigidPressureLoad)
 
     bookProjectedPlateLoad(state, schemeConfig, divergence.pressure, density.pressure)
 
@@ -116,6 +122,7 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
 
     with record_function('[warpSPH] - [DFSPH - 11] kick and drift'):
         symplecticProjection(state, dt, update.dvdt, mask=(state.kinds == 0)[:, None])
+        finishProjectedBodies(update, state, dt, viscosity, divergence, density)
         state.pressures = density.pressure
         state.divergencePressures = divergence.pressure
         state.densityPressureImpulse = density.pressure*(dt*dt)

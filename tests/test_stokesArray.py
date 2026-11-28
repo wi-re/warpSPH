@@ -97,7 +97,6 @@ def test_periodic_body_and_drag_use_the_registered_wall(device, shape, law):
     ({'wallRepresentation': 'analytic'}, 'requires wallRepresentation=fluxbridge'),
     ({'wallPressureViscous': True}, 'viscous-pressure'),
     ({'wallViscosityClosure': 'noslipMoment'}, 'delta mirror viscosity'),
-    ({'shifting': True, 'shiftScheme': 'michel2022', 'R': .4}, 'at most one obstacle image'),
 ])
 def test_stokes_array_rejects_other_wall_models(changes, pattern):
     with pytest.raises((NotImplementedError, ValueError), match=pattern):
@@ -106,7 +105,7 @@ def test_stokes_array_rejects_other_wall_models(changes, pattern):
 
 @pytest.mark.parametrize('scheme', ['dfsph', 'iisph'])
 def test_stokes_array_does_not_select_an_unconnected_projection_wall(scheme):
-    with pytest.raises(NotImplementedError, match='require 2D C2 deltaSPH'):
+    with pytest.raises(NotImplementedError, match='require 2D deltaSPH'):
         prepareContext(stokesArrayCase, spec().merged(scheme=scheme))
 
 
@@ -116,53 +115,63 @@ def test_compact_wall_load_reports_explicit_graph_request(mode):
         prepareContext(stokesArrayCase, spec().merged(**mode))
 
 
+def test_michel_support_can_reach_two_images():
+    result = run(stokesArrayCase, spec(R=.4, shiftScheme='michel2022', nSteps=4))
+    assert result.nSteps == 4 and not result.diverged
+    wall = result.ctx.schemeConfig._fluxbridgeWall
+    wall.batch.check()
+    assert int((wp.to_torch(wall.batch.offsets)[1:]-wp.to_torch(wall.batch.offsets)[:-1]).max()) > 1
+
+
 @pytest.mark.parametrize('device', ['cpu', 'cuda:0'])
 @pytest.mark.parametrize('shape', ['disk', 'square'])
-def test_pressure_consistency_cancels_uniform_pressure_and_keeps_the_load_gauge(device, shape):
-    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import _stream
+@pytest.mark.parametrize('freeze', [False, True])
+def test_fixed_load_reacts_to_applied_wall_acceleration(device, shape, freeze):
+    from warpSPH.enumTypes import DensityDiffusionScheme
+    from warpSPH.modules.analyticBoundary.stages import bookWallLoads
+    from warpSPH.modules.deltaSPH.stages import diffusionRates
+    from warpSPH.modules.deltaSPH.velocityDissipation import computeVelocityDiffusion
     from warpSPH.modules.pressure import computePressureForceSurfaceAware
 
     if device.startswith('cuda') and not torch.cuda.is_available():
         pytest.skip('CUDA unavailable')
-    result = run(stokesArrayCase, spec(device=device, shape=shape, pressureConsistent=True, f=0.))
+    result = run(stokesArrayCase, spec(device=device, shape=shape, f=.25, nSteps=2))
     ctx = result.ctx
     scheme, state = ctx.schemeConfig, result.state.state
     wall = scheme._fluxbridgeWall
     adjacency = result.state.adjacency
+    scheme.freezeDiffusionAcrossStages = freeze
+    scheme.diffusionParams.densityDiffusionTerm = DensityDiffusionScheme.densityOnly
     budget = 1e-5 if state.positions.dtype == torch.float32 else 1e-10
-    with _stream(state):
-        state.surfaceIndicators.zero_()
-        wall.update(state)
-        typical = 7. / .125
-        for pressure in (7., -7.):
-            state.pressures = torch.full_like(state.pressures, pressure)
-            acceleration = computePressureForceSurfaceAware(state, ctx.config, scheme, adjacency, wall=wall)
-            assert float(acceleration.abs().max()) <= typical * budget
-        # The original correction does not suppress physical free surfaces.
-        near = int(wall.contact_views['distance'].argmin()) if hasattr(wall, 'contact_views') else int(np.argmin(wall.distance.numpy()))
-        state.pressures.fill_(7.)
-        state.surfaceIndicators[near] = 1
-        acceleration = computePressureForceSurfaceAware(state, ctx.config, scheme, adjacency, wall=wall)
-        assert float(acceleration[near].norm()) > typical * .01
+    wall.update(state)
+    state.velocities = torch.stack((state.positions[:,1], -.25*state.positions[:,0]), dim=1)
+    state.surfaceIndicators.zero_()
+    state.surfaceIndicators[::3] = 1
+    state.pressures = state.positions[:,0] - .3*state.positions[:,1]
+    force_from = lambda acc: -(state.masses[:,None]*acc).sum(dim=0)
 
-        coordinates = state.positions
-        base = coordinates[:,0] * .75 + coordinates[:,1] * .5
-        load = scheme._fluxbridgeObstacleLoad
-        prior = None
-        # Use an explicit body-force continuation to check the load's raw A
-        # even where the active RHS clamps its hydrostatic pressure.
-        wall.wall_body_force = (.25, -.125)
-        moments = wp.to_torch(wall.batch.values)
-        gradient = wall.wm * moments[:,1:3]
-        hydrostatic = wall.wm * scheme.fluid.restDensity * (.25*moments[:,3:5] - .125*moments[:,5:7])
-        for offset in (0., 5.):
-            state.pressures = base + offset
-            load.update(state)
-            mean = state.pressures.mean()
-            expected_pressure = -(2. * (state.pressures-mean)[:,None]*gradient + hydrostatic)/state.densities[:,None]
-            torch.testing.assert_close(wall.output_views['pressure'], expected_pressure, rtol=budget, atol=budget)
-            expected_load = -(state.masses[:,None]*expected_pressure).sum(dim=0)
-            torch.testing.assert_close(load.values[:,0], expected_load, rtol=budget, atol=budget)
-            if prior is not None:
-                torch.testing.assert_close(load.values[:,0], prior, rtol=budget, atol=budget)
-            prior = load.values[:,0].clone()
+    fluid_only = None
+    saved_viscosity = None
+    for stage in (0, 1):
+        total_pressure = computePressureForceSurfaceAware(state, ctx.config, scheme, adjacency, wall=wall)
+        fluid_pressure = computePressureForceSurfaceAware(state, ctx.config, scheme, adjacency, wall=False)
+        if not freeze or stage == 0:
+            fluid_only = computeVelocityDiffusion(state, ctx.config, scheme, adjacency, wall=False,
+                                                   boundaryRepresentation='analytic')
+        _, total_diffusion, wall_viscosity = diffusionRates(
+            state, ctx.config, scheme, adjacency, None, wall, stage, returnWallParts=True)
+        bookWallLoads(wall, state, scheme, wall_viscosity)
+        expected_pressure = force_from(total_pressure-fluid_pressure)
+        expected_viscosity = force_from(total_diffusion-fluid_only)
+        load = scheme._fluxbridgeObstacleLoad.values
+        torch.testing.assert_close(load[:,0], expected_pressure, atol=budget, rtol=budget)
+        torch.testing.assert_close(load[:,1], expected_viscosity, atol=budget, rtol=budget)
+        assert float(expected_pressure.norm()) > budget
+        assert float(expected_viscosity.norm()) > budget
+        if stage == 0:
+            saved_viscosity = load[:,1].clone()
+            state.velocities = 2*state.velocities
+            state.pressures = .5-state.pressures
+        else:
+            torch.testing.assert_close(load[:,1], saved_viscosity if freeze else 2*saved_viscosity,
+                                       atol=budget, rtol=budget)

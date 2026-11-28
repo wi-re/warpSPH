@@ -87,5 +87,5 @@ def test_legacy_region_rejected_before_particle_initialization():
 def test_unconnected_kernel_rejected_before_consumer_preparation():
     from warpSPH.modules.analyticBoundary.fluxbridgeDevice import FluxBridgeWall
     from warpSPHCore import KernelFunctions
-    with pytest.raises(NotImplementedError, match='C2 only'):
-        FluxBridgeWall(None, S(kernel=KernelFunctions.Wendland4), None)
+    with pytest.raises(NotImplementedError, match='No FluxBridge 2D wall integrals for QuinticSpline'):
+        FluxBridgeWall(None, S(kernel=KernelFunctions.QuinticSpline), None)

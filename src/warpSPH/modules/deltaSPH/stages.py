@@ -20,28 +20,19 @@ class DeltaStages:
 
 
 def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, wall, stageIndex, *, owner=None, returnWallParts=False):
-    """Optionally return fresh mirror contributions for this RHS's load booking.
-
-    Frozen diffusion never exports contributions: loads retain their fresh-stage
-    evaluation even when the fluid diffusion uses a previous stage's rates.
-    """
+    """Optionally return the wall contribution in the applied diffusion rate."""
     freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
     wallParts = None
-    provider = getattr(schemeConfig, 'boundaryProvider', None)
-    shareParts = returnWallParts and wall is not None and wall is not False
-    if shareParts and not (getattr(schemeConfig, '_measureFluxBridgePlateLoad', False) or
-        getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False)):
-        shareParts = (provider is not None and not freezeDiffusion
-                      and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'mirror'
-                      and (getattr(schemeConfig, 'analyticWallLoads', False)
-                           or any(rb.dynamic for rb in provider.rigidBodies)))
+    shareParts = returnWallParts and wall is not None and (
+        getattr(schemeConfig, '_measureFluxBridgePlateLoad', False)
+        or getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False))
     isFirstStage = stageIndex is None or stageIndex == 0
     cached = (owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)) if freezeDiffusion else None
     diffusionTerm = schemeConfig.diffusionParams.densityDiffusionTerm
 
     if freezeDiffusion and not isFirstStage and cached is not None:
         with record_function("[warpSPH] - [deltaSPH - 09-12] reuse frozen diffusion"):
-            drhodt_diss, dvdt_diss = cached
+            drhodt_diss, dvdt_diss, wallParts = cached
     else:
         with record_function("[warpSPH] - [deltaSPH - 09] gradRho"):
             if diffusionTerm == DensityDiffusionScheme.denormalized or diffusionTerm == DensityDiffusionScheme.denormalizedOnly:
@@ -60,12 +51,14 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
                                                  wall=wall, **({'returnWallParts': True} if shareParts else {}))
             if shareParts:
                 dvdt_diss, wallParts = dvdt_diss
-            # The wall's share is inside the (possibly frozen) tuple.
         if freezeDiffusion:
+            # wallParts borrows the wall acceleration buffer. The frozen RHS
+            # does not overwrite it until the next step's first stage.
+            cached = drhodt_diss, dvdt_diss, wallParts
             if owner is not None:
-                owner.diffusion = (drhodt_diss, dvdt_diss)
+                owner.diffusion = cached
             else:
-                schemeConfig._frozenDiffusionCache = (drhodt_diss, dvdt_diss)
+                schemeConfig._frozenDiffusionCache = cached
 
     if returnWallParts:
         return drhodt_diss, dvdt_diss, wallParts

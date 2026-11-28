@@ -185,7 +185,7 @@ def make_plan(schemes=SCHEMES):
                                       hydrostaticInit=True, referenceVelocity=math.sqrt(9.81 * 0.5),
                                       machTarget=0.05, pressureProbeHeights=[], obstacleActive=True,
                                       obstacleType='equilateralBottom', offsetX=0.0, aoa=0.0,
-                                      maxExtent=0.30 * (0.24 / 0.248), obstacleRepresentation=rep)
+                                      maxExtent=0.30 * (0.24 / 0.248))
                     elif test == 'hydrostatic':
                         params.update(W=1.0, fillRatio=0.5, fluidWidth=1.0,
                                       hydrostaticInit=True, referenceVelocity=math.sqrt(9.81 * 0.5),

@@ -26,8 +26,8 @@ def test_dfsph_shift_projects_compression_at_fixed_periodic_plates(device, monke
     records = []
     original = composition.solve
 
-    def measure_solve(state, cfg, sc, dt, geometry, mode, velocity, history):
-        result = original(state, cfg, sc, dt, geometry, mode, velocity, history)
+    def measure_solve(state, cfg, sc, dt, geometry, mode, velocity, history, **kwargs):
+        result = original(state, cfg, sc, dt, geometry, mode, velocity, history, **kwargs)
         if mode == 'divergence':
             volumes, _, wall_gradient = geometry.args[:3]
             def rate(v):
@@ -69,14 +69,23 @@ def test_dfsph_shift_projects_compression_at_fixed_periodic_plates(device, monke
     assert bool(torch.isfinite(state.divergencePressures).all())
     assert bool((state.positions[:, 1] > 0).all() and (state.positions[:, 1] < .5).all())
 
-    assert completed.ctx.scratch['initialWallCalibration']['method'] == 'device analytic C2 periodic rest-row condition'
-    assert completed.ctx.scratch['initialMassCalibration']['method'] == 'device C2 n_h=4 lattice sum'
+    assert completed.ctx.scratch['initialMassCalibration']['method'] == 'device lattice sum'
     wall = completed.ctx.schemeConfig._fluxbridgeWall
     wall.batch.check()
     assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
     edges = wall.geometry.elements.numpy()
     np.testing.assert_array_equal(edges[:, :, 0], [[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]])
-    assert edges[0,0,1] < 0. and edges[2,0,1] > .5
+    calibration = completed.ctx.scratch['initialWallCalibration']
+    lo, hi = calibration['authoredBounds']
+    torch.testing.assert_close(lo, lo.new_tensor([0., 0.]), atol=0, rtol=0)
+    torch.testing.assert_close(hi, hi.new_tensor([1., .5]), atol=0, rtol=0)
+    # Independent radial-cap integral matched to the C2 square lattice at h/dx=4.
+    dx = completed.ctx.config.dx
+    clearance = 0.12995996675532467 * (4. * dx)
+    lower, upper = .5*dx - clearance, .5 - .5*dx + clearance
+    np.testing.assert_allclose(edges[:, :, 1], [[lower, lower], [lower, upper],
+                                             [upper, upper], [upper, lower]],
+                               atol=budget*dx, rtol=0)
     assert 'plateLoad' not in completed.trajectory[-1]
 
     # Translate only one subset by one period to exercise neighbours
@@ -104,7 +113,8 @@ def test_periodic_projection_starts_from_relaxed_density(device, scheme):
     dtype = get_torch_precision()
     precision = 'float32' if dtype == torch.float32 else 'float64'
     case = periodicChannelCase
-    spec = CaseSpec(scheme=scheme, params={
+    overrides = {'iisph': {'relaxationFactor': .3}} if scheme == 'iisph' else {}
+    spec = CaseSpec(scheme=scheme, schemeOverrides=overrides, params={
         **case.params, 'fluidViscosity': 'morris', 'wallViscosityClosure': 'noslipMoment',
         'shifting': False, 'measurePlateLoad': False,
     }).merged(**case.defaults).merged(
@@ -163,7 +173,8 @@ def test_projected_periodic_plate_load_closes_momentum(device, scheme, monkeypat
         return row
 
     case = replace(periodicChannelCase, diagnostics=diagnostics)
-    spec = CaseSpec(scheme=scheme, params={
+    overrides = {'iisph': {'relaxationFactor': .3}} if scheme == 'iisph' else {}
+    spec = CaseSpec(scheme=scheme, schemeOverrides=overrides, params={
         **case.params, 'wallViscosityClosure': 'noslipMoment', 'shifting': False,
     }).merged(**case.defaults).merged(
         scheme=scheme, device=device, precision=precision, nx=32, nSteps=30, dt=dt,
@@ -234,3 +245,49 @@ def test_projected_plate_reduction_uses_only_physical_pressure_stages(device):
             load.update_projected(state, primary, second, rho0)
         torch.testing.assert_close(load.values, torch.stack((pressure_force, viscous_force,
             pressure_force + viscous_force), dim=1), rtol=budget, atol=budget)
+
+
+@pytest.mark.parametrize('kernel_name', ['w2', 'w4', 'w6', 'cubic'])
+@pytest.mark.parametrize('device', ['cpu', 'cuda:0'])
+def test_projection_mass_normalization_uses_selected_kernel(device, kernel_name):
+    if device.startswith('cuda') and not torch.cuda.is_available():
+        pytest.skip('CUDA unavailable')
+    import math
+    import warp as wp
+    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import _kernels
+    from warpSPHBoundaries.edge.kernels import KERNELS, peval
+
+    dtype = get_torch_precision()
+    precision = str(dtype).removeprefix('torch.')
+    budget = 1e-5 if dtype == torch.float32 else 1e-10
+    dx, support = .03125, .125
+    def view(value):
+        return wp.from_torch(torch.tensor(value, dtype=dtype, device=device))
+    k = _kernels(precision, True, kernel_name=kernel_name, lattice_support=support/dx)
+
+    # Independent square-lattice sum in unit support.
+    def weight(x, y):
+        radius = math.hypot(x*dx, y*dx)/support
+        for lo, hi, coefficients in KERNELS[kernel_name].pieces:
+            if lo <= radius < hi:
+                return float(peval(coefficients, radius))*dx**2/(math.pi*support**2)
+        return 0.
+    factor = 1. / sum(weight(x, y) for x in range(-3, 4) for y in range(-3, 4))
+    with wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(device))) if device.startswith('cuda') else wp.ScopedDevice('cpu'):
+        mass = view([1.,1.])
+        wp.launch(k.normalize_mass, 2, [mass], device=device)
+        torch.testing.assert_close(wp.to_torch(mass), torch.full((2,), factor, dtype=dtype, device=device),
+                                   atol=budget, rtol=budget)
+
+
+
+def test_periodic_channel_keeps_the_iisph_relaxation_setting():
+    from warpSPH.configurations.moduleConfigurations.iisph import IISPHConfig
+    from warpSPH.runner.runner import prepareContext
+
+    case = periodicChannelCase
+    spec = CaseSpec(params=case.params | {'shifting': False, 'wallViscosityClosure': 'noslipMoment'})
+    spec = spec.merged(**case.defaults).merged(scheme='iisph', nx=16, device='cpu')
+    assert prepareContext(case, spec).schemeConfig.iisph.relaxationFactor == IISPHConfig().relaxationFactor
+    custom = spec.merged(schemeOverrides={'iisph': {'relaxationFactor': .41}})
+    assert prepareContext(case, custom).schemeConfig.iisph.relaxationFactor == .41

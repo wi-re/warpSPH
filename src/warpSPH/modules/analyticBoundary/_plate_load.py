@@ -63,7 +63,7 @@ def _kernels(real, tiled, projected):
 class PlateLoad:
     """Retain separate pressure and viscosity loads from the current step."""
 
-    def __init__(self, wall, *, dimensions=1, pressure_consistent=False, projected=False):
+    def __init__(self, wall, *, dimensions=1, projected=False):
         self.device = wall.device
         self.source = wall
         self.dimensions = dimensions
@@ -74,41 +74,29 @@ class PlateLoad:
         self.values = output[0] if dimensions == 1 else output
         self.output = wp.from_torch(output, requires_grad=False)
         self.partial, self.finish = _kernels(wall.k.real, self.device.is_cuda, projected)
-        self.mean_pressure = wp.empty(1, dtype=wall.k.real, device=self.device) if pressure_consistent else None
-        if pressure_consistent:
-            from ._pressure_consistency import kernels
-            _, self.pressure_partials, self.pressure_mean = kernels(wall.k.real, self.device.is_cuda)
 
-    def update(self, state):
+    def update(self, state, pressure, viscosity):
         from .fluxbridgeDevice import _stream
 
         with _stream(state):
-            if self.mean_pressure is not None:
-                pressure = wp.from_torch(state.pressures, requires_grad=False)
-                kinds = wp.from_torch(state.kinds, requires_grad=False)
-                wp.launch(self.pressure_partials, (self.groups, self.block_dim), [pressure, kinds, self.partials],
-                          block_dim=self.block_dim, device=self.device)
-                wp.launch(self.pressure_mean, 1, [self.partials, self.mean_pressure], device=self.device)
-                self.source.pressure(state.pressures, state.pressures, state.densities,
-                                     mean_pressure=self.mean_pressure)
-            self._reduce(state, self.source.outputs['pressure'])
+            self._reduce(state, pressure, viscosity)
 
     def update_projected(self, state, pressure, secondary, rest_density):
         from .fluxbridgeDevice import _stream
 
         with _stream(state):
-            self._reduce(state, self.source.outputs['pressure_gravity'],
+            self._reduce(state, self.source.outputs['pressure_gravity'], self.source.outputs['viscosity'],
                          wp.from_torch(pressure, requires_grad=False),
                          None if secondary is None else wp.from_torch(secondary, requires_grad=False),
                          wp.from_torch(state.densities, requires_grad=False), self.source.outputs['gradient'],
                          rest_density)
 
-    def _reduce(self, state, known_pressure, primary=None, secondary=None, density=None,
+    def _reduce(self, state, known_pressure, viscosity, primary=None, secondary=None, density=None,
                 wall_gradient=None, rest_density=1.):
         wp.launch(self.partial, (self.dimensions, self.groups, self.block_dim), [
             wp.from_torch(state.masses, requires_grad=False),
             wp.from_torch(state.kinds, requires_grad=False),
-            known_pressure, self.source.outputs['viscosity'], self.partials,
+            known_pressure, viscosity, self.partials,
             primary, secondary, density, wall_gradient, self.source.k.real(rest_density),
         ], block_dim=self.block_dim, device=self.device)
         wp.launch(self.finish, self.dimensions, [self.partials, self.output], device=self.device)

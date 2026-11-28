@@ -1,6 +1,8 @@
 """State and integrator adapters for native IISPH and the DFSPH compositions."""
 
 from .identity import ParticleIdentityState
+from ..rigidBody.stages import (acceptCoupledBodies, advanceUnforcedBodies, initializeCoupledBodies,
+                               updateCoupledBodyPosition, updateCoupledBodyVelocity)
 from warpSPHIntegrators.state import (
     BaseIntegrationSystem,
     ComponentUpdateSpec,
@@ -56,6 +58,8 @@ class IncompressibleState(ParticleIdentityState):
     # rebuilds either state type via the same keyword set, so both must carry
     # it (WCSPH_DEFAULT_CLOSEOUT_PLAN.md item D).
     boundaryAccelerations: torch.Tensor = constant(tags=("boundaryAcceleration",), default=None)
+    rigidPose: Optional[torch.Tensor] = integrated('rigidPoseRate', tags=('rigid_pose',), default=None)
+    rigidVelocity: Optional[torch.Tensor] = integrated('rigidAcceleration', tags=('rigid_velocity',), default=None)
 
 
 @dataclass
@@ -64,6 +68,9 @@ class IncompressibleSystemUpdate:
     dvdt: torch.Tensor = tagged(tags=("velocity_derivative",))
     drhodt: torch.Tensor = tagged(tags=("density_derivative",))
     passive: Optional[torch.Tensor] = tagged(tags=("passive_derivative",), default=None)
+    rigidPoseRate: Optional[torch.Tensor] = tagged(tags=('rigid_pose_rate',), default=None)
+    rigidAcceleration: Optional[torch.Tensor] = tagged(tags=('rigid_acceleration',), default=None)
+    rigidLoads: Optional[torch.Tensor] = tagged(default=None)
 
 
 @dataclass
@@ -74,6 +81,12 @@ class IncompressibleSystem(BaseIntegrationSystem):
     t: float = 0.0
     canonicalExport: bool = False
 
+    def initialize(self, dt, *args, **kwargs):
+        scheme = kwargs.get('schemeConfig')
+        method = None if getattr(self, 'projected_map', False) else getattr(kwargs.get('config'), 'integrationScheme', None)
+        initializeCoupledBodies(self.state, scheme, method)
+        return super().initialize(dt, *args, **kwargs)
+
     def initializeNewState(self, *args, verbose=False, **kwargs):
         state = get_reference_state(self)
         if verbose:  # self.t may be a device tensor: format it only when printing
@@ -83,12 +96,16 @@ class IncompressibleSystem(BaseIntegrationSystem):
         )
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
-        return update_position(
+        update_position(
             self, update, spec, "position", "position_derivative", "velocity", "velocity_derivative"
         )
+        updateCoupledBodyPosition(self, update, spec)
+        return self
 
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
-        return update_component(self, update, spec, "velocity", "velocity_derivative")
+        update_component(self, update, spec, "velocity", "velocity_derivative")
+        updateCoupledBodyVelocity(self, update, spec)
+        return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         # updatedsystem = update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
@@ -141,8 +158,10 @@ class IISPHSystem(IncompressibleSystem):
 
         schemeConfig = kwargs.get('schemeConfig', None)
         if schemeConfig is not None:
-            from ..rigidBody.stages import advanceUnforcedBodies
-            advanceUnforcedBodies(self, dt, schemeConfig)
+            if self.state.rigidPose is None:
+                advanceUnforcedBodies(self, dt, schemeConfig)
+            else:
+                acceptCoupledBodies(self.state, schemeConfig.rigidBodies, updateValues, weights)
         return BaseIntegrationSystem.finalize(
             self, initialState, dt, returnValues, updateValues, weights, *args, **kwargs)
 
@@ -185,9 +204,11 @@ class ProjectedSystem(IncompressibleSystem):
 
         schemeConfig = kwargs.get("schemeConfig", None)
         if schemeConfig is not None:
-            from ..rigidBody.stages import advanceUnforcedBodies
-
-            advanceUnforcedBodies(self, dt, schemeConfig)
+            if lastState.rigidPose is None:
+                advanceUnforcedBodies(self, dt, schemeConfig)
+            else:
+                self.state.rigidPose, self.state.rigidVelocity = lastState.rigidPose, lastState.rigidVelocity
+                acceptCoupledBodies(self.state, schemeConfig.rigidBodies, updateValues, weights)
 
         # The full map already advanced positions and velocities.
         return BaseIntegrationSystem.finalize(

@@ -14,10 +14,9 @@ from .periodicChannel import configureFlow
 def configureFixedObstacle(ctx, *, center, half_size, box):
     import warp as wp
     from warpSPHBoundaries.fluxbridge import Geometry
-    from warpSPHCore import KernelFunctions
 
-    if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2 or ctx.config.kernel != KernelFunctions.Wendland2:
-        raise NotImplementedError('Compact periodic obstacles require 2D C2 deltaSPH')
+    if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2:
+        raise NotImplementedError('Compact periodic obstacles require 2D deltaSPH')
     if not ctx.spec.periodic:
         raise NotImplementedError('The compact obstacle requires a doubly periodic case')
     if ctx.param('wallRepresentation', 'fluxbridge') != 'fluxbridge':
@@ -32,8 +31,6 @@ def configureFixedObstacle(ctx, *, center, half_size, box):
         raise ValueError('The compact obstacle requires freeSlip or noSlip')
     if ctx.param('fluidViscosity') not in ('alpha', 'morris'):
         raise ValueError('The compact obstacle requires alpha or Morris fluid viscosity')
-    if ctx.param('fluidViscosity') == 'morris' and ctx.spec.n_h != 4:
-        raise NotImplementedError('The fixed periodic Morris lattice requires n_h=4')
     if ctx.param('shifting') and ctx.param('shiftScheme') not in ('deltaSPH', 'michel2022'):
         raise NotImplementedError('The compact obstacle requires deltaSPH or Michel shifting, or shifting=False')
     lengths = (ctx.spec.L, ctx.scratch['W'])
@@ -48,9 +45,6 @@ def configureFixedObstacle(ctx, *, center, half_size, box):
         raise ValueError('The kernel support must be shorter than half either period')
     if not box and not .125 <= half_size / support <= 16.:
         raise ValueError('The compact disc requires 0.125 <= radius/support <= 16')
-    if ctx.param('shifting') and ctx.param('shiftScheme') == 'michel2022':
-        if 2 * (half_size + support) > min(lengths):
-            raise NotImplementedError('Compact Michel shifting requires support to meet at most one obstacle image')
 
     configureFlow(ctx, ctx.config.dx, fixed_channel=True)
     sc = ctx.schemeConfig
@@ -73,8 +67,6 @@ def configureFixedObstacle(ctx, *, center, half_size, box):
     sc.fluxbridgeWallBC = ctx.param('wallBC')
     sc.analyticWallLoads = False
     sc._measureFluxBridgeObstacleLoad = True
-    max_h = .5*min(lengths) - half_size
-    sc._fluxbridgeMichelObstacle = (geometry, 'square' if box else 'disk', max_h if box else min(max_h, 8*half_size))
     ctx.config._hasBoundaryParticles = False
     rows = ctx.spec.nx * round(lengths[1] / ctx.config.dx)
     images_per_query = math.prod(math.ceil(2 * (half_size + support) / length) for length in lengths)

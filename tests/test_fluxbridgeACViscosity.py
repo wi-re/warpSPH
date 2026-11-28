@@ -206,7 +206,7 @@ def test_viscosity_models_complete_pseudo_time_steps(device,law,closure,bc,compl
         sc.acParams.maxPseudoIterations=400
     current=replace(case,configureScheme=configure)
     spec=CaseSpec(caseName=case.name,scheme='artificialCompressible',params={**case.params,
-        'wallRepresentation':'fluxbridge','shifting':False,'calibratedLattice':False,
+        'wallRepresentation':'fluxbridge','shifting':False,
         'acBounceBack':False,'acLowCostAlign':False,'acAuthors':False,'acAuthorsOff':'d5','wallBC':bc})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=3,dt=.0005,adaptiveDt=False,precision=selected(),device=device,
         integrationScheme='forwardEuler',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)

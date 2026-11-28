@@ -113,16 +113,11 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
         if wallNow is not None:
             # analytic walls: the wall continuum's share of the same two ingredients (modules/analyticBoundary/shifting.py)
             from ..analyticBoundary import wallShiftRaw, wallUChar
-            from ..analyticBoundary.fluxbridgeDevice import FluxBridgeWall
             wallGradient=wallShiftRaw(wallNow,currentState,config,schemeConfig,R=0.2,volumeWeighted=True)
-            if isinstance(wallNow, FluxBridgeWall) and wallNow.michel_fixed_wall:
-                wallNow.characteristic(currentState, fluid=U_char)
+            if wallNow.acsph_pressure:
+                U_char = torch.maximum(U_char, wallUChar(wallNow, currentState))
             else:
-                wallSpeed = wallUChar(wallNow,currentState)
-                if not isinstance(wallNow, FluxBridgeWall):
-                    wallGradient = wallGradient.to(gradCtilde.dtype)
-                    wallSpeed = wallSpeed.to(U_char.dtype)
-                U_char = torch.maximum(U_char,wallSpeed)
+                wallUChar(wallNow, currentState, fluid=U_char)
             gradCtilde = gradCtilde + wallGradient
 
         R_i = currentState.supports

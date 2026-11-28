@@ -25,7 +25,7 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     state=SimpleNamespace(positions=f([[-.8,-.7],[-.9,0.],[-.4,-.85],[0.,0.]]),supports=f([.4]*4),
         masses=f([.01]*4),densities=f([1.,.97,1.02,1.]),velocities=f([[-.3,-.5],[.1,-.2],[.2,-.7],[.3,.4]]))
     config=SimpleNamespace(domain=SimpleNamespace(min=f([-1.5,-1.5]),max=f([1.5,1.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)),dx=.1,kernel=KernelFunctions.Wendland2)
-    scheme=SimpleNamespace(fluxbridgeDomain=(f([-1.,-1.]),f([1.,1.])),fluxbridgeOffset=0.,fluxbridgeCellCapacity=512,fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=10.),
+    scheme=SimpleNamespace(fluxbridgeDomain=(f([-1.,-1.]),f([1.,1.])),fluxbridgeCellCapacity=512,fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=10.),
         surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3),gravityConfig=SimpleNamespace(active=True,type=GravityType.Directional,direction=[0.,-1.],magnitude=9.81),
         diffusionParams=SimpleNamespace(inviscid=inviscid,inviscidAlpha=.01,viscidNu=.017),analyticWallMass=.93,wallViscosityClosure=closure)
     p=f([.3,-.02,.04,0.]);switch=f([1.,-1.,1.,1.])
@@ -107,7 +107,7 @@ def test_complete_delta_plus_steps_use_canonical_wall(device):
     torch.set_num_threads(1)
     importAll();case=getCase('dambreak')
     precision='float32' if get_torch_precision()==torch.float32 else 'float64'
-    spec=CaseSpec(caseName=case.name,scheme=case.scheme,params={**case.params,'wallRepresentation':'fluxbridge','shifting':True,'calibratedLattice':False})
+    spec=CaseSpec(caseName=case.name,scheme=case.scheme,params={**case.params,'wallRepresentation':'fluxbridge','shifting':True})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=2,dt=.0005,adaptiveDt=False,precision=precision,device=device,
         integrationScheme='rungeKutta4',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)
     result=run(case,spec)
@@ -144,35 +144,6 @@ def test_wall_covariance_pseudoinverse(device,precision):
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
-@pytest.mark.parametrize('precision',['float32','float64'])
-def test_analytic_rest_row_calibration(device,precision):
-    if device.startswith('cuda') and not torch.cuda.is_available(): pytest.skip('CUDA unavailable')
-    import mpmath as mp
-    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import calibrateFluxBridgeLattice
-    dtype=getattr(torch,precision)
-    f=lambda x:torch.tensor(x,dtype=dtype,device=device)
-    state=SimpleNamespace(positions=f([[.05,.05],[.95,.05],[.05,.65],[.95,.65]]),supports=f([.4]*4))
-    interior=SimpleNamespace(min=f([0.,0.]),max=f([1.,1.]))
-    ctx=SimpleNamespace(schemeConfig=SimpleNamespace(),scratch={})
-    system=SimpleNamespace(state=state)
-    calibrateFluxBridgeLattice(ctx,system,interior) # warm compilation
-    with ResidentExecution(device,precision=precision):
-        calibrateFluxBridgeLattice(ctx,system,interior)
-    with mp.workdps(45):
-        def W(r): return 7/mp.pi*(1-r)**4*(1+4*r) if r<1 else mp.mpf(0)
-        target=sum(W(mp.sqrt(i*i+j*j)/4)/16 for i in range(-3,4) for j in range(-3,0))
-        def half(d):
-            return mp.quad(lambda u: W(d+(1-d)*u*u)*2*mp.acos(d/(d+(1-d)*u*u))*(d+(1-d)*u*u)*2*(1-d)*u,[0,1])
-        distance=float(mp.findroot(lambda d:half(d)-target,(mp.mpf('.1'),mp.mpf('.15'))))*.4
-    lo,hi=ctx.schemeConfig.fluxbridgeDomain
-    expected=f([.05-distance,.05-distance])
-    budget=1e-5 if precision=='float32' else 1e-10
-    torch.testing.assert_close(lo,expected,atol=budget,rtol=budget)
-    torch.testing.assert_close(hi,f([.95+distance,1.]),atol=budget,rtol=budget)
-    assert ctx.schemeConfig.fluxbridgeOffset==0.
-
-
-@pytest.mark.parametrize('device',['cpu','cuda:0'])
 def test_complete_iisph_steps_use_canonical_viscosity(device):
     if device.startswith('cuda') and not torch.cuda.is_available(): pytest.skip('CUDA unavailable')
     from dataclasses import replace
@@ -192,13 +163,17 @@ def test_complete_iisph_steps_use_canonical_viscosity(device):
     case=replace(case,configureScheme=configure)
     precision='float32' if get_torch_precision()==torch.float32 else 'float64'
     spec=CaseSpec(caseName=case.name,scheme='iisph',params={**case.params,'wallRepresentation':'fluxbridge',
-        'shifting':False,'calibratedLattice':True,'inviscid':False,'nu':.01})
+        'shifting':False,'inviscid':False,'nu':.01})
     spec=spec.merged(**case.defaults).merged(nx=48,nSteps=2,dt=.001,adaptiveDt=False,precision=precision,device=device,
         integrationScheme='semiImplicitEuler',cudaGraph=False,execution='eager',plot=False,store=False,progress=False,video=False,show=False,quiet=True)
     result=run(case,spec);wall=result.ctx.schemeConfig._fluxbridgeWall
     assert result.nSteps==2 and not result.diverged and isinstance(wall,FluxBridgeWall)
     assert result.ctx.schemeConfig.boundaryProvider is None
     assert wall.alpha_viscosity and wall.contact_pressure
+    lo, hi = result.ctx.scratch['interiorDomain'].min, result.ctx.scratch['interiorDomain'].max
+    corners = torch.stack((lo, torch.stack((hi[0], lo[1])), hi, torch.stack((lo[0], hi[1]))))
+    expected_edges = torch.stack((corners, corners.roll(-1, dims=0)), dim=1)
+    torch.testing.assert_close(wp.to_torch(wall.geometry.elements), expected_edges, rtol=0, atol=0)
     assert wall.batch.values.shape[1]==10 and wall.batch.work_storage.capacity==0
     assert result.series('nPenetrating').max()==0
     assert torch.isfinite(result.state.state.velocities).all()
@@ -242,7 +217,7 @@ def test_dfsph_compositions_use_canonical_contacts(device,scheme,monkeypatch):
     monkeypatch.setattr(module,'computeIISPHContactPoints',checked_contacts)
     precision='float32' if get_torch_precision()==torch.float32 else 'float64'
     spec=CaseSpec(caseName=case.name,scheme=scheme,params={**case.params,'wallRepresentation':'fluxbridge',
-        'wallBC':'noSlip','shifting':False,'calibratedLattice':True,'inviscid':False,'nu':.01})
+        'wallBC':'noSlip','shifting':False,'inviscid':False,'nu':.01})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=2,dt=.001,adaptiveDt=False,precision=precision,device=device,
         integrationScheme='semiImplicitEuler',cudaGraph=False,execution='eager',plot=False,store=False,
         progress=False,video=False,show=False,quiet=True)
@@ -285,7 +260,7 @@ def test_sun2017_freezes_complete_diffusion_with_live_wall_stages(device,scheme,
     torch.set_num_threads(1);importAll();case=getCase('dambreak')
     precision='float32' if get_torch_precision()==torch.float32 else 'float64'
     spec=CaseSpec(caseName=case.name,scheme=scheme,params={**case.params,'wallRepresentation':'fluxbridge',
-        'shifting':True,'calibratedLattice':False})
+        'shifting':True})
     spec=spec.merged(**case.defaults).merged(nx=24,nSteps=2,dt=.0005,adaptiveDt=False,precision=precision,
         device=device,integrationScheme='rungeKutta4',cudaGraph=False,execution='eager',plot=False,
         store=False,progress=False,video=False,show=False,quiet=True)

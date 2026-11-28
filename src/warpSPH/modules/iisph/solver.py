@@ -23,6 +23,7 @@ class IISPHResult:
     error: float
     termination: str
     source: torch.Tensor
+    rigidPressureLoad: torch.Tensor | None = None
 
 
 def computeIISPHSource(state, config, adjacency, velocity, dt, restVolumes,
@@ -126,7 +127,8 @@ def computeIISPHProjectionGeometry(state, config, schemeConfig, adjacency, *,
 
 def solveIISPH(state, config, schemeConfig, acceleration, dt, adjacency, previousPressure=None, *,
                analyticProvider=None, boundarySupport=None,
-               contactPoints=None, contactCoverageFailure=None, contactGravity=True, gravity=None):
+               contactPoints=None, contactCoverageFailure=None, contactGravity=True, gravity=None,
+               bodyVelocity=None):
     """Assemble and solve IISPH at fixed geometry with physical-pressure carry.
 
     Nonnegative pressure uses the reference signed statistic with the new
@@ -153,6 +155,8 @@ def solveIISPH(state, config, schemeConfig, acceleration, dt, adjacency, previou
     boundaryAcceleration = computeIISPHBoundaryPressureAcceleration(state, config,
         adjacency, restVolumes, wallGradient, boundaryIntegrals, contactPoints, gravity,
         contactGravity=contactGravity, massFactor=float(getattr(schemeConfig, 'analyticWallMass', 1.0)))
+    from ..incompressible.stages import projectionBodies
+    bodies = None if bodyVelocity is None else projectionBodies(boundaryIntegrals, state, densityRatio)
     # endregion
 
     # region Set up solver state
@@ -161,6 +165,9 @@ def solveIISPH(state, config, schemeConfig, acceleration, dt, adjacency, previou
     dt2 = dt * dt
     b = computeIISPHSource(state, config, adjacency, velocity, dt, restVolumes,
                           densityRatio, wallGradient, boundaryAcceleration)
+    if bodies is not None:
+        b = b - dt*bodies.density_rate(bodyVelocity)
+        pressureDiagonal = pressureDiagonal + bodies.diagonal()
     b = applyDensitySourcePolicy(b, state, config, getattr(policy, 'densitySourcePolicy', 'absolute'))
     if previousPressure is None:
         previousPressure = torch.zeros_like(state.masses)
@@ -175,10 +182,13 @@ def solveIISPH(state, config, schemeConfig, acceleration, dt, adjacency, previou
 
     # region Run the pressure solver
     def iteration(old, _):
-        off = dt2 * computeIISPHPressureOperator(state, config, adjacency, old,
+        applied = computeIISPHPressureOperator(state, config, adjacency, old,
             restVolumes, densityRatio, gradientSum, wallGradient,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
-            contactDenominator=contactDenominator) - diagonal * old
+            contactDenominator=contactDenominator)
+        if bodies is not None:
+            applied = applied + bodies.pressure_response(old)
+        off = dt2 * applied - diagonal * old
         new = (1-omega)*old + omega*(b-off)/denominator
         if clampPressure:
             new = torch.where(valid, new.clamp_min(0), 0)
@@ -202,5 +212,6 @@ def solveIISPH(state, config, schemeConfig, acceleration, dt, adjacency, previou
             restVolumes, densityRatio, gradientSum, wallGradient,
             contactPoints=contactPoints, contactAdjacency=contactAdjacency,
             contactDenominator=contactDenominator)+boundaryAcceleration,
-        result.iterations, result.stats[-1], result.termination, b)
+        result.iterations, result.stats[-1], result.termination, b,
+        None if bodies is None else bodies.reaction(result.x).clone())
     # endregion

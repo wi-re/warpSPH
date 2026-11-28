@@ -18,7 +18,7 @@ from ...configurations.moduleConfigurations.boundaryConditions import BoundaryCo
 from ...modules.boundaryConditions import enforceDirichlet
 from ...runner import Case, RunContext, caseMain, registerCase
 from ...utils import buildDomainDescription
-from .periodicChannel import XI
+from warpSPHCore.kernels import sphKernel_xi
 from ._fixed_obstacle import buildObstacleFluid, configureFixedObstacle, obstacleLocalCoordinates
 from ..common.plotting import particlePlot
 from ..common.weaklyCompressible import (VELOCITY_DENSITY_FIELDS, WEAKLY_COMPRESSIBLE_DEFAULTS,
@@ -98,7 +98,7 @@ def configureScheme(ctx: RunContext) -> None:
         sc.diffusionParams.viscidNu = nu / ctx.scratch['morrisCal']
     else:
         # Re is nominal for the continuum artificial-viscosity coefficient.
-        sc.diffusionParams.inviscidAlpha = nu * 8.0 * XI[ctx.spec.kernel] / (ctx.param('soundSpeed') * support)
+        sc.diffusionParams.inviscidAlpha = nu * 8.0 * float(sphKernel_xi(ctx.config.kernel.value, 2)) / (ctx.param('soundSpeed') * support)
 
 
 def buildSystem(ctx: RunContext):
@@ -206,7 +206,6 @@ cylinderWakeCase = registerCase(Case(
         wallViscosityClosure='mirror',
         wallPressureViscous=False,
         complementMoments=True,
-        pressureConsistent=False,
         shifting=True,
         shiftScheme='michel2022',
         shiftProjection='michel2022',

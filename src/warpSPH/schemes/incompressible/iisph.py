@@ -1,5 +1,6 @@
 """Native IISPH right-hand side: density, forces and one pressure solve."""
 
+import torch
 from warpSPHCore import SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 from ...configurations import SimulationConfig, IncompressibleSPHConfig
@@ -10,8 +11,10 @@ from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enfo
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
 from ...modules.deltaSPH import computeVelocityDiffusion
+from ...modules.incompressible.stages import projectedBodyViscosity
 from ...modules.iisph import (computeIISPHContactPoints,
                              solveIISPH, assembleIISPHUpdate, maskIISPHUpdate)
+from ...rigidBody.stages import coupledBodyAcceleration, recordCoupledBodyStage
 
 __all__ = ['iisph_step']
 
@@ -58,11 +61,15 @@ def iisph_step(
         acceleration = acceleration + forcing / currentState.masses.view(-1, 1)
 
     with record_function('[warpSPH] - [IISPH - 08] pressure projection'):
+        viscosity = projectedBodyViscosity(currentState, schemeConfig)
+        bodyVelocity = (None if viscosity is None else currentState.rigidVelocity
+                        + dt*coupledBodyAcceleration(schemeConfig, viscosity))
         result = solveIISPH(currentState, config, schemeConfig, acceleration, dt,
                             adjacency, previousPressure=currentState.pressures,
                             analyticProvider=system.analyticBoundaryProvider, boundarySupport=system.boundarySupport,
                             contactPoints=contactPoints, contactCoverageFailure=contactCoverageFailure,
-                            contactGravity=schemeConfig.iisph.contactGravity, gravity=gravity)
+                            contactGravity=schemeConfig.iisph.contactGravity, gravity=gravity,
+                            bodyVelocity=bodyVelocity)
 
     bookProjectedPlateLoad(currentState, schemeConfig, result.pressure)
 
@@ -70,6 +77,9 @@ def iisph_step(
         currentState.pressures = result.pressure
         update = assembleIISPHUpdate(currentState, acceleration, result.acceleration)
         update.iisphResult = result
+        if viscosity is not None:
+            recordCoupledBodyStage(update, currentState,
+                                  torch.stack((result.rigidPressureLoad, viscosity)), schemeConfig)
 
     with record_function('[warpSPH] - [IISPH - 10] update boundary conditions'):
         enforceUpdates(update, system, dt, system.t, config, schemeConfig)

@@ -57,8 +57,5 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             sw = antuonoSwitch(currentState.pressures, currentState.surfaceIndicators)
             boundary = wallPressureAcceleration(wall, currentState.pressures, sw, currentState.densities,
                                                 wallMass=wall.wm, h=wall.support)
-            if getattr(schemeConfig, 'pressureConsistent', False):
-                from ..analyticBoundary._pressure_consistency import apply_consistency
-                return apply_consistency(wall, currentState, adjacency, sw, boundary, dvdt)
             dvdt = dvdt + boundary
         return dvdt

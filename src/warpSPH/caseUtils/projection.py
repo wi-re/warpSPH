@@ -37,16 +37,19 @@ def initializeProjectionDensity(ctx, system):
             schemeConfig.dfsph.validate()
         if config.calibrateNormalization:
             if hasattr(schemeConfig, 'fluxbridgeDomain'):
-                # This case has already checked C2, n_h=4 and all-fluid rows.
-                # Keep lattice normalization in the state's selected type.
                 import warp as wp
-                from ..modules.analyticBoundary.fluxbridgeDevice import _kernels, _stream
+                from ..modules.analyticBoundary.fluxbridgeDevice import _kernels, _stream, wall_kernel_name
+
                 precision = 'float32' if state.masses.dtype == torch.float32 else 'float64'
+                kernel = wall_kernel_name(config.kernel)
+                support = float(config.n_h)
+                operators = _kernels(precision, True, kernel_name=kernel, lattice_support=support)
                 with _stream(state):
-                    wp.launch(_kernels(precision, True).normalize_mass,state.masses.shape[0],
-                              [wp.from_torch(state.masses)],device=str(state.positions.device))
+                    wp.launch(operators.normalize_mass, state.masses.shape[0],
+                              [wp.from_torch(state.masses)], device=str(state.positions.device))
                 schemeConfig.fluxbridgeLatticeNormalization = True
-                ctx.scratch['initialMassCalibration'] = dict(method='device C2 n_h=4 lattice sum')
+                ctx.scratch['initialMassCalibration'] = dict(
+                    method='device lattice sum', kernel=config.kernel.name, n_h=support)
             else:
                 from warpSPHCore.util.latticeDensity import latticeDensityFactor
                 factor = latticeDensityFactor(config.kernel, float(config.n_h), state.positions.shape[1])
