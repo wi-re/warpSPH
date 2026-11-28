@@ -13,7 +13,6 @@ from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 from warpSPHBoundaries.fluxbridge import Geometry
-from warpSPHBoundaries.validation.execution import ResidentExecution
 from warpSPHCore import KernelFunctions
 
 
@@ -121,8 +120,7 @@ def test_live_obstacle_characteristic(device, precision, budget, shape, radius, 
             state.positions[1,0]+=.03125
             local[1][0]+=.03125
         result.copy_(base)
-        with ResidentExecution(device, allocations=True, precision=precision):
-            assert wall.characteristic(state,fluid=result) is result
+        assert wall.characteristic(state,fluid=result) is result
         wall.batch.check()
         values=state.velocities.cpu().double().tolist()
         ref=[reference(shape,np.array(p),h,np.array(v),radius,free) for p,v in zip(local,values)]

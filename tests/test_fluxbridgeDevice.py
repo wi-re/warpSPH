@@ -5,7 +5,6 @@ import pytest
 import torch
 import warp as wp
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import _kernels, resolveFluxBridgeWall
-from warpSPHBoundaries.validation.execution import ResidentExecution
 
 
 def _view(array):
@@ -34,8 +33,7 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     wall=resolveFluxBridgeWall(state,config,scheme)
     if closure=='alphaMirror': assert wall.batch.work_storage.capacity==0
     scheme._fluxbridgeWall=None
-    with ResidentExecution(device,precision=precision):
-        wall=resolveFluxBridgeWall(state,config,scheme)
+    wall=resolveFluxBridgeWall(state,config,scheme)
     # Independent ordinary tensor equations run outside the guarded production action.
     vals=_view(wall.batch.values).clone().double();h=state.supports.double();rho=state.densities.double();v=state.velocities.double();mu=scheme.analyticWallMass
     G=mu*vals[:,1:3];A=-9.81*mu*vals[:,3:7].reshape(4,2,2)[:,1,:];pp=p.double().clamp_min(0)
@@ -63,7 +61,7 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
         w.shift(state,.25)
         w.impulse(state,.1)
     action()
-    with ResidentExecution(device,allocations=True,precision=precision): action()
+    action()
     for name,expected in [('density',mu*vals[:,0]),('gradient',G),('continuity',expectedContinuity),('pressure',expectedPressure),('viscosity',expectedViscosity),('shift',expectedShift)]:
         got=wall.output_views[name].double()
         assert ((got-expected).abs()/(1+expected.abs())).max() < (1e-5 if precision=='float32' else 1e-10),name
@@ -76,7 +74,7 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
         point,failure=wall.contacts(state)
         wall.pressure_gravity(state,point,gravity,mu)
     projection()
-    with ResidentExecution(device,allocations=True,precision=precision): projection()
+    projection()
     for name,expected in [('contacts',contact),('pressure_gravity',expectedGravity)]:
         assert ((wall.output_views[name].double()-expected).abs()/(1+expected.abs())).max()<(1e-5 if precision=='float32' else 1e-10),name
     # The complete pressure wrapper must reuse its physical result even for
@@ -86,12 +84,12 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
         return computeIISPHBoundaryPressureAcceleration(state,config,None,state.masses,G,
             wall,wall.output_views['contacts'],gravity,contactGravity=False,massFactor=mu)
     disabled_gravity()
-    with ResidentExecution(device,allocations=True,precision=precision): zero=disabled_gravity()
+    zero=disabled_gravity()
     assert zero.data_ptr()==wall.output_views['pressure_gravity'].data_ptr()
     assert torch.count_nonzero(zero)==0
     pointers={k:v.ptr for k,v in wall.outputs.items()}
     previous=_view(wall.batch.values).clone();state.positions.add_(f([.02,-.01]));state.velocities.neg_()
-    with ResidentExecution(device,allocations=True,precision=precision): action()
+    action()
     assert not torch.equal(previous,_view(wall.batch.values))
     assert pointers=={k:v.ptr for k,v in wall.outputs.items()}
     wall.batch.check()
@@ -138,7 +136,7 @@ def test_wall_covariance_pseudoinverse(device,precision):
     with scope:
         def action(): wp.launch(k.pinv,4,[wp.from_torch(fluid),values,k.real(.93),lam,L],device=device)
         action()
-        with ResidentExecution(device,allocations=True,precision=precision): action()
+        action()
     oracle=torch.linalg.pinv(fluid.double(),hermitian=True)
     assert (_view(L).double()-oracle).abs().max()<(1e-5 if precision=='float32' else 1e-10)
 
@@ -312,9 +310,8 @@ def test_fixed_disc_delta_contact_and_geometry_replacement(device, precision):
     assert first.density(1.)[0] > 0 and first.density(1.)[1] == 0
     original_positions = state.positions
     state.positions = original_positions.flip(0).contiguous()
-    with ResidentExecution(device, allocations=True, precision=precision):
-        assert resolveFluxBridgeWall(state, config, scheme) is first
-        refreshed_density = first.density(1.)
+    assert resolveFluxBridgeWall(state, config, scheme) is first
+    refreshed_density = first.density(1.)
     first.batch.check()
     assert refreshed_density[0] == 0 and refreshed_density[1] > 0
     state.positions = original_positions

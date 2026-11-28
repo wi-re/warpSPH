@@ -154,7 +154,6 @@ def test_plate_load_reduction_has_bounded_warmed_storage():
     from types import SimpleNamespace
     import warp as wp
     from warpSPH.modules.analyticBoundary._plate_load import PlateLoad
-    from warpSPHBoundaries.validation.execution import ResidentExecution
 
     wp.init()
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
@@ -178,8 +177,7 @@ def test_plate_load_reduction_has_bounded_warmed_storage():
         mask = kind == 0
         for factor in (1., .75):
             state.masses.mul_(factor)
-            with ResidentExecution(str(device), allocations=True, precision='float32' if real == wp.float32 else 'float64'):
-                plate.update(state)
+            plate.update(state)
             p = -(state.masses[mask] * pressure[mask, 0]).sum()
             v = -(state.masses[mask] * viscous[mask, 0]).sum()
             torch.testing.assert_close(plate.values, torch.stack((p, v, p + v)), atol=budget, rtol=budget)

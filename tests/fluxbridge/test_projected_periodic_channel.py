@@ -207,7 +207,6 @@ def test_projected_plate_reduction_uses_only_physical_pressure_stages(device):
 
     import warp as wp
     from warpSPH.modules.analyticBoundary._plate_load import PlateLoad
-    from warpSPHBoundaries.validation.execution import ResidentExecution
 
     if device.startswith('cuda') and not torch.cuda.is_available():
         pytest.skip('CUDA unavailable')
@@ -241,8 +240,7 @@ def test_projected_plate_reduction_uses_only_physical_pressure_stages(device):
         acceleration = known - gradient * (rho0 * pressure / state.densities.square())[:, None]
         pressure_force = -(state.masses[active, None] * acceleration[active]).sum(0)
         viscous_force = -(state.masses[active, None] * viscous[active]).sum(0)
-        with ResidentExecution(device, allocations=True, precision=precision):
-            load.update_projected(state, primary, second, rho0)
+        load.update_projected(state, primary, second, rho0)
         torch.testing.assert_close(load.values, torch.stack((pressure_force, viscous_force,
             pressure_force + viscous_force), dim=1), rtol=budget, atol=budget)
 

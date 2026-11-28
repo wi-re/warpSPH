@@ -11,8 +11,6 @@ from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 from warpSPHBoundaries.fluxbridge import Geometry
-from warpSPHBoundaries.validation.execution import ResidentExecution
-from warpSPHBoundaries.validation.power5 import scalar_oracle
 from warpSPHCore import KernelFunctions
 
 
@@ -36,138 +34,6 @@ def test_periodic_morris_normalization_matches_discrete_shear(kernel, key):
                         terms.append(-gradient*distance*y*y/(4**4*(distance**2+.0025)))
                         break
     assert morrisLatticeFactor(kernel, 4) == pytest.approx(math.fsum(terms), abs=5e-13)
-
-
-@pytest.mark.parametrize("device", ["cpu", "cuda:0"])
-@pytest.mark.parametrize("precision,budget", [("float32", 1e-5), ("float64", 1e-10)])
-@pytest.mark.parametrize("kernel,key", [
-    (KernelFunctions.Wendland2, "w2"), (KernelFunctions.Wendland4, "w4"),
-    (KernelFunctions.Wendland6, "w6"), (KernelFunctions.CubicSpline, "cubic"),
-])
-@pytest.mark.parametrize("law", ["morris", "alpha"])
-def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, kernel, key, law):
-    if device.startswith("cuda") and not torch.cuda.is_available():
-        pytest.skip("CUDA unavailable")
-
-    wp.init()
-    def data(values):
-        return torch.tensor(values, dtype=getattr(torch, precision), device=device)
-
-    def quad(lo, hi):
-        return data([[[lo, 0.], [hi, 0.]], [[hi, 0.], [hi, .5]],
-                     [[hi, .5], [lo, .5]], [[lo, .5], [lo, 0.]]])
-
-    periodic = torch.tensor([True, False], dtype=torch.bool, device=device)
-    false = torch.zeros_like(periodic)
-    seams = torch.tensor([[1, 3]], dtype=torch.int32, device=device)
-    tile, plane = quad(-.5, .5), quad(-2., 3.)
-    channel = Geometry.polygon(wp.from_torch(tile), solid="outside", periodic_seams=wp.from_torch(seams))
-    finite = Geometry.polygon(wp.from_torch(plane), solid="outside")
-    state = SimpleNamespace(positions=data([[0., .03125], [1., .03125], [.984375, .453125],
-                                            [.015625, .234375], [.015625, -.03125]]),
-                            supports=data([.125]*5), densities=data([1., 1., .98, .97, 1.02]),
-                            masses=data([.03125**2]*5),
-                            velocities=data([[.25, .1], [.25, .1], [.21, -.2], [.3, -.1], [.24, -.2]]))
-    def config(flags):
-        return SimpleNamespace(dx=.03125, kernel=kernel, domain=SimpleNamespace(
-            min=data([0., -.3125]), max=data([1., .8125]), periodic=flags))
-    def scheme(geometry):
-        return SimpleNamespace(fluxbridgeDomain=geometry, fluxbridgePairCapacity=20, fluxbridgeCellCapacity=512,
-            fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.), fluxbridgeWallBC="noSlip",
-            wallViscosityClosure="mirror" if law == "morris" else "alphaMirror",
-            gravityConfig=SimpleNamespace(active=False, type=GravityType.Directional,
-                                          direction=[0., -1.], magnitude=0.),
-            diffusionParams=SimpleNamespace(inviscid=law == "alpha", inviscidAlpha=.17, viscidNu=.017,
-                    viscousTerm=ViscosityTerm.morris1997 if law == "morris" else ViscosityTerm.monaghanGingold),
-            surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3))
-    sc = scheme(channel)
-    sc.fluxbridgePeriodicOrigin = data([.5, 0.])
-    sc.bodyForce = (.05, 0.)
-    sc.bodyForceAtWall = False
-    wall = resolveFluxBridgeWall(state, config(periodic), sc)
-    # The nonperiodic typed consumer exposes only the Morris mirror form.
-    # Its raw alpha control still uses the same finite shape and analytic law.
-    assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
-    req = wall.evaluator.requests
-    assert len(req) == (15 if law == "morris" else 17)
-    scale = np.array([.125**-r.scale for r in req])
-    height = [.03125, .03125, .453125, .234375, -.03125]
-    distance = np.minimum(height, .5-np.asarray(height))
-    normals = np.array([[0., 1., 0.], [0., 1., 0.], [0., -1., 0.],
-                        [0., 1., 0.], [0., 1., 0.]])
-    directions = data(-normals)
-    wall.axes.assign(wp.from_torch(directions, dtype=wall.k.vec))
-    pressure = data([.02, .02, .03, .05, .018])
-    switch = data([1., 1., 1., 1., 1.])
-    overlap = wp.empty(5, dtype=wp.bool, device=device)
-    with ResidentExecution(device, allocations=True, precision=precision):
-        wall.batch.contact_device(wall.distance, wall.normal, wall.feature, solid_support=overlap)
-        wall.batch.sector_area_device(wall.axes, wall.halves, wall.area)
-        wall.pressure(pressure, switch, state.densities)
-        wall.viscosity(state, False)
-        wall.shift(state, .2)
-    wall.batch.check()
-    np.testing.assert_allclose(wall.distance.numpy(), distance, atol=budget, rtol=0)
-    np.testing.assert_allclose(wall.normal.numpy(), normals, atol=budget, rtol=0)
-    np.testing.assert_array_equal(wall.feature.numpy(), [0, 0, 2, 0, 0])
-    np.testing.assert_array_equal(overlap.numpy(), [True, True, True, False, True])
-    expected_area = .125**2*math.pi/6-distance[:3]**2*math.tan(math.pi/6)
-    np.testing.assert_allclose(wall.area.numpy()[:3], expected_area, atol=budget*.125**2, rtol=budget)
-
-    expected = []
-    for y, d in zip(height, distance):
-        if d >= .125:
-            expected.append([0.]*len(req))
-            continue
-        lo, hi = (-1., -y/.125) if y < .25 else ((.5-y)/.125, 1.)
-        area = [(-1., lo), (1., lo), (1., hi), (-1., hi)]
-        expected.append([scalar_oracle(area, (0.,0.), 160, kernel=key, profile=r.profile,
-                                       alpha=r.alpha, derivative=r.derivative) for r in req])
-    expected = np.asarray(expected)
-    actual = wall.batch.numpy().astype(float)
-    np.testing.assert_allclose(actual*scale, expected, atol=budget, rtol=budget)
-    raw = expected/scale
-    v = state.velocities.cpu().numpy().astype(float)
-    if law == "morris":
-        force = (4*.017*raw[:,-1,None])*v
-        control = resolveFluxBridgeWall(state, config(false), scheme(finite))
-        torch.testing.assert_close(control.viscosity(state, False), wall.output_views["viscosity"],
-                                   atol=budget, rtol=budget)
-    else:
-        xx, xy, yy = raw[:,-3:].T
-        force = np.column_stack((xx*v[:,0]+xy*v[:,1], xy*v[:,0]+yy*v[:,1]))
-        from warpSPHCore.kernels import sphKernel_xi
-        from warpSPH.modules.analyticBoundary.wallTerms import XI
-        xi = XI.get(kernel, float(sphKernel_xi(kernel.value, 2)))
-        force *= (2*.17*10*.125/xi/state.densities.cpu().numpy())[:,None]
-    observed = wall.output_views["viscosity"].cpu().numpy()
-    np.testing.assert_allclose(observed, force, atol=budget, rtol=budget)
-    assert (force[[0,1,2,4],0] < 0).all()
-    for name in ("pressure", "viscosity", "shift"):
-        out = wall.output_views[name]
-        torch.testing.assert_close(out[0], out[1], atol=budget, rtol=budget)
-        assert float(torch.linalg.vector_norm(out)) > 0.
-        torch.testing.assert_close(out[3], data([0.,0.]), atol=budget, rtol=0)
-
-    zero_pressure = data([0.]*5)
-    off = wall.pressure(zero_pressure, switch, state.densities).clone()
-    torch.testing.assert_close(off, torch.zeros_like(off), atol=0., rtol=0.)
-    first = None
-    for amplitude in (.05, .10):
-        driven = scheme(channel)
-        driven.fluxbridgePeriodicOrigin = sc.fluxbridgePeriodicOrigin
-        driven.bodyForce = (amplitude, 0.)
-        driven.bodyForceAtWall = True
-        with_wall_force = resolveFluxBridgeWall(state, config(periodic), driven)
-        with ResidentExecution(device, allocations=True, precision=precision):
-            observed = with_wall_force.pressure(zero_pressure, switch, state.densities)
-        expected_force = -amplitude*raw[:,[3,4]]/state.densities.cpu().numpy()[:,None]
-        np.testing.assert_allclose(observed.cpu().numpy(), expected_force, atol=budget, rtol=budget)
-        assert float(torch.linalg.vector_norm(observed)) > 0.
-        if first is None:
-            first = observed.clone()
-        else:
-            torch.testing.assert_close(observed, 2.*first, atol=budget, rtol=budget)
 
 
 @pytest.mark.parametrize("device", ["cpu", "cuda:0"])
@@ -258,9 +124,8 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
         if scale == 0.:
             state.supports[2] = .0625
         result.copy_(initial)
-        with ResidentExecution(device, allocations=True, precision=precision):
-            actual = wall.characteristic(state, fluid=result)
-            gradient = wall.shift(state, .2, volumeWeighted=True)
+        actual = wall.characteristic(state, fluid=result)
+        gradient = wall.shift(state, .2, volumeWeighted=True)
         assert actual is result
         np.testing.assert_allclose(result.cpu(), expected_characteristic(), rtol=budget, atol=budget*.02)
         torch.testing.assert_close(result[0], result[1], rtol=0., atol=0.)

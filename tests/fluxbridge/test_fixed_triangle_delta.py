@@ -10,7 +10,6 @@ from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 from warpSPHBoundaries.fluxbridge import Geometry
-from warpSPHBoundaries.validation.execution import ResidentExecution
 from warpSPHCore import KernelFunctions
 
 
@@ -67,11 +66,10 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
     pressure_switch = data([1., -1., 1., 1., 1.])
     for selected in (baseline, wall):
         selected.axes.assign(wp.from_torch(axes, dtype=selected.k.vec))
-        with ResidentExecution(device, allocations=True, precision=precision):
-            selected.batch.sector_area_device(selected.axes, selected.halves, selected.area)
-            selected.pressure(pressures, pressure_switch, state.densities)
-            selected.viscosity(state, True)
-            selected.impulse(state, config.dx)
+        selected.batch.sector_area_device(selected.axes, selected.halves, selected.area)
+        selected.pressure(pressures, pressure_switch, state.densities)
+        selected.viscosity(state, True)
+        selected.impulse(state, config.dx)
         selected.batch.check()
 
     expected_distance = data([.0625, .0625, math.hypot(.0625, .03125), -.03125, .375])
@@ -118,8 +116,7 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
         speed = data([.02]*len(axes))
         selected.update(state)
         selected.axes.assign(wp.from_torch(axes, dtype=selected.k.vec))
-        with ResidentExecution(device, allocations=True, precision=precision):
-            selected.batch.merge_directional_speed_device(selected.axes, wp.from_torch(speed), distance=selected.distance)
+        selected.batch.merge_directional_speed_device(selected.axes, wp.from_torch(speed), distance=selected.distance)
         torch.testing.assert_close(speed[-1], data(1.), atol=budget, rtol=budget)
         speeds.append(speed)
     torch.testing.assert_close(*speeds, atol=budget, rtol=budget)

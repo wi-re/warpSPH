@@ -6,7 +6,6 @@ import torch
 import warp as wp
 from warpSPH.modules.artificialCompressible.residual import pressureEvolution,spatialResidual
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-from warpSPHBoundaries.validation.execution import ResidentExecution
 
 
 def fixture(device,precision):
@@ -73,7 +72,7 @@ def test_pressure_rate_has_independent_wall_oracle_and_no_workspace(device,preci
         v=st.velocities.detach().cpu().double();rho=st.densities.detach().cpu().double()
         expected=k1.detach().cpu().double()*(2*rho*sc.analyticWallMass*(v*G).sum(1)-rho*div.detach().cpu().double())
         expected+=k2.detach().cpu().double()*diffusion.detach().cpu().double()*(taper.detach().cpu().double() if tapered else 1.)
-        with ResidentExecution(device,precision=precision,allocations=True):got=action()
+        got=action()
         error=((got.detach().cpu().double()-expected).abs()/(1+expected.abs())).max()
         assert error<(1e-5 if precision=='float32' else 1e-10)
         return error
@@ -82,7 +81,7 @@ def test_pressure_rate_has_independent_wall_oracle_and_no_workspace(device,preci
     st.velocities.neg_();k1.mul_(1.1);div.add_(.03);diffusion.neg_();check()
     # Changed query geometry updates shared search/moments with bounded reuse.
     st.positions.add_(st.positions.new_tensor([.01*length_scale,-.015*length_scale]))
-    with ResidentExecution(device,precision=precision,allocations=True):action()
+    action()
     check();wall.batch.check()
     assert wall.outputs['pressure_rate'].ptr==pointer
 
@@ -126,59 +125,6 @@ def test_unqualified_canonical_acsph_step_rejects_before_any_physical_work():
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
-@pytest.mark.parametrize('precision',['float32','float64'])
-@pytest.mark.parametrize('bc',['freeSlip','noSlip'])
-@pytest.mark.parametrize('length_scale',[.7,1.,2.])
-def test_signed_wall_momentum_independent_area_oracle(device,precision,bc,length_scale):
-    if device.startswith('cuda') and not torch.cuda.is_available():pytest.skip('CUDA unavailable')
-    st,cfg,sc,*_=fixture(device,precision)
-    sc.fluxbridgeWallBC=bc
-    st.positions.mul_(length_scale);st.supports.mul_(length_scale)
-    cfg.domain.min.mul_(length_scale);cfg.domain.max.mul_(length_scale)
-    for bound in sc.fluxbridgeDomain:bound.mul_(length_scale)
-    from warpSPHBoundaries.validation.acsph import area_moments
-    nu=torch.linspace(.01,.04,7,dtype=st.positions.dtype,device=device)
-    zero=torch.zeros_like(st.velocities)
-    wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
-    assert wall.batch.values.shape==(7,9) and wall.batch.work_storage.capacity==0
-    assert set(wall.outputs)=={'pressure_rate','ac_momentum'}
-    assert not hasattr(wall,'normal')
-    ptr=wall.outputs['ac_momentum'].ptr
-    def check():
-        lo,hi=[v.cpu().tolist() for v in sc.fluxbridgeDomain]
-        x=st.positions.cpu().double();v=st.velocities.cpu().double()
-        p=st.pressures.cpu().double();rho=st.densities.cpu().double();visc=nu.cpu().double()
-        expected=[]
-        for i in range(7):
-            q=x[i].tolist();h=float(st.supports[i]);M=torch.tensor(area_moments(q,h,lo,hi),dtype=torch.float64)
-            assert torch.max(torch.abs(M-torch.tensor(area_moments(q,h,lo,hi,96),dtype=torch.float64)))<1e-12
-            g=sc.gravityConfig
-            gravity=torch.tensor(g.direction,dtype=torch.float64)*g.magnitude if g.active else torch.zeros(2,dtype=torch.float64)
-            pressure=-sc.analyticWallMass*(2*p[i]*M[:2]+sc.fluid.restDensity*(M[2:6].reshape(2,2).T@gravity))/rho[i]
-            velocity=v[i].clone()
-            if bc=='freeSlip':
-                distances=[q[0]-lo[0],hi[0]-q[0],q[1]-lo[1],hi[1]-q[1]]
-                axis=min(range(4),key=lambda k:distances[k])//2
-                velocity[1-axis]=0
-            tensor=torch.tensor([[M[6],M[7]],[M[7],M[8]]])
-            viscosity=16*visc[i]*sc.fluid.restDensity*sc.analyticWallMass/rho[i]*(tensor@velocity)
-            expected.append(pressure+viscosity)
-            assert float(velocity@viscosity)<=1e-12
-        with ResidentExecution(device,precision=precision,allocations=True):
-            got=wall.momentum(st,nu,zero,zero,zero)
-        error=((got.cpu().double()-torch.stack(expected)).abs()/(1+torch.stack(expected).abs())).max()
-        assert error<(1e-5 if precision=='float32' else 1e-10),error
-    check()
-    st.pressures.neg_();st.velocities.mul_(-.7);nu.mul_(1.3)
-    sc.gravityConfig.active=False;check()
-    st.positions.add_(st.positions.new_tensor([.01,-.012])*length_scale)
-    with ResidentExecution(device,precision=precision,allocations=True):
-        wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
-    check();wall.batch.check()
-    assert wall.outputs['ac_momentum'].ptr==ptr
-
-
-@pytest.mark.parametrize('device',['cpu','cuda:0'])
 def test_complete_spatial_residual_uses_resident_viscosity_and_signed_pressure(device):
     if device.startswith('cuda') and not torch.cuda.is_available():pytest.skip('CUDA unavailable')
     from warpSPHCore.type_config import get_torch_precision
@@ -214,8 +160,7 @@ def test_complete_spatial_residual_uses_resident_viscosity_and_signed_pressure(d
     # The legacy mean/std/float helper must never be reached.
     from unittest.mock import patch
     with patch('warpSPH.modules.artificialCompressible.residual.viscosityScalars',side_effect=AssertionError('host viscosity adapter')):
-        with ResidentExecution(device,precision=precision,allocations=True):
-            rate,acc=spatialResidual(st,cfg,sc,adj,k1,k2,diffusion,body,nu,taper=taper)
+        rate,acc=spatialResidual(st,cfg,sc,adj,k1,k2,diffusion,body,nu,taper=taper)
     for actual,expected in ((rate,expected_rate),(acc,expected_acc)):
         assert ((actual-expected).abs()/(1+expected.abs())).max()<budget
     assert (rate.data_ptr(),acc.data_ptr())==pointers

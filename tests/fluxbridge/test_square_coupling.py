@@ -11,7 +11,7 @@ import warp as wp
 from warpSPH.modules.analyticBoundary.fluxbridgeActions import applyBoundaryRHS, bindBoundaryActions, bindRigidBodyLoads
 from warpSPH.rigidBody.stages import advanceBodies
 from warpSPHBoundaries.fluxbridge import DeviceSearch, Evaluator, Geometry
-from warpSPHBoundaries.validation.particle_hash import ParticleHashFixture
+from core_grid import core_grid
 
 
 DEVICE = os.environ.get('FLUXBRIDGE_TEST_DEVICE', 'cpu')
@@ -75,8 +75,8 @@ def test_square_off_centre_wall_loads(kernel, precision, budget, record_property
     scalar = getattr(wp, precision)
     vec = wp.vec3 if precision == 'float32' else wp.vec3d
     geometry = Geometry(wp.array(vertices, dtype=scalar, device=DEVICE), 2)
-    grid = ParticleHashFixture(q, h, precision=precision, device=DEVICE)
-    search = DeviceSearch(geometry, particle_grid=grid, cell_width=grid.width, support_bound=grid.bound,
+    grid, width, bound = core_grid(q, h, precision=precision, device=DEVICE)
+    search = DeviceSearch(geometry, particle_grid=grid, cell_width=width, support_bound=bound,
                           cell_capacity=2048, device=DEVICE)
     evaluator = Evaluator(geometry, [], kernel=kernel, precision=precision, device=DEVICE, search=search)
     batch = evaluator.prepare_device(wp.array(np.pad(q, ((0,0),(0,1))), dtype=vec, device=DEVICE),

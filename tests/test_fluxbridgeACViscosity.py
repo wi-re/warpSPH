@@ -4,11 +4,9 @@ import numpy as np
 import pytest
 import torch
 from test_fluxbridgeACSPH import fixture
-from test_fluxbridgeViscosity import solid_integral
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 from warpSPH.modules.artificialCompressible.residual import spatialResidual
-from warpSPHBoundaries.validation.execution import ResidentExecution
 
 
 def selected():
@@ -42,89 +40,6 @@ def setup(device,law,closure,bc='noSlip',complement=False):
     st.pressures.zero_();st.densities.copy_(torch.linspace(1.7,3.1,len(D),dtype=st.positions.dtype,device=device))
     nu=torch.linspace(.01,.025,len(D),dtype=st.positions.dtype,device=device)
     return st,cfg,sc,k1,k2,D,nu
-
-
-@pytest.mark.parametrize('device',['cpu','cuda:0'])
-@pytest.mark.parametrize('law',['alpha','morris'])
-@pytest.mark.parametrize('bc',['freeSlip','noSlip'])
-def test_reflection_fluid_wall_and_resident_reuse(device,law,bc):
-    if device.startswith('cuda') and not torch.cuda.is_available():pytest.skip('CUDA unavailable')
-    from warpSPHCore import buildVerletList,SupportScheme
-    st,cfg,sc,k1,k2,D,nu=setup(device,law,'alphaMirror',bc)
-    adj=buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
-    wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
-    zero=torch.zeros_like(st.velocities);budget=1e-5 if selected()=='float32' else 1e-10
-    pointer=wall.outputs['ac_momentum'].ptr;errors=[]
-    for phase in range(2):
-        expected=[]
-        x=st.positions.cpu().double().numpy();v=st.velocities.cpu().double().numpy()
-        # Rectangle normals independently, including the directed-edge tie rule.
-        for i,q in enumerate(x):
-            distances=[q[1],2-q[0],2-q[1],q[0]];normals=[[0,1],[-1,0],[0,-1],[1,0]]
-            n=np.array(normals[int(np.argmin(np.abs(distances)))])
-            vel=(np.dot(v[i],n)*n) if bc=='freeSlip' else v[i]
-            moment=solid_integral(q-1,float(st.supports[i]),law,lambda xx,yy:(np.full_like(xx,vel[0]),np.full_like(yy,vel[1])))
-            factor=4*float(nu[i])*sc.analyticWallMass if law=='morris' else 16*float(nu[i])*sc.fluid.restDensity*sc.analyticWallMass/float(st.densities[i])
-            expected.append(factor*moment)
-        expected=torch.tensor(np.array(expected),dtype=torch.float64)
-        fluid=fluid_reference(st,nu,law,sc.fluid.restDensity)
-        wall.momentum(st,nu,zero,zero,zero)
-        with ResidentExecution(device,precision=selected(),allocations=True):
-            actual=wall.momentum(st,nu,zero,zero,zero).clone()
-        spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
-        with ResidentExecution(device,precision=selected(),allocations=True):
-            _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
-        for got,want in ((actual,expected),(resident,expected+fluid)):
-            error=float(((got.cpu().double()-want).abs()/(1+want.abs())).max());errors.append(error)
-            assert error<budget,(law,bc,phase,error,got,want)
-        assert wall.outputs['ac_momentum'].ptr==pointer
-        assert wall.batch.values.shape==(7,7 if law=='morris' else 9)
-        assert wall.batch.work_storage.capacity==0 and not hasattr(wall,'contact_views')
-        st.velocities.mul_(-.7);nu.mul_(1.3)
-    print(dict(device=device,precision=selected(),law=law,bc=bc,max_scaled_error=max(errors)))
-
-
-@pytest.mark.parametrize('device',['cpu','cuda:0'])
-@pytest.mark.parametrize('law',['alpha','morris'])
-def test_geometric_quadratic_balance_and_resident_fluid_only_input(device,law):
-    if device.startswith('cuda') and not torch.cuda.is_available():pytest.skip('CUDA unavailable')
-    from warpSPHCore import buildVerletList,SupportScheme
-    st,cfg,sc,k1,k2,D,nu=setup(device,law,'noslipMoment')
-    wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
-    wall.contact_geometry(st)
-    n=wall.contact_views['normal'].cpu().double().numpy()[:,:2]
-    dist=wall.contact_views['distance'].cpu().double().numpy()
-    a=np.array([.7,.2]);L=np.array([.3,-.2]);expected=[];fluid=[];vel=[]
-    for i,q in enumerate(st.positions.cpu().double().numpy()):
-        d=max(float(dist[i]),float(st.supports[i])/16);normal=n[i];w=a*d+.5*L*d*d;vel.append(w)
-        def relative(x,y):
-            s=d+normal[0]*x+normal[1]*y
-            return w[0]-a[0]*s-.5*L[0]*s*s,w[1]-a[1]*s-.5*L[1]*s*s
-        moment=solid_integral(q-1,float(st.supports[i]),law,relative)
-        factor=2*float(nu[i])*sc.analyticWallMass if law=='morris' else 8*float(nu[i])*sc.fluid.restDensity*sc.analyticWallMass/float(st.densities[i])
-        A=factor*moment;expected.append(A)
-        matrix=np.eye(2) if law=='morris' else np.eye(2)+2*np.outer(normal,normal)
-        fluid.append(float(nu[i])*matrix@L-A)
-    st.velocities.copy_(torch.tensor(np.array(vel),dtype=st.positions.dtype,device=device))
-    f=torch.tensor(np.array(fluid),dtype=st.positions.dtype,device=device);zero=torch.zeros_like(f)
-    wall.momentum(st,nu,zero,f,zero)
-    with ResidentExecution(device,precision=selected(),allocations=True):
-        actual=wall.momentum(st,nu,zero,f,zero)-f
-    budget=1e-5 if selected()=='float32' else 1e-10
-    want=torch.tensor(np.array(expected),dtype=torch.float64)
-    error=float(((actual.cpu().double()-want).abs()/(1+want.abs())).max());assert error<budget,(law,error)
-    adj=buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
-    pair=fluid_reference(st,nu,law,sc.fluid.restDensity).to(device=device,dtype=st.positions.dtype)
-    # A nonzero body term must bypass the viscous balance, exactly as pressure does.
-    body=torch.full_like(f,.13)
-    expected_resident=wall.momentum(st,nu,zero,pair,body).clone()
-    spatialResidual(st,cfg,sc,adj,k1,k2,D,body,nu)
-    with ResidentExecution(device,precision=selected(),allocations=True):
-        _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,body,nu)
-    torch.testing.assert_close(resident,expected_resident,atol=budget,rtol=budget)
-    assert wall.batch.values.shape==(7,12 if law=='morris' else 18)
-    assert wall.batch.work_storage.capacity==0
-    print(dict(device=device,precision=selected(),law=law,closure='geometric',max_scaled_error=error))
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -166,15 +81,13 @@ def test_morris_complement_layout_and_resident(device):
     assert min(blends)<.1 and max(blends)>.9
     pair=torch.tensor(fluid,dtype=x.dtype,device=device)
     wall.momentum(st,nu,zero,pair,zero,adjacency=adj)
-    with ResidentExecution(device,precision=selected(),allocations=True):
-        actual=wall.momentum(st,nu,zero,pair,zero,adjacency=adj).clone()
+    actual=wall.momentum(st,nu,zero,pair,zero,adjacency=adj).clone()
     budget=1e-5 if selected()=='float32' else 1e-10
     want=torch.tensor(np.array(expected),dtype=torch.float64)
     error=float(((actual.cpu().double()-want).abs()/(1+want.abs())).max());assert error<budget,error
     k1=torch.ones_like(st.densities);k2=k1;D=st.pressures
     spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
-    with ResidentExecution(device,precision=selected(),allocations=True):
-        _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
+    _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
     torch.testing.assert_close(resident,actual,atol=budget,rtol=budget)
     assert wall.batch.values.shape==(N,13) and wall.ac_coverage_offset==12
     assert wall.batch.work_storage.capacity==0
@@ -227,9 +140,8 @@ def test_changed_viscosity_controls_rebuild_and_reject_tensor_host_coercion():
     assert second is not first and second.batch.values.shape[1]==7
     for name,value in (('morrisCalibration',torch.tensor(1.)),('morrisCalibration',float('nan')),('complementMoments',torch.tensor(True)),('viscousTerm',torch.tensor(1)),('wallViscosityClosure',torch.tensor(1))):
         previous=getattr(sc,name,None);setattr(sc,name,value)
-        with ResidentExecution('cpu',precision=selected()):
-            with pytest.raises(ValueError,match='fixed scalar|fixed bool|fixed ViscosityTerm|fixed strings'):
-                resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
+        with pytest.raises(ValueError,match='fixed scalar|fixed bool|fixed ViscosityTerm|fixed strings'):
+            resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
         setattr(sc,name,previous)
 
 

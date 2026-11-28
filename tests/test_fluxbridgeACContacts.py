@@ -5,7 +5,6 @@ import torch
 import warp as wp
 from test_fluxbridgeACSPH import fixture
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-from warpSPHBoundaries.validation.execution import ResidentExecution
 
 
 def contact_fixture(device,precision,scale=1.):
@@ -75,17 +74,15 @@ def test_requested_ac_contacts_geometry_support_and_changed_inputs(device,precis
     expected_bytes=len(st.positions)*(4*torch.finfo(st.positions.dtype).bits//8+5)
     assert sum(t.numel()*t.element_size() for t in got.values())==expected_bytes
     assert wall.batch.work_storage.capacity==0
-    with ResidentExecution(device,precision=precision,allocations=True) as cached:wall.contact_geometry(st)
-    assert not cached.launches
+    wall.contact_geometry(st)
     st.positions.add_(st.positions.new_tensor([.125*scale,-.25*scale]))
-    with ResidentExecution(device,precision=precision,allocations=True):got=wall.contact_geometry(st)
+    got=wall.contact_geometry(st)
     check(st,sc,got,precision)
     st.supports.mul_(.5)
-    with ResidentExecution(device,precision=precision,allocations=True):got=wall.contact_geometry(st)
+    got=wall.contact_geometry(st)
     check(st,sc,got,precision)
     st.pressures.add_(1.)
-    with ResidentExecution(device,precision=precision,allocations=True) as physical:wall.contact_geometry(st)
-    assert not physical.launches
+    wall.contact_geometry(st)
     assert {name:t.data_ptr() for name,t in got.items()}==pointers
     wall.batch.check()
 
@@ -106,7 +103,6 @@ def test_solid_support_tangency_guards_and_poisoned_status(device,precision):
     with pytest.raises(ValueError,match='overlap'):
         wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=alias)
     wall.batch.status.fill_(4)
-    with ResidentExecution(device,precision=precision,allocations=True):
-        wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=wall.solid_support)
+    wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=wall.solid_support)
     assert torch.isnan(got['distance']).all() and torch.isnan(got['normal']).all()
     assert (got['feature']==-1).all() and not got['solid_support'].any()

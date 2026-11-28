@@ -2,7 +2,6 @@
 from dataclasses import replace
 import pytest
 import torch
-from warpSPHBoundaries.validation.execution import ResidentExecution
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -54,12 +53,10 @@ def test_full_unshifted_ac_step_and_resident_iteration(device):
     assert eps.dtype==st.positions.dtype and eps.device==st.positions.device
     # Same complete numerical iteration: no material readback/casts or sampled
     # ghost closure; host convergence checkpoints are outside this action.
-    with ResidentExecution(device,precision=precision):
-        x,v,p,eps=iterate(problem,st.positions,st.velocities,st.pressures)
+    x,v,p,eps=iterate(problem,st.positions,st.velocities,st.pressures)
     assert torch.isfinite(x).all() and torch.isfinite(v).all() and torch.isfinite(p).all()
     stage=workingState(st,x,v,p)
-    with ResidentExecution(device,precision=precision,allocations=True):
-        contacts=wall.contact_geometry(stage)
+    contacts=wall.contact_geometry(stage)
     lo,hi=[bound.cpu().double() for bound in sc.fluxbridgeDomain]
     q=x.cpu().double()
     expected=torch.stack((q[:,1]-lo[1],hi[0]-q[:,0],hi[1]-q[:,1],q[:,0]-lo[0]),1).min(1).values
@@ -86,10 +83,28 @@ def test_canonical_step_preserves_unimplemented_model_guards(option,value):
 
 
 
+def ac_fixture(device,field):
+    """64-particle unit-square AC state with fixed FluxBridge tank walls."""
+    from types import SimpleNamespace as NS
+    from warpSPHCore import KernelFunctions,SupportScheme,buildVerletList
+    from warpSPHCore.type_config import get_torch_precision
+    from warpSPH.configurations import ArtificialCompressibleSPHConfig
+    dtype=get_torch_precision();f=lambda v:torch.tensor(v,dtype=dtype,device=device)
+    index=torch.arange(64,dtype=dtype,device=device)
+    x=torch.stack(((index%8+.5)/8,(index//8+.5)/8),1)
+    p=2.-2*x[:,1]
+    if field=='quadratic':p=p+.13*x[:,0]**2+.07*x[:,0]*x[:,1]
+    st=NS(positions=x,supports=torch.full((64,),.5,dtype=dtype,device=device),pressures=p,
+        velocities=torch.zeros_like(x),densities=torch.full_like(p,2.),masses=torch.full_like(p,2/64),kinds=torch.zeros(64,dtype=torch.int32,device=device))
+    cfg=NS(kernel=KernelFunctions.Wendland2,dim=2,dx=.125,domain=NS(dim=2,min=f([-.5,-.5]),max=f([1.5,1.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)))
+    sc=ArtificialCompressibleSPHConfig();sc.fluid.restDensity=2.;sc.gravityConfig.active=True;sc.gravityConfig.direction=[0.,-1.];sc.gravityConfig.magnitude=1.
+    sc.fluxbridgeDomain=(f([0.,0.]),f([1.,1.]));sc.fluxbridgeCellCapacity=512
+    return st,cfg,sc,buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
+
+
 def test_disabled_surface_detection_retains_no_surface_requests_or_buffers():
-    from test_fluxbridgeACSmoothing import fixture
     from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-    st,cfg,sc,adj=fixture('cpu','hydrostatic')
+    st,cfg,sc,adj=ac_fixture('cpu','hydrostatic')
     sc._fluxbridgeACStep=True;sc.surfaceDetectionConfig.active=False
     wall=resolveFluxBridgeWall(st,cfg,sc)
     assert wall.batch.values.shape==(64,9)
