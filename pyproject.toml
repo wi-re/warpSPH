@@ -53,6 +53,7 @@ boundaries = [
     "warpSPHBoundaries @ git+https://github.com/wi-re/curvatureBoundaries.git@9a144db54f3cad35faefa5bfb20731d167517a3d",
 ]
 dev = [
+    "mpmath",
     "pytest",
     "build",
     "scikit-build-core>=0.10,<1",

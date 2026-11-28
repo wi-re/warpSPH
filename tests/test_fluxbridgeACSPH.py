@@ -29,23 +29,8 @@ def fixture(device,precision):
 
 
 def edge_gradient(x,h,lo=(0.,0.),hi=(2.,2.)):
-    # Independent line quadrature of the boundary identity. Only the test oracle
-    # imports mpmath; no production kernel/profile preparation samples the wall.
-    import mpmath as mp
-    with mp.workdps(45):
-        q=tuple(mp.mpf(v) for v in x);H=mp.mpf(h);out=[mp.mpf(0),mp.mpf(0)]
-        for axis,plane,sign in ((0,lo[0],-1),(0,hi[0],1),(1,lo[1],-1),(1,hi[1],1)):
-            d=abs(q[axis]-plane)
-            if d>=H:continue
-            other=1-axis;r=mp.sqrt(H*H-d*d)
-            a=max(mp.mpf(lo[other]),q[other]-r);b=min(mp.mpf(hi[other]),q[other]+r)
-            if b<=a:continue
-            def W(t):
-                z=mp.sqrt(d*d+(t-q[other])**2)/H
-                return 7/(mp.pi*H*H)*(1-z)**4*(1+4*z)
-            cuts=[a]+([q[other]] if a<q[other]<b else [])+[b]
-            out[axis]+=sign*mp.quad(W,cuts)
-        return [float(v) for v in out]
+    from wall_traces import rectangle_gradient
+    return rectangle_gradient(x, h, lo, hi)
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])

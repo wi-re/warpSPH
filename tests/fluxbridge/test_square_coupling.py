@@ -12,6 +12,7 @@ from warpSPH.modules.analyticBoundary.fluxbridgeActions import applyBoundaryRHS,
 from warpSPH.rigidBody.stages import advanceBodies
 from warpSPHBoundaries.fluxbridge import DeviceSearch, Evaluator, Geometry
 from core_grid import core_grid
+from wall_traces import edge_trace
 
 
 DEVICE = os.environ.get('FLUXBRIDGE_TEST_DEVICE', 'cpu')
@@ -25,15 +26,8 @@ BODY_MASS = 1.5
 INERTIA = BODY_MASS / 6  # Uniform square of unit side, per unit depth.
 
 
-def square_load_reference(positions, kernel, order):
+def square_load_reference(positions, kernel):
     """Integrate only the four exterior faces, independently of the triangle mesh."""
-    polynomial, power, normalization = {
-        'w2': ([1, 4], 4, 7 / np.pi),
-        'w4': ([1, 6, 35 / 3], 6, 9 / np.pi),
-        'w6': ([1, 8, 25, 32], 8, 78 / (7 * np.pi)),
-    }[kernel]
-    poly = np.polynomial.Polynomial(polynomial)
-    nodes, weights = np.polynomial.legendre.leggauss(order)
     gradient = np.zeros((len(positions), 2))
     laplacian = np.zeros(len(positions))
     for i, q in enumerate(positions.astype(float) - CENTER):
@@ -47,14 +41,9 @@ def square_load_reference(positions, kernel, order):
                 hi = min(.5 - q[1-axis], half_chord)
                 if lo >= hi:
                     continue
-                tangent = (lo + hi + (hi - lo) * nodes) / 2
-                radius = np.hypot(tangent, distance) / SUPPORT
-                shape = (1-radius)**power * poly(radius)
-                slope = (1-radius)**(power-1) * ((1-radius)*poly.deriv()(radius) - power*poly(radius))
-                measure = (hi - lo) / 2 * normalization / SUPPORT**2
-                # Integral of grad_query W = -integral W n, and of Laplacian W = integral grad_z W . n.
-                gradient[i, axis] -= sign * measure * (weights @ shape)
-                laplacian[i] += sign * measure * distance / SUPPORT**2 * (weights @ (slope/radius))
+                gradient[i, axis] -= sign*edge_trace(distance, lo, hi, SUPPORT, kernel)
+                laplacian[i] += edge_trace(sign*distance, lo, hi, SUPPORT, kernel,
+                                            normal_derivative=True)
     mass = SPACING**2  # Unit fluid density.
     reactions = (2 * mass * PRESSURE * gradient,
                  2 * mass * VISCOSITY * laplacian[:, None] * VELOCITY)
@@ -116,8 +105,7 @@ def test_square_off_centre_wall_loads(kernel, precision, budget, record_property
     advanceBodies(SimpleNamespace(state=state, adjacency=None), dt, None,
                   SimpleNamespace(rigidBodies=[body], gravityConfig=SimpleNamespace(active=False)))
 
-    expected = square_load_reference(q, kernel, 160)
-    np.testing.assert_allclose(expected, square_load_reference(q, kernel, 96), atol=1e-13, rtol=1e-13)
+    expected = square_load_reference(q, kernel)
     measured = storage[:, 0].cpu().numpy().astype(float)
     errors = abs(measured-expected)/(1+abs(expected))
     assert np.max(errors) <= budget

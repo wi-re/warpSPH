@@ -1,6 +1,8 @@
 """Coupled solver stages for stationary and moving analytic bodies."""
 from importlib import import_module
 
+from wall_traces import disc_gradient, rectangle_gradient
+
 import pytest
 import torch
 import warp as wp
@@ -257,10 +259,9 @@ def test_rotating_triangle_applies_morris_and_pressure_to_fluid_and_body(device,
 
 
 def _boundary_reference(levers,state,shapes):
-    """Independent clipped-boundary quadrature for pressure and moving continuity."""
+    """Closed-form boundary traces for pressure and moving continuity."""
     import numpy as np
 
-    nodes, weights = np.polynomial.legendre.leggauss(64)
     supports = state.supports.detach().cpu().numpy().astype(float)
     pressure = state.pressures.detach().cpu().numpy().astype(float)
     density = state.densities.detach().cpu().numpy().astype(float)
@@ -278,35 +279,13 @@ def _boundary_reference(levers,state,shapes):
         local = world @ rotation
         gradient = np.zeros_like(local)
         if shape == 'disc':
-            radius = .25
-            distance = np.linalg.norm(local,axis=1)
-            arc = np.zeros_like(distance)
-            partial = (distance>0.) & (abs(distance-radius)<supports) & (distance+radius>supports)
-            r = distance[partial]
-            arc[partial] = np.arccos(np.clip((radius**2+r**2-supports[partial]**2)/(2.*radius*r),-1.,1.))
-            arc[distance+radius<=supports] = np.pi
-            angle = np.arctan2(local[:,1],local[:,0])
-            for direction in (-1.,1.):
-                theta = angle[:,None]+arc[:,None]*(nodes+direction)/2.
-                normal = np.stack((np.cos(theta),np.sin(theta)),axis=-1)
-                separation = np.linalg.norm(radius*normal-local[:,None,:],axis=-1)/supports[:,None]
-                w = 7./np.pi/supports[:,None]**2*np.maximum(0.,1.-separation)**4*(1.+4.*separation)
-                gradient -= radius*arc[:,None]/2.*np.einsum('ij,ijk,j->ik',w,normal,weights)
+            for i, (point, h) in enumerate(zip(local, supports)):
+                distance = np.linalg.norm(point)
+                if distance:
+                    gradient[i] = point/distance * disc_gradient(distance, .25, h)
         else:
-            for axis in range(2):
-                tangent_axis = 1-axis
-                for side in (-1, 1):
-                    height = side*.25 - local[:,axis]
-                    reach = np.sqrt(np.maximum(0.,supports**2-height**2))
-                    left = np.maximum(-.25, local[:,tangent_axis]-reach)
-                    right = np.minimum(.25, local[:,tangent_axis]+reach)
-                    middle = np.maximum(left, np.minimum(right, local[:,tangent_axis]))
-                    for start, stop in ((left, middle), (middle, right)):
-                        half = np.maximum(0.,stop-start)/2
-                        chord = (start+stop)[:,None]/2 + half[:,None]*nodes - local[:,tangent_axis,None]
-                        r = np.hypot(chord, height[:,None])/supports[:,None]
-                        w = 7./np.pi/supports[:,None]**2 * np.maximum(0.,1.-r)**4 * (1.+4.*r)
-                        gradient[:,axis] -= side*half*(w @ weights)
+            for i, (point, h) in enumerate(zip(local, supports)):
+                gradient[i] = -np.asarray(rectangle_gradient(point, h, (-.25,-.25), (.25,.25)))
         gradient = gradient @ rotation.T
         body_velocity = velocity[:2].detach().cpu().numpy().astype(float)
         point_velocity = body_velocity + float(velocity[2])*world[:,[1,0]]*[-1.,1.]
@@ -555,7 +534,7 @@ def test_projected_bodies_exchange_pressure_and_viscous_impulse(device,mode,layo
         state = system.state
         if mode != 'iisph':
             return
-        # Boundary quadrature independently checks both actions on the same
+        # Closed-form boundary traces check both actions on the same
         # initial poses, including for particles within reach of two bodies.
         wall = resolveFluxBridgeWall(state, ctx.config, ctx.schemeConfig)
         ratio = state.densities/ctx.schemeConfig.fluid.restDensity

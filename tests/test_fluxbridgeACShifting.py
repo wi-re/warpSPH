@@ -54,21 +54,8 @@ def maximum(q,h,rel,lo,hi):
 
 @lru_cache(None)
 def edge_power(q,h,lo,hi,power):
-    import mpmath as mp
-    with mp.workdps(45):
-        q=list(map(mp.mpf,q));h=mp.mpf(h);out=[mp.mpf(0),mp.mpf(0)]
-        for axis,plane,sign in ((0,lo[0],-1),(0,hi[0],1),(1,lo[1],-1),(1,hi[1],1)):
-            d=abs(q[axis]-plane)
-            if d>=h:continue
-            other=1-axis;radius=mp.sqrt(h*h-d*d)
-            a=max(mp.mpf(lo[other]),q[other]-radius);b=min(mp.mpf(hi[other]),q[other]+radius)
-            if b<=a:continue
-            def W(t):
-                z=mp.sqrt(d*d+(t-q[other])**2)/h
-                return (7/(mp.pi*h*h)*(1-z)**4*(1+4*z))**power
-            cuts=[a]+([q[other]] if a<q[other]<b else [])+[b]
-            out[axis]+=sign*mp.quad(W,cuts)
-        return tuple(map(float,out))
+    from wall_traces import rectangle_gradient
+    return rectangle_gradient(q, h, lo, hi, power)
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])

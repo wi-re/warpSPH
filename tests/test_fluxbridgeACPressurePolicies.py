@@ -139,24 +139,6 @@ def test_pressure_selectors_and_contact_policies_complete_pseudo_time_steps(devi
 
 
 
-def face_gradients(q,h,hi=(2.,2.)):
-    import mpmath as mp
-    with mp.workdps(45):
-        result=[];H=mp.mpf(h);q=[mp.mpf(v) for v in q]
-        for axis,plane,sign in ((1,0.,-1),(0,hi[0],1),(1,hi[1],1),(0,0.,-1)):
-            d=abs(q[axis]-plane);value=mp.mpf(0)
-            if d<H:
-                other=1-axis;r=mp.sqrt(H*H-d*d);lo=max(mp.mpf(0),q[other]-r);upper=min(mp.mpf(hi[other]),q[other]+r)
-                if upper>lo:
-                    def W(s):
-                        z=mp.sqrt(d*d+(s-q[other])**2)/H
-                        return 7/(mp.pi*H*H)*(1-z)**4*(1+4*z)
-                    cuts=[lo]+([q[other]] if lo<q[other]<upper else [])+[upper]
-                    value=sign*mp.quad(W,cuts)
-            v=[0.,0.];v[axis]=float(value);result.append(v)
-        return torch.tensor(result,dtype=torch.float64)
-
-
 @pytest.mark.parametrize('term',[PressureForceScheme.i,PressureForceScheme.conservative])
 def test_failed_standalone_selectors_reject_before_device_preparation(term):
     from warpSPH.configurations import ArtificialCompressibleSPHConfig

@@ -4,8 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from scipy.integrate import quad
-from scipy.optimize import minimize_scalar
+from wall_traces import edge_trace
 import torch
 import warp as wp
 
@@ -51,10 +50,8 @@ def reference(shape, query, h, v, radius, free):
         end = min(speed(b-a), -offset@tangent+chord)
         if end <= start:
             continue
-        def trace(t):
-            u = speed(offset+t*tangent)/h
-            return max(0., 1-u)**4*(1+4*u)
-        gradient += n*quad(trace, start, end, epsabs=1e-14)[0]
+        foot = offset@tangent
+        gradient += n*edge_trace(height, start+foot, end+foot, h)
         clipped.append((offset, tangent, start, end))
     if not clipped:
         return 0.
@@ -67,10 +64,13 @@ def reference(shape, query, h, v, radius, free):
         def projection(t):
             ray = offset+t*tangent
             return v@ray/speed(ray)
-        for sign in (-1., 1.):
-            opt = minimize_scalar(lambda t: sign*projection(t), bounds=(a,b), method='bounded',
-                                  options={'xatol': 1e-14})
-            best = max(best, -opt.fun, abs(projection(a)), abs(projection(b)))
+        best = max(best, abs(projection(a)), abs(projection(b)))
+        # An interior extremum occurs when the ray is parallel to the velocity.
+        cross = tangent[0]*v[1] - tangent[1]*v[0]
+        if cross:
+            t = (offset[1]*v[0] - offset[0]*v[1])/cross
+            if a <= t <= b:
+                return speed(v)
     return best
 
 
