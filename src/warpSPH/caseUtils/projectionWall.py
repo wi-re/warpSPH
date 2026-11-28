@@ -6,14 +6,14 @@ from functools import lru_cache
 import torch
 import warp as wp
 
-from ..modules.analyticBoundary.fluxbridgeDevice import _radial_profile, _stream, wall_kernel_name
+from ..modules.analyticBoundary.fluxbridgeDevice import _radial_kernel, _stream, wall_kernel_name
 
 
 @lru_cache(None)
 def _kernels(precision, kernel, samples_per_support):
     real = getattr(wp, precision)
     vec = wp.vec3 if real == wp.float32 else wp.vec3d
-    radial, normalization = _radial_profile(precision, kernel)
+    radial = _radial_kernel(precision, kernel)
     extent = math.ceil(samples_per_support)
 
     @wp.kernel(module='unique', enable_backward=False)
@@ -28,7 +28,7 @@ def _kernels(precision, kernel, samples_per_support):
         if edge == 0:
             # The regular lattice contributions from rows beyond the first fluid row.
             n_h = real(samples_per_support)
-            cell_scale = real(normalization) / (real(math.pi) * n_h * n_h)
+            cell_scale = real(1) / (n_h * n_h)
             missing = real(0)
             for i in range(1 - extent, extent):
                 for j in range(1 - extent, 0):

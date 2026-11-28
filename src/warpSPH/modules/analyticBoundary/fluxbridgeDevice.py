@@ -29,40 +29,38 @@ def wall_kernel_name(kernel):
 
 
 @lru_cache(None)
-def _radial_profile(precision, kernel_name):
+def _radial_kernel(precision, kernel_name):
+    """Normalised 2D kernel C_2 k(q) of the selected wall kernel.
+
+    Core evaluates it at Core's compiled precision. A wall in another precision
+    (an FP64 wall in an FP32 process) takes the same kernel from the boundary
+    table through terms.point, since Core's kernels exist in one precision only.
+    """
+    from warpSPHCore import KernelFunctions
+    from warpSPHCore.kernels.eval_kernel import eval_C_d, eval_k
+    from warpSPHCore.wp_type_config import scalar_t
     real = getattr(wp, precision)
-    from warpSPHBoundaries.kernels import kernel as radial_kernel
-    profile = radial_kernel(kernel_name)
-    spline = profile.spline
-    terms = tuple((float(c), float(knot), power) for c, knot, power in profile.terms)
-    dense = [0.0]*(1+max((power for power, _ in profile.poly), default=0))
-    for power, value in profile.poly:
-        dense[power] += float(value)
-    profile_coefficients = tuple(dense)
-    profile_normalization = float(profile.c2_pi)
-    support_power = profile.n
+    core = {'w2': KernelFunctions.Wendland2, 'w4': KernelFunctions.Wendland4,
+            'w6': KernelFunctions.Wendland6, 'cubic': KernelFunctions.CubicSpline}
+    if kernel_name not in core:
+        raise NotImplementedError(f'No FluxBridge 2D wall integrals for {kernel_name}')
+    if real != scalar_t:
+        from warpSPHBoundaries import terms as wall_terms
+        point = wall_terms.point(precision, kernel_name)
+        normalization = point.normalization
+
+        @wp.func
+        def table_radial(q: real):
+            return normalization*point.shape(q)
+
+        return table_radial
+    kernel = core[kernel_name].value
 
     @wp.func
-    def radial_shape(q: real):
-        if wp.static(spline):
-            # sum_t c_t (k_t - q)_+^p_t
-            shape = real(0)
-            for t in range(wp.static(len(terms))):
-                v = wp.max(real(wp.static(terms[t][1]))-q, real(0))
-                term = real(wp.static(terms[t][0]))
-                for _ in range(wp.static(terms[t][2])):
-                    term *= v
-                shape += term
-            return shape
-        u = wp.max(real(1)-q, real(0))
-        shape = real(0)
-        for term in range(wp.static(len(profile_coefficients))):
-            shape = shape*q+real(wp.static(profile_coefficients[len(profile_coefficients)-1-term]))
-        for term in range(wp.static(support_power)):
-            shape *= u
-        return shape
+    def radial(q: real):
+        return eval_C_d(2, wp.static(kernel))*eval_k(q, 2, wp.static(kernel))
 
-    return radial_shape, profile_normalization
+    return radial
 
 
 @lru_cache(None)
@@ -70,7 +68,7 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
     from warpSPHCore.type_config import index_t,offset_t
     real = getattr(wp, precision)
     vec = wp.vec3 if precision == 'float32' else wp.vec3d
-    radial_shape, profile_normalization = _radial_profile(precision, kernel_name)
+    radial_kernel = _radial_kernel(precision, kernel_name)
 
     lattice_shells = ()
     if normalize_lattice:
@@ -87,10 +85,10 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         if wp.static(normalize_lattice):
             total = real(0)
             support = real(lattice_support)
-            inverse_area = real(profile_normalization)/(real(math.pi)*support*support)
+            inverse_area = real(1)/(support*support)
             for k in range(wp.static(len(lattice_shells))):
                 q = wp.sqrt(real(wp.static(lattice_shells[k][0])))/support
-                total += real(wp.static(lattice_shells[k][1]))*inverse_area*radial_shape(q)
+                total += real(wp.static(lattice_shells[k][1]))*inverse_area*radial_kernel(q)
             return real(1)/total
         return real(1)
 
@@ -594,7 +592,7 @@ def _kernels(precision, normalize_lattice=False, viscosity_offset=14, laplacian_
         i = wp.tid()
         mu = mu*lattice_factor()
         q = wp.sqrt(m[i]/rho0)/real(kernel_scale)/h[i]
-        w0 = real(profile_normalization)/real(math.pi)/(h[i]*h[i])*radial_shape(q)
+        w0 = radial_kernel(q)/(h[i]*h[i])
         tensile = R/(w0*w0*w0*w0)/real(5.0)
         scale = mu*prefactor*rho0/rho[i]
         if wp.static(ac_shift):

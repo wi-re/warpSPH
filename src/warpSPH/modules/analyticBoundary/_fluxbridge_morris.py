@@ -16,24 +16,30 @@ def join_status(source: wp.array(dtype=int), status: wp.array(dtype=int)):
 
 
 @lru_cache(None)
-def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,short_rows=False,solver_rows=False):
+def kernels(precision,kernel,lanes=1,body=False,reverse=False,rotating=False,short_rows=False,solver_rows=False,device=None):
     from warpSPHCore.type_config import offset_t
     offset_type = offset_t if solver_rows else wp.int32
     real = getattr(wp,precision)
     vec = wp.vec2 if precision == 'float32' else wp.vec2d
     vec3 = wp.vec3 if precision == 'float32' else wp.vec3d
     if solver_rows:
+        # Fluid pairs use Core's kernel, compiled at the solver's precision.
         from warpSPHCore import KernelFunctions
         from warpSPHCore.kernels.eval_kernel import eval_C_d, eval_dkdq, eval_k
-        kernel = {4:KernelFunctions.Wendland2,6:KernelFunctions.Wendland4,8:KernelFunctions.Wendland6}[power].value
+        core_kernels = {'w2':KernelFunctions.Wendland2,'w4':KernelFunctions.Wendland4,'w6':KernelFunctions.Wendland6}
+        if kernel not in core_kernels:raise NotImplementedError(f'rigid Morris closure supports {sorted(core_kernels)}')
+        core_kernel = core_kernels[kernel].value
     else:
+        # The standalone triangle action runs in either precision, which Core
+        # cannot; it takes point values from the same boundary table.
+        from warpSPHBoundaries import terms as wall_terms
+        radial=wall_terms.point(precision,kernel)
+        normalization=radial.normalization
         from ._fluxbridge_triangle import kernels as consumer_kernels
         from ._fluxbridge_loads import kernels as reduction_kernels
-        from warpSPHBoundaries.fluxbridge._triangle_morris_local import functions as triangle_functions
-        k=consumer_kernels(precision,power)
-        integral=k.api.integral;pair=k.pair;coefficients=k.coefficients;normalization=k.normalization
-        geometric_contractions=triangle_functions(precision,power).contractions
-        reduction=reduction_kernels(precision,power,lanes,body,reverse)
+        k=consumer_kernels(precision,kernel)
+        integral=k.t.integral;pair=k.pair;geometric_contractions=k.t.morris
+        reduction=reduction_kernels(precision,kernel,lanes,body,reverse,device=device)
         store,span,moment=reduction.store,reduction.span,reduction.moment
 
     @wp.func
@@ -104,7 +110,7 @@ def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,shor
         else:
             for p in range(offsets[qi],offsets[qi+1]):
                 va,vb,vc,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                overlap=wp.max(real(0.),integral(va,vb,vc,q,supports[qi],coefficients,normalization))
+                overlap=wp.max(real(0.),integral(va,vb,vc,q,supports[qi]))
                 wall_cover+=packing*overlap
                 if owners[elements[p]]==b:
                     weight+=overlap
@@ -139,19 +145,12 @@ def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,shor
             shape=real(0.)
             K=real(0.)
             if wp.static(solver_rows):
-                norm=eval_C_d(2,wp.static(kernel))
-                shape=norm*eval_k(r,2,wp.static(kernel))
-                K=norm*eval_dkdq(r,2,wp.static(kernel))*r/(h*h*(r2+real(.0025)*h*h))
+                norm=eval_C_d(2,wp.static(core_kernel))
+                shape=norm*eval_k(r,2,wp.static(core_kernel))
+                K=norm*eval_dkdq(r,2,wp.static(core_kernel))*r/(h*h*(r2+real(.0025)*h*h))
             else:
-                z=real(1.)-r
-                polynomial=coefficients[0]+r*(coefficients[1]+r*(coefficients[2]+r*coefficients[3]))
-                zpower=real(1.)
-                for exponent in range(wp.static(power-1)):
-                    zpower*=z
-                shape=normalization*zpower*z*polynomial
-                derivative_ratio=(real(2.)*coefficients[2]-real(wp.static(power+1))*coefficients[1]
-                    +r*(real(3.)*coefficients[3]-real(wp.static(power+2))*coefficients[2]-r*real(wp.static(power+3))*coefficients[3]))
-                K=normalization*zpower*derivative_ratio*r*r/(h*h*(r2+real(.0025)*h*h))
+                shape=normalization*radial.shape(r)
+                K=normalization*radial.slope(r)*r/(h*h*(r2+real(.0025)*h*h))
             apparent=mass[j]/density[j]
             pair_weight=apparent*(density[qi]+density[j])/(real(2.)*density[qi])*K
             s=d+delta[0]*normal[0]+delta[1]*normal[1]
@@ -162,9 +161,9 @@ def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,shor
             cover,cover_error=add(apparent*shape/(h*h),cover,cover_error)
         self_shape=real(0.)
         if wp.static(solver_rows):
-            self_shape=eval_C_d(2,wp.static(kernel))*eval_k(real(0.),2,wp.static(kernel))
+            self_shape=eval_C_d(2,wp.static(core_kernel))*eval_k(real(0.),2,wp.static(core_kernel))
         else:
-            self_shape=normalization*coefficients[0]
+            self_shape=normalization*radial.shape(real(0.))
         cover+=cover_error+mass[qi]/density[qi]*self_shape/(h*h)
         G=(S0+e0)-(S1+e1)/d
         H=real(.5)*(-cal-(S2+e2)+d*(S1+e1))
@@ -179,7 +178,7 @@ def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,shor
                 for p in range(offsets[qi],offsets[qi+1]):
                     if owners[elements[p]]!=b:continue
                     va,vb,vc,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                    term=geometric_contractions(va,vb,vc,q,h,normal,normalization)
+                    term=geometric_contractions(va,vb,vc,q,h,normal)
                     for axis in range(3):
                         value,error=add(term[axis],geometric[axis],geometric_error[axis])
                         geometric[axis]=value
@@ -308,7 +307,7 @@ def kernels(precision,power,lanes=1,body=False,reverse=False,rotating=False,shor
                         e=elements[p]
                         if owners[e]!=b:continue
                         va,vb,vc,q=pair(vertices,positions,shifts,qi,e,p)
-                        w=wp.max(real(0.),integral(va,vb,vc,q,supports[qi],coefficients,normalization))
+                        w=wp.max(real(0.),integral(va,vb,vc,q,supports[qi]))
                         weight+=w
                         if wp.static(body):
                             # Each periodic image uses its source-tile lever. Do not
@@ -354,7 +353,7 @@ def apply(batch,velocity,body_velocity,density,mass,kinematic_viscosity,calibrat
     else:angular_velocity=density
     batch._begin(inputs,outputs,status,positive=(density,calibration,spacing),nonnegative=(mass,kinematic_viscosity))
     dev=batch.geometry.device
-    k=kernels(batch.evaluator.precision,batch.support_power,rotating=rotating)
+    k=kernels(batch.evaluator.precision,batch.kernel_name,rotating=rotating)
     wp.launch(k.guard,max(1,n,fluid_neighbors.size),inputs=[
         fluid_offsets,fluid_neighbors,None,kinds,contact_body,distance,spacing,normals,calibration,b,status],device=dev)
     if e:wp.launch(batch.k.body_guard,e,inputs=[owners,b,status],device=dev)
@@ -369,11 +368,11 @@ def apply(batch,velocity,body_velocity,density,mass,kinematic_viscosity,calibrat
     if short_rows and e:
         # Each short CSR row belongs to one thread and writes its final element
         # load directly. Long rows retain the bounded compensated warp scheme.
-        short=kernels(batch.evaluator.precision,batch.support_power,1,False,True,rotating,True)
+        short=kernels(batch.evaluator.precision,batch.kernel_name,1,False,True,rotating,True)
         wp.launch(short.loads,e,inputs=load_common+[1,reactions,status],device=dev,block_dim=batch._block_dim)
     for body,out in ((False,reactions),(True,body_loads)):
         _,count,workers,_=schedule(batch,body,False,b)
-        load=kernels(batch.evaluator.precision,batch.support_power,32 if dev.is_cuda else 1,body,reverse and not body,rotating,short_rows and not body)
+        load=kernels(batch.evaluator.precision,batch.kernel_name,32 if dev.is_cuda else 1,body,reverse and not body,rotating,short_rows and not body,device=dev.alias)
         if count:wp.launch(load.loads,count,inputs=load_common+[workers,out,status],device=dev,block_dim=batch._block_dim)
     batch._finish(outputs,status)
     return outputs
@@ -382,8 +381,7 @@ def apply_rigid(wall,state,fluid_acceleration,adjacency):
     """Apply the fluid closure and reaction using the shared geometric terms."""
     from .fluxbridgeDevice import wall_kernel_name
 
-    power = {'w2':4,'w4':6,'w6':8}[wall_kernel_name(wall.config.kernel)]
-    k = kernels(wall.precision,power,rotating=True,solver_rows=True)
+    k = kernels(wall.precision,wall_kernel_name(wall.config.kernel),rotating=True,solver_rows=True)
     device, n = wall.device, wall.n
     status, term_status = wall._rigid_status, wall._rigid_morris_moment_status
     contact_status = wall._rigid_contact_status

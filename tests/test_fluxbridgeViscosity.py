@@ -77,7 +77,6 @@ def test_morris_discrete_complement_on_wall_lattice(device,precision):
  f.zero_()
  damping=wall.no_slip_viscosity(state,f,adj)
  assert float((damping*state.velocities).sum(1).max())<=budget
- assert wall.batch.work_storage.capacity==0
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])

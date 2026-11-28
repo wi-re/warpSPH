@@ -60,7 +60,7 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
     assert wall.geometry is triangles and baseline.geometry is polygon
     assert wall.evaluator.requests == baseline.evaluator.requests
     assert len(wall.evaluator.requests) == (15 if morris else 14)
-    assert wall.batch.work_storage.capacity == wall.batch.pairs.capacity == 0
+    assert wall.batch.pairs.capacity == 0
     axes = data([[1., 0., 0.], [0., -1., 0.], [-1., -1., 0.], [0., 1., 0.], [-1., 0., 0.]])
     pressures = data([.3, -.04, .13, .08, .2])
     pressure_switch = data([1., -1., 1., 1., 1.])

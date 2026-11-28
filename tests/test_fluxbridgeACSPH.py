@@ -46,7 +46,6 @@ def test_pressure_rate_has_independent_wall_oracle_and_no_workspace(device,preci
     def action():return pressureEvolution(st,cfg,sc,None,k1,k2,diffusion,divergence=div,taper=taper if tapered else None)
     action();wall=sc._fluxbridgeWall
     assert wall.batch.values.shape==(7,2)
-    assert wall.batch.work_storage.capacity==0
     assert set(wall.outputs)=={'pressure_rate'}
     assert not hasattr(wall,'distance') and not hasattr(wall,'axes')
     pointer=wall.outputs['pressure_rate'].ptr

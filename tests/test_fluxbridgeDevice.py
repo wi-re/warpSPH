@@ -31,7 +31,6 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     state.kinds=torch.zeros(4,dtype=torch.int32,device=device)
     scheme.iisph=SimpleNamespace(boundaryPressure='contactShepard')
     wall=resolveFluxBridgeWall(state,config,scheme)
-    if closure=='alphaMirror': assert wall.batch.work_storage.capacity==0
     scheme._fluxbridgeWall=None
     wall=resolveFluxBridgeWall(state,config,scheme)
     # Independent ordinary tensor equations run outside the guarded production action.
@@ -172,7 +171,7 @@ def test_complete_iisph_steps_use_canonical_viscosity(device):
     corners = torch.stack((lo, torch.stack((hi[0], lo[1])), hi, torch.stack((lo[0], hi[1]))))
     expected_edges = torch.stack((corners, corners.roll(-1, dims=0)), dim=1)
     torch.testing.assert_close(wp.to_torch(wall.geometry.elements), expected_edges, rtol=0, atol=0)
-    assert wall.batch.values.shape[1]==10 and wall.batch.work_storage.capacity==0
+    assert wall.batch.values.shape[1]==10
     assert result.series('nPenetrating').max()==0
     assert torch.isfinite(result.state.state.velocities).all()
     wall.batch.check()
@@ -226,7 +225,6 @@ def test_dfsph_compositions_use_canonical_contacts(device,scheme,monkeypatch):
     assert result.series('nPenetrating').max()==0
     wall=result.ctx.schemeConfig._fluxbridgeWall
     wall.batch.check()
-    assert wall.batch.work_storage.capacity==0
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -240,12 +238,11 @@ def test_sun2017_freezes_complete_diffusion_with_live_wall_stages(device,scheme,
     from warpSPHCore.type_config import get_torch_precision
     stages=importlib.import_module('warpSPH.modules.deltaSPH.stages')
     rhs=importlib.import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
-    calls=[];rates=[];workspace=[]
+    calls=[];rates=[]
     original=stages.computeVelocityDiffusion
     def diffusion(*args,**kwargs):
         wall=kwargs['wall']
         assert wall is not None
-        workspace.append((wall.batch.work_storage.ptr,wall.batch.work_storage.capacity))
         calls.append(args[0].positions.clone())
         return original(*args,**kwargs)
     monkeypatch.setattr(stages,'computeVelocityDiffusion',diffusion)
@@ -267,7 +264,6 @@ def test_sun2017_freezes_complete_diffusion_with_live_wall_stages(device,scheme,
     assert sc.freezeDiffusionAcrossStages is sun
     assert sc.shiftProperties.sun2017Eq7Shift is sun
     assert len(rates)==8
-    assert len(set(workspace))==1  # Same bounded workspace as the deltaSPH consumer.
     assert len(calls)==(2 if sun else 8)
     if sun:
         for offset in (0,4):

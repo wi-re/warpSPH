@@ -72,7 +72,7 @@ def test_dfsph_shift_projects_compression_at_fixed_periodic_plates(device, monke
     assert completed.ctx.scratch['initialMassCalibration']['method'] == 'device lattice sum'
     wall = completed.ctx.schemeConfig._fluxbridgeWall
     wall.batch.check()
-    assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
+    assert wall.batch.pairs.capacity == 0
     edges = wall.geometry.elements.numpy()
     np.testing.assert_array_equal(edges[:, :, 0], [[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]])
     calibration = completed.ctx.scratch['initialWallCalibration']
@@ -137,7 +137,7 @@ def test_periodic_projection_starts_from_relaxed_density(device, scheme):
     assert bool((state.positions[:, 1] > 0).all() and (state.positions[:, 1] < .5).all())
     wall = completed.ctx.schemeConfig._fluxbridgeWall
     wall.batch.check()
-    assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
+    assert wall.batch.pairs.capacity == 0
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda:0'])

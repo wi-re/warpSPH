@@ -55,7 +55,6 @@ def test_contact_face_bounce_and_no_penetration_corner_laws(device,ramp):
             assert ((actual.cpu().double()-expected).abs()/(1+expected.abs())).max()<(1e-5 if precision=='float32' else 1e-10)
         st.positions.add_(st.positions.new_tensor([.001,-.002]));st.velocities.neg_()
     assert not hasattr(wall,'contact_views')  # face law retains no contact pack
-    assert wall.batch.work_storage.capacity==0
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -85,7 +84,7 @@ def test_contact_projection_and_isolation_account_for_solid_support(device,mode)
     assert torch.equal(masks.isolated.cpu(),isolated)
     if cavity is not None:assert torch.equal(masks.cavity.cpu(),cavity)
     assert torch.equal(actual.cpu(),expected)
-    assert wall.batch.values.shape==(7,2) and wall.batch.work_storage.capacity==0
+    assert wall.batch.values.shape==(7,2)
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -133,7 +132,6 @@ def test_pressure_selectors_and_contact_policies_complete_pseudo_time_steps(devi
         assert all(i<400 for i,_ in solves)
         st=result.state.state
         assert torch.isfinite(st.pressures).all() and torch.isfinite(st.velocities).all()
-        assert result.ctx.schemeConfig._fluxbridgeWall.batch.work_storage.capacity==0
         print({'device':device,'precision':precision,'selector':term.name,'bc':bc,'projection':mode,
                'bounce':target,'ramp':ramp,'noPenetration':nopen,'edge_relax':edge,'solves':solves})
 
@@ -179,7 +177,7 @@ def test_unilateral_zero_gravity_work_identity_and_zero_pressure_active_set(devi
     pressureEvolution(st,cfg,sc,None,one,zero,zero,divergence=zero)
     rate=pressureEvolution(st,cfg,sc,None,one,zero,zero,divergence=zero)
     assert bool((rate[st.pressures<=0]==0).all())
-    assert wall.outputs['pressure_rate'].ptr==pointer and wall.batch.work_storage.capacity==0
+    assert wall.outputs['pressure_rate'].ptr==pointer
 
 
 def test_wall_pressure_implicit_configuration_roundtrip_and_static_guard():

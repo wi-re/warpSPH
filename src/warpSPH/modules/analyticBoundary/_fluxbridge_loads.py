@@ -3,17 +3,17 @@ from functools import lru_cache
 from types import SimpleNamespace
 import warp as wp
 from ._fluxbridge_triangle import kernels as consumer_kernels
-from warpSPHBoundaries.fluxbridge._triangle_constant_loads import helpers
+from warpSPHBoundaries import terms as wall_terms
 
 @lru_cache(None)
-def kernels(precision,power,lanes,body=False,reverse=False,motion=False,operator='material',short_rows=False,normal_policy=None,partial_pressure=False):
-    h=helpers(precision,power,lanes,body,reverse,short_rows)
-    k=consumer_kernels(precision,power,normal_policy)
+def kernels(precision,kernel,lanes,body=False,reverse=False,motion=False,operator='material',short_rows=False,normal_policy=None,partial_pressure=False,device=None):
+    h=wall_terms.sums(precision,lanes,device=device,body=body,reverse=reverse,short_rows=short_rows)
+    k=consumer_kernels(precision,kernel,normal_policy)
     real,vec,vec3=h.real,h.vec,h.vec3
     add,store,span,moment,row_active=h.add,h.store,h.span,h.moment,h.row_active
     group_sum=h.group_sum
     if operator=='pressure':
-        pressure_terms=k.api.pressure_terms;coefficients=k.coefficients;normalization=k.normalization
+        pressure_terms=k.t.pressure_terms
         @wp.kernel(module='unique',enable_backward=False)
         def pressure(vertices:wp.array3d(dtype=real),positions:wp.array(dtype=vec3),supports:wp.array(dtype=real),
                      offsets:wp.array(dtype=int),elements:wp.array(dtype=int),shifts:wp.array(dtype=vec3),queries:wp.array(dtype=int),
@@ -74,7 +74,7 @@ def kernels(precision,power,lanes,body=False,reverse=False,motion=False,operator
                                 e=elements[index]
                                 if owners[e]!=b:continue
                                 va,vb,vc,q=k.pair(vertices,positions,shifts,qi,e,index)
-                                g,hydro=pressure_terms(va,vb,vc,q,supports[qi],projected,coefficients,normalization)
+                                g,hydro=pressure_terms(va,vb,vc,q,supports[qi],projected)
                                 r=(mass[qi]*packing/density[qi])*(factor*g+hydro)
                                 state=moment(positions[qi],shifts[index],vec(centers[b,0],centers[b,1]),r,t,et)
                                 t=state[0];et=state[1]
@@ -188,7 +188,7 @@ def schedule(batch,body=False,motion=False,body_count=0,operator='material',norm
         cap=1024 if batch.evaluator.precision=='float64' else (512 if operator=='material' and not body else 128)
         workers=min(cap,max(1,(slots+max(1,targets)*31)//(max(1,targets)*32)))
         if body and operator=='pressure' and not motion and body_count==1:workers=1
-    api=kernels(batch.evaluator.precision,batch.support_power,lanes,body,bool(n.build_reverse) and not body,motion,operator,normal_policy=normal_policy)
+    api=kernels(batch.evaluator.precision,batch.kernel_name,lanes,body,bool(n.build_reverse) and not body,motion,operator,normal_policy=normal_policy,device=batch.geometry.device.alias)
     common=batch._common()+[n.query,n.live_count,n.reverse,n.reverse_offsets]
     return api,targets*lanes*workers,workers,common
 
@@ -197,8 +197,9 @@ def schedules(batch,body=False,motion=False,body_count=0,operator='material',nor
     """Disjoint short/long output owners using existing reverse CSR only."""
     api,count,workers,common=schedule(batch,body,motion,body_count,operator,normal_policy)
     if batch.geometry.device.is_cuda and batch.neighbors.build_reverse and not body:
-        precision,power=batch.evaluator.precision,batch.support_power
+        precision,kernel=batch.evaluator.precision,batch.kernel_name
         width=4 if operator=='material' else 1
-        return ((kernels(precision,power,width,False,True,motion,operator,True,normal_policy),batch.e*width,1,common),
-                (kernels(precision,power,32,False,True,motion,operator,True,normal_policy),count,workers,common))
+        device=batch.geometry.device.alias
+        return ((kernels(precision,kernel,width,False,True,motion,operator,True,normal_policy,device=device),batch.e*width,1,common),
+                (kernels(precision,kernel,32,False,True,motion,operator,True,normal_policy,device=device),count,workers,common))
     return ((api,count,workers,common),)

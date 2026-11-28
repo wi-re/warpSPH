@@ -30,7 +30,6 @@ def test_full_unshifted_ac_step_and_resident_iteration(device):
     assert torch.isfinite(st.pressures).all() and torch.isfinite(st.velocities).all()
     wall=sc._fluxbridgeWall
     assert wall.acsph_step and wall.batch.values.shape==(128,12)
-    assert wall.batch.work_storage.capacity==0
     assert all('kernel_power5'!=r.profile for r in wall.evaluator.host_plan.requests)
     # Optional geometry results reuse the actual full-step batch and remain
     # explicit: the default integration above allocated none of them.

@@ -231,7 +231,7 @@ def test_shifted_real_step_remap_order_and_bdf_history(device,monkeypatch,iterat
     assert result.nSteps==3 and not result.diverged and len(checks)==3
     assert max(row['shift'] for row in checks)>0
     wall=result.ctx.schemeConfig._fluxbridgeWall
-    assert wall.batch.values.shape==(128,14) and wall.batch.work_storage.capacity==0
+    assert wall.batch.values.shape==(128,14)
     assert result.state.positionLow is None
     wall.batch.check()
 

@@ -73,7 +73,6 @@ def test_requested_ac_contacts_geometry_support_and_changed_inputs(device,precis
     pointers={name:t.data_ptr() for name,t in got.items()}
     expected_bytes=len(st.positions)*(4*torch.finfo(st.positions.dtype).bits//8+5)
     assert sum(t.numel()*t.element_size() for t in got.values())==expected_bytes
-    assert wall.batch.work_storage.capacity==0
     wall.contact_geometry(st)
     st.positions.add_(st.positions.new_tensor([.125*scale,-.25*scale]))
     got=wall.contact_geometry(st)

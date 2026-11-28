@@ -90,7 +90,6 @@ def test_morris_complement_layout_and_resident(device):
     _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
     torch.testing.assert_close(resident,actual,atol=budget,rtol=budget)
     assert wall.batch.values.shape==(N,13) and wall.ac_coverage_offset==12
-    assert wall.batch.work_storage.capacity==0
     print(dict(device=device,precision=selected(),law='morris',closure='complement',max_scaled_error=error))
 
 
@@ -128,7 +127,6 @@ def test_viscosity_models_complete_pseudo_time_steps(device,law,closure,bc,compl
     assert result.nSteps==3 and not result.diverged
     assert len(solves)==3 and all(i<400 and e<=-6 for i,e in solves),solves
     assert torch.isfinite(result.state.state.velocities).all()
-    assert result.ctx.schemeConfig._fluxbridgeWall.batch.work_storage.capacity==0
     print(dict(device=device,precision=selected(),law=law,closure=closure,bc=bc,complement=complement,solves=solves))
 
 

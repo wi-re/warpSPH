@@ -10,34 +10,15 @@ from types import SimpleNamespace
 
 import warp as wp
 
-from warpSPHBoundaries.fluxbridge._triangle_direct_jets import functions
+from warpSPHBoundaries import terms as wall_terms
 from warpSPHBoundaries.fluxbridge.device_buffers import reject_output_overlap
 from warpSPHBoundaries.fluxbridge.device_buffers import require_array
 
 
 @lru_cache(None)
-def kernels(precision, power, normal_policy=None):
-    api = functions(precision, power)
-    real, vec = api.real, api.vec
-    vec3 = wp.vec3 if precision == 'float32' else wp.vec3d
-    radial, norm = {
-        4: ((1., 4., 0., 0.), 2.2281692032865346),
-        6: ((1., 6., 35./3., 0.), 2.864788975654116),
-        8: ((1., 8., 25., 32.), 3.5468815889050967),
-    }[power]
-    coefficients = api.polynomial(*radial)
-    normalization = real(norm)
-    from warpSPHBoundaries.fluxbridge._triangle_sector import functions as geometry_functions
-    geometry_api=geometry_functions(precision)
-
-    @wp.func
-    def pair(vertices: wp.array3d(dtype=real), positions: wp.array(dtype=vec3),
-             shifts: wp.array(dtype=vec3), qi: int, e: int, p: int):
-        a = vec(vertices[e, 0, 0], vertices[e, 0, 1])
-        b = vec(vertices[e, 1, 0], vertices[e, 1, 1])
-        c = vec(vertices[e, 2, 0], vertices[e, 2, 1])
-        q = vec(positions[qi][0]-shifts[p][0], positions[qi][1]-shifts[p][1])
-        return a, b, c, q
+def kernels(precision, kernel, normal_policy=None):
+    t = wall_terms.triangle(precision, kernel)
+    real, vec, vec3, pair = t.real, t.vec, t.vec3, t.pair
 
     @wp.kernel(module='unique', enable_backward=False)
     def guard(positions: wp.array(dtype=vec3), supports: wp.array(dtype=real),
@@ -77,6 +58,10 @@ def kernels(precision, power, normal_policy=None):
             wp.atomic_max(status, 0, 5)
 
     @wp.kernel(module='unique', enable_backward=False)
+    def result_finite(values: wp.array(dtype=real), status: wp.array(dtype=int)):
+        if status[0]==0 and not wp.isfinite(values[wp.tid()]):wp.atomic_max(status,0,6)
+
+    @wp.kernel(module='unique', enable_backward=False)
     def gate(values: wp.array(dtype=real), status: wp.array(dtype=int)):
         if status[0] != 0: values[wp.tid()] = real(wp.nan)
 
@@ -94,7 +79,7 @@ def kernels(precision, power, normal_policy=None):
             direction=vec(axes[qi,0],axes[qi,1])
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                area+=geometry_api.sector_area(a,b,c,q,supports[qi],direction,half_angle)
+                area+=t.sector_area(a,b,c,q,supports[qi],direction,half_angle)
         out[qi]=area
 
     @wp.kernel(module='unique',enable_backward=False)
@@ -108,7 +93,7 @@ def kernels(precision, power, normal_policy=None):
                 e=elements[p]
                 if owners[e]==body:
                     a,b,c,q=pair(vertices,positions,shifts,qi,e,p)
-                    extreme=wp.max(extreme,geometry_api.direction_extreme(a,b,c,q,supports[qi],direction))
+                    extreme=wp.max(extreme,t.direction_extreme(a,b,c,q,supports[qi],direction))
         out[body,qi]=extreme
 
     @wp.kernel(module='unique',enable_backward=False)
@@ -120,7 +105,7 @@ def kernels(precision, power, normal_policy=None):
         if status[0]==0:
             for p in range(offsets[qi],offsets[qi+1]):
                 va,vb,vc,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                moment=api.covariance(va,vb,vc,q,supports[qi],coefficients,normalization)
+                moment=t.covariance(va,vb,vc,q,supports[qi])
                 a+=packing*moment[0,0];b+=packing*moment[0,1];d+=packing*moment[1,1]
         mid=real(.5)*(a+d);difference=real(.5)*(a-d);disc=wp.sqrt(difference*difference+b*b)
         l1=mid+disc;l2=mid-disc
@@ -146,14 +131,14 @@ def kernels(precision, power, normal_policy=None):
         if status[0]==0:
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                cover-=number_density*real(1.04719755119659774615)*supports[qi]*supports[qi]*supports[qi]*api.cone_gradient(a,b,c,q,supports[qi])
+                cover-=number_density*real(1.04719755119659774615)*supports[qi]*supports[qi]*supports[qi]*t.cone_gradient(a,b,c,q,supports[qi])
             length=wp.length(cover);axis=vec(real(1.),real(0.))
             if not wp.isfinite(length):wp.atomic_max(status,0,6)
             if length>real(0.):axis=cover/length
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                if length>real(1.e-12):wedge+=number_density*geometry_api.sector_area(a,b,c,q,supports[qi],axis,half_angle)
-                full+=number_density*geometry_api.sector_area(a,b,c,q,supports[qi],vec(real(1.),real(0.)),real(3.14159265358979323846))
+                if length>real(1.e-12):wedge+=number_density*t.sector_area(a,b,c,q,supports[qi],axis,half_angle)
+                full+=number_density*t.sector_area(a,b,c,q,supports[qi],vec(real(1.),real(0.)),real(3.14159265358979323846))
             count=full
             if length>real(1.e-12):count=wedge
             if not wp.isfinite(count):wp.atomic_max(status,0,6)
@@ -171,7 +156,7 @@ def kernels(precision, power, normal_policy=None):
         if status[0]==0:
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                cover-=number_density*real(1.04719755119659774615)*supports[qi]*supports[qi]*supports[qi]*api.cone_gradient(a,b,c,q,supports[qi])
+                cover-=number_density*real(1.04719755119659774615)*supports[qi]*supports[qi]*supports[qi]*t.cone_gradient(a,b,c,q,supports[qi])
         length=wp.length(cover);axis=vec(real(0.))
         if length>real(0.):axis=cover/length
         if not wp.isfinite(length):wp.atomic_max(status,0,6)
@@ -195,7 +180,7 @@ def kernels(precision, power, normal_policy=None):
                     e=elements[p]
                     if owners[e]==body:
                         a,b,c,q=pair(vertices,positions,shifts,qi,e,p)
-                        G+=api.gradient(a,b,c,q,supports[qi],coefficients,normalization)
+                        G+=t.gradient(a,b,c,q,supports[qi])
                 normal=vec(real(0.));length=wp.length(G)
                 if length>real(0.):normal=G/length
                 ub=vec(body_velocity[body,0],body_velocity[body,1]);w=v-ub;wn=wp.dot(w,normal)*normal;wt=w-wn
@@ -207,7 +192,7 @@ def kernels(precision, power, normal_policy=None):
                     e=elements[p]
                     if owners[e]==body:
                         a,b,c,q=pair(vertices,positions,shifts,qi,e,p)
-                        extreme=wp.max(extreme,geometry_api.direction_extreme(a,b,c,q,supports[qi],relative))
+                        extreme=wp.max(extreme,t.direction_extreme(a,b,c,q,supports[qi],relative))
                 maximum=wp.max(maximum,wp.length(relative)*extreme)
         out[qi]=maximum
 
@@ -221,7 +206,7 @@ def kernels(precision, power, normal_policy=None):
             for p in range(offsets[qi], offsets[qi+1]):
                 e = elements[p]
                 a, b, c, q = pair(vertices, positions, shifts, qi, e, p)
-                g = api.gradient(a, b, c, q, supports[qi], coefficients, normalization)
+                g = t.gradient(a, b, c, q, supports[qi])
                 slip = vec(velocity[qi, 0]-boundary_velocity[e, 0], velocity[qi, 1]-boundary_velocity[e, 1])
                 value += real(2.)*density[qi]*packing*wp.dot(slip, g)
         return value
@@ -244,7 +229,7 @@ def kernels(precision, power, normal_policy=None):
             value=fluid[qi]
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                value+=rest_density*packing*api.integral(a,b,c,q,supports[qi],coefficients,normalization)
+                value+=rest_density*packing*t.integral(a,b,c,q,supports[qi])
         out[qi]=value
 
     @wp.kernel(module='unique',enable_backward=False)
@@ -256,7 +241,7 @@ def kernels(precision, power, normal_policy=None):
         if status[0]==0:
             for p in range(offsets[qi],offsets[qi+1]):
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                value+=api.gradient(a,b,c,q,supports[qi],coefficients,normalization)
+                value+=t.gradient(a,b,c,q,supports[qi])
             value*=packing
             if volume_weighted or shift:value*=rest_density/density[qi]
             if shift and not volume_weighted:value*=real(.25)
@@ -277,14 +262,14 @@ def kernels(precision, power, normal_policy=None):
             for p in range(offsets[qi],offsets[qi+1]):
                 if owners[elements[p]]!=body:continue
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                g,hydro=api.pressure_terms(a,b,c,q,supports[qi],field,coefficients,normalization)
+                g,hydro=t.pressure_terms(a,b,c,q,supports[qi],field)
                 g*=packing;hydro*=packing;G+=g;A+=hydro
                 if p==target:local_G=g;local_A=hydro
         else:
             for p in range(offsets[qi],offsets[qi+1]):
                 if owners[elements[p]]!=body:continue
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                g=packing*api.gradient(a,b,c,q,supports[qi],coefficients,normalization)
+                g=packing*t.gradient(a,b,c,q,supports[qi])
                 G+=g
                 if p==target:local_G=g
             gg=wp.dot(G,G)
@@ -293,7 +278,7 @@ def kernels(precision, power, normal_policy=None):
             for p in range(offsets[qi],offsets[qi+1]):
                 if owners[elements[p]]!=body:continue
                 a,b,c,q=pair(vertices,positions,shifts,qi,elements[p],p)
-                hydro=packing*api.first_gradient(a,b,c,q,supports[qi],field,coefficients,normalization)
+                hydro=packing*t.first_gradient(a,b,c,q,supports[qi],field)
                 A+=hydro
                 if p==target:local_A=hydro
         pp=wp.max(pressure[qi],real(0.));removed=real(0.)
@@ -376,7 +361,7 @@ def kernels(precision, power, normal_policy=None):
                   status: wp.array(dtype=int)):
         e = elements[p]; body = owners[e]
         a, b, c, q = pair(vertices, positions, shifts, qi, e, p)
-        lap = api.laplacian(a, b, c, q, supports[qi], coefficients, normalization)
+        lap = t.laplacian(a, b, c, q, supports[qi])
         relative = vec(velocity[qi, 0]-boundary_velocity[e, 0], velocity[qi, 1]-boundary_velocity[e, 1])
         if free_slip[body]:
             normal = vec(normals[body, qi, 0], normals[body, qi, 1])
@@ -448,16 +433,15 @@ class BoundaryActions:
     def __init__(self, batch):
         evaluator,neighbors=batch.evaluator,batch.neighbors
         if (not evaluator.triangles or evaluator.boundary_edges
-                or evaluator.kernel not in ('w2','w4','w6')):
-            raise NotImplementedError('Local triangle consumer actions currently require C2/C4/C6 triangle areas')
+                or evaluator.kernel not in wall_terms.TRIANGLE_KERNELS):
+            raise NotImplementedError(f'local triangle consumer actions require triangle areas with one of {wall_terms.TRIANGLE_KERNELS}')
         self.raw_batch=batch
-        from warpSPHBoundaries.fluxbridge._triangle_local import kernels as local_kernels
-        self.result_finite=local_kernels(evaluator.precision,{'w2':4,'w4':6,'w6':8}[evaluator.kernel]).result_finite
-        self.support_power={'w2':4,'w4':6,'w6':8}[evaluator.kernel]
+        self.kernel_name=evaluator.kernel
         self.evaluator = evaluator
         self.geometry = evaluator.geometry
         self.neighbors = neighbors
-        self.k = kernels(evaluator.precision, self.support_power)
+        self.k = kernels(evaluator.precision, self.kernel_name)
+        self.result_finite = self.k.result_finite
         self.n = neighbors.positions.shape[0]
         self.e = self.geometry.element_count
         # Static execution metadata only; no device storage or autotuning.
@@ -520,7 +504,7 @@ class BoundaryActions:
                         and workers > 1 and pending_rate.size >= 4 * workers):
                     # The later RHS particle kernel overwrites every entry of this output.
                     partials = pending_rate[:4 * workers].reshape((workers, 4))
-                    api = load_kernels(self.evaluator.precision, self.support_power, 32, body=True,
+                    api = load_kernels(self.evaluator.precision, self.kernel_name, 32, body=True, device=self.geometry.device.alias,
                                        motion=True, operator='pressure', normal_policy=normal_pressure,
                                        partial_pressure=True)
                 if count:wp.launch(api.pressure,count,inputs=common+[owners,centers,pressure,signs,surface,kinds,density,mass,
@@ -558,27 +542,6 @@ class BoundaryActions:
     def concentration_gradient(self, density, *, rest_density, out, status, packing=1., summation_density=False):
         """Wall contribution used by implicit particle shifting."""
         return self._concentration(density,rest_density,out,status,packing,summation_density,False)
-
-    def shift_raw(self, density, *, rest_density, out, status, packing=1., volume_weighted=False, tensile_coefficient=0., mass=None):
-        """Sun/Michel wall shift, including its W^4 grad W correction.
-
-        Nonzero tensile correction reads original particle mass to evaluate the
-        solver's reference kernel at sqrt(m/rho0)/kernelScale on device. The
-        h^-8 factors cancel analytically, before selected-precision evaluation.
-        """
-        if tensile_coefficient==0.:
-            return self._concentration(density,rest_density,out,status,packing,volume_weighted,True)
-        from ._fluxbridge_tensile import shift_kernel
-        self._array(density,(self.n,),'density');self._array(mass,(self.n,),'particle mass')
-        self._array(out,(self.n,2),'wall shifting contribution')
-        if type(volume_weighted) is not bool:raise ValueError('weighting policy must be boolean metadata')
-        rest_density=self._packing(rest_density);packing=self._packing(packing)
-        coefficient=self._packing(tensile_coefficient)
-        self._begin((density,mass),(out,),status,positive=(density,mass))
-        if self.n:wp.launch(shift_kernel(self.evaluator.precision,self.support_power),self.n,
-            inputs=self._common()+[density,mass,rest_density,packing,volume_weighted,coefficient,out,status],device=self.geometry.device,block_dim=self._block_dim)
-        self._finish((out,),status)
-        return out
 
     def _concentration(self,density,rest_density,out,status,packing,volume_weighted,shift):
         self._array(density,(self.n,),'density');self._array(out,(self.n,2),'wall shifting contribution')
@@ -681,7 +644,7 @@ class BoundaryActions:
         outputs=(force,reactions,body_loads)
         self._begin((pressure,switch,density,mass,hydrostatic,owners,centers),outputs,status,positive=(density,),nonnegative=(mass,))
         if self.e: wp.launch(self.k.body_guard,self.e,inputs=[owners,bodies,status],device=self.geometry.device)
-        if self.n: wp.launch(kernels(self.evaluator.precision,self.support_power,normal_pressure).pressure,self.n,inputs=self._common()+[owners,centers,pressure,switch,density,mass,
+        if self.n: wp.launch(kernels(self.evaluator.precision,self.kernel_name,normal_pressure).pressure,self.n,inputs=self._common()+[owners,centers,pressure,switch,density,mass,
             hydrostatic,packing,clamp,normal_pressure,force,status],device=self.geometry.device,block_dim=self._block_dim)
         self._pressure_loads(owners,centers,pressure,density,mass,reactions,body_loads,status,packing,clamp,normal_pressure,
                              signs=switch,hydrostatic=hydrostatic,force=force)
@@ -766,7 +729,7 @@ class BoundaryActions:
         if self.e:wp.launch(self.k.body_guard,self.e,inputs=[owners,bodies,status],device=self.geometry.device)
         self._pressure_loads(owners,centers,pressure,density,mass,pressure_reactions,pressure_loads,status,packing,True,normal_pressure,
             gravity=gravity,body_acceleration=body_acceleration,rest_density=rest_density,surface=surface,kinds=kinds,motion=True,pending_rate=density_rate)
-        if self.n:wp.launch(kernels(self.evaluator.precision,self.support_power,normal_pressure).delta_sph_rhs,self.n,inputs=self._common()+[owners,centers,pressure,surface,kinds,density,mass,
+        if self.n:wp.launch(kernels(self.evaluator.precision,self.kernel_name,normal_pressure).delta_sph_rhs,self.n,inputs=self._common()+[owners,centers,pressure,surface,kinds,density,mass,
             gravity,body_acceleration,rest_density,velocity,boundary_velocity,dynamic_viscosity,normals,free_slip,approach_only,normal_pressure,packing,
             fluid_acceleration,fluid_density_rate,acceleration,density_rate,status],device=self.geometry.device,block_dim=self._block_dim)
         self._viscous_loads(owners,centers,velocity,boundary_velocity,density,mass,dynamic_viscosity,normals,free_slip,

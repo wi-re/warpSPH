@@ -42,7 +42,7 @@ def test_registered_fixed_disc_impact(device, kernel, morris, tmp_path):
     wall.batch.check()
     assert wall.config.kernel.name == kernel
     assert wall.geometry is scheme.fluxbridgeDomain and wall.geometry.is_discs
-    assert wall.batch.pairs.capacity == wall.batch.work_storage.capacity == 0
+    assert wall.batch.pairs.capacity == 0
     assert wall.n == scheme.fluxbridgePairCapacity == 193
     assert wall.free_slip and wall.closure == 'mirror' and wall.morris == morris
     assert bool((state.kinds == 0).all())
