@@ -1,17 +1,8 @@
-"""Host decisions a captured step defers until after its replay.
+"""Device checks and host updates for an attempted integration step.
 
-A step that is recorded into a CUDA graph cannot read a device value back (the one deferred pair-list check of
-`systems/compSPH.py:finalize`, the learned rebuild decision). Inside `collectStepDecisions()` such a system registers a
-`StepDecision` instead: the device `values` it would have read, and what to do with them on the host once they are
-there. `utils/cudaGraph.py:GraphedIntegratorStep` reads every decision's values together with the step time (ONE transfer
-per replay) and calls the decision back.
-
-* `redo(host)`  -> True when the replayed step is not the step an eager run would have taken (a flag says a stage ran on a
-  pair list that was too short): the replay is discarded and the step runs eagerly from the untouched input.
-* `apply(host, system)` -> the step stands; the decision brings the host-side state forward (learn the buffer usage,
-  rebuild the pair list for the next step in place, ...) and may change the returned `system`.
-* `hostState()` -> a callable that puts the decision's host-side state back to what it is now (the first replay is
-  compared with an eager step, which must not teach the host state twice).
+Capture records its checks for the existing replay read. The eager runner
+joins fresh checks to its step read before publishing the result. A decision
+may also carry an update that only runs after acceptance.
 """
 
 import contextlib
@@ -20,31 +11,49 @@ from typing import Callable, List, Optional
 
 import torch
 
-__all__ = ['StepDecision', 'collectStepDecisions', 'recordingStepDecisions']
+__all__ = ['StepDecision', 'collectStepDecisions', 'pendingStepDecisions',
+           'recordingStepDecisions', 'stepDecisionReadings']
 
 
 @dataclass
 class StepDecision:
-    values: torch.Tensor
-    redo: Callable[[List[float]], bool]
-    apply: Callable[[List[float], object], None]
+    values: Optional[torch.Tensor]
+    redo: Optional[Callable[[List[float]], bool]] = None
+    apply: Optional[Callable[[List[float], object], None]] = None
+    # Restore learned host state after the eager comparison of a first replay.
     hostState: Optional[Callable[[], Callable[[], None]]] = None
 
 
-_COLLECTING: List[Optional[list]] = [None]
+_COLLECTING = [None]
 
 
 @contextlib.contextmanager
-def collectStepDecisions():
+def collectStepDecisions(*, capturing=True, pending=None):
     previous = _COLLECTING[0]
-    box: list = []
-    _COLLECTING[0] = box
+    decisions = [] if pending is None else pending
+    _COLLECTING[0] = (capturing, decisions)
     try:
-        yield box
+        yield decisions
     finally:
         _COLLECTING[0] = previous
 
 
 def recordingStepDecisions() -> Optional[list]:
-    """The list a deferred decision is appended to, or None when nothing is recording (read on the host as usual)."""
-    return _COLLECTING[0]
+    """The decision list during CUDA capture."""
+    current = _COLLECTING[0]
+    return current[1] if current is not None and current[0] else None
+
+
+def pendingStepDecisions() -> Optional[list]:
+    """The decisions owned by the current eager or captured attempt."""
+    current = _COLLECTING[0]
+    return current[1] if current is not None else None
+
+
+def stepDecisionReadings(decisions, host):
+    """Pair each decision with its slice of the packed host read."""
+    offset = 0
+    for decision in decisions:
+        end = offset if decision.values is None else offset + decision.values.numel()
+        yield decision, host[offset:end]
+        offset = end

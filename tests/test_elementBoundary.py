@@ -1,7 +1,8 @@
 """Consumer tests for geometry, replay and ownership of accepted loads."""
 
 from copy import copy
-from dataclasses import MISSING, fields
+from dataclasses import MISSING, fields, replace
+from importlib import import_module
 from types import SimpleNamespace
 
 import pytest
@@ -115,6 +116,7 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
         pytest.skip('CUDA unavailable')
     t = _tensor('cuda')
     bodies = [_body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]], [0.25, 0.25])]
+    bodies[0].linearVelocity[1] = 0.015625
     boundary = ElementBoundary(bodies, device='cuda')
     domain = _domain(t)
 
@@ -135,29 +137,93 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
         result.adjacency = adjacency
         result.state.counts, _ = _evaluate(boundary, stage, len(bodies))
         result.t = state.t + dt
+        advanceBodies(result, dt, kwargs['schemeConfig'])
         return IntegrationResult(state=result, stages=[StageResult(aux=None, update=None)])
 
     step = GraphedIntegratorStep(integrate, None)
-    config, scheme = SimpleNamespace(dt=dt), SimpleNamespace()
+    config, scheme = SimpleNamespace(dt=dt), SimpleNamespace(rigidBodies=bodies)
     warm = step(system, dt, config, scheme).state
     assert warm.state.counts.tolist() == [1, 0]
+    assert bodies[0].centerOfMass[1].item() == 0.25 + 1 / 512
+    boundary.updatePoses(bodies)
     replayed = step(warm, dt, config, scheme).state
     assert step.replays == 1 and step.disabled is None
     assert replayed.state.counts.tolist() == [1, 0]
+    assert bodies[0].centerOfMass[1].item() == 0.25 + 2 / 512
 
     bodies[0].centerOfMass[0] = 0.5
     boundary.updatePoses(bodies)
     next_state = step(replayed, dt, config, scheme).state
     assert next_state.state.counts.tolist() == [0, 1]
     assert replayed.state.counts.tolist() == [1, 0]
+    assert bodies[0].centerOfMass[1].item() == 0.25 + 3 / 512
 
     # Recapture the rebuilt buffers. A nonfinite pose has no valid replay
     # and must be diagnosed even though the fluid velocity was never NaN.
+    boundary.updatePoses(bodies)
     next_state = step(next_state, dt, config, scheme).state
     assert step.disabled is None
     assert next_state.state.counts.tolist() == [0, 1]
+    assert bodies[0].centerOfMass[1].item() == 0.25 + 4 / 512
     bodies[0].centerOfMass[0] = float('nan')
     boundary.updatePoses(bodies)
     with pytest.raises(ValueError, match='Invalid boundary search input'):
         step(next_state, dt, config, scheme)
     assert next_state.state.counts.tolist() == [0, 1]
+    assert bodies[0].centerOfMass[1].item() == 0.25 + 4 / 512
+
+
+@pytest.mark.parametrize('invalid', [False, True])
+def test_registered_runner_checks_fresh_element_status_before_committing_pose(monkeypatch, invalid):
+    from warpSPH.cases.wallBounded.movingObstacle import movingObstacleCase
+    from warpSPH.runner import run
+
+    observed = {}
+    delta = import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
+    normal_search = delta.buildVerletList
+
+    def initial_conditions(ctx, system):
+        movingObstacleCase.initialConditions(ctx, system)
+        body = ctx.schemeConfig.rigidBodies[0]
+        observed['body'] = body
+        observed['initial_theta'] = body.orientation.clone()
+        observed['expected_theta'] = body.orientation + body.angularVelocity * ctx.config.dt
+        observed['dt'] = float(ctx.config.dt)
+        observed['input'] = system.state
+        observed['input_positions'] = system.state.positions.clone()
+
+        # Probe the geometry lifecycle at the real scheme's search call.
+        # The case retains its sampled obstacle and physical wall terms.
+        probe = copy(body)
+        centre = system.state.positions.new_zeros((1, 1, 2))
+        radius = system.state.positions.new_full((1,), ctx.spec.L * (0.375 if invalid else 0.0625))
+        probe.discretization = fb.Discretization('discs', centre, radius)
+        owner = ElementBoundary([probe], device=system.state.positions.device)
+
+        def search(state, domain, **kwargs):
+            particle, _ = owner.prepareStage(
+                state, domain, lambda **force: normal_search(state, domain, **kwargs, **force),
+                verletScale=kwargs['verletScale'],
+            )
+            return particle
+
+        monkeypatch.setattr(delta, 'buildVerletList', search)
+
+    def accepted(ctx, state, step):
+        observed.setdefault('accepted', []).append(step)
+        torch.testing.assert_close(observed['body'].orientation, observed['expected_theta'], rtol=0, atol=0)
+
+    case = replace(movingObstacleCase, initialConditions=initial_conditions, acceptedStep=accepted)
+    options = dict(device='cpu', scheme='deltaSPH', precision=str(get_torch_precision()).rsplit('.', 1)[-1],
+                   nSteps=1, cudaGraph=False,
+                   plot=False, video=False, store=False, show=False, progress=True, quiet=True)
+    if invalid:
+        with pytest.raises(ValueError, match='Invalid boundary search input'):
+            run(case, **options)
+        assert 'accepted' not in observed
+        torch.testing.assert_close(observed['body'].orientation, observed['initial_theta'], rtol=0, atol=0)
+        torch.testing.assert_close(observed['input'].positions, observed['input_positions'], rtol=0, atol=0)
+    else:
+        result = run(case, **options)
+        assert observed['accepted'] == [1] and not result.diverged
+        assert result.state.t == observed['dt']

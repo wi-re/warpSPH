@@ -1,4 +1,5 @@
 """Advance the frontend's planar bodies once per accepted fluid step."""
+from ..utils.stepDecisions import StepDecision, pendingStepDecisions
 from .integrate import integrateRigidBody
 from .update import updateBodyParticlesWCSPH
 
@@ -24,6 +25,19 @@ def advanceBodies(system, dt, schemeConfig, *, stepLoads=None):
             raise ValueError('Step loads must have shape (B, 2, 3) and match the particle dtype and device')
         stepLoads = stepLoads.clone()
 
+    decisions = pendingStepDecisions()
+    if bodies and decisions:
+        # A stage check may still reject this attempt. Apply the accepted
+        # pose to the live roster and the sampled rows of the chosen state.
+        def apply(_, accepted):
+            _advanceBodies(accepted, dt, bodies, stepLoads)
+
+        decisions.append(StepDecision(None, apply=apply))
+        return
+    _advanceBodies(system, dt, bodies, stepLoads)
+
+
+def _advanceBodies(system, dt, bodies, stepLoads):
     for row, body in enumerate(bodies):
         body.load = None if stepLoads is None else stepLoads[row]
         linearAcceleration = angularAcceleration = None

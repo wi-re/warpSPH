@@ -8,7 +8,7 @@ from warpSPHCore import deferVerletChecks
 from warpSPHCore._models import DEFAULT_CAPACITY
 
 from ..rigidBody.transformation import getTransformationMatrix
-from ..utils.stepDecisions import StepDecision, recordingStepDecisions
+from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,11 +35,6 @@ def _needsRebuild(values):
     if any(int(value) & INVALID for value in values):
         raise ValueError('Invalid boundary search input: check the domain, element extents and live particle geometry')
     return any(int(value) & STALE for value in values)
-
-
-def _keepStage(values, system):
-    # The replay has no host-side boundary state to adopt.
-    pass
 
 
 class ElementBoundary:
@@ -86,8 +81,8 @@ class ElementBoundary:
         particleSearch(forceRebuild=...) is the scheme's existing Core
         search for this stage. Eager reuse folds element flags into its
         usual validity read. Capture keeps the lists and defers the decision.
-        Fresh build status is carried to the caller's existing acceptance
-        read in ElementStage.flags.
+        The eager runner checks build status with its step read.
+        Standalone callers can check ElementStage.flags at acceptance.
         """
         from warpSPHBoundaries.fluxbridge import STALE, build_adjacency
 
@@ -103,7 +98,7 @@ class ElementBoundary:
             particle = particleSearch(forceRebuild=False)
             flags = torch.cat([before[kind].stale_flag(positions, supports, domain,
                                                       ordering_key=orderingKey) for kind in kinds])
-            decisions.append(StepDecision(flags, redo=_needsRebuild, apply=_keepStage))
+            decisions.append(StepDecision(flags, redo=_needsRebuild))
             return particle, ElementStage(before, positions, supports, domain, flags)
 
         with deferVerletChecks() as particleFlags:
@@ -130,4 +125,7 @@ class ElementBoundary:
             ) if kind in rebuild else before[kind])
         self._adjacencies, self._orderingKey = after, orderingKey
         status = torch.cat([wp.to_torch(item.status) for item in after.values()])
+        pending = pendingStepDecisions()
+        if pending is not None:
+            pending.append(StepDecision(status, redo=_needsRebuild))
         return particle, ElementStage(after, positions, supports, domain, status)

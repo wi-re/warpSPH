@@ -706,7 +706,8 @@ class GraphedIntegratorStep:
         # the integrator's own time expression, float32: float(t + dt); and
         # the OR of the deferred Verlet checks -- read together in `finish`
         pending = torch.cat([torch.stack([e['flag'].to(dt.dtype), (state.t + dt).reshape(())])]
-                            + [d.values.to(dt.dtype).reshape(-1) for d in e['decisions']])
+                            + [d.values.to(dt.dtype).reshape(-1) for d in e['decisions']
+                               if d.values is not None])
         return {'entry': e, 'state': state, 'dt': dt, 'config': config,
                 'schemeConfig': schemeConfig, 'pending': pending}
 
@@ -798,18 +799,16 @@ class GraphedIntegratorStep:
         return res
 
     def _finishReplay(self, e, state, dt, config, schemeConfig, pending):
+        from .stepDecisions import collectStepDecisions, pendingStepDecisions, stepDecisionReadings
+
         host = pending.cpu().tolist()
-        if host[0] != 0.0:
-            # a Verlet check fired inside the step: redo it eagerly (rebuild)
-            self.fallbacks += 1
-            return self._eager(state, dt, config, schemeConfig, False)
-        slices, at = [], 2
-        for d in e['decisions']:
-            n = d.values.numel()
-            slices.append(host[at:at + n])
-            at += n
-        if any(d.redo(h) for d, h in zip(e['decisions'], slices)):
-            # a deferred check says a stage ran on a pair list an eager step would have refreshed: the eager step does
+        readings = list(stepDecisionReadings(e['decisions'], host[2:]))
+        redo = host[0] != 0.0
+        # Check every stage for fatal input, even when one list is stale.
+        for decision, values in readings:
+            if decision.redo is not None and decision.redo(values):
+                redo = True
+        if redo:
             self.fallbacks += 1
             return self._eager(state, dt, config, schemeConfig, False)
         result = self._materialize(e, state, host[1])
@@ -821,15 +820,26 @@ class GraphedIntegratorStep:
             probe = _cloneState(state)
             if e['decisions']:
                 probe.adjacency = _cloneAdjacency(state.adjacency)      # (only where a decision can rebuild it in place)
-            eager = self._eager(probe, dt, config, schemeConfig, False)
-            for restore in restores:
-                restore()
+            try:
+                with collectStepDecisions(capturing=False) as probeDecisions:
+                    eager = self._eager(probe, dt, config, schemeConfig, False)
+            finally:
+                for restore in restores:
+                    restore()
             bad = self._compare(eager, result)
             if bad:
                 self._disable('graph replay differs from the eager step in ' + ', '.join(bad[:8]))
+                if probeDecisions:
+                    return self._eager(state, dt, config, schemeConfig, False)
                 return eager
-        for d, h in zip(e['decisions'], slices):
-            d.apply(h, result.state)
+        runnerDecisions = pendingStepDecisions()
+        for decision, values in readings:
+            if decision.apply is None:
+                continue
+            if decision.values is None and runnerDecisions is not None:
+                runnerDecisions.append(decision)
+            else:
+                decision.apply(values, result.state)
         return result
 
     @staticmethod

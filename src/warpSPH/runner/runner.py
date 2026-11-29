@@ -38,6 +38,7 @@ from ..io.export import exportSimulationSystem, prepExport, writeFrame, writeIni
 from ..modules.timestep import defaultTimestep
 from ..schemes import buildScheme
 from ..utils import buildDomainDescription
+from ..utils.stepDecisions import collectStepDecisions, stepDecisionReadings
 from .case import Case, RunContext
 from .caseSpec import CaseSpec
 from .display import closeWindow, holdWindow
@@ -189,6 +190,27 @@ def _scalars(*values) -> List[float]:
         return [_scalar(v) for v in values]
     host = iter(torch.stack([v.detach().reshape(()).double() for v in tensors]).cpu().tolist())
     return [next(host) if isinstance(v, torch.Tensor) else float(v) for v in values]
+
+
+def _acceptStepDecisions(stepResult, decisions):
+    """Resolve eager checks before the runner publishes anything from this attempt."""
+    tensors = [value for decision in decisions if decision.values is not None
+               for value in decision.values.reshape(-1).unbind()]
+    read = None
+    host = []
+    if tensors:
+        state = stepResult.state
+        t, vmax, *host = _scalars(state.t, maxSpeed(state), *tensors)
+        read = (t, vmax)
+
+    readings = list(stepDecisionReadings(decisions, host))
+    for decision, values in readings:
+        if decision.redo is not None and decision.redo(values):
+            raise RuntimeError('An eager attempt still requires rebuilding its interaction lists')
+    for decision, values in readings:
+        if decision.apply is not None:
+            decision.apply(values, stepResult.state)
+    return read
 
 
 class _Timer:
@@ -696,7 +718,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         from ..io.chunkCheckpoint import markCheckpointBoundary
                         markCheckpointBoundary(ctx, runningState, recoveryBoundary[0])
                         recoveryBoundary = captureBoundary(ctx, runningState)
-                with record_function("[runner] integrator step"):
+                with record_function("[runner] integrator step"), \
+                        collectStepDecisions(capturing=False) as stepDecisions:
                     if stepGraph is not None:
                         stepResult = stepGraph(runningState, ctx.config.dt, ctx.config, ctx.schemeConfig,
                                                verbose=spec.verbose)
@@ -737,6 +760,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             result.stopReason = 'unsuccessful integrator step'
             stepResult = None
             break
+        stepRead = _acceptStepDecisions(stepResult, stepDecisions)
         runningState = stepResult.state
         if nativeLayout is not None:nativeLayout.trust_native_output(runningState)
         # Keep only the accepted system here. Retaining the original system
@@ -801,7 +825,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
         # the step time and max |v| (non-finite check, velocity alarm) in one host transfer
         with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
-            if nativeLayout is None:
+            if stepRead is not None:
+                t, vmax = stepRead
+            elif nativeLayout is None:
                 t, vmax = _scalars(runningState.t, maxSpeed(runningState))
             else:
                 t,vmax,stale=_scalars(runningState.t,maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
@@ -984,6 +1010,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
     dtAtFloorStreak = 0
     stepResult = None
     handle = None
+    launchDecisions = None
     ts = time.perf_counter()
 
     def outputs(i, absStep, state, stepRes, stepMs, ready, final, outputCtx=None):
@@ -1006,10 +1033,12 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         torch.cuda.current_stream(ctx.device).wait_stream(side)
 
     for i in steps:
-        if handle is None:
-            handle = stepGraph.launch(runningState, ctx.config.dt, ctx.config, ctx.schemeConfig,
-                                      verbose=spec.verbose)
-        stepResult = stepGraph.finish(handle)
+        with collectStepDecisions(capturing=False, pending=launchDecisions) as stepDecisions:
+            if handle is None:
+                handle = stepGraph.launch(runningState, ctx.config.dt, ctx.config, ctx.schemeConfig,
+                                          verbose=spec.verbose)
+            stepResult = stepGraph.finish(handle)
+        stepRead = _acceptStepDecisions(stepResult, stepDecisions)
         # wall time launch -> finish: on this loop that spans the previous
         # step's (overlapped) outputs too, i.e. the per-step throughput
         stepMs = (time.perf_counter() - ts) * 1e3
@@ -1028,7 +1057,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             case.postStep(ctx, runningState, absStep)
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        t = _scalar(runningState.t)
+        t = stepRead[0] if stepRead is not None else _scalar(runningState.t)
 
         stop = None
         if spec.stallDtSteps is not None and ctx.config.minDt is not None:
@@ -1055,7 +1084,9 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         # one host read: the non-finite check (max propagates NaN/inf) and
         # the velocity alarm's input
         nativeLayout=ctx.scratch.get('nativeLayout')
-        if nativeLayout is None:
+        if stepRead is not None:
+            vmax = stepRead[1]
+        elif nativeLayout is None:
             vmax = _scalar(maxSpeed(runningState))
         else:
             vmax,stale=_scalars(maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
@@ -1102,15 +1133,17 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             if changed:stepGraph.invalidateLayout()
             if not isinstance(ctx.config.dt,torch.Tensor):
                 ctx.config.dt=torch.tensor(ctx.config.dt,device=ctx.device,dtype=ctx.dtype)
-        handle = stepGraph.launch(nextState, ctx.config.dt, ctx.config, ctx.schemeConfig,
-                                  verbose=spec.verbose)
+        with collectStepDecisions(capturing=False) as launchDecisions:
+            handle = stepGraph.launch(nextState, ctx.config.dt, ctx.config, ctx.schemeConfig,
+                                      verbose=spec.verbose)
         outputs(i, absStep, runningState, stepResult, stepMs, ready, final=False,outputCtx=outputCtx)
         # The side-stream output dependency is registered by outputs().
         # Terminal steps retain their stages for the final checkpoint below.
         stepResult = None
 
     if handle is not None:
-        stepGraph.finish(handle)
+        with collectStepDecisions(capturing=False, pending=launchDecisions):
+            stepGraph.finish(handle)
     return runningState, stepResult
 
 
