@@ -13,7 +13,7 @@ The families are subpackages (the same grouping as the pages of the
 :mod:`.compressibleWalls` compressible gas with solid walls
 :mod:`.freeSurface`       dam break, sloshing, droplet, impact, column collapse
 :mod:`.periodic`          periodic-box flows (Taylor-Green, Kolmogorov, random flow, ...)
-:mod:`.wallBounded`       lid-driven cavity, moving obstacle, driven square
+:mod:`.wallBounded`       lid-driven cavity, obstacle flows, driven square
 :mod:`.boundaries`        boundary-treatment cases (channel flows, Taylor-Couette, ...)
 :mod:`.demos`             non-fluid demos
 ========================  ==============================================================
@@ -88,6 +88,7 @@ CASE_MODULES = (
     # wall-bounded
     'wallBounded.lidDrivenCavity',
     'wallBounded.movingObstacle',
+    'wallBounded.obstaclePair',
     'wallBounded.drivenSquare',
     # boundary treatments
     'boundaries.channelFlow',
