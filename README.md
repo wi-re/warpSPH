@@ -581,35 +581,21 @@ and apply before the interface overturns.
 | `dambreak` | [12-dambreak.py](examples/weaklyCompressible/12-dambreak.py) | dam break with optional obstacle |
 | `openFlow` | [13-open-flow.py](examples/weaklyCompressible/13-open-flow.py) | open channel flow past an obstacle |
 
-**Analytic walls (optional).** With the optional package `warpSPHBoundaries` installed (`pip install -e "warpSPH/[boundaries]"`), `dambreak --wallRepresentation analytic` replaces the tank's wall particles by exact
-kernel integrals over the solid (obstacles, mixed scenes, Michel / implicit shifting, free bodies and the whole-step graph included); see [../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/ANALYTIC_BOUNDARIES_PLAN.md).
-Besides δ⁺, analytic walls support native `iisph`, `dfsph`, `dfsphPredictor`
-and `dfsphShift` with static, fixed-support coupling. Free-surface impact accuracy
-remains experimental; use the documented prepared initial conditions. ACSPH
-refuses analytic walls. The solvers of the boundaries repo
-this was validated against (`DeltaSPH2D`, `DFSPH2D`) were retired into warpSPH on 2026-10-11 and are kept at that repo's git tag `oracle-solvers-2026-10-11` ([record](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/analytic_boundaries/retirement_2026-10-11/README.md)).
-
-The viscous, low-Reynolds group has its own cases and options (evidence: [analytic boundary documentation](docs/analytic-boundaries.md)):
-
-| case / option | what it does |
-|---|---|
-| `periodicChannel`, `stokesArray`, `taylorCouette`, `cylinderWake` | plane Poiseuille / Couette, a periodic array of disks or squares (Stokes drag `K`), Taylor-Couette torque, the uniformly forced periodic cylinder wake; each has a `scripts/probe_<case>.py` that runs it with video |
-| `schemeConfig.bodyForce = (fx, fy)` | uniform acceleration in the momentum equation only (not in the DDT hydrostatic term, no-penetration or the shift reference); `bodyForceAtWall` (default on) also puts it in the wall pressure condition `dp/dn = rho (g + f - a_w) . n` |
-| `schemeConfig.analyticPeriodicWalls` | the wall integrals take the nearest periodic image of the body, so a wall may span a periodic box (set by the periodic cases) |
-| `fluidViscosity='morris'`, `complementMoments`, `wallViscosityClosure='noslipMoment'` | the Morris physical viscosity with the no-slip wall closure (moment tables of the solid); `pressureConsistent` removes the force a uniform pressure exerts through the lattice-vs-wall residual, `wallPressureViscous` adds the viscous term to the wall pressure condition |
-| case parameter `wallCut` | the distance from a body wall inside which the case's lattice is cut (`stokesArray`, `taylorCouette`); The Stokes array defaults to zero extra clearance. Taylor–Couette uses its own sampling rule. Compare against a reference only on the identical lattice |
-| graph options | the δ⁺ analytic-wall step is replayed from a CUDA graph (`--cudaGraph`; a spinning axisymmetric body needs `schemeConfig.analyticSpinAxisymmetric`); `WARPSPH_COMPILE_WALLS=1` (or `schemeConfig.compileWalls`) `torch.compile`s the no-slip closure. Native incompressible projections run eagerly |
+**Analytic walls** are parked while warpSPHBoundaries is rebuilt from body
+transforms, adjacency and the interaction pipeline (`../curvatureBoundaries/PLAN.md`).
+Analytic-wall configurations (`wallRepresentation=fluxbridge`, `periodicChannel`,
+`stokesArray`, `taylorCouette`, `cylinderWake`, impact `fixedDiscRadius`) raise one
+documented reason. The previous consumer is in `../curvatureBoundaries/parked/warpSPH-consumer` and at tag
+`pre-park-20261129`.
 
 ### Incompressible (DFSPH)
 
 `--scheme dfsph` selects native DFSPH on IISPH's rest-volume operators and exact
 pressure diagonal: divergence projection, nonpressure forces, density
 projection, then the final nonpressure/density kick and position drift. It supports the same
-static sampled/analytic boundary models as native IISPH. Density and divergence
-policies live in `schemeConfig.dfsph.density` and `.divergence`; boundary settings
-remain in `schemeConfig.iisph`. Dedicated pressure histories survive checkpoints. All three native DFSPH orderings
-share the default 0.9ρ₀ divergence sampling-recovery gate with sampled or
-analytic walls; signed divergence and density constraints are unchanged.
+static sampled boundary model as native IISPH. Density and divergence
+policies live in `schemeConfig.dfsph.density` and `.divergence`. Dedicated pressure histories survive checkpoints. All three native DFSPH orderings
+share the default 0.9ρ₀ divergence sampling-recovery gate with sampled walls; signed divergence and density constraints are unchanged.
 [Sampling recovery](docs/incompressible/SAMPLING_RECOVERY.md) documents the
 rule, original-policy override and measured tradeoffs.
 See [DFSPH](docs/incompressible/DFSPH.md) for equations, defaults and validation

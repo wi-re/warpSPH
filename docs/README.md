@@ -9,7 +9,6 @@
 
 ## Methods and contracts
 
-- [Analytic walls and precision](analytic-boundaries.md)
 - [IISPH](incompressible/IISPH.md), [DFSPH](incompressible/DFSPH.md), [migration](incompressible/MIGRATION.md), [sampling recovery](incompressible/SAMPLING_RECOVERY.md), [experimental pressure boundaries](incompressible/PRESSURE_BOUNDARIES.md)
 - [ACSPH paper equations](acsph/PAPER_EQUATIONS.md), [source comparison](acsph/DYNGPUSPH_COMPARISON.md), [reference presets](acsph/REFERENCE_PRESETS.md)
 - [Meshless initialization and boundaries](meshless.md), [pressure-based SPH](pesph.md), [driven turbulence](driven_turbulence.md)

@@ -11,8 +11,7 @@ export WARPSPHBOUNDARIES_BACKEND=native
 
 Set `neighborBackend='native'` in the resolved simulation configuration for
 native search. An operator selector alone does not qualify a complete scheme,
-external boundary provider or execution mode. See [installation](native_installation.md)
-and [analytic walls](analytic-boundaries.md).
+external boundary provider or execution mode. See [installation](native_installation.md).
 
 ## Dispatch and packaging
 

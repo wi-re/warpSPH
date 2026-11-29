@@ -49,6 +49,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
 | [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
+| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Parked | practical | Wall adapter, wall laws and wall-only cases parked under `../curvatureBoundaries/parked/warpSPH-consumer` (tag `pre-park-20261129`); analytic-wall configurations raise one reason. Next: world-space element state and adjacency in the boundaries repo. | 2026-11-29 | 2026-11-29 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
 ## Finished plans
@@ -62,6 +63,8 @@ with their examples.
 ## Current user decisions
 
 - 18 November 2026 maintenance planning covers the frontend, Core, Integrators, Cases, Plotting and Remote. Boundaries is maintained separately during its ongoing redesign.
+
+- 29 November 2026: analytic walls are parked. Integrals, forces, wall laws and closures return only after body transforms, adjacency and the interaction pipeline work across geometries and cases; rigid-body integration stays in warpSPH (curvatureBoundaries PLAN.md).
 
 - Apply the measured Warp primal → optimize → native → native JVP/VJP → retire
   active Warp workflow to the other launch-heavy simulation regions, one complete

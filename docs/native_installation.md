@@ -6,40 +6,31 @@ For the declared native matrix, install current matching stack versions and
 select native execution before importing them:
 
 ```bash
-pip install 'warpSPH[native,boundaries]' 'warpSPHBoundaries[native]'
+pip install 'warpSPH[native]'
 export WARPSPHCORE_BACKEND=native
 export WARPSPHCORE_OPERATORS=native
 export WARPSPH_FRONTEND_OPERATORS=native
-export WARPSPHBOUNDARIES_BACKEND=native
 ```
-
-The `boundaries` extra pins the FluxBridge transition API to boundary revision
-`5a90e20517e8970e3a6b19ae04ea7411a512ece3`. For local development, use
-`/home/lu26029/dev/curvatureBoundaries` at that revision and install it editable;
-verify its revision and working tree before running migration controls.
 
 Source/native-JIT wheels include C++/CUDA sources. Their first native operation
 requires a compatible compiler, Ninja and Torch >=2.10; CUDA also requires its
 matching toolkit. `WARPSPHCORE_NATIVE_BUILD=cpu` selects a CPU-only build;
-`gpu` selects CUDA/ROCm for core/frontend. Boundary builds use
-`WARPSPHBOUNDARIES_NATIVE_BUILD=cpu` or `cuda`. Set
+`gpu` selects CUDA/ROCm for core/frontend. Set
 `TORCH_CUDA_ARCH_LIST` explicitly for reproducible CUDA builds. These settings
 select execution and compilation, without changing numerical defaults.
 
 The maintained validation path creates an isolated venv, builds and normally
-installs four stack wheels, resolves an allowlisted offline dependency graph,
+installs three stack wheels, resolves an allowlisted offline dependency graph,
 runs `pip check`, verifies installed imports and the absence of Warp, then runs
 complete simulations and lifecycle fixtures with a fresh extension cache:
 
 ```bash
 python scripts/validation/native_install_no_warp.py \
   --core /path/to/warpSPHCore --integrators /path/to/warpSPHIntegrators \
-  --boundaries /path/to/curvatureBoundaries \
   --output /tmp/native-stack-cpu --device cpu
 # Run separately for CUDA, coordinating with other GPU jobs:
 TORCH_CUDA_ARCH_LIST=12.0 python scripts/validation/native_install_no_warp.py \
   --core /path/to/warpSPHCore --integrators /path/to/warpSPHIntegrators \
-  --boundaries /path/to/curvatureBoundaries \
   --output /tmp/native-stack-cuda --device cuda:0 \
   --gpu-lock /tmp/warpsph-gpu-coordination/gpu.lock
 ```
