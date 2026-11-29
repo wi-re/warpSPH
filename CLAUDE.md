@@ -24,6 +24,16 @@ going on, so it is not optional bookkeeping:
    [artifact locations](docs/development-artifacts.md). Update guides in place.
 6. **Branches:** work on `dev`; merge it back into `main` periodically.
 
+## Analytic walls follow the boundary repository's rules
+
+Code that consumes analytic walls (`modules/analyticBoundary/`, the wall call
+sites in schemes, systems, rigid bodies and cases, and their tests) follows
+`../curvatureBoundaries/AGENTS.md`. Those rules take precedence over any plan.
+Use the existing warpSPHCore or warpSPH implementation for search,
+periodicity, precision, status, reductions, linear algebra, kernel evaluation,
+lattice factors and body state, and enter each wall term through the scheme
+module that owns the particle law. No parallel implementations.
+
 ## Numerical-model changes: establish the reason for each choice
 
 User decision (2026-10-20): for each change to the numerical model, verify the
@@ -107,9 +117,10 @@ These apply to **every** run, including throwaway inline probes that call
    progress rows and the completion report give both) and compare with the last
    figure for the same case; reference: Marrone 3.1 nx 67 to t\* 7.68, video on,
    defaults, 108.7 s (5.6 ms/step), `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/historic_plans/SMALL_PROBLEM_PERFORMANCE.md` §1.
-   A step that falls out of the CUDA graph, adds a host sync (`.item()`, a
-   convergence read) or slows by more than run-to-run noise is a regression to
-   say so about; `benchmarks/marrone31/bench_step.py` splits a step into
+   A change that makes a step fall out of the CUDA graph or adds a host sync
+   (`.item()`, a convergence read) to a step is not accepted without the
+   user's explicit approval; reporting it does not make it acceptable. A step
+   that slows by more than run-to-run noise is a regression to say so about; `benchmarks/marrone31/bench_step.py` splits a step into
    integrator / hook / diagnostics with GPU-busy time, launches and syncs.
    **ACSPH:** `CaseSpec.cudaGraph` defaults to `False`; a direct `run()` call of an
    ACSPH case must pass `cudaGraph=True` (the probes and the `dambreak` case default it on): bitwise, and
