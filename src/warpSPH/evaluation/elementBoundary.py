@@ -29,6 +29,12 @@ class ElementStage:
                  inputs=inputs, outputs=outputs)
 
 
+def _bodyVelocity(body, like):
+    linear = torch.as_tensor(body.linearVelocity, dtype=like.dtype, device=like.device).reshape(2)
+    angular = torch.as_tensor(body.angularVelocity, dtype=like.dtype, device=like.device).reshape(1)
+    return torch.cat((linear, angular))
+
+
 def _needsRebuild(values):
     from warpSPHBoundaries.fluxbridge import INVALID, STALE
 
@@ -41,7 +47,9 @@ class ElementBoundary:
     """Own the element lists alongside a scheme's existing particle search.
 
     Refresh poses from the accepted roster before stage evaluation, outside
-    graph capture. The caller uses graphKey() in its existing graph key.
+    graph capture. The refresh also fills `bodyVelocities`, the roster's
+    `(B, 3)` `(v_x, v_y, omega)` at a fixed address. The caller uses
+    graphKey() in its existing graph key.
     """
 
     def __init__(self, bodies, *, device):
@@ -56,6 +64,7 @@ class ElementBoundary:
         self._descriptors = tuple(body.discretization for body in bodies)
         self._adjacencies = {}
         self._orderingKey = None
+        self.bodyVelocities = None
         self.updatePoses(bodies)
 
     def updatePoses(self, bodies):
@@ -64,7 +73,14 @@ class ElementBoundary:
             for body, original, descriptor in zip(bodies, self._bodies, self._descriptors)
         ):
             raise ValueError('The rigid-body roster or its discretizations changed; prepare new element groups')
-        self.groups.update(torch.stack([getTransformationMatrix(body) for body in bodies]))
+        transforms = torch.stack([getTransformationMatrix(body) for body in bodies])
+        self.groups.update(transforms)
+        velocities = torch.stack([_bodyVelocity(body, transforms) for body in bodies])
+        if self.bodyVelocities is None:
+            # (v_x, v_y, omega) per roster row, at a fixed address for replay.
+            self.bodyVelocities = velocities
+        else:
+            self.bodyVelocities.copy_(velocities)
 
     def graphKey(self, domain, *, orderingKey=None):
         """Bind capture to its element buffers, particle order and domain inputs."""
