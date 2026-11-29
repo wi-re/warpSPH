@@ -14,6 +14,8 @@ def advanceBodies(system, dt, schemeConfig, *, stepLoads=None):
     weighting.
     """
     bodies = schemeConfig.rigidBodies
+    for body in bodies:
+        body.requireSampledParticles()
     if stepLoads is None:
         if any(body.dynamic for body in bodies):
             raise ValueError('Dynamic rigid bodies require loads for the accepted step')

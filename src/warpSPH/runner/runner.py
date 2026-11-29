@@ -414,6 +414,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
+    for config in (ctx.config, ctx.schemeConfig):
+        for body in getattr(config, 'rigidBodies', ()):
+            body.requireSampledParticles()
     if any(body.dynamic for body in getattr(ctx.schemeConfig, 'rigidBodies', ())):
         raise NotImplementedError('The registered solvers do not supply accepted step loads for dynamic rigid bodies')
     if isinstance(ctx.scheme, IncompressibleSPHScheme):

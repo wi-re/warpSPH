@@ -71,8 +71,16 @@ class RigidBody:
     # [2, 3] = (pressure, viscous) x (Fx, Fy, torque about the COM).
     # Forces are per unit depth in 2D. Loads are not serialized.
     load: object = None
+    # None uses the sampled particle and ghost arrays above. Other values
+    # are opaque geometry descriptors owned by the boundary library.
+    discretization: object | None = field(default=None, repr=False, compare=False, kw_only=True)
+
+    def requireSampledParticles(self):
+        if self.discretization is not None:
+            raise NotImplementedError('Non-particle body discretizations require the boundary element pipeline')
 
     def toDict(self) -> dict:
+        self.requireSampledParticles()
         # These fields are tensors as constructed, but a caller driving a body
         # by hand assigns plain Python numbers -- `body.angularVelocity = 1.0`
         # is what the moving-obstacle example does -- so serialising has to

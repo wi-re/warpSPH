@@ -295,3 +295,24 @@ def test_accepted_body_load_drives_pose_and_wall_acceleration(device):
     torch.testing.assert_close(system.state.boundaryAccelerations[body.particleIndices], acceleration)
     torch.testing.assert_close(system.state.boundaryAccelerations[body.ghostParticleIndices], acceleration)
     torch.testing.assert_close(system.state.positions[initial.kinds == 0], initial.positions[initial.kinds == 0])
+
+
+
+def test_non_particle_discretization_cannot_run_the_sampled_solver():
+    from dataclasses import replace
+    from warpSPH.cases.wallBounded.movingObstacle import movingObstacleCase
+    from warpSPH.runner import run
+
+    def unexpected_step(*args, **kwargs):
+        pytest.fail('A body with a non-particle discretization reached the sampled solver')
+
+    def attach_discretization(ctx, system):
+        if movingObstacleCase.initialConditions is not None:
+            movingObstacleCase.initialConditions(ctx, system)
+        ctx.schemeConfig.rigidBodies[0].discretization = object()
+        ctx.bundle = replace(ctx.bundle, stepFunction=unexpected_step)
+
+    case = replace(movingObstacleCase, initialConditions=attach_discretization)
+    with pytest.raises(NotImplementedError, match='Non-particle body discretizations'):
+        run(case, scheme='deltaSPH', device='cpu', nx=32, nSteps=1, cudaGraph=False,
+            plot=False, video=False, store=False, show=False, progress=False, quiet=True)

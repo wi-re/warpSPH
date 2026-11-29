@@ -79,6 +79,7 @@ def boundary_bodies(bodies,state):
     result=[]
     for body in bodies or ():
         if type(body) is not RigidBody:raise TypeError('unadapted rigid body schema')
+        body.requireSampledParticles()
         rows=_body_rows(body.particleUIDs,state.UIDs)
         ghosts=_body_rows(body.ghostParticleUIDs,state.UIDs)
         if bool((state.kinds[rows] != 1).any()) or bool((state.kinds[ghosts] != 2).any()):
@@ -102,7 +103,7 @@ def reorder_boundary_system(system,order,*,config,schemeConfig):
         raise TypeError('accepted boundary-system adaptation currently requires WCSPH')
     if set(vars(system)) != {f.name for f in fields(system)}:
         raise TypeError('undeclared boundary system memory needs an acceptance adapter')
-    if getattr(schemeConfig,'boundaryProvider',None) is not None or any(getattr(body,'representation',None) is not None for body in getattr(schemeConfig,'rigidBodies',None) or ()):
+    if getattr(schemeConfig,'boundaryProvider',None) is not None:
         raise ValueError('analytic boundary providers are parked')
     from .boundaryInputs import validate_boundaries
     validate_boundaries(getattr(schemeConfig,'boundaryConditions',()),system.state)

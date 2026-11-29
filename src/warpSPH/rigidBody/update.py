@@ -12,6 +12,7 @@ __all__ = ['updateBodyParticlesWCSPH']
 
 def updateBodyParticlesWCSPH(particleState, rigidBody: RigidBody, *,
                             linearAcceleration=None, angularAcceleration=None):
+    rigidBody.requireSampledParticles()
     T = getTransformationMatrix(rigidBody)
 
     bodyPoints = rigidBody.particlePositions

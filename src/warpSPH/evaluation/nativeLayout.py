@@ -77,6 +77,7 @@ def bodies_view(bodies,state):
     result=[]
     for body in bodies or ():
         if type(body) is not RigidBody:raise TypeError('unknown native body schema')
+        body.requireSampledParticles()
         owned=copy(body)
         for f in fields(body):
             value=getattr(body,f.name)
