@@ -18,7 +18,6 @@ __all__ = ['buildRigidBody']
 def buildRigidBody(particleState, regions, bodyId):
     bodyIDs = particleBodyIDs(particleState)
     particleIndices = torch.logical_and(particleState.kinds == 1, bodyIDs == bodyId)
-    ghostIndices = torch.logical_and(particleState.kinds == 2, bodyIDs == bodyId)
 
     boundaryRegions = [region for region in regions if region.type == RegionType.Boundary]
     currentRegion = boundaryRegions[bodyId] if len(boundaryRegions) > bodyId else None
@@ -33,6 +32,15 @@ def buildRigidBody(particleState, regions, bodyId):
     device = particleState.positions.device
     dtype = particleState.positions.dtype
 
+    # Use the boundary relation so the local wall and ghost arrays stay paired
+    # even if the global particle order is interleaved or changed.
+    ghostIndices = particleState.ghostIndices[particleIndices]
+    wallRows = torch.where(particleIndices)[0]
+    if (bool(((ghostIndices < 0) | (ghostIndices >= len(bodyIDs))).any())
+            or not torch.equal(particleState.ghostIndices[ghostIndices], wallRows)
+            or bool((particleState.kinds[ghostIndices] != 2).any())
+            or bool((bodyIDs[ghostIndices] != bodyId).any())):
+        raise ValueError('Sampled rigid body requires one paired ghost per wall particle')
     ghostPositions = particleState.positions[ghostIndices]
 
     mass = torch.sum(masses)

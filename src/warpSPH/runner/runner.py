@@ -414,6 +414,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
+    if any(body.dynamic for body in getattr(ctx.schemeConfig, 'rigidBodies', ())):
+        raise NotImplementedError('The registered solvers do not supply accepted step loads for dynamic rigid bodies')
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
         initializeProjectionDensity(ctx, system)

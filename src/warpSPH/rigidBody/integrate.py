@@ -1,6 +1,6 @@
-"""Explicit-Euler pose integrator for a `RigidBody`: advances its velocity by
+"""Symplectic Euler pose integrator for a `RigidBody`: advances its velocity by
 `dudt`/`dwdt`, then its orientation and centre of mass by the updated velocity.
-The systems pass `dudt=dwdt=0`, so a body follows the velocity its case set.
+Prescribed bodies advance with zero linear and angular acceleration.
 """
 
 __all__ = ['integrateRigidBody']

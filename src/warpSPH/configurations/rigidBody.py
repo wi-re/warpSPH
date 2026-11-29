@@ -46,7 +46,7 @@ class RigidBody:
     mass: torch.Tensor
     inertia: torch.Tensor
     
-    # All in world coordinates
+    # Rest positions are relative to the centre of mass. Velocities are world-space.
     particlePositions: torch.Tensor
     particleVelocities: torch.Tensor
     particleMasses: torch.Tensor
@@ -65,9 +65,9 @@ class RigidBody:
     sdf: callable
     bodyID: int = 0  
     kind: BCType = BCType.constant
-    # Retained in serialized body metadata. Sampled integration uses prescribed motion.
+    # Advance from the current accepted load when this body is dynamic.
     dynamic: bool = False
-    # Optional diagnostic load for checkpoint consumers.
+    # Optional mean load over the last accepted step.
     # [2, 3] = (pressure, viscous) x (Fx, Fy, torque about the COM).
     # Forces are per unit depth in 2D. Loads are not serialized.
     load: object = None

@@ -41,8 +41,7 @@ from .identity import ParticleIdentityState
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
 from warpSPHIntegrators.state.fields import update_component, update_position
 
-from ..rigidBody.integrate import integrateRigidBody
-from ..rigidBody.update import updateBodyParticlesWCSPH
+from ..rigidBody.stages import advanceBodies
 from ..modules.shifting.wrapper import solveShifting
 
 __all__ = ['ArtificialCompressibleState', 'ArtificialCompressibleSystemUpdate',
@@ -282,9 +281,7 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
         # perturbation (measured up to one ulp) even at zero body velocity.
         if (schemeConfig is not None
                 and schemeConfig.acParams.referenceModel != 'dyngpusph-static-2d'):
-            for rigidBody in schemeConfig.rigidBodies:
-                rigidBody = integrateRigidBody(rigidBody, 0, 0, dt)
-                self.state = updateBodyParticlesWCSPH(self.state, rigidBody)
+            advanceBodies(self, dt, schemeConfig)
 
         self.rollHistory(dt)
         return super().finalize(initialState, dt, returnValues, updateValues,
