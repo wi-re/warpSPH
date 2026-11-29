@@ -6,8 +6,6 @@ replayed (`utils/cudaGraph.py:GraphedStateFunction`): bitwise the same result wi
 Python-side per-step state must run eagerly.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 __all__ = ['rhsIsGraphable', 'graphedRHS', 'liveConfigKey']
 
 
@@ -21,17 +19,6 @@ def rhsIsGraphable(schemeConfig, stageIndex) -> bool:
     Python-side state a replay does not refresh. (`stageIndex is None`, e.g.
     symplectic Euler, recomputes the diffusion every call and never reads it.)"""
     if getattr(schemeConfig, 'mdbcNoPenShiftMode', 'derivative') == 'derivative':
-        return False
-    # Whole-step capture snapshots provider body loads only. The fixed wall
-    # observer reports the pressure and viscosity of its last eager RHS.
-    if (getattr(schemeConfig, '_measureFluxBridgePlateLoad', False) or
-        getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False)):
-        return False
-    # The analytic wall's explicit update sizes its search from scanned
-    # counts (one host read, as Core's particle CSR), so it is not captured.
-    if hasFluxBridgeWall(schemeConfig):
-        return False
-    if getattr(schemeConfig, 'boundaryProvider', None) is not None:
         return False
     # the implicit shifting solves its linear system with host-synchronising Krylov solvers: a capture of the step fails and leaves the CUDA context in an error state
     sp = getattr(schemeConfig, 'shiftProperties', None)
@@ -49,22 +36,13 @@ def rhsIsGraphable(schemeConfig, stageIndex) -> bool:
     return True
 
 
-def _wallLoadOutputs(system, dt, config, schemeConfig, *args, **kwargs):
-    provider = getattr(schemeConfig, 'boundaryProvider', None)
-    if provider is None:
-        return []
-    return [(rb, 'load', rb.load) for rb in provider.rigidBodies if getattr(rb, 'load', None) is not None]
-
-
 def graphedRHS(schemeConfig, rhs):
-    g = getattr(schemeConfig, '_rhsGraph', None)
-    # Older checkpoint reducers restore the three-argument graph constructor,
-    # without an external-output declaration. Recreate its cache before use.
-    if g is None or getattr(g, 'externalOutputs', None) is not _wallLoadOutputs:
+    graph = getattr(schemeConfig, '_rhsGraph', None)
+    if graph is None:
         from ...utils.cudaGraph import GraphedStateFunction
-        g = GraphedStateFunction(rhs, 'deltaSPH right-hand side', externalOutputs=_wallLoadOutputs)
-        schemeConfig._rhsGraph = g
-    return g
+        graph = GraphedStateFunction(rhs, 'deltaSPH right-hand side')
+        schemeConfig._rhsGraph = graph
+    return graph
 
 
 def liveConfigKey(schemeConfig):

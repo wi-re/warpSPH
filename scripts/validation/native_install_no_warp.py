@@ -26,15 +26,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--core', type=Path, required=True)
     parser.add_argument('--integrators', type=Path, required=True)
-    parser.add_argument('--boundaries', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--gpu-lock', type=Path)
     args = parser.parse_args()
     frontend = Path(__file__).resolve().parents[2]
     roots = dict(warpsph=frontend, warpsphcore=args.core.resolve(),
-                 warpsphintegrators=args.integrators.resolve(),
-                 warpsphboundaries=args.boundaries.resolve())
+                 warpsphintegrators=args.integrators.resolve())
     revisions = {key: subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
                  for key, root in roots.items()}
     projects = {key: tomllib.loads((root / 'pyproject.toml').read_text())['project']
@@ -77,7 +75,7 @@ def main():
     site = Path(subprocess.check_output([str(python), '-I', '-c',
         'import sysconfig;print(sysconfig.get_paths()["purelib"])'], text=True).strip())
     queue = deque((name, set()) for name in ('pip', 'setuptools', 'wheel', 'packaging', 'pytest'))
-    queue.extend((name, {'native'} if name in ('warpsph', 'warpsphcore', 'warpsphboundaries') else set())
+    queue.extend((name, {'native'} if name in ('warpsph', 'warpsphcore') else set())
                  for name in roots)
     selected, extras = {}, {}
     while queue:
@@ -134,20 +132,17 @@ def main():
     (output / 'dependencies.json').write_text(json.dumps(dict(
         distributions={key: d.version for key, d in sorted(selected.items())}, links=links), indent=2) + '\n')
     run([str(python), '-I', '-m', 'pip', 'install', '--no-index', '--find-links', str(wheels),
-         'warpSPH[native]', 'warpSPHCore[native]', 'warpSPHIntegrators', 'warpSPHBoundaries[native]'], 'install')
+         'warpSPH[native]', 'warpSPHCore[native]', 'warpSPHIntegrators'], 'install')
     run([str(python), '-I', '-m', 'pip', 'check'], 'pip-check')
     probe = output / 'probe'
     probe.mkdir()
     for name in ('test_nativeWholeRun.py', 'test_nativeParticleOrder.py', 'test_chunkedMeshless.py'):
         shutil.copy2(frontend / 'tests' / name, probe / name)
     shutil.copy2(Path(__file__).with_name('native_installed_runtime.py'), probe / 'runtime.py')
-    shutil.copy2(roots['warpsphboundaries'] / 'tests/native/scene_import_probe.py',
-                 probe / 'scene.py')
     gpu = args.device.startswith('cuda')
     env.update(WARPSPHCORE_BACKEND='native', WARPSPHCORE_OPERATORS='native',
-        WARPSPH_FRONTEND_OPERATORS='native', WARPSPHBOUNDARIES_BACKEND='native',
+        WARPSPH_FRONTEND_OPERATORS='native',
         WARPSPHCORE_NATIVE_BUILD='gpu' if gpu else 'cpu',
-        WARPSPHBOUNDARIES_NATIVE_BUILD='cuda' if gpu else 'cpu',
         WARPSPH_TEST_DEVICE=args.device, WARPSPHCORE_TEST_DEVICE=args.device,
         TORCH_EXTENSIONS_DIR=str(output / 'extensions'), MAX_JOBS='2',
         WARPSPHCORE_NATIVE_VERBOSE='1',
@@ -161,12 +156,6 @@ def main():
         if args.gpu_lock is not None:
             command = ['flock', str(args.gpu_lock), *command]
         run(command, 'execution-' + precision,
-            environment=env | dict(warpSPHCore_PRECISION=precision))
-        scene = [str(python), '-I', str(probe / 'scene.py'), '--device', args.device,
-                 '--output', str(output / ('scene-' + precision + '.pt'))]
-        if args.gpu_lock is not None:
-            scene = ['flock', str(args.gpu_lock), *scene]
-        run(scene, 'scene-' + precision,
             environment=env | dict(warpSPHCore_PRECISION=precision))
     (output / 'receipt.json').write_text(json.dumps(dict(
         device=args.device, wheels={path.name: hashlib.sha256(path.read_bytes()).hexdigest()

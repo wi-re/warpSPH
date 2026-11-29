@@ -103,7 +103,7 @@ def reorder_boundary_system(system,order,*,config,schemeConfig):
     if set(vars(system)) != {f.name for f in fields(system)}:
         raise TypeError('undeclared boundary system memory needs an acceptance adapter')
     if getattr(schemeConfig,'boundaryProvider',None) is not None or any(getattr(body,'representation',None) is not None for body in getattr(schemeConfig,'rigidBodies',None) or ()):
-        raise ValueError('analytic boundary providers need a separate acceptance adapter')
+        raise ValueError('analytic boundary providers are parked')
     from .boundaryInputs import validate_boundaries
     validate_boundaries(getattr(schemeConfig,'boundaryConditions',()),system.state)
     state=permute_boundary_state(system.state,order)

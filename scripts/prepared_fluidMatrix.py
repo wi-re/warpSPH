@@ -219,6 +219,8 @@ def sample_field(x, test, length):
 
 def prepared_case(case, root, row):
     """Wrap a normal runner case; every scheme consumes identical physical arrays."""
+    if row['boundary'] == 'analytic':
+        raise NotImplementedError('Analytic walls are parked. Use particle walls.')
     import numpy as np
     import torch
     from warpSPH.runner import Case
@@ -238,9 +240,6 @@ def prepared_case(case, root, row):
         cfg,sc=ctx.config,ctx.schemeConfig
         cfg.calibrateNormalization=False
         ctx.spec=replace(ctx.spec,calibrateNormalization=False)
-        sc.iisph.boundaryRepresentation='analytic' if row['boundary']=='analytic' else 'particles'
-        sc.iisph.boundaryPressure='self' if closed else 'contactShepard'
-        sc.iisph.contactGravity=not closed
         sc.iisph.relaxationFactor=.25
         sc.iisph.maxIterations=100;sc.iisph.maxErrorPercent=.01
         sc.iisph.clampPressure=not periodic
@@ -286,32 +285,12 @@ def prepared_case(case, root, row):
 
     def build(ctx):
         if not closed:
-            system=case.buildSystem(ctx)
-            if native and row['boundary']=='particles' and getattr(ctx.schemeConfig,'boundaryProvider',None) is None:
-                from warpSPH.caseUtils.weaklyCompressible import analyticTankBody
-                from warpSPH.caseUtils.attachedBoundary import obstaclePolygonVertices
-                from warpSPH.configurations.region import ParticleRegion,RegionType,BCType
-                from warpSPH.boundary import buildBoundaryProvider
-                from warpSPH.rigidBody.build import buildAnalyticRigidBody
-                vertices=obstaclePolygonVertices(ctx.scratch['obstacle']) if ctx.param('obstacleActive',False) else None
-                body=analyticTankBody(ctx.scratch['interiorDomain'],obstacleVertices=vertices)
-                wall_kind=(BCType[ctx.param('wallBC','freeSlip')]
-                    if row.get('numerical_preset',{}).get('viscosityPolicy')=='case' else BCType.zeros)
-                wall=ParticleRegion(sdf=lambda x:torch.ones(len(x),device=x.device),
-                    type=RegionType.Boundary,particles=None,kind=wall_kind,representation=body)
-                rigid=buildAnalyticRigidBody(wall,0,system.state)
-                provider=buildBoundaryProvider([wall],ctx.device);provider.rigidBodies=[rigid]
-                ctx.schemeConfig.boundaryProvider=provider;ctx.schemeConfig.rigidBodies=[rigid]
-                ctx.config.regions=list(ctx.config.regions)+[wall]
-                ctx.schemeConfig.regions=ctx.config.regions
+            system = case.buildSystem(ctx)
+            ctx.schemeConfig.rigidBodies = ctx.config.rigidBodies
             return system
         from warpSPH.geometry.types import ParticleSet
         from warpSPH.configurations.region import ParticleRegion,RegionType,BCType
         from warpSPH.initializers.weaklyCompressible import initializeState
-        from warpSPH.boundary import buildBoundaryProvider
-        from warpSPH.rigidBody.build import buildAnalyticRigidBody
-        from warpSPHBoundaries.scene import Body
-        from warpSPHBoundaries.scene.scene import BoxRep
         nx=ctx.spec.nx;dx=ctx.spec.L/nx
         axis=(torch.arange(nx,device=ctx.device,dtype=ctx.dtype)+.5)*dx
         x=torch.stack(torch.meshgrid(axis,axis,indexing='ij'),-1).reshape(-1,2)
@@ -339,20 +318,10 @@ def prepared_case(case, root, row):
             # legacy solvers too. Ghosts carry no physical fluid mass.
             from warpSPH.rigidBody.ghostParticles import addBoundaryGhostParticles
             st=addBoundaryGhostParticles(regs,st)
-        if not periodic and (native or row['boundary']=='analytic'):
-            length=ctx.spec.L
-            body=Body(bodyId=0,reps=[BoxRep((0.,0.),(length,length),solid='outside')],center=(0.,0.))
-            wall=ParticleRegion(sdf=lambda x:torch.minimum(x,length-x).min(1).values,
-                type=RegionType.Boundary,particles=None,kind=BCType.freeSlip,representation=body)
-            rigid=buildAnalyticRigidBody(wall,0,st)
-            regs.append(wall)
-            provider=buildBoundaryProvider([wall],ctx.device);provider.rigidBodies=[rigid]
-            ctx.schemeConfig.boundaryProvider=provider;ctx.schemeConfig.rigidBodies=[rigid]
-        else:
-            ctx.schemeConfig.boundaryProvider=None;ctx.schemeConfig.rigidBodies=[]
-            if row['boundary']=='particles':
-                from warpSPH.rigidBody.build import buildRigidBody
-                ctx.schemeConfig.rigidBodies=[buildRigidBody(st,regs,0)]
+        ctx.schemeConfig.rigidBodies = []
+        if row['boundary'] == 'particles':
+            from warpSPH.rigidBody.build import buildRigidBody
+            ctx.schemeConfig.rigidBodies = [buildRigidBody(st, regs, 0)]
         ctx.config.rigidBodies=ctx.schemeConfig.rigidBodies
         ctx.config.regions=ctx.schemeConfig.regions=regs
         return ctx.SimulationSystem(state=st,domain=ctx.config.domain)
@@ -368,16 +337,11 @@ def prepared_case(case, root, row):
                 report=relax_fixture(ctx,system,fixture_dir,periodic)
             else:
                 # Uniform bulk mass calibration is applied once, identically to
-                # fluid and sampled solids. Analytic flat walls fit this lattice.
+                # fluid and sampled solids.
                 from warpSPHCore.util.latticeDensity import latticeDensityFactor
                 factor=latticeDensityFactor(cfg.kernel,4.,2)
-                st.masses=st.masses*factor;sc.analyticWallMass=factor
-                if row['boundary']=='analytic' and row['test']!='taylorCouette':
-                    from warpSPH.boundary.calibration import calibrateAnalyticLattice
-                    cal=calibrateAnalyticLattice(ctx,system,ctx.scratch['interiorDomain'])
-                    # calibrateAnalyticLattice supplies its own fluid mass once.
-                    report=dict(massFactor=factor,flatWallCalibration=cal)
-                else:report=dict(massFactor=factor)
+                st.masses = st.masses * factor
+                report = dict(massFactor=factor)
             report['wallSeconds']=time.perf_counter()-started
             reset_projection(st)
             if closed:
@@ -388,19 +352,14 @@ def prepared_case(case, root, row):
             payload={k:v.detach().cpu().clone() for k,v in vars(st).items() if isinstance(v,torch.Tensor)}
             torch.save(payload,fixture_file)
             write_json(fixture_dir/'metadata.json',dict(report=report,
-                analyticWallMass=float(getattr(sc,'analyticWallMass',1.)),
                 fingerprint=tensor_hash(st),canonicalPreparation='native DFSPH',
                 fluidVolume=float((st.masses[st.kinds==0]/sc.fluid.restDensity).double().sum()),
                 domainVolume=ctx.spec.L**2 if closed else None))
         meta=json.loads((fixture_dir/'metadata.json').read_text())
-        if not closed and row['boundary']=='analytic' and row['test']!='taylorCouette':
-            # Recreate the identical deterministic wall fit in this process.
-            from warpSPH.boundary.calibration import calibrateAnalyticLattice
-            calibrateAnalyticLattice(ctx,system,ctx.scratch['interiorDomain'])
         data=torch.load(fixture_file,map_location=ctx.device,weights_only=True)
         for k,v in data.items():
             if hasattr(st,k):setattr(st,k,v.clone())
-        sc.analyticWallMass=meta['analyticWallMass'];cfg.calibrateNormalization=False
+        cfg.calibrateNormalization=False
         system.adjacency=None
         initializeProjectionDensity(ctx,system)
         if closed:
@@ -440,11 +399,10 @@ def relax_fixture(ctx,system,directory,periodic):
     mass=pstate.masses.clone();wall=pstate.positions[~f].clone()
     reset_projection(pstate)
     sc.gravityConfig.active=False;sc.diffusionParams.viscidNu=0.;sc.diffusionParams.inviscidAlpha=0.
-    sc.iisph.boundaryPressure='self';sc.iisph.contactGravity=False
     sc.iisph.clampPressure=not periodic;sc.iisph.densitySourcePolicy='absolute'
     for pol in (sc.dfsph.density,sc.dfsph.divergence):pol.clampPressure=not periodic
     sim=DFSPHSystem(state=pstate,domain=cfg.domain)
-    sim.boundarySupport,sim.analyticBoundaryProvider,sim.contactBoundaryProvider=initializeIISPHBoundaries(pstate,sc)
+    sim.boundarySupport=initializeIISPHBoundaries(pstate,sc)
     sim._projectedStepActive=True
     stages=[('relax',5000,'periodicMeanFree')] if periodic else [('relax',2000,'absolute')]
     rows=[];snapshots=[];clock=0.;settled=False;dt=.001

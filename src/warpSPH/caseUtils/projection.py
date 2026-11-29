@@ -6,8 +6,6 @@ IISPH's uniform lattice correction is applied once to particle and solid mass
 here, before density evaluation, so its timestep uses unmodified kernels.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 import torch
 
 from ..modules.density import computeDensities
@@ -38,42 +36,19 @@ def initializeProjectionDensity(ctx, system):
         if isDFSPHScheme(ctx.scheme):
             schemeConfig.dfsph.validate()
         if config.calibrateNormalization:
-            if hasFluxBridgeWall(schemeConfig):
-                import warp as wp
-                from ..modules.analyticBoundary.fluxbridgeDevice import _kernels, _stream, wall_kernel_name
-
-                precision = 'float32' if state.masses.dtype == torch.float32 else 'float64'
-                kernel = wall_kernel_name(config.kernel)
-                support = float(config.n_h)
-                operators = _kernels(precision, True, kernel_name=kernel, lattice_support=support)
-                with _stream(state):
-                    factor = torch.empty(1, device=state.masses.device, dtype=state.masses.dtype)
-                    wp.launch(operators.lattice_value, 1, [wp.from_torch(factor)], device=str(state.positions.device))
-                    state.masses.mul_(factor)
-                    schemeConfig._wallLatticeFactor = factor
-                schemeConfig.fluxbridgeLatticeNormalization = True
-                ctx.scratch['initialMassCalibration'] = dict(
-                    method='device lattice sum', kernel=config.kernel.name, n_h=support)
-            else:
-                from warpSPHCore.util.latticeDensity import latticeDensityFactor
-                factor = latticeDensityFactor(config.kernel, float(config.n_h), state.positions.shape[1])
-                state.masses = state.masses * factor
-                schemeConfig.analyticWallMass = float(getattr(schemeConfig, 'analyticWallMass', 1.0)) * factor
-                ctx.scratch['initialMassCalibration'] = dict(factor=factor,
-                    kernel=config.kernel.name, n_h=float(config.n_h), dimension=state.positions.shape[1])
+            from warpSPHCore.util.latticeDensity import latticeDensityFactor
+            factor = latticeDensityFactor(config.kernel, float(config.n_h), state.positions.shape[1])
+            state.masses = state.masses * factor
+            ctx.scratch['initialMassCalibration'] = dict(factor=factor,
+                kernel=config.kernel.name, n_h=float(config.n_h), dimension=state.positions.shape[1])
             config.calibrateNormalization = False
         from ..modules.iisph import initializeIISPHBoundaries
-        (system.boundarySupport, system.analyticBoundaryProvider,
-         system.contactBoundaryProvider) = initializeIISPHBoundaries(state, schemeConfig)
+        system.boundarySupport = initializeIISPHBoundaries(state, schemeConfig)
         from warpSPHCore.radiusSearch import ChunkedAdjacency
         # Native periodic initialization uses direct grid traversal, preserving
         # its reduction order without ever allocating a global pair list.
         adjacency = None if isinstance(system.adjacency, ChunkedAdjacency) and ctx.case.name == 'tgv' else system.adjacency
-        from ..modules.analyticBoundary.wallTerms import updateWall
-        updateWall(state, config, schemeConfig)
-        state.densities = computeDensities(state, config, schemeConfig, adjacency,
-            boundaryRepresentation=schemeConfig.iisph.boundaryRepresentation,
-            wallMassDensity=schemeConfig.fluid.restDensity, wallSupport=system.boundarySupport)
+        state.densities = computeDensities(state, config, schemeConfig, adjacency)
     else:
         state.densities = computeDensities(state, ctx.config, ctx.schemeConfig, None)
     rho = state.densities[state.kinds == 0] / ctx.schemeConfig.fluid.restDensity
@@ -94,8 +69,6 @@ def validateProjectionOptions(ctx):
             raise ValueError(f'{name}={ctx.spec.params[name]!r} is a retired projection option; '
                              'select dfsph/dfsphPredictor/dfsphShift and native iisph/dfsph policies. '
                              'See docs/incompressible/MIGRATION.md.')
-    if ctx.spec.params.get('analyticWallPressure') == 'mls':
-        raise ValueError('analyticWallPressure=mls is a retired projection option; use native wall closure')
 
 
 def physicalProjectionPressure(state, schemeConfig):

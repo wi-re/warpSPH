@@ -25,7 +25,7 @@ def case(dim=2,alias=False):
             if compose:points=points+q.positions*.1;gravity=gravity+q.positions*.2
             if public:
                 assert alias
-                return computeIISPHBoundaryPressureAcceleration(q,SimpleNamespace(kernel=p.kernel,domain=d),a,v[10],torch.zeros_like(q.positions),None,points,gravity)
+                return computeIISPHBoundaryPressureAcceleration(q,SimpleNamespace(kernel=p.kernel,domain=d),a,v[10],points,gravity)
             return computeIISPHSampledGravityWarp(q,p,d,restVolumes=v[10],contactPoints=points,gravity=gravity,adjacency=a,referenceParticles=r)
         finally:
             if prior is None:os.environ.pop('WARPSPH_FRONTEND_OPERATORS',None)

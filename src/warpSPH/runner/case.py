@@ -171,6 +171,8 @@ def registerCase(case: Case) -> Case:
 
 
 def getCase(name: str) -> Case:
+    if name not in _REGISTRY and name in ('cylinderWake', 'periodicChannel', 'stokesArray', 'taylorCouette'):
+        raise NotImplementedError('Analytic walls are parked. Use particle walls.')
     if name not in _REGISTRY:
         raise KeyError(f'Unknown case {name!r}. Known cases: {sorted(_REGISTRY)}')
     return _REGISTRY[name]

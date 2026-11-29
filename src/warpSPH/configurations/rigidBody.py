@@ -65,15 +65,9 @@ class RigidBody:
     sdf: callable
     bodyID: int = 0  
     kind: BCType = BCType.constant
-    # Analytic representation of the body (a `warpSPHBoundaries` Body, or anything with the same
-    # `center` / `angle` / `massProperties(rho)` surface): None for a body made of boundary particles (the
-    # mDBC path, unchanged); set for a body whose boundary integrals come from a boundary provider
-    # (`rigidBody.build.buildAnalyticRigidBody`: the particle / ghost arrays are then empty).
-    representation: object = None
-    # Free analytic body. Fluid loads and gravity determine its acceleration.
-    # A prescribed body retains its supplied velocity.
+    # Retained in serialized body metadata. Sampled integration uses prescribed motion.
     dynamic: bool = False
-    # In a coupled step this holds the last accepted fluid load.
+    # Optional diagnostic load for checkpoint consumers.
     # [2, 3] = (pressure, viscous) x (Fx, Fy, torque about the COM).
     # Forces are per unit depth in 2D. Loads are not serialized.
     load: object = None

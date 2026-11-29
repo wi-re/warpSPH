@@ -5,7 +5,7 @@ dt CF(q)=-C(v). This two-constraint composition is a local extension.
 The sampled *volume band* uses nominal V0 and full kernel sums, rather than
 the paper's one-layer cubic-wall gamma/beta calibration. No legacy diagonal
 shift, median-row cutoff, automatic gauge, source floor or volume mutation.
-Static one-way sampled walls only. Analytic/contact wall closures stay native.
+Static one-way sampled walls only.
 """
 from copy import copy
 from dataclasses import dataclass
@@ -47,9 +47,7 @@ class PressureBoundaryGeometry:
         return self.rate(config, adjacency, self.acceleration(config, adjacency, q))
 
 
-def buildPressureBoundaryGeometry(state, config, schemeConfig, adjacency, *, analyticProvider=None):
-    if analyticProvider is not None or schemeConfig.iisph.boundaryRepresentation == 'analytic':
-        raise ValueError('Band DFSPH pressure unknowns require sampled walls, not analytic integrals')
+def buildPressureBoundaryGeometry(state, config, schemeConfig, adjacency):
     # Kind-2 mDBC interpolation queries are present in normal particle tanks.
     # AllToAll excludes them as neighbours; they never become unknowns.
     if bool(((state.kinds < 0) | (state.kinds > 2)).any()) or bool((state.velocities[state.kinds == 1] != 0).any()):
@@ -64,8 +62,7 @@ def buildPressureBoundaryGeometry(state, config, schemeConfig, adjacency, *, ana
     proxy.densities = state.masses/V
     fluid = state.kinds == 0
     rows = fluid | bandBoundaryUnknownMask(state, config, adjacency, rho0)
-    # Reuse only the bare pair primitive: the legacy wrapper automatically
-    # adds analytic-provider terms even when a sampled band is present.
+    # Reuse only the bare pair primitive.
     # Eq. 19 includes self motion; Eq. 20 removes it on fixed solid rows.
     properties = OperationProperties(kernel=config.kernel, supportMode=SupportScheme.Scatter,
                                      operationMode=OperationDirection.AllToAll)

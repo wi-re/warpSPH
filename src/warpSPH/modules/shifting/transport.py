@@ -4,7 +4,7 @@ from warpSPHCore import OperationProperties, WarpOperation, SupportScheme, Opera
 from warpSPHCore.profiling import record_function
 
 
-def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=True, wall=None):
+def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=True):
     """External-shift Taylor remap (De Courcy Eq58), before moving positions.
 
     Reuse the shared difference-gradient operator: constants are preserved,
@@ -27,8 +27,6 @@ def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=T
         grad = warpOperation(state, operationProperties=props,
             queryValues=v, domain=config.domain, adjacency=adjacency)
         v = torch.where(fluid[:, None], v + torch.einsum('ncd,nd->nc', grad, dx), v)
-    if wall is not None:
-        p,v=wall.remap(state,dx,p,v,do_p=pressure,do_v=velocity)
     return p, v
 
 

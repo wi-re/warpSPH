@@ -46,7 +46,7 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
     nativeIISPH = (ctx.scheme == IncompressibleSPHScheme.iisph or isDFSPHScheme(ctx.scheme))
     if nativeIISPH:
         from .projection import initializeProjectionDensity
-        from ..modules.iisph import computeIISPHContactPoints, solveIISPH
+        from ..modules.iisph import solveIISPH
         initializeProjectionDensity(ctx, system)
 
     state = system.initializeNewState()
@@ -71,8 +71,6 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
         adjacency = buildVerletList(state.state, ctx.config.domain, verletScale=1.4,
             supportMode=SupportScheme.SuperSymmetric, priorNeighborhood=None,
             verbose=False, **neighborSearchOptions(ctx.config))
-    from ..modules.analyticBoundary.wallTerms import updateWall
-    updateWall(state.state, ctx.config, ctx.schemeConfig)
     state.state.densities = computeDensities(state.state, ctx.config, ctx.schemeConfig,
                                              adjacency)
     rho0 = ctx.schemeConfig.fluid.restDensity
@@ -98,27 +96,19 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
             priorNeighborhood=adjacency,
             verbose=False,
             **neighborSearchOptions(ctx.config))
-        updateWall(state.state, ctx.config, ctx.schemeConfig)
         state.state.densities = computeDensities(state.state, ctx.config, ctx.schemeConfig, adjacency)
         state.state.pressures[:] = 0.0
         if nativeIISPH:
-            contactPoints, coverageFailure = computeIISPHContactPoints(state.state, state.contactBoundaryProvider)
             if isDFSPHScheme(ctx.scheme):
                 from ..modules.iisph import computeIISPHProjectionGeometry
                 from ..modules.dfsph import solveDFSPHProjection
-                V, s, G, S, diagonal, contactAdjacency, denominator, _ = computeIISPHProjectionGeometry(
-                    state.state, ctx.config, ctx.schemeConfig, adjacency,
-                    analyticProvider=state.analyticBoundaryProvider, boundarySupport=state.boundarySupport,
-                    contactPoints=contactPoints, contactCoverageFailure=coverageFailure)
+                V, s, G, S, diagonal, _, _ = computeIISPHProjectionGeometry(
+                    state.state, ctx.config, ctx.schemeConfig, adjacency)
                 pressure = solveDFSPHProjection(state.state, ctx.config, ctx.schemeConfig, dt, adjacency,
-                    V, s, G, S, diagonal, mode='density', velocity=state.state.velocities,
-                    contactPoints=contactPoints, contactAdjacency=contactAdjacency,
-                    contactDenominator=denominator)
+                    V, s, G, S, diagonal, mode='density', velocity=state.state.velocities)
             else:
                 pressure = solveIISPH(state.state, ctx.config, ctx.schemeConfig,
-                    torch.zeros_like(state.state.velocities), dt, adjacency,
-                    analyticProvider=state.analyticBoundaryProvider, boundarySupport=state.boundarySupport,
-                    contactPoints=contactPoints, contactCoverageFailure=coverageFailure)
+                    torch.zeros_like(state.state.velocities), dt, adjacency)
             accel = pressure.acceleration
         else:
             raise ValueError('relaxLattice requires a native incompressible scheme')

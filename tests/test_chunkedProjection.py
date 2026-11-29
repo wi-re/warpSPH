@@ -179,7 +179,7 @@ def nativeThreeDimensional(scheme,communication=None):
         if scheme!='iisph':
             s.densityPressureImpulse=s.pressures*(cfg.dt*cfg.dt)
             s.divergencePressureImpulse=s.pressures*cfg.dt
-        (system.boundarySupport,system.analyticBoundaryProvider,system.contactBoundaryProvider)=initializeIISPHBoundaries(s,sc)
+        system.boundarySupport=initializeIISPHBoundaries(s,sc)
         for _ in range(2):system=integrator.function(state=system,dt=cfg.dt,f=bundle.stepFunction,config=cfg,schemeConfig=sc).state
         results.append(system)
     for name,value in vars(results[0].state).items():

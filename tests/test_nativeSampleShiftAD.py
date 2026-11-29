@@ -300,8 +300,6 @@ def test_public_michel_composition_reverse_and_jvp(dim,monkeypatch):
     from warpSPH.modules.shifting import michel
     ctx,v,states,raw=case(dim,alias=True)
     v=(*v,(v[0].detach().sin()*.3).requires_grad_())
-    import warpSPH.modules.analyticBoundary as walls
-    monkeypatch.setattr(walls,'resolveWall',lambda *a,**kw:None)
     cfg=SimpleNamespace(dx=.1,kernel=ctx.properties.kernel)
     scheme=SimpleNamespace(fluid=SimpleNamespace(restDensity=1.),shiftProperties=SimpleNamespace(iterations=1))
     def run(values,backend='native'):

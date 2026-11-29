@@ -11,8 +11,6 @@ geometry here is 2D (SDFs take `[..., 2]` points).
 
 from __future__ import annotations
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 import copy
 from dataclasses import dataclass
 from typing import Any
@@ -801,60 +799,7 @@ def alignInteriorDomainToLattice(domain, interiorDomain, dx, periodic=None):
 
 
 
-def analyticTankBody(interiorDomain, offset=0.0, obstacleVertices=None, *, dtype=torch.float64):
-    """The walls of a rectangular tank as one analytic `warpSPHBoundaries` Body: the inner faces are the box
-    [min, max] of `interiorDomain` moved outward by `offset` (a calibrated lattice: the wall continuum is the integral of the kernel over the solid, the fluid a lattice
-    sum, and the two differ by the midpoint-rule error of a lattice at four cells per support; moving the wall plane by a fraction of dx removes it, OPEN_PROBLEMS 31),
-    the solid is everything outside it."""
-    from warpSPHBoundaries.scene import Body
-    from warpSPHBoundaries.scene.scene import BoxRep
-    loOff, hiOff = offset if isinstance(offset, tuple) else (offset, offset)             # a scalar for all walls, or (lo offsets [2], hi offsets [2]): the calibrated lattice moves each wall
-    loOff, hiOff = np.broadcast_to(np.asarray(loOff, dtype=float), (2,)), np.broadcast_to(np.asarray(hiOff, dtype=float), (2,))
-    lo = [float(v) - float(o) for v, o in zip(interiorDomain.min, loOff)]
-    hi = [float(v) + float(o) for v, o in zip(interiorDomain.max, hiOff)]
-    if obstacleVertices is not None:
-        from .attachedBoundary import floorAttachedPolygon
-        from warpSPHBoundaries.scene.scene import SurfaceRep
-        polygon = floorAttachedPolygon(lo, hi, obstacleVertices)
-        if polygon is not None:
-            body = Body(bodyId=0, reps=[SurfaceRep.polygon(polygon, solid='outside')])
-            body._attachedObstacleVertices = np.asarray(obstacleVertices, float)
-            return body
-    return Body(bodyId = 0, reps = [BoxRep(tuple(lo), tuple(hi), solid = 'outside', dtype=dtype)], dtype=dtype)
-
-
-def analyticObstacleBody(obstacle, bodyId=1, *, dtype=torch.float64):
-    """The obstacle of `buildPresetObstacles` / `buildObstacleSDF` as an analytic `warpSPHBoundaries` Body (a solid island: the fluid is outside it). The SDF sees a point through
-    x -> S R(aoa) (x - t) with S = diag(1, 1 / aspectRatio), so the shape in its own frame is compressed by the aspect ratio in y (the SDF divides the y coordinate by scale / aspectRatio) and the body is posed at t with angle -aoa. Circle, box and
-    equilateral triangle (side 2 r, base at y = -r / sqrt(3), apex at 2 r / sqrt(3)); the other presets have no analytic counterpart here."""
-    import math
-    from warpSPHBoundaries.scene import Body
-    from warpSPHBoundaries.scene.implicitBodies import DiskBody
-    from warpSPHBoundaries.scene.scene import BoxRep, ImplicitRep, SurfaceRep
-    kind, r, a = obstacle['obstacleType'], float(obstacle['maxExtent']), float(obstacle['aspectRatio'])
-    pose = dict(center = (float(obstacle['offsetX']), float(obstacle['offsetY'])), angle = -math.radians(float(obstacle['aoa'])))
-    if kind == 'circle':
-        if a != 1.0:
-            raise NotImplementedError('analytic obstacle: an ellipse (aspectRatio != 1)')
-        return Body(bodyId = bodyId, reps = [ImplicitRep(DiskBody(center = (0.0, 0.0), radius = r))], **pose)
-    if kind == 'box':
-        return Body(bodyId = bodyId, reps = [BoxRep((-r, -r / a), (r, r / a), solid = 'inside', dtype=dtype)], dtype=dtype, **pose)
-    if kind == 'equilateralTriangle':
-        k = math.sqrt(3.0)
-        return Body(bodyId = bodyId, reps = [SurfaceRep.polygon([(-r, -r / k / a), (r, -r / k / a), (0.0, 2.0 * r / k / a)])], **pose)
-    raise NotImplementedError(f"analytic obstacle: {kind!r} (circle, box and equilateralTriangle are served)")
-
-
 def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, obstacle):
-    if getattr(args, 'wallRepresentation', 'particles') == 'analytic':
-        raise NotImplementedError("wallRepresentation='analytic' selects the removed provider backend; select an explicitly supported 'fluxbridge' configuration or particle walls")
-    selected = getattr(args, 'wallRepresentation', 'particles')
-    if selected not in ('particles', 'fluxbridge'):
-        raise ValueError(f'Unknown wall representation: {selected!r}')
-    if selected == 'fluxbridge' and not hasFluxBridgeWall(schemeConfig):
-        raise NotImplementedError('This case has no canonical FluxBridge wall contract; unsupported requests cannot omit or replace walls')
-    if selected == 'fluxbridge' and any(getattr(args, name, False) for name in ('obstacleActive', 'semiPeriodic', 'fullyPeriodic', 'wallPeriodic')):
-        raise NotImplementedError('This FluxBridge consumer does not support obstacles, moving bodies or periodic walls')
     regions, _, domain_sdf, _ = build_sdfs(config, schemeConfig, args.band, args, domain, interiorDomain, obstacle)
 
     fluidW = args.fluidWidth * simSetup.W
@@ -890,16 +835,8 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
     wallBC = getattr(args, 'wallBC', None) or 'freeSlip'
     if isinstance(wallBC, str):
         wallBC = BCType[wallBC]
-    # `wallRepresentation='analytic'`: the tank walls are a boundary-provider body (warpSPHBoundaries) instead of boundary
-    # particles. The region keeps `domain_sdf` for fluid clipping. Attached
-    # static triangles form one contour; independent obstacles keep a body.
-    representation = None
-    obstacleRegion = []
-    from .attachedBoundary import floorAttachedPolygon, obstaclePolygonVertices, polygonSolidSDF
-    attached = None
     regions = [
-        buildRegion(config, schemeConfig, domain_sdf, RegionType.Boundary, initialConditions={}, kind=wallBC, representation=representation, sample=getattr(args, 'wallRepresentation', 'particles') != 'fluxbridge'),
-        *obstacleRegion,
+        buildRegion(config, schemeConfig, domain_sdf, RegionType.Boundary, initialConditions={}, kind=wallBC),
         buildRegion(config, schemeConfig, box_sdf, RegionType.Fluid, initialConditions={}),
     ]
 

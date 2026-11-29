@@ -12,12 +12,6 @@ class IISPHConfig:
     relaxationFactor: float = 0.5
     # Disable the free-surface pressure floor when signed pressure is admissible.
     clampPressure: bool = True
-    # auto: analytic if a provider is present, otherwise sampled particles.
-    boundaryRepresentation: str = "auto"
-    # self: static boundary with no pressure unknown of its own.
-    # contactShepard: interpolate fluid pressure at the closest solid contact.
-    boundaryPressure: str = "self"
-    contactGravity: bool = True
     # Explicit periodic experiment: remove the arithmetic fluid-source mean.
     # This changes the density constraint, not masses or measured densities.
     densitySourcePolicy: str = "absolute"
@@ -34,7 +28,3 @@ class IISPHConfig:
             raise ValueError("IISPH maxErrorPercent must be finite and nonnegative")
         if not math.isfinite(self.relaxationFactor) or not 0 < self.relaxationFactor <= 1:
             raise ValueError("IISPH relaxationFactor must be in (0, 1]")
-        if self.boundaryRepresentation not in ("auto", "analytic", "particles"):
-            raise ValueError("IISPH boundaryRepresentation must be auto, analytic or particles")
-        if self.boundaryPressure not in ("self", "contactShepard"):
-            raise ValueError("IISPH boundaryPressure must be self or contactShepard")

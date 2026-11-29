@@ -113,5 +113,3 @@ _SAMPLED_GRAVITY = OperatorSpec(
         ExtraSpec("gravity", ExtraKind.TENSOR),
     ),
 )
-
-

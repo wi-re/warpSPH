@@ -1,8 +1,6 @@
-"""Advance rigid velocity, then pose with the updated velocity.
-
-Weakly-compressible dynamic analytic bodies consume the booked pressure/viscous
-loads and gravity. Prescribed bodies and legacy projection coupling pass zero
-acceleration. The analytic contact impulse is not part of those booked loads.
+"""Explicit-Euler pose integrator for a `RigidBody`: advances its velocity by
+`dudt`/`dwdt`, then its orientation and centre of mass by the updated velocity.
+The systems pass `dudt=dwdt=0`, so a body follows the velocity its case set.
 """
 
 __all__ = ['integrateRigidBody']
@@ -11,7 +9,7 @@ __all__ = ['integrateRigidBody']
 def integrateRigidBody(rigidBody, dudt, dwdt, dt):
     rigidBody.angularVelocity = rigidBody.angularVelocity + dwdt * dt
     rigidBody.linearVelocity = rigidBody.linearVelocity + dudt * dt
-    
+
     rigidBody.orientation = rigidBody.orientation + rigidBody.angularVelocity * dt
     rigidBody.centerOfMass = rigidBody.centerOfMass + rigidBody.linearVelocity * dt
 

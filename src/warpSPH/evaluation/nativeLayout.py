@@ -89,25 +89,12 @@ def bodies_view(bodies,state):
     return result
 
 
-def _validate_provider(provider):
-    if provider is not None:
-        raise NotImplementedError('Legacy analytic boundary providers are removed; this layout does not support FluxBridge walls')
-    # Both audited providers refresh geometry at each RHS position set. The
-    # optional density workspace owns mutable query buffers; copies clear it.
-
-
 def config_view(config,scheme,state):
     cfg=layout_config(config);sc=copy(scheme)
     if hasattr(sc,'_jacobiIterationHistory'):sc._jacobiIterationHistory=dict(sc._jacobiIterationHistory)
     if hasattr(scheme,'rigidBodies'):
         sc.rigidBodies=bodies_view(scheme.rigidBodies,state)
         cfg.rigidBodies=sc.rigidBodies
-    provider=getattr(scheme,'boundaryProvider',None)
-    _validate_provider(provider)
-    if provider is not None:
-        sc.boundaryProvider=copy(provider)
-        sc.boundaryProvider.__dict__.pop('_fluxbridgeDensity',None)
-        sc.boundaryProvider.rigidBodies=[b for b in sc.rigidBodies if b.representation is not None]
     for name in ('_rhsGraph',):
         if hasattr(sc,name):delattr(sc,name)
     # Legacy unowned stage caches must not cross a layout generation.
@@ -123,8 +110,6 @@ class NativeMortonLayout:
         if integrator.implicit or integrator.metadata.history_length:
             raise ValueError('native accepted layouts currently require a one-step explicit/map integrator')
         validate_boundaries(getattr(scheme,'boundaryConditions',()),system.state)
-        for provider in (getattr(scheme,'boundaryProvider',None),getattr(system,'analyticBoundaryProvider',None),getattr(system,'contactBoundaryProvider',None)):
-            _validate_provider(provider)
         self.ids=None
         self.generation=0
         self.sorts=0
@@ -205,9 +190,6 @@ class NativeMortonLayout:
         if self.ids is None and self.retain_initial_order:
             prepared=system_view(system,torch.arange(len(ids),device=ids.device),adjacency=system.adjacency)
             cfg,sc=config_view(config,scheme,prepared.state)
-            for name in ('analyticBoundaryProvider','contactBoundaryProvider'):
-                if hasattr(prepared,name) and getattr(prepared,name) is getattr(scheme,'boundaryProvider',None):
-                    setattr(prepared,name,getattr(sc,'boundaryProvider',None))
             self.ids=ids.clone();self.trust_native_output(prepared);self.generation+=1
             return prepared,cfg,sc,True
         if self.ids is not None and (ids.shape!=self.ids.shape or ids.dtype!=self.ids.dtype or ids.device!=self.ids.device):
@@ -232,9 +214,6 @@ class NativeMortonLayout:
             identity=torch.equal(order,torch.arange(len(order),device=order.device))
             if self.ids is None or not identity:
                 cfg,sc=config_view(config,scheme,prepared.state)
-                for name in ('analyticBoundaryProvider','contactBoundaryProvider'):
-                    if hasattr(prepared,name) and getattr(prepared,name) is getattr(scheme,'boundaryProvider',None):
-                        setattr(prepared,name,getattr(sc,'boundaryProvider',None))
                 self.ids=prepared.state.UIDs.clone();self.trust_native_output(prepared);self.generation+=1;self.sorts+=not identity
                 return prepared,cfg,sc,True
             self.ids=ids.clone()

@@ -66,9 +66,16 @@ def test_prepared_profile_preserves_volume_and_declares_periodic_source_variant(
     from prepared_fluidMatrix import make_prepared_plan, METHODS
     plan=make_prepared_plan(harness.make_plan)
     assert plan['version']==9 and plan['revision']=='sampling-recovery-v1' and plan['scale']=='full'
-    assert len(plan['rows'])==15*len(METHODS)
+    expected_cases = {
+        'tgv', 'decayingVortices', 'shearDecay', 'boundedVortices',
+        'marrone31', 'sloshing', 'hydrostatic', 'englishWedge',
+    }
+    assert {(r['test'], r['scheme']) for r in plan['rows']} == {
+        (case, method) for case in expected_cases for method in METHODS
+    }
+    assert all(r['boundary'] in ('particles', 'periodic') for r in plan['rows'])
     for row in plan['rows']:
-        assert row['spec']['kernel']==('Wendland2' if row['test']=='taylorCouette' else 'Wendland4')
+        assert row['spec']['kernel']=='Wendland4'
         assert not row['spec']['calibrateNormalization']
         assert row['spec']['device']=='cuda'
         if row['solver']=='dfsph':assert row['df_sampling_gate']['minDivergenceDensityRatio']==.9
@@ -142,7 +149,11 @@ def test_corrected_presets_preserve_unaffected_rows_and_old_manifest_replay():
             assert preset['targetKinematicViscosity']==.0185
         elif new['test']=='sloshing':assert new['spec']['dt']==new['spec']['maxDt']==.0002
         else:assert new['id']=='tgv__dfsphShift__periodic' and preset['divergenceTolerancePercent']==.001
-    assert len(affected)==13
+    assert set(affected) == (
+        {'tgv__dfsphShift__periodic'}
+        | {f'shearDecay__{method}__periodic' for method in ('dfsph','dfsphPredictor','dfsphShift','iisph')}
+        | {f'sloshing__{method}__particles' for method in ('dfsph','dfsphPredictor','dfsphShift','iisph')}
+    )
 
 
 def test_prepared_jitter_is_bounded_and_velocity_field_is_wall_compatible():
@@ -183,26 +194,23 @@ def test_prepared_sampled_box_keeps_physical_volume_and_auxiliary_ghosts(tmp_pat
     assert int(fluid.sum())==144
     assert float(st.masses[fluid].double().sum())==pytest.approx(4.,rel=1e-7)
     assert int((st.kinds==2).sum())==int((st.kinds==1).sum())>0
-    assert ctx.schemeConfig.iisph.boundaryRepresentation=='particles'
 
 
-@pytest.mark.parametrize('boundary',['particles','analytic'])
 @pytest.mark.parametrize('gate',[None,0.,.9])
-def test_prepared_sampling_gate_reaches_native_config_for_both_walls(tmp_path,boundary,gate):
+def test_prepared_sampling_gate_reaches_native_config_for_sampled_walls(tmp_path,gate):
     import sys
     sys.path.insert(0,str(path.parent))
     from prepared_fluidMatrix import make_prepared_plan,prepared_case
     from warpSPH.runner import prepareContext,CaseSpec
     from warpSPH.cases.freeSurface.sloshingTank import sloshingTankCase
     plan=make_prepared_plan(harness.make_plan,methods=('dfsph',),scale='screen')
-    row=next(r for r in plan['rows'] if r['test']=='sloshing' and r['boundary']==boundary)
+    row=next(r for r in plan['rows'] if r['test']=='sloshing' and r['boundary']=='particles')
     row['spec'].update(nx=40,device='cpu')
     row.pop('df_sampling_gate',None)  # A historical manifest without the field.
     if gate is not None:row['df_sampling_gate']={'minDivergenceDensityRatio':gate}
     case=prepared_case(sloshingTankCase,tmp_path,row)
     ctx=prepareContext(case,CaseSpec(caseName=case.name,scheme=row['solver'],params={**case.params,**row['params']}).merged(**case.defaults).merged(**row['spec']))
     assert ctx.schemeConfig.dfsph.minDivergenceDensityRatio==(0. if gate is None else gate)
-    assert ctx.schemeConfig.iisph.boundaryRepresentation==boundary
     assert ctx.schemeConfig.dfsph.density.maxErrorPercent==.01
     assert ctx.schemeConfig.dfsph.divergence.maxErrorPercent==.1
 

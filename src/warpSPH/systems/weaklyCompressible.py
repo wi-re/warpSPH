@@ -15,8 +15,7 @@ from ..modules.mdbc._util import stateHasBoundaryParticles
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
 from ..modules.shifting.transport import shiftTransport
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
-from ..rigidBody.stages import (acceptCoupledBodies, advanceBodies, initializeCoupledBodies,
-                               updateCoupledBodyPosition, updateCoupledBodyVelocity)
+from ..rigidBody.stages import advanceBodies
 
 __all__ = ['WeaklyCompressibleState', 'WeaklyCompressibleSystemUpdate', 'WeaklyCompressibleSystem']
 # Existing unvalidated ceiling option stays disabled; no model promotion here.
@@ -57,9 +56,6 @@ class WeaklyCompressibleState(ParticleIdentityState):
     # hardcoded to zero because no such field existed at all;
     # WCSPH_DEFAULT_CLOSEOUT_PLAN.md item D).
     boundaryAccelerations : torch.Tensor = constant(tags=('boundaryAcceleration',), default=None)
-    # Planar body pose (COM x/y, angle) and velocity (u/v, spin).
-    rigidPose: Optional[torch.Tensor] = integrated('rigidPoseRate', tags=('rigid_pose',), default=None)
-    rigidVelocity: Optional[torch.Tensor] = integrated('rigidAcceleration', tags=('rigid_velocity',), default=None)
 
 @dataclass
 class WeaklyCompressibleSystemUpdate:
@@ -70,9 +66,6 @@ class WeaklyCompressibleSystemUpdate:
     #: the continuity part of `drhodt` (`-rho div v`, wall pairs included), the
     #: density's velocity-linear rate; None from schemes that do not report it
     drhodt_kin: Optional[torch.Tensor] = tagged(default=None)
-    rigidPoseRate: Optional[torch.Tensor] = tagged(tags=('rigid_pose_rate',), default=None)
-    rigidAcceleration: Optional[torch.Tensor] = tagged(tags=('rigid_acceleration',), default=None)
-    rigidLoads: Optional[torch.Tensor] = tagged(default=None)
 
 
 @dataclass
@@ -85,8 +78,6 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     canonicalExport: bool = False
     def initialize(self, dt, *args, **kwargs):
         scheme = kwargs.get('schemeConfig')
-        integration = getattr(kwargs.get('config'), 'integrationScheme', None)
-        initializeCoupledBodies(self.state, scheme, integration)
         if any(getattr(scheme, name, False) for name in ('freezeDiffusionAcrossStages', 'freezeSurfaceMaskAcrossStages', 'surfaceMaskDiagnostics')):
             from ..modules.deltaSPH.stages import DeltaStages
             previous = self.deltaStages.surfaceStart if self.deltaStages is not None else None
@@ -103,12 +94,10 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
-        updateCoupledBodyPosition(self, update, spec)
         return self
 
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         update_component(self, update, spec, 'velocity', 'velocity_derivative')
-        updateCoupledBodyVelocity(self, update, spec)
         return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
@@ -141,9 +130,6 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         state.velocities = torch.where(fluid, velocities, state.velocities)
         if stateHasBoundaryParticles(state, config):
             state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency)
-        # analytic walls: `computeMomentum` adds the wall flux of the continuity equation for the velocities of this evaluation (the right-hand side adds the
-        # same term for the stage velocity; the time-centred correction must see it for the mean velocity, or the density at a wall is advanced without
-        # the wall's compression)
         rate = computeMomentum(state, config, schemeConfig, adjacency)
         rate = torch.where(fluid.squeeze(-1), rate, torch.zeros_like(rate))
         return WeaklyCompressibleSystemUpdate(dxdt=None, dvdt=None, drhodt=None, drhodt_kin=rate)
@@ -222,10 +208,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
             restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN)
-        if self.state.rigidPose is None:
-            advanceBodies(self, dt, config, schemeConfig)
-        else:
-            acceptCoupledBodies(self.state, schemeConfig.rigidBodies, updateValues, weights)
+        advanceBodies(self, dt, schemeConfig)
 
         fluidMask = self.state.kinds == 0
         accelAll = (self.state.velocities - initialState.state.velocities) / dt

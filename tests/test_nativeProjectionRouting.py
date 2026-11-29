@@ -48,7 +48,6 @@ def test_public_variants_resolve_independent_roundtrippable_native_policies(name
         assert b.integrationMethod is I.semiImplicitEuler
     a.dfsph.divergence.maxIterations = 237
     a.dfsph.minDivergenceDensityRatio = .9
-    a.iisph.boundaryPressure = 'contactShepard'
     values = json.loads(json.dumps(b.exportFunction(a)))
     assert 'solverConfig' not in values and 'bandViscosity' not in values
     restored = b.importFunction(values)
@@ -99,33 +98,7 @@ def test_all_variants_initialize_the_same_calibrated_rest_state_once(name):
     torch.testing.assert_close(system.state.masses, mass*factor, rtol=0, atol=0)
     torch.testing.assert_close(system.state.densities, first, rtol=0, atol=0)
     assert not ctx.config.calibrateNormalization
-    assert system.analyticBoundaryProvider is None
-
-
-@pytest.mark.parametrize('name', NATIVE)
-@pytest.mark.parametrize('case_name', ['periodicChannel', 'stokesArray'])
-def test_native_analytic_case_hooks_defer_the_single_wall_mass_factor(name, case_name):
-    from warpSPH.cases import importAll
-    from warpSPH.runner import prepareContext, CaseSpec, getCase
-    from warpSPH.caseUtils.projection import initializeProjectionDensity
-    from warpSPHCore.util.latticeDensity import latticeDensityFactor
-    importAll()
-    case = getCase(case_name)
-    spec = CaseSpec(scheme=name, device='cpu', nx=24, n_h=4., kernel='Wendland2',
-                    params=dict(case.params)).merged(**case.defaults).merged(
-                        scheme=name, device='cpu', nx=24, n_h=4., kernel='Wendland2')
-    ctx = prepareContext(case, spec)
-    system = case.buildSystem(ctx)
-    case.initialConditions(ctx, system)
-    assert ctx.config.calibrateNormalization and ctx.schemeConfig.analyticWallMass == 1.
-    masses = system.state.masses.clone()
-    factor = latticeDensityFactor(ctx.config.kernel, 4., 2)
-    initializeProjectionDensity(ctx, system)
-    assert ctx.schemeConfig.analyticWallMass == factor
-    torch.testing.assert_close(system.state.masses, masses*factor, atol=0, rtol=0)
-    initializeProjectionDensity(ctx, system)
-    assert ctx.schemeConfig.analyticWallMass == factor
-    torch.testing.assert_close(system.state.masses, masses*factor, atol=0, rtol=0)
+    assert system.boundarySupport > 0
 
 
 @pytest.mark.parametrize('order', ['df_np_cd', 'np_df_cd', 'np_df_shift'])
@@ -141,7 +114,7 @@ def test_compositions_own_one_drift_and_only_shift_resamples(monkeypatch, order)
     cfg = NS(domain=NS(periodic=torch.tensor([False, False]), min=torch.zeros(2),
                        max=torch.ones(2)), kernel=None)
     geometry_calls, solves, force_velocities = [], [], []
-    g = NS(adjacency=None, args=[None]*5, integrals=None, contactPoints=None)
+    g = NS(adjacency=None, args=[None]*5)
 
     def geometry(*args, **kwargs):
         geometry_calls.append((st.positions.clone(), kwargs))
@@ -164,7 +137,6 @@ def test_compositions_own_one_drift_and_only_shift_resamples(monkeypatch, order)
     monkeypatch.setattr(M, 'computeBodyForce', lambda *a: torch.zeros(2, 2))
     monkeypatch.setattr(M, 'computeVelocityDiffusion', lambda *a, **kw: torch.zeros(2, 2))
     monkeypatch.setattr(M, 'computeForcing', lambda *a: torch.zeros(2, 2))
-    monkeypatch.setattr(M, 'computeIISPHBoundaryPressureAcceleration', lambda *a, **kw: torch.zeros(2, 2))
     monkeypatch.setattr(M, 'enforceUpdates', lambda *a: None)
     monkeypatch.setattr(M, 'warpOperation', lambda *a, **kw: .5*torch.eye(2).repeat(2, 1, 1))
     update, *_ = M.advanceDFSPH(system, .1, cfg, sc, order)
@@ -189,8 +161,7 @@ def test_compositions_own_one_drift_and_only_shift_resamples(monkeypatch, order)
 
 
 @pytest.mark.parametrize('name', NATIVE)
-@pytest.mark.parametrize('boundary', ['particles', 'analytic'])
-def test_physical_pressure_reporting_keeps_stage_units_and_never_uses_soundspeed(monkeypatch, name, boundary):
+def test_physical_pressure_reporting_keeps_stage_units_and_never_uses_soundspeed(monkeypatch, name):
     from warpSPH.cases.freeSurface import sloshingTank as M
     from warpSPH.schemes import buildScheme
     from warpSPH.enumTypes import IncompressibleSPHScheme as S
@@ -201,7 +172,7 @@ def test_physical_pressure_reporting_keeps_stage_units_and_never_uses_soundspeed
             pressures=torch.full((4,), 6.), soundspeeds=torch.full((4,), 98765.))
     if name != 'iisph':
         st.divergencePressures = torch.full((4,), 4.)
-    values = {'rho0Physical': 1000., 'wallRepresentation': boundary}
+    values = {'rho0Physical': 1000.}
     ctx = NS(scheme=S[name], schemeConfig=sc, scratch={}, param=lambda k, *a: values[k])
     monkeypatch.setattr(M, 'particleDistributionMetrics', lambda *a: {})
     monkeypatch.setattr(M, 'stepAccelerationDiagnostics', lambda *a: {})

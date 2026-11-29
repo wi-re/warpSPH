@@ -16,7 +16,6 @@ def test_configRoundTripPreservesNativePoliciesAndAllShiftingFields():
     config.fluid.fixedSoundSpeed = 10.0
     config.iisph.relaxationFactor = 0.25
     config.iisph.clampPressure = False
-    config.iisph.boundaryPressure = "contactShepard"
     config.dfsph.divergence.maxErrorPercent = .025
     config.dfsph.deficiencyGuard = False
     config.dfsph.warmStart = False
@@ -49,7 +48,9 @@ def test_configRoundTripPreservesNativePoliciesAndAllShiftingFields():
 def _nativeIisphFixture(device, dim, contact, rho0=1000.0, wrappedWall=False):
     from warpSPHCore import DomainDescription, KernelFunctions, SupportScheme, buildVerletList
     from warpSPHCore.type_config import get_torch_precision
-    from warpSPH.modules.iisph import computeIISPHCoefficients, computeIISPHBoundaryPressureAcceleration
+    from warpSPH.modules.iisph import computeIISPHCoefficients
+    from warpSPH.modules.iisph.wp_sampledGravity import computeIISPHSampledGravityWarp
+    from warpSPHCore import OperationProperties
     from warpSPH.modules.density import computeDensities
     from warpSPH.configurations import IISPHConfig
 
@@ -78,15 +79,17 @@ def _nativeIisphFixture(device, dim, contact, rho0=1000.0, wrappedWall=False):
         g = torch.zeros_like(x)
         g[:, 1] = -9.81
     scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig(), rigidBodies=[])
-    state.densities = computeDensities(state, config, scheme, adj, wall=False)
+    state.densities = computeDensities(state, config, scheme, adj)
     (restVolumes, densityRatio, wallGradient, gradientSum, diagonal,
      contactAdjacency, contactDenominator, _) = computeIISPHCoefficients(state, config, scheme, adj, contactPoints=points)
     coefficients = NS(restVolumes=restVolumes, densityRatio=densityRatio, wallGradient=wallGradient,
         gradientSum=gradientSum, diagonal=diagonal, contactAdjacency=contactAdjacency,
         contactDenominator=contactDenominator)
-    boundaryAcceleration = computeIISPHBoundaryPressureAcceleration(
-        state, config, adj, restVolumes, wallGradient, None, points, g,
-        contactGravity=scheme.iisph.contactGravity)
+    boundaryAcceleration = torch.zeros_like(x)
+    if contact:
+        boundaryAcceleration = computeIISPHSampledGravityWarp(
+            state, OperationProperties(kernel=config.kernel), config.domain, adjacency=adj,
+            restVolumes=restVolumes, contactPoints=points, gravity=g)
     return NS(state=state, config=config, scheme=scheme, coefficients=coefficients,
               boundaryAcceleration=boundaryAcceleration, adjacency=adj, contactPoints=points, gravity=g)
 
@@ -113,8 +116,7 @@ def test_iisphDirichletDensityReachesPressureSolve(monkeypatch):
 
     scheme.boundaryConditions = [BoundaryCondition(BoundaryConditionType.constant, sdf,
         dirichletFunctions={'densities': densityBC})]
-    system = NS(state=state, adjacency=None, t=0., boundarySupport=.8,
-                analyticBoundaryProvider=None, contactBoundaryProvider=None)
+    system = NS(state=state, adjacency=None, t=0., boundarySupport=.8)
     state.densities = torch.zeros_like(state.masses)
     state.pressures = None
     expected = sampledDensity.clone()
@@ -129,7 +131,7 @@ def test_iisphDirichletDensityReachesPressureSolve(monkeypatch):
     def pressure(currentState, config, schemeConfig, velocity, dt, adjacency, **kwargs):
         from warpSPH.modules.iisph import computeIISPHCoefficients
         _, densityRatio, *_ = computeIISPHCoefficients(currentState, config, schemeConfig, adjacency,
-            contactPoints=kwargs['contactPoints'])
+            contactPoints=kwargs.get('contactPoints'))
         torch.testing.assert_close(currentState.densities, expected)
         torch.testing.assert_close(densityRatio, expected / scheme.fluid.restDensity)
         raise ReachedPressureSolve
@@ -157,7 +159,6 @@ def test_iisphDensityInitializationDoesNotBuildPressureCoefficients(monkeypatch)
         pytest.fail('Density initialization must not build pressure coefficients')
 
     monkeypatch.setattr(iisph, 'computeIISPHCoefficients', unexpected)
-    monkeypatch.setattr(iisph, 'computeIISPHBoundaryIntegrals', unexpected)
     initializeProjectionDensity(ctx, NS(state=state, adjacency=None))
     torch.testing.assert_close(state.densities, expected)
 
@@ -182,8 +183,7 @@ def test_iisphInitializationCalibratesMassesOnceAndLeavesOrdinaryKernels(monkeyp
                                torch.zeros(2, dtype=torch.bool), 2)
     config = NS(domain=domain, kernel=KernelFunctions[kernelName], n_h=n_h,
                 calibrateNormalization=True)
-    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig(boundaryRepresentation='particles'),
-                rigidBodies=[], analyticWallMass=1.)
+    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig(), rigidBodies=[])
     state = NS(positions=positions, supports=torch.full((len(positions),), n_h*dx, dtype=dtype),
         masses=torch.full((len(positions),), rho0*dx**2, dtype=dtype), kinds=kinds,
         densities=torch.zeros(len(positions), dtype=dtype), velocities=torch.zeros_like(positions))
@@ -194,7 +194,6 @@ def test_iisphInitializationCalibratesMassesOnceAndLeavesOrdinaryKernels(monkeyp
     factor = latticeDensityFactor(config.kernel, n_h, 2)
     initializeProjectionDensity(ctx, system)
     assert not config.calibrateNormalization
-    assert scheme.analyticWallMass == factor
     torch.testing.assert_close(state.masses, originalMasses*factor, rtol=0, atol=0)
     assert float(state.densities[40]) == pytest.approx(rho0, rel=2e-6)
     calibratedMasses = state.masses.clone()
@@ -206,10 +205,8 @@ def test_iisphInitializationCalibratesMassesOnceAndLeavesOrdinaryKernels(monkeyp
     from importlib import import_module
     monkeypatch.setattr(import_module('warpSPHCore.util.latticeDensity'), 'latticeDensityFactor', unexpected)
     initializeProjectionDensity(ctx, system)
-    integrals = None
-    computeIISPHCoefficients(state, config, scheme, system.adjacency, boundaryIntegrals=integrals)
+    computeIISPHCoefficients(state, config, scheme, system.adjacency)
     assert torch.equal(state.masses, calibratedMasses)
-    assert scheme.analyticWallMass == factor
 
 
 @pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(
@@ -260,66 +257,18 @@ def test_iisphLatticeRelaxationUsesNativePressureAndCalibratedMasses(monkeypatch
     torch.testing.assert_close(system.state.masses, expectedMasses, rtol=0, atol=0)
 
 
-@pytest.mark.parametrize('representation,providerPresent,sampled', [
-    ('auto', False, True), ('auto', True, False), ('particles', True, True),
-])
-def test_iisphBoundarySetupResolvesProvidersAndHostSupport(representation, providerPresent, sampled):
-    from warpSPH.modules.iisph import initializeIISPHBoundaries, computeIISPHBoundaryIntegrals
-    from warpSPH.systems.incompressible import IISPHSystem
-
-    fixture = _nativeIisphFixture('cpu', 2, False)
-    state, scheme = fixture.state, fixture.scheme
-    if not sampled:
-        state.kinds.zero_()
-    aggregate = object()
-    calls = []
-
-    def evaluate(current, support, kernel, *, lean):
-        calls.append((current, support, kernel, lean))
-        return aggregate
-
-    provider = NS(rigidBodies=[], aggregate=evaluate) if providerPresent else None
-    scheme.boundaryProvider = provider
-    scheme.iisph.boundaryRepresentation = representation
-    scheme.iisph.boundaryPressure = 'contactShepard' if providerPresent else 'self'
-    support, analytic, contact = initializeIISPHBoundaries(state, scheme)
-    assert isinstance(support, float) and support == float(state.supports[0])
-    assert scheme.iisph.boundaryRepresentation == ('analytic' if representation == 'auto' and providerPresent else 'particles')
-    assert analytic is (provider if scheme.iisph.boundaryRepresentation == 'analytic' else None)
-    assert contact is provider
-    if analytic is not None:
-        assert computeIISPHBoundaryIntegrals(state, analytic, support, fixture.config.kernel) is aggregate
-        assert calls == [(state, support, fixture.config.kernel, True)]
-    system = IISPHSystem(state=state, boundarySupport=support,
-        analyticBoundaryProvider=analytic, contactBoundaryProvider=contact)
-    # Stage creation must carry setup metadata without inspecting particle data.
-    from warpSPH.systems.incompressible import IncompressibleState
-    kinds = state.kinds
-    system.state = IncompressibleState(**vars(state), materials=torch.zeros_like(kinds),
-        UIDs=torch.arange(len(kinds), dtype=torch.int32), UIDcounter=len(kinds))
-    stage = system.initializeNewState()
-    assert stage.boundarySupport == support
-    assert stage.analyticBoundaryProvider is analytic and stage.contactBoundaryProvider is contact
-
-
 @pytest.mark.parametrize('covered,supported,message', [
     (False, True, 'did not cover'), (True, False, 'no fluid support'), (False, False, 'did not cover'),
 ])
 def test_iisphGeometryFailuresShareOneCheckpoint(monkeypatch, covered, supported, message):
     from importlib import import_module
-    from warpSPH.modules.iisph import computeIISPHContactPoints, solveIISPH, solver
+    from warpSPH.modules.iisph import solveIISPH, solver
     weightsModule = import_module('warpSPH.modules.iisph.contactWeights')
     fixture = _nativeIisphFixture('cpu', 2, True)
     state = fixture.state
 
-    def distance(positions):
-        hit = torch.ones_like(state.kinds, dtype=torch.bool)
-        hit[0] = covered
-        normal = torch.zeros_like(positions)
-        normal[:, 1] = 1
-        return positions[:, 1], normal, hit
-
-    points, coverage = computeIISPHContactPoints(state, NS(signed_distance=distance))
+    points = fixture.contactPoints
+    coverage = torch.tensor(not covered, device=points.device)
     if not supported:
         monkeypatch.setattr(weightsModule, 'warpOperation', lambda *a, **kw: torch.zeros_like(state.masses))
 
@@ -504,8 +453,7 @@ def test_nativeIisphOperatorGradients(device):
                 contactPoints=points, contactAdjacency=contactAdjacency, contactDenominator=contactDenominator),
             computeIISPHDensityRate(current, fixture.config, fixture.adjacency, field, restVolumes, wallGradient),
             computeIISPHBoundaryPressureAcceleration(current, fixture.config,
-                fixture.adjacency, restVolumes, wallGradient, None, points, gravity,
-                contactGravity=fixture.scheme.iisph.contactGravity),
+                fixture.adjacency, restVolumes, points, gravity),
         )
 
     # CUDA adjoints accumulate neighbor contributions with floating-point atomics.
@@ -561,46 +509,6 @@ def test_sharedViscosityDissipatesFluidMotionWithoutWallInteractions():
         operationMode=OperationDirection.FluidToFluid)
     assert float((state.masses[:, None]*state.velocities*acceleration).sum()) < 0
     assert torch.equal(acceleration[~(op.state.kinds == 0)], torch.zeros_like(acceleration[~(op.state.kinds == 0)]))
-
-
-def test_iisphAnalyticGravityExtensionMatchesSolidQuadrature():
-    from warpSPH.modules.iisph import computeIISPHBoundaryPressureAcceleration
-    from warpSPH.configurations import IISPHConfig
-    # Two bodies with different volumes and a nonzero contact offset. Build
-    # the reference directly from solid sample pressures, independently of
-    # the provider's gradient-moment contraction.
-    x = torch.tensor([[.2, .3], [.4, .1], [.1, -.1]], dtype=torch.float64)
-    points = torch.tensor([[.2, 0.], [0., .1], [.1, 0.]], dtype=x.dtype)
-    state = NS(positions=x, kinds=torch.tensor([0, 0, 1]))
-    gravity = torch.tensor([[1., -9.81]]*len(x), dtype=x.dtype)
-    samples = torch.tensor([[[-.2, -.3], [.1, -.2]],
-                            [[-.1, -.4], [.3, -.1]]], dtype=x.dtype)
-    volumes = torch.tensor([[.1, .2], [.3, .15]], dtype=x.dtype)
-    gradients = torch.arange(1, 25, dtype=x.dtype).reshape(2, 3, 2, 2)/10
-    bodyGradient = (volumes[:, None, :, None]*gradients).sum(2)
-    offset = samples[:, None, :, :] - x[None, :, None, :]
-    moment = (volumes[:, None, :, None, None] *
-              offset[..., :, None] * gradients[..., None, :]).sum(2)
-    scheme = NS(iisph=IISPHConfig(), analyticWallMass=.8)
-    integrals = NS(out={'G': bodyGradient, 'Cov': moment})
-    wallGradient = .8*bodyGradient.sum(0)
-    expected = torch.zeros_like(x)
-    for body in range(2):
-        for sample in range(2):
-            q = ((samples[body, sample]-points)*gravity).sum(-1)
-            expected -= .8*volumes[body, sample]*q[:, None]*gradients[body, :, sample]
-    expected[state.kinds != 0] = 0
-    actual = computeIISPHBoundaryPressureAcceleration(
-        state, None, None, None, wallGradient, integrals, points, gravity,
-        contactGravity=scheme.iisph.contactGravity, massFactor=scheme.analyticWallMass)
-    torch.testing.assert_close(actual, expected)
-    # Gravity-off contact pressure needs no first moment at all.
-    scheme.iisph.contactGravity = False
-    del integrals.out['Cov']
-    actual = computeIISPHBoundaryPressureAcceleration(
-        state, None, None, None, wallGradient, integrals, points, gravity,
-        contactGravity=scheme.iisph.contactGravity, massFactor=scheme.analyticWallMass)
-    torch.testing.assert_close(actual, torch.zeros_like(x))
 
 
 def test_nativeIisphSampledGravityUsesTheNearestPeriodicWallImage():
@@ -1124,21 +1032,6 @@ def test_dfsphPartialPolicyDecoderPreservesIndependentDensityDefaults():
     assert config.density.minIterations == 2 and config.density.maxErrorPercent == .02
     assert config.divergence.minIterations == 1 and config.divergence.maxErrorPercent == .1
     assert config.density is not config.divergence and not config.warmStart
-
-
-def test_nativeContactGeometryKeepsParticlePrecisionWhenProviderUsesDouble():
-    from warpSPH.modules.iisph import computeIISPHContactPoints
-    state = NS(positions=torch.tensor([[.2, .1], [.3, .2]], dtype=torch.float32),
-               kinds=torch.zeros(2, dtype=torch.int32))
-
-    def distance(positions):
-        normal = torch.tensor([[0., 1.], [0., 1.]], dtype=torch.float64)
-        return positions[:, 1].double(), normal, torch.tensor([True, False])
-
-    points, failed = computeIISPHContactPoints(state, NS(signed_distance=distance))
-    assert points.dtype == state.positions.dtype and points.device == state.positions.device
-    torch.testing.assert_close(points, torch.tensor([[.2, 0.], [.3, .2]], dtype=torch.float32))
-    assert bool(failed)
 
 
 def test_dfsphLatticeInitializationUsesItsNativeDensityPolicy(monkeypatch):

@@ -58,7 +58,6 @@ advective corrections (Eqs. 27-31), internal shifting, `k3`. Each is gated by
 its config field and raises rather than silently no-opping.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 from warpSPH.configurations.compute import neighborSearchOptions
 
@@ -86,11 +85,6 @@ def artificialCompressible_step(
     schemeConfig: ArtificialCompressibleSPHConfig,
     verbose: bool = False,
 ):
-    canonical=hasFluxBridgeWall(schemeConfig)
-    if canonical:
-        from ...modules.artificialCompressible.fluxbridgeStep import validate
-        validate(schemeConfig)
-        schemeConfig._fluxbridgeACStep=True
     # Direct callers must obey the same one-evaluation map contract as the
     # runner. Otherwise a generic RK call repeats and blends full BDF solves.
     from ..exactDelta import requireExactDeltaIntegrator
@@ -107,12 +101,9 @@ def artificialCompressible_step(
             verbose=False,
             **neighborSearchOptions(config))
         system.adjacency = adjacency
-        if canonical:
-            from ...modules.analyticBoundary.wallTerms import updateWall
-            updateWall(state, config, schemeConfig, acsph_momentum=True)
 
     with record_function("[warpSPH] - [acsph - 02] - boundary velocities"):
-        if not canonical and schemeConfig.acParams.referenceModel == 'none':
+        if schemeConfig.acParams.referenceModel == 'none':
             state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency)
 
     with record_function("[warpSPH] - [acsph - 03] - enforce BCs"):

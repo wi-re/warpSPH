@@ -26,9 +26,8 @@ def antuonoSwitch(pressures: torch.Tensor, surfaceIndicators: torch.Tensor) -> t
     """The Antuono switch s of the pressure force (`p_i + s p_j` form): +1 where the pressure is non-negative or the particle is a free-surface particle, -1 elsewhere."""
     return torch.where((pressures >= 0) | (surfaceIndicators == 1), torch.ones_like(pressures), -torch.ones_like(pressures))
 
-def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], renormalizationState: Optional[Any] = None, wall: Optional[Any] = None) -> torch.Tensor:
-    """`wall`: the analytic boundary's `WallState` (`modules/analyticBoundary`) adds the wall's pressure force with the same Antuono switch as the fluid pairs;
-    `None`: resolved from `schemeConfig.boundaryProvider` (`resolveWall`), no wall term for boundary particles."""
+def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], renormalizationState: Optional[Any] = None) -> torch.Tensor:
+    """Surface-aware pressure force of the particle pairs, including boundary particles."""
     with record_function("[warpSPH] - computePressureForceSurfaceAware"):
         dvdt = computePressureSurfaceAwareWarp(
             currentState,
@@ -50,12 +49,4 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             # `pressureForceRenormalized` docstring.
             renormalizationState = renormalizationState,
         )
-        from ..analyticBoundary import resolveWall
-        wall = resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=())
-        if wall is not None:
-            from ..analyticBoundary import wallPressureAcceleration
-            sw = antuonoSwitch(currentState.pressures, currentState.surfaceIndicators)
-            boundary = wallPressureAcceleration(wall, currentState.pressures, sw, currentState.densities,
-                                                wallMass=wall.wm, h=wall.support)
-            dvdt = dvdt + boundary
         return dvdt

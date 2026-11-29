@@ -1,7 +1,5 @@
 """The ACSPH spatial residual: the right-hand sides of Eqs. (23) and (25)."""
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 import torch
 from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties,
                          SupportScheme, WarpOperation, warpOperation)
@@ -25,16 +23,12 @@ def pressureEvolution(view, config, schemeConfig, adjacency, k1, k2, diffusion, 
                 supportMode=SupportScheme.SuperSymmetric,operationMode=OperationDirection.AllToAll,
                 gradientMode=GradientScheme.Difference),
             queryValues=view.velocities,domain=config.domain,adjacency=adjacency)
-    if hasFluxBridgeWall(schemeConfig):
-        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-        return resolveFluxBridgeWall(view,config,schemeConfig).pressure_rate(
-            view,divergence,k1,k2,diffusion,taper)
     smoothing=diffusion if taper is None else diffusion*taper
     return -k1*view.densities*divergence+k2*smoothing
 
 
 def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
-                     bodyForce, nu, unilateralWall=False, taper=None, preparedViscosity=False, pressure_step=0., pressure_base=None):
+                     bodyForce, nu, unilateralWall=False, taper=None, preparedViscosity=False):
     """`(r_p, r_v)`: the right-hand sides of Eqs. (23) and (25) at `view`.
 
     Eq. (23):  Dp/Dtau = -k1 rho sum_j (v_j - v_i).gradW V_j + k2 D^p
@@ -46,20 +40,12 @@ def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
     dual-time iteration. `view.pressures` is expected to already carry the
     extrapolated wall values (`wallPressures`).
     """
-    if hasFluxBridgeWall(schemeConfig):
-        if unilateralWall and schemeConfig.acParams.cavitationProjection!='wall':
-            raise ValueError("Request unilateral wall pressure with cavitationProjection='wall'")
-        from .wp_residual import residentSpatialResidual
-        return residentSpatialResidual(view,config,schemeConfig,adjacency,nu,k1,k2,diffusion,bodyForce,taper,pressure_step=pressure_step,pressure_base=pressure_base)
-    if not isinstance(pressure_step,(int,float)) or isinstance(pressure_step,bool) or pressure_step!=0 or pressure_base is not None:
-        raise ValueError('pressure_step requires the canonical pressure-clipped FluxBridge consumer')
     from ...enumTypes import ViscosityTerm
     if getattr(schemeConfig,'viscousTerm',ViscosityTerm.monaghanGingold) is not ViscosityTerm.monaghanGingold:
-        raise NotImplementedError('ACSPH Morris viscosity requires the canonical FluxBridge consumer')
+        raise NotImplementedError('ACSPH supports Monaghan-Gingold viscosity only')
     rho = view.densities
 
-    if (schemeConfig.acParams.fusedResidual and not unilateralWall
-            and getattr(schemeConfig, 'boundaryProvider', None) is None):
+    if schemeConfig.acParams.fusedResidual and not unilateralWall:
         divV, pressure, visc, _ = fusedResidualTerms(view,config,schemeConfig,adjacency,nu,
             referenceVelocities=view.velocities if preparedViscosity else None)
         rP=pressureEvolution(view,config,schemeConfig,adjacency,k1,k2,diffusion,divergence=divV,taper=taper)

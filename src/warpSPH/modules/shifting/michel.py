@@ -35,7 +35,6 @@ Eq. (58) literally: over one real step, `delta_u_i * dt` is exactly the
 displacement that velocity contributes.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 from warpSPHCore import *
 import torch
@@ -47,7 +46,7 @@ __all__ = ['computeMichelShift']
 
 
 def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, beta, dt, iters=-1,
-                        returnVelocity=False, wall=None, returnCharacteristic=False):
+                        returnVelocity=False, returnCharacteristic=False):
     """`returnVelocity=True` additionally returns Eq. (22)'s own
     `delta_u` (the last iteration's shifting *velocity*, pre-`dt`) as a third
     element -- what Michel's own `delta_u_max` convergence-rate figures (Fig.
@@ -57,9 +56,8 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
     unchanged, matching this codebase's `returnNormals`/`returnEigVals`
     convention for optional extra outputs elsewhere."""
     # Position updates below rebind tensors; keep the accepted input itself.
-    resident = hasFluxBridgeWall(schemeConfig) and hasattr(schemeConfig,'acParams')
-    original_positions = currentState.positions if resident else currentState.positions.clone()
-    original_densities = currentState.densities if resident else currentState.densities.clone()
+    original_positions = currentState.positions.clone()
+    original_densities = currentState.densities.clone()
 
     rho0 = schemeConfig.fluid.restDensity
     dim = currentState.positions.shape[1]
@@ -109,21 +107,6 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
             domain=domain,
             adjacency=adjacency,
         )
-
-        from ..analyticBoundary import resolveWall
-        from ..analyticBoundary import updateWall
-        # A passed wall is valid for the input positions only; shifted iterates update explicitly.
-        wallNow = (resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=('tens',))
-                   if iteration == 0 and wall is not None else updateWall(currentState, config, schemeConfig))
-        if wallNow is not None:
-            # analytic walls: the wall continuum's share of the same two ingredients (modules/analyticBoundary/shifting.py)
-            from ..analyticBoundary import wallShiftRaw, wallUChar
-            wallGradient=wallShiftRaw(wallNow,currentState,config,schemeConfig,R=0.2,volumeWeighted=True)
-            if wallNow.acsph_pressure:
-                U_char = torch.maximum(U_char, wallUChar(wallNow, currentState))
-            else:
-                wallUChar(wallNow, currentState, fluid=U_char)
-            gradCtilde = gradCtilde + wallGradient
 
         R_i = currentState.supports
         achievedDx_i = torch.pow(currentState.masses / rho0, 1.0 / dim)

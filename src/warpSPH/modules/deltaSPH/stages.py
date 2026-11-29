@@ -19,20 +19,16 @@ class DeltaStages:
     surfaceStats: object = None
 
 
-def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, wall, stageIndex, *, owner=None, returnWallParts=False):
-    """Optionally return the wall contribution in the applied diffusion rate."""
+def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, stageIndex, *, owner=None):
+    """Density and velocity diffusion rates of one stage."""
     freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
-    wallParts = None
-    shareParts = returnWallParts and wall is not None and (
-        getattr(schemeConfig, '_measureFluxBridgePlateLoad', False)
-        or getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False))
     isFirstStage = stageIndex is None or stageIndex == 0
     cached = (owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)) if freezeDiffusion else None
     diffusionTerm = schemeConfig.diffusionParams.densityDiffusionTerm
 
     if freezeDiffusion and not isFirstStage and cached is not None:
         with record_function("[warpSPH] - [deltaSPH - 09-12] reuse frozen diffusion"):
-            drhodt_diss, dvdt_diss, wallParts = cached
+            drhodt_diss, dvdt_diss = cached
     else:
         with record_function("[warpSPH] - [deltaSPH - 09] gradRho"):
             if diffusionTerm == DensityDiffusionScheme.denormalized or diffusionTerm == DensityDiffusionScheme.denormalizedOnly:
@@ -47,19 +43,12 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
         with record_function("[warpSPH] - [deltaSPH - 11] density diffusion"):
             drhodt_diss = computeDensityDiffusion(currentState, config, schemeConfig, adjacency, gradRho, gradRhoL)
         with record_function("[warpSPH] - [deltaSPH - 12] velocity diffusion"):
-            dvdt_diss = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency,
-                                                 wall=wall, **({'returnWallParts': True} if shareParts else {}))
-            if shareParts:
-                dvdt_diss, wallParts = dvdt_diss
+            dvdt_diss = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency)
         if freezeDiffusion:
-            # wallParts borrows the wall acceleration buffer. The frozen RHS
-            # does not overwrite it until the next step's first stage.
-            cached = drhodt_diss, dvdt_diss, wallParts
+            cached = drhodt_diss, dvdt_diss
             if owner is not None:
                 owner.diffusion = cached
             else:
                 schemeConfig._frozenDiffusionCache = cached
 
-    if returnWallParts:
-        return drhodt_diss, dvdt_diss, wallParts
     return drhodt_diss, dvdt_diss

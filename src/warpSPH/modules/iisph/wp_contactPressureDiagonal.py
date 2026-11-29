@@ -63,4 +63,3 @@ def computeIISPHContactPressureDiagonal(state, config, adjacency, restVolumes,
         config.domain, adjacency=adjacency, restVolumes=restVolumes,
         wallGradient=wallGradient, gradientSum=gradientSum,
         contactPoints=contactPoints, denominator=contactDenominator)
-

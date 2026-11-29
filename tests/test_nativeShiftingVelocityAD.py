@@ -251,8 +251,6 @@ def test_public_michel_velocity_composition_with_frozen_gradient(dim,monkeypatch
     ctx,v,states,raw=case(dim,alias=True)
     gradient=torch.ones_like(v[0]);gradient[::2]*=100
     monkeypatch.setattr(michel,'computeDeltaShiftWarp',lambda *a,**kw:gradient)
-    import warpSPH.modules.analyticBoundary as walls
-    monkeypatch.setattr(walls,'resolveWall',lambda *a,**kw:None)
     cfg=SimpleNamespace(dx=.1,kernel=ctx.properties.kernel)
     scheme=SimpleNamespace(fluid=SimpleNamespace(restDensity=1.),shiftProperties=SimpleNamespace(iterations=1))
     def run(values,backend='native'):

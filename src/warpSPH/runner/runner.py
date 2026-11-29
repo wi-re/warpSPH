@@ -48,12 +48,6 @@ from .recovery import RunAllocationError, captureBoundary, recoverAllocation
 from .velocityAlarm import VelocityAlarm, maxSpeed
 
 
-def checkFluxBridgeWall(scheme):
-    """Read the analytic wall status once per step (a host read only with a wall)."""
-    if getattr(scheme, '_fluxbridgeWall', None) is not None:
-        from ..modules.analyticBoundary.fluxbridgeDevice import checkFluxBridgeWall as check
-        check(scheme)
-
 __all__ = ['RunResult', 'RunAllocationError', 'run', 'buildContext', 'resolveEnum']
 
 #: Window of the `CaseSpec.stallProgress` sim-time watchdog, in steps.
@@ -83,12 +77,6 @@ class RunResult:
     def series(self, key: str) -> np.ndarray:
         """One diagnostic across the whole run, as an array."""
         return np.array([row[key] for row in self.trajectory if key in row])
-
-
-#: the schemes whose step consumes the analytic boundary provider (a scheme leaves the refusal when it is ported)
-ANALYTIC_WALL_SCHEMES = frozenset({'deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'})
-#: Native static analytic coupling remains experimental for free-surface impact accuracy.
-EXPERIMENTAL_ANALYTIC_WALL_SCHEMES = frozenset({'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'})
 
 
 def resolveEnum(enumClass, value):
@@ -267,6 +255,9 @@ def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
         raise ValueError("particleOrder must be 'input' or 'morton'")
     if type(spec.coverageRetries) is not int or spec.coverageRetries < 0:
         raise ValueError('coverageRetries must be a nonnegative integer')
+    if (spec.param('wallRepresentation') in ('analytic', 'fluxbridge')
+            or spec.param('fixedDiscRadius', 0.)):
+        raise NotImplementedError('Analytic walls are parked. Use particle walls.')
     ctx = buildContext(case, spec)
     ctx.config._persistentParticleIDs = spec.particleOrder == 'morton'
     if case.configureScheme is not None:
@@ -334,25 +325,13 @@ def _spatialStepper(ctx, spec, system):
     return stepper
 
 
-def _analyticCheckpointMemory(ctx, state):
-    """The audited native delta-SPH body/history contract also needs input order."""
-    if (_runtime_backend != 'native' or ctx.scheme is not WeaklyCompressibleSPHScheme.deltaSPH
-            or getattr(ctx.schemeConfig, 'boundaryProvider', None) is None):
-        return False
-    from ..systems.weaklyCompressible import WeaklyCompressibleSystem
-    from ..native import backend
-    return backend() == 'native' and type(state) is WeaklyCompressibleSystem
-
-
 def _checkpointOptions(ctx,state):
-    """Accepted numerical memory, including native analytic bodies in input order."""
-    analyticMemory = _analyticCheckpointMemory(ctx, state)
-    if ctx.spec.particleOrder != 'morton' and not analyticMemory:
+    """Accepted numerical memory of a Morton-ordered layout."""
+    if ctx.spec.particleOrder != 'morton':
         return {}
     from ..systems.compSPH import CompSPHSystem
     if type(state) is not CompSPHSystem:
         return dict(config=ctx.config,schemeConfig=ctx.schemeConfig,integrator=ctx.integrator,
-                    nativeNumericalMemory=analyticMemory,
                     next_dt=ctx.config.dt)
     from warpSPHIntegrators.runtime import Continuation
     return dict(continuation=Continuation(state,ctx.scratch.get('checkpointHistory'),ctx.scratch.get('checkpointPrior')),
@@ -433,14 +412,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # (fixed dt after setup is the compressible convention) would otherwise
         # run at the setup dt for its whole life.
         case = replace(case, timestep=defaultTimestep)
-    if getattr(ctx.schemeConfig, 'boundaryProvider', None) is not None:
-        schemeName = getattr(ctx.scheme, 'name', ctx.scheme)
-        if schemeName not in ANALYTIC_WALL_SCHEMES:
-            # a scheme that does not consume the boundary provider would run with no wall at all (docs/historic_plans/ANALYTIC_BOUNDARIES_PORT_SURVEY.md)
-            raise NotImplementedError(f"analytic boundaries (a region with a `representation`) are hooked into the schemes {sorted(ANALYTIC_WALL_SCHEMES)} only, not {schemeName!r}")
-        if schemeName in EXPERIMENTAL_ANALYTIC_WALL_SCHEMES:
-            import warnings
-            warnings.warn(f"{schemeName!r} on analytic walls is EXPERIMENTAL: static, fixed-support IISPH boundary coupling; free-surface impact behavior depends on calibrated initial geometry and the selected wall pressure closure.", stacklevel=2)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
@@ -487,10 +458,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 else:
                     system.state = loadState(f['state'], ctx.config.device, type(system.state))
                     system.t = float(f.attrs['time'])
-                    if _analyticCheckpointMemory(ctx, system):
-                        from ..io.nativeMemory import readNativeMemory
-                        ctx.scratch['nativeRestart'] = readNativeMemory(f, system,
-                            config=ctx.config, schemeConfig=ctx.schemeConfig, integrator=ctx.integrator)
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)
         if not spec.quiet:
@@ -682,7 +649,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         stepGraph = GraphedIntegratorStep(ctx.integrator.function, ctx.stepFunction,
             afterStep=None if nativeLayout is None else nativeLayout.capture_observation)
         if (case.timestep is None or nativeLayout is not None) and not isinstance(ctx.config.dt, torch.Tensor) and ctx.config.dt is not None and ctx.device != 'cpu':
-            # a case with a FIXED host-float step (`soundSpeed` + `targetDt`, the analytic-wall cases; no `timestep` hook): the replay reads dt from the device, as the adaptive cases already do (theirs becomes a tensor from the hook, the first step stays as eager)
+            # a case with a FIXED host-float step (`soundSpeed` + `targetDt`; no `timestep` hook): the replay reads dt from the device, as the adaptive cases already do (theirs becomes a tensor from the hook, the first step stays as eager)
             ctx.config.dt = torch.tensor(float(ctx.config.dt), dtype=ctx.dtype, device=ctx.device)
         ctx.scratch['stepGraph'] = stepGraph
         # cases whose diagnostics have a sync-free device part replay it too
@@ -826,10 +793,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         markCheckpointBoundary(ctx, runningState, absStep + 1)
         if case.acceptedStep is not None:
             case.acceptedStep(ctx, runningState, absStep + 1)
-
-        # The analytic wall's one status read per step: raises its decoded failure.
-        with record_function("[runner] analytic wall status"):
-            checkFluxBridgeWall(ctx.schemeConfig)
 
         # the step time and max |v| (non-finite check, velocity alarm) in one host transfer
         with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
@@ -1021,8 +984,6 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
     def outputs(i, absStep, state, stepRes, stepMs, ready, final, outputCtx=None):
         """Diagnostics row + progress + frame for one finished step."""
         observed=ctx if outputCtx is None else outputCtx
-        from ..utils.cudaGraph import applyWallLoadSnapshot
-        applyWallLoadSnapshot(stepRes)                     # this step's wall loads (a later replay has been launched: the bodies' own tensors may already hold the next step's)
         with torch.cuda.stream(side), warp_scope():
             if ready is not None:
                 side.wait_event(ready)
@@ -1086,8 +1047,6 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                     f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
                     f'simulated time is effectively frozen.')
                 result.stopReason = 'stallProgress: simulated time frozen'
-        # The analytic wall's one status read per step: raises its decoded failure.
-        checkFluxBridgeWall(ctx.schemeConfig)
         # one host read: the non-finite check (max propagates NaN/inf) and
         # the velocity alarm's input
         nativeLayout=ctx.scratch.get('nativeLayout')
@@ -1104,8 +1063,6 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         if stop is not None:
             # as the sequential loop: the row is recorded, no frame, then stop
             row = {'step': absStep, 't': t, 'stepTime_ms': stepMs}
-            from ..utils.cudaGraph import applyWallLoadSnapshot
-            applyWallLoadSnapshot(stepResult)
             if case.diagnostics is not None:
                 row.update(case.diagnostics(ctx, runningState))
             result.trajectory.append(row)

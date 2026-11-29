@@ -53,7 +53,7 @@ def test_ownedFrozenDiffusionCannotConsumeAnotherSystemsOrLegacyCache(monkeypatc
     b.densities *= 5
     ownerA, ownerB = DeltaStages(), DeltaStages()
     def evaluate(state, index, owner):
-        return diffusionRates(state, None, config, None, None, None, index, owner=owner)
+        return diffusionRates(state, None, config, None, None, index, owner=owner)
     expectedA = evaluate(a, 0, ownerA)
     expectedB = evaluate(b, 0, ownerB)
     a.densities *= 9
@@ -84,37 +84,6 @@ def test_ownedSurfaceStagesUseLifecycleRatherThanConfigOrFloatingTime():
     assert call([1, 0], b, 100000.016).tolist() == [0, 1]
     assert config._surfaceMaskStepStart.tolist() == [9, 9]
     assert a.surfaceStart.tolist() == [1, 0]
-
-
-@pytest.mark.parametrize('freeze', [False, True])
-@pytest.mark.parametrize('loads', [False, True])
-def test_wallPartsFollowAppliedDiffusion(monkeypatch, freeze, loads):
-    import warpSPH.modules.deltaSPH.stages as stages
-    calls=[]
-    def velocity(state, *args, returnWallParts=False, **kwargs):
-        calls.append(returnWallParts)
-        total=state.velocities*3
-        return (total, state.velocities[None]*2) if returnWallParts else total
-    monkeypatch.setattr(stages, 'computeVelocityDiffusion', velocity)
-    monkeypatch.setattr(stages, 'computeDensityDiffusion', lambda state, *args: state.densities*2)
-    cfg=NS(freezeDiffusionAcrossStages=freeze, _measureFluxBridgeObstacleLoad=loads,
-           diffusionParams=NS(densityDiffusionTerm=DensityDiffusionScheme.densityOnly))
-    state=_state();owner=DeltaStages();wall=object()
-    def evaluate(stage):
-        return diffusionRates(state,None,cfg,None,None,wall,stage,owner=owner,returnWallParts=True)
-    first=evaluate(0)
-    assert calls==[loads]
-    assert (first[2] is not None)==loads
-    state.velocities=state.velocities+.1
-    second=evaluate(1)
-    if freeze:
-        assert calls==[loads] and second[1] is first[1] and second[2] is first[2]
-    else:
-        assert calls==[loads,loads]
-        torch.testing.assert_close(second[1],state.velocities*3)
-        if loads:
-            torch.testing.assert_close(second[2],state.velocities[None]*2)
-            assert second[2] is not first[2]
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda'])

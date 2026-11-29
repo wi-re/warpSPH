@@ -7,8 +7,6 @@ kinematic viscosity `viscidNu`) — see `wp_viscosityDelta.py` for which of the
 two forms is actually applied.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 from typing import Any, Optional, Union
 import torch
 from warpSPHCore import (AdjacencyList, CompactHashMap, OperationDirection,
@@ -20,44 +18,34 @@ from .wp_viscosityDelta import computeVelocityDiffusionDeltaSPH
 
 __all__ = ['computeVelocityDiffusion']
 
-def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[Any] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryRepresentation: str = 'auto', wallSupport: Optional[float] = None, boundaryVelocitiesPrepared: bool = True, returnWallParts: bool = False) -> Union[torch.Tensor, tuple[torch.Tensor, Optional[torch.Tensor]]]:
+def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[bool] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryVelocitiesPrepared: bool = True) -> torch.Tensor:
     """Sampled walls use reflected fluid samples unless mDBC ghost rows already
-    supply their velocities. Analytic walls use the solid Laplacian and local
-    mirrored velocity without evaluating wall pressure. boundaryRepresentation
-    selects the geometric path; a supplied WallState reuses its geometry.
-    wallSupport supplies the host support already resolved during initialization.
-    ``returnWallParts`` additionally returns the current mirror closure's per-body
-    acceleration for load booking, or None for sampled/excluded/moment walls.
+    supply their velocities. ``wall=False`` excludes boundary interactions: it
+    removes their viscosity contribution entirely and does not impose a
+    reflected free-slip velocity field.
 
     `approachOnly=False` lifts the approaching-neighbours clamp, turning the
     `inviscid=False` branch into the Monaghan & Gingold (1983) velocity
     Laplacian proper -- see `wp_viscosityDelta.py`'s docstring.
-    An omitted approachOnly uses diffusionParams.approachOnly. Excluding
+    An omitted approachOnly uses diffusionParams.approachOnly.
     Native projections request boundaryVelocitiesPrepared=False: reflected
-    mDBC references are computed without changing the pressure boundary state.
-    Excluding boundary interactions removes their viscosity contribution entirely;
-    it does not impose a reflected free-slip velocity field."""
+    mDBC references are computed without changing the pressure boundary state."""
     with record_function("[warpSPH] - (deltaSPH) - computeVelocityDiffusion"):
         if approachOnly is None:
             approachOnly = schemeConfig.diffusionParams.approachOnly
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
-        canonical=hasFluxBridgeWall(schemeConfig)
-        if canonical and isinstance(rho0,torch.Tensor):raise TypeError('Canonical reference density must be a fixed scalar')
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
         # Morris already forms dynamic viscosity from each particle's density.
-        nu = dp.viscidNu if morris or canonical else rho0 * dp.viscidNu
-        provider = getattr(schemeConfig, 'boundaryProvider', None)
-        analytic = boundaryRepresentation == 'analytic' or (
-            boundaryRepresentation == 'auto' and (provider is not None or hasFluxBridgeWall(schemeConfig)))
+        nu = dp.viscidNu if morris else rho0 * dp.viscidNu
         referenceVelocities = currentState.velocities
-        if not analytic and wall is not False:
+        if wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
             referenceVelocities = computeViscosityBoundaryVelocities(currentState, config, schemeConfig,
                 adjacency=adjacency, boundaryVelocitiesPrepared=boundaryVelocitiesPrepared)
-        dvdt_diss = computeVelocityDiffusionDeltaSPH(
+        return computeVelocityDiffusionDeltaSPH(
             currentState,
             operationProperties = OperationProperties(
                 kernel = config.kernel,
@@ -71,33 +59,9 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             referenceVelocities = referenceVelocities,
             inviscid = schemeConfig.diffusionParams.inviscid,
             c_s = schemeConfig.fluid.fixedSoundSpeed,
-            alpha = dp.inviscidAlpha if canonical else rho0 * dp.inviscidAlpha,
-            referenceDensity = rho0 if canonical else 1.,
+            alpha = rho0 * dp.inviscidAlpha,
+            referenceDensity = 1.,
             nu = nu,
             approachOnly = approachOnly,
             morris = morris,
         )
-        if wall is False or not analytic:
-            return (dvdt_diss, None) if returnWallParts else dvdt_diss
-        if hasFluxBridgeWall(schemeConfig) and getattr(schemeConfig,'wallViscosityClosure','mirror')=='noslipMoment':
-            from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-            canonical=resolveFluxBridgeWall(currentState,config,schemeConfig)
-            wall_acceleration=canonical.no_slip_viscosity(currentState,dvdt_diss,adjacency)
-            result=dvdt_diss+wall_acceleration
-            return (result,wall_acceleration[None]) if returnWallParts else result
-        if wall is None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
-            from ..analyticBoundary import resolveWall
-            wall = resolveWall(currentState, config, schemeConfig, adjacency, profiles=())
-        if wall is not None and getattr(schemeConfig, 'wallViscosityClosure', 'mirror') == 'noslipMoment':
-            # the no-slip wall closure of the Morris viscosity (modules/analyticBoundary/wallViscosity.py): the wall moments balance the particle's own fluid sum
-            dp = schemeConfig.diffusionParams
-            if dp.inviscid or getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) != ViscosityTerm.morris1997:
-                raise NotImplementedError("wallViscosityClosure='noslipMoment' is written for the Morris viscosity (inviscid=False, viscousTerm=morris1997)")
-            raise NotImplementedError('Legacy no-slip moment execution is removed; use canonical FluxBridge viscosity')
-        from ..analyticBoundary.viscosity import computeWallViscosity
-        if returnWallParts:
-            wallAcceleration, parts = computeWallViscosity(currentState, config, schemeConfig, wall,
-                approachOnly=approachOnly, support=wallSupport, returnParts=True)
-            return dvdt_diss + wallAcceleration, parts
-        return dvdt_diss + computeWallViscosity(currentState, config, schemeConfig, wall,
-            approachOnly=approachOnly, support=wallSupport)

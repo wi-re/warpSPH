@@ -179,16 +179,13 @@ def test_compressible_complete_run(tmp_path, guarded, scheme):
 
 
 @pytest.mark.parametrize('scheme', ['deltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'])
-@pytest.mark.parametrize('representation', ['particles'])
-def test_sampled_wall_complete_run(tmp_path, guarded, monkeypatch, scheme, representation):
+def test_sampled_wall_complete_run(tmp_path, guarded, monkeypatch, scheme):
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     result = run(dambreakCase,device=DEVICE,scheme=scheme,nx=8,nSteps=3,
         maxDt=.0001,tLimit=.002,neighborBackend='native',execution='eager',
         plot=False,video=False,store=True,storeMode='trajectory',exportInterval=1e-5,storeInterval=1,exportRoot=str(tmp_path),
-        show=False,quiet=True,progress=True,cudaGraph=False,pipelineOutputs=False,
-        params=dict(wallRepresentation=representation))
+        show=False,quiet=True,progress=True,cudaGraph=False,pipelineOutputs=False)
     check(result, guarded)
-    if representation == 'analytic':assert any(key.startswith('boundaries.') for key in guarded)
 
 
 @pytest.mark.parametrize('dimension', [2, 3])

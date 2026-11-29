@@ -372,44 +372,11 @@ def buildSystem(ctx: RunContext):
                          f'Known: {sorted(presets)}')
     obstacle['offsetY'] = round(obstacle['offsetY'] / dx) * dx
 
-    if ctx.param('wallRepresentation') == 'fluxbridge':
-        from ...configurations.moduleConfigurations.shifting import ShiftingScheme
-        unsupported = []
-        if ctx.spec.cudaGraph is not False or ctx.spec.execution == 'graph': unsupported.append('whole-step graph capture (set cudaGraph=False)')
-        if ctx.scheme.name not in ('deltaSPH', 'sun2017DeltaSPH', 'iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift','artificialCompressible'): unsupported.append('unconnected fluid scheme')
-        if ctx.spec.n_h != 4.: unsupported.append('support other than n_h=4')
-        if ctx.param('semiPeriodic') or ctx.param('fullyPeriodic') or ctx.param('wallPeriodic'): unsupported.append('periodic walls')
-        if ctx.param('obstacleActive'): unsupported.append('obstacles')
-        if ctx.param('wallBC') not in ('freeSlip','noSlip'): unsupported.append('boundary condition other than freeSlip/noSlip')
-        if ctx.param('analyticWallPressure') != 'hydrostatic': unsupported.append('wall pressure other than hydrostatic')
-        if isArtificialCompressibleScheme(ctx.scheme):
-            shifting = (ShiftingScheme.michel2022,)
-        elif ctx.scheme.name in ('deltaSPH', 'sun2017DeltaSPH'):
-            shifting = (ShiftingScheme.deltaSPH, ShiftingScheme.michel2022, ShiftingScheme.none)
-        else:
-            shifting = (ShiftingScheme.deltaSPH, ShiftingScheme.none)
-        if ctx.schemeConfig.shiftProperties.active and ctx.schemeConfig.shiftProperties.scheme not in shifting:
-            unsupported.append('unconnected shifting scheme')
-        if getattr(ctx.schemeConfig, 'wallPressureViscous', False): unsupported.append('viscous wall-pressure closure')
-        if getattr(ctx.schemeConfig, 'analyticWallLoads', False): unsupported.append('body-load assembly')
-        if getattr(ctx.schemeConfig, 'wallViscosityClosure', 'mirror') not in ('mirror', 'alphaMirror', 'noslipMoment'): unsupported.append('unsupported viscosity closure')
-        if unsupported: raise NotImplementedError('First FluxBridge dam break does not support: '+', '.join(unsupported))
-        ctx.schemeConfig.fluxbridgeWallBC = ctx.param('wallBC')
-        ctx.schemeConfig.fluxbridgeProjection = isIncompressibleScheme(ctx.scheme)
-        from ...caseUtils.fluxbridgeBodies import rectangleContainer
-        interior = ctx.scratch['interiorDomain']
-        ctx.schemeConfig.fluxbridgeBodies = (rectangleContainer(interior.min, interior.max),)
-        # The layout is known from the case contract; avoid a device kind readback.
-        ctx.config._hasBoundaryParticles = False
-        ctx.schemeConfig.cudaGraph = False  # first trajectory qualification is eager
-
     ctx.schemeConfig.regions = buildRegions(ctx.config, ctx.schemeConfig, simSetup, args,
                                             ctx.config.domain, ctx.scratch['interiorDomain'],
                                             obstacle)
     ctx.schemeConfig.boundaryConditions = []
     ctx.scratch['obstacle'] = obstacle
-    # analytic walls (wallRepresentation='analytic'): which wall pressure condition (modules/analyticBoundary/wallTerms.py)
-    ctx.schemeConfig.analyticWallPressure = ctx.param('analyticWallPressure')
     if isIncompressibleScheme(ctx.scheme):
         from ...caseUtils.projection import validateProjectionOptions
         validateProjectionOptions(ctx)
@@ -457,10 +424,6 @@ def initialConditions(ctx: RunContext, system) -> None:
         return
 
     if isIncompressibleScheme(ctx.scheme):
-        if ctx.param('wallRepresentation') == 'fluxbridge':
-            from ...caseUtils.projectionWall import calibrateProjectionWall
-            interior = ctx.scratch['interiorDomain']
-            calibrateProjectionWall(ctx, system.state, interior.min, interior.max, ctx.schemeConfig.fluxbridgeBodies[0])
         # Projection has no acoustic CFL. Respect the requested startup step;
         # the projection timestep hook enforces advection/viscosity limits.
         ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 1e-3
@@ -1086,11 +1049,6 @@ dambreakCase = registerCase(Case(
         # Pass `'constant'` to reproduce a pre-flip number, or `'noSlip'` for
         # Marrone Sec. 3.4.2's viscous half, which genuinely wants it.
         wallBC='freeSlip',
-        # 'particles' uses mDBC. 'fluxbridge' uses the authored tank walls.
-        wallRepresentation='particles',
-        # analytic walls only: 'hydrostatic' (the wall pressure gradient rho (g - a_w) in all directions: exact for a fluid in hydrostatic balance) or
-        # 'normal' (only dp/dn = rho (g - a_w) . n, as the boundary particles' ghost extrapolation: no tangential force on a fluid in free fall)
-        analyticWallPressure='hydrostatic',
         targetDt=0.0005,
         # Downstream-wall pressure sensors (`ACSPH_PLAN.md` §4.5): heights above
         # the tank bed, in the case's length unit. Empty -> no probing. See

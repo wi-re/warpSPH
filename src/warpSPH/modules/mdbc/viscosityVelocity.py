@@ -28,13 +28,9 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
             return state.velocities
         from .velocity import computeBoundaryVelocities
         return computeBoundaryVelocities(state, config, schemeConfig, adjacency)
-    provider = getattr(schemeConfig, 'boundaryProvider', None)
     bodies = getattr(schemeConfig, 'rigidBodies', [])
     if not bodies:
         return state.velocities
-    if provider is not None:
-        from ...boundary.provider import rejectLegacyProvider
-        rejectLegacyProvider(schemeConfig)
     bodyIDs = particleBodyIDs(state)
     reference = state.velocities.clone()
     for body in bodies:
@@ -44,19 +40,12 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         if len(indices) == 0:
             continue
         positions = state.positions[indices]
-        if provider is not None:
-            distance, normal, hit = provider.signed_distance(positions, body=body.bodyID)
-            if not bool(hit.all()):
-                raise ValueError('Viscous mirror sampling requires a covered solid contour')
-            normal = normal.to(positions)
-            points = positions - 2 * distance.to(positions)[:, None] * normal
-        else:
-            offsets = state.ghostOffsets[indices]
-            length = offsets.norm(dim=-1, keepdim=True)
-            if bool((length == 0).any()):
-                raise ValueError('Viscous mirror sampling requires boundary-to-ghost offsets or a contour')
-            normal = offsets / length
-            points = positions - offsets
+        offsets = state.ghostOffsets[indices]
+        length = offsets.norm(dim=-1, keepdim=True)
+        if bool((length == 0).any()):
+            raise ValueError('Viscous mirror sampling requires boundary-to-ghost offsets')
+        normal = offsets / length
+        points = positions - offsets
         query = ParticleState(positions=points.contiguous(), supports=state.supports[indices],
             masses=state.masses[indices], densities=state.densities[indices],
             kinds=torch.zeros_like(state.kinds[indices]))

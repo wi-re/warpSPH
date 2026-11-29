@@ -1,6 +1,4 @@
 """Existing post-integration contact policies, separate from RK staging."""
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 import torch
 from warpSPHCore.profiling import record_function
 from ._util import stateHasBoundaryParticles
@@ -31,11 +29,6 @@ def _meanBoundaryNormal(state, adjacency):
     return torch.nn.functional.normalize(acc, dim=-1)
 
 def noPenShift(self, config, schemeConfig):
-    from ...boundary.provider import rejectLegacyProvider
-    rejectLegacyProvider(schemeConfig)
-    if hasFluxBridgeWall(schemeConfig):
-        from ..analyticBoundary.fluxbridgeDevice import updateFluxBridgeWall
-        return updateFluxBridgeWall(self.state, config, schemeConfig).impulse(self.state, config.dx)
     from . import computeMdbcNoPenShift
     return computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
 

@@ -27,7 +27,6 @@ All modes zero the shift for non-fluid particles (`kinds != 0`). Normals/
 `systemState`.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 from warpSPH.configurations.compute import neighborSearchOptions
 
@@ -191,25 +190,19 @@ def solveShifting(
         # Kept on the device in the selected precision, including clamp bounds.
         spacing = torch.pow(systemState.masses / rho0, 1/systemState.positions.shape[1]).mean()
 
-        resident = hasFluxBridgeWall(schemeConfig) and hasattr(schemeConfig,'acParams')
-        initialPositions = systemState.positions if resident else systemState.positions.clone()
-        initialDensities = systemState.densities if resident else systemState.densities.clone()
+        initialPositions = systemState.positions.clone()
+        initialDensities = systemState.densities.clone()
 
         for i in range(shiftIters):
             with record_function(f"[warpSPH] - (shift) - adjacency"):
-                if hasFluxBridgeWall(schemeConfig) and hasattr(schemeConfig,'acParams'):
-                    from ..analyticBoundary.fluxbridgeDevice import updateFluxBridgeWall
-                    wall=updateFluxBridgeWall(systemState,config,schemeConfig)
-                    adjacency=wall.particle_adjacency(systemState)
-                else:
-                    adjacency = buildVerletList(
-                        systemState,
-                        config.domain,
-                        verletScale=config.verletScale,
-                        supportMode=SupportScheme.SuperSymmetric,
-                        priorNeighborhood=adjacency,
-                        verbose=False,
-                        **neighborSearchOptions(config))
+                adjacency = buildVerletList(
+                    systemState,
+                    config.domain,
+                    verletScale=config.verletScale,
+                    supportMode=SupportScheme.SuperSymmetric,
+                    priorNeighborhood=adjacency,
+                    verbose=False,
+                    **neighborSearchOptions(config))
 
             if summationDensity:
                 with record_function(f"[warpSPH] - (shift) - computeDensities"):
@@ -396,10 +389,7 @@ def solveShifting(
                                        float(maxShiftVelocityFraction), dt, bound,
                                        michelUChar if schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022 else None)
 
-            # Rebind the proposal; never modify the accepted input or its
-            # version. It remains the source for field transport.
-            if resident:systemState.positions = systemState.positions + update
-            else:systemState.positions += update
+            systemState.positions += update
                         
         dx = systemState.positions - initialPositions
         systemState.positions = initialPositions

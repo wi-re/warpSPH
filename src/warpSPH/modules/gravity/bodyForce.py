@@ -1,8 +1,4 @@
-"""A uniform body force (an acceleration of the momentum equation, `schemeConfig.bodyForce = (fx, fy)`): the pressure-gradient driver of a periodic channel, the boundaries repo's `bodyForce`.
-
-Unlike gravity it is *only* in the momentum equation: it does not enter the hydrostatic term of the density diffusion or the no-penetration law, and it enters the analytic wall pressure condition
-`dp/dn = rho (g + f - a_w) . n` only with `schemeConfig.bodyForceAtWall` (default True: a uniform force acts on the fluid at a wall like gravity; `analyticBoundary._evaluateWall`).
-"""
+"""Uniform acceleration applied to fluid momentum, independent of gravity."""
 from typing import Any
 
 import torch

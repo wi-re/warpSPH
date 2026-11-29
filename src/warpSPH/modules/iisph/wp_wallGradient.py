@@ -50,13 +50,8 @@ def computeIISPHWallGradientWarp(
     )
 
 
-def computeIISPHWallGradient(state, config, adjacency, restVolumes, *, boundaryIntegrals=None, massFactor=1.0):
-    """Return the sampled solid gradient sum or the scaled analytic integral."""
-    from ..analyticBoundary.fluxbridgeDevice import FluxBridgeWall
-    if isinstance(boundaryIntegrals, FluxBridgeWall):
-        return boundaryIntegrals.gradient(massFactor)
-    if boundaryIntegrals is not None:
-        return massFactor * boundaryIntegrals.out['G'].sum(0).to(state.positions)
+def computeIISPHWallGradient(state, config, adjacency, restVolumes):
+    """Return the sampled solid gradient sum."""
     return computeIISPHWallGradientWarp(state, OperationProperties(kernel=config.kernel),
         config.domain, adjacency=adjacency, restVolumes=restVolumes)
 

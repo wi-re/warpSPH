@@ -24,7 +24,6 @@ import traceback
 
 PROJECTION = ('dfsph', 'dfsphPredictor', 'dfsphShift', 'iisph')
 SCHEMES = (*PROJECTION, 'deltaSPH', 'sun2017DeltaSPH', 'artificialCompressible')
-ANALYTIC = (*PROJECTION, 'deltaSPH')
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = REPO / '.tmp/fluid-matrix'
 
@@ -37,7 +36,7 @@ def select_execution_backend(row):
     if backend not in ('warp', 'native'):
         raise ValueError('Unknown matrix execution backend')
     for name in ('WARPSPHCORE_BACKEND', 'WARPSPHCORE_OPERATORS',
-                 'WARPSPH_FRONTEND_OPERATORS', 'WARPSPHBOUNDARIES_BACKEND'):
+                 'WARPSPH_FRONTEND_OPERATORS'):
         os.environ[name] = backend
 
 
@@ -85,27 +84,17 @@ def make_plan(schemes=SCHEMES):
         ('tgv', 256, 5.0, ('periodic',)),
         ('decayingVortices', 192, 5.0, ('periodic',)),
         ('shearDecay', 192, 2.0, ('periodic',)),
-        ('boundedVortices', 128, 3.0, ('particles', 'analytic')),
-        ('marrone31', 100, 2.45, ('particles', 'analytic')),
-        ('sloshing', 200, 7.0, ('particles', 'analytic')),
-        ('hydrostatic', 128, 4.0, ('particles', 'analytic')),
-        ('englishWedge', 120, 4.0, ('particles', 'analytic')),
-        ('taylorCouette', 96, 25.0, ('particles', 'analytic')),
+        ('boundedVortices', 128, 3.0, ('particles',)),
+        ('marrone31', 100, 2.45, ('particles',)),
+        ('sloshing', 200, 7.0, ('particles',)),
+        ('hydrostatic', 128, 4.0, ('particles',)),
+        ('englishWedge', 120, 4.0, ('particles',)),
     ]
     for test, nx, end, reps in definitions:
         for scheme in schemes:
             inc, ac = scheme in (*PROJECTION, 'dfsph'), scheme == 'artificialCompressible'
             for rep in reps:
                 skip = None
-                if rep == 'analytic' and scheme not in (*ANALYTIC, 'dfsph'):
-                    skip = 'Existing runner analytic-wall allowlist excludes this scheme.'
-                if test == 'boundedVortices' and rep == 'analytic':
-                    skip = 'The existing random-flow case has no analytic-wall geometry adapter.'
-                if test == 'taylorCouette':
-                    if rep == 'particles':
-                        skip = 'Existing Couette case is analytic-only; no prescribed spinning particle-wall adapter.'
-                    elif scheme != 'deltaSPH':
-                        skip = 'Prescribed rotating analytic bodies / viscous Couette closure unsupported by this scheme.'
                 spec = dict(nx=nx, tLimit=end, nSteps=None, kernel='Wendland2', n_h=4.0)
                 params = {}
                 settings = {}
@@ -206,7 +195,7 @@ def make_plan(schemes=SCHEMES):
                                  skip=skip, timeout_seconds=7200,
                                  notes=''))
     return dict(version=5, created=datetime.now(timezone.utc).date().isoformat(), schemes=list(schemes), rows=rows,
-                initialization='Normalized summation density, physical mass, scheme-aware hydrostatic seeds, unified static floor-wedge contour; continuum analytic wall density; first/every-step physical limits.',
+                initialization='Normalized summation density, physical mass, scheme-aware hydrostatic seeds, unified static floor-wedge contour; first/every-step physical limits.',
                 timestep='Fixed-case adaptive recovery uses initialized nominal ceiling and existing dtGrowthFactor; physical limits cap every step.',
                 policy='One GPU child at a time. No retries or outcome-driven tuning. Preserve failures.',
                 reference_notes='See docs/fluid_matrix/README.md for historical presets and comparison limits.')
@@ -232,7 +221,7 @@ def snapshot(root):
              REPO / 'scripts' / 'acsph_reference',
              root / 'manifest.json',
              REPO / 'examples/sloshingTank/SPHERIC_TestCase10/data_files/lateral_water_1x.txt']
-    for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHBoundaries', 'warpSPHPlotting'):
+    for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHPlotting'):
         package = importlib.util.find_spec(name)
         if package is not None and package.origin:
             roots.append(Path(package.origin).parent)
@@ -299,7 +288,6 @@ def worker(root, row):
     write_json(out / 'environment.json', {k: os.environ.get(k) for k in
                ('WARPSPH_COMPILE_WALLS', 'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS',
                 'WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS',
-                'WARPSPHBOUNDARIES_BACKEND',
                 'WARPSPHCORE_NATIVE_BUILD','WARPSPHCORE_NATIVE_LOAD','WARPSPH_FRONTEND_NATIVE_LOAD')})
     case = getCase(row['case'])
     if row.get('initialization'):
@@ -360,9 +348,7 @@ def worker(root, row):
                           (dict(actual_reference_sound_speed=float(ctx.schemeConfig.fluid.fixedSoundSpeed),
                                 actual_viscosity_term='reference-two-sided') if ac_variant else {})),
                        viscosity_calibration=ctx.scratch.get('matrixViscosityCalibration'),
-                       numerical_preset=row.get('numerical_preset'),
-                       analytic_bodies=len(ctx.schemeConfig.boundaryProvider.scene.bodies)
-                       if getattr(ctx.schemeConfig, 'boundaryProvider', None) is not None else 0)
+                       numerical_preset=row.get('numerical_preset'))
         torch.save({k: v.detach().cpu() for k, v in vars(st).items()
                     if isinstance(v, torch.Tensor) and not k.startswith('_')}, out / 'initial_state.pt')
         write_json(out / 'effective_spec.json', ctx.spec.toDict())

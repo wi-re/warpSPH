@@ -26,7 +26,7 @@ def configureScheme(ctx: RunContext) -> None:
     schemeConfig.diffusionParams.viscidNu = ctx.param('nu')
     schemeConfig.shiftProperties.active = ctx.param('shifting')
     if ctx.param('boundaryPressureMode', 'mdbcDensity') != 'mdbcDensity':
-        raise ValueError('boundaryPressureMode is retired; configure iisph.boundaryPressure instead')
+        raise ValueError('boundaryPressureMode is retired')
     # The surface-detection bandwidth is measured in particle spacings.
     schemeConfig.bandwith = ctx.spec.L / ctx.param('bandWidth') / ctx.config.dx
 

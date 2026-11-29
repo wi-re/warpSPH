@@ -17,7 +17,7 @@ assert importlib.util.find_spec('warp') is None
 assert not any(d.metadata['Name'].lower() == 'warp-lang' for d in metadata.distributions())
 assert not any('__editable__' in p.name for p in args.prefix.rglob('*.pth'))
 origins = {}
-for name in ('warpSPH', 'warpSPHCore', 'warpSPHIntegrators', 'warpSPHBoundaries'):
+for name in ('warpSPH', 'warpSPHCore', 'warpSPHIntegrators'):
     spec = importlib.util.find_spec(name)
     assert spec is not None and Path(spec.origin).is_relative_to(args.prefix), (name, spec)
     origins[name] = spec.origin

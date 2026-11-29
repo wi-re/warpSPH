@@ -39,7 +39,7 @@ def _hostDx(config):
         config._hostDxValue = cached
     return cached[1]
 
-def computeDeltaShift(currentState, config, schemeConfig, domain, adjacency, iters = -1, wall = None):
+def computeDeltaShift(currentState, config, schemeConfig, domain, adjacency, iters = -1):
     original_positions = currentState.positions.clone()
     original_densities = currentState.densities.clone()
     for i in range(schemeConfig.shiftProperties.iterations if iters == -1 else iters):
@@ -156,16 +156,6 @@ def computeDeltaShift(currentState, config, schemeConfig, domain, adjacency, ite
         # print(f'scalingDeltaPlus: {scalingDeltaPlus.mean().item()}, scalingMichel: {scalingMichel.mean().item()}, \n[CFL: {CFL}, Ma: {Ma.item()}, c0: {c0}, h: {h.mean().item()}, dt: {dt}], ratio: {scalingDeltaPlus.mean().item() / scalingMichel.mean().item()}')
         # print(f'dt_c: {dt_c}, dt: {dt}, ratio: {dt_c / dt}')
 
-
-        from ..analyticBoundary import resolveWall
-        from ..analyticBoundary import updateWall
-        # A passed wall is valid for the input positions only; shifted iterates update explicitly.
-        wallNow = (resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=('tens',))
-                   if i == 0 and wall is not None else updateWall(currentState, config, schemeConfig))
-        if wallNow is not None:
-            # analytic walls: the wall's share of the same raw sum (modules/analyticBoundary/shifting.py)
-            from ..analyticBoundary import wallShiftRaw
-            shift = shift + wallShiftRaw(wallNow, currentState, config, schemeConfig, R = 0.2 if eq7 else 0.25).to(shift.dtype)
 
         shift = shift * scalingDeltaPlus.unsqueeze(-1)
 

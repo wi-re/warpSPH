@@ -16,7 +16,6 @@ p.add_argument('--result', required=True)
 p.add_argument('--device', default='cpu')
 p.add_argument('--scheme', default='Monaghan')
 p.add_argument('--case', choices=('gresho', 'dambreak'), default='gresho')
-p.add_argument('--representation', choices=('particles', 'analytic'), default='particles')
 a = p.parse_args()
 if os.environ.get('WARPSPHCORE_BACKEND', 'warp') == 'native':
     class NoWarp(importlib.abc.MetaPathFinder):
@@ -43,7 +42,7 @@ if a.case == 'gresho':
     case_options = dict(nx=12)
 else:
     from warpSPH.cases.freeSurface.dambreak import dambreakCase as case
-    case_options = dict(nx=8, tLimit=.002, params=dict(wallRepresentation=a.representation))
+    case_options = dict(nx=8, tLimit=.002)
 
 torch.manual_seed(5871)
 result = run(case, device=a.device, scheme=a.scheme, nSteps=3, **case_options,
@@ -52,9 +51,6 @@ result = run(case, device=a.device, scheme=a.scheme, nSteps=3, **case_options,
     storeInterval=1, exportRoot=a.output, show=False, quiet=True, progress=True,
     cudaGraph=False, pipelineOutputs=False)
 assert result.nSteps == 3 and not result.diverged
-if a.case == 'dambreak' and a.representation == 'analytic':
-    provider = result.ctx.schemeConfig.boundaryProvider
-    assert provider.box_mode == 'polygon' and provider.bodies
 state = result.state.state
 fields = ('positions', 'velocities', 'supports', 'masses', 'densities', 'pressures',
           'UIDs', 'kinds', 'materials')

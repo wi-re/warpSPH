@@ -29,8 +29,7 @@ def validate(problem):
         and getattr(execution,'cell_membership','source')=='live'
         and not getattr(execution,'compact',False))
     if (problem.state.positions.shape[1]!=2
-            or (bool(problem.config.domain.periodic.any()) and not periodic_allowed)
-            or getattr(problem.schemeConfig,'boundaryProvider',None) is not None):
+            or (bool(problem.config.domain.periodic.any()) and not periodic_allowed)):
         raise ValueError('dyngpusph-static-2d requires nonperiodic sampled 2D walls')
     if p.pressureSmoothing is not PressureSmoothingScheme.renormalizedBiLaplacian or p.rkStages!=3:
         raise ValueError('dyngpusph-static-2d currently qualifies AC-2L / SSPRK3 only')

@@ -30,7 +30,6 @@ advance; the first step has no `u^{n-1}` and falls back to BDF1, which
 `bdfCoefficients` reports via its `order` return.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 from dataclasses import dataclass, field
 from typing import Optional, Tuple
@@ -246,26 +245,13 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
                     from ..modules.artificialCompressible.dyngpusphReference import external_shift
                     dx = external_shift(self.state, config, schemeConfig, dt)
                 else:
-                    shifted=solveShifting(
+                    dx=solveShifting(
                         systemState=self.state,
                         config=config,
                         schemeConfig=schemeConfig,
                         adjacency=self.adjacency,
-                        dt=dt,returnAdjacency=hasFluxBridgeWall(schemeConfig),
+                        dt=dt,
                     )
-                    if hasFluxBridgeWall(schemeConfig):dx,shiftAdjacency=shifted
-                    else:dx=shifted
-                if hasFluxBridgeWall(schemeConfig):
-                    from ..modules.shifting.transport import taylorShiftFields
-                    from ..modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall,updateFluxBridgeWall
-                    # One shift iteration leaves the wall at these accepted positions;
-                    # further iterations moved it, so it is updated explicitly.
-                    wall=(updateFluxBridgeWall if schemeConfig.shiftProperties.iterations>1 else resolveFluxBridgeWall)(
-                        self.state,config,schemeConfig,acsph_momentum=True)
-                    if schemeConfig.shiftProperties.iterations>1:
-                        shiftAdjacency=wall.particle_adjacency(self.state)
-                    self.state.pressures,self.state.velocities=taylorShiftFields(
-                        self.state,dx,config,shiftAdjacency,wall=wall)
                 history_relabel = (
                     schemeConfig.acParams.referenceModel == 'dyngpusph-static-2d'
                     and getattr(getattr(schemeConfig, '_dyngpusphExecution', None),

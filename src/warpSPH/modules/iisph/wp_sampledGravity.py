@@ -50,4 +50,3 @@ def computeIISPHSampledGravityWarp(
         selected,ctx,**({"rowStart":0} if backend()=="native" else {}),
         restVolumes=restVolumes, contactPoints=contactPoints, gravity=gravity,
     )
-

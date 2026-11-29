@@ -19,7 +19,6 @@ real error for anything else. The one genuine difference is ACSPH's
 `_defaultPressures` handles that.
 """
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 import warnings
 import torch
@@ -264,9 +263,6 @@ def initializeState(regions, config, schemeConfig, SimulationState, verbose = Tr
 
 
 def initializeSimulation(regions, config, schemeConfig, SimulationSystem, SimulationState, verbose = True):
-    from ..boundary import rejectLegacyProvider, validateBoundaryRepresentations
-    rejectLegacyProvider(schemeConfig)
-    validateBoundaryRepresentations(regions)
     particleState = initializeState(regions, config, schemeConfig, SimulationState, verbose = verbose)
 
 
@@ -279,7 +275,7 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     # neighborhood, sparseNeighborhood_ = buildNeighborhood(particleState, particleState, config['domain'], verletScale = config['neighborhood']['verletScale'], mode = 'superSymmetric', priorNeighborhood=None)         
     # ghostNeighbors = filterNeighborhoodByKind(particleState, sparseNeighborhood_, which = 'fluidToGhost')
 
-    rigidBodyIDs = () if hasFluxBridgeWall(schemeConfig) else torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
+    rigidBodyIDs = torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
     # print(rigidBodyIDs)
     rigidBodies = []
     for id in rigidBodyIDs:
@@ -292,7 +288,6 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     for rigidBody in rigidBodies:
         particleState = updateBodyParticlesWCSPH(particleState, rigidBody)
     config.rigidBodies = rigidBodies
-    schemeConfig.boundaryProvider = None
     config.regions = regions
     
     compressibleSystem = SimulationSystem(

@@ -1,7 +1,6 @@
 """Per-step parameters and the convergence metric of the ACSPH dual-time loop
 (De Courcy et al. 2024, Eqs. 24 and 46-48)."""
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
 
 import torch
 from warpSPHCore import sphKernel_xi
@@ -86,12 +85,6 @@ def convergenceMetricDevice(tildeV: torch.Tensor, velocities: torch.Tensor,
     if n == 0:
         return torch.full((), float('-inf'), device=tildeV.device, dtype=tildeV.dtype)
     acParams = schemeConfig.acParams
-    if hasFluxBridgeWall(schemeConfig):
-        vMax=velocities.index_select(0,fluidIndex).norm(dim=-1).max()
-        uChar=vMax if acParams.uChar is None else torch.clamp(vMax,max=float(acParams.uChar))
-        uEps=torch.clamp(uChar,min=float(acParams.epsilonS))
-        norm=tildeV.index_select(0,fluidIndex).square().sum().sqrt()
-        return torch.log10(norm/(n*uEps))
     vMax = velocities.index_select(0, fluidIndex).norm(dim=-1).max().double()
     uChar = vMax if acParams.uChar is None else torch.clamp(vMax, max=float(acParams.uChar))
     uEps = torch.clamp(uChar, min=float(acParams.epsilonS))

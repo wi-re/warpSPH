@@ -1,1 +1,1 @@
-"""Boundary-treatment cases (analytic-wall channel flows, Taylor-Couette, hydrostatic column)."""
+"""Boundary-treatment cases (open channel flow, hydrostatic column)."""

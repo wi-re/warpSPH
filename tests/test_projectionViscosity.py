@@ -56,8 +56,8 @@ def test_native_ghost_viscosity_preserves_uniform_tangential_flow(tmp_path):
     assert bed.any()
     torch.testing.assert_close(reference[bed,0],torch.ones_like(reference[bed,0]),rtol=1e-5,atol=1e-5)
     sc.diffusionParams.inviscid=False;sc.diffusionParams.viscidNu=.01
-    old=computeVelocityDiffusion(st,cfg,sc,adj,boundaryRepresentation='particles')
-    fixed=computeVelocityDiffusion(st,cfg,sc,adj,boundaryRepresentation='particles',boundaryVelocitiesPrepared=False)
+    old=computeVelocityDiffusion(st,cfg,sc,adj)
+    fixed=computeVelocityDiffusion(st,cfg,sc,adj,boundaryVelocitiesPrepared=False)
     probe=fluid&(x[:,1]<-.5+support*.5)&(x[:,0]>left+support)&(x[:,0]<right-support)
     assert probe.any() and old[probe,0].mean()<-.001
     assert fixed[probe].abs().max()<1e-4

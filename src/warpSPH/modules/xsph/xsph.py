@@ -1,10 +1,9 @@
-"""XSPH velocity smoothing and the boundary friction: the two velocity-filter dissipations of the omniSPH / `DFSPH2D` incompressible loop (post-solve, applied to the velocity, not forces).
+"""XSPH velocity smoothing, a velocity-filter dissipation of the omniSPH / `DFSPH2D` incompressible loop (post-solve, applied to the velocity, not forces).
 
     XSPH      v_i += sum_j c_j V_j W_ij (v_j - v_i)                     isotropic smoothing toward the neighbourhood mean; pairwise antisymmetric for a uniform c, so it conserves momentum
-    friction  v_i -= min(c_w lambda_b, 1) (v_i - v_b)_tangential        a drag on the tangential velocity relative to the wall, `lambda_b = wm int W dA` the wall's completeness (analytic walls)
 
 `computeXSPH` takes the fluid coefficient and, for boundary-particle scenes, a wall coefficient (the neighbouring wall particles enter with their own `v_j`, 0 for static ones, so their term is a drag
--- omniSPH's `BXSPH` without the wall-normal projection). For analytic walls the equivalent is `computeBoundaryFriction` (`DFSPH2D`'s `boundaryFriction`, which projects out the wall-normal part).
+-- omniSPH's `BXSPH` without the wall-normal projection).
 The weights are the apparent volumes `m_j / rho_j` of `WarpOperation.Interpolate` (`DFSPH2D` writes `2 V_j / (rho_i + rho_j)`; the two agree to the density variation, ~1 %).
 """
 from typing import Any, Optional
@@ -14,9 +13,8 @@ import torch
 from warpSPHCore import *
 
 from ...enumTypes import *
-from ..analyticBoundary import resolveWall
 
-__all__ = ['computeXSPH', 'computeBoundaryFriction']
+__all__ = ['computeXSPH']
 
 F64 = torch.float64
 
@@ -38,13 +36,3 @@ def computeXSPH(state: Any, config: Any, schemeConfig: Any, adjacency: Any,
     cc = warpOperation(state, props, domain=config.domain, referenceValues=c, adjacency=adjacency)
     dv = cv - state.velocities * cc.unsqueeze(-1)
     return torch.where(fluid.unsqueeze(-1), dv, torch.zeros_like(dv))
-
-
-def computeBoundaryFriction(state, config, schemeConfig, adjacency, coefficient=None, wall=None, perBody=False):
-    c = float(getattr(schemeConfig, 'boundaryFriction', 0.0) if coefficient is None else coefficient)
-    if c == 0.0:
-        return torch.zeros_like(state.velocities)
-    wall = resolveWall(state, config, schemeConfig, adjacency, wall)
-    if wall is None:
-        return torch.zeros_like(state.velocities)
-    raise NotImplementedError('XSPH boundary friction is not connected to FluxBridge')

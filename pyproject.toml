@@ -49,9 +49,6 @@ notebooks = [
     "ipympl",
     "ipywidgets",
 ]
-boundaries = [
-    "warpSPHBoundaries",
-]
 dev = [
     "mpmath",
     "pytest",

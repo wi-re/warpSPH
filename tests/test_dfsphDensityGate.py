@@ -94,49 +94,10 @@ def test_densityGateDefaultAndExplicitReferenceRoundTrip():
     assert restored.dfsph.minDivergenceDensityRatio == 0.
 
 
-def test_analyticWallCompletionKeepsDenseWallLayerActive(tmp_path):
-    """Gate on wall-completed sampling, not the deficient fluid-only sum."""
-    import sys
-    from pathlib import Path
-    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-    from prepared_fluidMatrix import make_prepared_plan,prepared_case
-    from run_fluidMatrix import make_plan
-    from warpSPH.runner import prepareContext,CaseSpec
-    from warpSPH.cases.freeSurface.sloshingTank import sloshingTankCase
-    from warpSPH.modules.density import computeDensities
-    from warpSPH.modules.iisph import initializeIISPHBoundaries,computeIISPHProjectionGeometry
-    from warpSPH.modules.dfsph import solveDFSPHProjection
-    from warpSPHCore import buildVerletList,SupportScheme
-    plan=make_prepared_plan(make_plan,methods=('dfsph',),scale='screen')
-    row=next(r for r in plan['rows'] if r['test']=='sloshing' and r['boundary']=='analytic')
-    row['spec'].update(nx=80,device='cpu')
-    row['df_sampling_gate']={'minDivergenceDensityRatio':.9}
-    case=prepared_case(sloshingTankCase,tmp_path,row)
-    ctx=prepareContext(case,CaseSpec(caseName=case.name,scheme='dfsph',params={**case.params,**row['params']}).merged(**case.defaults).merged(**row['spec']))
-    system=case.buildSystem(ctx);case.initialConditions(ctx,system)
-    state=system.state;cfg=ctx.config;sc=ctx.schemeConfig
-    support,provider,_=initializeIISPHBoundaries(state,sc)
-    assert provider is not None and (state.kinds==0).all()
-    adj=buildVerletList(state,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
-    raw=computeDensities(state,cfg,sc,adj,wall=False)/sc.fluid.restDensity
-    g=computeIISPHProjectionGeometry(state,cfg,sc,adj,analyticProvider=provider,boundarySupport=support)
-    ratio=g[1];floor=(state.positions[:,1]<cfg.dx)&(state.positions[:,0].abs()<.2)
-    completed=floor&(raw<.9)&(ratio>=.9)
-    assert completed.any() and (ratio[completed]>raw[completed]+.1).all()
-    policy=sc.dfsph.divergence;policy.minIterations=policy.maxIterations=8
-    velocity=torch.zeros_like(state.velocities);velocity[:,1]=-1.
-    result=solveDFSPHProjection(state,cfg,sc,.0002,adj,*g[:5],mode='divergence',
-        velocity=velocity,contactPoints=None)
-    assert (result.pressure[completed]>0).any()
-    assert torch.count_nonzero(result.pressure[ratio<.9])==0
-    assert torch.isfinite(result.acceleration).all()
-
-
-@pytest.mark.parametrize('boundary',['particles','analytic'])
 @pytest.mark.parametrize('order',['df_np_cd','np_df_cd','np_df_shift'])
 @pytest.mark.parametrize('device',['cpu',pytest.param('cuda',marks=pytest.mark.skipif(
     not torch.cuda.is_available(),reason='CUDA'))])
-def test_allNativeCompositionsUsePrescribedDensityAndSharedRecovery(tmp_path,monkeypatch,boundary,order,device):
+def test_allNativeCompositionsUsePrescribedDensityAndSharedRecovery(tmp_path,monkeypatch,order,device):
     """Exercise actual stage routing, wall operators and the post-drift CD solve."""
     import sys
     from pathlib import Path
@@ -151,13 +112,13 @@ def test_allNativeCompositionsUsePrescribedDensityAndSharedRecovery(tmp_path,mon
     from warpSPH.modules.iisph import initializeIISPHBoundaries
     method={'df_np_cd':'dfsph','np_df_cd':'dfsphPredictor','np_df_shift':'dfsphShift'}[order]
     plan=make_prepared_plan(make_plan,methods=(method,),scale='screen')
-    row=next(r for r in plan['rows'] if r['test']=='sloshing' and r['boundary']==boundary)
+    row=next(r for r in plan['rows'] if r['test']=='sloshing' and r['boundary']=='particles')
     row['spec'].update(nx=40,device=device)
     case=prepared_case(sloshingTankCase,tmp_path,row)
     ctx=prepareContext(case,CaseSpec(caseName=case.name,scheme='dfsph',params={**case.params,**row['params']}).merged(**case.defaults).merged(**row['spec']))
     system=case.buildSystem(ctx);case.initialConditions(ctx,system)
     st,cfg,sc=system.state,ctx.config,ctx.schemeConfig
-    system.boundarySupport,system.analyticBoundaryProvider,system.contactBoundaryProvider=initializeIISPHBoundaries(st,sc)
+    system.boundarySupport=initializeIISPHBoundaries(st,sc)
     system._projectedStepActive=True
     fluid=st.kinds==0
     middle=st.positions.new_tensor([0.,.045])

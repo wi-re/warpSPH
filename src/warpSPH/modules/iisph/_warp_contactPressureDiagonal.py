@@ -125,5 +125,3 @@ _CONTACT_PRESSURE_DIAGONAL = OperatorSpec(
         ExtraSpec("denominator", ExtraKind.TENSOR),
     ),
 )
-
-

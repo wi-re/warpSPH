@@ -4,8 +4,8 @@
 `graphRoute.rhsIsGraphable`) from a CUDA graph. The right-hand side is a list of single-purpose regions (one `record_function` each, numbered in call order,
 `[deltaSPH - NN]`):
 
-    density (if unset) -> mDBC density -> boundary velocities -> Dirichlet BCs -> weakly compressible EOS -> analytic wall aggregates -> free-surface
-    detection -> gradRho / gradRhoL -> density diffusion -> velocity diffusion -> continuity -> surface-aware pressure force (+ wall terms) -> forcing
+    density (if unset) -> mDBC density -> boundary velocities -> Dirichlet BCs -> weakly compressible EOS -> free-surface
+    detection -> gradRho / gradRhoL -> density diffusion -> velocity diffusion -> continuity -> surface-aware pressure force -> forcing
     -> gravity -> mDBC no-penetration shift -> update -> BCs on the update
 
 Details worth knowing (each used to be a paragraph of this docstring):
@@ -38,8 +38,6 @@ from warpSPHCore.profiling import record_function
 
 import torch
 
-from ...modules.analyticBoundary.stages import bookWallLoads, evaluateStageWall, wallPressureViscousAcceleration
-from ...modules.analyticBoundary.wallTerms import updateWall
 from .graphRoute import graphedRHS, liveConfigKey, rhsIsGraphable
 from ...modules.surfaceDetection.stages import surfaceMaskAcrossStages
 
@@ -95,9 +93,6 @@ def _deltaSPH_rhs(
     currentState = currentSystem.state
     adjacency = currentSystem.adjacency
 
-    with record_function("[warpSPH] - [deltaSPH - 01b] analytic wall update"):
-        updateWall(currentState, config, schemeConfig)
-
     with record_function("[warpSPH] - [deltaSPH - 02] density"):
         if currentState.densities is None:
             print("Computing densities...")
@@ -132,26 +127,18 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 06] EOS"):
         currentState.pressures = weaklyCompressibleEOS(currentState, schemeConfig, densityPerturbation=densityPerturbation)
 
-    # Analytic boundaries (a boundary provider, no wall particles): the kernel integrals over the solid at the fluid particles, once per right-hand-side
-    # evaluation. None without analytic bodies: the particle path above is then untouched.
-    with record_function("[warpSPH] - [deltaSPH - 07] analytic wall aggregates"):
-        wall = evaluateStageWall(currentState, config, schemeConfig, adjacency)
-
     with record_function("[warpSPH] - [deltaSPH - 08] free-surface detection"):
-        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True, wall=wall)
+        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True)
         currentState.surfaceIndicators = (fsm > 0.5).to(torch.int32)
         currentState.surfaceNormals = n
         currentState.surfaceLambdas = lMin
         surfaceMaskAcrossStages(currentState, dt, schemeConfig, stageIndex, currentSystem.t, owner=getattr(currentSystem, "deltaStages", None))
 
-    drhodt_diss, dvdt_diss, wallViscosityParts = diffusionRates(currentState, config, schemeConfig, adjacency,
-        renormalizationState_, wall, stageIndex, owner=getattr(currentSystem, "deltaStages", None), returnWallParts=True)
-
-    if wall is not None and wall.rigid_bodies:
-        wall.prepare_rigid_rhs(currentState)
+    drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
+        renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None))
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
-        drhodt = computeMomentum(currentState, config, schemeConfig, adjacency, wall=wall)      # wall: free-slip mirror in the continuity equation
+        drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
         pressureRenormalizationState = None
@@ -159,14 +146,7 @@ def _deltaSPH_rhs(
             pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
         dvdt_pressure = computePressureForceSurfaceAware(
             currentState, config, schemeConfig, adjacency,
-            renormalizationState=pressureRenormalizationState, wall=wall)      # wall: the wall's pressure force, same Antuono switch as the fluid pairs
-
-    with record_function("[warpSPH] - [deltaSPH - 15] wall pressure with viscous term"):
-        accVP = wallPressureViscousAcceleration(wall, schemeConfig, dvdt_diss, currentState)
-        if accVP is not None:
-            dvdt_pressure = dvdt_pressure + accVP.sum(0).to(dvdt_pressure.dtype)
-
-    bookWallLoads(wall, currentState, schemeConfig, wallViscosityParts)
+            renormalizationState=pressureRenormalizationState)
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)
@@ -193,10 +173,6 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
-
-    if wall is not None and wall.rigid_bodies:
-        from ...rigidBody.stages import recordCoupledBodyStage
-        recordCoupledBodyStage(update, currentState, wall.rigid_loads, schemeConfig)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)

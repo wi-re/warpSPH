@@ -57,7 +57,6 @@ from scripts.run_fluidMatrix import select_execution_backend
 select_execution_backend({'execution_backend': 'native'})
 from warpSPHBootstrap import bootstrap
 bootstrap(initWarp=False)
-from warpSPHBoundaries.scene import Scene
 from warpSPH.cases import importCase
 for case in ('linearWave', 'kidder'):
     importCase(case)

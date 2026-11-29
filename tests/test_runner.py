@@ -470,24 +470,6 @@ def test_fixed_projection_step_recovers_after_a_transient_without_crossing_limit
     assert fixedProjectionRequest(ctx) == capped
 
 
-def test_first_projection_step_obeys_initialized_viscous_limit():
-    from warpSPH.cases import importAll
-    from warpSPH.runner import getCase, run
-
-    importAll()
-    # Setup asks for 1 ms, but the actual Morris coefficient at this spacing
-    # requires ~0.80 ms. Checking only subsequent hooks misses the first step.
-    result = run(getCase('periodicChannel'), scheme='dfsphPredictor',
-                 nx=192, n_h=4.0, dt=0.001, maxDt=0.002, nSteps=1,
-                 integrationScheme='semiImplicitEuler', plot=False, video=False,
-                 store=False, show=False, progress=False, quiet=True,
-                 params=dict(shearWave=True, fluidViscosity='morris',
-                             wallViscosityClosure='noslipMoment', nuPhysical=0.0185, shifting=False))
-    limit = result.ctx.scratch['projectionTimestepLimits']['maximum']
-    assert float(result.state.t) <= limit*(1+1e-7)
-    assert float(result.state.t) < 0.001
-
-
 @pytest.mark.parametrize('name', ['dfsphPredictor', 'iisph', 'dfsph', 'dfsphShift', 'iisph'])
 def test_all_pressure_families_enable_lattice_normalization(name):
     from warpSPH.cases import importAll
@@ -497,16 +479,6 @@ def test_all_pressure_families_enable_lattice_normalization(name):
     ctx = prepareContext(getCase('tgv'), CaseSpec(scheme=name))
     assert ctx.config.calibrateNormalization
     assert ctx.spec.calibrateNormalization
-
-
-def test_stokes_array_respects_default_support():
-    from warpSPH.cases import importAll
-    from warpSPH.runner import getCase, prepareContext, CaseSpec
-
-    importAll()
-    case = getCase('stokesArray')
-    ctx = prepareContext(case, CaseSpec(scheme='dfsphPredictor', n_h=4.0, params=dict(case.params)))
-    assert ctx.spec.n_h == ctx.config.n_h == 4.0
 
 
 @pytest.mark.parametrize('requested_dt,target_dt,expected', [
@@ -532,3 +504,30 @@ def test_dambreak_acsph_startup_dt_precedence(requested_dt, target_dt, expected)
     system = case.buildSystem(ctx)
     case.initialConditions(ctx, system)
     assert float(ctx.config.dt) == pytest.approx(expected)
+
+
+def test_first_projection_step_obeys_initialized_viscous_limit():
+    from warpSPH.cases.freeSurface.dambreak import dambreakCase
+    from warpSPH.runner import run
+
+    # Force the initialized viscous limit below the requested 1 ms step.
+    result = run(dambreakCase, scheme='dfsphPredictor', device='cpu', nx=16, n_h=4.,
+                 dt=.001, maxDt=.002, nSteps=1, integrationScheme='semiImplicitEuler',
+                 plot=False, video=False, store=False, show=False, progress=False, quiet=True,
+                 params=dict(inviscid=False, nu=10., shifting=False))
+    limits = result.ctx.scratch['projectionTimestepLimits']
+    assert result.nSteps == 1 and not result.diverged
+    assert limits['maximum'] == limits['viscous'] < .001
+    assert float(result.state.t) == pytest.approx(limits['viscous'], rel=1e-7)
+
+
+@pytest.mark.parametrize('params', [
+    {'wallRepresentation': 'analytic'}, {'wallRepresentation': 'fluxbridge'},
+    {'fixedDiscRadius': 0.2},
+])
+def test_parked_wall_requests_fail_at_case_setup(params):
+    from warpSPH.cases.freeSurface.dambreak import dambreakCase
+    from warpSPH.runner import CaseSpec, prepareContext
+
+    with pytest.raises(NotImplementedError, match='Analytic walls are parked'):
+        prepareContext(dambreakCase, CaseSpec(params=params))

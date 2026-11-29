@@ -20,34 +20,9 @@ BODY_STATIC=('mass','inertia','particlePositions','particleVelocities','particle
     'bodyID','kind','dynamic')
 
 
-def _geometry(provider,owned_bodies):
-    if provider is None:return None
-    from ..evaluation.nativeLayout import _validate_provider
-    _validate_provider(provider)
-    from warpSPHBoundaries.scene.scene import BoxRep,SurfaceRep,ImplicitRep,DiskArrayRep,SdfRep
-    axes={BoxRep:('lo','hi','solid'),SurfaceRep:('vertices','edges','background'),
-          ImplicitRep:('shape','policy'),DiskArrayRep:('centres','radii'),
-          SdfRep:('d','origin','spacing','fallback','maxKappaH','gradTol','minCurvatureDenominator','maxCurvatureVariationH2','backend')}
-    def describe(rep):
-        if rep is None:return None
-        if type(rep) not in axes:raise ValueError('checkpoint analytic geometry needs a portable adapter')
-        return [type(rep).__name__,{k:describe(getattr(rep,k)) if k=='fallback' else portable(getattr(rep,k)) for k in axes[type(rep)]}]
-    bodies=[]
-    for body in provider.scene.bodies:
-        reps=[]
-        for rep in body.reps:
-            reps.append(describe(rep))
-        description=dict(reps=reps,bodyId=body.bodyId,bc=body.bc,bcValue=portable(body.bcValue),
-            periodic=portable(body.periodic),periodicSupport=body.periodicSupport)
-        if not any(b.representation is body for b in owned_bodies):
-            description['fixedPose']={k:portable(getattr(body,k)) for k in ('center','angle','linearVelocity','angularVelocity','linearAcceleration','angularAcceleration')}
-        bodies.append(description)
-    return dict(bodies=bodies,volumeMode=provider.scene.volumeMode)
-
-
 def signature(config,schemeConfig):
     # Sampling regions do not participate in stepping. Their reconstructed UID
-    # roster, body-local geometry and live analytic representation are checked.
+    # roster and body-local geometry are checked.
     excluded={'regions','rigidBodies','boundaryProvider','cudaGraph'}
     scheme={f.name:portable(getattr(schemeConfig,f.name)) for f in fields(schemeConfig) if f.name not in excluded}
     owned_bodies=getattr(schemeConfig,'rigidBodies',())
@@ -60,7 +35,7 @@ def signature(config,schemeConfig):
             return ['positive_infinity',str(v.dtype),list(v.shape)]
         return portable(v)
     bodies=[{k:value(b,k) for k in BODY_STATIC} for b in owned_bodies]
-    payload=[portable(config),scheme,bodies,_geometry(getattr(schemeConfig,'boundaryProvider',None),owned_bodies),
+    payload=[portable(config),scheme,bodies,None,
              config.compute.iterationChecks]
     return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
@@ -170,9 +145,6 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
         system.deltaStages=DeltaStages(**{name:None if value is None else value[history_order]
             for name,value in restored.items()})
     schemeConfig.rigidBodies=config.rigidBodies=bodies
-    if getattr(schemeConfig,'boundaryProvider',None) is not None:
-        from ..boundary.provider import rejectLegacyProvider
-        rejectLegacyProvider(schemeConfig)
     config.dt=dt
     schedule=json.loads(group.attrs['iterationHistory'])
     if not isinstance(schedule,dict) or set(schedule)-{'acsphDualTime'} or any(type(v) is not int or v<1 for v in schedule.values()):
@@ -200,6 +172,4 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
             supportMode=SupportScheme.SuperSymmetric,**neighborSearchOptions(config))
     system.__dict__.update(vars(adopted))
     schemeConfig.rigidBodies=config.rigidBodies=bodies_view(bodies,system.state)
-    if getattr(schemeConfig,'boundaryProvider',None) is not None:
-        schemeConfig.boundaryProvider.rigidBodies=[b for b in schemeConfig.rigidBodies if b.representation is not None]
     return True

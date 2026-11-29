@@ -12,7 +12,7 @@ def checkProjectionChunks(system, config, scheme):
             raise NotImplementedError('Chunked projections require periodic 2D/3D domains.')
         if bool((state.kinds != 0).any()) or bool((state.materials != 0).any()):
             raise NotImplementedError('Chunked projections require one fluid material without wall particles.')
-        if (scheme.surfaceDetectionConfig.active or getattr(scheme, 'boundaryProvider', None) is not None
+        if (scheme.surfaceDetectionConfig.active
             or scheme.rigidBodies or scheme.boundaryConditions or getattr(scheme, 'cudaGraph', False)
             or scheme.shiftProperties.active):
             raise NotImplementedError('Chunked projection walls/free surfaces/boundary conditions/graphs and external shifting remain unqualified.')

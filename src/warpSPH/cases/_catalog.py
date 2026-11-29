@@ -4,7 +4,6 @@ CASE_OWNERS = {'blob': 'compressible.blob',
  'bowShock': 'compressibleWalls.bowShock',
  'closedBox': 'compressibleWalls.closedBox',
  'columnCollapse': 'freeSurface.columnCollapse',
- 'cylinderWake': 'boundaries.cylinderWake',
  'dambreak': 'freeSurface.dambreak',
  'drivenSquare': 'wallBounded.drivenSquare',
  'drivenTurbulence': 'compressible.drivenTurbulence',
@@ -23,7 +22,6 @@ CASE_OWNERS = {'blob': 'compressible.blob',
  'movingObstacle': 'wallBounded.movingObstacle',
  'noh': 'compressible.noh',
  'openFlow': 'boundaries.channelFlow',
- 'periodicChannel': 'boundaries.periodicChannel',
  'piston': 'compressibleWalls.piston',
  'randomFlow': 'periodic.randomFlow',
  'randomFlowIncompressible': 'periodic.randomFlowIncompressible',
@@ -43,8 +41,6 @@ CASE_OWNERS = {'blob': 'compressible.blob',
  'sod3d': 'compressible.sodND',
  'squarePatch': 'freeSurface.rotatingSquarePatch',
  'staticBlob': 'periodic.staticBlob',
- 'stokesArray': 'boundaries.stokesArray',
- 'taylorCouette': 'boundaries.taylorCouette',
  'tgv': 'periodic.tgv',
  'tgv-wc': 'periodic.tgvWeaklyCompressible',
  'triplePoint': 'compressible.triplePoint',
@@ -59,8 +55,6 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'closedBox': 'Quiescent gas in a closed box with solid walls (1D), compressible SPH.',
  'columnCollapse': 'Water-column collapse in a closed tank (2D): a released column oscillates '
                    'under gravity.',
- 'cylinderWake': 'Flow past a fixed disc or square with a streamwise Dirichlet freestream buffer '
-                 'in a periodic box. Reports physical drag and lift.',
  'dambreak': 'Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
  'drivenSquare': 'Square rigid body driven back and forth through fluid (2D), weakly compressible '
                  'deltaSPH.',
@@ -83,8 +77,6 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'movingObstacle': 'Flow past a spinning rigid obstacle (2D), weakly compressible deltaSPH.',
  'noh': 'Noh implosion (1D), compressible SPH.',
  'openFlow': 'Open channel flow past an obstacle (2D), weakly compressible deltaSPH.',
- 'periodicChannel': 'Plane Poiseuille flow between two periodic analytic plates, driven by a body '
-                    'force (delta+ on analytic walls).',
  'piston': 'Piston driving into / withdrawing from gas at rest (1D), compressible SPH.',
  'randomFlow': 'Decaying divergence-free random flow (2D), periodic or bounded.',
  'randomFlowIncompressible': 'Decaying divergence-free random flow (2D), DFSPH, periodic or '
@@ -109,10 +101,6 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'sod3d': 'Sod shock tube (3D slab), compressible SPH.',
  'squarePatch': 'Rotating square patch of fluid (2D), weakly compressible or incompressible.',
  'staticBlob': 'Static square blob in free space (2D, periodic): nothing should happen.',
- 'stokesArray': 'Stokes flow through a periodic array of cylinders / squares driven by a body '
-                'force (drag coefficient against Sangani-Acrivos), analytic bodies.',
- 'taylorCouette': 'Taylor-Couette flow between a rotating inner and a fixed outer cylinder. '
-                  'Requires moving-disc wall integration in FluxBridge.',
  'tgv': 'Taylor-Green vortex (2D), divergence-free incompressible SPH.',
  'tgv-wc': 'Taylor-Green vortex (2D), weakly compressible deltaSPH.',
  'triplePoint': 'Triple-point shock interaction (2D), compressible SPH.',

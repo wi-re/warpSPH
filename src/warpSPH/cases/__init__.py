@@ -91,10 +91,6 @@ CASE_MODULES = (
     'wallBounded.drivenSquare',
     # boundary treatments
     'boundaries.channelFlow',
-    'boundaries.periodicChannel',
-    'boundaries.stokesArray',
-    'boundaries.taylorCouette',
-    'boundaries.cylinderWake',
     'boundaries.hydrostaticColumn',
     # non-fluid demo -- see docs/historic_plans/WAVE_EQUATION_PLAN.md
     'demos.waveEquation',

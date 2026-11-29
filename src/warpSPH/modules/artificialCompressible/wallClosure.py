@@ -2,8 +2,6 @@
 (Batty et al. 2007) contact variants, the wall-adjacency test and the authors'
 position-row wall bounce-back (docs/acsph/DYNGPUSPH_COMPARISON.md D5)."""
 
-from warpSPH.wallConfiguration import hasFluxBridgeWall
-
 from dataclasses import dataclass
 from typing import Optional
 
@@ -214,21 +212,10 @@ class WallBounce:
     ramp: float
 
 
-@dataclass(frozen=True)
-class AnalyticWallBounce:
-    """Existing bounce policy applied to the canonical rectangle's face planes."""
-    wall: object
-    dx: float
-    distance: float
-    ramp: float
-
-
 def bounceVelocities(bounce: Optional[WallBounce], positions, velocities):
     """`velocities` with the wall bounce applied (unchanged when the bounce is off, i.e. None)."""
     if bounce is None:
         return velocities
-    if isinstance(bounce,AnalyticWallBounce):
-        return bounce.wall.bounce(positions,velocities,bounce.dx,bounce.distance,bounce.ramp)
     return wallBounce(positions, velocities, bounce.pi, bounce.pj, bounce.normals,
                       bounce.dx, bounce.distance, bounce.ramp)
 
@@ -242,12 +229,6 @@ def makeWallBounce(state, adjacency, config, acParams, schemeConfig=None) -> Opt
     ghost points, which provide the normals)."""
     if not acParams.wallBounceBack:
         return None
-    if schemeConfig is not None and hasFluxBridgeWall(schemeConfig):
-        if not 0<=acParams.wallBounceRamp<=1 or acParams.wallBounceDistance<=0:
-            raise ValueError('Analytic bounce requires positive distance and ramp in [0,1]')
-        from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-        wall=resolveFluxBridgeWall(state,config,schemeConfig,acsph_momentum=True)
-        return AnalyticWallBounce(wall,config.dx,acParams.wallBounceDistance,acParams.wallBounceRamp)
     pi, pj, normals = wallBounceSetup(state, adjacency)
     global _warnedNoWallNormals
     if not _warnedNoWallNormals:   # one host read per run, not per step
@@ -288,24 +269,6 @@ def contactMasks(state, config, schemeConfig, adjacency, surface) -> ContactMask
     (MDBC_CONTACT_LINE_PLAN.md §10.3). `isolatedZeroPressure`: p = 0 on rows with an empty
     support (§11.1)."""
     acParams = schemeConfig.acParams
-    if hasFluxBridgeWall(schemeConfig):
-        mode=acParams.cavitationProjection
-        covered=None
-        if mode=='contact' or mode=='vicinity' or acParams.isolatedZeroPressure:
-            from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
-            wall=resolveFluxBridgeWall(state,config,schemeConfig,acsph_contacts=True)
-            covered=wall.contact_geometry(state)['solid_support']
-        isolated=None
-        if mode=='vicinity' or acParams.isolatedZeroPressure:
-            # No fluid neighbors AND no positive solid overlap. A lone wall
-            # supported row is a contact, not an isolated air particle.
-            isolated=detectIsolated(state,config,adjacency)&~covered
-        cavity=None
-        if mode=='contact':cavity=covered
-        elif mode=='vicinity':cavity=surface.dilated|isolated
-        elif mode=='fluid':cavity=state.kinds==0
-        elif mode not in ('off','wall'):raise ValueError(f'Unknown cavitationProjection {mode!r}')
-        return ContactMasks(cavity,isolated if acParams.isolatedZeroPressure else None)
     fluid = state.kinds == 0
     wall = state.kinds == 1
     mode = acParams.cavitationProjection

@@ -11,7 +11,7 @@ def checkDeltaChunks(system,config,scheme):
         state=system.state
         if bool((state.kinds!=0).any()) or bool((state.materials!=0).any()):
             raise NotImplementedError('Chunked delta stages require one fluid material without boundary particles.')
-        if (scheme.surfaceDetectionConfig.active or scheme.boundaryProvider is not None
+        if (scheme.surfaceDetectionConfig.active
             or scheme.rigidBodies or scheme.boundaryConditions or getattr(scheme,'cudaGraph',False)):
             raise NotImplementedError('Chunked delta walls/free surfaces/boundary conditions/graphs remain unqualified.')
         if scheme.shiftProperties.scheme.name!='deltaSPH':

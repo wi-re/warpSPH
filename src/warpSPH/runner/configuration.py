@@ -141,9 +141,6 @@ def solverParameters(scheme):
     if scheme in ('iisph', 'dfsph', 'dfsphPredictor', 'dfsphShift'):
         out = {
             'iisph.densitySourcePolicy': P('string', 'Native density constraint.', 'projection', choices=('absolute', 'periodicMeanFree')),
-            'iisph.boundaryRepresentation': P('string', 'Native static boundary representation.', 'boundary', choices=('auto', 'particles', 'analytic')),
-            'iisph.boundaryPressure': P('string', 'Native boundary pressure closure.', 'boundary', choices=('self', 'contactShepard')),
-            'iisph.contactGravity': P('boolean', 'Include native wall gravity extension.', 'boundary'),
         }
         prefixes = ('iisph',) if scheme == 'iisph' else ('dfsph.density', 'dfsph.divergence')
         for prefix in prefixes:
@@ -579,7 +576,7 @@ def resolvedConfiguration(ctx):
     versions = {}
     import importlib.metadata
     import importlib.util
-    for package in ('warpSPH', 'warpSPHCore', 'warpSPHIntegrators', 'warpSPHBoundaries'):
+    for package in ('warpSPH', 'warpSPHCore', 'warpSPHIntegrators'):
         info = {}
         try:
             info['version'] = importlib.metadata.version(package)

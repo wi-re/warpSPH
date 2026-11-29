@@ -1,4 +1,4 @@
-"""XSPH velocity smoothing and the analytic-wall boundary friction (`xsph.py`)."""
-from .xsph import computeXSPH, computeBoundaryFriction
+"""XSPH velocity smoothing (`xsph.py`)."""
+from .xsph import computeXSPH
 
-__all__ = ['computeXSPH', 'computeBoundaryFriction']
+__all__ = ['computeXSPH']

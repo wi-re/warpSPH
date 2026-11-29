@@ -31,9 +31,7 @@ Runs under two schemes
   made ``c_0`` fall with resolution (11 at nx=225) and ran the impacts at
   Ma ~ 0.75. The sensor pressure is the nearest boundary particle's density
   mapped through the Tait/linear EOS, scaled by ``rho0Physical`` (the scheme
-  runs at ``restDensity = 1``). With the fixed C2 FluxBridge wall, the
-  sensor uses the historic analytic case's Gaussian Shepard probe of the
-  fluid Tait pressure in Pa.
+  runs at ``restDensity = 1``).
 - ``divergenceFree`` (incompressible DFSPH): pass
   ``--scheme divergenceFree --integrationScheme semiImplicitEuler
   --kernel Wendland2 --cflFactor 0.2 --dt 1e-3`` (the ``run_sloshingTank.py``
@@ -160,10 +158,6 @@ def configureScheme(ctx: RunContext) -> None:
     ctx.scratch['interiorDomain'] = interior
 
     sc = ctx.schemeConfig
-    if ctx.param('wallRepresentation') == 'fluxbridge':
-        _configureFluxBridgeTank(ctx, interior, band)
-    elif ctx.param('wallRepresentation') != 'particles':
-        raise ValueError("sloshingTank wallRepresentation must be 'particles' or 'fluxbridge'")
     if isIncompressibleScheme(ctx.scheme):
         from ...caseUtils.projection import validateProjectionOptions
         validateProjectionOptions(ctx)
@@ -230,28 +224,6 @@ def configureScheme(ctx: RunContext) -> None:
         sc.timeCentredContinuity = bool(ctx.param('timeCentredContinuity'))
 
     ctx.scratch['rollHistory'] = loadRollHistory(_rollFilePath(ctx))
-    if ctx.param('wallRepresentation') == 'fluxbridge':
-        _applyRollGravity(ctx, 0.0)
-
-
-def _configureFluxBridgeTank(ctx: RunContext, interior, band: int) -> None:
-    if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2:
-        raise NotImplementedError('The fixed FluxBridge sloshing tank requires 2D delta-SPH')
-    if ctx.spec.cudaGraph or ctx.spec.execution == 'graph':
-        raise NotImplementedError('FluxBridge sloshing requires eager execution (set cudaGraph=False)')
-    if ctx.param('wallBC') not in ('freeSlip', 'noSlip') or ctx.param('analyticWallPressure') != 'hydrostatic':
-        raise NotImplementedError('FluxBridge sloshing requires freeSlip/noSlip walls and hydrostatic wall pressure')
-    if ctx.param('shifting') or getattr(ctx.schemeConfig, 'wallPressureViscous', False):
-        raise NotImplementedError('FluxBridge sloshing requires shifting and viscous wall pressure to be off')
-    if not 0 < ctx.spec.n_h <= band:
-        raise ValueError('The tank search padding must cover one support length')
-    sc = ctx.schemeConfig
-    from ...caseUtils.fluxbridgeBodies import rectangleContainer
-    sc.fluxbridgeBodies = (rectangleContainer(interior.min, interior.max),)
-    sc.fluxbridgeWallBC = ctx.param('wallBC')
-    ctx.config.domain.periodic[:] = False
-    ctx.config._hasBoundaryParticles = False
-    sc.cudaGraph = False
 
 
 def _configureArtificialCompressible(ctx: RunContext) -> None:
@@ -307,10 +279,8 @@ def buildSystem(ctx: RunContext):
     fill = ctx.param('fillDepth')
 
     fluidSdf = shapeSdf('box', args=[[halfW, 0.5 * fill]], offset=[0.0, 0.5 * fill])
-    regions = [fluidRegion(ctx, fluidSdf)]
-    if ctx.param('wallRepresentation') == 'particles':
-        wallSdf = lambda x: sampleDomainSDF(x, interior, invert=False)
-        regions.append(boundaryRegion(ctx, wallSdf, kind=BCType[ctx.param('wallBC')]))
+    wallSdf = lambda x: sampleDomainSDF(x, interior, invert=False)
+    regions = [fluidRegion(ctx, fluidSdf), boundaryRegion(ctx, wallSdf, kind=BCType[ctx.param('wallBC')])]
     return buildRegionSystem(ctx, regions)
 
 
@@ -439,14 +409,6 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
             d['sensorPressureShift'] = d.pop('sensorPressureCD', 0.0)
         return d
 
-    if ctx.param('wallRepresentation') == 'fluxbridge':
-        cs = float(ctx.schemeConfig.fluid.fixedSoundSpeed)
-        quantity = rho0Phys * cs * cs / _TAIT_GAMMA * ((particles.densities / rho0) ** _TAIT_GAMMA - 1.0)
-        probe = _probePressure(ctx, particles, quantity)
-        d['sensorPressure'] = probe if probe is not None else 0.0
-        if probe is not None:
-            d['sensorPressureProbe'] = probe
-        return d
 
     if ctx.scratch.get('sensorIndex') is None:
         ctx.scratch['sensorIndex'] = _locateSensor(ctx, particles)
@@ -506,8 +468,7 @@ sloshingTankCase = registerCase(Case(
     name='sloshingTank',
     scheme='deltaSPH',
     description='Laterally-excited sloshing tank, SPHERIC Test Case 10 (2D free '
-                'surface); gravity rolled in the tank frame, wall Sensor 1 pressure. '
-                'For fixed FluxBridge walls use --wallRepresentation fluxbridge --kernel Wendland2 --no-cudaGraph.',
+                'surface); gravity rolled in the tank frame, wall Sensor 1 pressure.',
     buildSystem=buildSystem,
     configureScheme=configureScheme,
     initialConditions=initialConditions,
@@ -584,13 +545,9 @@ sloshingTankCase = registerCase(Case(
         band=5,
         bandWidth=16.0,
         wallBC='freeSlip',
-        # 'particles' (mDBC) or 'fluxbridge' (fixed C2 delta-SPH wall, eager)
-        wallRepresentation='particles',
         # Explicit pressure-seeded comparison IC; the historical cold-start
         # control remains available independently of density calibration.
         hydrostaticInit=False,
-        # analytic walls only: 'hydrostatic', 'normal' (see dambreak) or 'mls' (omniIncompressible: the wall pressure gradient fitted to the fluid's pressure iterate)
-        analyticWallPressure='hydrostatic',
         gravityMagnitude=9.81,
         rho0Physical=1000.0,
         # Normalise the particle mass so the at-rest sampling measures `rho0`.
