@@ -327,16 +327,10 @@ surface trajectory products retain existing first-order and finite-difference
 budgets. No full-step graph, long inverse or throughput result is implied.
 Receipts: `reports/fluxbridge-convex-surfaces/`.
 
-The current boundary pin is `9a144db54f3cad35faefa5bfb20731d167517a3d`,
-a qualified extension of the original `5a90e20517e8970e3a6b19ae04ea7411a512ece3`
-baseline. Compact W/Laplacian/first-moment/cover products and selective retained
-profile requests are consumed in the scope above. Unused tensile preparation is
-now omitted explicitly. Static boxes and FP64 convex surfaces are qualified. The next shared gate is
-the FP32 surface topology/execution precision contract above. Projection schemes retain
-their explicit static-only admission; moving those schemes needs a closure change. The stable W⁵ tensile path remains
-required until a matching canonical profile/product contract is qualified;
-ordinary W Hessians do not replace it. Isolate numerical capability additions
-in the boundary library, keep closures in warpSPH, and select exact qualified pins.
+The current Warp consumer uses the adjacent warpSPHBoundaries checkout. Install
+the two workspaces together, for example with
+`python -m pip install -e ../curvatureBoundaries -e '.[boundaries]'` from warpSPH.
+The active interface and qualification status are in the boundary repository's PLAN.md.
 
 ## Native delta-SPH box path
 
