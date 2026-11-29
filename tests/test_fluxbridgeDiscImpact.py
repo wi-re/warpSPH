@@ -39,11 +39,10 @@ def test_registered_fixed_disc_impact(device, kernel, morris, tmp_path):
     scheme = result.ctx.schemeConfig
     wall = scheme._fluxbridgeWall
     state = result.state.state
-    wall.batch.check()
+    wall.check()
     assert wall.config.kernel.name == kernel
-    assert wall.geometry is scheme.fluxbridgeDomain and wall.geometry.is_discs
-    assert wall.batch.pairs.capacity == 0
-    assert wall.n == scheme.fluxbridgePairCapacity == 193
+    assert wall.bodies.bodies[0] is scheme.fluxbridgeBodies[0] and wall.bodies.bodies[0].kind == 'discs'
+    assert wall.n == 193
     assert wall.free_slip and wall.closure == 'mirror' and wall.morris == morris
     assert bool((state.kinds == 0).all())
     assert bool((torch.linalg.vector_norm(state.positions, dim=1) > .25).all())
@@ -86,4 +85,4 @@ def test_impact_without_disc_keeps_ordinary_configuration():
     raw['kernel'] = 'Wendland4'
     raw['periodic'] = True
     ctx = prepareContext(impactCase, CaseSpec.fromDict(raw))
-    assert not hasattr(ctx.schemeConfig, 'fluxbridgeDomain')
+    assert not hasattr(ctx.schemeConfig, 'fluxbridgeBodies')

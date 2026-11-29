@@ -1,4 +1,6 @@
 """Canonical wall viscosity; no legacy provider or numerical table fallback."""
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from ...boundary.provider import rejectLegacyProvider
 def mirrorViscousAcceleration(velocity, wallVelocity, normal, laplacian, *,
                              viscosity, wallVolume, density, freeSlip, approachOnly=False, coefficient=None):
@@ -15,7 +17,7 @@ def mirrorViscousAcceleration(velocity, wallVelocity, normal, laplacian, *,
 
 def computeWallViscosity(state, config, schemeConfig, wall=None, *, perBody=False, approachOnly=None, support=None, returnParts=False):
     rejectLegacyProvider(schemeConfig)
-    if not hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if not hasFluxBridgeWall(schemeConfig):
         raise NotImplementedError('Wall viscosity requires canonical FluxBridge geometry')
     from .fluxbridgeDevice import resolveFluxBridgeWall
     from .wallTerms import _wall

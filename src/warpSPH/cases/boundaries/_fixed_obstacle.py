@@ -13,6 +13,7 @@ from .periodicChannel import configureFlow
 
 def configureFixedObstacle(ctx, *, center, half_size, box):
     import warp as wp
+    from warpSPHBoundaries import Body
     from warpSPHBoundaries.fluxbridge import Geometry
 
     if ctx.scheme.name != 'deltaSPH' or ctx.spec.dim != 2:
@@ -49,7 +50,7 @@ def configureFixedObstacle(ctx, *, center, half_size, box):
     configureFlow(ctx, ctx.config.dx, fixed_channel=True)
     sc = ctx.schemeConfig
     dtype, device = ctx.dtype, ctx.device
-    center_array = torch.tensor(center, dtype=dtype, device=device)
+    ctx.scratch['obstacleCentre'] = torch.tensor(center, dtype=dtype, device=device)
     stream = (wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(device)))
               if device.type == 'cuda' else nullcontext())
     with stream:
@@ -62,28 +63,23 @@ def configureFixedObstacle(ctx, *, center, half_size, box):
             origin = torch.zeros((1,2), dtype=dtype, device=device)
             radius = torch.full((1,), half_size, dtype=dtype, device=device)
             geometry = Geometry.discs(wp.from_torch(origin), wp.from_torch(radius))
-    sc.fluxbridgeDomain = geometry
-    sc.fluxbridgePeriodicOrigin = center_array
+    # The obstacle is authored about its centre; the body frame places it.
+    sc.fluxbridgeBodies = (Body(geometry, centre=tuple(float(c) for c in center)),)
     sc.fluxbridgeWallBC = ctx.param('wallBC')
     sc.analyticWallLoads = False
     sc._measureFluxBridgeObstacleLoad = True
     ctx.config._hasBoundaryParticles = False
-    rows = ctx.spec.nx * round(lengths[1] / ctx.config.dx)
-    images_per_query = math.prod(math.ceil(2 * (half_size + support) / length) for length in lengths)
-    sc.fluxbridgePairCapacity = rows * geometry.element_count * images_per_query
-    cells = math.ceil(2 * half_size / support) + 4
-    sc.fluxbridgeCellCapacity = 9 * geometry.element_count * cells ** 2
 
 
 def obstacleLocalCoordinates(ctx, positions, period):
-    center = ctx.schemeConfig.fluxbridgePeriodicOrigin
+    center = ctx.scratch['obstacleCentre']
     return torch.remainder(positions - center + .5 * period, period) - .5 * period
 
 
 def buildObstacleFluid(ctx, fluid_sdf, cut_sdf):
     """Sample the original lattice, then cut it by the periodic obstacle SDF."""
     region = fluidRegion(ctx, fluid_sdf)
-    center = ctx.schemeConfig.fluxbridgePeriodicOrigin
+    center = ctx.scratch['obstacleCentre']
     period = ctx.config.domain.max - ctx.config.domain.min
 
     def periodic_cut(positions):

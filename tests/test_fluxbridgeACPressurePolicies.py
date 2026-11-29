@@ -84,7 +84,7 @@ def test_contact_projection_and_isolation_account_for_solid_support(device,mode)
     assert torch.equal(masks.isolated.cpu(),isolated)
     if cavity is not None:assert torch.equal(masks.cavity.cpu(),cavity)
     assert torch.equal(actual.cpu(),expected)
-    assert wall.batch.values.shape==(7,2)
+    assert wall.evaluator.values.shape==(7,2)
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])

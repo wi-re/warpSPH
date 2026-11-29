@@ -1,10 +1,12 @@
 """Selected-type canonical solid contribution to summation density."""
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 from ...boundary.provider import rejectLegacyProvider
 
 def computeWallDensity(state, config, schemeConfig, *, representation='auto', massDensity=1.0, support=None):
     rejectLegacyProvider(schemeConfig)
-    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         if representation == 'particles':
             raise ValueError('FluxBridge geometry cannot be replaced by absent wall particles')
         from .fluxbridgeDevice import resolveFluxBridgeWall

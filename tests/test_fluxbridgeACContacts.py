@@ -3,7 +3,8 @@ import math
 import pytest
 import torch
 import warp as wp
-from test_fluxbridgeACSPH import fixture
+from test_fluxbridgeACSPH import fixture, wall_bounds
+from warpSPH.caseUtils.fluxbridgeBodies import rectangleContainer
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 
 
@@ -21,13 +22,13 @@ def contact_fixture(device,precision,scale=1.):
     st.kinds=torch.zeros(n,dtype=torch.int32,device=device)
     cfg.domain.min=st.positions.new_tensor([-1.,-1.])*scale
     cfg.domain.max=st.positions.new_tensor([4.,4.])*scale
-    for bound in sc.fluxbridgeDomain:bound.mul_(scale)
+    sc.fluxbridgeBodies=(rectangleContainer(st.positions.new_tensor([0.,0.]),st.positions.new_tensor([2.,2.])*scale),)
     return st,cfg,sc
 
 
 def rectangle_reference(st,sc):
     # Independent box projection/minimum-plane formula; no segment primitive.
-    lo,hi=[x.cpu().double().tolist() for x in sc.fluxbridgeDomain]
+    lo,hi=wall_bounds(sc)
     distances=[];normals=[];features=[];support=[]
     for point,h in zip(st.positions.cpu().double().tolist(),st.supports.cpu().double().tolist()):
         x,y=point;planes=[y-lo[1],hi[0]-x,hi[1]-y,x-lo[0]]
@@ -65,25 +66,30 @@ def test_requested_ac_contacts_geometry_support_and_changed_inputs(device,precis
     wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
     assert not hasattr(wall,'contact_views') and not hasattr(wall,'distance')
     with pytest.raises(ValueError,match='Prepare'):wall.contact_geometry(st)
-    pair_ptr=wall.batch.pairs.ptr;value_ptr=wall.batch.values.ptr
-    assert resolveFluxBridgeWall(st,cfg,sc,acsph_contacts=True) is wall
-    assert wall.batch.values.shape==(len(st.positions),9)
-    assert wall.batch.pairs.ptr==pair_ptr and wall.batch.values.ptr==value_ptr
-    got=wall.contact_geometry(st);wall.batch.check();check(st,sc,got,precision)
+    with pytest.raises(ValueError, match='not requested'):
+        resolveFluxBridgeWall(st,cfg,sc,acsph_contacts=True)
+    assert sc._fluxbridgeWall is wall
+    st,cfg,sc=contact_fixture(device,precision,scale)
+    wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True,acsph_contacts=True)
+    assert resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True) is wall
+    assert wall.evaluator.values.shape==(len(st.positions),9)
+    got=wall.contact_geometry(st);wall.check();check(st,sc,got,precision)
     pointers={name:t.data_ptr() for name,t in got.items()}
     expected_bytes=len(st.positions)*(4*torch.finfo(st.positions.dtype).bits//8+5)
     assert sum(t.numel()*t.element_size() for t in got.values())==expected_bytes
     wall.contact_geometry(st)
     st.positions.add_(st.positions.new_tensor([.125*scale,-.25*scale]))
+    wall.update(st)
     got=wall.contact_geometry(st)
     check(st,sc,got,precision)
     st.supports.mul_(.5)
+    wall.update(st)
     got=wall.contact_geometry(st)
     check(st,sc,got,precision)
     st.pressures.add_(1.)
     wall.contact_geometry(st)
     assert {name:t.data_ptr() for name,t in got.items()}==pointers
-    wall.batch.check()
+    wall.check()
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -94,14 +100,12 @@ def test_solid_support_tangency_guards_and_poisoned_status(device,precision):
     wall=resolveFluxBridgeWall(st,cfg,sc,acsph_contacts=True);got=wall.contact_geometry(st)
     assert not got['solid_support'][13]  # exactly tangent, no solid area
     st.supports[13]=torch.nextafter(st.supports[13],torch.full_like(st.supports[13],float('inf')))
+    wall.update(st)
     assert wall.contact_geometry(st)['solid_support'][13]
-    bad=wp.empty(wall.n,dtype=wp.int32,device=device)
-    with pytest.raises(ValueError,match='solid support'):
-        wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=bad)
-    alias=wp.array(ptr=wall.feature.ptr,shape=(wall.n,),dtype=wp.bool,device=device,copy=False)
-    with pytest.raises(ValueError,match='overlap'):
-        wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=alias)
-    wall.batch.status.fill_(4)
-    wall.batch.contact_device(wall.distance,wall.normal,wall.feature,solid_support=wall.solid_support)
+    # A failed launch poisons every contact output and is reported by check().
+    wall.evaluator.status.fill_(4)
+    wall.evaluator.contact_device()
     assert torch.isnan(got['distance']).all() and torch.isnan(got['normal']).all()
     assert (got['feature']==-1).all() and not got['solid_support'].any()
+    with pytest.raises(ValueError,match='status 4'):
+        wall.check()

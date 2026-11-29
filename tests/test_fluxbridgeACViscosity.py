@@ -58,7 +58,8 @@ def test_morris_complement_layout_and_resident(device):
     types={wp.int32:torch.int32,wp.int64:torch.int64}
     adj=AdjacencyList(None,torch.arange(N,dtype=types[index_t],device=device).repeat(N),torch.full((N,),N,dtype=torch.int32,device=device),torch.arange(N,dtype=types[offset_t],device=device)*N,N,N)
     wall=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True);wall.contact_geometry(st)
-    values=wall.batch.values.numpy().astype(float);normal=wall.contact_views['normal'].cpu().double().numpy()[:,:2]
+    occupancy=wall.evaluator['occupancy'].numpy().astype(float);moments=wall.evaluator['morris_moments'].numpy().astype(float)
+    normal=wall.contact_views['normal'].cpu().double().numpy()[:,:2]
     distance=wall.contact_views['distance'].cpu().double().numpy();xx=x.cpu().double().numpy();vv=st.velocities.cpu().double().numpy()
     expected=[];blends=[];fluid=fluid_reference(st,nu,'morris',1.).numpy()
     for i in range(N):
@@ -66,10 +67,10 @@ def test_morris_complement_layout_and_resident(device):
         weight=.01*(-140/np.pi*q2*u**3/(q2+.0025)/.4**4)
         d=max(distance[i],float(st.supports[i])/16);t=d+y@normal[i]
         S0,S1,S2=weight.sum(),(weight*t).sum(),(weight*t*t).sum()
-        coverage=np.sum(.01*7/np.pi/.4**2*u**4*(1+4*np.sqrt(q2)))+sc.analyticWallMass*values[i,12]
+        coverage=np.sum(.01*7/np.pi/.4**2*u**4*(1+4*np.sqrt(q2)))+sc.analyticWallMass*occupancy[i]
         blend=np.clip((coverage-.92)/.05,0,1);blends.append(blend)
         if S0-S1/d<=0 or -S2+d*S1<=0:blend=0
-        m0,mx,my,mxx,mxy,myy=values[i,6:12];nx,ny=normal[i]
+        m0,mx,my,mxx,mxy,myy=moments[i];nx,ny=normal[i]
         m1=nx*mx+ny*my;m2=nx*nx*mxx+2*nx*ny*mxy+ny*ny*myy
         T0=-blend*S0+(1-blend)*sc.analyticWallMass*m0
         T1=-blend*S1+(1-blend)*sc.analyticWallMass*(d*m0+m1)
@@ -89,7 +90,7 @@ def test_morris_complement_layout_and_resident(device):
     spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
     _,resident=spatialResidual(st,cfg,sc,adj,k1,k2,D,zero,nu)
     torch.testing.assert_close(resident,actual,atol=budget,rtol=budget)
-    assert wall.batch.values.shape==(N,13) and wall.ac_coverage_offset==12
+    assert wall.evaluator.values.shape==(N,13) and wall.evaluator.terms[-1]=='occupancy'
     print(dict(device=device,precision=selected(),law='morris',closure='complement',max_scaled_error=error))
 
 
@@ -130,12 +131,14 @@ def test_viscosity_models_complete_pseudo_time_steps(device,law,closure,bc,compl
     print(dict(device=device,precision=selected(),law=law,closure=closure,bc=bc,complement=complement,solves=solves))
 
 
-def test_changed_viscosity_controls_rebuild_and_reject_tensor_host_coercion():
+def test_viscosity_controls_are_bound_at_setup_and_reject_tensor_host_coercion():
     st,cfg,sc,*_=setup('cpu','alpha','alphaMirror')
     first=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
     sc.viscousTerm=ViscosityTerm.morris1997
-    second=resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
-    assert second is not first and second.batch.values.shape[1]==7
+    with pytest.raises(ValueError,match='fixed at setup'):
+        resolveFluxBridgeWall(st,cfg,sc,acsph_momentum=True)
+    assert sc._fluxbridgeWall is first
+    st,cfg,sc,*_=setup('cpu','morris','alphaMirror')
     for name,value in (('morrisCalibration',torch.tensor(1.)),('morrisCalibration',float('nan')),('complementMoments',torch.tensor(True)),('viscousTerm',torch.tensor(1)),('wallViscosityClosure',torch.tensor(1))):
         previous=getattr(sc,name,None);setattr(sc,name,value)
         with pytest.raises(ValueError,match='fixed scalar|fixed bool|fixed ViscosityTerm|fixed strings'):
@@ -145,6 +148,6 @@ def test_changed_viscosity_controls_rebuild_and_reject_tensor_host_coercion():
 
 def test_morris_selection_never_silently_uses_sampled_mg_path():
     st,cfg,sc,k1,k2,D,nu=setup('cpu','morris','alphaMirror')
-    del sc.fluxbridgeDomain
+    del sc.fluxbridgeBodies
     with pytest.raises(NotImplementedError,match='Morris viscosity requires the canonical FluxBridge'):
         spatialResidual(st,cfg,sc,None,k1,k2,D,torch.zeros_like(st.velocities),nu)

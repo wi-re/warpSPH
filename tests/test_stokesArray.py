@@ -34,27 +34,25 @@ def test_periodic_body_and_drag_use_the_registered_wall(device, shape, law):
     state = r.state.state
     cfg = r.ctx.schemeConfig
     wall = cfg._fluxbridgeWall
-    wall.batch.check()
-    assert int(wall._rigid_contact_status.numpy()[0]) == 0
+    wall.check()
     assert cfg.boundaryProvider is None
-    assert wall.periodic_wall and wall._compact_periodic
-    assert wall.search.periodic_images
+    assert wall.periodic_wall and all(wall.bodies.periodic)
+    assert wall.bodies.bodies[0].geometry.periodic_seams is None
     assert wall.morris == (law == 'morris')
     assert bool((state.kinds == 0).all())
 
     local = state.positions - .5
     if shape == 'disk':
-        assert wall.geometry.is_discs
+        assert wall.bodies.bodies[0].kind == 'discs'
         radius, cut = .2, 0.
         assert wall.n == pytest.approx(32 * 32 * (1. - np.pi * (radius + cut) ** 2), rel=.02)
         distance = local.norm(dim=1) - radius
         assert float(distance.min()) > cut
     else:
-        assert wall.geometry.boundary_edges and wall.geometry.element_count == 4
+        assert wall.bodies.bodies[0].kind == 'edges' and wall.bodies.bodies[0].geometry.element_count == 4
         displacement = local.abs() - 1. / 6.
         distance = displacement.clamp_min(0.).norm(dim=1) + displacement.max(dim=1).values.clamp_max(0.)
         assert float(distance.min()) > 0.
-    assert wall.batch.work.capacity == wall.batch.pairs.capacity == 0
     assert cfg._fluxbridgeObstacleLoad.partials.size <= 128
     assert cfg._fluxbridgeObstacleLoad.output.size == 6
 
@@ -81,14 +79,13 @@ def test_periodic_body_and_drag_use_the_registered_wall(device, shape, law):
               if state.positions.is_cuda else nullcontext())
     with stream:
         wall.update(state)
-        first = wall.batch.values.numpy().copy()
+        first = wall.evaluator.values.numpy().copy()
         np.testing.assert_allclose(wall.distance.numpy(), distance.detach().cpu().numpy(), rtol=budget, atol=budget)
         state.positions = state.positions + state.positions.new_tensor([1., -1.])
         wall.update(state)
-        wall.batch.check()
-        assert int(wall._rigid_contact_status.numpy()[0]) == 0
+        wall.check()
         np.testing.assert_allclose(wall.distance.numpy(), distance.detach().cpu().numpy(), rtol=budget, atol=budget)
-        np.testing.assert_allclose(wall.batch.values.numpy() * .125 ** 2, first * .125 ** 2,
+        np.testing.assert_allclose(wall.evaluator.values.numpy() * .125 ** 2, first * .125 ** 2,
                                    rtol=budget, atol=4 * budget)
 
 
@@ -119,8 +116,9 @@ def test_michel_support_can_reach_two_images():
     result = run(stokesArrayCase, spec(R=.4, shiftScheme='michel2022', nSteps=4))
     assert result.nSteps == 4 and not result.diverged
     wall = result.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
-    assert int((wp.to_torch(wall.batch.offsets)[1:]-wp.to_torch(wall.batch.offsets)[:-1]).max()) > 1
+    wall.check()
+    offsets = wp.to_torch(wall.evaluator.groups[0].batch.offsets)
+    assert int((offsets[1:]-offsets[:-1]).max()) > 1
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda:0'])

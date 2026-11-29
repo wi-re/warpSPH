@@ -49,6 +49,8 @@ def kickProjectedBodies(state, dt, scheme, load, *, gravity=False):
     if load is not None:
         from ...rigidBody.stages import coupledBodyAcceleration
         state.rigidVelocity = state.rigidVelocity + dt*coupledBodyAcceleration(scheme, load, gravity=gravity)
+        # The kicked body velocity enters the following wall laws: update explicitly.
+        scheme._fluxbridgeWall.update_body_velocities(state)
 
 
 def finishProjectedBodies(update, state, dt, viscosity, divergence, density=None):

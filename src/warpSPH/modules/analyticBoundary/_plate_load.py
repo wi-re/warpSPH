@@ -100,6 +100,7 @@ class PlateLoad:
             primary, secondary, density, wall_gradient, self.source.k.real(rest_density),
         ], block_dim=self.block_dim, device=self.device)
         wp.launch(self.finish, self.dimensions, [self.partials, self.output], device=self.device)
+        self.source.evaluator.check_output_device(self.output)
 
 
 def bookProjectedPlateLoad(state, scheme, pressure, secondary=None):

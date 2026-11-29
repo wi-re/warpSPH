@@ -62,6 +62,8 @@ production use standalone** (`PressureSmoothingScheme.biharmonic`); use
 the standalone risk. See `ACSPH_PLAN.md` Part 8 step 8.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from typing import Any, Optional, Union
 
 import torch
@@ -94,7 +96,7 @@ def computePressureSmoothing(
     """
     scheme = schemeConfig.acParams.pressureSmoothing
     p = currentState.pressures if pressures is None else pressures
-    if hasattr(schemeConfig,'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         if scheme is not PressureSmoothingScheme.renormalizedBiLaplacian:
             raise NotImplementedError('Canonical ACSPH currently requires AC-2L pressure smoothing')
         from .wp_fluxbridgeSmoothing import compute

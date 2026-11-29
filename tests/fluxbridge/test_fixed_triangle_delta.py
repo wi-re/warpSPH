@@ -9,6 +9,7 @@ import warp as wp
 from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+from warpSPHBoundaries import Body
 from warpSPHBoundaries.fluxbridge import Geometry
 from warpSPHCore import KernelFunctions
 
@@ -47,30 +48,30 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
     config = SimpleNamespace(dx=.0625, kernel=kernel, domain=SimpleNamespace(
         min=data([-1., -1.]), max=data([1., 1.]),
         periodic=torch.zeros(2, dtype=torch.bool, device=device)))
-    scheme = SimpleNamespace(fluxbridgeDomain=polygon, fluxbridgePairCapacity=20, fluxbridgeCellCapacity=512,
+    scheme = SimpleNamespace(fluxbridgeBodies=(Body(polygon),),
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.), wallViscosityClosure="mirror", fluxbridgeWallBC=wall_bc,
         gravityConfig=SimpleNamespace(active=False, type=GravityType.Directional, direction=[0., -1.], magnitude=0.),
         diffusionParams=SimpleNamespace(inviscid=False, inviscidAlpha=.17, viscidNu=.017),
         surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3))
     if morris:
         scheme.diffusionParams.viscousTerm = ViscosityTerm.morris1997
-    baseline = resolveFluxBridgeWall(state, config, scheme)
-    scheme.fluxbridgeDomain = triangles
+    baseline = resolveFluxBridgeWall(state, config, SimpleNamespace(**vars(scheme)))
+    scheme.fluxbridgeBodies = (Body(triangles),)
     wall = resolveFluxBridgeWall(state, config, scheme)
-    assert wall.geometry is triangles and baseline.geometry is polygon
-    assert wall.evaluator.requests == baseline.evaluator.requests
-    assert len(wall.evaluator.requests) == (15 if morris else 14)
-    assert wall.batch.pairs.capacity == 0
+    assert wall.bodies.bodies[0].geometry is triangles and baseline.bodies.bodies[0].geometry is polygon
+    assert wall.evaluator.terms == baseline.evaluator.terms
+    assert wall.evaluator.terms == ('occupancy', 'gradient', 'first_moment_gradient', 'cone_gradient', 'hessian',
+                                    'support', 'power5_gradient') + (('morris',) if morris else ())
     axes = data([[1., 0., 0.], [0., -1., 0.], [-1., -1., 0.], [0., 1., 0.], [-1., 0., 0.]])
     pressures = data([.3, -.04, .13, .08, .2])
     pressure_switch = data([1., -1., 1., 1., 1.])
     for selected in (baseline, wall):
         selected.axes.assign(wp.from_torch(axes, dtype=selected.k.vec))
-        selected.batch.sector_area_device(selected.axes, selected.halves, selected.area)
+        selected.evaluator.sector_area_device(selected.axes, selected.halves, selected.area)
         selected.pressure(pressures, pressure_switch, state.densities)
         selected.viscosity(state, True)
         selected.impulse(state, config.dx)
-        selected.batch.check()
+        selected.check()
 
     expected_distance = data([.0625, .0625, math.hypot(.0625, .03125), -.03125, .375])
     torch.testing.assert_close(array_view(wall.distance), expected_distance, atol=budget, rtol=0)
@@ -84,24 +85,24 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
     assert float(array_view(wall.area)[-1]) == 0.
 
     scales = data([.1875**(-request.scale) for request in wall.evaluator.requests])
-    torch.testing.assert_close(array_view(wall.batch.values)*scales,
-                               array_view(baseline.batch.values)*scales, atol=budget, rtol=budget)
+    torch.testing.assert_close(array_view(wall.evaluator.values)*scales,
+                               array_view(baseline.evaluator.values)*scales, atol=budget, rtol=budget)
     for action in ("pressure", "viscosity", "impulse"):
         torch.testing.assert_close(wall.output_views[action], baseline.output_views[action], atol=budget, rtol=budget)
         assert torch.linalg.vector_norm(wall.output_views[action]).item() > 0.
         torch.testing.assert_close(wall.output_views[action][-1], data([0., 0.]), atol=budget, rtol=0)
 
-    expected_raw = array_view(baseline.batch.values).double()
     normals = array_view(baseline.normal)[:, :2].double()
     velocity = state.velocities.double()
     vn = (velocity*normals).sum(dim=1)
     coefficient = .017
     if morris:
         relative = vn[:, None]*normals if wall_bc == "freeSlip" else velocity
-        expected = (4*coefficient*expected_raw[:, 14])[:, None]*relative
+        expected = (4*coefficient*array_view(baseline.evaluator['morris']).double())[:, None]*relative
     else:
         relative = vn.clamp_max(0)[:, None]*normals if wall_bc == "freeSlip" else velocity
-        expected = (-2*coefficient*(expected_raw[:,9]+expected_raw[:,10])
+        hessian = array_view(baseline.evaluator['hessian']).double()
+        expected = (-2*coefficient*(hessian[:,0]+hessian[:,2])
                     /state.densities.double())[:,None]*relative
     torch.testing.assert_close(wall.output_views['viscosity'].double(), expected, atol=budget, rtol=budget)
     assert float((wall.output_views['viscosity'][0]*state.velocities[0]).sum()) < 0.
@@ -116,16 +117,17 @@ def test_fixed_typed_triangle_mirror_matches_polygon(device, precision, budget, 
         speed = data([.02]*len(axes))
         selected.update(state)
         selected.axes.assign(wp.from_torch(axes, dtype=selected.k.vec))
-        selected.batch.merge_directional_speed_device(selected.axes, wp.from_torch(speed), distance=selected.distance)
+        selected.evaluator.directional_speed_device(selected.axes, wp.from_torch(speed))
         torch.testing.assert_close(speed[-1], data(1.), atol=budget, rtol=budget)
         speeds.append(speed)
     torch.testing.assert_close(*speeds, atol=budget, rtol=budget)
 
-    scheme.fluxbridgeDomain = Geometry(wp.from_torch(vertices), 2)
-    with pytest.raises(NotImplementedError, match="authored exterior sides"):
+    scheme = SimpleNamespace(**{k:v for k,v in vars(scheme).items() if k != "_fluxbridgeWall"})
+    scheme.fluxbridgeBodies = (Body(Geometry(wp.from_torch(vertices), 2)),)
+    with pytest.raises(NotImplementedError, match="authored exterior boundary_sides"):
         resolveFluxBridgeWall(state, config, scheme)
     seams = wp.array([[3, 1]], dtype=wp.int32, device=device)
-    scheme.fluxbridgeDomain = Geometry(wp.from_torch(vertices), 2, boundary_sides=sides,
-                                       periodic_seams=seams)
-    with pytest.raises(NotImplementedError, match="nonperiodic"):
+    scheme.fluxbridgeBodies = (Body(Geometry(wp.from_torch(vertices), 2, boundary_sides=sides,
+                                            periodic_seams=seams)),)
+    with pytest.raises(NotImplementedError, match="require a periodic search"):
         resolveFluxBridgeWall(state, config, scheme)

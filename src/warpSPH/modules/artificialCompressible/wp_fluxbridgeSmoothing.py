@@ -17,6 +17,8 @@ def kernels(precision):
     real=getattr(wp,precision)
     vec=wp.vec3 if precision=='float32' else wp.vec3d
     mat=wp.mat22 if precision=='float32' else wp.mat22d
+    from ..analyticBoundary.fluxbridgeDevice import terms_struct
+    Terms=terms_struct(precision)
 
     @wp.func
     def fixed_properties(properties:kernelState):
@@ -51,7 +53,7 @@ def kernels(precision):
     @wp.kernel(enable_backward=False)
     def gradient(query:Any,reference:Any,domain:domainData,useAdjacency:bool,
                  adjacency:adjacencyData,grid:gridData,correction:Any,properties:kernelState,
-                 pressure:wp.array(dtype=real),values:wp.array2d(dtype=real),
+                 pressure:wp.array(dtype=real),values:Terms,
                  mu:real,rho0:real,direction:vec,magnitude:real,out:wp.array2d(dtype=real)):
         i=wp.tid()
         xi,hi,mi,rhoi,ki=getParticle(query,i)
@@ -74,12 +76,13 @@ def kernels(precision):
             fy+=volume*dp*grad[1]
         gx=rho0*direction[0]*magnitude
         gy=rho0*direction[1]*magnitude
-        C[0,0]+=mu*values[i,2]
-        C[0,1]+=mu*values[i,3]
-        C[1,0]+=mu*values[i,4]
-        C[1,1]+=mu*values[i,5]
-        fx+=mu*(values[i,2]*gx+values[i,4]*gy)
-        fy+=mu*(values[i,3]*gx+values[i,5]*gy)
+        F=values.first_moment_gradient
+        C[0,0]+=mu*F[i,0]
+        C[0,1]+=mu*F[i,1]
+        C[1,0]+=mu*F[i,2]
+        C[1,1]+=mu*F[i,3]
+        fx+=mu*(F[i,0]*gx+F[i,2]*gy)
+        fy+=mu*(F[i,1]*gx+F[i,3]*gy)
         L,lam=inverse(C[0,0],real(.5)*(C[0,1]+C[1,0]),C[1,1])
         out[i,0]=L[0,0]*fx+L[0,1]*fy
         out[i,1]=L[1,0]*fx+L[1,1]*fy
@@ -87,7 +90,7 @@ def kernels(precision):
     @wp.kernel(enable_backward=False)
     def diffusion(query:Any,reference:Any,domain:domainData,useAdjacency:bool,
                   adjacency:adjacencyData,grid:gridData,correction:Any,properties:kernelState,
-                  pressure:wp.array(dtype=real),g:wp.array2d(dtype=real),values:wp.array2d(dtype=real),
+                  pressure:wp.array(dtype=real),g:wp.array2d(dtype=real),values:Terms,
                   mu:real,rho0:real,direction:vec,magnitude:real,out:wp.array(dtype=real)):
         i=wp.tid()
         xi,hi,mi,rhoi,ki=getParticle(query,i)
@@ -107,7 +110,7 @@ def kernels(precision):
         gx=rho0*direction[0]*magnitude
         gy=rho0*direction[1]*magnitude
         # Analytic contraction of -(g_i+a)+2(a.y)y/r^2 against radial gradW.
-        total+=mu*((gx-g[i,0])*values[i,0]+(gy-g[i,1])*values[i,1])
+        total+=mu*((gx-g[i,0])*values.gradient[i,0]+(gy-g[i,1])*values.gradient[i,1])
         out[i]=total
     return gradient,diffusion,inverse,fixed_properties
 
@@ -125,9 +128,11 @@ def compute(state,config,scheme,adjacency,pressure):
     # normalization remains governed by the Core and existing wall settings.
     if getattr(scheme,'fluxbridgeLatticeNormalization',False):
         raise NotImplementedError('AC-2L wall smoothing currently uses uncalibrated physical volumes')
-    inputs=[wp.from_torch(pressure),wall.batch.values,wall.k.real(wall.wm),wall.k.real(scheme.fluid.restDensity),
+    inputs=[wp.from_torch(pressure),wall.terms,wall.k.real(wall.wm),wall.k.real(scheme.fluid.restDensity),
             wall.k.vec(g.direction[0],g.direction[1],0.),wall.k.real(g.magnitude if g.active else 0.)]
     with _stream(state):
         wp.launch(gradient,wall.n,args+inputs+[wall.outputs['ac_momentum']],device=wall.device)
+        wall.evaluator.check_output_device(wall.outputs['ac_momentum'])
         wp.launch(diffusion,wall.n,args+[wp.from_torch(pressure),wall.outputs['ac_momentum']]+inputs[1:]+[wall.outputs['pressure_smoothing']],device=wall.device)
+        wall.evaluator.check_output_device(wall.outputs['pressure_smoothing'])
     return wall.output_views['pressure_smoothing']

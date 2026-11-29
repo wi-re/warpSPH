@@ -21,6 +21,8 @@ form (`warpSPHIntegrators.getButcherTableau`; ACSPH_PLAN.md Sec. 5.2), `k2 D^p` 
 (Eq. 26 / Sec. 1.6).
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from dataclasses import dataclass, replace
 from typing import Any, Optional, Tuple
 
@@ -86,10 +88,10 @@ def makeDualTimeProblem(state, config, schemeConfig, adjacency, *, dtau, k1, k2,
                         positionLow=None, previousPositionStep=None) -> DualTimeProblem:
     fluid = state.kinds == 0
     fluidIndex = (torch.arange(state.positions.shape[0],device=state.positions.device)
-                  if hasattr(schemeConfig,'fluxbridgeDomain') else fluid.nonzero().squeeze(1))
+                  if hasFluxBridgeWall(schemeConfig) else fluid.nonzero().squeeze(1))
     # The topology is frozen for this real-step solve. Hoist the shared
     # viscosity helper's first two guards before CUDA graph capture.
-    sampled = not hasattr(schemeConfig,'fluxbridgeDomain') and getattr(schemeConfig,'boundaryProvider',None) is None
+    sampled = not hasFluxBridgeWall(schemeConfig) and getattr(schemeConfig,'boundaryProvider',None) is None
     prepared = sampled and (not bool((state.kinds==1).any()) or bool((state.kinds==2).any()))
     return DualTimeProblem(
         state, config, schemeConfig, adjacency, dtau, k1, k2, nu, tuple(bdf), tuple(history),
@@ -122,7 +124,7 @@ def surfaceAt(problem: DualTimeProblem, stage) -> SurfaceFlags:
 def closedWallPressure(problem: DualTimeProblem, view, flags: SurfaceFlags):
     """Eq. (61) wall pressure of `view`, then the contact projection."""
     acParams = problem.schemeConfig.acParams
-    if hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+    if hasattr(problem.schemeConfig,'fluxbridgeBodies'):
         return projectPressure(problem.contact,view.pressures)
     p = wallPressures(view, problem.config, problem.adjacency, problem.wallBodyForce,
                       edgeRelax=acParams.wallPressureEdgeRelax,
@@ -185,17 +187,19 @@ def stageSlopes(problem: DualTimeProblem, stageIndex, stage0, slopes, diffusion,
     vsBounced = bounceVelocities(problem.bounce, coordinates, vs)
     vsResidual = vs if acParams.wallBounceTarget == 'position' else vsBounced
     view = workingState(problem.state, coordinates, vsResidual, ps)
-    if hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+    if hasattr(problem.schemeConfig,'fluxbridgeBodies'):
+        from ..analyticBoundary.wallTerms import updateWall
+        updateWall(view, problem.config, problem.schemeConfig, acsph_momentum=True)
         view.surfaceIndicators=flags.dilated
         view.acWallRawEdge=flags.rawEdge
         view.acWallLambdas=flags.lambdas
     view.pressures = closedWallPressure(problem, view, flags)
     # the wall velocity is a closure of the *current* fluid velocity, re-applied per stage
-    if not hasattr(problem.schemeConfig,'fluxbridgeDomain'):
+    if not hasattr(problem.schemeConfig,'fluxbridgeBodies'):
         view.velocities = computeBoundaryVelocities(view, problem.config, problem.schemeConfig, problem.adjacency)
     alphaPI = pointImplicit(problem, stageIndex)
     pressureStep=0.0
-    if (hasattr(problem.schemeConfig,'fluxbridgeDomain') and acParams.cavitationProjection=='wall'
+    if (hasattr(problem.schemeConfig,'fluxbridgeBodies') and acParams.cavitationProjection=='wall'
             and acParams.wallPressureImplicit):
         nextStage=stageIndex+1
         fraction=1.0 if nextStage>=acParams.rkStages else float(tableau.c[nextStage])
@@ -219,6 +223,9 @@ def iterate(problem: DualTimeProblem, x, v, p):
         # the BDF source is evaluated at the FROZEN stage-0 value (Eq. 41's `u^{n+1,m+1,0}`)
         bdfRates = bdfSource(problem, x, v)
         stage0 = workingState(problem.state, positionCoordinates(problem, x), v, p)
+        if hasattr(problem.schemeConfig,'fluxbridgeBodies'):
+            from ..analyticBoundary.wallTerms import updateWall
+            updateWall(stage0, problem.config, problem.schemeConfig, acsph_momentum=True)
         flags = surfaceAt(problem, stage0)
         stage0.pressures = closedWallPressure(problem, stage0, flags)
         diffusion = computePressureSmoothing(stage0, problem.config, problem.schemeConfig, problem.adjacency,
@@ -260,6 +267,10 @@ def graphedIteration(problem: DualTimeProblem):
     if not (getattr(schemeConfig, 'cudaGraph', False) and problem.state.positions.is_cuda
             and getattr(schemeConfig, '_acsphGraphDisabled', None) is None):
         return None
+    # Each stage updates the analytic wall explicitly; its search is sized from
+    # scanned counts (one host read), so the iteration is not captured.
+    if hasFluxBridgeWall(schemeConfig):
+        return None
     from ...utils.cudaGraph import GraphedTensorFunction
     return GraphedTensorFunction(
         lambda x, v, p: iterate(problem, x, v, p), 'ACSPH dual-time pseudo-iteration',
@@ -285,7 +296,7 @@ def solveDualTime(problem: DualTimeProblem, x0, v0, p0, verbose=False) -> DualTi
         # Eq. (42), using alpha+beta+gamma=0: Dx/Dt =
         # alpha*(x^{n+1}-x^n) - gamma*(x^n-x^{n-1}). Keep both
         # displacements independently of rounded absolute coordinates.
-        canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+        canonical=hasFluxBridgeWall(schemeConfig)
         low = None if canonical else (torch.zeros_like(x0) if problem.positionLow is None else problem.positionLow)
         previous = problem.previousPositionStep
         if previous is None:
@@ -321,7 +332,7 @@ def solveDualTime(problem: DualTimeProblem, x0, v0, p0, verbose=False) -> DualTi
     schedule.record([e < acParams.epsilonV for e in epsHost])
     if problem.positionOrigin is not None:
         coordinates = positionCoordinates(problem, x)
-        low = None if hasattr(schemeConfig,'fluxbridgeDomain') else (problem.positionOrigin - coordinates) + (problem.positionLow + x)
+        low = None if hasFluxBridgeWall(schemeConfig) else (problem.positionOrigin - coordinates) + (problem.positionLow + x)
         return DualTimeResult(coordinates, v, p, iterations, epsHost[-1], x, low)
     return DualTimeResult(x, v, p, iterations, epsHost[-1])
 

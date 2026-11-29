@@ -396,13 +396,9 @@ def buildSystem(ctx: RunContext):
         if unsupported: raise NotImplementedError('First FluxBridge dam break does not support: '+', '.join(unsupported))
         ctx.schemeConfig.fluxbridgeWallBC = ctx.param('wallBC')
         ctx.schemeConfig.fluxbridgeProjection = isIncompressibleScheme(ctx.scheme)
-        ctx.schemeConfig.fluxbridgeDomain = (ctx.scratch['interiorDomain'].min, ctx.scratch['interiorDomain'].max)
-        # Four axis-aligned edges, at most five transverse cells per support
-        # tube. Bound longitudinal cells by the nominal sampling intervals;
-        # n_h=4 makes this conservative without reading device grid counts.
-        import math
-        intervals = math.ceil(max(simSetup.W, simSetup.L)/dx)+2*simSetup.band
-        ctx.schemeConfig.fluxbridgeCellCapacity = max(512,20*(intervals+4))
+        from ...caseUtils.fluxbridgeBodies import rectangleContainer
+        interior = ctx.scratch['interiorDomain']
+        ctx.schemeConfig.fluxbridgeBodies = (rectangleContainer(interior.min, interior.max),)
         # The layout is known from the case contract; avoid a device kind readback.
         ctx.config._hasBoundaryParticles = False
         ctx.schemeConfig.cudaGraph = False  # first trajectory qualification is eager
@@ -463,7 +459,8 @@ def initialConditions(ctx: RunContext, system) -> None:
     if isIncompressibleScheme(ctx.scheme):
         if ctx.param('wallRepresentation') == 'fluxbridge':
             from ...caseUtils.projectionWall import calibrateProjectionWall
-            calibrateProjectionWall(ctx, system.state, *ctx.schemeConfig.fluxbridgeDomain)
+            interior = ctx.scratch['interiorDomain']
+            calibrateProjectionWall(ctx, system.state, interior.min, interior.max, ctx.schemeConfig.fluxbridgeBodies[0])
         # Projection has no acoustic CFL. Respect the requested startup step;
         # the projection timestep hook enforces advection/viscosity limits.
         ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 1e-3

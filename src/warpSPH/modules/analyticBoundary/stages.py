@@ -31,4 +31,5 @@ def bookWallLoads(wall, currentState, schemeConfig, wallViscosityParts):
         if load is None or load.source is not wall:
             load = PlateLoad(wall, dimensions=2 if obstacle else 1)
             setattr(schemeConfig, result, load)
-        load.update(currentState, wall.outputs['pressure'], wp.from_torch(wallViscosityParts[0], requires_grad=False))
+        viscosity = wallViscosityParts[0] if len(wallViscosityParts) == 1 else wallViscosityParts.sum(dim=0)
+        load.update(currentState, wall.outputs['pressure'], wp.from_torch(viscosity, requires_grad=False))

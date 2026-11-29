@@ -72,11 +72,8 @@ def rotating_square_case(aligned=False, *, layout='single', fully_periodic=False
                     second_sides = torch.tensor([0,3,6,9],dtype=torch.int32,device=ctx.device)
                     geometry = Geometry(wp.from_torch(vertices[fans].contiguous()),2,boundary_sides=wp.from_torch(second_sides))
                 geometries.append(geometry)
-            scheme.fluxbridgeDomain = geometries[0]
+            # Rigid bodies supply their own geometry; there are no fixed walls.
             ctx.scratch['bodyGeometry'] = geometries
-        elements_per_scene = 6 if len(centers) > 1 else 2
-        scheme.fluxbridgePairCapacity = elements_per_scene * ctx.spec.nx**2
-        scheme.fluxbridgeCellCapacity = 64 * elements_per_scene
 
     def build(ctx):
         outer = shapeSdf('box', args=[[1. if layout != 'single' else .75, 1. if fully_periodic else .75]])
@@ -169,8 +166,7 @@ def test_rotating_triangle_applies_morris_and_pressure_to_fluid_and_body(device,
         body = scheme.rigidBodies[0]
         stage_load = wall.rigid_loads[:, 0]
         assert state.positions.dtype == body.centerOfMass.dtype == dtype
-        status = int(wp.to_torch(wall._rigid_status)[0])
-        assert status == 0
+        assert int(wall.status.numpy()[0]) == 0
         force = state.masses[:, None] * torch.stack((wall.output_views['pressure'], wall.output_views['viscosity']))
         lever = state.positions - body.centerOfMass
         expected = torch.cat((-force.sum(1), -(lever[:, 0] * force[..., 1] - lever[:, 1] * force[..., 0]).sum(1)[:, None]), dim=1)
@@ -223,9 +219,7 @@ def test_rotating_triangle_applies_morris_and_pressure_to_fluid_and_body(device,
     completed = run(case, spec)
     assert not completed.diverged and completed.nSteps == 8 and len(observed) == 8
     wall = completed.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
-    assert int(wp.to_torch(wall._rigid_status)[0]) == 0
-    assert wall.batch.retained_pair_value_bytes == 0
+    wall.check()
     body = completed.ctx.schemeConfig.rigidBodies[0]
     assert 0. < float(body.angularVelocity) < .7
     assert all(row['viscous_power'] < 0. for row in observed)
@@ -243,10 +237,10 @@ def test_rotating_triangle_applies_morris_and_pressure_to_fluid_and_body(device,
         continuity = wall.output_views['continuity'].clone()
         def unexpected_rebuild(*args,**kwargs):
             pytest.fail('single-body velocity-only update launched a new geometry snapshot')
-        monkeypatch.setattr(type(wall.batch),'launch',unexpected_rebuild)
+        monkeypatch.setattr(type(wall.evaluator),'launch',unexpected_rebuild)
         state.rigidVelocity = state.rigidVelocity.clone()
         state.rigidVelocity[0, 0] += .125
-        wall.update(state)
+        wall.update_body_velocities(state)
         wall.prepare_rigid_rhs(state)
         assert float((wall.output_views['continuity']-continuity).abs().max()) > budget
         torch.testing.assert_close(body.load, accepted_load, rtol=0., atol=0.)
@@ -351,7 +345,7 @@ def _check_body_loads(device,layout,integrator,monkeypatch,shapes):
             else:
                 local = torch.stack((c*x+s*y,-s*x+c*y),1).abs()-.25
                 distances.append(local.clamp_min(0).norm(dim=1) + local.amax(1).clamp_max(0))
-        assert int(wp.to_torch(wall._rigid_status)[0]) == 0
+        assert int(wall.status.numpy()[0]) == 0
         distance = torch.stack(distances)
         pressure_loads = wall.rigid_loads[0]
         pressure_reference, continuity_reference = _boundary_reference(levers,state,shapes)
@@ -412,8 +406,7 @@ def _check_body_loads(device,layout,integrator,monkeypatch,shapes):
     result = run(case, spec)
     assert result.nSteps == 8 and not result.diverged
     wall = result.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
-    assert wall.batch.retained_pair_value_bytes == 0
+    wall.check()
     if len(result.ctx.schemeConfig.rigidBodies)>1 and layout!='moving-pair':
         assert any(row[1] for row in records)
     if 'multiple' in layout:
@@ -445,17 +438,13 @@ def test_penetration_correction_uses_contact_owner_and_image(device):
         distance = view([0.]*3)
         normals = view([[1.,0.,0.]]*3,k.vec)
         owners = wp.from_torch(torch.tensor([0,1,0],dtype=torch.int32,device=device))
-        points = view([[-.9,.25,0.],[.25,.25,0.],[-.9,-.25,0.]],k.vec)
-        # Image shift on the y axis affects the rotational x velocity.
-        images = view([[0.,2.,0.],[0.,0.,0.],[0.,0.,0.]],k.vec)
-        center = view([[-.9,-1.75],[.25,0.]])
-        linear = view([[.5,0.],[1.,0.]])
-        spin = view([1.,-1.])
+        wall_velocity = view([[.5,0.,0.],[1.25,0.,0.],[-1.,0.,0.]],k.vec)
         velocity = view([[0.,0.],[.5,0.],[0.,0.]])
         output = wp.empty((3,2),dtype=k.real,device=device)
-        status = wp.zeros(1,dtype=wp.int32,device=device)
-        wp.launch(k.impulse,3,[velocity,distance,normals,owners,view([[1.]]*3),k.real(1.),k.real(.1),
-                               points,owners,images,center,linear,spin,status,output],device=device)
+        terms = k.Terms()
+        terms.occupancy = view([1.]*3)
+        wp.launch(k.impulse,3,[velocity,distance,normals,owners,terms,k.real(1.),k.real(.1),
+                               wall_velocity,output],device=device)
         torch.testing.assert_close(wp.to_torch(output),tensor([[.5,0.],[.75,0.],[0.,0.]]))
 
 
@@ -471,7 +460,7 @@ def test_projected_bodies_exchange_pressure_and_viscous_impulse(device,mode,layo
     from dataclasses import replace
     from warpSPH.caseUtils.incompressible import relaxLattice
     from warpSPH.caseUtils.projection import initializeProjectionDensity
-    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import updateFluxBridgeWall
     from warpSPH.modules.incompressible.stages import projectionBodies
 
     if device.startswith('cuda') and not torch.cuda.is_available():
@@ -536,7 +525,7 @@ def test_projected_bodies_exchange_pressure_and_viscous_impulse(device,mode,layo
             return
         # Closed-form boundary traces check both actions on the same
         # initial poses, including for particles within reach of two bodies.
-        wall = resolveFluxBridgeWall(state, ctx.config, ctx.schemeConfig)
+        wall = updateFluxBridgeWall(state, ctx.config, ctx.schemeConfig)
         ratio = state.densities/ctx.schemeConfig.fluid.restDensity
         coupling = projectionBodies(wall, state, ratio)
         pressure = .7 + .15 * state.positions[:, 0]
@@ -599,4 +588,4 @@ def test_projected_bodies_exchange_pressure_and_viscous_impulse(device,mode,layo
     assert all(termination == 'converged' for termination, _ in physical_solves), physical_solves
     if layout.startswith('periodic'):
         assert float(result.ctx.schemeConfig.rigidBodies[0].centerOfMass[0]) > 1.
-    result.ctx.schemeConfig._fluxbridgeWall.batch.check()
+    result.ctx.schemeConfig._fluxbridgeWall.check()

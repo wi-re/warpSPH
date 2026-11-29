@@ -11,6 +11,8 @@ geometry here is 2D (SDFs take `[..., 2]` points).
 
 from __future__ import annotations
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import copy
 from dataclasses import dataclass
 from typing import Any
@@ -849,7 +851,7 @@ def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, o
     selected = getattr(args, 'wallRepresentation', 'particles')
     if selected not in ('particles', 'fluxbridge'):
         raise ValueError(f'Unknown wall representation: {selected!r}')
-    if selected == 'fluxbridge' and not hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if selected == 'fluxbridge' and not hasFluxBridgeWall(schemeConfig):
         raise NotImplementedError('This case has no canonical FluxBridge wall contract; unsupported requests cannot omit or replace walls')
     if selected == 'fluxbridge' and any(getattr(args, name, False) for name in ('obstacleActive', 'semiPeriodic', 'fullyPeriodic', 'wallPeriodic')):
         raise NotImplementedError('This FluxBridge consumer does not support obstacles, moving bodies or periodic walls')

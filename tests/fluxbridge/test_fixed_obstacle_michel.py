@@ -11,6 +11,7 @@ import warp as wp
 from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+from warpSPHBoundaries import Body
 from warpSPHBoundaries.fluxbridge import Geometry
 from warpSPHCore import KernelFunctions
 
@@ -102,8 +103,7 @@ def test_live_obstacle_characteristic(device, precision, budget, shape, radius, 
     n=len(local)
     state = SimpleNamespace(positions=pos, velocities=vel, supports=data([h]*n),
                             densities=data([1.]*n), masses=data([.046875**2]*n))
-    scheme = SimpleNamespace(fluxbridgeDomain=geom, fluxbridgePeriodicOrigin=origin,
-        fluxbridgePairCapacity=4*n, fluxbridgeCellCapacity=512,
+    scheme = SimpleNamespace(fluxbridgeBodies=(Body(geom, centre=tuple(origin.tolist())),),
         fluxbridgeWallBC='freeSlip' if free else 'noSlip', wallViscosityClosure='mirror',
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.),
         gravityConfig=SimpleNamespace(active=False,type=GravityType.Directional,direction=(0.,-1.),magnitude=0.),
@@ -119,9 +119,10 @@ def test_live_obstacle_characteristic(device, precision, budget, shape, radius, 
         if scale<0:
             state.positions[1,0]+=.03125
             local[1][0]+=.03125
+            wall.update(state)
         result.copy_(base)
         assert wall.characteristic(state,fluid=result) is result
-        wall.batch.check()
+        wall.check()
         values=state.velocities.cpu().double().tolist()
         ref=[reference(shape,np.array(p),h,np.array(v),radius,free) for p,v in zip(local,values)]
         expected=torch.maximum(base,data(ref))

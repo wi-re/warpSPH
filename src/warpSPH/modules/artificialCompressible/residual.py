@@ -1,5 +1,7 @@
 """The ACSPH spatial residual: the right-hand sides of Eqs. (23) and (25)."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 from warpSPHCore import (GradientScheme, OperationDirection, OperationProperties,
                          SupportScheme, WarpOperation, warpOperation)
@@ -23,7 +25,7 @@ def pressureEvolution(view, config, schemeConfig, adjacency, k1, k2, diffusion, 
                 supportMode=SupportScheme.SuperSymmetric,operationMode=OperationDirection.AllToAll,
                 gradientMode=GradientScheme.Difference),
             queryValues=view.velocities,domain=config.domain,adjacency=adjacency)
-    if hasattr(schemeConfig,'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
         return resolveFluxBridgeWall(view,config,schemeConfig).pressure_rate(
             view,divergence,k1,k2,diffusion,taper)
@@ -44,7 +46,7 @@ def spatialResidual(view, config, schemeConfig, adjacency, k1, k2, diffusion,
     dual-time iteration. `view.pressures` is expected to already carry the
     extrapolated wall values (`wallPressures`).
     """
-    if hasattr(schemeConfig,'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         if unilateralWall and schemeConfig.acParams.cavitationProjection!='wall':
             raise ValueError("Request unilateral wall pressure with cavitationProjection='wall'")
         from .wp_residual import residentSpatialResidual

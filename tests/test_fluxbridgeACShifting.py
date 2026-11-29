@@ -3,7 +3,8 @@ import math
 from functools import lru_cache
 import pytest
 import torch
-from test_fluxbridgeACSPH import fixture as pressure_fixture
+from test_fluxbridgeACSPH import fixture as pressure_fixture, wall_bounds
+from warpSPH.caseUtils.fluxbridgeBodies import rectangleContainer
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
 
 
@@ -13,7 +14,7 @@ def fixture(device,precision,bc='freeSlip',scale=1.):
     sc.fluxbridgeWallBC=bc
     st.positions.mul_(scale);st.supports.mul_(scale);st.masses.mul_(scale*scale)
     cfg.domain.min.mul_(scale);cfg.domain.max.mul_(scale)
-    for b in sc.fluxbridgeDomain:b.mul_(scale)
+    sc.fluxbridgeBodies=(rectangleContainer(st.positions.new_tensor([0.,0.]),st.positions.new_tensor([2.,2.])*scale),)
     return st,cfg,sc
 
 
@@ -90,7 +91,7 @@ def test_complete_michel_units_pair_oracle_remap_and_resident_path(device):
     dx,_,du,U=action(.003)
     x=st.positions.cpu().double();v=st.velocities.cpu().double();p=st.pressures.cpu().double()
     h=st.supports.cpu().double();mass=st.masses.cpu().double();rho=st.densities.cpu().double()
-    lo,hi=[tuple(b.cpu().tolist()) for b in sc.fluxbridgeDomain]
+    lo,hi=(tuple(b) for b in wall_bounds(sc))
     raw=[];maxima=[];pg=[];vg=[]
     for i in range(len(x)):
         q=x[i].tolist();H=float(h[i]);rel=relative(q,v[i].tolist(),lo,hi,'freeSlip')
@@ -149,7 +150,7 @@ def test_complete_michel_units_pair_oracle_remap_and_resident_path(device):
     st.velocities.zero_();st.pressures.fill_(3.25)
     pp,vv=taylorShiftFields(st,delta,cfg,adj,wall=wall)
     assert torch.equal(pp,st.pressures) and torch.equal(vv,st.velocities)
-    wall.batch.check()
+    wall.check()
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -205,7 +206,7 @@ def test_shifted_real_step_remap_order_and_bdf_history(device,monkeypatch,iterat
         value=dx[0] if isinstance(dx,tuple) else dx
         if iterations==1:
             wall=kw['schemeConfig']._fluxbridgeWall
-            assert wall._key==(id(state.positions),state.positions._version,id(state.supports),state.supports._version)
+            assert wall._positions is state.positions
         pending['dx']=value.clone()
         return dx
     def transport(state,dx,*args,**kw):
@@ -231,9 +232,9 @@ def test_shifted_real_step_remap_order_and_bdf_history(device,monkeypatch,iterat
     assert result.nSteps==3 and not result.diverged and len(checks)==3
     assert max(row['shift'] for row in checks)>0
     wall=result.ctx.schemeConfig._fluxbridgeWall
-    assert wall.batch.values.shape==(128,14)
+    assert wall.evaluator.values.shape==(128,14)
     assert result.state.positionLow is None
-    wall.batch.check()
+    wall.check()
 
 
 def test_neighbor_cache_owns_its_source_identities_across_geometry_updates():
@@ -242,15 +243,12 @@ def test_neighbor_cache_owns_its_source_identities_across_geometry_updates():
     from warpSPHCore import buildVerletList,SupportScheme
     precision=str(get_torch_precision()).split('.')[-1]
     st,cfg,sc=fixture('cpu',precision)
-    prior=buildVerletList(st,cfg.domain,supportMode=SupportScheme.SuperSymmetric)
     wall=resolveFluxBridgeWall(st,cfg,sc)
-    wall.particle_adjacency(st,prior)
-    del prior  # the old solver list legitimately owns its own source tensors
+    wall.particle_adjacency(st)
     original=weakref.ref(st.positions)
     st.positions=st.positions+st.positions.new_tensor([.001,0.])
     wall.update(st);gc.collect()
-    assert original() is not None
-    wall.particle_adjacency(st,wall.shift_adjacency);gc.collect()
+    wall.particle_adjacency(st);gc.collect()
     assert original() is None
     wall.shift_adjacency.residentOwner.check()
 

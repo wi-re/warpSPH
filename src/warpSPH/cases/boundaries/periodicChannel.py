@@ -102,6 +102,7 @@ def configureFlow(ctx: RunContext, dx: float, shear: bool = False, *, fixed_chan
 
 
 def _configureFluxBridgeChannel(ctx):
+    from warpSPHBoundaries import Body
     from warpSPHBoundaries.fluxbridge import Geometry
     import warp as wp
 
@@ -138,10 +139,9 @@ def _configureFluxBridgeChannel(ctx):
     seams = torch.tensor([[1, 3]], dtype=torch.int32, device=ctx.device)
     stream = wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device))) if ctx.device.type == 'cuda' else nullcontext()
     with stream:
-        sc.fluxbridgeDomain = Geometry.polygon(wp.from_torch(edges), solid='outside', periodic_seams=wp.from_torch(seams))
-    sc.fluxbridgePeriodicOrigin = torch.tensor([half, 0], dtype=ctx.dtype, device=ctx.device)
-    sc.fluxbridgePairCapacity = 4 * ctx.spec.nx * int(round(width / ctx.config.dx))
-    sc.fluxbridgeCellCapacity = 16 * (ctx.spec.nx + 4)
+        # The plate tile is authored about its centre at (L/2, 0).
+        tile = Geometry.polygon(wp.from_torch(edges), solid='outside', periodic_seams=wp.from_torch(seams))
+    sc.fluxbridgeBodies = (Body(tile, centre=(half, 0.)),)
     sc.fluxbridgeWallBC = ctx.param('wallBC')
     sc.analyticWallLoads = False
     sc.fluxbridgeProjection = projection
@@ -170,7 +170,7 @@ def initialConditions(ctx: RunContext, system) -> None:
         from ...caseUtils.projectionWall import calibrateProjectionWall
         lower = torch.zeros(2, dtype=ctx.dtype, device=ctx.device)
         upper = torch.tensor((ctx.spec.L, ctx.scratch['W']), dtype=ctx.dtype, device=ctx.device)
-        calibrateProjectionWall(ctx, st, lower, upper, tile=ctx.schemeConfig.fluxbridgeDomain)
+        calibrateProjectionWall(ctx, st, lower, upper, ctx.schemeConfig.fluxbridgeBodies[0])
         if ctx.config.dt is None:
             ctx.config.dt = ctx.spec.dt if ctx.spec.dt is not None else 2e-3
         return

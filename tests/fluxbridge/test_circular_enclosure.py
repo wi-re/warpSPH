@@ -12,6 +12,7 @@ from warpSPH.configurations.rigidBody import RigidBody
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.runner import Case, run
 from warpSPH.runner.caseSpec import CaseSpec
+from warpSPHBoundaries import Body
 from warpSPHBoundaries.fluxbridge import Geometry
 from warpSPHCore.type_config import get_torch_precision
 
@@ -56,13 +57,14 @@ def test_circular_enclosure_uses_live_wall_actions(device,scheme_name,mixed,monk
             scheme.iisph.boundaryPressure = 'self'
         with wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device))) if device.startswith('cuda') else wp.ScopedDevice('cpu'):
             local = [0.,0.] if mixed else center
-            scheme.fluxbridgeDomain = Geometry.discs(wp.from_torch(selected(ctx,[local])),
+            ctx.scratch['outer'] = Geometry.discs(wp.from_torch(selected(ctx,[local])),
                 wp.from_torch(selected(ctx,[radius])),solid='outside')
+            # A fixed wall is a fixed body; rigid bodies supply their own geometry.
+            if not mixed:
+                scheme.fluxbridgeBodies = [Body(ctx.scratch['outer'])]
             if mixed:
                 x = selected(ctx,[[-half,-half],[half,-half],[half,half],[-half,half]])
                 ctx.scratch['inner'] = Geometry.polygon(wp.from_torch(torch.stack((x,x.roll(-1,dims=0)),dim=1)))
-        scheme.fluxbridgeCellCapacity = 512
-        scheme.fluxbridgePairCapacity = 4*ctx.spec.nx**2
 
     def build(ctx):
         circle = shapeSdf('circle',size=radius,offset=center)
@@ -83,7 +85,7 @@ def test_circular_enclosure_uses_live_wall_actions(device,scheme_name,mixed,monk
         if mixed:
             scheme = ctx.schemeConfig
             bodies = []
-            for i,(c,spin,geometry) in enumerate(((center,0.,scheme.fluxbridgeDomain),(inner,.35,ctx.scratch['inner']))):
+            for i,(c,spin,geometry) in enumerate(((center,0.,ctx.scratch['outer']),(inner,.35,ctx.scratch['inner']))):
                 v,s,index = p[:0],state.masses[:0],state.kinds[:0]
                 bodies.append(RigidBody(centerOfMass=selected(ctx,c),orientation=selected(ctx,0.),
                     angularVelocity=selected(ctx,spin),linearVelocity=selected(ctx,[0.,0.] if i==0 else [.045,-.015]),
@@ -139,7 +141,7 @@ def test_circular_enclosure_uses_live_wall_actions(device,scheme_name,mixed,monk
     result = run(case,spec)
     assert result.nSteps==steps and not result.diverged
     wall = result.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
+    wall.check()
     assert min(min_distance)>0.
     assert not result.velocityAlarms
     if mixed:

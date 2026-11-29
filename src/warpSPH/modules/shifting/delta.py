@@ -158,7 +158,10 @@ def computeDeltaShift(currentState, config, schemeConfig, domain, adjacency, ite
 
 
         from ..analyticBoundary import resolveWall
-        wallNow = resolveWall(currentState, config, schemeConfig, adjacency, wall if i == 0 else None, profiles=('tens',))       # a passed wall is valid for the input positions only
+        from ..analyticBoundary import updateWall
+        # A passed wall is valid for the input positions only; shifted iterates update explicitly.
+        wallNow = (resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=('tens',))
+                   if i == 0 and wall is not None else updateWall(currentState, config, schemeConfig))
         if wallNow is not None:
             # analytic walls: the wall's share of the same raw sum (modules/analyticBoundary/shifting.py)
             from ..analyticBoundary import wallShiftRaw

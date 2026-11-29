@@ -71,6 +71,8 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
         adjacency = buildVerletList(state.state, ctx.config.domain, verletScale=1.4,
             supportMode=SupportScheme.SuperSymmetric, priorNeighborhood=None,
             verbose=False, **neighborSearchOptions(ctx.config))
+    from ..modules.analyticBoundary.wallTerms import updateWall
+    updateWall(state.state, ctx.config, ctx.schemeConfig)
     state.state.densities = computeDensities(state.state, ctx.config, ctx.schemeConfig,
                                              adjacency)
     rho0 = ctx.schemeConfig.fluid.restDensity
@@ -96,6 +98,7 @@ def relaxLattice(ctx, system, steps: int, dt: float, jitter: float) -> None:
             priorNeighborhood=adjacency,
             verbose=False,
             **neighborSearchOptions(ctx.config))
+        updateWall(state.state, ctx.config, ctx.schemeConfig)
         state.state.densities = computeDensities(state.state, ctx.config, ctx.schemeConfig, adjacency)
         state.state.pressures[:] = 0.0
         if nativeIISPH:

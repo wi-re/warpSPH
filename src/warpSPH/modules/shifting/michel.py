@@ -35,6 +35,8 @@ Eq. (58) literally: over one real step, `delta_u_i * dt` is exactly the
 displacement that velocity contributes.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from warpSPHCore import *
 import torch
 
@@ -55,7 +57,7 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
     unchanged, matching this codebase's `returnNormals`/`returnEigVals`
     convention for optional extra outputs elsewhere."""
     # Position updates below rebind tensors; keep the accepted input itself.
-    resident = hasattr(schemeConfig,'fluxbridgeDomain') and hasattr(schemeConfig,'acParams')
+    resident = hasFluxBridgeWall(schemeConfig) and hasattr(schemeConfig,'acParams')
     original_positions = currentState.positions if resident else currentState.positions.clone()
     original_densities = currentState.densities if resident else currentState.densities.clone()
 
@@ -109,7 +111,10 @@ def computeMichelShift(currentState, config, schemeConfig, domain, adjacency, be
         )
 
         from ..analyticBoundary import resolveWall
-        wallNow = resolveWall(currentState, config, schemeConfig, adjacency, wall if iteration == 0 else None, profiles=('tens',))      # a passed wall is valid for the input positions only
+        from ..analyticBoundary import updateWall
+        # A passed wall is valid for the input positions only; shifted iterates update explicitly.
+        wallNow = (resolveWall(currentState, config, schemeConfig, adjacency, wall, profiles=('tens',))
+                   if iteration == 0 and wall is not None else updateWall(currentState, config, schemeConfig))
         if wallNow is not None:
             # analytic walls: the wall continuum's share of the same two ingredients (modules/analyticBoundary/shifting.py)
             from ..analyticBoundary import wallShiftRaw, wallUChar

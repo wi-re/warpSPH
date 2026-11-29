@@ -214,6 +214,7 @@ def _configureFixedDisc(ctx: RunContext, radius: float) -> None:
     from contextlib import nullcontext
 
     import warp as wp
+    from warpSPHBoundaries import Body
     from warpSPHBoundaries.fluxbridge import Geometry
     from ...configurations import requestedExecution
 
@@ -238,14 +239,12 @@ def _configureFixedDisc(ctx: RunContext, radius: float) -> None:
     stream = (wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(ctx.device)))
               if ctx.device.type == 'cuda' else nullcontext())
     with stream:
-        scheme.fluxbridgeDomain = Geometry.discs(wp.zeros((1, 2), dtype=real, device=device),
-                                                wp.full(1, radius, dtype=real, device=device))
+        disc = Geometry.discs(wp.zeros((1, 2), dtype=real, device=device),
+                              wp.full(1, radius, dtype=real, device=device))
+    scheme.fluxbridgeBodies = (Body(disc),)
     scheme.fluxbridgeWallBC = 'freeSlip'
     scheme.wallViscosityClosure = 'mirror'
     ctx.config._hasBoundaryParticles = False
-    # The Core cells are at least one support wide. Allow the support pad
-    # and the two inclusive endpoints when counting the touched cells.
-    scheme.fluxbridgeCellCapacity = (math.ceil(2 * radius / h) + 4) ** 2
 
 
 def configureScheme(ctx: RunContext) -> None:
@@ -353,9 +352,6 @@ def initialConditions(ctx: RunContext, system) -> None:
     # mirrored placement actually produces (exactly zero up to one stray
     # particle's worth of sampling error), not from the nominal origin.
     particles = system.state
-    if ctx.param('fixedDiscRadius', 0.0):
-        # Each query can overlap at most one image of this nonperiodic disc.
-        ctx.schemeConfig.fluxbridgePairCapacity = particles.positions.shape[0]
     fluid = particles.kinds == 0
     ctx.scratch['initialCenterOfMass'] = (
         particles.positions[fluid] * particles.masses[fluid, None]).sum(dim=0) \

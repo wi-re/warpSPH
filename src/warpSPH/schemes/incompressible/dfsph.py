@@ -13,6 +13,7 @@ from warpSPHCore.profiling import record_function
 from warpSPHIntegrators.drivers.mechanics.projection import kick, symplecticProjection
 from ...configurations.compute import neighborSearchOptions
 from ...modules.analyticBoundary._plate_load import bookProjectedPlateLoad
+from ...modules.analyticBoundary.wallTerms import updateWall
 from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enforceUpdates
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
@@ -41,6 +42,7 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
             verletScale=config.verletScale, supportMode=SupportScheme.SuperSymmetric,
             priorNeighborhood=system.adjacency, verbose=False, **neighborSearchOptions(config))
         system.adjacency = adjacency
+        updateWall(state, config, schemeConfig)
 
     with record_function('[warpSPH] - [DFSPH - 02] density'):
         state.densities = computeDensities(state, config, schemeConfig, adjacency,

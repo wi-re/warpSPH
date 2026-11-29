@@ -6,6 +6,8 @@ IISPH's uniform lattice correction is applied once to particle and solid mass
 here, before density evaluation, so its timestep uses unmodified kernels.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 
 from ..modules.density import computeDensities
@@ -36,7 +38,7 @@ def initializeProjectionDensity(ctx, system):
         if isDFSPHScheme(ctx.scheme):
             schemeConfig.dfsph.validate()
         if config.calibrateNormalization:
-            if hasattr(schemeConfig, 'fluxbridgeDomain'):
+            if hasFluxBridgeWall(schemeConfig):
                 import warp as wp
                 from ..modules.analyticBoundary.fluxbridgeDevice import _kernels, _stream, wall_kernel_name
 
@@ -45,8 +47,10 @@ def initializeProjectionDensity(ctx, system):
                 support = float(config.n_h)
                 operators = _kernels(precision, True, kernel_name=kernel, lattice_support=support)
                 with _stream(state):
-                    wp.launch(operators.normalize_mass, state.masses.shape[0],
-                              [wp.from_torch(state.masses)], device=str(state.positions.device))
+                    factor = torch.empty(1, device=state.masses.device, dtype=state.masses.dtype)
+                    wp.launch(operators.lattice_value, 1, [wp.from_torch(factor)], device=str(state.positions.device))
+                    state.masses.mul_(factor)
+                    schemeConfig._wallLatticeFactor = factor
                 schemeConfig.fluxbridgeLatticeNormalization = True
                 ctx.scratch['initialMassCalibration'] = dict(
                     method='device lattice sum', kernel=config.kernel.name, n_h=support)
@@ -65,6 +69,8 @@ def initializeProjectionDensity(ctx, system):
         # Native periodic initialization uses direct grid traversal, preserving
         # its reduction order without ever allocating a global pair list.
         adjacency = None if isinstance(system.adjacency, ChunkedAdjacency) and ctx.case.name == 'tgv' else system.adjacency
+        from ..modules.analyticBoundary.wallTerms import updateWall
+        updateWall(state, config, schemeConfig)
         state.densities = computeDensities(state, config, schemeConfig, adjacency,
             boundaryRepresentation=schemeConfig.iisph.boundaryRepresentation,
             wallMassDensity=schemeConfig.fluid.restDensity, wallSupport=system.boundarySupport)

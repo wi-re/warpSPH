@@ -1,5 +1,7 @@
 """Stateless native IISPH coefficients and relaxed Jacobi pressure solve."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from dataclasses import dataclass
 from types import SimpleNamespace
 import torch
@@ -106,7 +108,7 @@ def computeIISPHProjectionGeometry(state, config, schemeConfig, adjacency, *,
     Both native pressure schemes share these terms; gravity is evaluated later.
     """
     integrals = None
-    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
         integrals = resolveFluxBridgeWall(state, config, schemeConfig)
     elif analyticProvider is not None:

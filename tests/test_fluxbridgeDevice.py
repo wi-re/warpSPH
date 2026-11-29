@@ -5,11 +5,16 @@ import pytest
 import torch
 import warp as wp
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import _kernels, resolveFluxBridgeWall
+from warpSPH.caseUtils.fluxbridgeBodies import rectangleContainer
 
 
 def _view(array):
     # Explicit independent-oracle view; no runtime dependency on this adapter.
     return torch.from_dlpack(wp.to_dlpack(array))
+
+
+def _terms(wall):
+    return {name: _view(wall.evaluator[name]).double() for name in wall.evaluator.terms}
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
 @pytest.mark.parametrize('precision',['float32','float64'])
@@ -24,7 +29,7 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     state=SimpleNamespace(positions=f([[-.8,-.7],[-.9,0.],[-.4,-.85],[0.,0.]]),supports=f([.4]*4),
         masses=f([.01]*4),densities=f([1.,.97,1.02,1.]),velocities=f([[-.3,-.5],[.1,-.2],[.2,-.7],[.3,.4]]))
     config=SimpleNamespace(domain=SimpleNamespace(min=f([-1.5,-1.5]),max=f([1.5,1.5]),periodic=torch.zeros(2,dtype=torch.bool,device=device)),dx=.1,kernel=KernelFunctions.Wendland2)
-    scheme=SimpleNamespace(fluxbridgeDomain=(f([-1.,-1.]),f([1.,1.])),fluxbridgeCellCapacity=512,fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=10.),
+    scheme=SimpleNamespace(fluxbridgeBodies=(rectangleContainer(f([-1.,-1.]),f([1.,1.])),),fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=10.),
         surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3),gravityConfig=SimpleNamespace(active=True,type=GravityType.Directional,direction=[0.,-1.],magnitude=9.81),
         diffusionParams=SimpleNamespace(inviscid=inviscid,inviscidAlpha=.01,viscidNu=.017),analyticWallMass=.93,wallViscosityClosure=closure)
     p=f([.3,-.02,.04,0.]);switch=f([1.,-1.,1.,1.])
@@ -34,22 +39,24 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     scheme._fluxbridgeWall=None
     wall=resolveFluxBridgeWall(state,config,scheme)
     # Independent ordinary tensor equations run outside the guarded production action.
-    vals=_view(wall.batch.values).clone().double();h=state.supports.double();rho=state.densities.double();v=state.velocities.double();mu=scheme.analyticWallMass
-    G=mu*vals[:,1:3];A=-9.81*mu*vals[:,3:7].reshape(4,2,2)[:,1,:];pp=p.double().clamp_min(0)
+    T=_terms(wall);h=state.supports.double();rho=state.densities.double();v=state.velocities.double();mu=scheme.analyticWallMass
+    G=mu*T['gradient'];A=-9.81*mu*T['first_moment_gradient'][:,2:4];pp=p.double().clamp_min(0)
     q=(A*G).sum(1)/(G*G).sum(1).clamp_min((1e-5*mu/h).square());A=A-torch.where(q<0,(q+pp).clamp_max(0),0)[:,None]*G
     expectedPressure=-((pp+switch.double()*p.double())[:,None]*G+A)/rho[:,None]
     expectedContinuity=2*rho*(v*G).sum(1)
     n=_view(wall.normal)[:,:2].double();vn=(v*n).sum(1).clamp_max(0)
     factor=.01*10*h/2.8213846683502197/8 if inviscid else torch.full_like(h,.017)
-    expectedViscosity=(-2*factor*mu*(vals[:,9]+vals[:,10])/rho*vn)[:,None]*n
+    if closure=='mirror':
+        expectedViscosity=(-2*factor*mu*(T['hessian'][:,0]+T['hessian'][:,2])/rho*vn)[:,None]*n
     if closure=='alphaMirror':
         factor=.01*10*h/2.8213846683502197 if inviscid else torch.full_like(h,8*.017)
-        ax=vals[:,14]*n[:,0]+vals[:,15]*n[:,1]
-        ay=vals[:,15]*n[:,0]+vals[:,16]*n[:,1]
+        alpha=T['alpha_viscosity']
+        ax=alpha[:,0]*n[:,0]+alpha[:,1]*n[:,1]
+        ay=alpha[:,1]*n[:,0]+alpha[:,2]*n[:,1]
         expectedViscosity=(2*mu*factor*vn/rho)[:,None]*torch.stack((ax,ay),dim=1)
         assert (v*expectedViscosity).sum(1).max()<=1e-9
     q0=(state.masses.double()).sqrt()/1.897367/h;w0=7/(math.pi*h*h)*(1-q0).pow(4)*(1+4*q0)
-    expectedShift=(.25/rho)[:,None]*(G+mu*.25/w0.pow(4)[:,None]*vals[:,11:13]/5)
+    expectedShift=(.25/rho)[:,None]*(G+mu*.25/w0.pow(4)[:,None]*T['power5_gradient']/5)
     def action():
         w=resolveFluxBridgeWall(state,config,scheme)
         w.density(1.)
@@ -61,14 +68,14 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
         w.impulse(state,.1)
     action()
     action()
-    for name,expected in [('density',mu*vals[:,0]),('gradient',G),('continuity',expectedContinuity),('pressure',expectedPressure),('viscosity',expectedViscosity),('shift',expectedShift)]:
+    for name,expected in [('density',mu*T['occupancy']),('gradient',G),('continuity',expectedContinuity),('pressure',expectedPressure),('viscosity',expectedViscosity),('shift',expectedShift)]:
         got=wall.output_views[name].double()
         assert ((got-expected).abs()/(1+expected.abs())).max() < (1e-5 if precision=='float32' else 1e-10),name
     d=_view(wall.distance).double()
     contact=state.positions.double()-d[:,None]*n
     gravity=f([[0.,-9.81]]*4)
     offset=((state.positions.double()-contact)*gravity.double()).sum(1)
-    expectedGravity=9.81*mu*vals[:,5:7]-offset[:,None]*G
+    expectedGravity=9.81*mu*T['first_moment_gradient'][:,2:4]-offset[:,None]*G
     def projection():
         point,failure=wall.contacts(state)
         wall.pressure_gravity(state,point,gravity,mu)
@@ -87,11 +94,13 @@ def test_physical_closures_and_resident_updates(device,precision,closure,invisci
     assert zero.data_ptr()==wall.output_views['pressure_gravity'].data_ptr()
     assert torch.count_nonzero(zero)==0
     pointers={k:v.ptr for k,v in wall.outputs.items()}
-    previous=_view(wall.batch.values).clone();state.positions.add_(f([.02,-.01]));state.velocities.neg_()
+    previous=_view(wall.evaluator.values).clone();state.positions.add_(f([.02,-.01]));state.velocities.neg_()
+    # An in-place particle write is followed by an explicit wall update.
+    wall.update(state)
     action()
-    assert not torch.equal(previous,_view(wall.batch.values))
+    assert not torch.equal(previous,_view(wall.evaluator.values))
     assert pointers=={k:v.ptr for k,v in wall.outputs.items()}
-    wall.batch.check()
+    wall.check()
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
 def test_complete_delta_plus_steps_use_canonical_wall(device):
@@ -113,7 +122,7 @@ def test_complete_delta_plus_steps_use_canonical_wall(device):
     assert result.ctx.schemeConfig.shiftProperties.active
     wall=result.ctx.schemeConfig._fluxbridgeWall
     assert isinstance(wall,FluxBridgeWall)
-    wall.batch.check()
+    wall.check()
     assert result.state.state.positions.shape==(128,2)
     assert result.series('nPenetrating').max()==0
     # Frozen complete 8e03502 analytic-wall run, same 128-particle C2/RK4 case.
@@ -128,7 +137,7 @@ def test_wall_covariance_pseudoinverse(device,precision):
     k=_kernels(precision);dtype=getattr(torch,precision)
     # Interior, ordinary anisotropy and rank loss at a free surface.
     fluid=torch.tensor([[[1.,.2],[.2,.8]],[[1.,0.],[0.,0.]],[[0.,0.],[0.,0.]],[[.3,-.1],[-.1,.9]]],dtype=dtype,device=device)
-    values=wp.zeros((4,14),dtype=k.real,device=device)
+    values=k.Terms();values.first_moment_gradient=wp.zeros((4,4),dtype=k.real,device=device)
     lam=wp.empty(4,dtype=k.real,device=device);L=wp.empty((4,2,2),dtype=k.real,device=device)
     from contextlib import nullcontext
     scope=wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream())) if device.startswith('cuda') else nullcontext()
@@ -167,14 +176,14 @@ def test_complete_iisph_steps_use_canonical_viscosity(device):
     assert result.nSteps==2 and not result.diverged and isinstance(wall,FluxBridgeWall)
     assert result.ctx.schemeConfig.boundaryProvider is None
     assert wall.alpha_viscosity and wall.contact_pressure
-    lo, hi = result.ctx.scratch['interiorDomain'].min, result.ctx.scratch['interiorDomain'].max
+    lo, hi = result.ctx.scratch['initialWallCalibration']['effectiveBounds']
     corners = torch.stack((lo, torch.stack((hi[0], lo[1])), hi, torch.stack((lo[0], hi[1]))))
     expected_edges = torch.stack((corners, corners.roll(-1, dims=0)), dim=1)
-    torch.testing.assert_close(wp.to_torch(wall.geometry.elements), expected_edges, rtol=0, atol=0)
-    assert wall.batch.values.shape[1]==10
+    torch.testing.assert_close(wp.to_torch(wall.bodies.groups[0].geometry.elements), expected_edges, rtol=0, atol=0)
+    assert wall.evaluator.terms==('occupancy','gradient','first_moment_gradient','alpha_viscosity')
     assert result.series('nPenetrating').max()==0
     assert torch.isfinite(result.state.state.velocities).all()
-    wall.batch.check()
+    wall.check()
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -224,7 +233,7 @@ def test_dfsph_compositions_use_canonical_contacts(device,scheme,monkeypatch):
     assert result.ctx.schemeConfig.boundaryProvider is None
     assert result.series('nPenetrating').max()==0
     wall=result.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
+    wall.check()
 
 
 @pytest.mark.parametrize('device',['cpu','cuda:0'])
@@ -273,7 +282,7 @@ def test_sun2017_freezes_complete_diffusion_with_live_wall_stages(device,scheme,
         assert not torch.equal(rates[0][1],rates[4][1])
     assert result.nSteps==2 and not result.diverged
     assert sc.boundaryProvider is None
-    sc._fluxbridgeWall.batch.check()
+    sc._fluxbridgeWall.check()
     assert result.series('nPenetrating').max()==0
 
 
@@ -285,39 +294,37 @@ def test_fixed_disc_delta_contact_and_geometry_replacement(device, precision):
         pytest.skip("CUDA unavailable")
     from warpSPHCore import KernelFunctions
     from warpSPH.configurations.moduleConfigurations.gravity import GravityType
+    from warpSPHBoundaries import Body
     from warpSPHBoundaries.fluxbridge import Geometry
+    from warpSPH.modules.analyticBoundary.fluxbridgeDevice import updateFluxBridgeWall
 
     def data(values):
         return torch.tensor(values, dtype=getattr(torch, precision), device=device)
 
     def disc(x):
-        return Geometry.discs(wp.from_torch(data([[x, 0.]])), wp.from_torch(data([.25])))
+        return (Body(Geometry.discs(wp.from_torch(data([[x, 0.]])), wp.from_torch(data([.25])))),)
 
     state = SimpleNamespace(positions=data([[.28, 0.], [.78, 0.]]), supports=data([.0625, .0625]))
     config = SimpleNamespace(kernel=KernelFunctions.Wendland2, domain=SimpleNamespace(
         min=data([-1., -1.]), max=data([1., 1.]), periodic=torch.zeros(2, device=device, dtype=torch.bool)))
-    scheme = SimpleNamespace(fluxbridgeDomain=disc(0.), fluxbridgePairCapacity=2, fluxbridgeCellCapacity=512,
+    scheme = SimpleNamespace(fluxbridgeBodies=disc(0.),
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.), wallViscosityClosure="mirror",
         gravityConfig=SimpleNamespace(active=False, type=GravityType.Directional, direction=[0., -1.], magnitude=0.),
         diffusionParams=SimpleNamespace(inviscid=True, inviscidAlpha=.01),
         surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3))
     first = resolveFluxBridgeWall(state, config, scheme)
-    first.batch.check()
+    first.check()
     assert first.density(1.)[0] > 0 and first.density(1.)[1] == 0
     original_positions = state.positions
     state.positions = original_positions.flip(0).contiguous()
-    assert resolveFluxBridgeWall(state, config, scheme) is first
+    with pytest.raises(RuntimeError, match="not updated for this particle state"):
+        resolveFluxBridgeWall(state, config, scheme)
+    assert updateFluxBridgeWall(state, config, scheme) is first
     refreshed_density = first.density(1.)
-    first.batch.check()
+    first.check()
     assert refreshed_density[0] == 0 and refreshed_density[1] > 0
     state.positions = original_positions
-    scheme.fluxbridgeDomain = disc(.5)
-    moved = resolveFluxBridgeWall(state, config, scheme)
-    moved.batch.check()
-    assert moved.geometry is scheme.fluxbridgeDomain
-    torch.testing.assert_close(_view(moved.distance), data([-.03, .03]), atol=1e-6, rtol=0.)
-    assert moved.density(1.)[1] > 0
-    scheme.fluxbridgeDomain = Geometry.discs(wp.from_torch(data([[0., 0.], [.5, 0.]])),
-                                             wp.from_torch(data([.25, .25])))
-    with pytest.raises(NotImplementedError, match="single fixed obstacle"):
-        resolveFluxBridgeWall(state, config, scheme)
+    scheme.fluxbridgeBodies = disc(.5)
+    with pytest.raises(ValueError, match="fixed at setup"):
+        updateFluxBridgeWall(state, config, scheme)
+    assert scheme._fluxbridgeWall is first

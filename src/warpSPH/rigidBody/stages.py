@@ -11,7 +11,7 @@ from ..utils.syncFree import deviceConstant
 def initializeCoupledBodies(state, scheme, integrator=None):
     """Snapshot the planar body pose and velocity for the integrator."""
     bodies = getattr(scheme, 'rigidBodies', ())
-    if not hasattr(scheme, 'fluxbridgeDomain') or not any(body.representation is not None for body in bodies):
+    if not any(body.representation is not None for body in bodies):
         state.rigidPose = state.rigidVelocity = None
         return
     from warpSPHIntegrators.schemes import get_scheme

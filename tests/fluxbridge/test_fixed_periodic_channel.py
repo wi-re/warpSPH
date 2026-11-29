@@ -10,6 +10,7 @@ import warp as wp
 from warpSPH.configurations.moduleConfigurations.gravity import GravityType
 from warpSPH.enumTypes import ViscosityTerm
 from warpSPH.modules.analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
+from warpSPHBoundaries import Body
 from warpSPHBoundaries.fluxbridge import Geometry
 from warpSPHCore import KernelFunctions
 from wall_traces import edge_trace, half_plane_occupancy
@@ -70,8 +71,8 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, ke
     def config(flags):
         return SimpleNamespace(dx=.03125, kernel=kernel, domain=SimpleNamespace(
             min=data([0., -.3125]), max=data([1., .8125]), periodic=flags))
-    def scheme(geometry):
-        return SimpleNamespace(fluxbridgeDomain=geometry, fluxbridgePairCapacity=20, fluxbridgeCellCapacity=512,
+    def scheme(geometry, centre=(0., 0.)):
+        return SimpleNamespace(fluxbridgeBodies=(Body(geometry, centre=centre),),
             fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.), fluxbridgeWallBC="noSlip",
             wallViscosityClosure="mirror" if law == "morris" else "alphaMirror",
             gravityConfig=SimpleNamespace(active=False, type=GravityType.Directional,
@@ -79,8 +80,7 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, ke
             diffusionParams=SimpleNamespace(inviscid=law == "alpha", inviscidAlpha=.17, viscidNu=.017,
                     viscousTerm=ViscosityTerm.morris1997 if law == "morris" else ViscosityTerm.monaghanGingold),
             surfaceDetectionConfig=SimpleNamespace(barecascoThreshold=math.pi/3))
-    sc = scheme(channel)
-    sc.fluxbridgePeriodicOrigin = data([.5, 0.])
+    sc = scheme(channel, (.5, 0.))
     sc.bodyForce = (.05, 0.)
     sc.bodyForceAtWall = False
     wall = resolveFluxBridgeWall(state, config(periodic), sc)
@@ -92,13 +92,12 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, ke
     wall.axes.assign(wp.from_torch(directions, dtype=wall.k.vec))
     pressure = data([.02, .02, .03, .05, .018])
     switch = data([1., 1., 1., 1., 1.])
-    overlap = wp.empty(5, dtype=wp.bool, device=device)
-    wall.batch.contact_device(wall.distance, wall.normal, wall.feature, solid_support=overlap)
-    wall.batch.sector_area_device(wall.axes, wall.halves, wall.area)
+    overlap = wall.evaluator.contact_device().solid_support
+    wall.evaluator.sector_area_device(wall.axes, wall.halves, wall.area)
     wall.pressure(pressure, switch, state.densities)
     wall.viscosity(state, False)
     wall.shift(state, .2)
-    wall.batch.check()
+    wall.check()
     np.testing.assert_allclose(wall.distance.numpy(), distance, atol=budget, rtol=0)
     np.testing.assert_allclose(wall.normal.numpy(), normals, atol=budget, rtol=0)
     np.testing.assert_array_equal(wall.feature.numpy(), [0, 0, 2, 0, 0])
@@ -133,8 +132,7 @@ def test_fixed_periodic_wall_matches_plane_channel(device, precision, budget, ke
     torch.testing.assert_close(off, torch.zeros_like(off), atol=0., rtol=0.)
     first = None
     for amplitude in (.05, .10):
-        driven = scheme(channel)
-        driven.fluxbridgePeriodicOrigin = sc.fluxbridgePeriodicOrigin
+        driven = scheme(channel, (.5, 0.))
         driven.bodyForce = (amplitude, 0.)
         driven.bodyForceAtWall = True
         with_wall_force = resolveFluxBridgeWall(state, config(periodic), driven)
@@ -177,8 +175,7 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
     config = SimpleNamespace(dx=.03125, kernel=KernelFunctions.Wendland2, domain=SimpleNamespace(
         min=data([0., -.3125]), max=data([1., .8125]),
         periodic=torch.tensor([True, False], device=device)))
-    scheme = SimpleNamespace(fluxbridgeDomain=geometry, fluxbridgePeriodicOrigin=data([.5, 0.]),
-        fluxbridgePairCapacity=24, fluxbridgeCellCapacity=512, fluxbridgeWallBC=wall_bc,
+    scheme = SimpleNamespace(fluxbridgeBodies=(Body(geometry, centre=(.5, 0.)),), fluxbridgeWallBC=wall_bc,
         fluid=SimpleNamespace(restDensity=1., fixedSoundSpeed=10.), wallViscosityClosure="alphaMirror",
         gravityConfig=SimpleNamespace(active=False, type=GravityType.Directional, direction=[0., -1.], magnitude=0.),
         diffusionParams=SimpleNamespace(inviscid=True, inviscidAlpha=.17, viscidNu=.017,
@@ -235,6 +232,7 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
         state.velocities = state.velocities*scale
         if scale == 0.:
             state.supports[2] = .0625
+            wall.update(state)
         result.copy_(initial)
         actual = wall.characteristic(state, fluid=result)
         gradient = wall.shift(state, .2, volumeWeighted=True)
@@ -253,16 +251,14 @@ def test_michel_fixed_plate_characteristic(device, precision, budget, wall_bc):
         torch.testing.assert_close(gradient[0], gradient[1], rtol=budget, atol=0.)
         assert float(gradient[:,0].abs().max()) <= budget*float(gradient[:,1].abs().max())
         torch.testing.assert_close(gradient[3:5], data([[0., 0.]]*2), rtol=0., atol=0.)
-    wall.batch.check()
+    wall.check()
 
-    # A stale search is invalid, while rebuilding the same layout publishes
-    # usable geometry independently of its generation.
-    geometry.update_device(wp.from_torch(edges))
-    wall.characteristic(state, fluid=result)
-    assert torch.isnan(result).all()
-    wall.search.rebuild_device()
+    # A new particle state is rejected until the wall is updated for it.
     state.positions = state.positions.clone()
     state.velocities = data([[.6, .07]]*len(y))
+    with pytest.raises(RuntimeError, match="not updated for this particle state"):
+        wall.characteristic(state, fluid=result)
+    wall.update(state)
     result.copy_(initial)
     wall.characteristic(state, fluid=result)
     np.testing.assert_allclose(result.cpu(), expected_characteristic(), rtol=budget, atol=budget*.02)

@@ -39,6 +39,7 @@ from warpSPHCore.profiling import record_function
 import torch
 
 from ...modules.analyticBoundary.stages import bookWallLoads, evaluateStageWall, wallPressureViscousAcceleration
+from ...modules.analyticBoundary.wallTerms import updateWall
 from .graphRoute import graphedRHS, liveConfigKey, rhsIsGraphable
 from ...modules.surfaceDetection.stages import surfaceMaskAcrossStages
 
@@ -93,6 +94,9 @@ def _deltaSPH_rhs(
 ):
     currentState = currentSystem.state
     adjacency = currentSystem.adjacency
+
+    with record_function("[warpSPH] - [deltaSPH - 01b] analytic wall update"):
+        updateWall(currentState, config, schemeConfig)
 
     with record_function("[warpSPH] - [deltaSPH - 02] density"):
         if currentState.densities is None:

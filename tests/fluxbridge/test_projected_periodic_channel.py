@@ -71,9 +71,8 @@ def test_dfsph_shift_projects_compression_at_fixed_periodic_plates(device, monke
 
     assert completed.ctx.scratch['initialMassCalibration']['method'] == 'device lattice sum'
     wall = completed.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
-    assert wall.batch.pairs.capacity == 0
-    edges = wall.geometry.elements.numpy()
+    wall.check()
+    edges = wall.bodies.bodies[0].geometry.elements.numpy()
     np.testing.assert_array_equal(edges[:, :, 0], [[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]])
     calibration = completed.ctx.scratch['initialWallCalibration']
     lo, hi = calibration['authoredBounds']
@@ -136,8 +135,7 @@ def test_periodic_projection_starts_from_relaxed_density(device, scheme):
     assert bool(torch.isfinite(state.pressures).all())
     assert bool((state.positions[:, 1] > 0).all() and (state.positions[:, 1] < .5).all())
     wall = completed.ctx.schemeConfig._fluxbridgeWall
-    wall.batch.check()
-    assert wall.batch.pairs.capacity == 0
+    wall.check()
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda:0'])
@@ -224,7 +222,9 @@ def test_projected_plate_reduction_uses_only_physical_pressure_stages(device):
     gradient = physical([[-.6, .1], [.1, .5], [-.2, -.1], [-.15, .4]])
     known = physical([[.3, -.18], [.4, -.3], [.15, .07], [-.4, -.3]])
     viscous = physical([[.2, .1], [-.4, -.2], [.3, -.1], [.15, .5]])
-    wall = SimpleNamespace(device=wp.get_device(device), dtype=dtype, torch_device=state.positions.device,
+    checked = []
+    wall = SimpleNamespace(evaluator=SimpleNamespace(check_output_device=checked.append),
+                           device=wp.get_device(device), dtype=dtype, torch_device=state.positions.device,
                            n=4, k=SimpleNamespace(real=getattr(wp, precision)),
                            outputs=dict(gradient=wp.from_torch(gradient), pressure_gravity=wp.from_torch(known),
                                         viscosity=wp.from_torch(viscous)))
@@ -238,6 +238,7 @@ def test_projected_plate_reduction_uses_only_physical_pressure_stages(device):
         load.update_projected(state, primary, second, rho0)
         pressure = primary if second is None else primary + second
         acceleration = known - gradient * (rho0 * pressure / state.densities.square())[:, None]
+        assert checked[-1] is load.output
         pressure_force = -(state.masses[active, None] * acceleration[active]).sum(0)
         viscous_force = -(state.masses[active, None] * viscous[active]).sum(0)
         load.update_projected(state, primary, second, rho0)
@@ -272,9 +273,9 @@ def test_projection_mass_normalization_uses_selected_kernel(device, kernel_name)
         return 0.
     factor = 1. / sum(weight(x, y) for x in range(-3, 4) for y in range(-3, 4))
     with wp.ScopedStream(wp.stream_from_torch(torch.cuda.current_stream(device))) if device.startswith('cuda') else wp.ScopedDevice('cpu'):
-        mass = view([1.,1.])
-        wp.launch(k.normalize_mass, 2, [mass], device=device)
-        torch.testing.assert_close(wp.to_torch(mass), torch.full((2,), factor, dtype=dtype, device=device),
+        mass = view([1.])
+        wp.launch(k.lattice_value, 1, [mass], device=device)
+        torch.testing.assert_close(wp.to_torch(mass), torch.full((1,), factor, dtype=dtype, device=device),
                                    atol=budget, rtol=budget)
 
 

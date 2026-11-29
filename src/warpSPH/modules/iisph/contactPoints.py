@@ -1,12 +1,14 @@
 """Closest surface contacts used by the IISPH wall pressure law."""
 
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 
 
 def computeIISPHContactPoints(state, provider, *, config=None, scheme=None):
     """Return closest contacts and a device-side coverage-failure flag."""
-    if scheme is not None and hasattr(scheme,'fluxbridgeDomain'):
+    if scheme is not None and hasFluxBridgeWall(scheme):
         if scheme.iisph.boundaryPressure=='self':
             return None, torch.zeros((),dtype=torch.bool,device=state.positions.device)
         from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall

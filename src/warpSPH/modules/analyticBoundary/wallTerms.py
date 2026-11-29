@@ -1,4 +1,6 @@
 """Solver contractions for canonical FluxBridge walls only."""
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 from warpSPHCore import KernelFunctions
 XI = {KernelFunctions.Wendland2: 2.8213846683502197, KernelFunctions.Wendland4: 3.56734561920166}
@@ -16,9 +18,21 @@ def resolveWall(state, config, schemeConfig, adjacency, wall=None, *, profiles=(
         return None
     if wall is not None:
         return _wall(wall)
-    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         from .fluxbridgeDevice import resolveFluxBridgeWall
         return resolveFluxBridgeWall(state, config, schemeConfig)
+    return None
+
+def updateWall(state, config, schemeConfig, **requests):
+    """Explicitly evaluate the analytic wall for a new particle state, or None.
+
+    Solvers call this where a stage fixes its particle positions and supports;
+    later uses for the same state take resolveWall.
+    """
+    rejectLegacyProvider(schemeConfig)
+    if hasFluxBridgeWall(schemeConfig):
+        from .fluxbridgeDevice import updateFluxBridgeWall
+        return updateFluxBridgeWall(state, config, schemeConfig, **requests)
     return None
 
 def wallDensity(wall):

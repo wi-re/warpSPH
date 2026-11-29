@@ -1,6 +1,8 @@
 """Free-surface flags the ACSPH loop reads: the raw edge set, lambda, the
 renormalisation state and the diffusion taper (authors' D3)."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -45,10 +47,10 @@ def detectSurface(state, config, schemeConfig, adjacency, store=True) -> Surface
     acParams = schemeConfig.acParams
     taper = (diffusionTaper(lam, acParams.diffusionTaperLambdaZero, acParams.diffusionTaperLambdaOne)
              if acParams.diffusionLambdaTaper else None)
-    if taper is not None and not hasattr(schemeConfig,'fluxbridgeDomain'):
+    if taper is not None and not hasFluxBridgeWall(schemeConfig):
         taper=taper.to(state.densities.dtype)
     if store:
-        if hasattr(schemeConfig,'fluxbridgeDomain'):
+        if hasFluxBridgeWall(schemeConfig):
             # Exact categorical classification, not a physical precision cast.
             current=getattr(state,'surfaceIndicators',None)
             if current is None:current=torch.empty(fsm.shape,dtype=torch.int32,device=fsm.device)

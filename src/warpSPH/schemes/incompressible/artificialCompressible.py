@@ -58,6 +58,8 @@ advective corrections (Eqs. 27-31), internal shifting, `k3`. Each is gated by
 its config field and raises rather than silently no-opping.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from warpSPHCore import SupportScheme, buildVerletList
@@ -84,7 +86,7 @@ def artificialCompressible_step(
     schemeConfig: ArtificialCompressibleSPHConfig,
     verbose: bool = False,
 ):
-    canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+    canonical=hasFluxBridgeWall(schemeConfig)
     if canonical:
         from ...modules.artificialCompressible.fluxbridgeStep import validate
         validate(schemeConfig)
@@ -105,6 +107,9 @@ def artificialCompressible_step(
             verbose=False,
             **neighborSearchOptions(config))
         system.adjacency = adjacency
+        if canonical:
+            from ...modules.analyticBoundary.wallTerms import updateWall
+            updateWall(state, config, schemeConfig, acsph_momentum=True)
 
     with record_function("[warpSPH] - [acsph - 02] - boundary velocities"):
         if not canonical and schemeConfig.acParams.referenceModel == 'none':

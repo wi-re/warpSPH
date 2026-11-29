@@ -19,6 +19,8 @@ real error for anything else. The one genuine difference is ACSPH's
 `_defaultPressures` handles that.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import warnings
 import torch
 from ..configurations import *
@@ -277,7 +279,7 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     # neighborhood, sparseNeighborhood_ = buildNeighborhood(particleState, particleState, config['domain'], verletScale = config['neighborhood']['verletScale'], mode = 'superSymmetric', priorNeighborhood=None)         
     # ghostNeighbors = filterNeighborhoodByKind(particleState, sparseNeighborhood_, which = 'fluidToGhost')
 
-    rigidBodyIDs = () if hasattr(schemeConfig, 'fluxbridgeDomain') else torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
+    rigidBodyIDs = () if hasFluxBridgeWall(schemeConfig) else torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
     # print(rigidBodyIDs)
     rigidBodies = []
     for id in rigidBodyIDs:

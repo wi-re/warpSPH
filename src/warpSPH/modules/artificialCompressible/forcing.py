@@ -1,6 +1,8 @@
 """Body forces of one ACSPH real step: gravity, the optional mDBC no-penetration
 acceleration and the case forcing."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 
 from ..boundaryConditions import computeForcing
@@ -25,5 +27,5 @@ def bodyForces(system, dt, config, schemeConfig, adjacency):
     gravity = computeGravity(state, config, schemeConfig, adjacency)
     forcing = computeForcing(system, config.dt, system.t, config,
                              schemeConfig) / state.masses.view(-1, 1)
-    wallBodyForce = (gravity if schemeConfig.gravityConfig.active else None) if hasattr(schemeConfig,'fluxbridgeDomain') else (gravity if bool(gravity.abs().any()) else None)
+    wallBodyForce = (gravity if schemeConfig.gravityConfig.active else None) if hasFluxBridgeWall(schemeConfig) else (gravity if bool(gravity.abs().any()) else None)
     return gravity + noPenShift + forcing, wallBodyForce

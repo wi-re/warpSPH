@@ -1,5 +1,7 @@
 """Resolve static IISPH boundary inputs before timestep evaluation."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 import torch
 from ...boundary.provider import rejectLegacyProvider
 
@@ -13,7 +15,7 @@ def initializeIISPHBoundaries(state, schemeConfig):
     rejectLegacyProvider(schemeConfig)
     policy = schemeConfig.iisph
     policy.validate()
-    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         if policy.boundaryRepresentation == 'particles':
             raise ValueError('FluxBridge polygon walls require analytic pressure geometry')
         # Fixed all-fluid layout/common support are the explicit case contract.

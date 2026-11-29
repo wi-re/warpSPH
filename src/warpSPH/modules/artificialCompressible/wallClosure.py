@@ -2,6 +2,8 @@
 (Batty et al. 2007) contact variants, the wall-adjacency test and the authors'
 position-row wall bounce-back (docs/acsph/DYNGPUSPH_COMPARISON.md D5)."""
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from dataclasses import dataclass
 from typing import Optional
 
@@ -240,7 +242,7 @@ def makeWallBounce(state, adjacency, config, acParams, schemeConfig=None) -> Opt
     ghost points, which provide the normals)."""
     if not acParams.wallBounceBack:
         return None
-    if schemeConfig is not None and hasattr(schemeConfig,'fluxbridgeDomain'):
+    if schemeConfig is not None and hasFluxBridgeWall(schemeConfig):
         if not 0<=acParams.wallBounceRamp<=1 or acParams.wallBounceDistance<=0:
             raise ValueError('Analytic bounce requires positive distance and ramp in [0,1]')
         from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
@@ -286,7 +288,7 @@ def contactMasks(state, config, schemeConfig, adjacency, surface) -> ContactMask
     (MDBC_CONTACT_LINE_PLAN.md §10.3). `isolatedZeroPressure`: p = 0 on rows with an empty
     support (§11.1)."""
     acParams = schemeConfig.acParams
-    if hasattr(schemeConfig,'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         mode=acParams.cavitationProjection
         covered=None
         if mode=='contact' or mode=='vicinity' or acParams.isolatedZeroPressure:

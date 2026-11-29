@@ -7,6 +7,7 @@ from ...configurations import SimulationConfig, IncompressibleSPHConfig
 from ...configurations.compute import neighborSearchOptions
 from ...systems.incompressible import IISPHSystem
 from ...modules.analyticBoundary._plate_load import bookProjectedPlateLoad
+from ...modules.analyticBoundary.wallTerms import updateWall
 from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enforceUpdates
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
@@ -35,6 +36,7 @@ def iisph_step(
             verletScale=config.verletScale, supportMode=SupportScheme.SuperSymmetric,
             priorNeighborhood=system.adjacency, verbose=False, **neighborSearchOptions(config))
         system.adjacency = adjacency
+        updateWall(currentState, config, schemeConfig)
 
     with record_function('[warpSPH] - [IISPH - 02] density'):
         currentState.densities = computeDensities(currentState, config, schemeConfig, adjacency,

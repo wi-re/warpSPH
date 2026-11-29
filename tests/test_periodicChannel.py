@@ -23,19 +23,19 @@ def channel(params=None, nSteps=3, nx=32, **options):
 @requires_cuda
 def test_the_plates_span_the_periodic_box_at_every_image():
     """The two physical plate rows are invariant under a one-period translation."""
-    from warpSPH.modules.analyticBoundary import resolveWall
+    from warpSPH.modules.analyticBoundary import updateWall
     r = channel()
     st, ctx = r.state.state, r.ctx
     sc, cfg, adj = ctx.schemeConfig, ctx.config, r.state.adjacency
-    wall = resolveWall(st, cfg, sc, adj)
-    assert wall.geometry is sc.fluxbridgeDomain
-    assert wall.search.spanning_polygon
+    wall = updateWall(st, cfg, sc)
+    assert wall.bodies.bodies[0] is sc.fluxbridgeBodies[0]
+    assert wall.bodies.bodies[0].geometry.periodic_seams is not None
     lam0 = wall.density(1.).clone()
     grad0 = wall.gradient(1.).clone()
     assert float(lam0.max()) > 0.3
     st.positions = st.positions + st.positions.new_tensor([ctx.spec.L, 0.])
-    wall = resolveWall(st, cfg, sc, adj)
-    wall.batch.check()
+    wall = updateWall(st, cfg, sc)
+    wall.check()
     assert float((wall.density(1.) - lam0).abs().max()) < 1e-5 * float(lam0.abs().max())
     assert float((wall.gradient(1.) - grad0).abs().max()) < 1e-4 * float(grad0.abs().max())
 

@@ -246,10 +246,9 @@ def _configureFluxBridgeTank(ctx: RunContext, interior, band: int) -> None:
     if not 0 < ctx.spec.n_h <= band:
         raise ValueError('The tank search padding must cover one support length')
     sc = ctx.schemeConfig
-    sc.fluxbridgeDomain = (interior.min, interior.max)
+    from ...caseUtils.fluxbridgeBodies import rectangleContainer
+    sc.fluxbridgeBodies = (rectangleContainer(interior.min, interior.max),)
     sc.fluxbridgeWallBC = ctx.param('wallBC')
-    intervals = math.ceil(max(ctx.spec.L, ctx.param('tankHeight'))/ctx.config.dx) + 2*band
-    sc.fluxbridgeCellCapacity = max(512, 20*(intervals+4))
     ctx.config.domain.periodic[:] = False
     ctx.config._hasBoundaryParticles = False
     sc.cudaGraph = False

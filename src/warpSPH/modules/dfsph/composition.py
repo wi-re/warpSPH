@@ -28,6 +28,8 @@ def geometry(system,cfg,sc,*,dt=None):
     adj=buildVerletList(st,cfg.domain,verletScale=cfg.verletScale,supportMode=SupportScheme.SuperSymmetric,
         priorNeighborhood=system.adjacency,**neighborSearchOptions(cfg))
     system.adjacency=adj
+    from warpSPH.modules.analyticBoundary.wallTerms import updateWall
+    updateWall(st,cfg,sc)
     st.densities=computeDensities(st,cfg,sc,adj,boundaryRepresentation=sc.iisph.boundaryRepresentation,
         wallMassDensity=sc.fluid.restDensity,wallSupport=system.boundarySupport)
     # Physical-stage coefficients and the sampling gate must see prescribed

@@ -7,6 +7,8 @@ kinematic viscosity `viscidNu`) — see `wp_viscosityDelta.py` for which of the
 two forms is actually applied.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from typing import Any, Optional, Union
 import torch
 from warpSPHCore import (AdjacencyList, CompactHashMap, OperationDirection,
@@ -41,7 +43,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
-        canonical=hasattr(schemeConfig,'fluxbridgeDomain')
+        canonical=hasFluxBridgeWall(schemeConfig)
         if canonical and isinstance(rho0,torch.Tensor):raise TypeError('Canonical reference density must be a fixed scalar')
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
@@ -49,7 +51,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         nu = dp.viscidNu if morris or canonical else rho0 * dp.viscidNu
         provider = getattr(schemeConfig, 'boundaryProvider', None)
         analytic = boundaryRepresentation == 'analytic' or (
-            boundaryRepresentation == 'auto' and (provider is not None or hasattr(schemeConfig, 'fluxbridgeDomain')))
+            boundaryRepresentation == 'auto' and (provider is not None or hasFluxBridgeWall(schemeConfig)))
         referenceVelocities = currentState.velocities
         if not analytic and wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
@@ -77,7 +79,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         )
         if wall is False or not analytic:
             return (dvdt_diss, None) if returnWallParts else dvdt_diss
-        if hasattr(schemeConfig,'fluxbridgeDomain') and getattr(schemeConfig,'wallViscosityClosure','mirror')=='noslipMoment':
+        if hasFluxBridgeWall(schemeConfig) and getattr(schemeConfig,'wallViscosityClosure','mirror')=='noslipMoment':
             from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
             canonical=resolveFluxBridgeWall(currentState,config,schemeConfig)
             wall_acceleration=canonical.no_slip_viscosity(currentState,dvdt_diss,adjacency)

@@ -16,6 +16,8 @@ code begins at `computeMdbcNoPenShift_Func_i` below (separate, already-tracked
 cleanup item -- see docs/historic_plans/CLEANUP_PLAN.md -- to remove them).
 """
 from __future__ import annotations
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 from typing import Any, Optional, Union, Tuple
 import torch
 from warpSPHCore import *
@@ -114,7 +116,7 @@ def computeMdbcNoPenShiftWarp(
 
 
 def computeMdbcNoPenShift(currentState: Any, config: Any, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> Tuple[torch.Tensor, torch.Tensor]:
-    if hasattr(schemeConfig, 'fluxbridgeDomain'):
+    if hasFluxBridgeWall(schemeConfig):
         from ..analyticBoundary.fluxbridgeDevice import resolveFluxBridgeWall
         return resolveFluxBridgeWall(currentState, config, schemeConfig).impulse(currentState, config.dx)
     if not stateHasBoundaryParticles(currentState, config):

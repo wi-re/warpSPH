@@ -41,10 +41,10 @@ def _kernels(precision, kernel, samples_per_support):
             query[0] = vec(real(0), real(.5), real(0))
 
     @wp.kernel(module='unique', enable_backward=False)
-    def bisect(values: wp.array2d(dtype=real), target: wp.array(dtype=real),
+    def bisect(values: wp.array(dtype=real), target: wp.array(dtype=real),
                bracket: wp.array(dtype=real), point: wp.array2d(dtype=real),
                query: wp.array(dtype=vec)):
-        value = values[0, 0]
+        value = values[0]
         if not wp.isfinite(value):
             bracket[0] = real(wp.nan)
         elif value > target[0]:
@@ -87,14 +87,16 @@ def _kernels(precision, kernel, samples_per_support):
     return prepare, bisect, effective_bounds, write_tile
 
 
-def calibrateProjectionWall(ctx, state, lower, upper, *, tile=None):
+def calibrateProjectionWall(ctx, state, lower, upper, body):
     """Match the analytic straight-wall occupancy to the missing square lattice.
 
     The authored bounds determine sampling and the simulation domain. This
-    updates only the effective analytic integration domain. An optional tile
-    is the same rectangle's typed CCW edge cycle in its periodic frame.
+    updates only the effective analytic integration domain: the declared
+    rectangular wall body (a container or a periodic plate tile, the same CCW
+    four-edge cycle about the body centre) receives the effective rectangle.
     """
-    from warpSPHBoundaries.fluxbridge import DeviceSearch, Evaluator, Geometry, Request
+    from warpSPHBoundaries import Body, BodySet, Evaluator
+    from warpSPHBoundaries.fluxbridge import Geometry
     from warpSPHCore.dataTypes import DomainDescription
     from warpSPHCore.radiusSearch.compactHash import makeHashMapSlots
 
@@ -118,36 +120,28 @@ def calibrateProjectionWall(ctx, state, lower, upper, *, tile=None):
 
         # The unit support only meets the top edge at every trial distance.
         # This closed polygon therefore gives the exact half-plane integral.
-        cap = Geometry.polygon(edges)
         support = wp.full(1, real(1), dtype=real, device=device)
         query_min = wp.full(2, real(-.5), dtype=real, device=device)
         query_max = wp.full(2, real(1.5), dtype=real, device=device)
         periodic = wp.zeros(2, dtype=wp.bool, device=device)
         slots = makeHashMapSlots(1, DomainDescription(query_min, query_max, periodic, 2), support, device=device)
         grid = slots.update_device(point, support)
-        # Each edge can reach at most the four cells of this bounded query box.
-        search = DeviceSearch(cap, particle_grid=grid, cell_width=slots.hCell,
-                              support_bound=slots.radius, cell_capacity=4*cap.element_count,
-                              device=device)
-        evaluator = Evaluator(cap, [Request((0, 0))], kernel=kernel, precision=precision,
-                              device=device, search=search)
-        batch = evaluator.prepare_device(query, support, pair_capacity=cap.element_count)
+        cap = BodySet((Body(Geometry.polygon(edges)),), domain_min=grid.qMin, domain_max=grid.qMax)
+        evaluator = Evaluator(cap, ('occupancy',), kernel=kernel, particle_grid=grid,
+                              cell_width=slots.hCell, support_bound=slots.radius)
         for iteration in range(iterations):
             if iteration:
                 slots.update_device(point, support)
-                batch.update_device(query, support)
-            values = batch.launch()
-            wp.launch(bisect, 1, [values, target, bracket, point, query], device=device)
+            evaluator.update_device(point, support).launch()
+            wp.launch(bisect, 1, [evaluator['occupancy'], target, bracket, point, query], device=device)
+        evaluator.check()
 
         wp.launch(effective_bounds, 2, [wp.from_torch(state.positions), wp.from_torch(state.supports),
                   wp.from_torch(ctx.config.domain.periodic), lo, hi, point, effective_lo, effective_hi],
                   device=device)
-        if tile is not None:
-            origin = wp.from_torch(ctx.schemeConfig.fluxbridgePeriodicOrigin)
-            wp.launch(write_tile, (4, 2), [effective_lo, effective_hi, origin, edges], device=device)
-            tile.update_device(edges)
-        else:
-            ctx.schemeConfig.fluxbridgeDomain = out_lo, out_hi
+        origin = wp.from_torch(torch.tensor(body.centre, dtype=state.positions.dtype, device=state.positions.device))
+        wp.launch(write_tile, (4, 2), [effective_lo, effective_hi, origin, edges], device=device)
+        body.geometry.update_device(edges)
     ctx.scratch['initialWallCalibration'] = dict(
         method='FluxBridge occupancy rest-row condition', kernel=kernel, iterations=iterations,
         authoredBounds=(lower, upper), effectiveBounds=(out_lo, out_hi))
