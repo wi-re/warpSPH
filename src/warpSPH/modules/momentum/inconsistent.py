@@ -20,8 +20,12 @@ from warpSPH.configurations.simulationConfig import SimulationConfig
 from ...enumTypes import *
 
 
-def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
-    """Continuity rate of the particle pairs, including boundary particles."""
+def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], wall: Optional[torch.Tensor] = None) -> torch.Tensor:
+    """Continuity rate of the particle pairs, including boundary particles.
+
+    ``wall`` is an optional element-wall contribution in density-rate units,
+    added to the particle rate (see `elementWall.continuityWallRate`).
+    """
     with record_function("[warpSPH] - computeMomentum"):
         drhodt = -currentState.densities * warpOperation(
             currentState,
@@ -37,4 +41,6 @@ def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: A
             adjacency = adjacency,
             consistentDivergence = False
         )
+        if wall is not None:
+            drhodt = drhodt + wall
         return drhodt

@@ -1,0 +1,71 @@
+"""Continuity-equation contribution of non-particle wall elements.
+
+For the particle pairs, `computeMomentum` evaluates
+`-rho_i sum_j V_j (v_j - v_i) . grad_i W_ij`. An element body `b`
+contributes `-rho_i (u_b(x_i) - v_i) . G_b(x_i)`, where `G_b` is the
+integral of `grad_x W(x_i - y, h_i)` over the body's solid within the
+support. Since `grad_x W` is parallel to `x_i - y`, the body's rigid
+velocity `u_b = v_b + omega_b x (x - c_b)` enters only at the query. The
+library evaluates `G` per element; the body coefficient is applied while
+the element's body is known. Units are density per time.
+"""
+
+import warp as wp
+from warpSPHBoundaries import fluxbridge as fb
+from warpSPHBoundaries.fluxbridge.types.geometry import vec2
+from warpSPHCore.wp_type_config import scalar_t
+
+__all__ = ['requireContinuityWall', 'continuityWallRate']
+
+
+@wp.kernel(enable_backward=False)
+def _continuityWall(
+    rows: fb.InteractionRows,
+    densities: wp.array(dtype=scalar_t),
+    velocities: wp.array(dtype=vec2),
+    bodyVelocities: wp.array2d(dtype=scalar_t),
+    kernel: wp.int32,
+    rate: wp.array(dtype=scalar_t),
+):
+    particle = wp.tid()
+    velocity = velocities[particle]
+    total = scalar_t(0)
+    for candidate in range(fb.interaction_count(rows, particle)):
+        hit = fb.element_interaction(rows, particle, candidate)
+        if hit.active:
+            body = hit.body
+            lever = hit.query - hit.centre
+            omega = bodyVelocities[body, 2]
+            wall = vec2(bodyVelocities[body, 0] - omega * lever[1],
+                        bodyVelocities[body, 1] + omega * lever[0])
+            total += wp.dot(wall - velocity, fb.kernel_gradient(rows, particle, hit, kernel))
+    rate[particle] = rate[particle] - densities[particle] * total
+
+
+def requireContinuityWall(groups, config):
+    """Reject element groups or kernels without an analytic continuity term."""
+    fb.require_kernel_gradient(tuple(groups), config.kernel, config.dim)
+
+
+def continuityWallRate(stage, state, bodyVelocities, kernel, *, out=None):
+    """Element-wall continuity rate for every particle row of `stage`.
+
+    `bodyVelocities` is the `(B, 3)` `(v_x, v_y, omega)` buffer of the
+    roster the element poses were refreshed from
+    (`ElementBoundary.bodyVelocities`), and `kernel` the case's
+    `config.kernel`, checked by `requireContinuityWall`. `out`, when given,
+    is zeroed and reused. All discretizations of the stage add into the same rows.
+    """
+    rows = state.positions.shape[0]
+    if out is None:
+        out = state.densities.new_zeros(rows)
+    else:
+        out.zero_()
+    operation = dict.fromkeys(stage.adjacencies, _continuityWall)
+    stage.evaluate(operation, inputs=(
+        wp.from_torch(state.densities),
+        wp.from_torch(state.velocities, dtype=vec2),
+        wp.from_torch(bodyVelocities),
+        int(kernel.value),
+    ), outputs=(wp.from_torch(out),))
+    return out
