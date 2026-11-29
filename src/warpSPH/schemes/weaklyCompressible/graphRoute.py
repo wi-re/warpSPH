@@ -6,6 +6,8 @@ replayed (`utils/cudaGraph.py:GraphedStateFunction`): bitwise the same result wi
 Python-side per-step state must run eagerly.
 """
 
+from warpSPH.wallConfiguration import hasFluxBridgeWall
+
 __all__ = ['rhsIsGraphable', 'graphedRHS', 'liveConfigKey']
 
 
@@ -25,10 +27,9 @@ def rhsIsGraphable(schemeConfig, stageIndex) -> bool:
     if (getattr(schemeConfig, '_measureFluxBridgePlateLoad', False) or
         getattr(schemeConfig, '_measureFluxBridgeObstacleLoad', False)):
         return False
-    # The world mesh and rigid state advance outside a captured fluid RHS.
-    if hasattr(schemeConfig, 'fluxbridgeDomain') and any(
-            getattr(body, 'representation', None) is not None
-            for body in getattr(schemeConfig, 'rigidBodies', ())):
+    # The analytic wall's explicit update sizes its search from scanned
+    # counts (one host read, as Core's particle CSR), so it is not captured.
+    if hasFluxBridgeWall(schemeConfig):
         return False
     if getattr(schemeConfig, 'boundaryProvider', None) is not None:
         return False

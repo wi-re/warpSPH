@@ -47,6 +47,13 @@ from .report import describeRun, quietedWarp, reportRun
 from .recovery import RunAllocationError, captureBoundary, recoverAllocation
 from .velocityAlarm import VelocityAlarm, maxSpeed
 
+
+def checkFluxBridgeWall(scheme):
+    """Read the analytic wall status once per step (a host read only with a wall)."""
+    if getattr(scheme, '_fluxbridgeWall', None) is not None:
+        from ..modules.analyticBoundary.fluxbridgeDevice import checkFluxBridgeWall as check
+        check(scheme)
+
 __all__ = ['RunResult', 'RunAllocationError', 'run', 'buildContext', 'resolveEnum']
 
 #: Window of the `CaseSpec.stallProgress` sim-time watchdog, in steps.
@@ -820,6 +827,10 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         if case.acceptedStep is not None:
             case.acceptedStep(ctx, runningState, absStep + 1)
 
+        # The analytic wall's one status read per step: raises its decoded failure.
+        with record_function("[runner] analytic wall status"):
+            checkFluxBridgeWall(ctx.schemeConfig)
+
         # the step time and max |v| (non-finite check, velocity alarm) in one host transfer
         with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
             if nativeLayout is None:
@@ -1075,6 +1086,8 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                     f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
                     f'simulated time is effectively frozen.')
                 result.stopReason = 'stallProgress: simulated time frozen'
+        # The analytic wall's one status read per step: raises its decoded failure.
+        checkFluxBridgeWall(ctx.schemeConfig)
         # one host read: the non-finite check (max propagates NaN/inf) and
         # the velocity alarm's input
         nativeLayout=ctx.scratch.get('nativeLayout')
