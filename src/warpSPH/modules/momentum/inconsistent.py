@@ -9,8 +9,11 @@ from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
-from typing import Optional, Union, Tuple
+from typing import TYPE_CHECKING, Optional, Union, Tuple
 from warpSPHCore import *
+
+if TYPE_CHECKING:
+    from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
 
 __all__ = ['computeMomentum']
 
@@ -20,8 +23,14 @@ from warpSPH.configurations.simulationConfig import SimulationConfig
 from ...enumTypes import *
 
 
-def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
-    """Continuity rate of the particle pairs, including boundary particles."""
+def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
+                    boundaryAdjacency: Optional['BoundaryAdjacency'] = None) -> torch.Tensor:
+    """Continuity rate of the particle pairs, including boundary particles.
+
+    With `boundaryAdjacency`, the rate also contains the analytic wall term
+    of the state's non-particle bodies (`elementWall.continuityWallRate`).
+    Schemes leave it off until every wall role of a step is available.
+    """
     with record_function("[warpSPH] - computeMomentum"):
         drhodt = -currentState.densities * warpOperation(
             currentState,
@@ -37,4 +46,7 @@ def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: A
             adjacency = adjacency,
             consistentDivergence = False
         )
+        if boundaryAdjacency is not None:
+            from .elementWall import continuityWallRate
+            drhodt = drhodt + continuityWallRate(boundaryAdjacency, currentState, config.domain, config.kernel)
         return drhodt

@@ -161,8 +161,10 @@ def _deltaSPH_rhs(
         boundary = currentSystem.boundaryAdjacency
         wallRate = None
         if boundary is not None:
-            # Read-only: element bodies supply no other wall roles yet, so their
-            # rate is returned beside the update and not added to `drhodt`.
+            # Test computation, read-only: element bodies supply no other wall
+            # roles yet, so the rate is returned beside the update. The module
+            # path (computeMomentum(..., boundaryAdjacency)) stays off here and
+            # in drift_rates until the whole chain is available.
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
