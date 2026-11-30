@@ -1,6 +1,6 @@
 """The delta-SPH (weakly compressible) step, and delta+-SPH (`Sun2017DeltaSPHConfig`: the same step with two config defaults).
 
-`deltaSPH_step` builds the adjacency and then evaluates the right-hand side `_deltaSPH_rhs`, eagerly or (with `schemeConfig.cudaGraph`, when
+`deltaSPH_step` searches the particle adjacency (and, with element bodies, the boundary adjacency) and then evaluates the right-hand side `_deltaSPH_rhs`, eagerly or (with `schemeConfig.cudaGraph`, when
 `graphRoute.rhsIsGraphable`) from a CUDA graph. The right-hand side is a list of single-purpose regions (one `record_function` each, numbered in call order,
 `[deltaSPH - NN]`):
 
@@ -32,7 +32,7 @@ from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
-from ...rigidBody.elements import boundaryGraphKey, hasElementBodies, prepareBoundaryAdjacency
+from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
 from ...rigidBody.update import bodyRates, placeBodyParticles
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
@@ -67,26 +67,20 @@ def deltaSPH_step(
     currentState = currentSystem.state
 
     with record_function("[warpSPH] - [deltaSPH - 01] adjacency"):
-        prior = currentSystem.adjacency
+        currentSystem.adjacency = buildVerletList(
+            currentState,
+            config.domain,
+            verletScale=config.verletScale,
+            supportMode=SupportScheme.SuperSymmetric,
+            priorNeighborhood=currentSystem.adjacency,
+            verbose=False,
+            **neighborSearchOptions(config))
 
-        def particleSearch(forceRebuild=False):
-            return buildVerletList(
-                currentState,
-                config.domain,
-                verletScale=config.verletScale,
-                supportMode=SupportScheme.SuperSymmetric,
-                priorNeighborhood=prior,
-                verbose=False,
-                forceRebuild=forceRebuild,
-                **neighborSearchOptions(config))
-
-        if hasElementBodies(currentState):
-            # Non-particle bodies: their element lists share the particle search's stage.
-            currentSystem.adjacency, currentSystem.boundaryAdjacency = prepareBoundaryAdjacency(
-                currentState, config.domain, particleSearch, currentSystem.boundaryAdjacency,
-                verletScale=config.verletScale)
-        else:
-            currentSystem.adjacency = particleSearch()
+    if hasElementBodies(currentState):
+        # Non-particle bodies: their element lists have a search and lifetime of their own.
+        with record_function("[warpSPH] - [deltaSPH - 01] boundary adjacency"):
+            currentSystem.boundaryAdjacency = buildBoundaryAdjacency(
+                currentState, config.domain, currentSystem.boundaryAdjacency, verletScale=config.verletScale)
 
     # Everything after the adjacency update is the right-hand side proper; with `schemeConfig.cudaGraph` it is captured once per
     # Verlet-list generation and replayed (graphRoute.py).

@@ -1,21 +1,22 @@
-"""Particle-to-element adjacency for the state's non-particle rigid bodies.
+"""Particle-to-element search for the state's non-particle rigid bodies.
 
 The boundary adjacency (`warpSPHBoundaries.fluxbridge.BoundaryAdjacency`)
-sits beside Core's particle adjacency and follows the same lifecycle: a
-scheme prepares both in its search region, carries the result to the next
-stage and step, and rebuilds when either is stale. Element positions come
-from the state's body poses; nothing here keeps its own roster or pose.
+sits beside Core's particle adjacency and has its own search and lifetime: a
+scheme calls `buildBoundaryAdjacency` in its search region and carries the
+result to the next stage and step, where the search reuses each list until
+its own validity check fails. Element positions come from the state's body
+poses; nothing here keeps its own roster or pose.
 """
 
 import torch
 import warp as wp
-from warpSPHCore import DomainDescription, deferVerletChecks
-from warpSPHCore._models import DEFAULT_CAPACITY, AdjacencyList
+from warpSPHCore import DomainDescription
+from warpSPHCore._models import DEFAULT_CAPACITY
 
 from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
-__all__ = ['hasElementBodies', 'prepareBoundaryAdjacency', 'boundaryGraphKey']
+__all__ = ['hasElementBodies', 'buildBoundaryAdjacency', 'boundaryGraphKey']
 
 
 def hasElementBodies(state) -> bool:
@@ -48,50 +49,43 @@ def _groups(state, prior):
     return groups
 
 
-def prepareBoundaryAdjacency(state, domain: DomainDescription, particleSearch, prior=None, *,
-                             verletScale: float = 1.0, capacity=DEFAULT_CAPACITY,
-                             orderingKey: int | None = None):
-    """Return the stage's particle adjacency and boundary adjacency.
+def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None, *,
+                           verletScale: float = 1.0, capacity=DEFAULT_CAPACITY,
+                           orderingKey: int | None = None):
+    """Build or reuse the particle-to-element lists of the state's element bodies.
 
-    `particleSearch(forceRebuild=...)` is the scheme's existing Core search
-    for this stage and `prior` the boundary adjacency it carried over.
-    Eager reuse folds the element flags into the particle list's usual
-    validity read. Graph capture keeps the lists and defers the decision.
-    The runner checks the lists' build status with its step read.
+    `priorAdjacency` is the boundary adjacency carried from the previous stage.
+    Eagerly, the search reads the validity flags of its own lists once and
+    rebuilds the stale ones; the lists' build status goes to the runner's step
+    check. During CUDA-graph capture it keeps the lists and submits the flags
+    as a `StepDecision`, so a stale list reruns the step eagerly.
     """
     from warpSPHBoundaries.fluxbridge import STALE, BoundaryAdjacency, build_adjacency
 
-    groups = _groups(state, prior)
+    groups = _groups(state, priorAdjacency)
     kinds = tuple(groups)
     positions, supports = state.positions, state.supports
-    before = {} if prior is None else prior.lists
+    before = {} if priorAdjacency is None else priorAdjacency.lists
+
+    def validity():
+        return torch.cat([before[kind].stale_flag(positions, supports, domain,
+                                                  ordering_key=orderingKey) for kind in kinds])
+
     decisions = recordingStepDecisions()
     if decisions is not None:
         if not before or any(item._ordering_key != orderingKey for item in before.values()):
             raise RuntimeError('Prepare element lists and their row order before capture')
         if any(item.csr.numRows != positions.shape[0] for item in before.values()):
             raise RuntimeError('Prepare element lists for the captured particle rows')
-        particle = particleSearch(forceRebuild=False)
-        flags = torch.cat([before[kind].stale_flag(positions, supports, domain,
-                                                  ordering_key=orderingKey) for kind in kinds])
+        flags = validity()
         decisions.append(StepDecision(flags, redo=_needsRebuild))
-        return particle, BoundaryAdjacency(prior.bodies, groups, before, flags)
+        return BoundaryAdjacency(priorAdjacency.bodies, groups, before, flags)
 
-    with deferVerletChecks() as particleFlags:
-        particle: AdjacencyList = particleSearch(forceRebuild=False)
     rebuild = set(kinds)
-    if particleFlags:
-        elementFlags = [before[kind].stale_flag(positions, supports, domain,
-                                                 ordering_key=orderingKey) for kind in before]
-        flags = torch.cat([*(flag.reshape(1) for flag in particleFlags), *elementFlags])
-        host = flags.tolist()
-        particleCount = len(particleFlags)
-        elementHost = host[particleCount:]
-        _needsRebuild(elementHost)
-        if any(host[:particleCount]):
-            particle = particleSearch(forceRebuild=True)
-        if before:
-            rebuild = {kind for kind, flag in zip(before, elementHost) if int(flag) & STALE}
+    if before:
+        host = validity().tolist()          # the search's one host read, of its own flags
+        _needsRebuild(host)                 # raises on invalid input
+        rebuild = {kind for kind, flag in zip(kinds, host) if flag & STALE}
 
     lists = {kind: (build_adjacency(groups[kind], positions, supports, domain,
                                     verlet_scale=verletScale, capacity=capacity,
@@ -102,8 +96,8 @@ def prepareBoundaryAdjacency(state, domain: DomainDescription, particleSearch, p
     pending = pendingStepDecisions()
     if pending is not None:
         pending.append(StepDecision(status, redo=_needsRebuild))
-    bodies = tuple(state.rigidBodies) if prior is None else prior.bodies
-    return particle, BoundaryAdjacency(bodies, groups, lists, status)
+    bodies = tuple(state.rigidBodies) if priorAdjacency is None else priorAdjacency.bodies
+    return BoundaryAdjacency(bodies, groups, lists, status)
 
 
 def boundaryGraphKey(boundary, domain: DomainDescription, *, orderingKey: int | None = None):

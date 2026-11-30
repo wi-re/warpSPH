@@ -11,7 +11,7 @@ import warp as wp
 fb = pytest.importorskip('warpSPHBoundaries.fluxbridge')
 
 from warpSPH.configurations.rigidBody import RigidBody
-from warpSPH.rigidBody.elements import boundaryGraphKey, prepareBoundaryAdjacency
+from warpSPH.rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency
 from warpSPH.rigidBody.loads import accumulateBodyLoads
 from warpSPH.utils.cudaGraph import GraphedIntegratorStep
 from warpSPHCore import DomainDescription, SupportScheme, buildVerletList
@@ -58,14 +58,8 @@ def _domain(tensor, *, periodic=True):
                              torch.tensor([periodic, False], device=lo.device), 2)
 
 
-def _prepare(state, domain, prior=None, boundary=None):
-    def particleSearch(*, forceRebuild):
-        return buildVerletList(
-            state, domain, verletScale=2.0, supportMode=SupportScheme.Gather,
-            priorNeighborhood=prior, forceRebuild=forceRebuild, storeI=False,
-        )
-
-    return prepareBoundaryAdjacency(state, domain, particleSearch, boundary, verletScale=2.0)
+def _search(state, domain, prior=None):
+    return buildBoundaryAdjacency(state, domain, prior, verletScale=2.0)
 
 
 def _evaluate(boundary, state, domain):
@@ -90,8 +84,7 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
     state = _bodies(t, t([[0.015625, 0.25], [0.5, 0.25], [0.5, 0.296875]]), t([0.03125] * 3),
                     bodies, [[1, 0.25], [0.015625, 0.25], [0.5, 0.25], [0, 0.25]])
     domain = _domain(t)
-    particle, boundary = _prepare(state, domain)
-    assert particle.numRows == 3
+    boundary = _search(state, domain)
     assert boundary.status.tolist() == [0, 0, 0]
     assert boundary.bodies == state.rigidBodies and set(boundary.lists) == {'polygons', 'discs', 'triangles'}
     counts, levers = _evaluate(boundary, state, domain)
@@ -106,9 +99,43 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
     assert stepLoads[0, 0].tolist() == [0, 2, 0.03125]
     # A new pose of the first body moves its edge off the seam particle.
     state.bodyPoses[0] = t([1, 0.5, 0.0078125])
-    _, boundary = _prepare(state, domain, particle, boundary)
+    boundary = _search(state, domain, boundary)
     assert boundary.status.tolist() == [0, 0, 0]
     assert _evaluate(boundary, state, domain)[0].tolist() == [2, 1, 0]
+
+
+@pytest.mark.parametrize('device', ['cpu', 'cuda'])
+def test_eager_search_reuses_covered_lists_and_rebuilds_stale_ones(device):
+    if device == 'cuda' and not torch.cuda.is_available():
+        pytest.skip('CUDA unavailable')
+    t = _tensor(device)
+    bodies = [_body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]]),
+              _body(t, 'discs', [[[0, 0]]], radii=[0.015625])]
+    state = _bodies(t, t([[0.25, 0.25], [0.75, 0.25]]), t([0.03125, 0.03125]),
+                    bodies, [[0.25, 0.25], [0.75, 0.75]])
+    domain = _domain(t)
+    first = _search(state, domain)
+    assert _evaluate(first, state, domain)[0].tolist() == [1, 0]
+    # The edge moves a quarter of the build margin (one support): both lists stay.
+    state.bodyPoses[0, 1] += 0.0078125
+    kept = _search(state, domain, first)
+    assert all(kept.lists[kind] is first.lists[kind] for kind in ('polygons', 'discs'))
+    assert _evaluate(kept, state, domain)[0].tolist() == [1, 0]
+    # The disc jumps from out of reach to the second particle. Only a rebuilt
+    # disc list holds it; the edge list is still covered.
+    state.bodyPoses[1, 1] = 0.25
+    moved = _search(state, domain, kept)
+    assert moved.lists['polygons'] is kept.lists['polygons']
+    assert _evaluate(moved, state, domain)[0].tolist() == [1, 1]
+    # The first particle leaves the edge for the disc, beyond the margin.
+    state.positions[0] = t([0.75, 0.28125])
+    followed = _search(state, domain, moved)
+    assert _evaluate(followed, state, domain)[0].tolist() == [1, 1]
+    assert followed.status.tolist() == [0, 0]
+    # The search rejects invalid input itself, without a runner or particle search.
+    state.bodyPoses[0, 0] = float('nan')
+    with pytest.raises(ValueError, match='Invalid boundary search input'):
+        _search(state, domain, followed)
 
 
 def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
@@ -130,7 +157,10 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
     dt = t(0.125)
 
     def integrate(*, state, f, dt, **kwargs):
-        adjacency, boundary = _prepare(state.state, domain, state.adjacency, state.boundaryAdjacency)
+        # A scheme's search region: Core's particle search and, beside it, the boundary search.
+        adjacency = buildVerletList(state.state, domain, verletScale=2.0, supportMode=SupportScheme.Gather,
+                                    priorNeighborhood=state.adjacency, storeI=False)
+        boundary = _search(state.state, domain, state.boundaryAdjacency)
         result = copy(state)
         result.state = copy(state.state)
         result.adjacency, result.boundaryAdjacency = adjacency, boundary
