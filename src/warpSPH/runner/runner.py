@@ -392,6 +392,30 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
                 primary.add_note(f'Trajectory cleanup: {type(secondary).__name__}: {secondary}')
 
 
+def _prepareElementBodies(ctx, system):
+    """Build the element boundary for the roster's non-particle bodies.
+
+    Only the delta-SPH step prepares element stages, and there the bodies
+    contribute the continuity term read-only (`system.elementWallRate`):
+    they supply no density, velocity, pressure or shift roles yet.
+    """
+    bodies = list(getattr(ctx.schemeConfig, 'rigidBodies', ()))
+    for body in getattr(ctx.config, 'rigidBodies', ()):
+        if all(body is not owned for owned in bodies):
+            body.requireSampledParticles()
+    if all(body.discretization is None for body in bodies):
+        return
+    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
+        raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
+    from ..modules.momentum.elementWall import requireContinuityWall
+    from ..rigidBody.elements import ElementBoundary
+
+    system.elementBoundary = ElementBoundary(bodies, device=system.state.positions.device)
+    requireContinuityWall(system.elementBoundary.groups, ctx.config)
+    # One fixed-address buffer that every stage system shares and overwrites.
+    system.elementWallRate = system.state.densities.new_zeros(system.state.positions.shape[0])
+
+
 def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..modules.timestep.projection import limitProjectionCase
@@ -436,9 +460,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
-    for config in (ctx.config, ctx.schemeConfig):
-        for body in getattr(config, 'rigidBodies', ()):
-            body.requireSampledParticles()
+    _prepareElementBodies(ctx, system)
     if any(body.dynamic for body in getattr(ctx.schemeConfig, 'rigidBodies', ())):
         raise NotImplementedError('The registered solvers do not supply accepted step loads for dynamic rigid bodies')
     if isinstance(ctx.scheme, IncompressibleSPHScheme):

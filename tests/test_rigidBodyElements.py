@@ -2,7 +2,6 @@
 
 from copy import copy
 from dataclasses import MISSING, fields, replace
-from importlib import import_module
 from types import SimpleNamespace
 
 import pytest
@@ -179,8 +178,6 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
     from warpSPH.runner import run
 
     observed = {}
-    delta = import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
-    normal_search = delta.buildVerletList
 
     def initial_conditions(ctx, system):
         movingObstacleCase.initialConditions(ctx, system)
@@ -192,22 +189,15 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
         observed['input'] = system.state
         observed['input_positions'] = system.state.positions.clone()
 
-        # Probe the geometry lifecycle at the real scheme's search call.
+        # An element body in the case's own roster: the runner builds its
+        # element boundary and the scheme prepares it at its search call.
         # The case retains its sampled obstacle and physical wall terms.
-        probe = copy(body)
-        centre = system.state.positions.new_zeros((1, 1, 2))
-        radius = system.state.positions.new_full((1,), ctx.spec.L * (0.375 if invalid else 0.0625))
-        probe.discretization = fb.Discretization('discs', centre, radius)
-        owner = ElementBoundary([probe], device=system.state.positions.device)
-
-        def search(state, domain, **kwargs):
-            particle, _ = owner.prepareStage(
-                state, domain, lambda **force: normal_search(state, domain, **kwargs, **force),
-                verletScale=kwargs['verletScale'],
-            )
-            return particle
-
-        monkeypatch.setattr(delta, 'buildVerletList', search)
+        like = system.state.positions
+        tensor = lambda value: torch.as_tensor(value, dtype=like.dtype, device=like.device)
+        probe = _body(tensor, 'discs', [[[0, 0]]], body.centerOfMass.tolist(),
+                      radii=[ctx.spec.L * (0.375 if invalid else 0.0625)])
+        probe.bodyID = 1
+        ctx.schemeConfig.rigidBodies = [body, probe]
 
     def accepted(ctx, state, step):
         observed.setdefault('accepted', []).append(step)

@@ -76,6 +76,13 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     t: float = 0.0
     deltaStages: object = None
     canonicalExport: bool = False
+    #: `rigidBody.elements.ElementBoundary` of the roster's non-particle bodies
+    elementBoundary: object = None
+    #: element-wall continuity rate of the latest RHS evaluation, kg m^-2 s^-1
+    #: per particle row; read-only, not part of `drhodt`
+    elementWallRate: Optional[torch.Tensor] = None
+    #: the current stage's prepared element interactions (not carried over)
+    elementStage: object = None
     def initialize(self, dt, *args, **kwargs):
         scheme = kwargs.get('schemeConfig')
         if any(getattr(scheme, name, False) for name in ('freezeDiffusionAcrossStages', 'freezeSurfaceMaskAcrossStages', 'surfaceMaskDiagnostics')):
@@ -90,7 +97,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         state = get_reference_state(self)
         if verbose:   # self.t may be a device tensor: format it only when printing
             print(f'Initializing new state [t={self.t}]')
-        return WeaklyCompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, deltaStages=self.deltaStages, canonicalExport=self.canonicalExport)
+        return WeaklyCompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, deltaStages=self.deltaStages, canonicalExport=self.canonicalExport, elementBoundary=self.elementBoundary, elementWallRate=self.elementWallRate)
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')

@@ -298,21 +298,24 @@ def test_accepted_body_load_drives_pose_and_wall_acceleration(device):
 
 
 
-def test_non_particle_discretization_cannot_run_the_sampled_solver():
+def test_non_particle_discretization_is_rejected_by_schemes_without_element_stages():
     from dataclasses import replace
+    from warpSPHBoundaries import fluxbridge as fb
     from warpSPH.cases.wallBounded.movingObstacle import movingObstacleCase
     from warpSPH.runner import run
 
     def unexpected_step(*args, **kwargs):
-        pytest.fail('A body with a non-particle discretization reached the sampled solver')
+        pytest.fail('A body with a non-particle discretization reached a solver without element stages')
 
     def attach_discretization(ctx, system):
         if movingObstacleCase.initialConditions is not None:
             movingObstacleCase.initialConditions(ctx, system)
-        ctx.schemeConfig.rigidBodies[0].discretization = object()
+        body = ctx.schemeConfig.rigidBodies[0]
+        body.discretization = fb.Discretization('discs', body.centerOfMass.new_zeros((1, 1, 2)),
+                                                body.centerOfMass.new_tensor([0.25]))
         ctx.bundle = replace(ctx.bundle, stepFunction=unexpected_step)
 
     case = replace(movingObstacleCase, initialConditions=attach_discretization)
-    with pytest.raises(NotImplementedError, match='Non-particle body discretizations'):
-        run(case, scheme='deltaSPH', device='cpu', nx=32, nSteps=1, cudaGraph=False,
+    with pytest.raises(NotImplementedError, match='Non-particle body discretizations are not wired into dfsph'):
+        run(case, scheme='dfsph', device='cpu', nx=32, nSteps=1, cudaGraph=False,
             plot=False, video=False, store=False, show=False, progress=False, quiet=True)
