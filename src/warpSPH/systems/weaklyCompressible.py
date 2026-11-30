@@ -4,7 +4,7 @@ The integrators package owns RK/Verlet arithmetic. Modules own stage memory,
 post-step shifting/contact physics, body advancement and lazy diagnostics.
 """
 from dataclasses import dataclass
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 import copy
 import torch
 from warpSPHCore import *
@@ -16,6 +16,9 @@ from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoun
 from ..modules.shifting.transport import shiftTransport
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
 from ..rigidBody.update import placeBodyParticles, updateBodyPoses, updateBodyVelocities
+
+if TYPE_CHECKING:
+    from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
 
 __all__ = ['WeaklyCompressibleState', 'WeaklyCompressibleSystemUpdate', 'WeaklyCompressibleSystem']
 # Existing unvalidated ceiling option stays disabled; no model promotion here.
@@ -84,13 +87,9 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     t: float = 0.0
     deltaStages: object = None
     canonicalExport: bool = False
-    #: `rigidBody.elements.ElementBoundary` of the roster's non-particle bodies
-    elementBoundary: object = None
-    #: element-wall continuity rate of the latest RHS evaluation, kg m^-2 s^-1
-    #: per particle row; read-only, not part of `drhodt`
-    elementWallRate: Optional[torch.Tensor] = None
-    #: the current stage's prepared element interactions (not carried over)
-    elementStage: object = None
+    #: particle-to-element lists of the state's non-particle bodies, carried
+    #: like `adjacency` (rigidBody/elements.py)
+    boundaryAdjacency: Optional['BoundaryAdjacency'] = None
     def initialize(self, dt, *args, **kwargs):
         scheme = kwargs.get('schemeConfig')
         if any(getattr(scheme, name, False) for name in ('freezeDiffusionAcrossStages', 'freezeSurfaceMaskAcrossStages', 'surfaceMaskDiagnostics')):
@@ -105,7 +104,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         state = get_reference_state(self)
         if verbose:   # self.t may be a device tensor: format it only when printing
             print(f'Initializing new state [t={self.t}]')
-        return WeaklyCompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, deltaStages=self.deltaStages, canonicalExport=self.canonicalExport, elementBoundary=self.elementBoundary, elementWallRate=self.elementWallRate)
+        return WeaklyCompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, deltaStages=self.deltaStages, canonicalExport=self.canonicalExport, boundaryAdjacency=self.boundaryAdjacency)
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
@@ -155,6 +154,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def finalize(self, initialState, dt, returnValues, updateValues, weights = ..., *args, **kwargs):
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
+        # Present only with element bodies: (adjacency, state, boundaryAdjacency, continuityWallRate).
+        self.boundaryAdjacency = returnValues[-1][2] if len(returnValues[-1]) > 2 else None
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         from warpSPHCore.radiusSearch import ChunkedAdjacency
         if isinstance(self.adjacency, ChunkedAdjacency):

@@ -42,30 +42,32 @@ def _continuityWall(
     rate[particle] = rate[particle] - densities[particle] * total
 
 
-def requireContinuityWall(groups, config):
-    """Reject element groups or kernels without an analytic continuity term."""
-    fb.require_kernel_gradient(tuple(groups), config.kernel, config.dim)
+def requireContinuityWall(bodies, config):
+    """Reject element bodies or kernels without an analytic continuity term."""
+    kinds = tuple(dict.fromkeys(body.discretization.kind for body in bodies
+                                if body.discretization is not None))
+    fb.require_kernel_gradient(kinds, config.kernel, config.dim)
 
 
-def continuityWallRate(stage, state, bodyVelocities, kernel, *, out=None):
-    """Element-wall continuity rate for every particle row of `stage`.
+def continuityWallRate(boundary, state, domain, kernel, *, out=None):
+    """Element-wall continuity rate for every particle row of `state`.
 
-    `bodyVelocities` is the `(B, 3)` `(v_x, v_y, omega)` buffer of the
-    roster the element poses were refreshed from
-    (`ElementBoundary.bodyVelocities`), and `kernel` the case's
-    `config.kernel`, checked by `requireContinuityWall`. `out`, when given,
-    is zeroed and reused. All discretizations of the stage add into the same rows.
+    `boundary` is the stage's `BoundaryAdjacency`, prepared from `state`'s
+    body poses. The rigid velocity comes from the state's `bodyVelocities`
+    `(v_x, v_y, omega)`. `kernel` is the case's `config.kernel`, checked by
+    `requireContinuityWall`. `out`, when given, is zeroed and reused. All
+    discretizations add into the same rows.
     """
     rows = state.positions.shape[0]
     if out is None:
         out = state.densities.new_zeros(rows)
     else:
         out.zero_()
-    operation = dict.fromkeys(stage.adjacencies, _continuityWall)
-    stage.evaluate(operation, inputs=(
+    operation = dict.fromkeys(boundary.lists, _continuityWall)
+    boundary.evaluate(operation, state.positions, state.supports, domain, inputs=(
         wp.from_torch(state.densities),
         wp.from_torch(state.velocities, dtype=vec2),
-        wp.from_torch(bodyVelocities),
+        wp.from_torch(state.bodyVelocities),
         int(kernel.value),
     ), outputs=(wp.from_torch(out),))
     return out

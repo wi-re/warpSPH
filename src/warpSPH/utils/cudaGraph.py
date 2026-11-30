@@ -158,7 +158,7 @@ def _cloneState(system):
 
 class _Entry:
     __slots__ = ('adjacency', 'graph', 'names', 'staticIn', 'outState', 'outUpdate',
-                 'updateType', 'updateNonTensor', 'external')
+                 'updateType', 'updateNonTensor', 'external', 'extras')
 
 
 class GraphedStateFunction:
@@ -239,7 +239,10 @@ class GraphedStateFunction:
         fields = {n: t.clone() for n, t in entry.outUpdate.items()}
         fields.update(entry.updateNonTensor)
         update = entry.updateType(**fields)
-        return update, system.adjacency, system.state
+        # Returns after (update, adjacency, state): captured tensors are outputs.
+        extras = tuple(value.clone() if isinstance(value, torch.Tensor) else value
+                       for value in entry.extras)
+        return update, system.adjacency, system.state, *extras
 
     # ---------------------------------------------------------------- capture
     def _capture(self, system, args, kwargs) -> Optional[_Entry]:
@@ -266,7 +269,7 @@ class GraphedStateFunction:
             with _captureGuard(), \
                     _runtimeStream(stream), \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
-                update, _, _ = self.fn(staticSys, *args, **kwargs)
+                update, _, _, *extras = self.fn(staticSys, *args, **kwargs)
             torch.cuda.synchronize()
         except Exception as e:  # noqa: BLE001 -- any capture failure -> eager
             if os.environ.get('WARPSPH_CUDAGRAPH_TRACE'):                                      # the first failing call of a capture (the reason string keeps only the last line)
@@ -291,6 +294,7 @@ class GraphedStateFunction:
             self._disable(f'update type {type(update).__name__} is not a dataclass')
             return None
         entry.updateType = type(update)
+        entry.extras = tuple(extras)
         entry.outUpdate, entry.updateNonTensor = {}, {}
         for f in dataclasses.fields(update):
             v = getattr(update, f.name)
@@ -318,9 +322,9 @@ class GraphedStateFunction:
         """Replay on the capture inputs vs a fresh eager evaluation, bitwise."""
         eagerSys = _cloneState(system)
         eagerIn = _tensorAttrs(eagerSys.state)
-        eUpdate, _, _ = self.fn(eagerSys, *args, **kwargs)
+        eUpdate, _, _, *eExtras = self.fn(eagerSys, *args, **kwargs)
         graphSys = _cloneState(system)
-        gUpdate, _, _ = self._replay(entry, graphSys)
+        gUpdate, _, _, *gExtras = self._replay(entry, graphSys)
         torch.cuda.synchronize()
         bad: List[str] = []
         eState, gState = _tensorAttrs(eagerSys.state), _tensorAttrs(graphSys.state)
@@ -333,6 +337,9 @@ class GraphedStateFunction:
             a = getattr(eUpdate, n, None)
             if not isinstance(a, torch.Tensor) or not _bitwiseEqual(a, b):
                 bad.append(f'update.{n}')
+        for i, (a, b) in enumerate(zip(eExtras, gExtras, strict=True)):
+            if isinstance(b, torch.Tensor) and (not isinstance(a, torch.Tensor) or not _bitwiseEqual(a, b)):
+                bad.append(f'return[{3 + i}]')
         if bad:
             self._disable('graph replay differs from eager evaluation in ' + ', '.join(sorted(bad)[:8]))
             return False

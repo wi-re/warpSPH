@@ -18,8 +18,6 @@ Details worth knowing (each used to be a paragraph of this docstring):
 * The mDBC no-penetration shift is a velocity correction made an acceleration by ``/ config.dt`` (the real step length, not the stage dt): see region 19.
 """
 
-from dataclasses import replace
-
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from ...configurations import SimulationConfig, WeaklyCompressibleSPHConfig
@@ -34,6 +32,7 @@ from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
+from ...rigidBody.elements import boundaryGraphKey, hasElementBodies, prepareBoundaryAdjacency
 from ...rigidBody.update import bodyRates, placeBodyParticles
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
@@ -81,29 +80,25 @@ def deltaSPH_step(
                 forceRebuild=forceRebuild,
                 **neighborSearchOptions(config))
 
-        elements = getattr(currentSystem, 'elementBoundary', None)
-        if elements is None:
-            currentSystem.adjacency = particleSearch()
-        else:
+        if hasElementBodies(currentState):
             # Non-particle bodies: their element lists share the particle search's stage.
-            elements.updatePoses(currentState)
-            currentSystem.adjacency, currentSystem.elementStage = elements.prepareStage(
-                currentState, config.domain, particleSearch, verletScale=config.verletScale)
+            currentSystem.adjacency, currentSystem.boundaryAdjacency = prepareBoundaryAdjacency(
+                currentState, config.domain, particleSearch, currentSystem.boundaryAdjacency,
+                verletScale=config.verletScale)
+        else:
+            currentSystem.adjacency = particleSearch()
 
     # Everything after the adjacency update is the right-hand side proper; with `schemeConfig.cudaGraph` it is captured once per
     # Verlet-list generation and replayed (graphRoute.py).
     if getattr(schemeConfig, 'cudaGraph', False) and rhsIsGraphable(schemeConfig, stageIndex):
-        elementKey = None if elements is None else elements.graphKey(config.domain)
+        boundary = currentSystem.boundaryAdjacency
+        elementKey = None if boundary is None else boundaryGraphKey(boundary, config.domain)
         return graphedRHS(schemeConfig, _deltaSPH_rhs)(currentSystem, dt, config, schemeConfig, verbose, stageIndex,
                                                        extraKey=(stageIndex, liveConfigKey(schemeConfig), elementKey))
     return _deltaSPH_rhs(currentSystem, dt, config, schemeConfig, verbose, stageIndex)
 
 
 
-
-
-def _rowBuffer(buffer, rows):
-    return buffer if buffer is not None and buffer.shape[0] == rows else None
 
 
 def _deltaSPH_rhs(
@@ -163,14 +158,12 @@ def _deltaSPH_rhs(
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
-        stage = getattr(currentSystem, 'elementStage', None)
-        if stage is not None:
+        boundary = currentSystem.boundaryAdjacency
+        wallRate = None
+        if boundary is not None:
             # Read-only: element bodies supply no other wall roles yet, so their
-            # rate is reported beside `drhodt` and not added to it.
-            stage = replace(stage, positions=currentState.positions, supports=currentState.supports)
-            currentSystem.elementWallRate = continuityWallRate(
-                stage, currentState, currentSystem.elementBoundary.bodyVelocities, config.kernel,
-                out=_rowBuffer(currentSystem.elementWallRate, currentState.positions.shape[0]))
+            # rate is returned beside the update and not added to `drhodt`.
+            wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
         pressureRenormalizationState = None
@@ -210,4 +203,6 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
         maskFluidUpdate(update, currentState.kinds)
-    return update, adjacency, currentState
+    if boundary is None:
+        return update, adjacency, currentState
+    return update, adjacency, currentState, boundary, wallRate

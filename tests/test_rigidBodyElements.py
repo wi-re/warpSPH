@@ -11,7 +11,7 @@ import warp as wp
 fb = pytest.importorskip('warpSPHBoundaries.fluxbridge')
 
 from warpSPH.configurations.rigidBody import RigidBody
-from warpSPH.rigidBody.elements import ElementBoundary
+from warpSPH.rigidBody.elements import boundaryGraphKey, prepareBoundaryAdjacency
 from warpSPH.rigidBody.loads import accumulateBodyLoads
 from warpSPH.utils.cudaGraph import GraphedIntegratorStep
 from warpSPHCore import DomainDescription, SupportScheme, buildVerletList
@@ -58,21 +58,21 @@ def _domain(tensor, *, periodic=True):
                              torch.tensor([periodic, False], device=lo.device), 2)
 
 
-def _prepare(boundary, state, domain, prior=None):
+def _prepare(state, domain, prior=None, boundary=None):
     def particleSearch(*, forceRebuild):
         return buildVerletList(
             state, domain, verletScale=2.0, supportMode=SupportScheme.Gather,
             priorNeighborhood=prior, forceRebuild=forceRebuild, storeI=False,
         )
 
-    return boundary.prepareStage(state, domain, particleSearch, verletScale=2.0)
+    return prepareBoundaryAdjacency(state, domain, particleSearch, boundary, verletScale=2.0)
 
 
-def _evaluate(boundary, stage, bodies):
-    counts = torch.zeros(stage.positions.shape[0], dtype=torch.int32, device=stage.positions.device)
-    levers = stage.positions.new_zeros((bodies, 2))
-    stage.evaluate({kind: _geometry for kind in boundary.groups},
-                   outputs=(wp.from_torch(counts), wp.from_torch(levers, dtype=fb.interactions.vec2)))
+def _evaluate(boundary, state, domain):
+    counts = torch.zeros(state.positions.shape[0], dtype=torch.int32, device=state.positions.device)
+    levers = state.positions.new_zeros((len(state.rigidBodies), 2))
+    boundary.evaluate(dict.fromkeys(boundary.lists, _geometry), state.positions, state.supports, domain,
+                      outputs=(wp.from_torch(counts), wp.from_torch(levers, dtype=fb.interactions.vec2)))
     return counts, levers
 
 
@@ -90,11 +90,11 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
     state = _bodies(t, t([[0.015625, 0.25], [0.5, 0.25], [0.5, 0.296875]]), t([0.03125] * 3),
                     bodies, [[1, 0.25], [0.015625, 0.25], [0.5, 0.25], [0, 0.25]])
     domain = _domain(t)
-    boundary = ElementBoundary(state, device=state.positions.device)
-    particle, stage = _prepare(boundary, state, domain)
+    particle, boundary = _prepare(state, domain)
     assert particle.numRows == 3
-    assert stage.flags.tolist() == [0, 0, 0]
-    counts, levers = _evaluate(boundary, stage, len(bodies))
+    assert boundary.status.tolist() == [0, 0, 0]
+    assert boundary.bodies == state.rigidBodies and set(boundary.lists) == {'polygons', 'discs', 'triangles'}
+    counts, levers = _evaluate(boundary, state, domain)
     assert counts.tolist() == [3, 1, 0]
     torch.testing.assert_close(levers, t([[0.015625, 0], [0, 0], [0, 0], [0.015625, 0]]),
                                atol=0, rtol=0)
@@ -106,10 +106,9 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
     assert stepLoads[0, 0].tolist() == [0, 2, 0.03125]
     # A new pose of the first body moves its edge off the seam particle.
     state.bodyPoses[0] = t([1, 0.5, 0.0078125])
-    boundary.updatePoses(state)
-    _, stage = _prepare(boundary, state, domain, particle)
-    assert stage.flags.tolist() == [0, 0, 0]
-    assert _evaluate(boundary, stage, len(bodies))[0].tolist() == [2, 1, 0]
+    _, boundary = _prepare(state, domain, particle, boundary)
+    assert boundary.status.tolist() == [0, 0, 0]
+    assert _evaluate(boundary, state, domain)[0].tolist() == [2, 1, 0]
 
 
 def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
@@ -120,22 +119,22 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
     initial = _bodies(t, t([[0.25, 0.25], [0.5, 0.25]]), t([0.03125, 0.03125]), bodies, [[0.25, 0.25]])
     initial.bodyVelocities[0, 1] = 0.015625
     initial.counts = torch.zeros(2, device='cuda', dtype=torch.int32)
-    boundary = ElementBoundary(initial, device='cuda')
     domain = _domain(t)
 
     class System(SimpleNamespace):
         def graphKey(self):
-            return boundary.graphKey(domain)
+            boundary = self.boundaryAdjacency
+            return None if boundary is None else boundaryGraphKey(boundary, domain)
 
-    system = System(state=initial, adjacency=None, t=0.0)
+    system = System(state=initial, adjacency=None, boundaryAdjacency=None, t=0.0)
     dt = t(0.125)
 
     def integrate(*, state, f, dt, **kwargs):
-        adjacency, stage = _prepare(boundary, state.state, domain, state.adjacency)
+        adjacency, boundary = _prepare(state.state, domain, state.adjacency, state.boundaryAdjacency)
         result = copy(state)
         result.state = copy(state.state)
-        result.adjacency = adjacency
-        result.state.counts, _ = _evaluate(boundary, stage, len(bodies))
+        result.adjacency, result.boundaryAdjacency = adjacency, boundary
+        result.state.counts, _ = _evaluate(boundary, state.state, domain)
         result.t = state.t + dt
         # The integrator's pose update.
         result.state.bodyPoses = state.state.bodyPoses + dt * state.state.bodyVelocities
@@ -146,7 +145,6 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
     warm = step(system, dt, config, scheme).state
     assert warm.state.counts.tolist() == [1, 0]
     assert warm.state.bodyPoses[0, 1].item() == 0.25 + 1 / 512
-    boundary.updatePoses(warm.state)
     replayed = step(warm, dt, config, scheme).state
     assert step.replays == 1 and step.disabled is None
     assert replayed.state.counts.tolist() == [1, 0]
@@ -154,7 +152,6 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
 
     replayed.state.bodyPoses = replayed.state.bodyPoses.clone()
     replayed.state.bodyPoses[0, 0] = 0.5
-    boundary.updatePoses(replayed.state)
     next_state = step(replayed, dt, config, scheme).state
     assert next_state.state.counts.tolist() == [0, 1]
     assert replayed.state.counts.tolist() == [1, 0]
@@ -162,15 +159,12 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
 
     # Recapture the rebuilt buffers. A nonfinite pose has no valid replay
     # and must be diagnosed even though the fluid velocity was never NaN.
-    boundary.updatePoses(next_state.state)
     next_state = step(next_state, dt, config, scheme).state
     assert step.disabled is None
     assert next_state.state.counts.tolist() == [0, 1]
     assert next_state.state.bodyPoses[0, 1].item() == 0.25 + 4 / 512
-    invalid = next_state.state.bodyPoses.clone()
-    invalid[0, 0] = float('nan')
-    boundary.updatePoses(SimpleNamespace(rigidBodies=next_state.state.rigidBodies, bodyPoses=invalid,
-                                         bodyVelocities=next_state.state.bodyVelocities))
+    next_state.state.bodyPoses = next_state.state.bodyPoses.clone()
+    next_state.state.bodyPoses[0, 0] = float('nan')
     with pytest.raises(ValueError, match='Invalid boundary search input'):
         step(next_state, dt, config, scheme)
     assert next_state.state.counts.tolist() == [0, 1]

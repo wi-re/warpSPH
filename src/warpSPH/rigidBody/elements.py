@@ -1,32 +1,25 @@
-"""Scheme-facing preparation and dispatch for non-particle rigid bodies."""
+"""Particle-to-element adjacency for the state's non-particle rigid bodies.
 
-from dataclasses import dataclass
+The boundary adjacency (`warpSPHBoundaries.fluxbridge.BoundaryAdjacency`)
+sits beside Core's particle adjacency and follows the same lifecycle: a
+scheme prepares both in its search region, carries the result to the next
+stage and step, and rebuilds when either is stale. Element positions come
+from the state's body poses; nothing here keeps its own roster or pose.
+"""
 
 import torch
 import warp as wp
-from warpSPHCore import deferVerletChecks
-from warpSPHCore._models import DEFAULT_CAPACITY
+from warpSPHCore import DomainDescription, deferVerletChecks
+from warpSPHCore._models import DEFAULT_CAPACITY, AdjacencyList
 
 from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
+__all__ = ['hasElementBodies', 'prepareBoundaryAdjacency', 'boundaryGraphKey']
 
-@dataclass(frozen=True, slots=True)
-class ElementStage:
-    """The current particle rows and their prepared element interactions."""
 
-    adjacencies: dict
-    positions: torch.Tensor
-    supports: torch.Tensor
-    domain: object
-    flags: torch.Tensor
-
-    def evaluate(self, operation, *, inputs=(), outputs=()):
-        from warpSPHBoundaries.fluxbridge import evaluate
-
-        evaluate(self.adjacencies, self.positions, self.supports, self.domain,
-                 operation=operation, status=self.flags.amax().reshape(1),
-                 inputs=inputs, outputs=outputs)
+def hasElementBodies(state) -> bool:
+    return any(body.discretization is not None for body in getattr(state, 'rigidBodies', ()))
 
 
 def _needsRebuild(values):
@@ -37,105 +30,86 @@ def _needsRebuild(values):
     return any(int(value) & STALE for value in values)
 
 
-class ElementBoundary:
-    """Own the element lists alongside a scheme's existing particle search.
+def _groups(state, prior):
+    """The prior's element groups placed at the state's poses, or new groups."""
+    from warpSPHBoundaries.fluxbridge import ElementGroups
 
-    Refresh poses from the accepted roster before stage evaluation, outside
-    graph capture. The refresh also fills `bodyVelocities`, the roster's
-    `(B, 3)` `(v_x, v_y, omega)` at a fixed address. The caller uses
-    graphKey() in its existing graph key.
+    bodies = state.rigidBodies
+    if prior is None:
+        groups = ElementGroups(bodies, device=str(state.positions.device))
+        if not tuple(groups):
+            raise ValueError('The roster has no non-particle elements')
+    else:
+        if len(bodies) != len(prior.bodies) or any(
+                body is not original for body, original in zip(bodies, prior.bodies)):
+            raise ValueError('The rigid-body roster changed; prepare a new boundary adjacency')
+        groups = prior.groups
+    groups.update(torch.stack([getTransformationMatrix(pose) for pose in state.bodyPoses]))
+    return groups
+
+
+def prepareBoundaryAdjacency(state, domain: DomainDescription, particleSearch, prior=None, *,
+                             verletScale: float = 1.0, capacity=DEFAULT_CAPACITY,
+                             orderingKey: int | None = None):
+    """Return the stage's particle adjacency and boundary adjacency.
+
+    `particleSearch(forceRebuild=...)` is the scheme's existing Core search
+    for this stage and `prior` the boundary adjacency it carried over.
+    Eager reuse folds the element flags into the particle list's usual
+    validity read. Graph capture keeps the lists and defers the decision.
+    The runner checks the lists' build status with its step read.
     """
+    from warpSPHBoundaries.fluxbridge import STALE, BoundaryAdjacency, build_adjacency
 
-    def __init__(self, state, *, device):
-        from warpSPHBoundaries.fluxbridge import ElementGroups
+    groups = _groups(state, prior)
+    kinds = tuple(groups)
+    positions, supports = state.positions, state.supports
+    before = {} if prior is None else prior.lists
+    decisions = recordingStepDecisions()
+    if decisions is not None:
+        if not before or any(item._ordering_key != orderingKey for item in before.values()):
+            raise RuntimeError('Prepare element lists and their row order before capture')
+        if any(item.csr.numRows != positions.shape[0] for item in before.values()):
+            raise RuntimeError('Prepare element lists for the captured particle rows')
+        particle = particleSearch(forceRebuild=False)
+        flags = torch.cat([before[kind].stale_flag(positions, supports, domain,
+                                                  ordering_key=orderingKey) for kind in kinds])
+        decisions.append(StepDecision(flags, redo=_needsRebuild))
+        return particle, BoundaryAdjacency(prior.bodies, groups, before, flags)
 
-        if isinstance(device, torch.device):
-            device = str(device)
-        bodies = state.rigidBodies
-        self.groups = ElementGroups(bodies, device=device)
-        if not tuple(self.groups):
-            raise ValueError('ElementBoundary needs at least one non-particle element')
-        self._bodies = tuple(bodies)
-        self._descriptors = tuple(body.discretization for body in bodies)
-        self._adjacencies = {}
-        self._orderingKey = None
-        self.bodyVelocities = None
-        self.updatePoses(state)
+    with deferVerletChecks() as particleFlags:
+        particle: AdjacencyList = particleSearch(forceRebuild=False)
+    rebuild = set(kinds)
+    if particleFlags:
+        elementFlags = [before[kind].stale_flag(positions, supports, domain,
+                                                 ordering_key=orderingKey) for kind in before]
+        flags = torch.cat([*(flag.reshape(1) for flag in particleFlags), *elementFlags])
+        host = flags.tolist()
+        particleCount = len(particleFlags)
+        elementHost = host[particleCount:]
+        _needsRebuild(elementHost)
+        if any(host[:particleCount]):
+            particle = particleSearch(forceRebuild=True)
+        if before:
+            rebuild = {kind for kind, flag in zip(before, elementHost) if int(flag) & STALE}
 
-    def updatePoses(self, state):
-        bodies = state.rigidBodies
-        if len(bodies) != len(self._bodies) or any(
-            body is not original or body.discretization is not descriptor
-            for body, original, descriptor in zip(bodies, self._bodies, self._descriptors)
-        ):
-            raise ValueError('The rigid-body roster or its discretizations changed; prepare new element groups')
-        self.groups.update(torch.stack([getTransformationMatrix(pose) for pose in state.bodyPoses]))
-        if self.bodyVelocities is None:
-            # (v_x, v_y, omega) per roster row, at a fixed address for replay.
-            self.bodyVelocities = state.bodyVelocities.clone()
-        else:
-            self.bodyVelocities.copy_(state.bodyVelocities)
+    lists = {kind: (build_adjacency(groups[kind], positions, supports, domain,
+                                    verlet_scale=verletScale, capacity=capacity,
+                                    prior=before.get(kind), ordering_key=orderingKey)
+                    if kind in rebuild else before[kind])
+             for kind in kinds}
+    status = torch.cat([wp.to_torch(item.status) for item in lists.values()])
+    pending = pendingStepDecisions()
+    if pending is not None:
+        pending.append(StepDecision(status, redo=_needsRebuild))
+    bodies = tuple(state.rigidBodies) if prior is None else prior.bodies
+    return particle, BoundaryAdjacency(bodies, groups, lists, status)
 
-    def graphKey(self, domain, *, orderingKey=None):
-        """Bind capture to its element buffers, particle order and domain inputs."""
-        from ..utils.cudaGraph import _adjacencyKey
 
-        return (id(self.groups), orderingKey,
-                tuple((item.status.ptr, _adjacencyKey(item.csr)) for item in self._adjacencies.values()),
-                domain.min.data_ptr(), domain.max.data_ptr(), domain.periodic.data_ptr())
+def boundaryGraphKey(boundary, domain: DomainDescription, *, orderingKey: int | None = None):
+    """Bind a capture to the element buffers, particle order and domain inputs."""
+    from ..utils.cudaGraph import _adjacencyKey
 
-    def prepareStage(self, state, domain, particleSearch, *, verletScale=1.0,
-                     capacity=DEFAULT_CAPACITY, orderingKey=None):
-        """Return the particle list and the stage's independent element view.
-
-        particleSearch(forceRebuild=...) is the scheme's existing Core
-        search for this stage. Eager reuse folds element flags into its
-        usual validity read. Capture keeps the lists and defers the decision.
-        The eager runner checks build status with its step read.
-        Standalone callers can check ElementStage.flags at acceptance.
-        """
-        from warpSPHBoundaries.fluxbridge import STALE, build_adjacency
-
-        kinds = tuple(self.groups)
-        positions, supports = state.positions, state.supports
-        before = self._adjacencies
-        decisions = recordingStepDecisions()
-        if decisions is not None:
-            if not before or orderingKey != self._orderingKey:
-                raise RuntimeError('Prepare element lists and their row order before capture')
-            if any(item.csr.numRows != positions.shape[0] for item in before.values()):
-                raise RuntimeError('Prepare element lists for the captured particle rows')
-            particle = particleSearch(forceRebuild=False)
-            flags = torch.cat([before[kind].stale_flag(positions, supports, domain,
-                                                      ordering_key=orderingKey) for kind in kinds])
-            decisions.append(StepDecision(flags, redo=_needsRebuild))
-            return particle, ElementStage(before, positions, supports, domain, flags)
-
-        with deferVerletChecks() as particleFlags:
-            particle = particleSearch(forceRebuild=False)
-        rebuild = set(kinds)
-        if particleFlags:
-            elementFlags = [before[kind].stale_flag(positions, supports, domain,
-                                                     ordering_key=orderingKey) for kind in before]
-            flags = torch.cat([*(flag.reshape(1) for flag in particleFlags), *elementFlags])
-            host = flags.tolist()
-            particleCount = len(particleFlags)
-            elementHost = host[particleCount:]
-            _needsRebuild(elementHost)
-            if any(host[:particleCount]):
-                particle = particleSearch(forceRebuild=True)
-            if before:
-                rebuild = {kind for kind, flag in zip(before, elementHost) if int(flag) & STALE}
-
-        after = {}
-        for kind in kinds:
-            after[kind] = (build_adjacency(
-                self.groups[kind], positions, supports, domain, verlet_scale=verletScale,
-                capacity=capacity, prior=before.get(kind), ordering_key=orderingKey,
-            ) if kind in rebuild else before[kind])
-        self._adjacencies, self._orderingKey = after, orderingKey
-        status = torch.cat([wp.to_torch(item.status) for item in after.values()])
-        pending = pendingStepDecisions()
-        if pending is not None:
-            pending.append(StepDecision(status, redo=_needsRebuild))
-        return particle, ElementStage(after, positions, supports, domain, status)
+    return (id(boundary.groups), orderingKey,
+            tuple((item.status.ptr, _adjacencyKey(item.csr)) for item in boundary.lists.values()),
+            domain.min.data_ptr(), domain.max.data_ptr(), domain.periodic.data_ptr())
