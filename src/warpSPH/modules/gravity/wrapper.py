@@ -21,13 +21,23 @@ from ...enumTypes import *
 from ...configurations.moduleConfigurations.gravity import GravityType, gravityConfiguration
 
 from .directional import computeDirectionalGravity
+from .bodyWeight import addBodyWeights
 from .pointGravity import computePointGravity
 from .potentialField import computePotentialFieldGravity
 
 __all__ = ['computeGravity']
 
-def computeGravity(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
+def computeGravity(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
+                   bodyLoads: Optional[torch.Tensor] = None) -> torch.Tensor:
+    """Gravitational acceleration of every particle row.
+
+    With `bodyLoads`, the `(B, C, 3)` stage load of the state's rigid bodies,
+    each dynamic body's weight is also added to its gravity channel
+    (`bodyWeight.addBodyWeights`).
+    """
     with record_function("[warpSPH] - computeGravity"):
+        if bodyLoads is not None:
+            addBodyWeights(currentState, schemeConfig.gravityConfig, bodyLoads)
         if schemeConfig.gravityConfig.active is False:
             return torch.zeros_like(currentState.velocities)
         gravityType = schemeConfig.gravityConfig.type

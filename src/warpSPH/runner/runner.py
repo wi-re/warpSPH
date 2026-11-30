@@ -408,6 +408,21 @@ def _requireElementBodies(ctx, system):
     requireContinuityWall(bodies, ctx.config)
 
 
+def _requireDynamicBodies(ctx, system):
+    """Reject dynamic bodies a scheme cannot advance, before any step.
+
+    Only the delta-SPH step supplies per-stage body loads. Gravity is the only
+    load so far: no fluid reaction acts on a dynamic body yet.
+    """
+    bodies = getattr(system.state, 'rigidBodies', ())
+    if not any(body.dynamic for body in bodies):
+        return
+    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
+        raise NotImplementedError(f'{ctx.scheme.name} supplies no per-stage loads for dynamic rigid bodies')
+    from ..modules.gravity.bodyWeight import requireBodyWeight
+    requireBodyWeight(bodies, ctx.schemeConfig.gravityConfig)
+
+
 def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..modules.timestep.projection import limitProjectionCase
@@ -453,8 +468,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
     _requireElementBodies(ctx, system)
-    if any(body.dynamic for body in getattr(system.state, 'rigidBodies', ())):
-        raise NotImplementedError('The registered solvers do not supply accepted step loads for dynamic rigid bodies')
+    _requireDynamicBodies(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
         initializeProjectionDensity(ctx, system)

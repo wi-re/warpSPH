@@ -1,6 +1,32 @@
-"""Accumulate physical force and torque on the frontend's planar rigid bodies."""
+"""Force and torque on the state's planar rigid bodies.
+
+Each right-hand-side evaluation of a scheme that supplies body loads owns one
+`(B, C, 3)` stage load: force x, force y and torque about each body's centre,
+for each `BodyLoadChannel`. Operation modules add into their channel and
+`bodyRates` turns the load into the accelerations of dynamic bodies. The load
+is a step return; nothing keeps it between evaluations.
+"""
+
+from enum import IntEnum
 
 import torch
+
+__all__ = ['BodyLoadChannel', 'newStageBodyLoads', 'accumulateBodyLoads']
+
+
+class BodyLoadChannel(IntEnum):
+    """Index along the channel axis of a stage load."""
+
+    pressure = 0
+    viscous = 1
+    gravity = 2
+
+
+def newStageBodyLoads(state):
+    """The zeroed `(B, C, 3)` load of one evaluation, or None without rigid bodies."""
+    if getattr(state, 'bodyPoses', None) is None:
+        return None
+    return state.bodyPoses.new_zeros((state.bodyPoses.shape[0], len(BodyLoadChannel), 3))
 
 
 def accumulateBodyLoads(loads, bodyRows, forces, levers):
@@ -8,10 +34,9 @@ def accumulateBodyLoads(loads, bodyRows, forces, levers):
 
     Each row of `forces` is a world-space force on the solid. `levers` has
     the same shape `(N, 2)` and contains the vector from that body's centre
-    to the application point, using the image selected by the interaction.
-    `bodyRows` maps contributions to the current body roster's row indices.
-    The caller zeros the accumulator for a new stage or step and may pass a
-    view such as `stepLoads[:, 0]` for a single force component.
+    to the application point, in the body's own chart. `bodyRows` maps
+    contributions to the current body roster's row indices. A stage load passes
+    its channel view, such as `bodyLoads[:, BodyLoadChannel.pressure]`.
     """
     if loads.ndim != 2 or loads.shape[1] != 3 or not loads.is_floating_point():
         raise ValueError('Body loads must be a floating array of shape (B, 3)')

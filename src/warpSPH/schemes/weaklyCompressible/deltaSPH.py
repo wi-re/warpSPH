@@ -33,6 +33,7 @@ from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, compu
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
+from ...rigidBody.loads import newStageBodyLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
@@ -105,6 +106,8 @@ def _deltaSPH_rhs(
 ):
     currentState = currentSystem.state
     adjacency = currentSystem.adjacency
+    # This evaluation's force and torque on the rigid bodies; operations add into it.
+    bodyLoads = newStageBodyLoads(currentState)
 
     with record_function("[warpSPH] - [deltaSPH - 02] density"):
         if currentState.densities is None:
@@ -174,7 +177,7 @@ def _deltaSPH_rhs(
         dvdt_forcing = forcing / currentState.masses.view(-1,1)
 
     with record_function("[warpSPH] - [deltaSPH - 18] gravity"):
-        gravity = computeGravity(currentState, config, schemeConfig, adjacency)
+        gravity = computeGravity(currentState, config, schemeConfig, adjacency, bodyLoads=bodyLoads)
         dvdt_gravity = gravity
         if bodyForceVector(schemeConfig) is not None:
             dvdt_gravity = gravity + computeBodyForce(currentState, schemeConfig)          # the channel driver: momentum only, not in the density diffusion's hydrostatic term
@@ -194,11 +197,12 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
-        update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
+        update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState, bodyLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
         maskFluidUpdate(update, currentState.kinds)
-    if boundary is None:
+    if bodyLoads is None:
         return update, adjacency, currentState
-    return update, adjacency, currentState, boundary, wallRate
+    # With rigid bodies: the element lists and their read-only rate (None without element bodies) and the stage load.
+    return update, adjacency, currentState, boundary, wallRate, bodyLoads

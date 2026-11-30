@@ -63,16 +63,25 @@ def placeRows(particleState, bodies, poses, bodyVelocities):
     return replace(particleState, **changes)
 
 
-def bodyRates(state):
+def bodyRates(state, bodyLoads=None):
     """The `(dBodyPoses, dBodyVelocities)` of a stage, or `(None, None)`.
 
-    Prescribed bodies move with their current velocity and no acceleration.
+    Every body moves with its current velocity. A prescribed body has no
+    acceleration. A dynamic body accelerates with the force of the stage load
+    `bodyLoads` (rigidBody/loads.py), summed over its channels, divided by its
+    mass, and the torque divided by its moment of inertia. A scheme that
+    supplies no load cannot advance a dynamic body.
     """
     if getattr(state, 'bodyPoses', None) is None:
         return None, None
-    if any(body.dynamic for body in state.rigidBodies):
-        raise NotImplementedError('Dynamic rigid bodies require per-stage loads')
-    return state.bodyVelocities, torch.zeros_like(state.bodyVelocities)
+    accelerations = torch.zeros_like(state.bodyVelocities)
+    for row, body in enumerate(state.rigidBodies):
+        if body.dynamic:
+            if bodyLoads is None:
+                raise NotImplementedError('Dynamic rigid bodies require per-stage loads')
+            generalizedMass = torch.stack((body.mass, body.mass, body.inertia))
+            accelerations[row] = bodyLoads[row].sum(dim=0) / generalizedMass
+    return state.bodyVelocities, accelerations
 
 
 def updateBodyPoses(system, update, spec):

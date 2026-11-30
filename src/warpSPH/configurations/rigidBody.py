@@ -40,7 +40,8 @@ class RigidBody:
     sdf: callable
     bodyID: int = 0
     kind: BCType = BCType.constant
-    # Dynamic bodies need per-stage loads, which no registered solver supplies.
+    # A dynamic body accelerates under the per-stage body load; of the
+    # registered solvers only delta-SPH supplies one (rigidBody/loads.py).
     dynamic: bool = False
     # None uses the sampled particle and ghost arrays above. Other values
     # are opaque geometry descriptors owned by the boundary library.
