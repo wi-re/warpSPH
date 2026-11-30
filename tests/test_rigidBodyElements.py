@@ -12,7 +12,7 @@ import warp as wp
 fb = pytest.importorskip('warpSPHBoundaries.fluxbridge')
 
 from warpSPH.configurations.rigidBody import RigidBody
-from warpSPH.evaluation.elementBoundary import ElementBoundary
+from warpSPH.rigidBody.elements import ElementBoundary
 from warpSPH.rigidBody.loads import accumulateBodyLoads
 from warpSPH.rigidBody.stages import advanceBodies
 from warpSPH.utils.cudaGraph import GraphedIntegratorStep

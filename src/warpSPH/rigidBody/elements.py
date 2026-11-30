@@ -7,7 +7,7 @@ import warp as wp
 from warpSPHCore import deferVerletChecks
 from warpSPHCore._models import DEFAULT_CAPACITY
 
-from ..rigidBody.transformation import getTransformationMatrix
+from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
 
