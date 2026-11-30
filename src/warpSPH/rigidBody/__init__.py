@@ -1,27 +1,25 @@
-"""Frontend-owned planar rigid-body pose, loads and sampled wall kinematics.
+"""Planar rigid bodies on the particle state.
 
-The pose is the centre of mass and a single angle in radians. The transform
-maps rest coordinates to world space. Solvers calculate physical forces
-at their interactions and can accumulate force and torque into body rows.
-The shared accepted-step update advances the pose and publishes loads when
-the solver supplies them. Registered solvers currently use prescribed
-motion and support varies by scheme.
+The state carries each body's static description and its integrated pose and
+velocity; the integrator advances them per stage with the particles. Solvers
+calculate physical forces at their interactions and can accumulate force and
+torque into body rows. Registered solvers currently use prescribed motion.
 """
 
-from .build import buildRigidBody
+from .build import attachRigidBodies, buildRigidBodies, buildRigidBody
 from .ghostParticles import addBoundaryGhostParticles
-from .integrate import integrateRigidBody
 from .loads import accumulateBodyLoads
-from .stages import advanceBodies
 from .transformation import getTransformationMatrix
-from .update import updateBodyParticlesWCSPH
+from .update import bodyRates, placeBodyParticles, placeRows
 
 __all__ = [
+    'attachRigidBodies',
     'buildRigidBody',
+    'buildRigidBodies',
     'addBoundaryGhostParticles',
-    'integrateRigidBody',
     'accumulateBodyLoads',
-    'advanceBodies',
+    'bodyRates',
     'getTransformationMatrix',
-    'updateBodyParticlesWCSPH'
+    'placeBodyParticles',
+    'placeRows',
 ]

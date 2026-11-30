@@ -78,6 +78,9 @@ __all__ = ['artificialCompressible_step', 'PHYSICS_IMPLEMENTED']
 PHYSICS_IMPLEMENTED = True
 
 
+from ...rigidBody.update import placeBodyParticles
+
+
 def artificialCompressible_step(
     system: ArtificialCompressibleSystem,
     dt: float,
@@ -89,6 +92,9 @@ def artificialCompressible_step(
     # runner. Otherwise a generic RK call repeats and blends full BDF solves.
     from ..exactDelta import requireExactDeltaIntegrator
     requireExactDeltaIntegrator(config, 'artificialCompressible')
+    if schemeConfig.acParams.referenceModel != 'dyngpusph-static-2d':
+        # Wall and ghost rows at the stage's body pose (static on the reference path).
+        system.state = placeBodyParticles(system.state)
     state = system.state
 
     with record_function("[warpSPH] - [acsph - 01] - compute adjacency"):

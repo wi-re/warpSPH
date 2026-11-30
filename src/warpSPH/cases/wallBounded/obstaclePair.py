@@ -32,7 +32,8 @@ def buildSystem(ctx: RunContext):
 
 def initialConditions(ctx: RunContext, system):
     setupTimestep(ctx, system)
-    ctx.schemeConfig.rigidBodies = ctx.config.rigidBodies
+    from ...rigidBody import attachRigidBodies
+    system.state = attachRigidBodies(system.state, ctx.config.regions)
     ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
         ctx.scratch['fluidSdf'], ctx.param('U_target'), ctx.param('forcingTau'))]
 

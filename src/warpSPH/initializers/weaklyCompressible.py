@@ -275,19 +275,9 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     # neighborhood, sparseNeighborhood_ = buildNeighborhood(particleState, particleState, config['domain'], verletScale = config['neighborhood']['verletScale'], mode = 'superSymmetric', priorNeighborhood=None)         
     # ghostNeighbors = filterNeighborhoodByKind(particleState, sparseNeighborhood_, which = 'fluidToGhost')
 
-    rigidBodyIDs = torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
-    # print(rigidBodyIDs)
-    rigidBodies = []
-    for id in rigidBodyIDs:
-        # print('Processing rigid body', id)
-        rigidBody = buildRigidBody(particleState, regions, id)
-        if(rigidBody is not None):
-            rigidBodies.append(rigidBody)
-
-    # rigidBodies[0].angularVelocity = np.pi / 2
-    for rigidBody in rigidBodies:
-        particleState = updateBodyParticlesWCSPH(particleState, rigidBody)
-    config.rigidBodies = rigidBodies
+    # Place every sampled body's rows at its rest pose. A case that tracks
+    # its bodies attaches them to the state (rigidBody.attachRigidBodies).
+    particleState = placeRows(particleState, *buildRigidBodies(particleState, regions))
     config.regions = regions
     
     compressibleSystem = SimulationSystem(

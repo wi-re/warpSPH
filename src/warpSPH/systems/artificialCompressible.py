@@ -15,7 +15,7 @@ whole point of the scheme:
 
 Everything else -- free-surface fields, ghost bookkeeping, rigid bodies --
 mirrors `WeaklyCompressibleState` so that `rigidBody.update.
-updateBodyParticlesWCSPH` and the mDBC/surface-detection modules work on it
+placeBodyParticles` and the mDBC/surface-detection modules work on it
 unchanged (they dispatch on `type(particleState)` and on attribute presence,
 not on a scheme tag).
 
@@ -41,7 +41,7 @@ from .identity import ParticleIdentityState
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
 from warpSPHIntegrators.state.fields import update_component, update_position
 
-from ..rigidBody.stages import advanceBodies
+from ..rigidBody.update import placeBodyParticles, updateBodyPoses, updateBodyVelocities
 from ..modules.shifting.wrapper import solveShifting
 
 __all__ = ['ArtificialCompressibleState', 'ArtificialCompressibleSystemUpdate',
@@ -74,6 +74,12 @@ class ArtificialCompressibleState(ParticleIdentityState):
     ghostIndices: torch.Tensor = constant(tags=('ghostIndices',), default=None)
     ghostOffsets: torch.Tensor = constant(tags=('ghostOffsets',), default=None)
 
+    # Rigid bodies: static descriptions in roster order, and their integrated
+    # (B, 3) pose (x, y, theta) and velocity (v_x, v_y, omega) (rigidBody/update.py).
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', tags=('body_pose',), default=None)
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', tags=('body_velocity',), default=None)
+
 
 @dataclass
 class ArtificialCompressibleSystemUpdate:
@@ -81,6 +87,8 @@ class ArtificialCompressibleSystemUpdate:
     dvdt: torch.Tensor = tagged(tags=('velocity_derivative',))
     dpdt: torch.Tensor = tagged(tags=('pressure_derivative',))
     passive: Optional[torch.Tensor] = tagged(tags=('passive_derivative',), default=None)
+    dBodyPoses: Optional[torch.Tensor] = tagged(tags=('body_pose_derivative',), default=None)
+    dBodyVelocities: Optional[torch.Tensor] = tagged(tags=('body_velocity_derivative',), default=None)
 
 
 def bdfCoefficients(dt: float, dtPrev: Optional[float]) -> Tuple[float, float, float, int]:
@@ -160,11 +168,15 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
         return bdfCoefficients(dt, self.dtPrev)
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
-        return update_position(self, update, spec, 'position', 'position_derivative',
-                               'velocity', 'velocity_derivative')
+        update_position(self, update, spec, 'position', 'position_derivative',
+                        'velocity', 'velocity_derivative')
+        updateBodyPoses(self, update, spec)
+        return self
 
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
-        return update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        updateBodyVelocities(self, update, spec)
+        return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         return update_component(self, update, spec, 'pressure', 'pressure_derivative')
@@ -281,7 +293,8 @@ class ArtificialCompressibleSystem(BaseIntegrationSystem):
         # perturbation (measured up to one ulp) even at zero body velocity.
         if (schemeConfig is not None
                 and schemeConfig.acParams.referenceModel != 'dyngpusph-static-2d'):
-            advanceBodies(self, dt, schemeConfig)
+            # Wall and ghost rows at the accepted step's body pose.
+            self.state = placeBodyParticles(self.state)
 
         self.rollHistory(dt)
         return super().finalize(initialState, dt, returnValues, updateValues,

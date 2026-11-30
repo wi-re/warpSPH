@@ -1,52 +1,27 @@
-"""`RigidBody`, the per-body state for the mDBC rigid-body coupling: center of
-mass, orientation, velocities, mass/inertia, and boundary/ghost particle arrays,
-read and mutated throughout `rigidBody/` (`build.py`, `update.py`, `integrate.py`,
-`transformation.py`, `ghostParticles.py`) and stored on
-`WeaklyCompressibleSPHConfig.rigidBodies`/`IncompressibleSPHConfig.rigidBodies`.
-`toDict`/`fromDict` only round-trip the body-level scalars (COM, orientation,
-velocities, mass, inertia, `sdf`, `bodyID`, `kind`) -- the per-particle
-boundary/ghost array fields are commented out and so are dropped on
-serialize/deserialize; that dead code is left in place here.
+"""`RigidBody`, the static description of one planar rigid body.
+
+A body's pose `(x, y, theta)` and velocity `(v_x, v_y, omega)` are not part of
+this description. They are rows of the particle state's integrated
+`bodyPoses` and `bodyVelocities`, advanced per Runge-Kutta stage like the
+particles (`rigidBody/update.py`). The state's `rigidBodies` tuple holds these
+descriptions in row order. Rest-frame particle and ghost positions are
+relative to the centre of mass at zero orientation.
 """
 
 __all__ = ['RigidBody']
 
-from .moduleConfigurations.boundaryConditions import BoundaryCondition, BoundaryConditionType, boundaryConditionToDict, dictToBoundaryCondition, BCType
-import numpy as np
+from .moduleConfigurations.boundaryConditions import BCType
 import torch
 from dataclasses import dataclass, field
-
-from typing import Callable, List, Tuple, Dict, Any
-import os, pickle
-import dill
-import codecs
-
-def _encode_callable(fn: Callable) -> str:
-    # dill can serialize local lambdas/closures used in case builders.
-    return codecs.encode(dill.dumps(fn), 'base64').decode()
-
-
-def _decode_callable(encoded_fn: str) -> Callable:
-    raw = codecs.decode(encoded_fn.encode(), 'base64')
-    try:
-        return dill.loads(raw)
-    except Exception:
-        # Backward compatibility for configs written with pickle.
-        return pickle.loads(raw)
-
-
+from warpSPHIntegrators.state.fields import register_clone_handler
 
 
 @dataclass(slots = True)
 class RigidBody:
-    centerOfMass: torch.Tensor
-    orientation: torch.Tensor
-    angularVelocity: torch.Tensor
-    linearVelocity: torch.Tensor
     mass: torch.Tensor
     inertia: torch.Tensor
-    
-    # Rest positions are relative to the centre of mass. Velocities are world-space.
+
+    # Rest positions are relative to the centre of mass.
     particlePositions: torch.Tensor
     particleVelocities: torch.Tensor
     particleMasses: torch.Tensor
@@ -54,23 +29,19 @@ class RigidBody:
     particleIndices: torch.Tensor
     particleBoundaryDistances: torch.Tensor
     particleBoundaryNormals: torch.Tensor
-    
+
     ghostParticlePositions: torch.Tensor
-    ghostParticleIndices: torch.Tensor  
+    ghostParticleIndices: torch.Tensor
     ghostParticleUIDs: torch.Tensor
     ghostParticleBoundaryDistances: torch.Tensor
     ghostParticleBoundaryNormals: torch.Tensor
-    
-    
+
+
     sdf: callable
-    bodyID: int = 0  
+    bodyID: int = 0
     kind: BCType = BCType.constant
-    # Advance from the current accepted load when this body is dynamic.
+    # Dynamic bodies need per-stage loads, which no registered solver supplies.
     dynamic: bool = False
-    # Optional mean load over the last accepted step.
-    # [2, 3] = (pressure, viscous) x (Fx, Fy, torque about the COM).
-    # Forces are per unit depth in 2D. Loads are not serialized.
-    load: object = None
     # None uses the sampled particle and ghost arrays above. Other values
     # are opaque geometry descriptors owned by the boundary library.
     discretization: object | None = field(default=None, repr=False, compare=False, kw_only=True)
@@ -79,67 +50,7 @@ class RigidBody:
         if self.discretization is not None:
             raise NotImplementedError('Non-particle body discretizations require the boundary element pipeline')
 
-    def toDict(self) -> dict:
-        self.requireSampledParticles()
-        # These fields are tensors as constructed, but a caller driving a body
-        # by hand assigns plain Python numbers -- `body.angularVelocity = 1.0`
-        # is what the moving-obstacle example does -- so serialising has to
-        # accept both rather than assuming a tensor. `bodyID` is annotated
-        # `int` but is populated from a tensor, so it arrives as a numpy int32,
-        # which `json.dump` also refuses.
-        def value(field):
-            if isinstance(field, torch.Tensor):
-                return field.detach().cpu().numpy().tolist()
-            if isinstance(field, np.generic):
-                return field.item()
-            return field
 
-        return {
-            'centerOfMass': value(self.centerOfMass),
-            'orientation': value(self.orientation),
-            'angularVelocity': value(self.angularVelocity),
-            'linearVelocity': value(self.linearVelocity),
-            'mass': value(self.mass),
-            'inertia': value(self.inertia),
-            # 'particlePositions': self.particlePositions.detach().cpu().numpy().tolist(),
-            # 'particleVelocities': self.particleVelocities.detach().cpu().numpy().tolist(),
-            # 'particleMasses': self.particleMasses.detach().cpu().numpy().tolist(),
-            # 'particleUIDs': self.particleUIDs.detach().cpu().numpy().tolist(),
-            # 'particleIndices': self.particleIndices.detach().cpu().numpy().tolist(),
-            # 'particleBoundaryDistances': self.particleBoundaryDistances.detach().cpu().numpy().tolist(),
-            # 'particleBoundaryNormals': self.particleBoundaryNormals.detach().cpu().numpy().tolist(),
-            # 'ghostParticlePositions': self.ghostParticlePositions.detach().cpu().numpy().tolist(),
-            # 'ghostParticleIndices': self.ghostParticleIndices.detach().cpu().numpy().tolist(),
-            # 'ghostParticleUIDs': self.ghostParticleUIDs.detach().cpu().numpy().tolist(),
-            # 'ghostParticleBoundaryDistances': self.ghostParticleBoundaryDistances.detach().cpu().numpy().tolist(),
-            # 'ghostParticleBoundaryNormals': self.ghostParticleBoundaryNormals.detach().cpu().numpy().tolist(),
-            'sdf': _encode_callable(self.sdf),
-            'bodyID': value(self.bodyID),
-            'kind': self.kind.name
-        }
-
-    @staticmethod
-    def fromDict(bodyDict: dict) -> 'RigidBody':
-        return RigidBody(
-            centerOfMass=torch.tensor(bodyDict['centerOfMass']),
-            orientation=torch.tensor(bodyDict['orientation']),
-            angularVelocity=torch.tensor(bodyDict['angularVelocity']),
-            linearVelocity=torch.tensor(bodyDict['linearVelocity']),
-            mass=torch.tensor(bodyDict['mass']),
-            inertia=torch.tensor(bodyDict['inertia']),
-            # particlePositions=torch.tensor(bodyDict['particlePositions']),
-            # particleVelocities=torch.tensor(bodyDict['particleVelocities']),
-            # particleMasses=torch.tensor(bodyDict['particleMasses']),
-            # particleUIDs=torch.tensor(bodyDict['particleUIDs']),
-            # particleIndices=torch.tensor(bodyDict['particleIndices']),
-            # particleBoundaryDistances=torch.tensor(bodyDict['particleBoundaryDistances']),
-            # particleBoundaryNormals=torch.tensor(bodyDict['particleBoundaryNormals']),
-            # ghostParticlePositions=torch.tensor(bodyDict['ghostParticlePositions']),
-            # ghostParticleIndices=torch.tensor(bodyDict['ghostParticleIndices']),
-            # ghostParticleUIDs=torch.tensor(bodyDict['ghostParticleUIDs']),
-            # ghostParticleBoundaryDistances=torch.tensor(bodyDict['ghostParticleBoundaryDistances']),
-            ghostParticleBoundaryNormals=torch.tensor(bodyDict['ghostParticleBoundaryNormals']),
-            sdf=_decode_callable(bodyDict['sdf']),
-            bodyID=bodyDict.get('bodyID', 0),
-            kind=BCType[bodyDict.get('kind', BCType.constant.name)] if isinstance(bodyDict.get('kind', BCType.constant.name), str) else bodyDict.get('kind', BCType.constant)
-        )
+# A description is static: stage states share it, as they share particle kinds.
+register_clone_handler('warpSPH.RigidBody', lambda value: isinstance(value, RigidBody),
+                       lambda value, detach=False: value, is_buffer=False)

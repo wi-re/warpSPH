@@ -322,6 +322,8 @@ def exactDeltaUpdate(result: DualTimeResult, state, dt, bdfOrder) -> ArtificialC
         dpdt=(result.pressures - state.pressures) / dt,
         passive=torch.zeros(state.pressures.shape, device=state.pressures.device, dtype=torch.bool),
     )
+    from ...rigidBody.update import bodyRates
+    update.dBodyPoses, update.dBodyVelocities = bodyRates(state)
     update.pseudoIterations = result.iterations
     update.epsilonV = result.epsilonV
     update.bdfOrder = bdfOrder

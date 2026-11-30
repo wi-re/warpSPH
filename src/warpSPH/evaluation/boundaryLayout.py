@@ -12,6 +12,8 @@ import torch
 from .layout import ParticleLayout
 from .boundaryInputs import layout_config
 
+#: Roster axis: body descriptions and their (B, 3) pose and velocity rows.
+BODY_FIELDS=frozenset(('rigidBodies','bodyPoses','bodyVelocities'))
 BASE_ROWS=frozenset('emitters bodyIDs positions velocities supports masses densities kinds materials UIDs pressures soundspeeds surfaceIndicators surfaceNormals surfaceLambdas ghostIndices ghostOffsets'.split())
 
 
@@ -30,7 +32,7 @@ def _rows(state):
     if type(state) not in schemas:raise TypeError('ghost layout requires an audited boundary state schema')
     rows=schemas[type(state)]
     names={f.name for f in fields(state)}
-    if names != rows|{'UIDcounter'} or set(vars(state)) != names:
+    if names != rows|{'UIDcounter'}|BODY_FIELDS or set(vars(state)) != names:
         raise TypeError('boundary fields changed: declare all particle/global/index axes')
     for name in rows:
         value=getattr(state,name)
@@ -60,7 +62,10 @@ def permute_boundary_state(state,order):
         gathered=indices[order]
         values['ghostIndices']=torch.where(gathered>=0,layout.q[gathered.clamp_min(0)],gathered).to(indices.dtype)
     values['UIDcounter']=state.UIDcounter
-    return type(state)(**values)
+    # Body rows are a roster axis; their particle and ghost rows follow the UIDs.
+    values['bodyPoses'],values['bodyVelocities']=state.bodyPoses,state.bodyVelocities
+    permuted=type(state)(**values,rigidBodies=())
+    return replace(permuted,rigidBodies=tuple(boundary_bodies(state.rigidBodies,permuted)))
 
 
 def _body_rows(ids,target):
@@ -79,7 +84,9 @@ def boundary_bodies(bodies,state):
     result=[]
     for body in bodies or ():
         if type(body) is not RigidBody:raise TypeError('unadapted rigid body schema')
-        body.requireSampledParticles()
+        if body.discretization is not None:
+            result.append(body)
+            continue
         rows=_body_rows(body.particleUIDs,state.UIDs)
         ghosts=_body_rows(body.ghostParticleUIDs,state.UIDs)
         if bool((state.kinds[rows] != 1).any()) or bool((state.kinds[ghosts] != 2).any()):
@@ -110,7 +117,6 @@ def reorder_boundary_system(system,order,*,config,schemeConfig):
     state=permute_boundary_state(system.state,order)
     cfg=layout_config(config)
     scheme=copy(schemeConfig)
-    scheme.rigidBodies=boundary_bodies(getattr(schemeConfig,'rigidBodies',None),state)
     stages=None
     if system.deltaStages is not None:
         from ..modules.deltaSPH.stages import DeltaStages

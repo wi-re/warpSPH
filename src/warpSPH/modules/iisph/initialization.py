@@ -10,9 +10,9 @@ def initializeIISPHBoundaries(state, schemeConfig):
     """
     policy = schemeConfig.iisph
     policy.validate()
-    bodies = getattr(schemeConfig, 'rigidBodies', ())
-    if any(getattr(body, 'dynamic', False) or bool((body.linearVelocity != 0).any())
-           or bool(body.angularVelocity != 0) for body in bodies):
+    bodies = getattr(state, 'rigidBodies', ())
+    if any(body.dynamic for body in bodies) or (
+            bodies and bool((state.bodyVelocities != 0).any())):
         raise NotImplementedError('IISPH supports static bodies only')
     support = float(state.supports[0])
     if not bool((torch.isfinite(state.supports) & (state.supports == support) & (state.supports > 0)).all()):

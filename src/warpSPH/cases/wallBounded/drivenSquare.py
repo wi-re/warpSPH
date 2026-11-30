@@ -15,13 +15,13 @@ Three things follow from "back and forth" that did not apply to a body
 translating in one direction forever:
 
 - **The velocity is re-imposed every step**, not integrated once at t=0.
-  `postStep` sets `RigidBody.linearVelocity` from the analytic
+  `postStep` sets the state's body velocity from the analytic
   `d/dt[A sin(2*pi*t/T)]` each step (`kidder.py`'s pattern for a boundary
   condition with a closed-form time dependence), and `initialConditions` calls
-  the same formula once for the state the run starts in. `RigidBody.linearVelocity`
-  is genuinely read every step by `rigidBody/integrate.py`'s Euler update of
-  `centerOfMass` -- it is not a one-shot initial condition, so this is the
-  intended way to drive it, not a workaround.
+  the same formula once for the state the run starts in. The integrator
+  advances the body pose from that velocity in every stage -- it is not a
+  one-shot initial condition, so this is the intended way to drive it, not a
+  workaround.
 - **The domain has to be sized for the excursion, not just the body.** A body
   that only ever moves in one direction can be dropped into any periodic box;
   one that swings back and forth needs the box wide enough that it never
@@ -133,8 +133,9 @@ def buildSystem(ctx: RunContext):
 def initialConditions(ctx: RunContext, system) -> None:
     setupTimestep(ctx, system)
 
-    ctx.config.rigidBodies[0].linearVelocity = oscillationVelocity(ctx, 0.0)
-    ctx.schemeConfig.rigidBodies = ctx.config.rigidBodies
+    from ...rigidBody import attachRigidBodies
+    system.state = attachRigidBodies(system.state, ctx.config.regions)
+    system.state.bodyVelocities[0, :2] = oscillationVelocity(ctx, 0.0)
 
     if ctx.param('enableFreestream'):
         ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
@@ -144,12 +145,12 @@ def initialConditions(ctx: RunContext, system) -> None:
 def postStep(ctx: RunContext, state, step: int) -> None:
     """Re-impose the analytic oscillation velocity every step.
 
-    `RigidBody.linearVelocity` is what `rigidBody/integrate.py` Euler-integrates
-    `centerOfMass` from every step, held constant unless something sets it
-    again -- so a one-shot assignment in `initialConditions` would leave the
-    body translating in a straight line rather than oscillating.
+    The state's body velocity is what the integrator advances the pose with
+    in every stage, held constant unless something sets it again -- so a
+    one-shot assignment in `initialConditions` would leave the body
+    translating in a straight line rather than oscillating.
     """
-    ctx.config.rigidBodies[0].linearVelocity = oscillationVelocity(ctx, float(state.t))
+    state.state.bodyVelocities[0, :2] = oscillationVelocity(ctx, float(state.t))
 
 
 setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)

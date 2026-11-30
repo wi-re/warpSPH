@@ -88,7 +88,7 @@ def main():
             old_post(ctx,system,step)
             if step+1==args.step-1:
                 bodies=[{f.name:getattr(body,f.name) for f in fields(body) if not callable(getattr(body,f.name))}
-                    for body in ctx.schemeConfig.rigidBodies]
+                    for body in system.state.rigidBodies]
                 payload={'schema':'reference-motion-1','step':step+1,
                     'system':{name:getattr(system,name) for name in system_fields},'configDomain':ctx.config.domain,
                     'bodies':bodies,'schemeDynamic':{key:value for key,value in vars(ctx.schemeConfig).items()

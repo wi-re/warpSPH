@@ -194,12 +194,11 @@ def test_every_native_route_refuses_moving_wall_setup(name, motion):
     from warpSPH.schemes import buildScheme
     from warpSPH.modules.iisph import initializeIISPHBoundaries
     sc = buildScheme(name).SimulationConfig()
-    body = NS(linearVelocity=torch.tensor([1. if motion == 'translation' else 0., 0.]),
-              angularVelocity=torch.tensor(1. if motion == 'rotation' else 0.),
-              dynamic=motion == 'dynamic')
-    sc.rigidBodies = [body]
+    state = NS(rigidBodies=(NS(dynamic=motion == 'dynamic'),),
+               bodyVelocities=torch.tensor([[1. if motion == 'translation' else 0., 0.,
+                                             1. if motion == 'rotation' else 0.]]))
     with pytest.raises(NotImplementedError, match='static bodies only'):
-        initializeIISPHBoundaries(NS(), sc)
+        initializeIISPHBoundaries(state, sc)
 
 
 @pytest.mark.parametrize('name', NATIVE)

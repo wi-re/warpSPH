@@ -131,12 +131,10 @@ def test_reference_finalize_keeps_static_wall_coordinates_bitwise(runtime,monkey
     st,c,a=fixture([[0.,.00075],[-.00075,0.],[1.6095,0.]],[0,1,1])
     sc=ArtificialCompressibleSPHConfig();sc.acParams.referenceModel='dyngpusph-static-2d'
     sc.shiftProperties.active=False
-    sc.rigidBodies=[SimpleNamespace(angularVelocity=0.,linearVelocity=torch.zeros(2))]
     system=systems.ArtificialCompressibleSystem(state=st,domain=c.domain,adjacency=a)
     original=st.positions.clone()
     def reconstructed(*args,**kwargs):raise AssertionError('Static reference walls must not pass through COM reconstruction')
-    monkeypatch.setattr(systems,'updateBodyParticlesWCSPH',reconstructed)
-    monkeypatch.setattr(systems,'integrateRigidBody',reconstructed)
+    monkeypatch.setattr(systems,'placeBodyParticles',reconstructed)
     result=DualTimeResult(st.positions,st.velocities,st.pressures,1,-9.)
     update=exactDeltaUpdate(result,st,1e-4,2)
     system.finalize(system,1e-4,[(a,st)],[update],[1.],config=c,schemeConfig=sc)

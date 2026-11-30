@@ -32,7 +32,8 @@ def dumpAdjacency(adjacency, adjacencyGroup):
 
 def dumpState(state, stateGroup):
     for fieldName in state.__dict__.keys():
-        if fieldName.startswith('_'):
+        # Body descriptions are template data: the case rebuilds them.
+        if fieldName.startswith('_') or fieldName == 'rigidBodies':
             continue
         fieldValue = getattr(state, fieldName)
         # print(f'Dumping field {fieldName}... -> {type(fieldValue)}')

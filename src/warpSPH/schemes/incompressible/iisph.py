@@ -15,6 +15,9 @@ from ...modules.iisph import solveIISPH, assembleIISPHUpdate, maskIISPHUpdate
 __all__ = ['iisph_step']
 
 
+from ...rigidBody.update import placeBodyParticles
+
+
 def iisph_step(
     system: IISPHSystem,
     dt: float,
@@ -24,6 +27,8 @@ def iisph_step(
 ):
     from warpSPH.modules.incompressible.chunked import checkProjectionChunks
     checkProjectionChunks(system, config, schemeConfig)
+    # Wall and ghost rows at the stage's body pose.
+    system.state = placeBodyParticles(system.state)
     currentState = system.state
 
     with record_function('[warpSPH] - [IISPH - 01] adjacency'):

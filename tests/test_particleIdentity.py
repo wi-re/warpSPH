@@ -52,7 +52,7 @@ def test_callable_and_default_region_material_maps_roundtrip():
 def test_body_membership_and_ghosts_are_independent_of_material_and_emitter(monkeypatch):
     import warpSPH.rigidBody.ghostParticles as ghosts
     from warpSPH.rigidBody.build import buildRigidBody
-    from warpSPH.rigidBody.update import updateBodyParticlesWCSPH
+    from warpSPH.rigidBody.update import placeRows
     from warpSPH.modules.mdbc.velocity import computeBoundaryVelocities
     regions = [region(), region(RegionType.Boundary, 2., 7, BCType.zeros),
                region(RegionType.Boundary, 4., 7, BCType.constant)]
@@ -66,10 +66,10 @@ def test_body_membership_and_ghosts_are_independent_of_material_and_emitter(monk
     for body in (0, 1):
         mask = (s.kinds == 2) & (s.bodyIDs == body)
         assert int(mask.sum()) == 4 and (s.materials[mask] == 7).all()
-        rb = buildRigidBody(s, regions, body)
+        centre, rb = buildRigidBody(s, regions, body)
         assert int(rb.particleIndices.sum()) == 4
-        rb.linearVelocity.fill_(body + 1.)
-        s = updateBodyParticlesWCSPH(s, rb)
+        pose = torch.cat((centre, centre.new_zeros(1)))[None]
+        s = placeRows(s, (rb,), pose, torch.full_like(pose, body + 1.).index_fill_(1, torch.tensor([2]), 0.))
     assert (s.emitters == 99).all()
     before = s.velocities.clone()
     velocity = computeBoundaryVelocities(s, cfg, scfg, None)
@@ -121,19 +121,20 @@ def test_identity_export_and_dataset_masking(tmp_path, legacy):
 
 def test_body_update_preserves_dfsph_pressure_histories(monkeypatch):
     from warpSPH.rigidBody.build import buildRigidBody
-    from warpSPH.rigidBody.update import updateBodyParticlesWCSPH
+    from warpSPH.rigidBody.update import placeRows
 
     regions = [region(), region(RegionType.Boundary, 2., bc=BCType.freeSlip)]
     state = initializeState(regions, SimpleNamespace(), WeaklyCompressibleSPHConfig(), DFSPHState)
     import warpSPH.rigidBody.ghostParticles as ghosts
     monkeypatch.setattr(ghosts, '_gridSnapGhostOffsets', lambda p, *args: torch.full_like(p, .125))
     state = ghosts.addBoundaryGhostParticles(regions, state)
-    body = buildRigidBody(state, regions, 0)
+    centre, body = buildRigidBody(state, regions, 0)
+    pose = torch.cat((centre, centre.new_zeros(1)))[None]
 
     fields = ('divergencePressures', 'densityPressureImpulse', 'divergencePressureImpulse')
     for index, name in enumerate(fields):
         setattr(state, name, torch.arange(len(state.positions), dtype=state.positions.dtype) + index + 1)
-    updated = updateBodyParticlesWCSPH(state, body)
+    updated = placeRows(state, (body,), pose, torch.zeros_like(pose))
     for name in fields:
         torch.testing.assert_close(getattr(updated, name), getattr(state, name), rtol=0, atol=0)
     for name in ('positions', 'velocities', 'masses'):

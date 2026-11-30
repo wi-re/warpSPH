@@ -29,12 +29,6 @@ class ElementStage:
                  inputs=inputs, outputs=outputs)
 
 
-def _bodyVelocity(body, like):
-    linear = torch.as_tensor(body.linearVelocity, dtype=like.dtype, device=like.device).reshape(2)
-    angular = torch.as_tensor(body.angularVelocity, dtype=like.dtype, device=like.device).reshape(1)
-    return torch.cat((linear, angular))
-
-
 def _needsRebuild(values):
     from warpSPHBoundaries.fluxbridge import INVALID, STALE
 
@@ -52,11 +46,12 @@ class ElementBoundary:
     graphKey() in its existing graph key.
     """
 
-    def __init__(self, bodies, *, device):
+    def __init__(self, state, *, device):
         from warpSPHBoundaries.fluxbridge import ElementGroups
 
         if isinstance(device, torch.device):
             device = str(device)
+        bodies = state.rigidBodies
         self.groups = ElementGroups(bodies, device=device)
         if not tuple(self.groups):
             raise ValueError('ElementBoundary needs at least one non-particle element')
@@ -65,22 +60,21 @@ class ElementBoundary:
         self._adjacencies = {}
         self._orderingKey = None
         self.bodyVelocities = None
-        self.updatePoses(bodies)
+        self.updatePoses(state)
 
-    def updatePoses(self, bodies):
+    def updatePoses(self, state):
+        bodies = state.rigidBodies
         if len(bodies) != len(self._bodies) or any(
             body is not original or body.discretization is not descriptor
             for body, original, descriptor in zip(bodies, self._bodies, self._descriptors)
         ):
             raise ValueError('The rigid-body roster or its discretizations changed; prepare new element groups')
-        transforms = torch.stack([getTransformationMatrix(body) for body in bodies])
-        self.groups.update(transforms)
-        velocities = torch.stack([_bodyVelocity(body, transforms) for body in bodies])
+        self.groups.update(torch.stack([getTransformationMatrix(pose) for pose in state.bodyPoses]))
         if self.bodyVelocities is None:
             # (v_x, v_y, omega) per roster row, at a fixed address for replay.
-            self.bodyVelocities = velocities
+            self.bodyVelocities = state.bodyVelocities.clone()
         else:
-            self.bodyVelocities.copy_(velocities)
+            self.bodyVelocities.copy_(state.bodyVelocities)
 
     def graphKey(self, domain, *, orderingKey=None):
         """Bind capture to its element buffers, particle order and domain inputs."""

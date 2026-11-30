@@ -95,23 +95,24 @@ def test_native_moving_body_keeps_local_geometry_and_global_ghost_scatter():
     from test_particleBoundaryInputs import ghost_state
     from warpSPH.configurations.region import RegionType,BCType
     from warpSPH.evaluation import AllParticles
-    from warpSPH.evaluation.nativeLayout import system_view,config_view
+    from dataclasses import replace
+    from warpSPH.evaluation.nativeLayout import system_view
     from warpSPH.rigidBody.build import buildRigidBody
-    from warpSPH.rigidBody import integrateRigidBody,updateBodyParticlesWCSPH
+    from warpSPH.rigidBody import placeBodyParticles
     from warpSPH.systems.weaklyCompressible import WeaklyCompressibleSystem
     state=ghost_state()
-    body=buildRigidBody(state,[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)],0)
-    body.linearVelocity=state.positions.new_tensor([.1,-.2])
-    body.angularVelocity=state.positions.new_tensor(1.3)
+    centre,body=buildRigidBody(state,[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)],0)
+    state=replace(state,rigidBodies=(body,),bodyPoses=torch.cat((centre,centre.new_zeros(1)))[None],
+                  bodyVelocities=state.positions.new_tensor([[.1,-.2,1.3]]))
     original=WeaklyCompressibleSystem(state)
-    cfg=SimpleNamespace();scheme=SimpleNamespace(rigidBodies=[body])
     current=original
     for i in range(4):
         p=torch.tensor([4,2,1,3,0])
         current=system_view(current,p)
-        cfg,scheme=config_view(cfg,scheme,current.state)
-        original.state=updateBodyParticlesWCSPH(original.state,integrateRigidBody(body,0,0,.01))
-        current.state=updateBodyParticlesWCSPH(current.state,integrateRigidBody(scheme.rigidBodies[0],0,0,.01))
+        for system in (original,current):
+            # The integrator's pose update, then the stage placement.
+            system.state=placeBodyParticles(replace(system.state,
+                bodyPoses=system.state.bodyPoses+.01*system.state.bodyVelocities))
         a,b=canonical_view(original,include_adjacency=False)[0].state,canonical_view(current,include_adjacency=False)[0].state
         for name in ('positions','velocities','ghostIndices','ghostOffsets','boundaryAccelerations'):
             torch.testing.assert_close(getattr(a,name),getattr(b,name),rtol=0,atol=0)
@@ -142,12 +143,15 @@ def test_canonical_body_header_and_ghost_offsets_keep_declared_axes(tmp_path):
     from warpSPH.configurations.region import BCType,RegionType
     from warpSPH.systems.weaklyCompressible import WeaklyCompressibleSystem
     from warpSPH.io.export import writeInitialData
+    from dataclasses import replace
     state=ghost_state()
-    body=buildRigidBody(state,[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)],0)
+    centre,body=buildRigidBody(state,[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)],0)
+    state=replace(state,rigidBodies=(body,),bodyPoses=torch.cat((centre,centre.new_zeros(1)))[None],
+                  bodyVelocities=state.positions.new_zeros((1,3)))
     (tmp_path/'config.json').write_text('{}')
     with h5py.File(tmp_path/'body.h5','w') as file:
         writeInitialData(str(tmp_path),file,'deltaSPH',SimpleNamespace(dt=.01),
-            SimpleNamespace(rigidBodies=[body]),SimpleNamespace(exportInterval=.01),
+            SimpleNamespace(),SimpleNamespace(exportInterval=.01),
             WeaklyCompressibleSystem(state,canonicalExport=True))
         ids=file['combinedUIDs'][:]
         rows=file['rigidBodies/rigidBody_00/particleIndices'][:]

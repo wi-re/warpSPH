@@ -286,7 +286,9 @@ def prepared_case(case, root, row):
     def build(ctx):
         if not closed:
             system = case.buildSystem(ctx)
-            ctx.schemeConfig.rigidBodies = ctx.config.rigidBodies
+            if hasattr(system.state, 'rigidBodies'):
+                from warpSPH.rigidBody import attachRigidBodies
+                system.state = attachRigidBodies(system.state, ctx.config.regions)
             return system
         from warpSPH.geometry.types import ParticleSet
         from warpSPH.configurations.region import ParticleRegion,RegionType,BCType
@@ -318,11 +320,9 @@ def prepared_case(case, root, row):
             # legacy solvers too. Ghosts carry no physical fluid mass.
             from warpSPH.rigidBody.ghostParticles import addBoundaryGhostParticles
             st=addBoundaryGhostParticles(regs,st)
-        ctx.schemeConfig.rigidBodies = []
         if row['boundary'] == 'particles':
-            from warpSPH.rigidBody.build import buildRigidBody
-            ctx.schemeConfig.rigidBodies = [buildRigidBody(st, regs, 0)]
-        ctx.config.rigidBodies=ctx.schemeConfig.rigidBodies
+            from warpSPH.rigidBody import attachRigidBodies
+            st = attachRigidBodies(st, regs)
         ctx.config.regions=ctx.schemeConfig.regions=regs
         return ctx.SimulationSystem(state=st,domain=ctx.config.domain)
 

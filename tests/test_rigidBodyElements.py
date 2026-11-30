@@ -13,7 +13,6 @@ fb = pytest.importorskip('warpSPHBoundaries.fluxbridge')
 from warpSPH.configurations.rigidBody import RigidBody
 from warpSPH.rigidBody.elements import ElementBoundary
 from warpSPH.rigidBody.loads import accumulateBodyLoads
-from warpSPH.rigidBody.stages import advanceBodies
 from warpSPH.utils.cudaGraph import GraphedIntegratorStep
 from warpSPHCore import DomainDescription, SupportScheme, buildVerletList
 from warpSPHCore.wp_type_config import get_torch_precision
@@ -38,14 +37,19 @@ def _tensor(device):
     return lambda value: torch.tensor(value, device=device, dtype=get_torch_precision())
 
 
-def _body(tensor, kind, points, centre, *, radii=None, dynamic=False):
+def _body(tensor, kind, points, *, radii=None, dynamic=False):
     required = {field.name: None for field in fields(RigidBody)
                 if field.default is MISSING and field.default_factory is MISSING}
-    required.update(centerOfMass=tensor(centre), orientation=tensor(0),
-                    angularVelocity=tensor(0), linearVelocity=tensor([0, 0]),
-                    mass=tensor(2), inertia=tensor(1))
+    required.update(mass=tensor(2), inertia=tensor(1))
     return RigidBody(**required, dynamic=dynamic, discretization=fb.Discretization(
         kind, tensor(points), None if radii is None else tensor(radii)))
+
+
+def _bodies(tensor, positions, supports, bodies, centres):
+    """A particle state carrying `bodies` at `centres` with zero velocity."""
+    poses = tensor([[*centre, 0] for centre in centres])
+    return SimpleNamespace(positions=positions, supports=supports, rigidBodies=tuple(bodies),
+                           bodyPoses=poses, bodyVelocities=torch.zeros_like(poses))
 
 
 def _domain(tensor, *, periodic=True):
@@ -78,15 +82,15 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
         pytest.skip('CUDA unavailable')
     t = _tensor(device)
     bodies = [
-        _body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]], [1, 0.25], dynamic=True),
-        _body(t, 'discs', [[[0, 0]]], [0.015625, 0.25], radii=[0.015625]),
-        _body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]], [0.5, 0.25]),
-        _body(t, 'triangles', [[[0, 0], [0.0625, 0], [0, 0.0625]]], [0, 0.25]),
+        _body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]]),
+        _body(t, 'discs', [[[0, 0]]], radii=[0.015625]),
+        _body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]]),
+        _body(t, 'triangles', [[[0, 0], [0.0625, 0], [0, 0.0625]]]),
     ]
-    state = SimpleNamespace(positions=t([[0.015625, 0.25], [0.5, 0.25], [0.5, 0.296875]]),
-                            supports=t([0.03125] * 3))
+    state = _bodies(t, t([[0.015625, 0.25], [0.5, 0.25], [0.5, 0.296875]]), t([0.03125] * 3),
+                    bodies, [[1, 0.25], [0.015625, 0.25], [0.5, 0.25], [0, 0.25]])
     domain = _domain(t)
-    boundary = ElementBoundary(bodies, device=state.positions.device)
+    boundary = ElementBoundary(state, device=state.positions.device)
     particle, stage = _prepare(boundary, state, domain)
     assert particle.numRows == 3
     assert stage.flags.tolist() == [0, 0, 0]
@@ -94,17 +98,15 @@ def test_element_stage_uses_live_support_and_world_image_for_body_loads(device):
     assert counts.tolist() == [3, 1, 0]
     torch.testing.assert_close(levers, t([[0.015625, 0], [0, 0], [0, 0], [0.015625, 0]]),
                                atol=0, rtol=0)
-    # Apply a known signed force at the actual seam interaction, then use the
-    # ordinary frontend integrator to advance the accepted load.
+    # A known signed force at the actual seam interaction gives the torque
+    # about the body centre.
     stepLoads = t([[[0, 0, 0]] * 2] * len(bodies))
     accumulateBodyLoads(stepLoads[:, 0], torch.tensor([0], device=device),
                         t([[0, 2]]), levers[:1])
     assert stepLoads[0, 0].tolist() == [0, 2, 0.03125]
-    advanceBodies(SimpleNamespace(state=state), 0.5, SimpleNamespace(rigidBodies=bodies),
-                  stepLoads=stepLoads)
-    torch.testing.assert_close(bodies[0].centerOfMass, t([1, 0.5]), atol=0, rtol=0)
-    assert bodies[0].orientation.item() == 0.0078125
-    boundary.updatePoses(bodies)
+    # A new pose of the first body moves its edge off the seam particle.
+    state.bodyPoses[0] = t([1, 0.5, 0.0078125])
+    boundary.updatePoses(state)
     _, stage = _prepare(boundary, state, domain, particle)
     assert stage.flags.tolist() == [0, 0, 0]
     assert _evaluate(boundary, stage, len(bodies))[0].tolist() == [2, 1, 0]
@@ -114,19 +116,18 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
     if not torch.cuda.is_available():
         pytest.skip('CUDA unavailable')
     t = _tensor('cuda')
-    bodies = [_body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]], [0.25, 0.25])]
-    bodies[0].linearVelocity[1] = 0.015625
-    boundary = ElementBoundary(bodies, device='cuda')
+    bodies = [_body(t, 'polygons', [[[-0.0625, 0], [0.0625, 0]]])]
+    initial = _bodies(t, t([[0.25, 0.25], [0.5, 0.25]]), t([0.03125, 0.03125]), bodies, [[0.25, 0.25]])
+    initial.bodyVelocities[0, 1] = 0.015625
+    initial.counts = torch.zeros(2, device='cuda', dtype=torch.int32)
+    boundary = ElementBoundary(initial, device='cuda')
     domain = _domain(t)
 
     class System(SimpleNamespace):
         def graphKey(self):
             return boundary.graphKey(domain)
 
-    system = System(state=SimpleNamespace(positions=t([[0.25, 0.25], [0.5, 0.25]]),
-                                          supports=t([0.03125, 0.03125]),
-                                          counts=torch.zeros(2, device='cuda', dtype=torch.int32)),
-                    adjacency=None, t=0.0)
+    system = System(state=initial, adjacency=None, t=0.0)
     dt = t(0.125)
 
     def integrate(*, state, f, dt, **kwargs):
@@ -136,40 +137,44 @@ def test_graph_discards_stale_stage_and_raises_on_invalid_pose():
         result.adjacency = adjacency
         result.state.counts, _ = _evaluate(boundary, stage, len(bodies))
         result.t = state.t + dt
-        advanceBodies(result, dt, kwargs['schemeConfig'])
+        # The integrator's pose update.
+        result.state.bodyPoses = state.state.bodyPoses + dt * state.state.bodyVelocities
         return IntegrationResult(state=result, stages=[StageResult(aux=None, update=None)])
 
     step = GraphedIntegratorStep(integrate, None)
-    config, scheme = SimpleNamespace(dt=dt), SimpleNamespace(rigidBodies=bodies)
+    config, scheme = SimpleNamespace(dt=dt), SimpleNamespace()
     warm = step(system, dt, config, scheme).state
     assert warm.state.counts.tolist() == [1, 0]
-    assert bodies[0].centerOfMass[1].item() == 0.25 + 1 / 512
-    boundary.updatePoses(bodies)
+    assert warm.state.bodyPoses[0, 1].item() == 0.25 + 1 / 512
+    boundary.updatePoses(warm.state)
     replayed = step(warm, dt, config, scheme).state
     assert step.replays == 1 and step.disabled is None
     assert replayed.state.counts.tolist() == [1, 0]
-    assert bodies[0].centerOfMass[1].item() == 0.25 + 2 / 512
+    assert replayed.state.bodyPoses[0, 1].item() == 0.25 + 2 / 512
 
-    bodies[0].centerOfMass[0] = 0.5
-    boundary.updatePoses(bodies)
+    replayed.state.bodyPoses = replayed.state.bodyPoses.clone()
+    replayed.state.bodyPoses[0, 0] = 0.5
+    boundary.updatePoses(replayed.state)
     next_state = step(replayed, dt, config, scheme).state
     assert next_state.state.counts.tolist() == [0, 1]
     assert replayed.state.counts.tolist() == [1, 0]
-    assert bodies[0].centerOfMass[1].item() == 0.25 + 3 / 512
+    assert next_state.state.bodyPoses[0, 1].item() == 0.25 + 3 / 512
 
     # Recapture the rebuilt buffers. A nonfinite pose has no valid replay
     # and must be diagnosed even though the fluid velocity was never NaN.
-    boundary.updatePoses(bodies)
+    boundary.updatePoses(next_state.state)
     next_state = step(next_state, dt, config, scheme).state
     assert step.disabled is None
     assert next_state.state.counts.tolist() == [0, 1]
-    assert bodies[0].centerOfMass[1].item() == 0.25 + 4 / 512
-    bodies[0].centerOfMass[0] = float('nan')
-    boundary.updatePoses(bodies)
+    assert next_state.state.bodyPoses[0, 1].item() == 0.25 + 4 / 512
+    invalid = next_state.state.bodyPoses.clone()
+    invalid[0, 0] = float('nan')
+    boundary.updatePoses(SimpleNamespace(rigidBodies=next_state.state.rigidBodies, bodyPoses=invalid,
+                                         bodyVelocities=next_state.state.bodyVelocities))
     with pytest.raises(ValueError, match='Invalid boundary search input'):
         step(next_state, dt, config, scheme)
     assert next_state.state.counts.tolist() == [0, 1]
-    assert bodies[0].centerOfMass[1].item() == 0.25 + 4 / 512
+    assert next_state.state.bodyPoses[0, 1].item() == 0.25 + 4 / 512
 
 
 @pytest.mark.parametrize('invalid', [False, True])
@@ -181,27 +186,27 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
 
     def initial_conditions(ctx, system):
         movingObstacleCase.initialConditions(ctx, system)
-        body = ctx.schemeConfig.rigidBodies[0]
-        observed['body'] = body
-        observed['initial_theta'] = body.orientation.clone()
-        observed['expected_theta'] = body.orientation + body.angularVelocity * ctx.config.dt
+        state = system.state
+        observed['initial_theta'] = state.bodyPoses[0, 2].clone()
+        observed['expected_theta'] = state.bodyPoses[0, 2] + state.bodyVelocities[0, 2] * ctx.config.dt
         observed['dt'] = float(ctx.config.dt)
-        observed['input'] = system.state
-        observed['input_positions'] = system.state.positions.clone()
+        observed['input_positions'] = state.positions.clone()
 
         # An element body in the case's own roster: the runner builds its
         # element boundary and the scheme prepares it at its search call.
         # The case retains its sampled obstacle and physical wall terms.
-        like = system.state.positions
+        like = state.positions
         tensor = lambda value: torch.as_tensor(value, dtype=like.dtype, device=like.device)
-        probe = _body(tensor, 'discs', [[[0, 0]]], body.centerOfMass.tolist(),
-                      radii=[ctx.spec.L * (0.375 if invalid else 0.0625)])
+        probe = _body(tensor, 'discs', [[[0, 0]]], radii=[ctx.spec.L * (0.375 if invalid else 0.0625)])
         probe.bodyID = 1
-        ctx.schemeConfig.rigidBodies = [body, probe]
+        system.state = replace(state, rigidBodies=(*state.rigidBodies, probe),
+                               bodyPoses=torch.cat((state.bodyPoses, state.bodyPoses[:1])),
+                               bodyVelocities=torch.cat((state.bodyVelocities, torch.zeros_like(state.bodyVelocities[:1]))))
+        observed['input'] = system.state
 
     def accepted(ctx, state, step):
         observed.setdefault('accepted', []).append(step)
-        torch.testing.assert_close(observed['body'].orientation, observed['expected_theta'], rtol=0, atol=0)
+        torch.testing.assert_close(state.state.bodyPoses[0, 2], observed['expected_theta'], rtol=0, atol=0)
 
     case = replace(movingObstacleCase, initialConditions=initial_conditions, acceptedStep=accepted)
     options = dict(device='cpu', scheme='deltaSPH', precision=str(get_torch_precision()).rsplit('.', 1)[-1],
@@ -211,7 +216,7 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
         with pytest.raises(ValueError, match='Invalid boundary search input'):
             run(case, **options)
         assert 'accepted' not in observed
-        torch.testing.assert_close(observed['body'].orientation, observed['initial_theta'], rtol=0, atol=0)
+        torch.testing.assert_close(observed['input'].bodyPoses[0, 2], observed['initial_theta'], rtol=0, atol=0)
         torch.testing.assert_close(observed['input'].positions, observed['input_positions'], rtol=0, atol=0)
     else:
         result = run(case, **options)

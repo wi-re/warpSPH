@@ -1,7 +1,8 @@
 """Cache-free, UID-labelled numerical memory for native fixed-count maps.
 
 The sampled template reconstructs geometry and callbacks; this file contains
-only numeric history and body state. Unknown geometry must declare an adapter.
+only numeric history. Body poses and velocities are state fields; body
+descriptions come from the template. Unknown geometry must declare an adapter.
 """
 from dataclasses import fields
 import hashlib
@@ -10,22 +11,21 @@ import math
 
 import torch
 
-from ..evaluation.nativeLayout import HISTORY_ROWS,bodies_view,native_system
+from ..evaluation.nativeLayout import HISTORY_ROWS,native_system
 from .continuation import portable
 
-POSE=('centerOfMass','orientation','angularVelocity','linearVelocity','load')
 BODY_STATIC=('mass','inertia','particlePositions','particleVelocities','particleMasses',
     'particleUIDs','particleBoundaryDistances','particleBoundaryNormals','ghostParticlePositions',
     'ghostParticleUIDs','ghostParticleBoundaryDistances','ghostParticleBoundaryNormals',
     'bodyID','kind','dynamic')
 
 
-def signature(config,schemeConfig):
+def signature(config,schemeConfig,bodies):
     # Sampling regions do not participate in stepping. Their reconstructed UID
-    # roster and body-local geometry are checked.
-    excluded={'regions','rigidBodies','boundaryProvider','cudaGraph'}
+    # roster and the template's body-local geometry are checked.
+    excluded={'regions','boundaryProvider','cudaGraph'}
     scheme={f.name:portable(getattr(schemeConfig,f.name)) for f in fields(schemeConfig) if f.name not in excluded}
-    owned_bodies=getattr(schemeConfig,'rigidBodies',())
+    owned_bodies=bodies
     def value(body,key):
         v=getattr(body,key)
         # An unbounded static analytic wall has legitimate infinite mass and
@@ -64,7 +64,7 @@ def _read(group,name,template,device,*,shape=None):
 
 def writeNativeMemory(group,system,*,config,schemeConfig,integrator,next_dt):
     native_system(system)
-    group.attrs.update(version=1,signature=signature(config,schemeConfig),integrator=integrator.identifier.name)
+    group.attrs.update(version=1,signature=signature(config,schemeConfig,system.state.rigidBodies),integrator=integrator.identifier.name)
     _write(group,'next_dt',next_dt)
     schedule=getattr(schemeConfig,'_jacobiIterationHistory',{})
     if set(schedule)-{'acsphDualTime'} or any(type(v) is not int or v<1 for v in schedule.values()):
@@ -91,10 +91,6 @@ def writeNativeMemory(group,system,*,config,schemeConfig,integrator,next_dt):
         for name in ('surfaceStart','previousSurfaceStart'):
             value=getattr(system.deltaStages,name,None)
             _write(masks,name,None if value is None else value[order])
-    bodies=group.create_group('bodies')
-    for i,body in enumerate(getattr(schemeConfig,'rigidBodies',())):
-        bg=bodies.create_group(str(i))
-        for name in POSE:_write(bg,name,getattr(body,name))
 
 
 def readNativeMemory(file,system,*,config,schemeConfig,integrator):
@@ -103,7 +99,7 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
         if float(system.t)!=0:raise ValueError('native restart requires persisted native numerical memory')
         return
     group=file['nativeMemory']
-    if (group.attrs.get('version')!=1 or group.attrs.get('signature')!=signature(config,schemeConfig)
+    if (group.attrs.get('version')!=1 or group.attrs.get('signature')!=signature(config,schemeConfig,system.state.rigidBodies)
             or group.attrs.get('integrator')!=integrator.identifier.name):
         raise ValueError('native checkpoint configuration/integrator differs from the sampled template')
     device=system.state.positions.device
@@ -126,12 +122,6 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
         if schemeConfig.acParams.incrementalPositions:required+=('positionStep','positionLow')
         if values['dtPrev'] is None or float(values['dtPrev'])<=0 or any(values[n] is None for n in required):
             raise ValueError('accepted ACSPH checkpoint has incomplete BDF memory')
-    bodies=bodies_view(getattr(schemeConfig,'rigidBodies',()),system.state)
-    if set(group['bodies']) != {str(i) for i in range(len(bodies))}:raise ValueError('checkpoint body roster differs')
-    for i,body in enumerate(bodies):
-        bg=group['bodies'][str(i)]
-        if set(bg)|set(bg.attrs) != set(POSE):raise ValueError('checkpoint body schema differs')
-        for name in POSE:setattr(body,name,_read(bg,name,getattr(body,name),device))
     dt=_read(group,'next_dt',None,device)
     if dt is None or float(dt)<=0:raise ValueError('checkpoint next dt must be positive')
     for name,value in values.items():setattr(system,name,value)
@@ -144,7 +134,6 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
             for name in ('surfaceStart','previousSurfaceStart')}
         system.deltaStages=DeltaStages(**{name:None if value is None else value[history_order]
             for name,value in restored.items()})
-    schemeConfig.rigidBodies=config.rigidBodies=bodies
     config.dt=dt
     schedule=json.loads(group.attrs['iterationHistory'])
     if not isinstance(schedule,dict) or set(schedule)-{'acsphDualTime'} or any(type(v) is not int or v<1 for v in schedule.values()):
@@ -171,5 +160,4 @@ def readNativeMemory(file,system,*,config,schemeConfig,integrator):
         adopted.adjacency=buildVerletList(seed,config.domain,verletScale=config.verletScale,
             supportMode=SupportScheme.SuperSymmetric,**neighborSearchOptions(config))
     system.__dict__.update(vars(adopted))
-    schemeConfig.rigidBodies=config.rigidBodies=bodies_view(bodies,system.state)
     return True

@@ -34,11 +34,10 @@ def test_configRoundTripPreservesNativePoliciesAndAllShiftingFields():
     assert len(restored.regions) == 1
     assert torch.equal(restored.regions[0].sdf(torch.tensor([[2.0, 3.0]])), torch.tensor([2.0]))
     encoded.pop("regions")
-    encoded.pop("rigidBodies")
     encoded.pop("iisph")
     encoded.pop("dfsph")
     legacy = dictToIncompressibleSPHConfig(encoded)
-    assert legacy.regions == legacy.rigidBodies == []
+    assert legacy.regions == []
     from warpSPH.configurations import IISPHConfig
     assert legacy.iisph == IISPHConfig()
     from warpSPH.configurations import DFSPHConfig
@@ -78,7 +77,7 @@ def _nativeIisphFixture(device, dim, contact, rho0=1000.0, wrappedWall=False):
         points[:, 1] = 0
         g = torch.zeros_like(x)
         g[:, 1] = -9.81
-    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig(), rigidBodies=[])
+    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig())
     state.densities = computeDensities(state, config, scheme, adj)
     (restVolumes, densityRatio, wallGradient, gradientSum, diagonal,
      contactAdjacency, contactDenominator, _) = computeIISPHCoefficients(state, config, scheme, adj, contactPoints=points)
@@ -101,7 +100,6 @@ def test_iisphDirichletDensityReachesPressureSolve(monkeypatch):
     fixture = _nativeIisphFixture('cpu', 2, False)
     state, config, scheme = fixture.state, fixture.config, fixture.scheme
     config.verletScale = 1.0
-    scheme.rigidBodies = []
     sampledDensity = state.densities.clone()
     prescribed = 1.1 * scheme.fluid.restDensity
 
@@ -149,7 +147,6 @@ def test_iisphDensityInitializationDoesNotBuildPressureCoefficients(monkeypatch)
     fixture = _nativeIisphFixture('cpu', 2, False)
     state, config, scheme = fixture.state, fixture.config, fixture.scheme
     config.verletScale = 1.0
-    scheme.rigidBodies = []
     expected = state.densities.clone()
     state.densities = torch.zeros_like(state.masses)
     ctx = NS(scheme=IncompressibleSPHScheme.iisph, config=config, schemeConfig=scheme,
@@ -183,7 +180,7 @@ def test_iisphInitializationCalibratesMassesOnceAndLeavesOrdinaryKernels(monkeyp
                                torch.zeros(2, dtype=torch.bool), 2)
     config = NS(domain=domain, kernel=KernelFunctions[kernelName], n_h=n_h,
                 calibrateNormalization=True)
-    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig(), rigidBodies=[])
+    scheme = NS(fluid=NS(restDensity=rho0), iisph=IISPHConfig())
     state = NS(positions=positions, supports=torch.full((len(positions),), n_h*dx, dtype=dtype),
         masses=torch.full((len(positions),), rho0*dx**2, dtype=dtype), kinds=kinds,
         densities=torch.zeros(len(positions), dtype=dtype), velocities=torch.zeros_like(positions))
@@ -595,7 +592,7 @@ def test_iisphRhsAndIntegratorOwnSeparateUpdates(monkeypatch, override):
     system = IISPHSystem(state=state, domain=fixture.config.domain, t=.5, boundarySupport=.8)
     config, scheme = fixture.config, fixture.scheme
     config.verletScale = 1.
-    scheme.rigidBodies, scheme.boundaryConditions = [], []
+    scheme.boundaryConditions = []
     acceleration = torch.full_like(state.velocities, .7)
     pressureAcceleration = torch.full_like(state.velocities, -.3)
     monkeypatch.setattr(iisph, 'computeGravity', lambda *a: acceleration)
@@ -813,7 +810,7 @@ def test_dfsphDivergenceAloneRemovesCompressionAndPreservesPeriodicVortex(rho0, 
     config = NS(domain=DomainDescription(torch.zeros(2, dtype=dtype),
         torch.full((2,), 2*math.pi, dtype=dtype), torch.ones(2, dtype=torch.bool), 2),
         kernel=KernelFunctions.Wendland4, n_h=4., calibrateNormalization=False)
-    scheme = NS(fluid=NS(restDensity=rho0), rigidBodies=[],
+    scheme = NS(fluid=NS(restDensity=rho0),
         iisph=IISPHConfig(), dfsph=DFSPHConfig())
     scheme.dfsph.warmStart = False
     policy = scheme.dfsph.divergence

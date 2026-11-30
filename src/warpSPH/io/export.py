@@ -336,18 +336,16 @@ def writeInitialData(
     copy_dict_to_h5(outFile['config'], loadedConfig)
 
     rigidBodyGroup = outFile.create_group('rigidBodies')
-    bodies=getattr(schemeConfig, 'rigidBodies', []) or []
-    if uidLayout and bodies:
-        from ..evaluation.nativeLayout import bodies_view
-        bodies=bodies_view(bodies,runningState.state)
-    for r, rigidBody in enumerate(bodies):
+    state = runningState.state
+    for r, rigidBody in enumerate(getattr(state, 'rigidBodies', ())):
         cGroup = rigidBodyGroup.create_group(f'rigidBody_{r:02d}')
-        cGroup.attrs['centerOfMass'] = rigidBody.centerOfMass.cpu().numpy()
-        cGroup.attrs['orientation'] = rigidBody.orientation.cpu().numpy()
-        cGroup.attrs['angularVelocity'] = rigidBody.angularVelocity.cpu().numpy()
-        cGroup.attrs['linearVelocity'] = rigidBody.linearVelocity.cpu().numpy()
+        _writeBodyPose(cGroup.attrs, '', state, r)
         cGroup.attrs['mass'] = rigidBody.mass.cpu().numpy()
         cGroup.attrs['inertia'] = rigidBody.inertia.cpu().numpy()
+        cGroup.attrs['bodyID'] = rigidBody.bodyID
+        cGroup.attrs['kind'] = rigidBody.kind.value
+        if rigidBody.discretization is not None:
+            continue
 
         cGroup.create_dataset('particlePositions', data=rigidBody.particlePositions.cpu().numpy())
         cGroup.create_dataset('particleVelocities', data=rigidBody.particleVelocities.cpu().numpy())
@@ -363,9 +361,6 @@ def writeInitialData(
         cGroup.create_dataset('ghostParticleUIDs', data=rigidBody.ghostParticleUIDs.cpu().numpy())
         cGroup.create_dataset('ghostParticleBoundaryDistances', data=rigidBody.ghostParticleBoundaryDistances.cpu().numpy())
         cGroup.create_dataset('ghostParticleBoundaryNormals', data=rigidBody.ghostParticleBoundaryNormals.cpu().numpy())
-
-        cGroup.attrs['bodyID'] = rigidBody.bodyID
-        cGroup.attrs['kind'] = rigidBody.kind.value
         cGroup.attrs['sdf'] = _encode_callable(rigidBody.sdf)
 
     initialState = runningState.state
@@ -460,6 +455,14 @@ def writeInitialData(
     return (positionGroup, velocityGroup, densityGroup, timeGroup, rigidBodyGroup) + extraGroups
 
 
+def _writeBodyPose(attrs, prefix, state, row):
+    pose, velocity = state.bodyPoses[row].cpu().numpy(), state.bodyVelocities[row].cpu().numpy()
+    attrs[prefix + 'centerOfMass'] = pose[:2]
+    attrs[prefix + 'orientation'] = pose[2]
+    attrs[prefix + 'linearVelocity'] = velocity[:2]
+    attrs[prefix + 'angularVelocity'] = velocity[2]
+
+
 def _writeFrameData(group, values):
     for name, value in values.items():
         if isinstance(value, dict):
@@ -514,11 +517,8 @@ def writeFrame(groups, i, state, stages, config, schemeConfig, uniqueParticles=T
         _writeFrameData(frame, extraData)
 
     rbg = rigidBodyGroup.create_group(f'frame_{i:05d}')
-    for r, rigidBody in enumerate(getattr(schemeConfig, 'rigidBodies', []) or []):
-        rbg.attrs[f'rigidBody_{r:02d}_centerOfMass'] = rigidBody.centerOfMass.cpu().numpy()
-        rbg.attrs[f'rigidBody_{r:02d}_orientation'] = rigidBody.orientation.cpu().numpy()
-        rbg.attrs[f'rigidBody_{r:02d}_angularVelocity'] = rigidBody.angularVelocity.cpu().numpy()
-        rbg.attrs[f'rigidBody_{r:02d}_linearVelocity'] = rigidBody.linearVelocity.cpu().numpy()
+    for r, rigidBody in enumerate(getattr(state.state, 'rigidBodies', ())):
+        _writeBodyPose(rbg.attrs, f'rigidBody_{r:02d}_', state.state, r)
         rbg.attrs[f'rigidBody_{r:02d}_mass'] = rigidBody.mass.cpu().numpy()
         rbg.attrs[f'rigidBody_{r:02d}_inertia'] = rigidBody.inertia.cpu().numpy()
 

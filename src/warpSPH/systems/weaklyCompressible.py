@@ -15,7 +15,7 @@ from ..modules.mdbc._util import stateHasBoundaryParticles
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
 from ..modules.shifting.transport import shiftTransport
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
-from ..rigidBody.stages import advanceBodies
+from ..rigidBody.update import placeBodyParticles, updateBodyPoses, updateBodyVelocities
 
 __all__ = ['WeaklyCompressibleState', 'WeaklyCompressibleSystemUpdate', 'WeaklyCompressibleSystem']
 # Existing unvalidated ceiling option stays disabled; no model promotion here.
@@ -49,13 +49,19 @@ class WeaklyCompressibleState(ParticleIdentityState):
     ghostOffsets : torch.Tensor = constant(tags=('ghostOffsets',), default=None)
 
     # Per-particle rigid-body acceleration at boundary/ghost rows (zero
-    # elsewhere), written by `rigidBody/update.py`'s `updateBodyParticlesWCSPH`
+    # elsewhere), written by `rigidBody/update.py`'s `placeBodyParticles`
     # every step. `None` until at least one rigid body has been updated once
     # (readers must treat `None` as "zero everywhere", the same fallback this
     # field replaces -- `modules/mdbc/english2025.py`'s `a_b` used to be
     # hardcoded to zero because no such field existed at all;
     # WCSPH_DEFAULT_CLOSEOUT_PLAN.md item D).
     boundaryAccelerations : torch.Tensor = constant(tags=('boundaryAcceleration',), default=None)
+
+    # Rigid bodies: static descriptions in roster order, and their integrated
+    # (B, 3) pose (x, y, theta) and velocity (v_x, v_y, omega) (rigidBody/update.py).
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', tags=('body_pose',), default=None)
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', tags=('body_velocity',), default=None)
 
 @dataclass
 class WeaklyCompressibleSystemUpdate:
@@ -66,6 +72,8 @@ class WeaklyCompressibleSystemUpdate:
     #: the continuity part of `drhodt` (`-rho div v`, wall pairs included), the
     #: density's velocity-linear rate; None from schemes that do not report it
     drhodt_kin: Optional[torch.Tensor] = tagged(default=None)
+    dBodyPoses: Optional[torch.Tensor] = tagged(tags=('body_pose_derivative',), default=None)
+    dBodyVelocities: Optional[torch.Tensor] = tagged(tags=('body_velocity_derivative',), default=None)
 
 
 @dataclass
@@ -101,10 +109,12 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        updateBodyPoses(self, update, spec)
         return self
 
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        updateBodyVelocities(self, update, spec)
         return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
@@ -215,7 +225,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
             restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN)
-        advanceBodies(self, dt, schemeConfig)
+        # Wall and ghost rows at the accepted step's body pose.
+        self.state = placeBodyParticles(self.state)
 
         fluidMask = self.state.kinds == 0
         accelAll = (self.state.velocities - initialState.state.velocities) / dt

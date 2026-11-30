@@ -9,7 +9,7 @@ from dataclasses import fields, replace
 import torch
 
 from .boundaryInputs import layout_config, validate_boundaries
-from .boundaryLayout import _rows, _body_rows, permute_boundary_state
+from .boundaryLayout import _rows, permute_boundary_state
 from .layout import morton_order, remap_adjacency
 
 HISTORY_ROWS=('positionsPrev','velocitiesPrev','positionsPrev2','velocitiesPrev2','positionStep','positionLow')
@@ -72,30 +72,9 @@ def system_view(system,order,*,adjacency=None):
     return result
 
 
-def bodies_view(bodies,state):
-    from ..configurations.rigidBody import RigidBody
-    result=[]
-    for body in bodies or ():
-        if type(body) is not RigidBody:raise TypeError('unknown native body schema')
-        body.requireSampledParticles()
-        owned=copy(body)
-        for f in fields(body):
-            value=getattr(body,f.name)
-            if isinstance(value,torch.Tensor):setattr(owned,f.name,value.clone())
-        owned.particleIndices=_body_rows(body.particleUIDs,state.UIDs)
-        owned.ghostParticleIndices=_body_rows(body.ghostParticleUIDs,state.UIDs)
-        if len(owned.particleIndices) and not torch.equal(state.ghostIndices[owned.particleIndices].long(),owned.ghostParticleIndices):
-            raise ValueError('body-local ghost pairing differs from the particle relation')
-        result.append(owned)
-    return result
-
-
 def config_view(config,scheme,state):
     cfg=layout_config(config);sc=copy(scheme)
     if hasattr(sc,'_jacobiIterationHistory'):sc._jacobiIterationHistory=dict(sc._jacobiIterationHistory)
-    if hasattr(scheme,'rigidBodies'):
-        sc.rigidBodies=bodies_view(scheme.rigidBodies,state)
-        cfg.rigidBodies=sc.rigidBodies
     for name in ('_rhsGraph',):
         if hasattr(sc,name):delattr(sc,name)
     # Legacy unowned stage caches must not cross a layout generation.
@@ -232,12 +211,14 @@ def update_view(update,order):
     artificial = getattr(optional, 'ArtificialCompressibleSystemUpdate', None)
     if artificial is not None:
         declared[artificial] = {'dxdt','dvdt','dpdt','passive'}
-    if type(update) not in declared or {f.name for f in fields(update)} != declared[type(update)]:
+    # Body rates are rows of the roster axis and keep their order.
+    roster={'dBodyPoses','dBodyVelocities'}
+    if type(update) not in declared or {f.name for f in fields(update)} != declared[type(update)]|roster:
         raise ValueError('native update needs declared axes')
     row_extras={'positionStep','positionLow','positionTarget','positionDxdt'}
     global_extras={'pseudoIterations','epsilonV','epsilonP','bdfOrder','exitReason','orderAudit'}
     records={'iisphResult','divergenceResult','densityResult','referenceFields'}
-    if set(vars(update))-declared[type(update)]-row_extras-global_extras-records:
+    if set(vars(update))-declared[type(update)]-roster-row_extras-global_extras-records:
         raise ValueError('unknown native update metadata needs an axis adapter')
     result=copy(update)
     for name in declared[type(update)]|row_extras:

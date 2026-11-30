@@ -100,7 +100,7 @@ class MortonStepper:
         validate_state_schema(state.state)
         if bool(((state.state.kinds != 0)&(state.state.kinds != 1)).any()):
             raise ValueError('compressible Morton stepping admits fluid and solid wall particles only')
-        if state.sourceTerms is not None or getattr(schemeConfig, 'rigidBodies', None):
+        if state.sourceTerms is not None or getattr(state.state, 'rigidBodies', ()):
             raise ValueError('external sources/boundaries require explicit particle input adapters before sorting')
         from .boundaryInputs import validate_boundaries
         validate_boundaries(schemeConfig.boundaryConditions,state.state)

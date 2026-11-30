@@ -8,7 +8,6 @@ import torch
 
 from warpSPH.evaluation import (MortonStepper,UIDValues,AllParticles,PlaneRegion,
     adopt_spatial_layout,permute_boundary_state,reorder_boundary_system)
-from warpSPH.evaluation.boundaryLayout import boundary_bodies
 from warpSPH.evaluation.layout import morton_order,permute_update
 from warpSPH.configurations.moduleConfigurations.boundaryConditions import BoundaryCondition,BoundaryConditionType
 from warpSPHIntegrators import get_scheme
@@ -122,37 +121,36 @@ def ghost_state(device='cpu'):
 
 @pytest.mark.parametrize('device',DEVICES)
 def test_ghost_pairing_body_scatter_and_kind_cache_follow_uid_not_row(device):
+    from dataclasses import replace
     from warpSPH.rigidBody.build import buildRigidBody
-    from warpSPH.rigidBody.update import updateBodyParticlesWCSPH
+    from warpSPH.rigidBody.update import placeBodyParticles, placeRows
     from warpSPH.configurations.region import RegionType,BCType
     from warpSPH.systems.weaklyCompressible import WeaklyCompressibleSystem
     from warpSPH.utils.syncFree import cachedKindIndex
     state=ghost_state(device)
-    body=buildRigidBody(state,[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)],0)
-    body.orientation=state.positions.new_tensor(.7)
-    body.angularVelocity=state.positions.new_tensor(1.3)
-    body.linearVelocity=state.positions.new_tensor([.1,-.2])
+    regions=[SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),kind=BCType.constant)]
+    centre,body=buildRigidBody(state,regions,0)
+    poses=torch.cat((centre,centre.new_tensor([.7])))[None]
+    velocities=state.positions.new_tensor([[.1,-.2,1.3]])
+    state=replace(state,rigidBodies=(body,),bodyPoses=poses,bodyVelocities=velocities)
     # Reverse the walls while keeping the ghosts in their original order.
     p=torch.tensor([3,2,1,4,0],device=device)
-    config=SimpleNamespace();scheme=SimpleNamespace(rigidBodies=[body])
+    config=SimpleNamespace();scheme=SimpleNamespace()
     old_index=cachedKindIndex(state.kinds,1,config).clone()
     new,cfg,sc=reorder_boundary_system(WeaklyCompressibleSystem(state),p,config=config,schemeConfig=scheme)
     assert cachedKindIndex(new.state.kinds,1,cfg).tolist()==[1,4]
     assert torch.equal(cachedKindIndex(state.kinds,1,config),old_index)
     valid=new.state.ghostIndices>=0
     assert torch.equal(new.state.UIDs[new.state.ghostIndices[valid]],state.UIDs[state.ghostIndices[p][valid]])
-    a=updateBodyParticlesWCSPH(state,body)
-    b=updateBodyParticlesWCSPH(new.state,sc.rigidBodies[0])
+    a=placeBodyParticles(state)
+    b=placeBodyParticles(new.state)
     # A body built directly from this order must use the same paired ghosts.
-    rebuilt = buildRigidBody(new.state, [SimpleNamespace(
-        type=RegionType.Boundary, sdf=AllParticles(), kind=BCType.constant)], 0)
-    rebuilt.orientation, rebuilt.angularVelocity, rebuilt.linearVelocity = (
-        body.orientation, body.angularVelocity, body.linearVelocity)
-    c = updateBodyParticlesWCSPH(new.state, rebuilt)
+    _,rebuilt=buildRigidBody(new.state,regions,0)
+    c=placeRows(new.state,(rebuilt,),poses,velocities)
     for name in ('positions','velocities','ghostOffsets','boundaryAccelerations'):
         torch.testing.assert_close(getattr(b,name),getattr(a,name)[p],rtol=0,atol=0)
         torch.testing.assert_close(getattr(c,name),getattr(a,name)[p],rtol=0,atol=0)
-    assert body.particleIndices.dtype==torch.bool and sc.rigidBodies[0].particleIndices.dtype==torch.int64
+    assert body.particleIndices.dtype==torch.bool and new.state.rigidBodies[0].particleIndices.dtype==torch.int64
     assert new.adjacency is None and new.deltaStages is None
     assert torch.equal(new.state.ghostOffsets[new.state.ghostIndices[valid]],-new.state.ghostOffsets[valid])
 
@@ -206,7 +204,7 @@ def test_boundary_acceptance_preserves_surface_history_and_rejects_opaque_inputs
     state=ghost_state();p=torch.tensor([4,2,1,3,0]);mask=state.kinds==0
     owner=DeltaStages(diffusion=(state.densities,state.velocities),surfaceStart=mask,previousSurfaceStart=~mask)
     system=WeaklyCompressibleSystem(state,deltaStages=owner)
-    scheme=SimpleNamespace(rigidBodies=[],boundaryConditions=[])
+    scheme=SimpleNamespace(boundaryConditions=[])
     result,_,_=reorder_boundary_system(system,p,config=SimpleNamespace(),schemeConfig=scheme)
     assert result.deltaStages.diffusion is None
     assert torch.equal(result.deltaStages.surfaceStart,mask[p])
@@ -227,15 +225,20 @@ def test_every_boundary_state_schema_declares_all_rows(family,device):
     cls={'wc':WeaklyCompressibleState,'isph':IncompressibleState,'dfsph':DFSPHState,'ac':ArtificialCompressibleState}[family]
     source=ghost_state(device)
     values={f.name:getattr(source,f.name,None) for f in fields(cls)}
+    roster=('rigidBodies','bodyPoses','bodyVelocities')
     for f in fields(cls):
-        if values[f.name] is None:
+        if values[f.name] is None and f.name not in roster:
             values[f.name]=torch.arange(5,dtype=source.positions.dtype,device=device)
+    # Body rows are a roster axis, not a particle axis.
+    values['bodyPoses']=source.positions.new_tensor([[.1,.2,.3]])
+    values['bodyVelocities']=source.positions.new_tensor([[.4,.5,.6]])
     state=cls(**values);p=torch.tensor([3,2,4,1,0],device=device)
     result=permute_boundary_state(state,p)
     for f in fields(cls):
-        if f.name in ('UIDcounter','ghostIndices'):continue
-        torch.testing.assert_close(getattr(result,f.name),getattr(state,f.name)[p],rtol=0,atol=0)
-    assert result.UIDcounter==state.UIDcounter
+        if f.name in ('UIDcounter','ghostIndices','rigidBodies'):continue
+        expected=getattr(state,f.name) if f.name in roster else getattr(state,f.name)[p]
+        torch.testing.assert_close(getattr(result,f.name),expected,rtol=0,atol=0)
+    assert result.UIDcounter==state.UIDcounter and result.rigidBodies==()
 
 
 @pytest.mark.parametrize('device', DEVICES)
@@ -256,48 +259,6 @@ def test_body_force_and_torque_accumulate_by_owner(device):
     ]), rtol=0, atol=0)
 
 
-@pytest.mark.parametrize('device', DEVICES)
-def test_accepted_body_load_drives_pose_and_wall_acceleration(device):
-    import math
-    from warpSPH.configurations.region import RegionType, BCType
-    from warpSPH.rigidBody import advanceBodies, buildRigidBody
-
-    initial = ghost_state(device)
-    system = SimpleNamespace(state=initial)
-    body = buildRigidBody(initial, [SimpleNamespace(
-        type=RegionType.Boundary, sdf=AllParticles(), kind=BCType.constant)], 0)
-    body.dynamic = True
-    body.mass = initial.positions.new_tensor(2.)
-    body.inertia = initial.positions.new_tensor(4.)
-    scheme = SimpleNamespace(rigidBodies=[body])
-    with pytest.raises(ValueError, match='require loads'):
-        advanceBodies(system, .5, scheme)
-    assert system.state is initial
-
-    centre = body.centerOfMass.clone()
-    loads = initial.positions.new_tensor([[[0., 4., 4.], [2., 0., 0.]]])
-    advanceBodies(system, .5, scheme, stepLoads=loads)
-    loads.zero_()
-    torch.testing.assert_close(body.load, initial.positions.new_tensor([[0., 4., 4.], [2., 0., 0.]]))
-    torch.testing.assert_close(body.linearVelocity, initial.positions.new_tensor([.5, 1.]))
-    torch.testing.assert_close(body.angularVelocity, initial.positions.new_tensor(.5))
-    torch.testing.assert_close(body.centerOfMass, centre + initial.positions.new_tensor([.25, .5]))
-    torch.testing.assert_close(body.orientation, initial.positions.new_tensor(.25))
-
-    rotation = initial.positions.new_tensor([
-        [math.cos(.25), -math.sin(.25)],
-        [math.sin(.25), math.cos(.25)],
-    ])
-    relative = (initial.positions[body.particleIndices] - centre) @ rotation.T
-    tangential = torch.stack((-relative[:, 1], relative[:, 0]), dim=1)
-    acceleration = initial.positions.new_tensor([1., 2.]) + tangential - .25 * relative
-    torch.testing.assert_close(system.state.positions[body.particleIndices], body.centerOfMass + relative)
-    torch.testing.assert_close(system.state.boundaryAccelerations[body.particleIndices], acceleration)
-    torch.testing.assert_close(system.state.boundaryAccelerations[body.ghostParticleIndices], acceleration)
-    torch.testing.assert_close(system.state.positions[initial.kinds == 0], initial.positions[initial.kinds == 0])
-
-
-
 def test_non_particle_discretization_is_rejected_by_schemes_without_element_stages():
     from dataclasses import replace
     from warpSPHBoundaries import fluxbridge as fb
@@ -310,9 +271,11 @@ def test_non_particle_discretization_is_rejected_by_schemes_without_element_stag
     def attach_discretization(ctx, system):
         if movingObstacleCase.initialConditions is not None:
             movingObstacleCase.initialConditions(ctx, system)
-        body = ctx.schemeConfig.rigidBodies[0]
-        body.discretization = fb.Discretization('discs', body.centerOfMass.new_zeros((1, 1, 2)),
-                                                body.centerOfMass.new_tensor([0.25]))
+        from warpSPH.rigidBody import attachRigidBodies
+        system.state = attachRigidBodies(system.state, ctx.config.regions)
+        body = system.state.rigidBodies[0]
+        body.discretization = fb.Discretization('discs', system.state.bodyPoses.new_zeros((1, 1, 2)),
+                                                system.state.bodyPoses.new_tensor([0.25]))
         ctx.bundle = replace(ctx.bundle, stepFunction=unexpected_step)
 
     case = replace(movingObstacleCase, initialConditions=attach_discretization)

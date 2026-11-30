@@ -23,7 +23,7 @@ def periodic_projection(ratio=1.):
     config = NS(domain=DomainDescription(torch.zeros(2, dtype=dtype),
         torch.full((2,), 2*math.pi, dtype=dtype), torch.ones(2, dtype=torch.bool), 2),
         kernel=KernelFunctions.Wendland4, n_h=4., calibrateNormalization=False)
-    scheme = NS(fluid=NS(restDensity=1.), rigidBodies=[], iisph=IISPHConfig(), dfsph=DFSPHConfig(minDivergenceDensityRatio=0.))
+    scheme = NS(fluid=NS(restDensity=1.), iisph=IISPHConfig(), dfsph=DFSPHConfig(minDivergenceDensityRatio=0.))
     adj = buildVerletList(state, config.domain, supportMode=SupportScheme.SuperSymmetric)
     return state,config,scheme,adj,computeIISPHCoefficients
 

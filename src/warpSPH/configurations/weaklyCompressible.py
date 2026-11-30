@@ -4,9 +4,10 @@ compressible SPH (`schemes/weaklyCompressible/deltaSPH.py`, `modules/timestep/we
 `schemes/builder.py`. Same field set as `IncompressibleSPHConfig` minus
 `solverConfig` (no pressure solver here): fluid properties, adaptive support,
 diffusion, viscosity switch, boundary conditions, delta-SPH shifting,
-`regions`/`rigidBodies`, surface detection, and gravity. Unlike
-`IncompressibleSPHConfig`'s round-trip pair, `weaklyCompressibleConfigToDict`/
-`dictToWeaklyCompressibleConfig` do serialize `regions` and `rigidBodies`.
+`regions`, surface detection, and gravity. Rigid bodies belong to the
+particle state. Unlike `IncompressibleSPHConfig`'s round-trip pair,
+`weaklyCompressibleConfigToDict`/`dictToWeaklyCompressibleConfig` serialize
+`regions`.
 """
 
 __all__ = ['WeaklyCompressibleSPHConfig', 'Sun2017DeltaSPHConfig', 'weaklyCompressibleConfigToDict', 'dictToWeaklyCompressibleConfig']
@@ -37,7 +38,6 @@ from typing import Optional
 from enum import Enum
 
 from .region import RegionType, ParticleRegion
-from .rigidBody import RigidBody
 
 from .moduleConfigurations.surfaceDetection import SurfaceDetectionConfig, buildDefaultSurfaceDetectionConfig
 from .moduleConfigurations import *
@@ -158,7 +158,6 @@ class WeaklyCompressibleSPHConfig:
     shiftProperties: ShiftProperties = field(default_factory=buildDefaultShiftProperties, metadata={'description': 'Properties for the delta-SPH shift'})
 
     regions: List[ParticleRegion] = field(default_factory=list, metadata={'description': 'List of particle regions in the simulation'})
-    rigidBodies: List[RigidBody] = field(default_factory=list, metadata={'description': 'List of rigid bodies in the simulation'})
 
     surfaceDetectionConfig: SurfaceDetectionConfig = field(default_factory=buildDefaultSurfaceDetectionConfig, metadata={'description': 'Configuration for surface detection module'})
 
@@ -274,7 +273,6 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
         },
         'gravityConfig': gravityConfigurationToDict(config.gravityConfig),
         'regions': [region.toDict() for region in config.regions],
-        'rigidBodies': [body.toDict() for body in config.rigidBodies],
         'freezeDiffusionAcrossStages': config.freezeDiffusionAcrossStages,
         'freezeSurfaceMaskAcrossStages': config.freezeSurfaceMaskAcrossStages,
         'surfaceMaskDiagnostics': config.surfaceMaskDiagnostics,
@@ -325,7 +323,6 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any]) -> WeaklyCompress
         )
     config.gravityConfig = dictToGravityConfiguration(configDict['gravityConfig']) if configDict.get('gravityConfig') is not None else buildDefaultGravityConfiguration()
     config.regions = [ParticleRegion.fromDict(regionDict) for regionDict in configDict.get('regions', [])]
-    config.rigidBodies = [RigidBody.fromDict(bodyDict) for bodyDict in configDict.get('rigidBodies', [])]
     config.freezeDiffusionAcrossStages = bool(configDict.get('freezeDiffusionAcrossStages', False))
     config.freezeSurfaceMaskAcrossStages = bool(configDict.get('freezeSurfaceMaskAcrossStages', False))
     config.surfaceMaskDiagnostics = bool(configDict.get('surfaceMaskDiagnostics', False))

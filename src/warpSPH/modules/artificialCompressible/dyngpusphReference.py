@@ -38,8 +38,8 @@ def validate(problem):
         raise ValueError('Reference path requires no pressure projections, external source shift history, position-only bounce')
     if bool((problem.state.velocities[problem.state.kinds==1]!=0).any()):
         raise ValueError('Reference path currently supports stationary walls only')
-    for body in problem.schemeConfig.rigidBodies:
-        if float(body.angularVelocity) != 0.0 or bool((body.linearVelocity != 0).any()):
+    if getattr(problem.state, 'bodyVelocities', None) is not None:
+        if bool((problem.state.bodyVelocities != 0).any()):
             raise ValueError('Reference path freezes static wall geometry; moving rigid bodies are unsupported')
     if not bool((problem.state.supports == problem.state.supports[0]).all()):
         raise ValueError('Reference path requires fixed uniform support')

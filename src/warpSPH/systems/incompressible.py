@@ -1,7 +1,7 @@
 """State and integrator adapters for native IISPH and the DFSPH compositions."""
 
 from .identity import ParticleIdentityState
-from ..rigidBody.stages import advanceBodies
+from ..rigidBody.update import placeBodyParticles, updateBodyPoses, updateBodyVelocities
 from warpSPHIntegrators.state import (
     BaseIntegrationSystem,
     ComponentUpdateSpec,
@@ -58,6 +58,12 @@ class IncompressibleState(ParticleIdentityState):
     # it (WCSPH_DEFAULT_CLOSEOUT_PLAN.md item D).
     boundaryAccelerations: torch.Tensor = constant(tags=("boundaryAcceleration",), default=None)
 
+    # Rigid bodies: static descriptions in roster order, and their integrated
+    # (B, 3) pose (x, y, theta) and velocity (v_x, v_y, omega) (rigidBody/update.py).
+    rigidBodies: tuple = constant(default=(), tags=("rigid_bodies",))
+    bodyPoses: Optional[torch.Tensor] = integrated("dBodyPoses", tags=("body_pose",), default=None)
+    bodyVelocities: Optional[torch.Tensor] = integrated("dBodyVelocities", tags=("body_velocity",), default=None)
+
 
 @dataclass
 class IncompressibleSystemUpdate:
@@ -65,6 +71,8 @@ class IncompressibleSystemUpdate:
     dvdt: torch.Tensor = tagged(tags=("velocity_derivative",))
     drhodt: torch.Tensor = tagged(tags=("density_derivative",))
     passive: Optional[torch.Tensor] = tagged(tags=("passive_derivative",), default=None)
+    dBodyPoses: Optional[torch.Tensor] = tagged(tags=("body_pose_derivative",), default=None)
+    dBodyVelocities: Optional[torch.Tensor] = tagged(tags=("body_velocity_derivative",), default=None)
 
 
 @dataclass
@@ -87,10 +95,12 @@ class IncompressibleSystem(BaseIntegrationSystem):
         update_position(
             self, update, spec, "position", "position_derivative", "velocity", "velocity_derivative"
         )
+        updateBodyPoses(self, update, spec)
         return self
 
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         update_component(self, update, spec, "velocity", "velocity_derivative")
+        updateBodyVelocities(self, update, spec)
         return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
@@ -138,9 +148,8 @@ class IISPHSystem(IncompressibleSystem):
             else:
                 setattr(self.state, name, value.clone())
 
-        schemeConfig = kwargs.get('schemeConfig', None)
-        if schemeConfig is not None:
-            advanceBodies(self, dt, schemeConfig)
+        # Wall and ghost rows at the accepted step's body pose.
+        self.state = placeBodyParticles(self.state)
         return BaseIntegrationSystem.finalize(
             self, initialState, dt, returnValues, updateValues, weights, *args, **kwargs)
 
@@ -181,9 +190,7 @@ class ProjectedSystem(IncompressibleSystem):
 
         carryProjectionFields(self.state, lastState)
 
-        schemeConfig = kwargs.get("schemeConfig", None)
-        if schemeConfig is not None:
-            advanceBodies(self, dt, schemeConfig)
+        # Static bodies only (initializeIISPHBoundaries): the map moves no wall rows.
 
         # The full map already advanced positions and velocities.
         return BaseIntegrationSystem.finalize(

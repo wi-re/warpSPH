@@ -46,7 +46,6 @@ from .moduleConfigurations.surfaceDetection import (SurfaceDetectionConfig,
 from .moduleConfigurations.viscositySwitchParameters import (
     ViscositySwitchConfig, dictToViscositySwitchConfig, viscositySwitchConfigToDict)
 from .region import ParticleRegion
-from .rigidBody import RigidBody
 
 
 #: `rkStages` -> the tableau name in `warpSPHIntegrators.getButcherTableau`. These three ARE
@@ -344,7 +343,6 @@ class ArtificialCompressibleSPHConfig:
     shiftProperties: ShiftProperties = field(default_factory=buildDefaultACSPHShiftProperties, metadata={'description': 'Particle-shifting properties (Michel et al. 2022 for this scheme; off by default, see buildDefaultACSPHShiftProperties)'})
 
     regions: List[ParticleRegion] = field(default_factory=list, metadata={'description': 'List of particle regions in the simulation'})
-    rigidBodies: List[RigidBody] = field(default_factory=list, metadata={'description': 'List of rigid bodies in the simulation'})
 
     surfaceDetectionConfig: SurfaceDetectionConfig = field(default_factory=buildDefaultSurfaceDetectionConfig, metadata={'description': 'Configuration for surface detection module'})
 
@@ -504,7 +502,6 @@ def artificialCompressibleConfigToDict(config: ArtificialCompressibleSPHConfig) 
         },
         'gravityConfig': gravityConfigurationToDict(config.gravityConfig),
         'regions': [region.toDict() for region in config.regions],
-        'rigidBodies': [body.toDict() for body in config.rigidBodies],
     }
 
 
@@ -569,5 +566,4 @@ def dictToArtificialCompressibleConfig(configDict: Dict[str, Any]) -> Artificial
         )
     config.gravityConfig = dictToGravityConfiguration(configDict['gravityConfig']) if configDict.get('gravityConfig') is not None else buildDefaultGravityConfiguration()
     config.regions = [ParticleRegion.fromDict(regionDict) for regionDict in configDict.get('regions', [])]
-    config.rigidBodies = [RigidBody.fromDict(bodyDict) for bodyDict in configDict.get('rigidBodies', [])]
     return config

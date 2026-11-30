@@ -34,6 +34,7 @@ from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
+from ...rigidBody.update import bodyRates, placeBodyParticles
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
 from warpSPHCore import SupportScheme, buildVerletList
@@ -62,6 +63,8 @@ def deltaSPH_step(
     from ...modules.deltaSPH.chunked import checkDeltaChunks
     checkDeltaChunks(system, config, schemeConfig)
     currentSystem = system
+    # Wall and ghost rows at the stage's body pose.
+    currentSystem.state = placeBodyParticles(currentSystem.state)
     currentState = currentSystem.state
 
     with record_function("[warpSPH] - [deltaSPH - 01] adjacency"):
@@ -83,7 +86,7 @@ def deltaSPH_step(
             currentSystem.adjacency = particleSearch()
         else:
             # Non-particle bodies: their element lists share the particle search's stage.
-            elements.updatePoses(schemeConfig.rigidBodies)
+            elements.updatePoses(currentState)
             currentSystem.adjacency, currentSystem.elementStage = elements.prepareStage(
                 currentState, config.domain, particleSearch, verletScale=config.verletScale)
 
@@ -202,6 +205,7 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
+        update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)

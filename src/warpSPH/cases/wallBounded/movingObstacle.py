@@ -62,8 +62,9 @@ def initialConditions(ctx: RunContext, system) -> None:
     else:
         setupTimestep(ctx, system)
 
-    ctx.config.rigidBodies[0].angularVelocity = ctx.param('obstacleOmega')
-    ctx.schemeConfig.rigidBodies = ctx.config.rigidBodies
+    from ...rigidBody import attachRigidBodies
+    system.state = attachRigidBodies(system.state, ctx.config.regions)
+    system.state.bodyVelocities[0, 2] = ctx.param('obstacleOmega')
 
     ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
         ctx.scratch['fluidSdf'], ctx.param('U_target'), ctx.param('forcingTau'))]

@@ -399,10 +399,7 @@ def _prepareElementBodies(ctx, system):
     contribute the continuity term read-only (`system.elementWallRate`):
     they supply no density, velocity, pressure or shift roles yet.
     """
-    bodies = list(getattr(ctx.schemeConfig, 'rigidBodies', ()))
-    for body in getattr(ctx.config, 'rigidBodies', ()):
-        if all(body is not owned for owned in bodies):
-            body.requireSampledParticles()
+    bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
@@ -410,7 +407,7 @@ def _prepareElementBodies(ctx, system):
     from ..modules.momentum.elementWall import requireContinuityWall
     from ..rigidBody.elements import ElementBoundary
 
-    system.elementBoundary = ElementBoundary(bodies, device=system.state.positions.device)
+    system.elementBoundary = ElementBoundary(system.state, device=system.state.positions.device)
     requireContinuityWall(system.elementBoundary.groups, ctx.config)
     # One fixed-address buffer that every stage system shares and overwrites.
     system.elementWallRate = system.state.densities.new_zeros(system.state.positions.shape[0])
@@ -461,7 +458,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
     _prepareElementBodies(ctx, system)
-    if any(body.dynamic for body in getattr(ctx.schemeConfig, 'rigidBodies', ())):
+    if any(body.dynamic for body in getattr(system.state, 'rigidBodies', ())):
         raise NotImplementedError('The registered solvers do not supply accepted step loads for dynamic rigid bodies')
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
@@ -505,7 +502,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     elif ctx.integrator.metadata.history_length and float(system.t) != 0:
                         raise ValueError('multistep restart requires persisted integrator history')
                 else:
-                    system.state = loadState(f['state'], ctx.config.device, type(system.state))
+                    from ..io.particleLayout import withTemplateBodies
+                    system.state = withTemplateBodies(
+                        loadState(f['state'], ctx.config.device, type(system.state)), system.state)
                     system.t = float(f.attrs['time'])
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)

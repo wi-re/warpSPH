@@ -116,7 +116,7 @@ def _ghostBodyVelocity(currentState: Any, schemeConfig: Any) -> torch.Tensor:
     """
     ghostMask = currentState.kinds == 2
     bodyVelocity = torch.zeros_like(currentState.velocities)
-    bodies = getattr(schemeConfig, 'rigidBodies', None) or []
+    bodies = getattr(currentState, 'rigidBodies', ())
     if bodies:
         owned = torch.zeros(currentState.velocities.shape[0], dtype=torch.bool,
                             device=currentState.velocities.device)

@@ -1,18 +1,20 @@
-"""Assembles a `RigidBody` snapshot from a particle state's fluid/ghost
-particles for one rigid-body ID: center of mass, moment of inertia
-about it, and per-particle positions/boundary distances/normals stored
-relative to that center of mass. Called once per rigid body during
-initialization (`initializers/weaklyCompressible.py`) to seed each body before
-its pose is integrated; `angularVelocity`/`linearVelocity` always start at
-zero here regardless of any velocity the particles were sampled with -- a case
-sets the prescribed rate afterward (e.g. `cases/wallBounded/movingObstacle.py`).
+"""Assembles a `RigidBody` description from a particle state's wall and ghost
+particles for one rigid-body ID: mass, moment of inertia about the centre of
+mass, and per-particle positions, boundary distances and normals relative to
+that centre. `attachRigidBodies` puts every sampled body on the state with its
+pose at the centre of mass, zero orientation and zero velocity; a case sets the
+prescribed velocity in the state afterwards (e.g.
+`cases/wallBounded/movingObstacle.py`).
 """
 
+from dataclasses import replace
+
 import torch
-from ..configurations.weaklyCompressible import RegionType, ParticleRegion, RigidBody
+from ..configurations.region import RegionType
+from ..configurations.rigidBody import RigidBody
 from ..systems.identity import particleBodyIDs
 
-__all__ = ['buildRigidBody']
+__all__ = ['buildRigidBody', 'buildRigidBodies', 'attachRigidBodies']
 
 
 def buildRigidBody(particleState, regions, bodyId):
@@ -25,12 +27,10 @@ def buildRigidBody(particleState, regions, bodyId):
     # print(torch.sum(particleIndices), torch.sum(ghostIndices))
     if(torch.sum(particleIndices) == 0):
         print('No particles in body', bodyId)
-        return None
+        return None, None
 
     masses = particleState.masses[particleIndices]
     positions = particleState.positions[particleIndices]
-    device = particleState.positions.device
-    dtype = particleState.positions.dtype
 
     # Use the boundary relation so the local wall and ghost arrays stay paired
     # even if the global particle order is interleaved or changed.
@@ -45,16 +45,9 @@ def buildRigidBody(particleState, regions, bodyId):
 
     mass = torch.sum(masses)
     centerOfMass = torch.sum(masses.view(-1,1) * positions, dim = 0) / mass
-    angularVelocity = torch.tensor(0.0, device = device, dtype = dtype)
-    linearVelocity = torch.tensor([0.0, 0.0], device = device, dtype = dtype)
     inertia = torch.sum(masses * torch.linalg.norm(positions - centerOfMass, dim = 1)**2)
-    orientation = torch.tensor(0.0, device = device, dtype = dtype)
 
-    return RigidBody(
-        centerOfMass=centerOfMass,
-        orientation=orientation,
-        angularVelocity=angularVelocity,
-        linearVelocity=linearVelocity,
+    return centerOfMass, RigidBody(
         mass=mass,
         inertia=inertia,
 
@@ -78,3 +71,33 @@ def buildRigidBody(particleState, regions, bodyId):
         sdf = currentRegion.sdf,
         kind= currentRegion.kind
     )
+
+
+def buildRigidBodies(particleState, regions):
+    """Descriptions, `(B, 3)` poses and zero velocities of every sampled body.
+
+    Each pose is the body's centre of mass at zero orientation.
+    """
+    bodyIDs = torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
+    bodies, centres = [], []
+    for bodyId in bodyIDs:
+        centre, body = buildRigidBody(particleState, regions, bodyId)
+        if body is not None:
+            bodies.append(body)
+            centres.append(centre)
+    if not bodies:
+        return (), None, None
+    poses = torch.stack([torch.cat((centre, centre.new_zeros(1))) for centre in centres])
+    return tuple(bodies), poses, torch.zeros_like(poses)
+
+
+def attachRigidBodies(particleState, regions):
+    """The state with every sampled body of `regions` in its roster.
+
+    Its wall and ghost rows are placed at the starting pose.
+    """
+    from .update import placeBodyParticles
+
+    bodies, poses, velocities = buildRigidBodies(particleState, regions)
+    return placeBodyParticles(replace(particleState, rigidBodies=bodies, bodyPoses=poses,
+                                      bodyVelocities=velocities))

@@ -1,11 +1,9 @@
 """Live rigid pose and history; no resampling of the body's rest geometry."""
 import os
-from types import SimpleNamespace
 import pytest
 import torch
 from torch.autograd import forward_ad
 from warpSPH.rigidBody.transformation import getTransformationMatrix
-from warpSPH.rigidBody.integrate import integrateRigidBody
 
 DEVICE=os.environ.get('WARPSPH_TEST_DEVICE','cpu')
 
@@ -20,11 +18,13 @@ def test_pose_products_and_prescribed_history(dtype,angle_shape):
     points=torch.tensor([[.2,.1,1.],[-.13,.27,1.]],device=DEVICE,dtype=dtype)
     seed=torch.tensor([[.7,-.3],[.2,.5]],device=DEVICE,dtype=dtype)
     def run(args):
-        body=SimpleNamespace(centerOfMass=args[0],orientation=args[1],linearVelocity=args[2],angularVelocity=args[3])
+        # The integrator's forward-Euler update of the state's pose rows.
+        pose=torch.cat((args[0],args[1].reshape(1)))
+        velocity=torch.cat((args[2],args[3].reshape(1)))
         outputs=[]
         for _ in range(3):
-            body=integrateRigidBody(body,0,0,.02)
-            outputs.append((points@getTransformationMatrix(body).T)[:,:2])
+            pose=pose+.02*velocity
+            outputs.append((points@getTransformationMatrix(pose).T)[:,:2])
         return sum(outputs)
     output=run(values)
     # Independent world-coordinate equations with the same finite Euler history.
@@ -59,11 +59,13 @@ def test_pose_changed_input_cuda_graph_products(dtype):
     points=torch.tensor([[.2,.1,1.],[-.13,.27,1.]],device=DEVICE,dtype=dtype)
     seed=torch.tensor([[.7,-.3],[.2,.5]],device=DEVICE,dtype=dtype)
     def run(args):
-        body=SimpleNamespace(centerOfMass=args[0],orientation=args[1],linearVelocity=args[2],angularVelocity=args[3])
+        # The integrator's forward-Euler update of the state's pose rows.
+        pose=torch.cat((args[0],args[1].reshape(1)))
+        velocity=torch.cat((args[2],args[3].reshape(1)))
         outputs=[]
         for _ in range(3):
-            body=integrateRigidBody(body,0,0,.02)
-            outputs.append((points@getTransformationMatrix(body).T)[:,:2])
+            pose=pose+.02*velocity
+            outputs.append((points@getTransformationMatrix(pose).T)[:,:2])
         return sum(outputs)
     def products():
         output=run(values)

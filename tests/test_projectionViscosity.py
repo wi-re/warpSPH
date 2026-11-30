@@ -46,7 +46,7 @@ def test_native_ghost_viscosity_preserves_uniform_tangential_flow(tmp_path):
     row,case,ctx=prepared_context(tmp_path)
     system=case.buildSystem(ctx);st=system.state;cfg=ctx.config;sc=ctx.schemeConfig
     assert (st.kinds==2).any()  # Regression requires stored mDBC ghosts.
-    assert sc.rigidBodies[0].kind==BCType.freeSlip
+    assert st.rigidBodies[0].kind==BCType.freeSlip
     fluid=st.kinds==0;st.velocities.zero_();st.velocities[fluid,0]=1.;st.densities.fill_(1.)
     original=st.velocities.clone();adj=buildVerletList(st,cfg.domain)
     reference=computeViscosityBoundaryVelocities(st,cfg,sc,adjacency=adj,boundaryVelocitiesPrepared=False)

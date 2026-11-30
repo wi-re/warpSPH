@@ -28,7 +28,7 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
             return state.velocities
         from .velocity import computeBoundaryVelocities
         return computeBoundaryVelocities(state, config, schemeConfig, adjacency)
-    bodies = getattr(schemeConfig, 'rigidBodies', [])
+    bodies = getattr(state, 'rigidBodies', ())
     if not bodies:
         return state.velocities
     bodyIDs = particleBodyIDs(state)

@@ -12,7 +12,6 @@ from .moduleConfigurations.iisph import IISPHConfig
 from .moduleConfigurations.dfsph import DFSPHConfig, dictToDFSPHConfig
 from .moduleConfigurations.viscositySwitchParameters import ViscositySwitchConfig, viscositySwitchConfigToDict, dictToViscositySwitchConfig
 from .region import ParticleRegion
-from .rigidBody import RigidBody
 from ..enumTypes import *
 
 @dataclass
@@ -41,7 +40,6 @@ class IncompressibleSPHConfig:
     shiftProperties: ShiftProperties = field(default_factory=buildDefaultShiftProperties, metadata={'description': 'Properties for the delta-SPH shift'})
 
     regions: List[ParticleRegion] = field(default_factory=list, metadata={'description': 'List of particle regions in the simulation'})
-    rigidBodies: List[RigidBody] = field(default_factory=list, metadata={'description': 'List of rigid bodies in the simulation'})
 
     surfaceDetectionConfig: SurfaceDetectionConfig = field(default_factory=buildDefaultSurfaceDetectionConfig, metadata={'description': 'Configuration for surface detection module'})
 
@@ -97,7 +95,6 @@ def incompressibleConfigToDict(config: IncompressibleSPHConfig) -> Dict[str, Any
         'pressureForceTerm': config.pressureForceTerm.name,
         'shiftProperties': shiftPropertiesToDict(config.shiftProperties),
         'regions': [region.toDict() for region in config.regions],
-        'rigidBodies': [body.toDict() for body in config.rigidBodies],
         'surfaceDetectionConfig': {
             'active': config.surfaceDetectionConfig.active,
             'colorFieldThreshold': config.surfaceDetectionConfig.colorFieldThreshold,
@@ -140,7 +137,6 @@ def dictToIncompressibleSPHConfig(configDict: Dict[str, Any]) -> IncompressibleS
     config.bandwith = configDict.get('bandwith', 10.0)
     config.shiftProperties = dictToShiftProperties(configDict.get('shiftProperties', {}))
     config.regions = [ParticleRegion.fromDict(value) for value in configDict.get('regions', [])]
-    config.rigidBodies = [RigidBody.fromDict(value) for value in configDict.get('rigidBodies', [])]
     surfaceConfigDict = configDict.get('surfaceDetectionConfig')
     if surfaceConfigDict is not None:
         config.surfaceDetectionConfig = SurfaceDetectionConfig(

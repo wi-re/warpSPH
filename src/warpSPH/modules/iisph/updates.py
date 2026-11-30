@@ -6,11 +6,14 @@ from ...systems.incompressible import IncompressibleSystemUpdate
 
 def assembleIISPHUpdate(state, acceleration, pressureAcceleration):
     """Return velocity and acceleration rates; density is summed each evaluation."""
+    from ...rigidBody.update import bodyRates
+    bodyPoses, bodyVelocities = bodyRates(state)
     return IncompressibleSystemUpdate(
         dxdt=state.velocities.clone(),
         dvdt=acceleration + pressureAcceleration,
         drhodt=torch.zeros_like(state.densities),
-        passive=torch.zeros_like(state.densities, dtype=torch.bool))
+        passive=torch.zeros_like(state.densities, dtype=torch.bool),
+        dBodyPoses=bodyPoses, dBodyVelocities=bodyVelocities)
 
 
 def maskIISPHUpdate(update, kinds):

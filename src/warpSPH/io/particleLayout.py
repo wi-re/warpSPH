@@ -109,6 +109,18 @@ def trajectoryView(groups, system, stages, extraFields, extraData, writeStages):
     return system, stages
 
 
+def withTemplateBodies(restored, template):
+    """`restored` with the template's body descriptions on its own rows."""
+    bodies = getattr(template, 'rigidBodies', ())
+    if not bodies:
+        return restored
+    from dataclasses import replace
+    from ..evaluation.boundaryLayout import boundary_bodies
+    if restored.bodyPoses is None or restored.bodyPoses.shape[0] != len(bodies):
+        raise ValueError('checkpoint body poses differ from the sampled roster')
+    return replace(restored, rigidBodies=tuple(boundary_bodies(bodies, restored)))
+
+
 def restoreCheckpoint(outFile, template, config, scheme):
     """Restore full physical state, never portable pointers or a saved search cache."""
     from .export import schemeAttribute
@@ -127,7 +139,8 @@ def restoreCheckpoint(outFile, template, config, scheme):
     time = float(outFile.attrs['time'])
     if not math.isfinite(time):
         raise ValueError('checkpoint time must be finite')
-    restored = loadState(outFile['state'],config.device,type(template.state))
+    restored = withTemplateBodies(loadState(outFile['state'],config.device,type(template.state)),
+                                  template.state)
     validateRoster(restored)
     expectedIDs, actualIDs = torch.argsort(template.state.UIDs),torch.argsort(restored.UIDs)
     if not torch.equal(template.state.UIDs[expectedIDs],restored.UIDs[actualIDs]):
