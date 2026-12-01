@@ -15,7 +15,7 @@ from ..modules.mdbc._util import stateHasBoundaryParticles
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
 from ..modules.shifting.transport import shiftTransport
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
-from ..rigidBody.update import placeBodyParticles, updateBodyPoses, updateBodyVelocities
+from ..rigidBody.update import placeBodyParticles, setBodyAccelerations, updateBodyPoses, updateBodyVelocities
 
 if TYPE_CHECKING:
     from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
@@ -206,6 +206,10 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         self.state.positions = torch.where(
             (self.state.kinds != 0).unsqueeze(-1),
             initialState.state.positions, self.state.positions)
+        # The accepted state's body accelerations at the accepted time, so the
+        # walls placed below carry them (each stage set its own).
+        if getattr(self.state, 'bodyPoses', None) is not None:
+            self.state = setBodyAccelerations(self.state, schemeConfig.gravityConfig, self.t)
         placed = placeBodyParticles(self.state)
         if placed is not self.state:
             self.state = placed
