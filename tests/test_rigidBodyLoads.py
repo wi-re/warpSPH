@@ -1,9 +1,9 @@
 """The per-stage body load: its rates for dynamic bodies and its admission.
 
-The registered-case trajectory under gravity is qualified against an exact
-solution in the boundary library (`tests/test_body_loads.py`). Reaction
-channels carry no physics yet, so their summation and the torque rate are
-checked here on given loads with hand-computed results.
+The registered-case trajectory under gravity and the measured pressure load
+are qualified against Maple in the boundary library (`tests/test_body_loads.py`).
+Here the rates are checked on given loads with hand-computed results: the
+measured channels never move a body.
 """
 
 from dataclasses import MISSING, fields, replace
@@ -52,7 +52,7 @@ def test_gravity_adds_the_weight_of_dynamic_bodies_only(device):
 
 
 @pytest.mark.parametrize('device', ['cpu', 'cuda'])
-def test_dynamic_rates_sum_channels_over_mass_and_inertia(device):
+def test_dynamic_rates_use_only_the_weight_over_mass_and_inertia(device):
     if device == 'cuda' and not torch.cuda.is_available():
         pytest.skip('CUDA unavailable')
     tensor = lambda value: torch.tensor(value, device=device, dtype=get_torch_precision())
@@ -68,7 +68,7 @@ def test_dynamic_rates_sum_channels_over_mass_and_inertia(device):
 
     poses, accelerations = bodyRates(state, loads)
     torch.testing.assert_close(poses, velocities, atol=0, rtol=0)
-    torch.testing.assert_close(accelerations, tensor([[1, -3, 1], [0, 0, 0], [1, -2, 2]]), atol=0, rtol=0)
+    torch.testing.assert_close(accelerations, tensor([[0, -4, 0], [0, 0, 0], [0, -2.5, 0]]), atol=0, rtol=0)
     # A second evaluation owns a new, zeroed load.
     assert not newStageBodyLoads(state).any() and loads.any()
     with pytest.raises(NotImplementedError, match='per-stage loads'):

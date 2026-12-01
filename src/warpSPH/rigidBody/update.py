@@ -11,6 +11,7 @@ from dataclasses import replace
 
 import torch
 
+from .loads import BodyLoadChannel
 from .transformation import getTransformationMatrix
 
 __all__ = ['placeBodyParticles', 'placeRows', 'bodyRates', 'updateBodyPoses', 'updateBodyVelocities']
@@ -67,10 +68,11 @@ def bodyRates(state, bodyLoads=None):
     """The `(dBodyPoses, dBodyVelocities)` of a stage, or `(None, None)`.
 
     Every body moves with its current velocity. A prescribed body has no
-    acceleration. A dynamic body accelerates with the force of the stage load
-    `bodyLoads` (rigidBody/loads.py), summed over its channels, divided by its
-    mass, and the torque divided by its moment of inertia. A scheme that
-    supplies no load cannot advance a dynamic body.
+    acceleration. A dynamic body accelerates with the gravity channel of the
+    `(B, C, 3)` stage body load `bodyLoads` (rigidBody/loads.py), its weight,
+    divided by its mass and inertia. The pressure and viscous channels measure
+    the fluid's load and never move a body. A scheme that supplies no load
+    cannot advance a dynamic body.
     """
     if getattr(state, 'bodyPoses', None) is None:
         return None, None
@@ -80,7 +82,7 @@ def bodyRates(state, bodyLoads=None):
             if bodyLoads is None:
                 raise NotImplementedError('Dynamic rigid bodies require per-stage loads')
             generalizedMass = torch.stack((body.mass, body.mass, body.inertia))
-            accelerations[row] = bodyLoads[row].sum(dim=0) / generalizedMass
+            accelerations[row] = bodyLoads[row, BodyLoadChannel.gravity] / generalizedMass
     return state.bodyVelocities, accelerations
 
 

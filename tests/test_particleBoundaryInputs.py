@@ -150,7 +150,7 @@ def test_ghost_pairing_body_scatter_and_kind_cache_follow_uid_not_row(device):
     for name in ('positions','velocities','ghostOffsets','boundaryAccelerations'):
         torch.testing.assert_close(getattr(b,name),getattr(a,name)[p],rtol=0,atol=0)
         torch.testing.assert_close(getattr(c,name),getattr(a,name)[p],rtol=0,atol=0)
-    assert body.particleIndices.dtype==torch.bool and new.state.rigidBodies[0].particleIndices.dtype==torch.int64
+    assert body.particleIndices.dtype==torch.int64 and new.state.rigidBodies[0].particleIndices.dtype==torch.int64
     assert new.adjacency is None and new.deltaStages is None
     assert torch.equal(new.state.ghostOffsets[new.state.ghostIndices[valid]],-new.state.ghostOffsets[valid])
 

@@ -33,7 +33,7 @@ from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, compu
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
-from ...rigidBody.loads import newStageBodyLoads
+from ...rigidBody.loads import newStageLoads, reduceStageLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
@@ -106,8 +106,9 @@ def _deltaSPH_rhs(
 ):
     currentState = currentSystem.state
     adjacency = currentSystem.adjacency
-    # This evaluation's force and torque on the rigid bodies; operations add into it.
-    bodyLoads = newStageBodyLoads(currentState)
+    # This evaluation's force and torque on the rigid bodies and their wall rows; operations add into it.
+    stageLoads = newStageLoads(currentState)
+    bodyLoads = None if stageLoads is None else stageLoads.bodies
 
     with record_function("[warpSPH] - [deltaSPH - 02] density"):
         if currentState.densities is None:
@@ -170,7 +171,7 @@ def _deltaSPH_rhs(
             pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
         dvdt_pressure = computePressureForceSurfaceAware(
             currentState, config, schemeConfig, adjacency,
-            renormalizationState=pressureRenormalizationState)
+            renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)
@@ -197,12 +198,13 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
+        reduceStageLoads(stageLoads, currentState)
         update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState, bodyLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
         maskFluidUpdate(update, currentState.kinds)
-    if bodyLoads is None:
+    if stageLoads is None:
         return update, adjacency, currentState
-    # With rigid bodies: the element lists and their read-only rate (None without element bodies) and the stage load.
-    return update, adjacency, currentState, boundary, wallRate, bodyLoads
+    # With rigid bodies: the element lists and their read-only rate (None without element bodies) and the stage loads.
+    return update, adjacency, currentState, boundary, wallRate, stageLoads

@@ -59,7 +59,8 @@ def buildRigidBody(particleState, regions, bodyId):
         particleMasses = masses,
         particleUIDs = particleState.UIDs[particleIndices],
         ghostParticleUIDs = particleState.UIDs[ghostIndices],
-        particleIndices = particleIndices,
+        # Body-local scatter rows, as `evaluation/boundaryLayout.py` lays them out.
+        particleIndices = wallRows,
         ghostParticleIndices=ghostIndices,
 
         particleBoundaryDistances=torch.linalg.norm(particleState.ghostOffsets[particleIndices], dim = -1),

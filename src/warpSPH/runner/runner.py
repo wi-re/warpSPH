@@ -408,11 +408,26 @@ def _requireElementBodies(ctx, system):
     requireContinuityWall(bodies, ctx.config)
 
 
+def _requireBodyLoads(ctx, system):
+    """Reject a pressure force whose load on sampled bodies cannot be measured.
+
+    The delta-SPH step measures the fluid's pressure force on every sampled
+    body's wall rows (`modules/pressure/surfaceAware.py`).
+    """
+    bodies = getattr(system.state, 'rigidBodies', ())
+    if not any(body.discretization is None for body in bodies):
+        return
+    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
+        return
+    from ..modules.pressure.surfaceAware import requirePressureReaction
+    requirePressureReaction(ctx.schemeConfig)
+
+
 def _requireDynamicBodies(ctx, system):
     """Reject dynamic bodies a scheme cannot advance, before any step.
 
-    Only the delta-SPH step supplies per-stage body loads. Gravity is the only
-    load so far: no fluid reaction acts on a dynamic body yet.
+    Only the delta-SPH step supplies per-stage body loads. A dynamic body
+    moves under its weight alone; the measured fluid load never moves it.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if not any(body.dynamic for body in bodies):
@@ -469,6 +484,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case.initialConditions(ctx, system)
     _requireElementBodies(ctx, system)
     _requireDynamicBodies(ctx, system)
+    _requireBodyLoads(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
         initializeProjectionDensity(ctx, system)

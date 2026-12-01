@@ -132,6 +132,11 @@ _INT_VIEW = {torch.float16: torch.int16, torch.bfloat16: torch.int16,
              torch.float32: torch.int32, torch.float64: torch.int64}
 
 
+def _isOutput(value) -> bool:
+    """A returned tensor, or a returned value whose `clone()` copies its tensors."""
+    return isinstance(value, torch.Tensor) or callable(getattr(value, 'clone', None))
+
+
 def _bitwiseEqual(a: torch.Tensor, b: torch.Tensor) -> bool:
     """Bit-for-bit equality (NaN payloads included, unlike ``torch.equal``)."""
     if a.shape != b.shape or a.dtype != b.dtype:
@@ -239,9 +244,9 @@ class GraphedStateFunction:
         fields = {n: t.clone() for n, t in entry.outUpdate.items()}
         fields.update(entry.updateNonTensor)
         update = entry.updateType(**fields)
-        # Returns after (update, adjacency, state): captured tensors are outputs.
-        extras = tuple(value.clone() if isinstance(value, torch.Tensor) else value
-                       for value in entry.extras)
+        # Returns after (update, adjacency, state): captured tensors are
+        # outputs, and so are the tensors of a returned value that clones them.
+        extras = tuple(value.clone() if _isOutput(value) else value for value in entry.extras)
         return update, system.adjacency, system.state, *extras
 
     # ---------------------------------------------------------------- capture
@@ -340,6 +345,10 @@ class GraphedStateFunction:
         for i, (a, b) in enumerate(zip(eExtras, gExtras, strict=True)):
             if isinstance(b, torch.Tensor) and (not isinstance(a, torch.Tensor) or not _bitwiseEqual(a, b)):
                 bad.append(f'return[{3 + i}]')
+            elif _isOutput(b) and not isinstance(b, torch.Tensor):
+                ta, tb = _tensorAttrs(a), _tensorAttrs(b)
+                if set(ta) != set(tb) or not all(_bitwiseEqual(ta[n], tb[n]) for n in tb):
+                    bad.append(f'return[{3 + i}]')
         if bad:
             self._disable('graph replay differs from eager evaluation in ' + ', '.join(sorted(bad)[:8]))
             return False

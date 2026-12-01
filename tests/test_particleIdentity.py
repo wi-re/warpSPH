@@ -67,7 +67,7 @@ def test_body_membership_and_ghosts_are_independent_of_material_and_emitter(monk
         mask = (s.kinds == 2) & (s.bodyIDs == body)
         assert int(mask.sum()) == 4 and (s.materials[mask] == 7).all()
         centre, rb = buildRigidBody(s, regions, body)
-        assert int(rb.particleIndices.sum()) == 4
+        assert rb.particleIndices.numel() == 4 and bool((s.bodyIDs[rb.particleIndices] == body).all())
         pose = torch.cat((centre, centre.new_zeros(1)))[None]
         s = placeRows(s, (rb,), pose, torch.full_like(pose, body + 1.).index_fill_(1, torch.tensor([2]), 0.))
     assert (s.emitters == 99).all()
