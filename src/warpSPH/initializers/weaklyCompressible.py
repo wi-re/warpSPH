@@ -275,9 +275,8 @@ def initializeSimulation(regions, config, schemeConfig, SimulationSystem, Simula
     # neighborhood, sparseNeighborhood_ = buildNeighborhood(particleState, particleState, config['domain'], verletScale = config['neighborhood']['verletScale'], mode = 'superSymmetric', priorNeighborhood=None)         
     # ghostNeighbors = filterNeighborhoodByKind(particleState, sparseNeighborhood_, which = 'fluidToGhost')
 
-    # Place every sampled body's rows at its rest pose. A case that tracks
-    # its bodies attaches them to the state (rigidBody.attachRigidBodies).
-    particleState = placeRows(particleState, *buildRigidBodies(particleState, regions))
+    # A case that tracks its bodies attaches them to the state
+    # (rigidBody.attachRigidBodies), which builds and places them once.
     config.regions = regions
     
     compressibleSystem = SimulationSystem(

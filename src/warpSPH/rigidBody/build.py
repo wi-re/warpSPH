@@ -20,23 +20,24 @@ __all__ = ['buildRigidBody', 'buildRigidBodies', 'attachRigidBodies']
 
 def buildRigidBody(particleState, regions, bodyId):
     bodyIDs = particleBodyIDs(particleState)
-    particleIndices = torch.logical_and(particleState.kinds == 1, bodyIDs == bodyId)
+    members = torch.logical_and(particleState.kinds == 1, bodyIDs == bodyId)
 
     boundaryRegions = [region for region in regions if region.type == RegionType.Boundary]
     currentRegion = boundaryRegions[bodyId] if len(boundaryRegions) > bodyId else None
 
-    # print(torch.sum(particleIndices), torch.sum(ghostIndices))
-    if(torch.sum(particleIndices) == 0):
+    # The body's wall rows, in row order: one setup read sizes them, and every
+    # per-row field below is gathered with them.
+    wallRows = torch.where(members)[0]
+    if wallRows.numel() == 0:
         print('No particles in body', bodyId)
         return None, None
 
-    masses = particleState.masses[particleIndices]
-    positions = particleState.positions[particleIndices]
+    masses = particleState.masses[wallRows]
+    positions = particleState.positions[wallRows]
 
     # Use the boundary relation so the local wall and ghost arrays stay paired
     # even if the global particle order is interleaved or changed.
-    ghostIndices = particleState.ghostIndices[particleIndices]
-    wallRows = torch.where(particleIndices)[0]
+    ghostIndices = particleState.ghostIndices[wallRows]
     if (bool(((ghostIndices < 0) | (ghostIndices >= len(bodyIDs))).any())
             or not torch.equal(particleState.ghostIndices[ghostIndices], wallRows)
             or bool((particleState.kinds[ghostIndices] != 2).any())
@@ -54,19 +55,19 @@ def buildRigidBody(particleState, regions, bodyId):
 
         particlePositions=positions - centerOfMass,
         ghostParticlePositions=ghostPositions - centerOfMass,
-        particleVelocities=particleState.velocities[particleIndices],
+        particleVelocities=particleState.velocities[wallRows],
 
 
         particleMasses = masses,
-        particleUIDs = particleState.UIDs[particleIndices],
+        particleUIDs = particleState.UIDs[wallRows],
         ghostParticleUIDs = particleState.UIDs[ghostIndices],
         # Body-local scatter rows, as `evaluation/boundaryLayout.py` lays them out.
         particleIndices = wallRows,
         ghostParticleIndices=ghostIndices,
 
-        particleBoundaryDistances=torch.linalg.norm(particleState.ghostOffsets[particleIndices], dim = -1),
+        particleBoundaryDistances=torch.linalg.norm(particleState.ghostOffsets[wallRows], dim = -1),
         ghostParticleBoundaryDistances=torch.linalg.norm(particleState.ghostOffsets[ghostIndices], dim = -1),
-        particleBoundaryNormals=particleState.ghostOffsets[particleIndices],
+        particleBoundaryNormals=particleState.ghostOffsets[wallRows],
         ghostParticleBoundaryNormals=particleState.ghostOffsets[ghostIndices],
 
         bodyID=bodyId,
@@ -80,9 +81,10 @@ def buildRigidBodies(particleState, regions):
 
     Each pose is the body's centre of mass at zero orientation.
     """
-    bodyIDs = torch.unique(particleBodyIDs(particleState)[particleState.kinds == 1]).cpu().numpy()
+    # Body IDs are boundary-region indices, assigned on the host at sampling.
+    boundaryRegions = [region for region in regions if region.type == RegionType.Boundary]
     bodies, centres = [], []
-    for bodyId in bodyIDs:
+    for bodyId in range(len(boundaryRegions)):
         centre, body = buildRigidBody(particleState, regions, bodyId)
         if body is not None:
             bodies.append(body)
