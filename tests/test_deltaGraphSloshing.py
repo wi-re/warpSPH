@@ -24,8 +24,11 @@ def _final(cudaGraph, steps):
 def test_graphedSloshingTankIsTheEagerTank():
     eager = _final(False, 12)[1]
     r, graphed = _final(True, 12)
-    graph = r.ctx.schemeConfig._rhsGraph
-    assert graph.disabled is None and graph.replays > 12 and graph.captures <= 3       # updated in place: no recapture per step
+    # The whole step replays from one graph (its time is a static device
+    # input), so every step after the first is a replay, without recapture.
+    step = r.ctx.scratch.get('stepGraph')
+    assert step is not None and step.disabled is None and step.replays == 11 and step.captures == 1
+    assert r.ctx.schemeConfig._rhsGraph.disabled is None
     for name, a in eager.items():
         assert torch.equal(a, graphed[name]), name
 

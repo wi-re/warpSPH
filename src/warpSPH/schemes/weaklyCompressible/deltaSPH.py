@@ -185,7 +185,7 @@ def _deltaSPH_rhs(
             # The weight of each dynamic body is evaluated, zero or not.
             for row, body in enumerate(currentState.rigidBodies):
                 if body.dynamic:
-                    stageLoads.measured[row, BodyLoadChannel.gravity] = True
+                    stageLoads.measured[row, BodyLoadChannel.gravity].fill_(True)
         dvdt_gravity = gravity
         if bodyForceVector(schemeConfig) is not None:
             dvdt_gravity = gravity + computeBodyForce(currentState, schemeConfig)          # the channel driver: momentum only, not in the density diffusion's hydrostatic term

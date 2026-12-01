@@ -76,9 +76,10 @@ def advanceSphenix2022(state, stage0State, t: float, schemeConfig, simulationCon
     if state.divergencePrevStep is None or state.divergencePrevStepTime is None:
         alpha = torch.full_like(div, cfg.alpha_min)
     else:
+        # A repeated call at the same time keeps the previous values; the
+        # selection stays on the device (time is a device tensor).
         dt = t - state.divergencePrevStepTime
-        if dt <= 0:
-            return
+        advance = torch.as_tensor(dt > 0, device=div.device)
         kernelScale = _kernelScale(stage0State, simulationConfig)
         c = stage0State.soundspeeds.clamp(min=torch.finfo(div.dtype).tiny)
         H = stage0State.supports
@@ -86,10 +87,14 @@ def advanceSphenix2022(state, stage0State, t: float, schemeConfig, simulationCon
         alphaLoc = sphenixLocalAlpha(S, c, cfg.alpha_max)
         tau = cfg.sphenix_ell * H / c
         alpha = sphenixAlphaUpdate(state.alpha0s, alphaLoc, dt, tau).clamp(min=cfg.alpha_min)
+        alpha = torch.where(advance, alpha, state.alpha0s)
+        div = torch.where(advance, div, state.divergencePrevStep)
+        t = torch.where(advance, torch.as_tensor(t, dtype=div.dtype, device=div.device),
+                        torch.as_tensor(state.divergencePrevStepTime, dtype=div.dtype, device=div.device))
     state.alpha0s = alpha
     state.alphas = alpha.clone()
     state.divergencePrevStep = div.clone()
-    state.divergencePrevStepTime = float(t)
+    state.divergencePrevStepTime = torch.as_tensor(t, dtype=div.dtype, device=div.device)
 
 
 def _kernelScale(state, simulationConfig) -> float:

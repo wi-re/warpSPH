@@ -121,4 +121,4 @@ def advanceViscositySwitchStep(system, initialSystem, returnValues, schemeConfig
     params = getattr(schemeConfig, 'viscositySwitchParams', None)
     hook = STEP_HOOKS.get(params.scheme) if params is not None else None
     if hook is not None:
-        hook(system.state, returnValues[0][1], float(initialSystem.t), schemeConfig, simulationConfig)
+        hook(system.state, returnValues[0][1], initialSystem.t, schemeConfig, simulationConfig)

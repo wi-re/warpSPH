@@ -106,8 +106,9 @@ def oscillationAcceleration(ctx: RunContext):
 
     `a_x = -A omega^2 cos(omega t)`, the second derivative of the
     `x = A cos(omega t)` swing that `oscillationVelocity` differentiates once.
-    The constant part is a device tensor made once per device and precision,
-    so each stage only scales it by a host number.
+    The running time `t` is a device tensor, so the swing stays on the device
+    (and in a captured graph); the constant part is made once per device and
+    precision.
     """
     amplitude = ctx.param('oscillationAmplitude')
     omega = 2.0 * math.pi / ctx.param('oscillationPeriod')
@@ -117,7 +118,8 @@ def oscillationAcceleration(ctx: RunContext):
         key = (like.device, like.dtype)
         if key not in peaks:
             peaks[key] = like.new_tensor([-amplitude * omega ** 2, 0.0, 0.0])
-        return peaks[key] * math.cos(omega * t)
+        time = torch.as_tensor(t, dtype=like.dtype, device=like.device)
+        return peaks[key] * torch.cos(omega * time)
 
     return acceleration
 

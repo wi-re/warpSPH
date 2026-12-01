@@ -85,7 +85,8 @@ def wallForces(loads, state, channel):
     if channel not in loads.walls:
         ownership = state.sampledWallRows
         loads.walls[channel] = loads.bodies.new_zeros((ownership.rows.shape[0], state.positions.shape[1]))
-        loads.measured[ownership.bodies, channel] = True
+        # A scalar fill on the device; an assigned Python value would be copied from the host.
+        loads.measured[:, channel].index_fill_(0, ownership.bodies, True)
     return loads.walls[channel]
 
 

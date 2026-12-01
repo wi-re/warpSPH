@@ -205,7 +205,8 @@ def postStep(ctx, system, step):
         t, target = float(system.t), ctx.spec.tLimit
         eps = torch.finfo(system.state.positions.dtype).eps
         if abs(t-target) <= 4*eps*max(abs(t), abs(target)):
-            system.t = float(target)
+            # The running time is a device tensor; snap it in place of a host float.
+            system.t = system.t.new_tensor(target) if torch.is_tensor(system.t) else float(target)
 
 
 def diagnostics(ctx, system):
