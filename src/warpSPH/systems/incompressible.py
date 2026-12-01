@@ -63,6 +63,9 @@ class IncompressibleState(ParticleIdentityState):
     rigidBodies: tuple = constant(default=(), tags=("rigid_bodies",))
     bodyPoses: Optional[torch.Tensor] = integrated("dBodyPoses", tags=("body_pose",), default=None)
     bodyVelocities: Optional[torch.Tensor] = integrated("dBodyVelocities", tags=("body_velocity",), default=None)
+    # The (B, 3) acceleration (a_x, a_y, alpha) of each body at the stage,
+    # set before its wall rows are placed (rigidBody/update.py).
+    bodyAccelerations: Optional[torch.Tensor] = constant(tags=("body_acceleration",), default=None)
 
 
 @dataclass

@@ -34,7 +34,7 @@ from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
 from ...rigidBody.loads import newStageLoads, reduceStageLoads
-from ...rigidBody.update import bodyRates, placeBodyParticles
+from ...rigidBody.update import bodyRates, placeBodyParticles, setBodyAccelerations
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
 from warpSPHCore import SupportScheme, buildVerletList
@@ -63,7 +63,9 @@ def deltaSPH_step(
     from ...modules.deltaSPH.chunked import checkDeltaChunks
     checkDeltaChunks(system, config, schemeConfig)
     currentSystem = system
-    # Wall and ghost rows at the stage's body pose.
+    # Each body's acceleration at the stage time, then its wall and ghost rows at the stage's pose.
+    if getattr(currentSystem.state, 'bodyPoses', None) is not None:
+        currentSystem.state = setBodyAccelerations(currentSystem.state, schemeConfig.gravityConfig, currentSystem.t)
     currentSystem.state = placeBodyParticles(currentSystem.state)
     currentState = currentSystem.state
 

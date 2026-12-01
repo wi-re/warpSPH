@@ -46,6 +46,10 @@ class RigidBody:
     # None uses the sampled particle and ghost arrays above. Other values
     # are opaque geometry descriptors owned by the boundary library.
     discretization: object | None = field(default=None, repr=False, compare=False, kw_only=True)
+    # A prescribed body's analytic acceleration `(a_x, a_y, alpha)` as a
+    # function `(t, like) -> (3,)` tensor of time, evaluated at every stage
+    # (rigidBody/update.py `setBodyAccelerations`). None: no acceleration.
+    prescribedAcceleration: object | None = field(default=None, repr=False, compare=False, kw_only=True)
 
     def requireSampledParticles(self):
         if self.discretization is not None:

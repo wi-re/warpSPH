@@ -3,8 +3,11 @@
 A state with rigid bodies carries their descriptions (`rigidBodies`) and
 their integrated `(B, 3)` `bodyPoses` `(x, y, theta)` and `bodyVelocities`
 `(v_x, v_y, omega)`. The integrator advances them with the particles, from
-the rates `bodyRates` returns. Each stage places the sampled wall and ghost
-rows of every sampled body at the stage pose (`placeBodyParticles`).
+the rates `bodyRates` returns. A scheme that supports accelerating bodies
+sets each stage's `(B, 3)` `bodyAccelerations` (`setBodyAccelerations`);
+each stage then places the sampled wall and ghost rows of every sampled body
+at the stage pose with the rigid kinematics of its body
+(`placeBodyParticles`).
 """
 
 from dataclasses import replace
@@ -14,18 +17,49 @@ import torch
 from .loads import BodyLoadChannel
 from .transformation import getTransformationMatrix
 
-__all__ = ['placeBodyParticles', 'placeRows', 'bodyRates', 'updateBodyPoses', 'updateBodyVelocities']
+__all__ = ['setBodyAccelerations', 'placeBodyParticles', 'placeRows', 'bodyRates', 'updateBodyPoses',
+           'updateBodyVelocities']
+
+
+def setBodyAccelerations(state, gravityConfig, t):
+    """The state with each body's `(B, 3)` acceleration at stage time `t`.
+
+    A dynamic body accelerates under its weight alone, `g` under uniform
+    directional gravity (`modules/gravity/bodyWeight.py`); measured fluid
+    loads never move it. A prescribed body takes its `prescribedAcceleration`
+    at `t`, or none. `t` is a host time, so this reads nothing from the device.
+    """
+    if getattr(state, 'bodyPoses', None) is None:
+        return state
+    accelerations = torch.zeros_like(state.bodyPoses)
+    for row, body in enumerate(state.rigidBodies):
+        if body.dynamic:
+            from ..modules.gravity.bodyWeight import requireBodyWeight
+            from ..modules.gravity.directional import directionalAcceleration
+            requireBodyWeight((body,), gravityConfig)
+            if gravityConfig.active:
+                accelerations[row, :2] = directionalAcceleration(state.bodyVelocities[:, :2], gravityConfig)
+        elif body.prescribedAcceleration is not None:
+            accelerations[row] = body.prescribedAcceleration(t, accelerations[row])
+    return replace(state, bodyAccelerations=accelerations)
 
 
 def placeBodyParticles(particleState):
     """Write each sampled body's wall and ghost rows from the state's pose."""
     return placeRows(particleState, getattr(particleState, 'rigidBodies', ()),
                      getattr(particleState, 'bodyPoses', None),
-                     getattr(particleState, 'bodyVelocities', None))
+                     getattr(particleState, 'bodyVelocities', None),
+                     getattr(particleState, 'bodyAccelerations', None))
 
 
-def placeRows(particleState, bodies, poses, bodyVelocities):
-    """Write the wall and ghost rows of the sampled `bodies` at `poses`."""
+def placeRows(particleState, bodies, poses, bodyVelocities, bodyAccelerations=None):
+    """Write the wall and ghost rows of the sampled `bodies` at `poses`.
+
+    Each row moves with its body: velocity `v + omega J r` and acceleration
+    `a + alpha J r - omega^2 r`, with `r` the sample relative to the centre and
+    `J` the counterclockwise quarter turn. Without `bodyAccelerations` the body
+    has none.
+    """
     sampled = [(row, body) for row, body in enumerate(bodies) if body.discretization is None]
     if not sampled:
         return particleState
@@ -56,6 +90,8 @@ def placeRows(particleState, bodies, poses, bodyVelocities):
         offsets[body.ghostParticleIndices] = ghost - wall
         if hasAcceleration:
             acceleration = -velocity[2] ** 2 * relative
+            if bodyAccelerations is not None:
+                acceleration = acceleration + bodyAccelerations[row, :2] + tangent * bodyAccelerations[row, 2]
             accelerations[body.particleIndices] = acceleration
             accelerations[body.ghostParticleIndices] = acceleration
     changes = dict(positions=positions, velocities=velocities, ghostOffsets=offsets)
@@ -67,8 +103,9 @@ def placeRows(particleState, bodies, poses, bodyVelocities):
 def bodyRates(state, bodyLoads=None):
     """The `(dBodyPoses, dBodyVelocities)` of a stage, or `(None, None)`.
 
-    Every body moves with its current velocity. A prescribed body has no
-    acceleration. A dynamic body accelerates with the gravity channel of the
+    Every body moves with its current velocity. A prescribed body accelerates
+    with the stage's `bodyAccelerations` (`setBodyAccelerations`), zero when
+    unset. A dynamic body accelerates with the gravity channel of the
     `(B, C, 3)` stage body load `bodyLoads` (rigidBody/loads.py), its weight,
     divided by its mass and inertia. The pressure and viscous channels measure
     the fluid's load and never move a body. A scheme that supplies no load
@@ -76,7 +113,8 @@ def bodyRates(state, bodyLoads=None):
     """
     if getattr(state, 'bodyPoses', None) is None:
         return None, None
-    accelerations = torch.zeros_like(state.bodyVelocities)
+    prescribed = getattr(state, 'bodyAccelerations', None)
+    accelerations = torch.zeros_like(state.bodyVelocities) if prescribed is None else prescribed.clone()
     for row, body in enumerate(state.rigidBodies):
         if body.dynamic:
             if bodyLoads is None:

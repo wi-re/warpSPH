@@ -2,9 +2,10 @@
 particles for one rigid-body ID: mass, moment of inertia about the centre of
 mass, and per-particle positions, boundary distances and normals relative to
 that centre. `attachRigidBodies` puts every sampled body on the state with its
-pose at the centre of mass, zero orientation and zero velocity; a case sets the
-prescribed velocity in the state afterwards (e.g.
-`cases/wallBounded/movingObstacle.py`).
+pose at the centre of mass, zero orientation, zero velocity and zero
+acceleration; a case sets the prescribed velocity in the state, or a
+prescribed acceleration on the body, afterwards (e.g.
+`cases/wallBounded/movingObstacle.py`, `cases/wallBounded/drivenSquare.py`).
 """
 
 from dataclasses import replace
@@ -100,5 +101,6 @@ def attachRigidBodies(particleState, regions):
     from .update import placeBodyParticles
 
     bodies, poses, velocities = buildRigidBodies(particleState, regions)
+    accelerations = None if poses is None else torch.zeros_like(poses)
     return placeBodyParticles(replace(particleState, rigidBodies=bodies, bodyPoses=poses,
-                                      bodyVelocities=velocities))
+                                      bodyVelocities=velocities, bodyAccelerations=accelerations))

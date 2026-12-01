@@ -424,16 +424,20 @@ def _requireBodyLoads(ctx, system):
 
 
 def _requireDynamicBodies(ctx, system):
-    """Reject dynamic bodies a scheme cannot advance, before any step.
+    """Reject accelerating bodies a scheme cannot advance, before any step.
 
-    Only the delta-SPH step supplies per-stage body loads. A dynamic body
-    moves under its weight alone; the measured fluid load never moves it.
+    Only the delta-SPH step supplies per-stage body loads and sets the stage
+    acceleration of bodies. A dynamic body moves under its weight alone; the
+    measured fluid load never moves it. A prescribed body may carry an
+    analytic acceleration.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
-    if not any(body.dynamic for body in bodies):
+    if not any(body.dynamic or body.prescribedAcceleration is not None for body in bodies):
         return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
-        raise NotImplementedError(f'{ctx.scheme.name} supplies no per-stage loads for dynamic rigid bodies')
+        if any(body.dynamic for body in bodies):
+            raise NotImplementedError(f'{ctx.scheme.name} supplies no per-stage loads for dynamic rigid bodies')
+        raise NotImplementedError(f'{ctx.scheme.name} does not evaluate prescribed rigid-body accelerations')
     from ..modules.gravity.bodyWeight import requireBodyWeight
     requireBodyWeight(bodies, ctx.schemeConfig.gravityConfig)
 

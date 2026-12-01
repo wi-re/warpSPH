@@ -14,14 +14,13 @@ walls and inflow).
 Three things follow from "back and forth" that did not apply to a body
 translating in one direction forever:
 
-- **The velocity is re-imposed every step**, not integrated once at t=0.
-  `postStep` sets the state's body velocity from the analytic
-  `d/dt[A sin(2*pi*t/T)]` each step (`kidder.py`'s pattern for a boundary
-  condition with a closed-form time dependence), and `initialConditions` calls
-  the same formula once for the state the run starts in. The integrator
-  advances the body pose from that velocity in every stage -- it is not a
-  one-shot initial condition, so this is the intended way to drive it, not a
-  workaround.
+- **The motion is a prescribed acceleration.** The body carries the
+  analytic `d^2/dt^2[A cos(2*pi*t/T)]` (`oscillationAcceleration`), which the
+  delta-SPH step evaluates at every stage time. The integrator advances the
+  body's velocity and pose from it like any other rate, and the wall rows
+  carry the same acceleration for the mDBC pressure extension. The body
+  starts at rest at `x = +A`, so the integrated motion follows the analytic
+  oscillation to the integrator's order with no per-step reset.
 - **The domain has to be sized for the excursion, not just the body.** A body
   that only ever moves in one direction can be dropped into any periodic box;
   one that swings back and forth needs the box wide enough that it never
@@ -67,7 +66,7 @@ from ..common.weaklyCompressible import (OBSTACLE_PARAMS, VELOCITY_DENSITY_FIELD
                                  meanFlowForcingBC, paramExtraData, paramShapeSdf,
                                  setupTimestep, weaklyCompressibleDiagnostics)
 
-__all__ = ['drivenSquareCase', 'oscillationVelocity', 'sweptWidth']
+__all__ = ['drivenSquareCase', 'oscillationAcceleration', 'oscillationVelocity', 'sweptWidth']
 
 
 def sweptWidth(ctx: RunContext) -> float:
@@ -102,6 +101,27 @@ def oscillationVelocity(ctx: RunContext, t: float) -> torch.Tensor:
     return torch.tensor([vx, 0.0], device=ctx.device, dtype=ctx.dtype)
 
 
+def oscillationAcceleration(ctx: RunContext):
+    """The body's prescribed acceleration `(t, like) -> [a_x, 0, 0]`.
+
+    `a_x = -A omega^2 cos(omega t)`, the second derivative of the
+    `x = A cos(omega t)` swing that `oscillationVelocity` differentiates once.
+    The constant part is a device tensor made once per device and precision,
+    so each stage only scales it by a host number.
+    """
+    amplitude = ctx.param('oscillationAmplitude')
+    omega = 2.0 * math.pi / ctx.param('oscillationPeriod')
+    peaks = {}
+
+    def acceleration(t, like):
+        key = (like.device, like.dtype)
+        if key not in peaks:
+            peaks[key] = like.new_tensor([-amplitude * omega ** 2, 0.0, 0.0])
+        return peaks[key] * math.cos(omega * t)
+
+    return acceleration
+
+
 def configureScheme(ctx: RunContext) -> None:
     configureWeaklyCompressible(ctx)
     # The shared block builds a square box sized off `spec.L`; widen it in x to
@@ -133,24 +153,16 @@ def buildSystem(ctx: RunContext):
 def initialConditions(ctx: RunContext, system) -> None:
     setupTimestep(ctx, system)
 
+    from dataclasses import replace
     from ...rigidBody import attachRigidBodies
     system.state = attachRigidBodies(system.state, ctx.config.regions)
     system.state.bodyVelocities[0, :2] = oscillationVelocity(ctx, 0.0)
+    body = replace(system.state.rigidBodies[0], prescribedAcceleration=oscillationAcceleration(ctx))
+    system.state = replace(system.state, rigidBodies=(body, *system.state.rigidBodies[1:]))
 
     if ctx.param('enableFreestream'):
         ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
             ctx.scratch['fluidSdf'], ctx.param('U_target'), ctx.param('forcingTau'))]
-
-
-def postStep(ctx: RunContext, state, step: int) -> None:
-    """Re-impose the analytic oscillation velocity every step.
-
-    The state's body velocity is what the integrator advances the pose with
-    in every stage, held constant unless something sets it again -- so a
-    one-shot assignment in `initialConditions` would leave the body
-    translating in a straight line rather than oscillating.
-    """
-    state.state.bodyVelocities[0, :2] = oscillationVelocity(ctx, float(state.t))
 
 
 setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)
@@ -167,7 +179,6 @@ drivenSquareCase = registerCase(Case(
     buildSystem=buildSystem,
     configureScheme=configureScheme,
     initialConditions=initialConditions,
-    postStep=postStep,
     diagnostics=diagnostics,
     setupPlot=setupPlot,
     updatePlot=updatePlot,

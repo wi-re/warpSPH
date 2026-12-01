@@ -225,13 +225,14 @@ def test_every_boundary_state_schema_declares_all_rows(family,device):
     cls={'wc':WeaklyCompressibleState,'isph':IncompressibleState,'dfsph':DFSPHState,'ac':ArtificialCompressibleState}[family]
     source=ghost_state(device)
     values={f.name:getattr(source,f.name,None) for f in fields(cls)}
-    roster=('rigidBodies','bodyPoses','bodyVelocities')
+    roster=('rigidBodies','bodyPoses','bodyVelocities','bodyAccelerations')
     for f in fields(cls):
         if values[f.name] is None and f.name not in roster:
             values[f.name]=torch.arange(5,dtype=source.positions.dtype,device=device)
     # Body rows are a roster axis, not a particle axis.
     values['bodyPoses']=source.positions.new_tensor([[.1,.2,.3]])
     values['bodyVelocities']=source.positions.new_tensor([[.4,.5,.6]])
+    values['bodyAccelerations']=source.positions.new_tensor([[.7,.8,.9]])
     state=cls(**values);p=torch.tensor([3,2,4,1,0],device=device)
     result=permute_boundary_state(state,p)
     for f in fields(cls):
