@@ -196,21 +196,27 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
         config = kwargs.get('config', None)
         schemeConfig = kwargs.get('schemeConfig', None)
-        # Shifting and no-penetration act against each body's wall and ghost
-        # rows at the accepted pose: place them before both. Other boundary
-        # rows keep the existing order.
-        self.state = placeBodyParticles(self.state)
-        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
-
-        # Restore boundary density/position, then protect density before shifting.
-        midRho = returnValues[-1][1].densities
-        self.state.densities = torch.where(self.state.kinds != 0, midRho, self.state.densities)
-
+        # Boundary rows where their pose puts them before shifting and
+        # no-penetration act against them. The integrator's position update
+        # moves a wall row with its velocity (e.g. a Dirichlet lid by
+        # dt v / 2), which is no wall motion: static rows return to the start
+        # of the step, body rows go to the accepted pose. Placement writes the
+        # rigid wall velocity, so a prescribed row velocity is applied again
+        # on top of it.
         self.state.positions = torch.where(
             (self.state.kinds != 0).unsqueeze(-1),
             initialState.state.positions, self.state.positions)
-        # The restore moved body rows back to the start of the step.
-        self.state = placeBodyParticles(self.state)
+        placed = placeBodyParticles(self.state)
+        if placed is not self.state:
+            self.state = placed
+            from ..modules.boundaryConditions.bcs import enforceDirichlet
+            enforceDirichlet(self, self.t, dt, config, schemeConfig)
+        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
+
+        # Restore boundary density, then protect density before shifting.
+        midRho = returnValues[-1][1].densities
+        self.state.densities = torch.where(self.state.kinds != 0, midRho, self.state.densities)
+
         self.state.densities = torch.nan_to_num(
             self.state.densities, nan=schemeConfig.fluid.restDensity,
             posinf=schemeConfig.fluid.restDensity, neginf=schemeConfig.fluid.restDensity
