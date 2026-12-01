@@ -223,9 +223,11 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
         tensor = lambda value: torch.as_tensor(value, dtype=like.dtype, device=like.device)
         probe = _body(tensor, 'discs', [[[0, 0]]], radii=[ctx.spec.L * (0.375 if invalid else 0.0625)])
         probe.bodyID = 1
-        system.state = replace(state, rigidBodies=(*state.rigidBodies, probe),
-                               bodyPoses=torch.cat((state.bodyPoses, state.bodyPoses[:1])),
-                               bodyVelocities=torch.cat((state.bodyVelocities, torch.zeros_like(state.bodyVelocities[:1]))))
+        from warpSPH.rigidBody import withRoster
+        poses = torch.cat((state.bodyPoses, state.bodyPoses[:1]))
+        system.state = withRoster(state, (*state.rigidBodies, probe), bodyPoses=poses,
+                                  bodyVelocities=torch.cat((state.bodyVelocities, torch.zeros_like(state.bodyVelocities[:1]))),
+                                  bodyAccelerations=torch.zeros_like(poses))
         observed['input'] = system.state
 
     def accepted(ctx, state, step):

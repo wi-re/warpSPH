@@ -21,26 +21,25 @@ from warpSPH.configurations.simulationConfig import SimulationConfig
 from ...enumTypes import *
 from .wp_surfaceAware import computePressureSurfaceAwareWarp
 
-__all__ = ['computePressureForceSurfaceAware', 'antuonoSwitch', 'requirePressureReaction', 'pressureReactionOnWalls']
+__all__ = ['computePressureForceSurfaceAware', 'antuonoSwitch', 'pressureReactionAvailable', 'pressureReactionOnWalls']
 
 
 def antuonoSwitch(pressures: torch.Tensor, surfaceIndicators: torch.Tensor) -> torch.Tensor:
     """The Antuono switch s of the pressure force (`p_i + s p_j` form): +1 where the pressure is non-negative or the particle is a free-surface particle, -1 elsewhere."""
     return torch.where((pressures >= 0) | (surfaceIndicators == 1), torch.ones_like(pressures), -torch.ones_like(pressures))
 
-def requirePressureReaction(schemeConfig: Any) -> None:
-    """Reject pressure forces whose wall reaction has no evaluation here.
+def pressureReactionAvailable(schemeConfig: Any) -> bool:
+    """Whether the wall reaction of the configured pressure force has an evaluation here.
 
     The reaction is evaluated from the wall row with the pair pressure the
     fluid particle uses (`pressureReactionOnWalls`). The `symmetric` form
     weights it by the wall row's density and a renormalized force applies the
     fluid particle's own matrix to the kernel gradient; neither is a wall-row
-    pair pressure.
+    pair pressure, so their pressure load stays unmeasured. The fluid solve is
+    unaffected.
     """
-    if schemeConfig.pressureForceTerm == PressureForceScheme.symmetric:
-        raise NotImplementedError('Rigid-body pressure loads are not available for the symmetric pressure force')
-    if getattr(schemeConfig, 'pressureForceRenormalized', False):
-        raise NotImplementedError('Rigid-body pressure loads are not available for a renormalized pressure force')
+    return (schemeConfig.pressureForceTerm != PressureForceScheme.symmetric
+            and not getattr(schemeConfig, 'pressureForceRenormalized', False))
 
 
 def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeConfig: Any,
@@ -54,9 +53,11 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
     evaluated at b over its fluid neighbours with query pressures `q` and
     reference pressures `r`: `conservative` gives `(p, -p)`, `nonConservative`
     `(p, p)`, Antuono `(p, s p)` with the fluid's switch `s`, `i` `(0, p)` and
-    `j` `(p, 0)`.
+    `j` `(p, 0)`. Without an evaluation (`pressureReactionAvailable`) the
+    pressure channel stays unmeasured.
     """
-    requirePressureReaction(schemeConfig)
+    if not pressureReactionAvailable(schemeConfig):
+        return
     pressures = currentState.pressures
     term = schemeConfig.pressureForceTerm
     zero = torch.zeros_like(pressures)
@@ -85,10 +86,10 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
         referencePressures=reference,
         pressureTerm=PressureForceScheme.nonConservative,
     )
-    rows = stageLoads.wallRows
-    from ...rigidBody.loads import BodyLoadChannel
-    stageLoads.wallForces[:, BodyLoadChannel.pressure] += (
-        currentState.masses.index_select(0, rows)[:, None] * acceleration.index_select(0, rows))
+    from ...rigidBody.loads import BodyLoadChannel, wallForces
+    rows = currentState.sampledWallRows.rows
+    forces = wallForces(stageLoads, currentState, BodyLoadChannel.pressure)
+    forces += currentState.masses.index_select(0, rows)[:, None] * acceleration.index_select(0, rows)
 
 
 def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], renormalizationState: Optional[Any] = None,
@@ -99,7 +100,7 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
     on each of them is added to its pressure channel.
     """
     with record_function("[warpSPH] - computePressureForceSurfaceAware"):
-        if stageLoads is not None and stageLoads.wallForces is not None:
+        if stageLoads is not None and currentState.sampledWallRows.rows.shape[0] > 0:
             pressureReactionOnWalls(currentState, config, schemeConfig, adjacency, stageLoads)
         dvdt = computePressureSurfaceAwareWarp(
             currentState,

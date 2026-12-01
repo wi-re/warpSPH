@@ -33,7 +33,7 @@ from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, compu
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
-from ...rigidBody.loads import newStageLoads, reduceStageLoads
+from ...rigidBody.loads import BodyLoadChannel, newStageLoads, reduceStageLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles, setBodyAccelerations
 from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.surfaceDetection import detectFreeSurface
@@ -181,6 +181,11 @@ def _deltaSPH_rhs(
 
     with record_function("[warpSPH] - [deltaSPH - 18] gravity"):
         gravity = computeGravity(currentState, config, schemeConfig, adjacency, bodyLoads=bodyLoads)
+        if stageLoads is not None:
+            # The weight of each dynamic body is evaluated, zero or not.
+            for row, body in enumerate(currentState.rigidBodies):
+                if body.dynamic:
+                    stageLoads.measured[row, BodyLoadChannel.gravity] = True
         dvdt_gravity = gravity
         if bodyForceVector(schemeConfig) is not None:
             dvdt_gravity = gravity + computeBodyForce(currentState, schemeConfig)          # the channel driver: momentum only, not in the density diffusion's hydrostatic term

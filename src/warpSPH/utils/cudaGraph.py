@@ -132,6 +132,19 @@ _INT_VIEW = {torch.float16: torch.int16, torch.bfloat16: torch.int16,
              torch.float32: torch.int32, torch.float64: torch.int64}
 
 
+def _outputTensors(value) -> Dict[str, Any]:
+    """The tensors of a returned value: its tensor fields and the tensors of its dict fields."""
+    out = {}
+    names = [f.name for f in dataclasses.fields(value)] if dataclasses.is_dataclass(value) else list(vars(value))
+    for name in names:
+        field = getattr(value, name, None)
+        if isinstance(field, torch.Tensor):
+            out[name] = field
+        elif isinstance(field, dict):
+            out.update({f'{name}[{key}]': item for key, item in field.items() if isinstance(item, torch.Tensor)})
+    return out
+
+
 def _isOutput(value) -> bool:
     """A returned tensor, or a returned value whose `clone()` copies its tensors."""
     return isinstance(value, torch.Tensor) or callable(getattr(value, 'clone', None))
@@ -346,7 +359,7 @@ class GraphedStateFunction:
             if isinstance(b, torch.Tensor) and (not isinstance(a, torch.Tensor) or not _bitwiseEqual(a, b)):
                 bad.append(f'return[{3 + i}]')
             elif _isOutput(b) and not isinstance(b, torch.Tensor):
-                ta, tb = _tensorAttrs(a), _tensorAttrs(b)
+                ta, tb = _outputTensors(a), _outputTensors(b)
                 if set(ta) != set(tb) or not all(_bitwiseEqual(ta[n], tb[n]) for n in tb):
                     bad.append(f'return[{3 + i}]')
         if bad:

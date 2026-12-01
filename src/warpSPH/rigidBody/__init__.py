@@ -9,10 +9,10 @@ under their weight alone. Only the delta-SPH step supplies loads; the other
 schemes take prescribed motion.
 """
 
-from .build import attachRigidBodies, buildRigidBodies, buildRigidBody
+from .build import attachRigidBodies, buildRigidBodies, buildRigidBody, sampledWallRows, withRoster
 from .ghostParticles import addBoundaryGhostParticles
 from .loads import (BodyLoadChannel, StageLoads, accumulateBodyLoads, newStageBodyLoads, newStageLoads,
-                    reduceStageLoads)
+                    reduceStageLoads, wallForces)
 from .transformation import getTransformationMatrix
 from .update import bodyRates, placeBodyParticles, placeRows
 
@@ -20,6 +20,8 @@ __all__ = [
     'attachRigidBodies',
     'buildRigidBody',
     'buildRigidBodies',
+    'sampledWallRows',
+    'withRoster',
     'addBoundaryGhostParticles',
     'BodyLoadChannel',
     'StageLoads',
@@ -27,6 +29,7 @@ __all__ = [
     'newStageLoads',
     'accumulateBodyLoads',
     'reduceStageLoads',
+    'wallForces',
     'bodyRates',
     'getTransformationMatrix',
     'placeBodyParticles',

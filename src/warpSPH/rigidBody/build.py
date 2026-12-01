@@ -12,10 +12,10 @@ from dataclasses import replace
 
 import torch
 from ..configurations.region import RegionType
-from ..configurations.rigidBody import RigidBody
+from ..configurations.rigidBody import RigidBody, SampledWallRows
 from ..systems.identity import particleBodyIDs
 
-__all__ = ['buildRigidBody', 'buildRigidBodies', 'attachRigidBodies']
+__all__ = ['buildRigidBody', 'buildRigidBodies', 'sampledWallRows', 'withRoster', 'attachRigidBodies']
 
 
 def buildRigidBody(particleState, regions, bodyId):
@@ -95,6 +95,33 @@ def buildRigidBodies(particleState, regions):
     return tuple(bodies), poses, torch.zeros_like(poses)
 
 
+def sampledWallRows(bodies, device):
+    """The `SampledWallRows` of a roster, built once when the roster is set."""
+    sampled = [(row, body) for row, body in enumerate(bodies) if body.discretization is None]
+    long = dict(dtype=torch.int64, device=device)
+    if sampled:
+        rows = torch.cat([body.particleIndices.to(torch.int64) for _, body in sampled])
+        ghosts = torch.cat([body.ghostParticleIndices.to(torch.int64) for _, body in sampled])
+        owners = torch.cat([torch.full((body.particleIndices.shape[0],), row, **long) for row, body in sampled])
+        rest = torch.cat([body.particlePositions for _, body in sampled])
+    else:
+        rows = ghosts = owners = torch.zeros(0, **long)
+        rest = torch.zeros((0, 2), device=device)
+    lengths = torch.tensor([body.particleIndices.shape[0] if body.discretization is None else 0
+                            for body in bodies], **long)
+    return SampledWallRows(rows=rows, ghosts=ghosts, placed=torch.cat((rows, ghosts)), owners=owners,
+                           lengths=lengths, rest=rest,
+                           bodies=torch.tensor([row for row, _ in sampled], **long))
+
+
+def withRoster(particleState, bodies, **kinematics):
+    """The state with roster `bodies`, its row ownership, and any given
+    `bodyPoses`, `bodyVelocities` or `bodyAccelerations`."""
+    bodies = tuple(bodies)
+    rows = sampledWallRows(bodies, particleState.positions.device) if bodies else None
+    return replace(particleState, rigidBodies=bodies, sampledWallRows=rows, **kinematics)
+
+
 def attachRigidBodies(particleState, regions):
     """The state with every sampled body of `regions` in its roster.
 
@@ -104,5 +131,5 @@ def attachRigidBodies(particleState, regions):
 
     bodies, poses, velocities = buildRigidBodies(particleState, regions)
     accelerations = None if poses is None else torch.zeros_like(poses)
-    return placeBodyParticles(replace(particleState, rigidBodies=bodies, bodyPoses=poses,
-                                      bodyVelocities=velocities, bodyAccelerations=accelerations))
+    return placeBodyParticles(withRoster(particleState, bodies, bodyPoses=poses, bodyVelocities=velocities,
+                                         bodyAccelerations=accelerations))

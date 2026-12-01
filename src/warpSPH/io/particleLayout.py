@@ -118,7 +118,8 @@ def withTemplateBodies(restored, template):
     from ..evaluation.boundaryLayout import boundary_bodies
     if restored.bodyPoses is None or restored.bodyPoses.shape[0] != len(bodies):
         raise ValueError('checkpoint body poses differ from the sampled roster')
-    return replace(restored, rigidBodies=tuple(boundary_bodies(bodies, restored)))
+    from ..rigidBody.build import withRoster
+    return withRoster(restored, boundary_bodies(bodies, restored))
 
 
 def restoreCheckpoint(outFile, template, config, scheme):

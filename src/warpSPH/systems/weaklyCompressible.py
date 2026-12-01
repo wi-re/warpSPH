@@ -68,6 +68,8 @@ class WeaklyCompressibleState(ParticleIdentityState):
     # The (B, 3) acceleration (a_x, a_y, alpha) of each body at the stage,
     # set before its wall rows are placed (rigidBody/update.py).
     bodyAccelerations: Optional[torch.Tensor] = constant(tags=('body_acceleration',), default=None)
+    # Row ownership of the roster's sampled walls (`rigidBody.withRoster`).
+    sampledWallRows: object = constant(tags=('sampled_wall_rows',), default=None)
 
 @dataclass
 class WeaklyCompressibleSystemUpdate:
@@ -213,8 +215,12 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         placed = placeBodyParticles(self.state)
         if placed is not self.state:
             self.state = placed
-            from ..modules.boundaryConditions.bcs import enforceDirichlet
-            enforceDirichlet(self, self.t, dt, config, schemeConfig)
+            # Placement wrote the rigid wall velocity: apply prescribed
+            # velocities again, on the placed wall and ghost rows only.
+            if any('velocities' in (bc.dirichletFunctions or {}) for bc in schemeConfig.boundaryConditions):
+                from ..modules.boundaryConditions.bcs import enforceDirichlet
+                enforceDirichlet(self, self.t, dt, config, schemeConfig, fields=('velocities',),
+                                 rows=self.state.sampledWallRows.placed)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
 
         # Restore boundary density, then protect density before shifting.

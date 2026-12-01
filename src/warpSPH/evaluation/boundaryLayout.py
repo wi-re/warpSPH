@@ -13,7 +13,7 @@ from .layout import ParticleLayout
 from .boundaryInputs import layout_config
 
 #: Roster axis: body descriptions and their (B, 3) pose, velocity and acceleration rows.
-BODY_FIELDS=frozenset(('rigidBodies','bodyPoses','bodyVelocities','bodyAccelerations'))
+BODY_FIELDS=frozenset(('rigidBodies','bodyPoses','bodyVelocities','bodyAccelerations','sampledWallRows'))
 BASE_ROWS=frozenset('emitters bodyIDs positions velocities supports masses densities kinds materials UIDs pressures soundspeeds surfaceIndicators surfaceNormals surfaceLambdas ghostIndices ghostOffsets'.split())
 
 
@@ -66,7 +66,8 @@ def permute_boundary_state(state,order):
     values['bodyPoses'],values['bodyVelocities']=state.bodyPoses,state.bodyVelocities
     values['bodyAccelerations']=state.bodyAccelerations
     permuted=type(state)(**values,rigidBodies=())
-    return replace(permuted,rigidBodies=tuple(boundary_bodies(state.rigidBodies,permuted)))
+    from ..rigidBody.build import withRoster
+    return withRoster(permuted,boundary_bodies(state.rigidBodies,permuted))
 
 
 def _body_rows(ids,target):

@@ -66,6 +66,8 @@ class IncompressibleState(ParticleIdentityState):
     # The (B, 3) acceleration (a_x, a_y, alpha) of each body at the stage,
     # set before its wall rows are placed (rigidBody/update.py).
     bodyAccelerations: Optional[torch.Tensor] = constant(tags=("body_acceleration",), default=None)
+    # Row ownership of the roster's sampled walls (`rigidBody.withRoster`).
+    sampledWallRows: object = constant(tags=("sampled_wall_rows",), default=None)
 
 
 @dataclass

@@ -225,7 +225,7 @@ def test_every_boundary_state_schema_declares_all_rows(family,device):
     cls={'wc':WeaklyCompressibleState,'isph':IncompressibleState,'dfsph':DFSPHState,'ac':ArtificialCompressibleState}[family]
     source=ghost_state(device)
     values={f.name:getattr(source,f.name,None) for f in fields(cls)}
-    roster=('rigidBodies','bodyPoses','bodyVelocities','bodyAccelerations')
+    roster=('rigidBodies','bodyPoses','bodyVelocities','bodyAccelerations','sampledWallRows')
     for f in fields(cls):
         if values[f.name] is None and f.name not in roster:
             values[f.name]=torch.arange(5,dtype=source.positions.dtype,device=device)

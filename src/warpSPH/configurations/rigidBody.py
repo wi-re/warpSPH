@@ -8,7 +8,7 @@ descriptions in row order. Rest-frame particle and ghost positions are
 relative to the centre of mass at zero orientation.
 """
 
-__all__ = ['RigidBody']
+__all__ = ['RigidBody', 'SampledWallRows']
 
 from .moduleConfigurations.boundaryConditions import BCType
 import torch
@@ -58,4 +58,28 @@ class RigidBody:
 
 # A description is static: stage states share it, as they share particle kinds.
 register_clone_handler('warpSPH.RigidBody', lambda value: isinstance(value, RigidBody),
+                       lambda value, detach=False: value, is_buffer=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SampledWallRows:
+    """Row ownership of a roster's sampled walls, fixed with the roster.
+
+    The wall rows of each sampled body (its `particleIndices`), body after body
+    in roster order, with their paired ghost rows, the roster row that owns
+    each, each roster body's number of wall rows (zero for element bodies), the
+    rest positions relative to the centre, and the roster rows of the sampled
+    bodies. `rigidBody.withRoster` builds it whenever a roster is set.
+    """
+
+    rows: torch.Tensor
+    ghosts: torch.Tensor
+    placed: torch.Tensor
+    owners: torch.Tensor
+    lengths: torch.Tensor
+    rest: torch.Tensor
+    bodies: torch.Tensor
+
+
+register_clone_handler('warpSPH.SampledWallRows', lambda value: isinstance(value, SampledWallRows),
                        lambda value, detach=False: value, is_buffer=False)

@@ -2,28 +2,31 @@
 
 Each right-hand-side evaluation of a scheme that supplies body loads owns one
 `StageLoads`. It holds the load on every body, `(B, C, 3)`: force x, force y
-and torque about each body's centre, for each `BodyLoadChannel`. Beside it,
-every boundary primitive has the load applied to it directly. A sampled wall
-row stores a force per channel, `(P, C, d)`; a particle has no torque of its
-own. Operation modules add into their channel of the primitives they act on,
-and `reduceStageLoads` sums the primitives by body into the body load.
+and torque about each body's centre, for each `BodyLoadChannel` (the planar
+packing of a force with `d` components and a torque), and `(B, C)` coverage
+`measured`: whether some operation evaluated that body's channel. An
+unmeasured zero is not a load. Beside them, a sampled wall row has the force
+applied to it directly, `(P, d)` per channel an operation measures; a
+particle has no torque of its own. Row ownership is the roster's
+`SampledWallRows`, fixed when the roster is set (`withRoster`);
+`reduceStageLoads` sums the rows of each body with `segment_sum`.
 
-The pressure and viscous channels measure what the fluid exerts on a body;
-they never move it. The gravity channel holds a dynamic body's weight, the
-only load `bodyRates` uses. The stage loads are a step return; nothing keeps
-them between evaluations.
+An operation that cannot evaluate its reaction leaves its channel unmeasured
+rather than rejecting the fluid solve. The pressure and viscous channels
+measure what the fluid exerts on a body; they never move it. The gravity
+channel holds a dynamic body's weight, the only load `bodyRates` uses. The
+stage loads are a step return; nothing keeps them between evaluations.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import Optional
 
 import torch
 
-from .transformation import getTransformationMatrix
+from ..math.scatter import segment_sum
 
-__all__ = ['BodyLoadChannel', 'StageLoads', 'newStageBodyLoads', 'newStageLoads', 'accumulateBodyLoads',
-           'reduceStageLoads']
+__all__ = ['BodyLoadChannel', 'StageLoads', 'newStageBodyLoads', 'newStageLoads', 'wallForces',
+           'accumulateBodyLoads', 'reduceStageLoads']
 
 
 class BodyLoadChannel(IntEnum):
@@ -38,21 +41,20 @@ class BodyLoadChannel(IntEnum):
 class StageLoads:
     """The loads of one right-hand-side evaluation.
 
-    `bodies` is the `(B, C, 3)` load on each body. `wallRows` are the particle
-    rows of every sampled body's wall samples, body after body in roster order,
-    `wallBodies` their body rows, and `wallForces` the `(P, C, d)` force on
-    each of them. Without sampled bodies the three wall fields are None.
+    `bodies` is the `(B, C, 3)` load on each body and `measured` its `(B, C)`
+    coverage. `walls` maps each channel an operation measured on sampled wall
+    rows to their `(P, d)` forces, in the order of the roster's
+    `SampledWallRows`.
     """
 
     bodies: torch.Tensor
-    wallRows: Optional[torch.Tensor] = None
-    wallBodies: Optional[torch.Tensor] = None
-    wallForces: Optional[torch.Tensor] = None
+    measured: torch.Tensor
+    walls: dict = field(default_factory=dict)
 
     def clone(self):
         """A copy with its own tensors, as a replayed graph returns it."""
-        return StageLoads(*(None if value is None else value.clone()
-                            for value in (self.bodies, self.wallRows, self.wallBodies, self.wallForces)))
+        return StageLoads(self.bodies.clone(), self.measured.clone(),
+                          {channel: forces.clone() for channel, forces in self.walls.items()})
 
 
 def newStageBodyLoads(state):
@@ -65,20 +67,26 @@ def newStageBodyLoads(state):
 def newStageLoads(state):
     """The zeroed `StageLoads` of one evaluation, or None without rigid bodies.
 
-    The wall rows come from each sampled body's `particleIndices`. Their
-    number is known from the shapes, so this reads nothing from the device.
+    The roster's `SampledWallRows` must describe the current roster: a roster
+    set without `withRoster` is rejected.
     """
     bodies = newStageBodyLoads(state)
     if bodies is None:
         return None
-    sampled = [(row, body) for row, body in enumerate(state.rigidBodies) if body.discretization is None]
-    if not sampled:
-        return StageLoads(bodies)
-    rows = torch.cat([body.particleIndices for _, body in sampled])
-    owners = torch.cat([torch.full((body.particleIndices.shape[0],), row, dtype=rows.dtype, device=rows.device)
-                        for row, body in sampled])
-    forces = bodies.new_zeros((rows.shape[0], len(BodyLoadChannel), state.positions.shape[1]))
-    return StageLoads(bodies, rows, owners, forces)
+    ownership = getattr(state, 'sampledWallRows', None)
+    if ownership is None or ownership.lengths.shape[0] != len(state.rigidBodies):
+        raise ValueError('The rigid-body roster has no matching row ownership; set it with rigidBody.withRoster')
+    return StageLoads(bodies, torch.zeros(bodies.shape[:2], dtype=torch.bool, device=bodies.device))
+
+
+def wallForces(loads, state, channel):
+    """The `(P, d)` wall-row forces of `channel`, zero on first use; marks the
+    sampled bodies' channel measured."""
+    if channel not in loads.walls:
+        ownership = state.sampledWallRows
+        loads.walls[channel] = loads.bodies.new_zeros((ownership.rows.shape[0], state.positions.shape[1]))
+        loads.measured[ownership.bodies, channel] = True
+    return loads.walls[channel]
 
 
 def accumulateBodyLoads(loads, bodyRows, forces, levers):
@@ -103,15 +111,22 @@ def accumulateBodyLoads(loads, bodyRows, forces, levers):
 
 
 def reduceStageLoads(loads, state):
-    """Add the wall-row forces of `loads` to their bodies' loads, per channel.
+    """Add each sampled body's wall-row forces to its load, per measured channel.
 
-    A wall sample's lever is its rest position rotated by the body's stage
+    A wall sample's lever is its rest position rotated by its body's stage
     pose: the vector from the body centre to the sample in the body's chart.
+    `segment_sum` adds the rows of each body in order, so the result is the
+    same in every run and in a replayed graph.
     """
-    if loads is None or loads.wallForces is None:
+    if loads is None or not loads.walls:
         return loads
-    levers = torch.cat([body.particlePositions @ getTransformationMatrix(state.bodyPoses[row])[:2, :2].T
-                        for row, body in enumerate(state.rigidBodies) if body.discretization is None])
-    for channel in BodyLoadChannel:
-        accumulateBodyLoads(loads.bodies[:, channel], loads.wallBodies, loads.wallForces[:, channel], levers)
+    ownership = state.sampledWallRows
+    angle = state.bodyPoses[ownership.owners, 2]
+    cosine, sine = torch.cos(angle), torch.sin(angle)
+    rest = ownership.rest
+    lever = torch.stack((cosine * rest[:, 0] - sine * rest[:, 1], sine * rest[:, 0] + cosine * rest[:, 1]), dim=1)
+    for channel, forces in loads.walls.items():
+        torque = lever[:, 0] * forces[:, 1] - lever[:, 1] * forces[:, 0]
+        loads.bodies[:, channel, :2] += segment_sum(forces, ownership.lengths)
+        loads.bodies[:, channel, 2] += segment_sum(torque, ownership.lengths)
     return loads

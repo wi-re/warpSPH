@@ -29,11 +29,31 @@ def enforceDirichlet(
     dt: float,
     config: SimulationConfig,
     compParams: CompSPHConfig,
+    *,
+    fields=None,
+    rows=None,
 ):
+    """Apply each condition's Dirichlet functions inside its SDF.
+
+    `fields` limits the update to those state fields and `rows` (integer row
+    indices) to those rows; a scoped update writes with `torch.where`, without
+    a boolean-indexing synchronization.
+    """
     with record_function("[warpSPH] - enforceDirichlet"):
         for bc in compParams.boundaryConditions:
             if bc.dirichletFunctions is not None and len(bc.dirichletFunctions) > 0:
                 for varName, dirichletFn in bc.dirichletFunctions.items():
+                    if fields is not None and varName not in fields:
+                        continue
+                    if rows is not None:
+                        state = system.state if hasattr(system, 'state') else system
+                        var = getattr(state, varName)
+                        periodicPositions = getPeriodicPositions(state.positions, config.domain)
+                        d, n = bc.sdf(periodicPositions)
+                        updatedValues = dirichletFn(state, config, compParams, periodicPositions, d, n, t, dt)
+                        scope = torch.zeros_like(d, dtype=torch.bool).index_fill_(0, rows, True) & (d < 0)
+                        var.copy_(torch.where(scope.view(-1, *([1] * (var.dim() - 1))), updatedValues, var))
+                        continue
                     #print(f'Enforcing dirichlet for {varName}')
                     if hasattr(system, 'state'):
                         var = getattr(system.state, varName)
