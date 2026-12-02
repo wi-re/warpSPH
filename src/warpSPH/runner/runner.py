@@ -1250,11 +1250,6 @@ def _stepGraphable(ctx, runningState=None) -> bool:
         return ctx.scratch.get('compSPHStepMode') == 'graph'        # `stepMode`, resolved before the loop
     if not isinstance(ctx.scheme, WeaklyCompressibleSPHScheme):
         return False
-    # This branch advances sampled bodies through mutable configuration
-    # objects and boolean row scatter in finalize. Keep that update eager
-    # while allowing the existing right-hand-side graph to replay.
-    if any(body.representation is None for body in ctx.schemeConfig.rigidBodies):
-        return False
     from ..schemes.weaklyCompressible.graphRoute import rhsIsGraphable as _rhsIsGraphable
     return _rhsIsGraphable(ctx.schemeConfig, None)
 

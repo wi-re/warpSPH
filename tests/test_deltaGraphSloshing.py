@@ -40,15 +40,18 @@ def test_graphedSloshingTankIsTheEagerTank():
         assert torch.equal(a, graphed[name]), name
 
 
-def test_driven_square_replays_rhs_and_matches_eager_clock():
+def test_driven_square_replays_whole_steps_and_matches_eager_motion():
     control, eager = _final(False, 8, 'drivenSquare')
     result, graphed = _final(True, 8, 'drivenSquare')
-    rhs = result.ctx.schemeConfig._rhsGraph
-    assert rhs.disabled is None and rhs.replays > 0
+    step = result.ctx.scratch['stepGraph']
+    assert step.disabled is None and step.replays == 7
     assert not control.diverged and not result.diverged
     assert result.series('t').tolist() == control.series('t').tolist()
     for name, value in eager.items():
         assert torch.equal(graphed[name], value), name
+    for body, reference in zip(result.ctx.schemeConfig.rigidBodies, control.ctx.schemeConfig.rigidBodies, strict=True):
+        for name in ('centerOfMass', 'orientation', 'linearVelocity', 'angularVelocity'):
+            assert torch.equal(getattr(body, name), getattr(reference, name)), name
 
 
 def test_liveConfigKeyIsTheDirectionAddress():
