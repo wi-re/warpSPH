@@ -30,7 +30,7 @@ dependencies = [
     "numpy",
     "pyyaml>=6",
     "warpSPHCore>=0.7.1",
-    "warpSPHIntegrators>=0.7.1",
+    "warpSPHIntegrators>=0.8.0.dev0",
     "vispy",
     "jupyter_rfb",
     "pyvirtualdisplay", "piglet", "glfw",
