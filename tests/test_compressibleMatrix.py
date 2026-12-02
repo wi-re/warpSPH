@@ -6,7 +6,9 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
+import torch
 
 SCRIPTS = Path(__file__).resolve().parents[1]/'scripts'
 sys.path.insert(0, str(SCRIPTS))
@@ -129,9 +131,16 @@ def test_default_policies_and_smoke_are_distinct():
     (.14999999999999997, .15, 'float64'),
 ])
 def test_endpoint_uses_time_precision_without_running_zero_steps(actual, target, precision):
+    # The clock ends on the target as its precision represents it.
+    expected = float(np.float32(target)) if precision == 'float32' else target
     state = SimpleNamespace(t=actual)
     assert matrix.snap_endpoint(state, target, precision)
-    assert state.t == target
+    assert state.t == expected
+    dtype = torch.float32 if precision == 'float32' else torch.float64
+    state = SimpleNamespace(t=torch.tensor(actual, dtype=dtype))
+    assert matrix.snap_endpoint(state, target, precision)
+    assert isinstance(state.t, torch.Tensor) and state.t.dtype == dtype and state.t.ndim == 0
+    assert float(state.t) == expected
 
 
 def test_endpoint_keeps_small_physical_remainders():
@@ -395,7 +404,8 @@ def test_native_pesph_callback_cannot_bypass_endpoint_cap(tmp_path, monkeypatch,
     record = matrix.read_json(tmp_path/'runs'/selection[plan['rows'][0]['id']]/'result.json')
     assert run.returncode == 0, record.get('error', run.stdout+run.stderr)
     assert record['status'] == 'completed'
-    assert record['nSteps'] > 2 and record['actualTime'] == record['targetTime'] == .037
+    # The run's FP32 clock ends on tLimit as FP32 represents it.
+    assert record['nSteps'] > 2 and record['actualTime'] == record['targetTime'] == float(np.float32(.037))
     assert record['admissibility']['positive'] and record['admissibility']['finite']
 
 

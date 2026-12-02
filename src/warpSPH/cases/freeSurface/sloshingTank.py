@@ -386,7 +386,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     rho0 = ctx.schemeConfig.fluid.restDensity
     maxVelocity, rollAngleDeg = torch.stack((
         torch.linalg.norm(vel, dim=-1).max(),
-        torch.rad2deg(torch.as_tensor(ctx.scratch['rollAngle'], device=vel.device, dtype=vel.dtype)),
+        torch.rad2deg(torch.as_tensor(ctx.scratch.get('rollAngle', 0.0), device=vel.device, dtype=vel.dtype).reshape(())),
     )).cpu().tolist()
 
     d = {
