@@ -195,6 +195,18 @@ def _scalars(*values) -> List[float]:
     return [next(host) if isinstance(v, torch.Tensor) else float(v) for v in values]
 
 
+def _readAccepted(ctx, system, nativeLayout):
+    """Batch the accepted time, speed and optional layout flags together."""
+    with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
+        if nativeLayout is None:
+            t, vmax = _scalars(system.t, maxSpeed(system))
+        else:
+            t, vmax, stale = _scalars(system.t, maxSpeed(system), nativeLayout.flags(system, ctx.config))
+            nativeLayout.remember(system, ctx.config, stale)
+    ctx.recordTime(system, t)
+    return t, vmax
+
+
 class _Timer:
     """CUDA-event timing where available, wall clock otherwise."""
 
@@ -546,6 +558,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # velocities, supports and viscosity. Setup dt is only a ceiling.
         ctx.config.dt = case.timestep(ctx, runningState)
 
+    runningState.t = deviceScalar(runningState.t, ctx)
+    ctx.recordTime(runningState, _scalar(runningState.t))
+
     # --- output setup -------------------------------------------------------
     outFile = None
     groups = None
@@ -616,7 +631,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
     result = RunResult(ctx=ctx, state=runningState, exportPath=ctx.exportPath)
     if case.diagnostics is not None:
-        result.trajectory.append(dict(case.diagnostics(ctx, runningState), step=spec.resumeStepOffset-1, t=_scalar(runningState.t),
+        result.trajectory.append(dict(case.diagnostics(ctx, runningState), step=spec.resumeStepOffset-1, t=ctx.readTime(runningState),
                                       stepTime_ms=0.0))
 
     stepResult = None
@@ -665,7 +680,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
     # While the simulation runs, its time and step are device tensors at the
     # run's precision; the integrators advance `t + dt` without reading it.
-    runningState.t = deviceScalar(runningState.t, ctx)
     if ctx.config.dt is not None:
         ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
     if stepGraph is not None and ctx.config.compute.pipelineOutputs:
@@ -710,7 +724,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         stepResult = spatialStepper(
                             runningState, ctx.config.dt, config=ctx.config,
                             schemeConfig=ctx.schemeConfig, verbose=spec.verbose,
-                            history=spatialHistory)
+                            history=spatialHistory, history_time=ctx.readTime(runningState))
                     else:
                         # Stage times are device tensors (`t + c dt`); the runner
                         # reads the step time once below.
@@ -782,6 +796,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     except TypeError:
                         afterHook = None
                     discardSpatialHistory = beforeHook is None or beforeHook != afterHook
+        t, vmax = _readAccepted(ctx, runningState, nativeLayout)
         if case.timestep is not None:
             with record_function("[runner] case timestep hook"):
                 ctx.config.dt = case.timestep(ctx, runningState)
@@ -794,19 +809,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 checkpointPrior=None if discardSpatialHistory or not stepResult.stages else stepResult.stages[-1],
                 integratorLastDt=step_dt)
         if rowCommunication is not None:
-            distributedStepEnd(ctx, runningState, rowCommunication, absStep)
+            distributedStepEnd(ctx, runningState, rowCommunication, absStep, t)
         from ..io.chunkCheckpoint import markCheckpointBoundary
         markCheckpointBoundary(ctx, runningState, absStep + 1)
         if case.acceptedStep is not None:
             case.acceptedStep(ctx, runningState, absStep + 1)
 
-        # the step time and max |v| (non-finite check, velocity alarm) in one host transfer
-        with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
-            if nativeLayout is None:
-                t, vmax = _scalars(runningState.t, maxSpeed(runningState))
-            else:
-                t,vmax,stale=_scalars(runningState.t,maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
-                nativeLayout.remember(runningState,ctx.config,stale)
         row = {'step': absStep, 't': t, 'stepTime_ms': timer.elapsed_ms}
         if spatialStepper is not None:
             row['coverageRenewals'] = runningState.spatialContext.coverage_renewals
@@ -1029,15 +1037,9 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
 
         if case.postStep is not None:
             case.postStep(ctx, runningState, absStep)
+        t, vmax = _readAccepted(ctx, runningState, nativeLayout)
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        nativeLayout = ctx.scratch.get('nativeLayout')
-        if nativeLayout is None:
-            t, vmax = _scalars(runningState.t, maxSpeed(runningState))
-        else:
-            t, vmax, stale = _scalars(runningState.t, maxSpeed(runningState),
-                                      nativeLayout.flags(runningState, ctx.config))
-            nativeLayout.remember(runningState, ctx.config, stale)
 
         stop = None
         if spec.stallDtSteps is not None and ctx.config.minDt is not None:
@@ -1163,12 +1165,14 @@ class _RenderThread:
         """Queue `updatePlot(ctx, snapshot, plotter, step)`."""
         from ..utils.cudaGraph import _cloneState
         snapshot = _cloneState(state)
+        frameContext = replace(ctx)
+        frameContext.recordTime(snapshot, ctx.readTime(state))
         ready = None
         if self.stream is not None:
             ready = torch.cuda.Event()
             ready.record(torch.cuda.current_stream(self.device))
         self.pending.append(self.executor.submit(
-            self._job, updatePlot, (ctx, snapshot, plotter, step), ready))
+            self._job, updatePlot, (frameContext, snapshot, plotter, step), ready))
         while len(self.pending) > self.maxPending:
             self.pending.popleft().result()
 

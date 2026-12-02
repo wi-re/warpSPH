@@ -80,7 +80,7 @@ def buildSystem(ctx: RunContext):
 
 
 def _lines(ctx: RunContext, state):
-    e, t = pistonStates(ctx), float(state.t)
+    e, t = pistonStates(ctx), ctx.readTime(state)
     out = [_face(ctx, t), _faceStart(ctx) + e['front'] * t]
     if ctx.param('pistonSpeed') < 0:
         out.append(_faceStart(ctx) + e['tail'] * t)
@@ -99,7 +99,7 @@ def _frontX(ctx: RunContext, s):
 
 
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
-    s, e, t = state.state, pistonStates(ctx), float(state.t)
+    s, e, t = state.state, pistonStates(ctx), ctx.readTime(state)
     fluid = s.kinds == 0
     out = fluidEnergies(s)
     initial = ctx.scratch.setdefault('initialEnergy', out['totalEnergy'].item())

@@ -100,7 +100,7 @@ def _viewDomain(ctx, state):
     domain = copy.copy(ctx.config.domain)
     shock, star = ctx.scratch['rmShock'], ctx.scratch['rmStar']
     arrival = -ctx.param('shockPosition') * ctx.spec.L / shock['speed']
-    time = float(state.t)
+    time = ctx.readTime(state)
     center = ctx.param('boost') * min(time, arrival) + star['velocity'] * max(0., time - arrival)
     L = ctx.spec.L
     domain.min = torch.tensor([center - .75 * L, -.5 * L], device=ctx.device, dtype=ctx.dtype)

@@ -177,7 +177,7 @@ def runDistributed(configuration,communication,*,outputDirectory,edgeBudget,maxR
                     # independently before diagnostics.
                     exported={key:(None if key.startswith('nopenshift') and isinstance(value,float)
                         and not math.isfinite(value) else value) for key,value in values.items()}
-                    row=dict(completed=ctx.scratch['completedSteps'],time=float(system.t),**exported)
+                    row=dict(completed=ctx.scratch['completedSteps'],time=ctx.readTime(system),**exported)
                     with (output/'diagnostics.jsonl').open('a') as file:file.write(json.dumps(row,allow_nan=False)+'\n')
             communication.localPhase('launcher:diagnostics-output',publish)
             return values
@@ -186,7 +186,7 @@ def runDistributed(configuration,communication,*,outputDirectory,edgeBudget,maxR
         if not result.diverged and result.nSteps>0:
             writeChunkedCheckpoint(output/'finalState.h5',result.ctx,result.state)
         report=dict(status='failed' if result.diverged else 'complete',runtime=runtime,
-            steps=result.nSteps,completed=result.ctx.scratch['completedSteps'],time=float(result.state.t),
+            steps=result.nSteps,completed=result.ctx.scratch['completedSteps'],time=result.ctx.readTime(result.state),
             wallSeconds=time.perf_counter()-started,runWallSeconds=result.wallTime,
             logicalMemory=result.state.adjacency.memoryUsage(),communication=communication.summary(),stopReason=result.stopReason)
         if communication.device.type=='cuda':

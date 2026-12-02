@@ -53,7 +53,7 @@ def limitProjectionCase(case):
 
     def timestep(ctx, system):
         requested = original(ctx, system) if original else fixedProjectionRequest(ctx)
-        if (float(system.t) == 0.0 or not ctx.config.adaptiveDt) and ctx.config.dt is not None:
+        if (not ctx.config.adaptiveDt or ctx.readTime(system) == 0.0) and ctx.config.dt is not None:
             requested = min(float(requested), float(ctx.config.dt))
         return projectionTimestep(ctx, system, requested)
 

@@ -60,7 +60,7 @@ def diagnostics(ctx, system):
         bubbleVolume=torch.where(bubble, s.masses/s.densities, 0.).sum())
     if ctx.param('driverPressure') == 1.:
         out['pressureError'] = (s.pressures-1).abs().max()
-    time = float(system.t)
+    time = ctx.readTime(system)
     if time >= ctx.scratch.get('bubbleNextCurlTime', -1.):
         from ...modules.reconstruction.gradient import computeVelocityJacobian
         from warpSPHCore import SupportScheme

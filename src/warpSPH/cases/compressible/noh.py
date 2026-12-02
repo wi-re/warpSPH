@@ -67,7 +67,7 @@ def buildSystem(ctx: RunContext):
 
 def _shockFront(ctx: RunContext, state):
     """The two symmetric shock fronts, at +/- v_s t."""
-    front = ctx.param('v_s') * float(state.t)
+    front = ctx.param('v_s') * ctx.readTime(state)
     return [front, -front]
 
 

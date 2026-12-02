@@ -78,7 +78,7 @@ def buildSystem(ctx: RunContext):
 
 
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
-    s, e, t = state.state, bowShockStates(ctx), float(state.t)
+    s, e, t = state.state, bowShockStates(ctx), ctx.readTime(state)
     fluid = s.kinds == 0
     out = compressibleDiagnostics(ctx, state)
     dx, R = ctx.config.dx, ctx.param('radius')

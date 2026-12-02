@@ -29,7 +29,7 @@ def markCheckpointBoundary(ctx, system, completed):
     """Weak identity token: do not retain the previous system's pair buffers."""
     if isinstance(getattr(system,'adjacency',None), ChunkedAdjacency):
         ctx.scratch['completedSteps'] = completed
-        ctx.scratch['_rowChunkAccepted'] = (weakref.ref(system), completed, float(system.t))
+        ctx.scratch['_rowChunkAccepted'] = (weakref.ref(system), completed, ctx.readTime(system))
 
 
 def _local(communication, tag, function):

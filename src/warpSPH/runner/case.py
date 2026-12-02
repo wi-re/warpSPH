@@ -12,6 +12,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional
 
+try:
+    from warpSPHIntegrators.state.history import clockVersion
+except ImportError as error:
+    raise ImportError('This warpSPH runner requires warpSPHIntegrators 0.8.0.dev0 or newer for device time') from error
+
 __all__ = ['Case', 'RunContext', 'registerCase', 'getCase', 'listCases']
 
 
@@ -48,6 +53,24 @@ class RunContext:
     # Free-form slot for a case to stash state between hooks (a plotter handle,
     # a reference solution, the initial energy) without globals.
     scratch: Dict[str, Any] = field(default_factory=dict)
+
+    _acceptedClock: Any = field(default=None, repr=False, kw_only=True)
+    _clockVersion: Optional[int] = field(default=None, repr=False, kw_only=True)
+    _acceptedTime: Optional[float] = field(default=None, repr=False, kw_only=True)
+
+    def recordTime(self, system, time: float) -> None:
+        """Retain the runner's host observation of the accepted device clock."""
+        self._acceptedClock = system.t
+        self._clockVersion = clockVersion(system.t)
+        self._acceptedTime = time
+
+    def readTime(self, system) -> float:
+        """Host time for output or timestep policy, reusing the accepted-step read."""
+        if (self._acceptedTime is not None and self._acceptedClock is system.t
+                and self._clockVersion == clockVersion(system.t)):
+            return self._acceptedTime
+        # Case hooks can also be used outside the runner, including at setup.
+        return float(system.t)
 
     # Read-through accessors for the bundle's members, kept because cases and
     # notebooks address them by these names.

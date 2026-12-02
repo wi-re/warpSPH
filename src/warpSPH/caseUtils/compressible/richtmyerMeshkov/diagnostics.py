@@ -46,7 +46,7 @@ def curlMeasures(state, jacobian, mask):
 
 def interactionDiagnostics(ctx, system, markerX):
     """Expensive curl reductions at a physical-time cadence, with explicit age."""
-    time = float(system.t)
+    time = ctx.readTime(system)
     cached = ctx.scratch.get('rmInteractionDiagnostics')
     if cached is not None and time < ctx.scratch['rmNextDiagnosticTime']:
         return cached

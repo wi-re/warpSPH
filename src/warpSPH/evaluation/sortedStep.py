@@ -129,7 +129,7 @@ class MortonStepper:
             return self.integrator._replace(function=_SpatialDriver(stepper))
         return _SpatialMethod(stepper)
 
-    def __call__(self, state, dt, *, config, schemeConfig, **kwargs):
+    def __call__(self, state, dt, *, config, schemeConfig, history_time=None, **kwargs):
         from ..schemes.compressible.compSPH import compSPH_step
         from ..schemes.compressible.crkSPH import crkSPH_step
         from warpSPHCore import verletStaleFlag
@@ -239,6 +239,8 @@ class MortonStepper:
             if self.context_method == 'ndf.v1':
                 private.ndf_compatible=True
             inputs = dict(kwargs)
+            if self.history_method and history_time is not None:
+                inputs['history_time'] = history_time
             if warm is not None:
                 inputs['warmStart']=([stage_view(s,computeState.UIDs,native=True) for s in warm] if isinstance(warm,list)
                                      else stage_view(warm,computeState.UIDs,native=True))

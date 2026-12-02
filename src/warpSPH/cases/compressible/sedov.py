@@ -95,7 +95,7 @@ def _mirror(ctx: RunContext, values: List[float]) -> List[float]:
 def _shock(ctx: RunContext, state):
     """`(shockSpeed, r2, v2, rho2, P2)` and the front radius the beta-fit predicts."""
     solution = ctx.scratch['solution']
-    t = max(float(state.t), 1e-12)
+    t = max(ctx.readTime(state), 1e-12)
     return solution.shockState(t), radius(beta(ctx.spec.dim), ctx.param('E0'), t,
                                           ctx.param('rho0'), ctx.spec.dim)
 
