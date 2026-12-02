@@ -110,9 +110,13 @@ def _scope(ctx,system):
     system.adjacency.assertStorageValid()
 
 
-def _writeScalar(group,name,value):
+def _writeScalar(group,name,value,*,hostValue=None):
     tensor=isinstance(value,torch.Tensor)
-    data=value.detach().cpu().numpy() if tensor else np.asarray(value,dtype=np.float64)
+    dtype = {torch.float32: np.float32, torch.float64: np.float64}.get(value.dtype) if tensor else np.float64
+    if hostValue is not None and dtype is not None and (not tensor or value.numel() == 1):
+        data = np.full(tuple(value.shape) if tensor else (), hostValue, dtype=dtype)
+    else:
+        data = value.detach().cpu().numpy() if tensor else np.asarray(value,dtype=np.float64)
     if np.asarray(data).size!=1 or np.asarray(data).dtype not in (np.dtype('float32'),np.dtype('float64')):
         raise ValueError(f'Checkpoint {name} must be a floating scalar.')
     if not math.isfinite(float(np.asarray(data).reshape(()))):
@@ -153,7 +157,8 @@ def writeChunkedCheckpoint(path,ctx,system,*,overwrite=False):
     def validate():
         _scope(ctx,system)
         token=ctx.scratch.get('_rowChunkAccepted')
-        if token is None or token[0]() is not system or token[2]!=float(system.t):
+        time=ctx.readTime(system)
+        if token is None or token[0]() is not system or token[2]!=time:
             raise ValueError('Checkpoint requires a runner-marked accepted-step boundary.')
         if type(overwrite) is not bool:
             raise TypeError('Checkpoint overwrite must be a bool.')
@@ -163,8 +168,8 @@ def writeChunkedCheckpoint(path,ctx,system,*,overwrite=False):
         _validateState(system.state)
         if not math.isfinite(float(ctx.config.dt)) or float(ctx.config.dt)<=0:
             raise ValueError('Checkpoint next timestep must be positive and finite.')
-        return completed,_signature(ctx)
-    completed,signature=_local(communication,'checkpoint:write-validate',validate)
+        return completed,_signature(ctx),time
+    completed,signature,time=_local(communication,'checkpoint:write-validate',validate)
     recipe=_local(communication,'checkpoint:write-history',lambda:rowChunkCheckpointState(system.adjacency))
     from ..distributed import validateSourceClock
     if communication is not None:
@@ -185,7 +190,7 @@ def writeChunkedCheckpoint(path,ctx,system,*,overwrite=False):
             with h5py.File(temporary,'w') as file:
                 file.attrs.update(rowChunkCheckpointVersion=1,complete=1,physicalSignature=signature,
                     stateClass=type(system.state).__module__+'.'+type(system.state).__qualname__,
-                    completedSteps=completed,time=float(system.t),sourceRanks=system.adjacency.plan.numOwners)
+                    completedSteps=completed,time=time,sourceRanks=system.adjacency.plan.numOwners)
                 dumpState(system.state,file.create_group('state'))
                 history=file.create_group('neighborHistory')
                 history.attrs.update(metadata=_json(recipe['metadata']),checksum=recipe['checksum'])
@@ -197,7 +202,7 @@ def writeChunkedCheckpoint(path,ctx,system,*,overwrite=False):
                 forcing.create_dataset('knots',data=source['knots'].numpy())
                 forcing.create_dataset('generator',data=source['generator'].numpy())
                 clock=file.create_group('clock')
-                _writeScalar(clock,'time',system.t)
+                _writeScalar(clock,'time',system.t,hostValue=time)
                 _writeScalar(clock,'nextDt',ctx.config.dt)
                 context=file.create_group('context')
                 for name in ('initialMass','initialEnergy'):

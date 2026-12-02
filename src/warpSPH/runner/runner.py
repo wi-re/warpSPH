@@ -587,7 +587,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                   ctx.schemeConfig,
                                   SimpleNamespace(exportInterval=spec.exportInterval),
                                   runningState, extraData=extraData,
-                                  extraFields=case.extraFields)
+                                  extraFields=case.extraFields, acceptedTime=ctx.readTime(runningState))
 
     # `config.dt` is only final once the case has configured it -- weakly
     # compressible cases derive it from the sound speed during setup.
@@ -627,6 +627,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                exportAdjacency=False, stages=None,
                                exportStagesAdjacency=False,
                                extraData=dict(extraData, frame_num=spec.resumeStepOffset),
+                               acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
 
     result = RunResult(ctx=ctx, state=runningState, exportPath=ctx.exportPath)
@@ -945,6 +946,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                extraData=dict(extraData,
                                               **(case.extraData(ctx, runningState) if case.extraData else {}),
                                               frame_num=spec.resumeStepOffset+result.nSteps),
+                               acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
     if outFile is not None:
         outFile.close()
@@ -1348,12 +1350,14 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                        config=ctx.config, schemeConfig=ctx.schemeConfig,
                        uniqueParticles=True, writeStages=False,
                        extraFields=case.extraFields,
-                       extraData=case.trajectoryData(ctx, state) if case.trajectoryData else None)
+                       extraData=case.trajectoryData(ctx, state) if case.trajectoryData else None,
+                       acceptedTime=ctx.readTime(state))
         else:
             exportSimulationSystem(ctx.exportPath, f'state_{i:04d}', ctx.scheme,
                                    state, exportAdjacency=False,
                                    stages=stepResult.stages,
                                    exportStagesAdjacency=True, extraData=frameExtra,
+                                   acceptedTime=ctx.readTime(state),
                                    **_checkpointOptions(ctx,state))
 
 
