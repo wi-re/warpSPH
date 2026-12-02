@@ -789,10 +789,14 @@ class GraphedIntegratorStep:
         if _adjacencyKey(final.adjacency) != _adjacencyKey(state.adjacency):
             self._disable('the captured step replaced the adjacency object')
             return False
+        from ..rigidBody.loads import StageLoads
+        hasLoads = any(isinstance(value, StageLoads)
+                       for stage in result.stages for value in (stage.aux if isinstance(stage.aux, (tuple, list)) else ()))
+        stages = result.stages if hasLoads else ()
         lastUpdate = result.stages[-1].update if result.stages else None
         self._entry = dict(adjacency=state.adjacency, key=self._key(state), graph=graph, decisions=list(decisions),
                            names=list(staticIn), staticIn=[staticIn[n] for n in staticIn],
-                           staticDt=staticDt, staticT=staticT, final=final, lastUpdate=lastUpdate, flag=flag,
+                           staticDt=staticDt, staticT=staticT, final=final, stages=stages, lastUpdate=lastUpdate, flag=flag,
                            nChecks=nChecks)
         self.lastCaptureChecks = nChecks
         self.captures += 1
@@ -807,6 +811,21 @@ class GraphedIntegratorStep:
             return type(x)(GraphedIntegratorStep._cloneTree(v) for v in x)
         return x
 
+    @classmethod
+    def _cloneUpdate(cls, update):
+        if update is None or not dataclasses.is_dataclass(update):
+            return update
+        return type(update)(**{f.name: cls._cloneTree(getattr(update, f.name))
+                               for f in dataclasses.fields(update)})
+
+    @staticmethod
+    def _cloneStageAux(aux, stageState):
+        return tuple(
+            dataclasses.replace(value, **{n: t.clone() for n, t in _tensorAttrs(value).items()})
+            if type(value) is type(stageState) else value.clone() if _isOutput(value) else value
+            for value in aux
+        )
+
     def _materialize(self, e, state):
         """Fresh Python objects around clones of the replayed static outputs."""
         from warpSPHIntegrators.state import IntegrationResult, StageResult
@@ -820,11 +839,12 @@ class GraphedIntegratorStep:
         diag = getattr(final, 'stepDiagnostics', None)
         if diag is not None and hasattr(diag, 'raw'):
             out.stepDiagnostics = type(diag)(*self._cloneTree(diag.raw))
-        upd = e['lastUpdate']
-        if upd is not None and dataclasses.is_dataclass(upd):
-            fields = {f.name: self._cloneTree(getattr(upd, f.name)) for f in dataclasses.fields(upd)}
-            upd = type(upd)(**fields)
-        res = IntegrationResult(state=out, stages=[StageResult(aux=None, update=upd)])
+        stages = [StageResult(aux=self._cloneStageAux(stage.aux, final.state),
+                              update=self._cloneUpdate(stage.update))
+                  for stage in e['stages']]
+        if not stages:
+            stages = [StageResult(aux=None, update=self._cloneUpdate(e['lastUpdate']))]
+        res = IntegrationResult(state=out, stages=stages)
         return res
 
     def _finishReplay(self, e, state, dt, config, schemeConfig, pending):
@@ -880,6 +900,19 @@ class GraphedIntegratorStep:
                 bad.append(f'state.{n}')
         if float(a.state.t) != float(b.state.t):
             bad.append('t')
+        from ..rigidBody.loads import StageLoads
+        def loadStages(result):
+            return [[_outputTensors(value) for value in (stage.aux if isinstance(stage.aux, (tuple, list)) else ()) if isinstance(value, StageLoads)]
+                    for stage in result.stages]
+
+        left, right = loadStages(a), loadStages(b)
+        if any(left) or any(right):
+            if len(left) != len(right):
+                bad.append('stages')
+            for i, (x, y) in enumerate(zip(left, right)):
+                if len(x) != len(y) or any(l.keys() != r.keys() or any(
+                        not _bitwiseEqual(l[key], r[key]) for key in l) for l, r in zip(x, y)):
+                    bad.append(f'stages[{i}].loads')
         ua, ub = a.stages[-1].update, b.stages[-1].update
         if ua is not None and dataclasses.is_dataclass(ua):
             for f in dataclasses.fields(ua):
