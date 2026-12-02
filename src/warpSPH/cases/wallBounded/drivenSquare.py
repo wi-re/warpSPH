@@ -97,8 +97,9 @@ def oscillationVelocity(ctx: RunContext, t: float) -> torch.Tensor:
     """
     amplitude = ctx.param('oscillationAmplitude')
     omega = 2.0 * math.pi / ctx.param('oscillationPeriod')
-    vx = -amplitude * omega * math.sin(omega * t)
-    return torch.tensor([vx, 0.0], device=ctx.device, dtype=ctx.dtype)
+    time = torch.as_tensor(t, device=ctx.device, dtype=ctx.dtype)
+    vx = -amplitude * omega * (omega * time).sin()
+    return torch.stack((vx, torch.zeros_like(vx)))
 
 
 def oscillationAcceleration(ctx: RunContext):

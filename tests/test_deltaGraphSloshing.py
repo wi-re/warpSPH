@@ -15,8 +15,8 @@ from warpSPH.schemes.weaklyCompressible.graphRoute import liveConfigKey
 importAll()
 
 
-def _final(cudaGraph, steps):
-    r = run(getCase('sloshingTank'), quiet=True, progress=False, nSteps=steps, scheme='deltaSPH', plot=False, video=False, cudaGraph=cudaGraph)
+def _final(cudaGraph, steps, case='sloshingTank'):
+    r = run(getCase(case), quiet=True, progress=False, nSteps=steps, scheme='deltaSPH', plot=False, video=False, cudaGraph=cudaGraph)
     s = r.state.state
     return r, {n: getattr(s, n).detach().cpu() for n in ('positions', 'velocities', 'densities')}
 
@@ -41,7 +41,7 @@ def test_graphedSloshingTankIsTheEagerTank(monkeypatch):
 
     with monkeypatch.context() as observe:
         observe.setattr(delta, '_deltaSPH_rhs', observe_rhs)
-        eager = _final(False, 12)[1]
+        control, eager = _final(False, 12)
     with monkeypatch.context() as observe:
         observe.setattr(GraphedIntegratorStep, 'finish', observe_finish)
         r, graphed = _final(True, 12)
@@ -54,8 +54,27 @@ def test_graphedSloshingTankIsTheEagerTank(monkeypatch):
     step = r.ctx.scratch.get('stepGraph')
     assert step is not None and step.disabled is None and step.replays == 11 and step.captures == 1
     assert r.ctx.schemeConfig._rhsGraph.disabled is None
+    for result in (control, r):
+        assert result.state.t.ndim == 0
+        assert result.state.t.dtype == result.state.state.positions.dtype
+        assert result.state.t.device == result.state.state.positions.device
+    times = r.series('t').tolist()
+    assert len(times) == 13 and all(later > earlier for earlier, later in zip(times, times[1:]))
+    assert times == control.series('t').tolist()
     for name, a in eager.items():
         assert torch.equal(a, graphed[name]), name
+
+
+def test_driven_square_replays_whole_steps_and_matches_eager_clock():
+    # Sampled bodies are integrated state, so the whole step is captured.
+    control, eager = _final(False, 8, 'drivenSquare')
+    result, graphed = _final(True, 8, 'drivenSquare')
+    step = result.ctx.scratch.get('stepGraph')
+    assert step is not None and step.disabled is None and step.captures == 1 and step.replays == 7
+    assert not control.diverged and not result.diverged
+    assert result.series('t').tolist() == control.series('t').tolist()
+    for name, value in eager.items():
+        assert torch.equal(graphed[name], value), name
 
 
 def test_liveConfigKeyIsTheDirectionAddress():
