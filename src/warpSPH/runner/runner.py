@@ -520,7 +520,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             restoreChunkedCheckpoint(spec.resumeFrom, ctx, system)
         else:
             import h5py
-            from ..io.hdf5 import loadState
+            from ..io.hdf5 import loadAdjacency, loadState
             with h5py.File(spec.resumeFrom, 'r') as f:
                 if spec.particleOrder == 'morton':
                     from ..io.particleLayout import restoreCheckpoint
@@ -543,6 +543,11 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     system.state = withTemplateBodies(
                         loadState(f['state'], ctx.config.device, type(system.state)), system.state)
                     system.t = float(f.attrs['time'])
+                    if (isinstance(ctx.scheme, WeaklyCompressibleSPHScheme)
+                            and getattr(system.state, 'sampledWallRows', None) is not None
+                            and 'adjacency' in f):
+                        # Keep the accepted Verlet order for the next sampled-wall sum.
+                        system.adjacency = loadAdjacency(f['adjacency'], ctx.config.device)
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)
         if not spec.quiet:
