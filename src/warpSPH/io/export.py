@@ -109,7 +109,7 @@ def exportSimulationSystem(
             writeLayoutMetadata(outFile, system, kind='state')
         outFile.attrs['time'] = time
 
-        if system.adjacency is not None:
+        if exportAdjacency and system.adjacency is not None:
             adjacencyGroup = outFile.create_group('adjacency')
             dumpAdjacency(system.adjacency, adjacencyGroup)
 
