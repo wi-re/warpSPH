@@ -263,7 +263,7 @@ def figureTitle(ctx: RunContext, state, row: Optional[Dict[str, float]] = None) 
     indistinguishable once the PNG left its directory -- which is exactly the
     comparison this repo's validation work spends its time on.
     """
-    parts = [f'{ctx.case.name}  t = {float(state.t):.4g}',
+    parts = [f'{ctx.case.name}  t = {ctx.readTime(state):.4g}',
              f'dt = {float(ctx.config.dt):.3g}',
              f'ptcls = {len(state.state.positions)}']
     if row:

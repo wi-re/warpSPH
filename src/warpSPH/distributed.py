@@ -90,7 +90,7 @@ def distributedStepStart(ctx, system, communication):
     return reduced.to(original.device).reshape(original.shape) if isinstance(original, torch.Tensor) else float(reduced)
 
 
-def distributedStepEnd(ctx, system, communication, step):
+def distributedStepEnd(ctx, system, communication, step, time=None):
     def invalid():
         communication.validateAdjacency(system.adjacency)
         s = system.state
@@ -100,9 +100,8 @@ def distributedStepEnd(ctx, system, communication, step):
     bad = communication.localPhase('runner:state-local', invalid)
     if communication.any(bad, tag='runner:invalid-state'):
         raise RuntimeError(f'Distributed accepted step {step} has a nonfinite or nonpositive state.')
-    tensors = _stateTensors(system)
-    tensors['time'] = system.t
-    communication.assertReplicated('runner:accepted-state', tensors, exact=True)
-    communication.agree('runner:accepted-time', (step, system.adjacency.plan.signature))
+    communication.assertReplicated('runner:accepted-state', _stateTensors(system), exact=True)
+    accepted_time = float(system.t) if time is None else time
+    communication.agree('runner:accepted-time', (step, accepted_time, system.adjacency.plan.signature))
     if getattr(system, 'sourceTerms', None) is not None:
         validateSourceClock(system, communication)

@@ -76,14 +76,16 @@ def exportSimulationSystem(
     schemeConfig = None,
     last_dt = None,
     next_dt = None,
+    acceptedTime = None,
     nativeNumericalMemory = False,
 ):
     from warpSPHCore.radiusSearch import ChunkedAdjacency
     if isinstance(system.adjacency, ChunkedAdjacency):
         raise NotImplementedError('Chunked neighbor checkpoint export is not implemented; pair data must remain chunk-local.')
+    time = float(system.t) if acceptedTime is None else acceptedTime
     if continuation is not None:
         from .continuation import validateFrame,signature
-        validateFrame(continuation,system)
+        validateFrame(continuation,system,acceptedTime=time)
         signature(config,schemeConfig)
     uidLayout = getattr(system, 'spatialContext', None) is not None or getattr(system, 'canonicalExport', False)
     from ..systems.compSPH import CompSPHSystem
@@ -105,7 +107,7 @@ def exportSimulationSystem(
         if uidLayout:
             from .particleLayout import writeLayoutMetadata
             writeLayoutMetadata(outFile, system, kind='state')
-        outFile.attrs['time'] = system.t if isinstance(system.t, float) else system.t.cpu().item()
+        outFile.attrs['time'] = time
 
         if system.adjacency is not None:
             adjacencyGroup = outFile.create_group('adjacency')
@@ -118,7 +120,7 @@ def exportSimulationSystem(
             from .continuation import writeContinuation
             writeContinuation(outFile.create_group('integration'),continuation,
                 integrator=integrator,config=config,schemeConfig=schemeConfig,
-                last_dt=last_dt,next_dt=config.dt if next_dt is None else next_dt)
+                last_dt=last_dt,next_dt=config.dt if next_dt is None else next_dt,acceptedTime=time)
         if nativeMemory:
             from .nativeMemory import writeNativeMemory
             writeNativeMemory(outFile.create_group('nativeMemory'),nativeSource,config=config,
@@ -291,6 +293,7 @@ def writeInitialData(
     runningState: Any,
     extraData: dict | None = None,
     extraFields: tuple = (),
+    acceptedTime: float | None = None,
 ):
     uidLayout = getattr(runningState, 'spatialContext', None) is not None or getattr(runningState, 'canonicalExport', False)
     if uidLayout:
@@ -302,7 +305,7 @@ def writeInitialData(
     outFile.attrs['scheme'] = schemeAttribute(scheme)
     if hasattr(runningState.state, 'thermodynamicVariable'):
         outFile.attrs['thermodynamicVariable'] = runningState.state.thermodynamicVariable
-    outFile.attrs['time'] = runningState.t if isinstance(runningState.t, float) else runningState.t.cpu().item()
+    outFile.attrs['time'] = float(runningState.t) if acceptedTime is None else acceptedTime
     outFile.create_group('states')
     outFile.create_group('stages')
 
@@ -476,7 +479,8 @@ def _writeFrameData(group, values):
 
 
 def writeFrame(groups, i, state, stages, config, schemeConfig, uniqueParticles=True, writeStages=False,
-              extraFields: tuple = (), extraData: dict | None = None):
+              extraFields: tuple = (), extraData: dict | None = None,
+              acceptedTime: float | None = None):
     uidLayout = getattr(state, 'spatialContext', None) is not None or getattr(state, 'canonicalExport', False)
     uidLayout = uidLayout or bool(groups and groups[0].file.attrs.get('particleLayoutVersion'))
     if uidLayout:
@@ -496,8 +500,7 @@ def writeFrame(groups, i, state, stages, config, schemeConfig, uniqueParticles=T
     densityGroup.create_dataset(f'frame_{i:05d}', data=state.state.densities.cpu().numpy())
     timeGroup.create_dataset(
         f'frame_{i:05d}',
-        data=np.array([state.t.cpu().item() if isinstance(state.t, torch.Tensor) else state.t],
-                      dtype=np.float64),
+        data=np.array([float(state.t) if acceptedTime is None else acceptedTime], dtype=np.float64),
     )
     for name, group in zip(extraFields, extraGroups):
         value = getattr(state.state, name)

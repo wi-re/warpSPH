@@ -82,7 +82,7 @@ def buildSystem(ctx: RunContext):
 
 def _shell(ctx: RunContext, state):
     solution = ctx.scratch['solution']
-    t = float(state.t)
+    t = ctx.readTime(state)
     return solution, t, solution.rInner(t), solution.rOuter(t)
 
 

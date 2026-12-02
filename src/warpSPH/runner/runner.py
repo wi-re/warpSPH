@@ -27,6 +27,7 @@ import torch
 from warpSPHCore._backend import BACKEND as _runtime_backend
 from warpSPHCore import callAudit
 from warpSPHCore.profiling import record_function
+from warpSPHIntegrators.state.history import clockVersion
 
 from ..configurations import buildConfig
 from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
@@ -191,6 +192,16 @@ def _scalars(*values) -> List[float]:
     return [next(host) if isinstance(v, torch.Tensor) else float(v) for v in values]
 
 
+def _readInputs(system):
+    """Remember inputs to a status read before a post-step hook can edit them."""
+    return tuple((tensor, clockVersion(tensor)) for tensor in (system.t, system.state.velocities))
+
+
+def _readMatches(system, inputs):
+    return all(tensor is previous and version == oldVersion
+               for (tensor, version), (previous, oldVersion) in zip(_readInputs(system), inputs))
+
+
 def _acceptStepDecisions(stepResult, decisions):
     """Resolve eager checks before the runner publishes anything from this attempt."""
     tensors = [value for decision in decisions if decision.values is not None
@@ -200,7 +211,7 @@ def _acceptStepDecisions(stepResult, decisions):
     if tensors:
         state = stepResult.state
         t, vmax, *host = _scalars(state.t, maxSpeed(state), *tensors)
-        read = (t, vmax)
+        read = (_readInputs(state), t, vmax)
 
     readings = list(stepDecisionReadings(decisions, host))
     for decision, values in readings:
@@ -210,6 +221,20 @@ def _acceptStepDecisions(stepResult, decisions):
         if decision.apply is not None:
             decision.apply(values, stepResult.state)
     return read
+
+
+def _readAccepted(ctx, system, nativeLayout, stepRead):
+    """Batch the accepted time, speed and optional layout flags together."""
+    with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
+        if stepRead is not None and _readMatches(system, stepRead[0]):
+            t, vmax = stepRead[1:]
+        elif nativeLayout is None:
+            t, vmax = _scalars(system.t, maxSpeed(system))
+        else:
+            t, vmax, stale = _scalars(system.t, maxSpeed(system), nativeLayout.flags(system, ctx.config))
+            nativeLayout.remember(system, ctx.config, stale)
+    ctx.recordTime(system, t)
+    return t, vmax
 
 
 class _Timer:
@@ -597,6 +622,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # velocities, supports and viscosity. Setup dt is only a ceiling.
         ctx.config.dt = case.timestep(ctx, runningState)
 
+    runningState.t = deviceScalar(runningState.t, ctx)
+    ctx.recordTime(runningState, _scalar(runningState.t))
+
     # --- output setup -------------------------------------------------------
     outFile = None
     groups = None
@@ -623,7 +651,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                   ctx.schemeConfig,
                                   SimpleNamespace(exportInterval=spec.exportInterval),
                                   runningState, extraData=extraData,
-                                  extraFields=case.extraFields)
+                                  extraFields=case.extraFields, acceptedTime=ctx.readTime(runningState))
 
     # `config.dt` is only final once the case has configured it -- weakly
     # compressible cases derive it from the sound speed during setup.
@@ -663,11 +691,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                exportAdjacency=False, stages=None,
                                exportStagesAdjacency=False,
                                extraData=dict(extraData, frame_num=spec.resumeStepOffset),
+                               acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
 
     result = RunResult(ctx=ctx, state=runningState, exportPath=ctx.exportPath)
     if case.diagnostics is not None:
-        result.trajectory.append(dict(case.diagnostics(ctx, runningState), step=spec.resumeStepOffset-1, t=_scalar(runningState.t),
+        result.trajectory.append(dict(case.diagnostics(ctx, runningState), step=spec.resumeStepOffset-1, t=ctx.readTime(runningState),
                                       stepTime_ms=0.0))
 
     stepResult = None
@@ -716,7 +745,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
     # While the simulation runs, its time and step are device tensors at the
     # run's precision; the integrators advance `t + dt` without reading it.
-    runningState.t = deviceScalar(runningState.t, ctx)
     if ctx.config.dt is not None:
         ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
     if stepGraph is not None and ctx.config.compute.pipelineOutputs:
@@ -762,7 +790,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         stepResult = spatialStepper(
                             runningState, ctx.config.dt, config=ctx.config,
                             schemeConfig=ctx.schemeConfig, verbose=spec.verbose,
-                            history=spatialHistory)
+                            history=spatialHistory, history_time=ctx.readTime(runningState))
                     else:
                         # Stage times are device tensors (`t + c dt`); the runner
                         # reads the step time once below.
@@ -835,6 +863,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     except TypeError:
                         afterHook = None
                     discardSpatialHistory = beforeHook is None or beforeHook != afterHook
+        t, vmax = _readAccepted(ctx, runningState, nativeLayout, stepRead)
         if case.timestep is not None:
             with record_function("[runner] case timestep hook"):
                 ctx.config.dt = case.timestep(ctx, runningState)
@@ -847,21 +876,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 checkpointPrior=None if discardSpatialHistory or not stepResult.stages else stepResult.stages[-1],
                 integratorLastDt=step_dt)
         if rowCommunication is not None:
-            distributedStepEnd(ctx, runningState, rowCommunication, absStep)
+            distributedStepEnd(ctx, runningState, rowCommunication, absStep, t)
         from ..io.chunkCheckpoint import markCheckpointBoundary
         markCheckpointBoundary(ctx, runningState, absStep + 1)
         if case.acceptedStep is not None:
             case.acceptedStep(ctx, runningState, absStep + 1)
 
-        # the step time and max |v| (non-finite check, velocity alarm) in one host transfer
-        with record_function("[runner] read time + max speed (non-finite check, velocity alarm)"):
-            if stepRead is not None:
-                t, vmax = stepRead
-            elif nativeLayout is None:
-                t, vmax = _scalars(runningState.t, maxSpeed(runningState))
-            else:
-                t,vmax,stale=_scalars(runningState.t,maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
-                nativeLayout.remember(runningState,ctx.config,stale)
         row = {'step': absStep, 't': t, 'stepTime_ms': timer.elapsed_ms}
         if spatialStepper is not None:
             row['coverageRenewals'] = runningState.spatialContext.coverage_renewals
@@ -992,6 +1012,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                extraData=dict(extraData,
                                               **(case.extraData(ctx, runningState) if case.extraData else {}),
                                               frame_num=spec.resumeStepOffset+result.nSteps),
+                               acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
     if outFile is not None:
         outFile.close()
@@ -1085,18 +1106,9 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
 
         if case.postStep is not None:
             case.postStep(ctx, runningState, absStep)
+        t, vmax = _readAccepted(ctx, runningState, nativeLayout, stepRead)
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        nativeLayout = ctx.scratch.get('nativeLayout')
-        if stepRead is not None:
-            t, vmax = stepRead
-        elif nativeLayout is None:
-            t, vmax = _scalars(runningState.t, maxSpeed(runningState))
-        else:
-            t, vmax, stale = _scalars(runningState.t, maxSpeed(runningState),
-                                      nativeLayout.flags(runningState, ctx.config))
-            nativeLayout.remember(runningState, ctx.config, stale)
-
         stop = None
         if spec.stallDtSteps is not None and ctx.config.minDt is not None:
             if _scalar(ctx.config.dt) <= ctx.config.minDt * 1.0001:
@@ -1221,12 +1233,14 @@ class _RenderThread:
         """Queue `updatePlot(ctx, snapshot, plotter, step)`."""
         from ..utils.cudaGraph import _cloneState
         snapshot = _cloneState(state)
+        frameContext = replace(ctx)
+        frameContext.recordTime(snapshot, ctx.readTime(state))
         ready = None
         if self.stream is not None:
             ready = torch.cuda.Event()
             ready.record(torch.cuda.current_stream(self.device))
         self.pending.append(self.executor.submit(
-            self._job, updatePlot, (ctx, snapshot, plotter, step), ready))
+            self._job, updatePlot, (frameContext, snapshot, plotter, step), ready))
         while len(self.pending) > self.maxPending:
             self.pending.popleft().result()
 
@@ -1402,12 +1416,14 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                        config=ctx.config, schemeConfig=ctx.schemeConfig,
                        uniqueParticles=True, writeStages=False,
                        extraFields=case.extraFields,
-                       extraData=case.trajectoryData(ctx, state) if case.trajectoryData else None)
+                       extraData=case.trajectoryData(ctx, state) if case.trajectoryData else None,
+                       acceptedTime=ctx.readTime(state))
         else:
             exportSimulationSystem(ctx.exportPath, f'state_{i:04d}', ctx.scheme,
                                    state, exportAdjacency=False,
                                    stages=stepResult.stages,
                                    exportStagesAdjacency=True, extraData=frameExtra,
+                                   acceptedTime=ctx.readTime(state),
                                    **_checkpointOptions(ctx,state))
 
 

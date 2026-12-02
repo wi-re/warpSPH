@@ -48,23 +48,24 @@ def writeCheckpoint(path,ctx,system,*,overwrite=False):
     def validate():
         _scope(ctx,system)
         token=ctx.scratch.get('_rowChunkAccepted')
-        if token is None or token[0]() is not system or token[2]!=float(system.t) or token[1]<1:
+        time=ctx.readTime(system)
+        if token is None or token[0]() is not system or token[2]!=time or token[1]<1:
             raise ValueError('Projection checkpoint requires a runner-marked accepted-step boundary.')
         if type(token[1]) is not int or ctx.scratch.get('completedSteps')!=token[1]:
             raise ValueError('Projection checkpoint completed-step context is inconsistent.')
         if (not math.isfinite(float(ctx.config.dt)) or float(ctx.config.dt)<=0
-            or not math.isfinite(float(system.t)) or float(system.t)<0):
+            or not math.isfinite(time) or time<0):
             raise ValueError('Projection checkpoint requires a finite nonnegative time and positive next timestep.')
         nominal=ctx.scratch.get('projectionNominalDt',0)
         if not math.isfinite(float(nominal)) or float(nominal)<=0:raise ValueError('Invalid projection nominal timestep.')
         if type(overwrite) is not bool:raise TypeError('Checkpoint overwrite must be a bool.')
         _validate(system.state)
-        return token[1],_signature(ctx)
-    completed,signature=_local(comm,'projection:checkpoint:validate',validate)
+        return token[1],_signature(ctx),time
+    completed,signature,time=_local(comm,'projection:checkpoint:validate',validate)
     recipe=_local(comm,'projection:checkpoint:history',lambda:rowChunkCheckpointState(system.adjacency))
     if comm is not None:
         comm.agree('projection:checkpoint:contract',(str(path),completed,signature,recipe['checksum'],overwrite,
-            float(system.t).hex(),float(ctx.config.dt).hex(),float(ctx.scratch['projectionNominalDt']).hex()))
+            time.hex(),float(ctx.config.dt).hex(),float(ctx.scratch['projectionNominalDt']).hex()))
         comm.assertReplicated('projection:checkpoint:state',_tensors(system.state),exact=True)
         comm.assertReplicated('projection:checkpoint:clock',dict(time=torch.as_tensor(system.t,device=comm.device),
             dt=torch.as_tensor(ctx.config.dt,device=comm.device),
@@ -78,13 +79,13 @@ def writeCheckpoint(path,ctx,system,*,overwrite=False):
         try:
             with h5py.File(temporary,'w') as file:
                 file.attrs.update(projectionRowChunkCheckpointVersion=1,complete=1,physicalSignature=signature,
-                    completedSteps=completed,time=float(system.t),stateClass=type(system.state).__module__+'.'+type(system.state).__qualname__)
+                    completedSteps=completed,time=time,stateClass=type(system.state).__module__+'.'+type(system.state).__qualname__)
                 dumpState(system.state,file.create_group('state'))
                 search=file.create_group('neighborHistory')
                 search.attrs.update(metadata=_json(recipe['metadata']),checksum=recipe['checksum'])
                 for name,value in recipe['tensors'].items():search.create_dataset(name,data=value.numpy())
                 clock=file.create_group('clock')
-                _writeScalar(clock,'time',system.t);_writeScalar(clock,'nextDt',ctx.config.dt)
+                _writeScalar(clock,'time',system.t,hostValue=time);_writeScalar(clock,'nextDt',ctx.config.dt)
                 context=file.create_group('context')
                 _writeScalar(context,'nominalDt',ctx.scratch['projectionNominalDt'])
                 file.attrs['contentChecksum']=_fileDigest(file);file.flush()

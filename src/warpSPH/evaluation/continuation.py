@@ -4,7 +4,7 @@ History is a numerical input, while retained result stages are observations.
 Transform the former at acceptance without rewriting the latter. Pair arrays
 always travel with their original CSR until a native driver actually needs them.
 """
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from copy import copy
 from enum import Enum
 
@@ -148,10 +148,11 @@ def _configuration(value):
 
 @dataclass(frozen=True)
 class ReuseStamp:
-    time: float
-    dt: float
+    dt: object
     method: str
     configuration: tuple
+    # Keep tensor storage alive while its address is in the signature.
+    dt_owner: object = field(compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -175,7 +176,9 @@ def reuse_stamp(integrator, state, dt, config, schemeConfig):
         signature = (_configuration(config), _configuration(schemeConfig))
     except TypeError:
         return None
-    return ReuseStamp(float(state.t), float(dt), integrator.identifier.name, signature)
+    # The supported RHS is autonomous. Equality of the endpoint fields and
+    # numerical inputs suffices even when the absolute clock changes.
+    return ReuseStamp(_configuration(dt), integrator.identifier.name, signature, dt)
 
 
 def reusable_prior(stage, integrator, state, dt, config, schemeConfig):

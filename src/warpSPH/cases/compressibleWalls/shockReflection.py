@@ -79,7 +79,7 @@ def _frontX(ctx: RunContext, s):
 
 
 def _reflectedFront(ctx: RunContext, state):
-    dt = float(state.t) - _hitTime(ctx)
+    dt = ctx.readTime(state) - _hitTime(ctx)
     if dt <= 0:
         return []
     return [_wallPosition(ctx) - reflectionStates(ctx)['reflectedSpeed'] * dt]
@@ -94,7 +94,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     out = dict(kineticEnergy=kinetic, thermalEnergy=thermal, totalEnergy=kinetic + thermal)
     # state 3 plateau: fluid between half the reflected front's travel and 0.03 off the wall
     # (the last rows are the wall-side boundary layer); NaN until the front has travelled that far
-    travel = e['reflectedSpeed'] * max(float(state.t) - _hitTime(ctx), 0.0)
+    travel = e['reflectedSpeed'] * max(ctx.readTime(state) - _hitTime(ctx), 0.0)
     x = s.positions[:, 0]
     band = fluid & (x > _wallPosition(ctx) - 0.5 * travel) & (x < _wallPosition(ctx) - 0.03)
     nan = torch.full((), float('nan'), dtype=s.pressures.dtype, device=s.pressures.device)

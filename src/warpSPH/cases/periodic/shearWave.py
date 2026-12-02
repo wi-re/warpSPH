@@ -108,8 +108,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     amplitude = (2.0 * (masses * velocities[:, 0] * basis).sum() / masses.sum())
     amplitude = amplitude.detach().cpu().item()
 
-    t = getattr(state, 't', 0.0)
-    t = t.detach().cpu().item() if isinstance(t, torch.Tensor) else float(t)
+    t = ctx.readTime(state) if hasattr(state, 't') else 0.0
     analytic = analyticAmplitude(ctx, t)
 
     # Everything the shear mode does not account for: the transverse component,

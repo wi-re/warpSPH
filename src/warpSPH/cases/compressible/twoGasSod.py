@@ -59,7 +59,7 @@ def diagnostics(ctx, system):
     s = system.state
     x = s.positions[:, 0]
     mask = x.abs() < .5*ctx.spec.L
-    exact = sodProfile(x, float(system.t), *ctx.scratch['sodStates'])
+    exact = sodProfile(x, ctx.readTime(system), *ctx.scratch['sodStates'])
     volume = s.masses / s.densities
     weights = torch.where(mask, volume, 0.)
     out = dict(compressibleDiagnostics(ctx, system), **materialConservation(ctx, system))

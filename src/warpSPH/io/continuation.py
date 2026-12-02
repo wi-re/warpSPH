@@ -92,7 +92,7 @@ def _stage(group,stage,ids):
     _update(group.create_group('update'),stage.update)
 
 
-def writeContinuation(group,memory,*,integrator,config,schemeConfig,last_dt,next_dt):
+def writeContinuation(group,memory,*,integrator,config,schemeConfig,last_dt,next_dt,acceptedTime=None):
     """Write accepted memory in ascending UID order; never serialize callbacks."""
     from warpSPHIntegrators.runtime import Continuation
     from warpSPHIntegrators.state.history import StepHistory
@@ -104,7 +104,7 @@ def writeContinuation(group,memory,*,integrator,config,schemeConfig,last_dt,next
     history=history_view(history,ids)
     if history.maxlen < integrator.metadata.history_length:
         raise ValueError('checkpoint history capacity is insufficient for its method')
-    group.attrs.update(version=VERSION,method=integrator.identifier.name,time=_number(state.t,'time'),
+    group.attrs.update(version=VERSION,method=integrator.identifier.name,time=_number(state.t if acceptedTime is None else acceptedTime,'time'),
                        configuration=signature(config,schemeConfig),maxlen=history.maxlen,count=len(history),
                        next_dt=_number(next_dt,'next dt',nonzero=True),last_dt_none=last_dt is None)
     if last_dt is not None:
@@ -266,9 +266,9 @@ def readContinuation(group,state,*,integrator,config,schemeConfig):
     return Continuation(state,history,prior),last_dt,next_dt
 
 
-def validateFrame(memory,state):
+def validateFrame(memory,state,*,acceptedTime=None):
     """A history carrier cannot quietly supply a different accepted frame."""
-    if float(memory.state.t) != float(state.t):
+    if memory.state.t is not state.t and float(memory.state.t) != (float(state.t) if acceptedTime is None else acceptedTime):
         raise ValueError('checkpoint continuation and frame times differ')
     before=memory.state.state
     order=uid_order(before.UIDs,state.state.UIDs)

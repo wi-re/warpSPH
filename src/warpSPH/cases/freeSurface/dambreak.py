@@ -830,7 +830,7 @@ def _pressureProbes(ctx: RunContext, state, mls: Optional[Dict[str, torch.Tensor
         return host[0], host[1].to(torch.int32), host[2] > 0.5, host[3]
 
     pRef = setup.pRef
-    t = float(state.t) if getattr(state, 't', None) is not None else 0.0
+    t = ctx.readTime(state) if getattr(state, 't', None) is not None else 0.0
     d['tStar'] = t * (setup.g / setup.H) ** 0.5
 
     if setup.probeHeights:

@@ -177,14 +177,14 @@ def timestep(ctx, system):
     # A step spans at most one knot interval, possibly crossing a knot.
     # Norms are convex on each linear segment: all three enclosing knots bound
     # the acceleration throughout both SSPRK stages, including future growth.
-    from ...runner.runner import _scalars
-    time, thermal = _scalars(system.t, system.state.internalEnergies.min())
+    time = ctx.readTime(system)
     bound = field.accelerationBound(time, like=system.state.positions)
     if bound > 0:
         # Mean removal can double the acceleration bound. Use nominal dx here;
         # the native acoustic signal restriction still follows evolving geometry.
         accelerationBound = 2*bound
         limit = min(limit, math.sqrt(.25*ctx.config.dx/accelerationBound))
+        thermal = float(system.state.internalEnergies.min())
         if not math.isfinite(thermal) or thermal <= 0:
             raise ValueError('drivenTurbulence timestep requires positive finite internal energy')
         # Forward Euler force work lowers predictor u by |a dt|^2/2 even though
@@ -243,8 +243,8 @@ def extraData(ctx, system):
             (s.internalEnergies.double()+.5*s.velocities.double().square().sum(-1))).sum()
     field = ctx.scratch['driving']
     data = dict(ctx.spec.params, forcingParameters=dict(field.parameters),
-                forcingModes=field.modes, forcingCoefficients=field.coefficients(float(system.t)),
-                forcingTime=float(system.t), sourceEnergyBudget=system.state.sourceEnergyBudget.detach().cpu(),
+                forcingModes=field.modes, forcingCoefficients=field.coefficients(ctx.readTime(system)),
+                forcingTime=ctx.readTime(system), sourceEnergyBudget=system.state.sourceEnergyBudget.detach().cpu(),
                 initialEnergy=float(ctx.scratch['initialEnergy']), initialMass=float(ctx.scratch['initialMass']))
     data.update(conservedOutputPolicy=('integrated' if isinstance(ctx.schemeConfig, MeshlessConfig) else 'derived'),
         sourceWorkPolicy=('compatibleHalfKick' if not isinstance(ctx.schemeConfig, PESPHConfig) and getattr(ctx.schemeConfig, 'compatibleEnergy', False) else 'stagePowerRK'),

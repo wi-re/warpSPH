@@ -32,7 +32,7 @@ def diagnostics(ctx,system):
     cold=(s.densities>.64*ctx.param('contrast'))&(s.internalEnergies<.9/(ctx.param('gamma')-1))
     scales=blobScales(ctx.param('gamma'),ctx.param('mach'),ctx.param('contrast'))
     return hostScalars(dict(materialConservation(ctx,system),
-        tKH=float(system.t)/(scales['tKH']*ctx.spec.L),cloudMassFraction=torch.where(cold,mass,0.).sum()/mass.sum(),
+        tKH=ctx.readTime(system)/(scales['tKH']*ctx.spec.L),cloudMassFraction=torch.where(cold,mass,0.).sum()/mass.sum(),
         cloudDenseFraction=torch.where(s.densities>.64*ctx.param('contrast'),mass,0.).sum()/mass.sum(),
         cloudMeanEnergy=(mass*s.internalEnergies).sum()/mass.sum()))
 

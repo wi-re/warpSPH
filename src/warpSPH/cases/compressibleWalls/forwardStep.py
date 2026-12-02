@@ -98,7 +98,7 @@ def buildSystem(ctx: RunContext):
 
 
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
-    s, t = state.state, float(state.t)
+    s, t = state.state, ctx.readTime(state)
     fluid = s.kinds == 0
     out = compressibleDiagnostics(ctx, state)
     dx, face = ctx.config.dx, _face(ctx, t)
@@ -121,7 +121,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
 def _window(ctx: RunContext, state):
     """Fluid rows in the classic domain, in the step's frame (x' = x - face + 0.6)."""
     s = state.state
-    x = s.positions[:, 0] - _face(ctx, float(state.t)) + 0.6
+    x = s.positions[:, 0] - _face(ctx, ctx.readTime(state)) + 0.6
     keep = (s.kinds == 0) & (x > 0.0) & (x < 3.0)
     return x[keep], s.positions[keep, 1], keep
 
