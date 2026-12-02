@@ -78,18 +78,22 @@ def advanceRosswog2020(state, stage0State, t: float, schemeConfig, simulationCon
         alpha = torch.full_like(s, cfg.alpha_min)
         state.entropyRates = torch.zeros_like(s)
     else:
+        # A repeated call at the same time keeps the previous values; the
+        # selection stays on the device (time is a device tensor).
         dt = t - state.entropiesPrevTime
-        if dt <= 0:
-            return
+        advance = torch.as_tensor(dt > 0, device=s.device)
         tau = _tau(stage0State)
         epsdot = entropyRate(s, state.entropiesPrev, tau, dt)
         alpha = torch.maximum(desiredAlpha(epsdot, cfg.entropy_eps0, cfg.entropy_eps1, cfg.alpha_max),
                               decayAlpha(state.alpha0s, cfg.alpha_min, tau, dt, cfg.entropy_decay))
-        state.entropyRates = epsdot
+        alpha = torch.where(advance, alpha, state.alpha0s)
+        state.entropyRates = torch.where(advance, epsdot, state.entropyRates)
+        s = torch.where(advance, s, state.entropiesPrev)
+        t = torch.where(advance, torch.as_tensor(t, dtype=s.dtype, device=s.device), torch.as_tensor(state.entropiesPrevTime, dtype=s.dtype, device=s.device))
     state.alpha0s = alpha
     state.alphas = alpha.clone()
     state.entropiesPrev = s.clone()
-    state.entropiesPrevTime = float(t)
+    state.entropiesPrevTime = torch.as_tensor(t, dtype=s.dtype, device=s.device)
 
 
 def computeRosswog2020Terms(

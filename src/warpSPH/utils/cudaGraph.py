@@ -611,16 +611,16 @@ class GraphedIntegratorStep:
     Capture runs ``integrator(state=..., f=..., dt=..., ...)`` on static copies
     of the running state and of the (0-d device) ``dt`` with
 
-    * ``warpSPHIntegrators.util.deferHostTime()`` -- stage times stay tensors
-      (the wrapper sets the final host time itself, with the integrator's own
-      float32 expression ``float(t + dt)``);
+    * the running time ``t`` is a 0-d device tensor like ``dt``; both are
+      static inputs, so every stage time is ``t + c dt`` of the replayed step,
+      and the accepted state keeps the graph's own ``t + dt``;
     * ``warpSPHCore.deferVerletChecks()`` -- each Verlet check records its
       device "rebuild?" flag and keeps the prior list;
     * ``config.dt`` pointed at the static ``dt`` (so captured reads of it follow
       later values), and the nested RHS graphs switched off.
 
-    Replay copies the state and ``dt`` in, replays, and reads the OR of the
-    Verlet flags together with the new time (one transfer). A set flag means
+    Replay copies the state, ``t`` and ``dt`` in, replays, and reads the
+    Verlet and step decision flags together. A set flag means
     an eager step would have rebuilt the list somewhere in this step: the
     replay is discarded and the step runs eagerly (the caller's state was not
     touched). A clear flag means every eager check would have kept the prior
@@ -710,13 +710,12 @@ class GraphedIntegratorStep:
                 return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
             e = self._entry
         src = [getattr(state.state, n) for n in e['names']]
-        torch._foreach_copy_(e['staticIn'] + [e['staticDt']], src + [dt])
+        torch._foreach_copy_(e['staticIn'] + [e['staticDt'], e['staticT']], src + [dt, state.t])
         e['graph'].replay()
         self.replays += 1
-        # the integrator's own time expression, float32: float(t + dt); and
-        # the OR of the deferred Verlet checks -- read together in `finish`
-        pending = torch.cat([torch.stack([e['flag'].to(dt.dtype), (state.t + dt).reshape(())])]
-                            + [d.values.to(dt.dtype).reshape(-1) for d in e['decisions']])
+        pending = torch.cat([e['flag'].to(dt.dtype).reshape(1)]
+                            + [d.values.to(dt.dtype).reshape(-1) for d in e['decisions']
+                               if d.values is not None])
         return {'entry': e, 'state': state, 'dt': dt, 'config': config,
                 'schemeConfig': schemeConfig, 'pending': pending}
 
@@ -738,12 +737,12 @@ class GraphedIntegratorStep:
     def _capture(self, state, dt, config, schemeConfig) -> bool:
         import time
         from warpSPHCore import deferVerletChecks
-        from warpSPHIntegrators.state import deferHostTime
         from .stepDecisions import collectStepDecisions
         t0 = time.perf_counter()
         staticSys = _cloneState(state)
         staticIn = _tensorAttrs(staticSys.state)
         staticDt = dt.detach().clone()
+        staticT = staticSys.t = state.t.detach().clone()
         prevDt = config.dt
         stream = torch.cuda.Stream()
         graph = torch.cuda.CUDAGraph()
@@ -751,7 +750,7 @@ class GraphedIntegratorStep:
             torch.cuda.synchronize()
             config.dt = staticDt
             _OUTER_CAPTURE[0] = True
-            with _captureGuard(), deferHostTime(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
+            with _captureGuard(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
                     _runtimeStream(stream), \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
                 result = self._eager(staticSys, staticDt, config, schemeConfig, False)
@@ -780,7 +779,7 @@ class GraphedIntegratorStep:
         lastUpdate = result.stages[-1].update if result.stages else None
         self._entry = dict(adjacency=state.adjacency, key=self._key(state), graph=graph, decisions=list(decisions),
                            names=list(staticIn), staticIn=[staticIn[n] for n in staticIn],
-                           staticDt=staticDt, final=final, lastUpdate=lastUpdate, flag=flag,
+                           staticDt=staticDt, staticT=staticT, final=final, lastUpdate=lastUpdate, flag=flag,
                            nChecks=nChecks)
         self._entry['loads'] = self._loadTensors(schemeConfig)
         self.lastCaptureChecks = nChecks
@@ -796,7 +795,7 @@ class GraphedIntegratorStep:
             return type(x)(GraphedIntegratorStep._cloneTree(v) for v in x)
         return x
 
-    def _materialize(self, e, state, tHost):
+    def _materialize(self, e, state):
         """Fresh Python objects around clones of the replayed static outputs."""
         from warpSPHIntegrators.state import IntegrationResult, StageResult
         final = e['final']
@@ -804,7 +803,7 @@ class GraphedIntegratorStep:
         out.state = copy.copy(final.state)
         for n, t in _tensorAttrs(final.state).items():
             setattr(out.state, n, t.clone())
-        out.t = tHost
+        out.t = final.t.clone()
         out.adjacency = state.adjacency
         diag = getattr(final, 'stepDiagnostics', None)
         if diag is not None and hasattr(diag, 'raw'):
@@ -824,7 +823,7 @@ class GraphedIntegratorStep:
             # a Verlet check fired inside the step: redo it eagerly (rebuild)
             self.fallbacks += 1
             return self._eager(state, dt, config, schemeConfig, False)
-        slices, at = [], 2
+        slices, at = [], 1
         for d in e['decisions']:
             n = d.values.numel()
             slices.append(host[at:at + n])
@@ -833,7 +832,7 @@ class GraphedIntegratorStep:
             # a deferred check says a stage ran on a pair list an eager step would have refreshed: the eager step does
             self.fallbacks += 1
             return self._eager(state, dt, config, schemeConfig, False)
-        result = self._materialize(e, state, host[1])
+        result = self._materialize(e, state)
         if not self._validated:
             self._validated = True
             # the eager step starts from copies of the state AND of the list (it may rebuild it in place), and must not
@@ -860,7 +859,7 @@ class GraphedIntegratorStep:
         for n in set(ta) | set(tb):
             if n not in ta or n not in tb or not _bitwiseEqual(ta[n], tb[n]):
                 bad.append(f'state.{n}')
-        if float(a.state.t) != float(b.state.t):
+        if not _bitwiseEqual(a.state.t, b.state.t):
             bad.append('t')
         ua, ub = a.stages[-1].update, b.stages[-1].update
         if ua is not None and dataclasses.is_dataclass(ua):

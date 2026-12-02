@@ -25,6 +25,7 @@ def trapezoidalIntegration(func,       # Function to be evaluated.
 
 import math
 import numpy as np
+import torch
 
 __all__ = ['KidderIsentropicCapsuleAnalyticSolution']
 
@@ -73,6 +74,8 @@ class KidderIsentropicCapsuleAnalyticSolution:
     #---------------------------------------------------------------------------
     def tfrac(self, t):
         t1 = t/self.tau
+        if isinstance(t1, torch.Tensor):
+            return torch.where((t1 >= 0) & (t1 <= 1), t1, torch.nan)
         assert t1 >= 0.0 and t1 <= 1.0
         return t1
         
@@ -80,7 +83,10 @@ class KidderIsentropicCapsuleAnalyticSolution:
     # hfrac : the dimensionless radius scaling.
     #---------------------------------------------------------------------------
     def hfrac(self, t):
-        return math.sqrt(max(0.0, 1.0 - self.tfrac(t)**2))
+        fraction = self.tfrac(t)
+        if isinstance(fraction, torch.Tensor):
+            return (1.0 - fraction.square()).clamp_min(0).sqrt()
+        return math.sqrt(max(0.0, 1.0 - fraction**2))
 
     #---------------------------------------------------------------------------
     # hfracDot : the time derivative of the dimensionless radius scaling.
@@ -157,7 +163,7 @@ class KidderIsentropicCapsuleAnalyticSolution:
         thpt = 1.0/(self.r1**2 - self.r0**2)
         ack = ((self.r1**2 - ri*ri)*thpt*self.rho0**self.gamma1 +
                (ri*ri - self.r0**2)*thpt*self.rho1**self.gamma1)
-        acksgn = np.sign(ack)
+        acksgn = ack.sign() if isinstance(ack, torch.Tensor) else np.sign(ack)
         return acksgn * abs(ack)**(1.0/self.gamma1)
 
     def Pinitial(self, ri):
@@ -168,7 +174,6 @@ class KidderIsentropicCapsuleAnalyticSolution:
     # a function of radius and time.
     #---------------------------------------------------------------------------
     def rho(self, t, r):
-        t1 = self.tfrac(t)
         hi = self.hfrac(t)
         rho0i = self.rhoInitial(r/hi)
         return rho0i/hi**(2.0/self.gamma1)

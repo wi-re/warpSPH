@@ -94,6 +94,11 @@ def test_case_contract_rejects_unsupported_physics(simulation, params, solver, m
         RunConfiguration('drivenTurbulence', simulation=simulation, params=params, solver=solver).resolve()
 
 
+def endTime(t, value):
+    """The end time `value` as the run represents time: at the precision of its time tensor."""
+    return float(torch.tensor(value, dtype=t.dtype))
+
+
 def configuration(**params):
     return RunConfiguration('drivenTurbulence', simulation=dict(device='cpu', nx=12, nSteps=None,
         tLimit=.04, maxDt=.002, plot=False, video=False, store=False, show=False, progress=False, quiet=True),
@@ -162,7 +167,7 @@ def test_repeated_short_driven_runs_and_mean_momentum():
     assert row['rmsMachMass'] > 0 and row['minEnergy'] > 0
     assert row['meanSpeed'] < 1e-7
     assert abs(row['relativeEnergyBudgetResidual']) < 2e-6
-    assert float(a.state.t) == cfg.resolve().tLimit
+    assert float(a.state.t) == endTime(a.state.t, cfg.resolve().tLimit)
 
 
 def test_stored_state_retains_forcing_and_accepted_energy_budget(tmp_path):
@@ -430,7 +435,7 @@ def test_time_limited_restart_retains_a_positive_physical_next_timestep(tmp_path
     cfg = _restartConfiguration(None)
     cfg.simulation.update(tLimit=.08, resumeFrom=str(path))
     result = cfg.run()
-    assert not result.diverged and float(result.state.t) == .08
+    assert not result.diverged and float(result.state.t) == endTime(result.state.t, .08)
     assert abs(result.trajectory[-1]['relativeEnergyBudgetResidual']) < 2e-6
 
 
@@ -555,7 +560,7 @@ def test_cold_driving_preserves_raw_internal_energy_in_every_rhs(scheme, thermal
     cfg.simulation.update(tLimit=.02, maxDt=.01, velocityAlarmStopRatio=100)
     cfg.solver.update(scheme=scheme, temporalScheme='ssprk')
     result = cfg.run(replace(drivenTurbulenceCase, buildSystem=build))
-    assert not result.diverged and float(result.state.t) == .02
+    assert not result.diverged and float(result.state.t) == endTime(result.state.t, .02)
     assert observed and all(energy > 0 and pressure > 1e-25 and density > 0
                             for energy, pressure, density in observed)
     assert all(row['minEnergy'] > 0 for row in result.trajectory)
@@ -608,7 +613,7 @@ def test_cold_source_limit_anticipates_a_force_appearing_across_a_knot(scheme):
     cfg.simulation.update(tLimit=.06, maxDt=.01, velocityAlarmStopRatio=100)
     cfg.solver.update(scheme=scheme, temporalScheme='ssprk')
     result = cfg.run(replace(drivenTurbulenceCase, buildSystem=build))
-    assert not result.diverged and float(result.state.t) == .06
+    assert not result.diverged and float(result.state.t) == endTime(result.state.t, .06)
     assert observed and min(observed) > 0
     assert all(row['minEnergy'] > 0 for row in result.trajectory)
 

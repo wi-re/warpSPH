@@ -98,8 +98,9 @@ def oscillationVelocity(ctx: RunContext, t: float) -> torch.Tensor:
     """
     amplitude = ctx.param('oscillationAmplitude')
     omega = 2.0 * math.pi / ctx.param('oscillationPeriod')
-    vx = -amplitude * omega * math.sin(omega * t)
-    return torch.tensor([vx, 0.0], device=ctx.device, dtype=ctx.dtype)
+    time = torch.as_tensor(t, device=ctx.device, dtype=ctx.dtype)
+    vx = -amplitude * omega * (omega * time).sin()
+    return torch.stack((vx, torch.zeros_like(vx)))
 
 
 def configureScheme(ctx: RunContext) -> None:
@@ -149,7 +150,7 @@ def postStep(ctx: RunContext, state, step: int) -> None:
     again -- so a one-shot assignment in `initialConditions` would leave the
     body translating in a straight line rather than oscillating.
     """
-    ctx.config.rigidBodies[0].linearVelocity = oscillationVelocity(ctx, float(state.t))
+    ctx.config.rigidBodies[0].linearVelocity = oscillationVelocity(ctx, state.t)
 
 
 setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)

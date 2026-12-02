@@ -27,7 +27,6 @@ import torch
 from warpSPHCore._backend import BACKEND as _runtime_backend
 from warpSPHCore import callAudit
 from warpSPHCore.profiling import record_function
-from warpSPHIntegrators.state import deferHostTime
 
 from ..configurations import buildConfig
 from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
@@ -592,6 +591,11 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # simulated time instead, exactly as the notebooks' `while t < tLimit` was.
     nSteps = spec.nSteps if spec.nSteps is not None else int(spec.tLimit / dt)
     timeLimited = spec.nSteps is None and case.timestep is not None
+    if spec.tLimit is not None:
+        # The end time is a time like `t`, a device tensor at the run's
+        # precision: represent it the same way, so a step that reaches it
+        # compares equal instead of falling short in the last digit.
+        spec.tLimit = float(torch.tensor(spec.tLimit, dtype=ctx.dtype))
     storeSteps = max(1, int(spec.exportInterval / dt)) if spec.storeMode == 'trajectory' \
         else max(1, spec.storeInterval)
 
@@ -640,13 +644,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # step, self-checked, eager fallback on any Verlet rebuild). Not with
     # trajectory/state storing, which reads the per-stage data a replayed
     # step does not reconstruct.
-    deferStageTimes = ctx.scheme in (CompressibleSPHScheme.CompSPH, CompressibleSPHScheme.CRKSPH, CompressibleSPHScheme.Monaghan,
-                                      CompressibleSPHScheme.GSPH, CompressibleSPHScheme.InutsukaGSPH,
-                                      WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH)
-    # Float32 deferred stage times change scalar switch-history rounding on
-    # continuation. Restrict this PESPH optimization to the checked CUDA/f64 path.
-    deferStageTimes = deferStageTimes or (ctx.scheme is CompressibleSPHScheme.PESPH
-        and ctx.dtype == torch.float64 and torch.device(ctx.device).type == 'cuda')
     stepGraph = None
     graphWanted = ctx.scratch['execution'] == 'graph'
     if spatialStepper is None and ctx.scheme in (CompressibleSPHScheme.CompSPH, CompressibleSPHScheme.CRKSPH):
@@ -666,6 +663,11 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # (`cases/freeSurface/dambreak.py:_diagnosticsHost`); ignored by every other case
         ctx.scratch['graphedDiagnostics'] = GraphedDiagnostics()
 
+    # While the simulation runs, its time and step are device tensors at the
+    # run's precision; the integrators advance `t + dt` without reading it.
+    runningState.t = deviceScalar(runningState.t, ctx)
+    if ctx.config.dt is not None:
+        ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
     if stepGraph is not None and ctx.config.compute.pipelineOutputs:
         if case.acceptedStep is not None:
             raise NotImplementedError('Accepted-step hooks require synchronous output; pipelined graph output is not qualified.')
@@ -689,8 +691,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # Previous outputs have consumed their stage data. Release it before
         # entering the next integrator call; the accepted system stays live.
         stepResult = None
-        if nativeLayout is not None and stepGraph is not None and not isinstance(ctx.config.dt,torch.Tensor):
-            ctx.config.dt=torch.tensor(ctx.config.dt,device=ctx.device,dtype=ctx.dtype)
+        ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
         step_dt=ctx.config.dt
         try:
             with _Timer(ctx.device) as timer:
@@ -706,28 +707,23 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         stepResult = stepGraph(runningState, ctx.config.dt, ctx.config, ctx.schemeConfig,
                                                verbose=spec.verbose)
                     elif spatialStepper is not None:
-                        with (deferHostTime() if deferStageTimes else contextlib.nullcontext()):
-                            stepResult = spatialStepper(
-                                runningState, ctx.config.dt, config=ctx.config,
-                                schemeConfig=ctx.schemeConfig, verbose=spec.verbose,
-                                history=spatialHistory)
+                        stepResult = spatialStepper(
+                            runningState, ctx.config.dt, config=ctx.config,
+                            schemeConfig=ctx.schemeConfig, verbose=spec.verbose,
+                            history=spatialHistory)
                     else:
-                        # A device dt would make the integrator read every stage time
-                        # back (`float(t + c dt)`, a sync each); the runner reads the
-                        # step time once below anyway, so the stage times stay tensors.
-                        # Only for the schemes whose step was checked not to need a host
-                        # time (the delta-SPH right-hand-side graph does).
-                        with (deferHostTime() if deferStageTimes else contextlib.nullcontext()):
-                            stepResult = ctx.integrator.function(
-                                state=runningState,
-                                f=ctx.stepFunction,
-                                dt=ctx.config.dt,
-                                config=ctx.config,
-                                # Forwarded to the step function *and* to `system.finalize`, so
-                                # this is what makes --verbose reach the scheme's own reporting.
-                                verbose=spec.verbose,
-                                schemeConfig=ctx.schemeConfig,
-                            )
+                        # Stage times are device tensors (`t + c dt`); the runner
+                        # reads the step time once below.
+                        stepResult = ctx.integrator.function(
+                            state=runningState,
+                            f=ctx.stepFunction,
+                            dt=ctx.config.dt,
+                            config=ctx.config,
+                            # Forwarded to the step function *and* to `system.finalize`, so
+                            # this is what makes --verbose reach the scheme's own reporting.
+                            verbose=spec.verbose,
+                            schemeConfig=ctx.schemeConfig,
+                        )
         except (MemoryError, torch.OutOfMemoryError) as original:
             if recoveryBoundary is None:
                 original.add_note('No qualified accepted eager chunked checkpoint boundary; original allocation error preserved.')
@@ -991,7 +987,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
     handle = None
     ts = time.perf_counter()
 
-    def outputs(i, absStep, state, stepRes, stepMs, ready, final, outputCtx=None):
+    def outputs(i, absStep, state, stepRes, t, stepMs, ready, final, outputCtx=None):
         """Diagnostics row + progress + frame for one finished step."""
         observed=ctx if outputCtx is None else outputCtx
         from ..utils.cudaGraph import applyWallLoadSnapshot
@@ -999,7 +995,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         with torch.cuda.stream(side), warp_scope():
             if ready is not None:
                 side.wait_event(ready)
-            row = {'step': absStep, 't': _scalar(state.t), 'stepTime_ms': stepMs}
+            row = {'step': absStep, 't': t, 'stepTime_ms': stepMs}
             if case.diagnostics is not None:
                 row.update(case.diagnostics(observed, state))
             result.trajectory.append(row)
@@ -1035,7 +1031,13 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             case.postStep(ctx, runningState, absStep)
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        t = _scalar(runningState.t)
+        nativeLayout = ctx.scratch.get('nativeLayout')
+        if nativeLayout is None:
+            t, vmax = _scalars(runningState.t, maxSpeed(runningState))
+        else:
+            t, vmax, stale = _scalars(runningState.t, maxSpeed(runningState),
+                                      nativeLayout.flags(runningState, ctx.config))
+            nativeLayout.remember(runningState, ctx.config, stale)
 
         stop = None
         if spec.stallDtSteps is not None and ctx.config.minDt is not None:
@@ -1059,14 +1061,6 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                     f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
                     f'simulated time is effectively frozen.')
                 result.stopReason = 'stallProgress: simulated time frozen'
-        # one host read: the non-finite check (max propagates NaN/inf) and
-        # the velocity alarm's input
-        nativeLayout=ctx.scratch.get('nativeLayout')
-        if nativeLayout is None:
-            vmax = _scalar(maxSpeed(runningState))
-        else:
-            vmax,stale=_scalars(maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
-            nativeLayout.remember(runningState,ctx.config,stale)
         nonFinite = not math.isfinite(vmax)
         if stop is None and not nonFinite and alarm.check(ctx, runningState, vmax, absStep, t):
             stop = (f'velocity alarm stops the run at step {absStep} (t={t:g}): '
@@ -1088,7 +1082,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         if last or nonFinite:
             ready = torch.cuda.Event()
             ready.record(torch.cuda.current_stream(ctx.device))
-            outputs(i, absStep, runningState, stepResult, stepMs, ready, final=last)
+            outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=last)
             if nonFinite and not (timeLimited and last):
                 # (the sequential loop stops at tLimit before this check)
                 say(f'non-finite velocities detected at step {absStep}; stopping.')
@@ -1109,11 +1103,10 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             outputCtx=replace(ctx)
             nextState,ctx.config,ctx.schemeConfig,changed=nativeLayout.prepare(runningState,ctx.config,ctx.schemeConfig)
             if changed:stepGraph.invalidateLayout()
-            if not isinstance(ctx.config.dt,torch.Tensor):
-                ctx.config.dt=torch.tensor(ctx.config.dt,device=ctx.device,dtype=ctx.dtype)
+        ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
         handle = stepGraph.launch(nextState, ctx.config.dt, ctx.config, ctx.schemeConfig,
                                   verbose=spec.verbose)
-        outputs(i, absStep, runningState, stepResult, stepMs, ready, final=False,outputCtx=outputCtx)
+        outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=False, outputCtx=outputCtx)
         # The side-stream output dependency is registered by outputs().
         # Terminal steps retain their stages for the final checkpoint below.
         stepResult = None
@@ -1234,6 +1227,13 @@ def _setupPlot(ctx: RunContext, case: Case, state):
         return case.setupPlot(ctx, state)
     ctx.scratch['renderThread'] = renderer
     return handle
+
+
+def deviceScalar(value, ctx):
+    """`value` as a 0-d device tensor at the run's precision (a no-op for one)."""
+    if isinstance(value, torch.Tensor):
+        return value.to(device=ctx.device, dtype=ctx.dtype).reshape(())
+    return torch.tensor(float(value), device=ctx.device, dtype=ctx.dtype)
 
 
 def _stepGraphable(ctx, runningState=None) -> bool:

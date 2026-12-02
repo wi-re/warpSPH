@@ -14,6 +14,23 @@ from ..iisph import computeIISPHDensityRate, computeIISPHPressureOperator, compu
 from ..iisph.wp_pressureDiagonal import computeIISPHPressureDiagonal
 
 
+def runDFSPHStationary(iteration, q, policy, rho0, dt, density, schedule):
+    # Compare the density defect accumulated over a step in both modes.
+    # Keep the diagnostic in its original units (density or density per second).
+    if not density:
+        def densityDefect(old, i):
+            new, rate, _ = iteration(old, i)
+            return new, dt * rate, None
+
+        def trackStep(x):
+            return torch.as_tensor(dt, dtype=x.dtype, device=x.device).reshape(1)
+
+    result = runStationary(iteration if density else densityDefect, q,
+        maxIters=policy.maxIterations, tolerance=.01 * policy.maxErrorPercent * rho0,
+        inclusive=True, schedule=schedule, track=None if density else trackStep)
+    return result
+
+
 def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
                          restVolumes, densityRatio, wallGradient, gradientSum, pressureDiagonal, *,
                          mode, velocity, previousPressure=None, pressureImpulse=None,
@@ -110,14 +127,13 @@ def solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
 
     schedule = CheckSchedule(SimpleNamespace(), f'dfsph.{mode}', 'every',
                              policy.minIterations-1, policy.maxIterations)
-    tolerance = .01*policy.maxErrorPercent*rho0 / (1 if density else dt)
-    result = runStationary(iteration, q, maxIters=policy.maxIterations,
-                           tolerance=tolerance, inclusive=True, schedule=schedule)
+    result = runDFSPHStationary(iteration, q, policy, rho0, dt, density, schedule)
     if result.termination == 'nonfinite':
         raise FloatingPointError(f'Nonfinite DFSPH {mode} pressure iteration')
     acceleration = computeIISPHPressureAcceleration(state, config, adjacency, result.x,
         restVolumes, densityRatio, gradientSum, wallGradient,
         contactPoints=contactPoints, contactAdjacency=contactAdjacency,
         contactDenominator=contactDenominator) + known
+    error = result.stats[-1] if density else result.stats[-1] / result.tracked[-1][0]
     return IISPHResult(result.x*rho0, acceleration, result.iterations,
-                       result.stats[-1], result.termination, source)
+                       error, result.termination, source)

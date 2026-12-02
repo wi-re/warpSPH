@@ -177,13 +177,14 @@ def timestep(ctx, system):
     # A step spans at most one knot interval, possibly crossing a knot.
     # Norms are convex on each linear segment: all three enclosing knots bound
     # the acceleration throughout both SSPRK stages, including future growth.
-    bound = field.accelerationBound(float(system.t))
+    from ...runner.runner import _scalars
+    time, thermal = _scalars(system.t, system.state.internalEnergies.min())
+    bound = field.accelerationBound(time, like=system.state.positions)
     if bound > 0:
         # Mean removal can double the acceleration bound. Use nominal dx here;
         # the native acoustic signal restriction still follows evolving geometry.
         accelerationBound = 2*bound
         limit = min(limit, math.sqrt(.25*ctx.config.dx/accelerationBound))
-        thermal = float(system.state.internalEnergies.min())
         if not math.isfinite(thermal) or thermal <= 0:
             raise ValueError('drivenTurbulence timestep requires positive finite internal energy')
         # Forward Euler force work lowers predictor u by |a dt|^2/2 even though
@@ -193,7 +194,7 @@ def timestep(ctx, system):
     physical = torch.clamp(dt, max=limit) if isinstance(dt, torch.Tensor) else min(dt, limit)
     ctx.scratch['nextPhysicalDt'] = physical
     if ctx.spec.nSteps is None:
-        remaining = max(0., ctx.spec.tLimit-float(system.t))
+        remaining = max(0., ctx.spec.tLimit-time)
         return torch.clamp(physical, max=remaining) if isinstance(physical, torch.Tensor) else min(physical, remaining)
     return physical
 
@@ -202,10 +203,10 @@ def postStep(ctx, system, step):
     ctx.scratch['completedSteps'] = step+1
     if ctx.spec.nSteps is None:
         # Snap only accumulated time roundoff after a physically capped step.
-        t, target = float(system.t), ctx.spec.tLimit
-        eps = torch.finfo(system.state.positions.dtype).eps
-        if abs(t-target) <= 4*eps*max(abs(t), abs(target)):
-            system.t = float(target)
+        t = system.t
+        target = torch.as_tensor(ctx.spec.tLimit, dtype=t.dtype, device=t.device)
+        eps = torch.finfo(t.dtype).eps
+        system.t = torch.where((t-target).abs() <= 4*eps*torch.maximum(t.abs(), target.abs()), target, t)
 
 
 def diagnostics(ctx, system):
@@ -315,6 +316,7 @@ def restoreCheckpoint(ctx, system, checkpoint):
         knots=torch.from_numpy(state['knots'][:]), generator=torch.from_numpy(state['generator'][:])))
     ctx.scratch.update(driving=field, completedSteps=completed,
                        nextPhysicalDt=system.state.positions.new_tensor(nextDt))
+    field.accelerationBound(system.t, like=system.state.positions)
     system.sourceTerms.acceleration = field
     if not isinstance(ctx.schemeConfig, MeshlessConfig):
         from ...caseUtils.drivenTurbulence import restoreAdjacency

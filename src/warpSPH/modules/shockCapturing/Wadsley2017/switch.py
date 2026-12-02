@@ -148,9 +148,10 @@ def advanceWadsley2017(state, stage0State, t: float, schemeConfig, simulationCon
     if state.wadsleyDPrev is None or state.wadsleyDPrevTime is None:
         alpha = torch.full_like(D, cfg.alpha_min)
     else:
+        # A repeated call at the same time keeps the previous values; the
+        # selection stays on the device (time is a device tensor).
         dt = t - state.wadsleyDPrevTime
-        if dt <= 0:
-            return
+        advance = torch.as_tensor(dt > 0, device=D.device)
         H = stage0State.supports
         c = stage0State.soundspeeds.clamp(min=torch.finfo(D.dtype).tiny)
         prefactor = cfg.wadsley_prefactor if cfg.wadsley_prefactor > 0 else WADSLEY_PREFACTOR
@@ -159,10 +160,13 @@ def advanceWadsley2017(state, stage0State, t: float, schemeConfig, simulationCon
         tau = 0.5 * H / (cfg.wadsley_tau * c)          # h_G2 / (0.2 c), h_G2 = H / 2
         decayed = alphaLoc + (state.alpha0s - alphaLoc) * torch.exp(-dt / tau)   # Eq. (27) integrated exactly
         alpha = torch.where(state.alpha0s < alphaLoc, alphaLoc, decayed).clamp(min=cfg.alpha_min, max=cfg.alpha_max)
+        alpha = torch.where(advance, alpha, state.alpha0s)
+        D = torch.where(advance, D, state.wadsleyDPrev)
+        t = torch.where(advance, torch.as_tensor(t, dtype=D.dtype, device=D.device), torch.as_tensor(state.wadsleyDPrevTime, dtype=D.dtype, device=D.device))
     state.alpha0s = alpha
     state.alphas = alpha.clone()
     state.wadsleyDPrev = D.clone()
-    state.wadsleyDPrevTime = float(t)
+    state.wadsleyDPrevTime = torch.as_tensor(t, dtype=D.dtype, device=D.device)
 
 
 def computeWadsley2017Terms(

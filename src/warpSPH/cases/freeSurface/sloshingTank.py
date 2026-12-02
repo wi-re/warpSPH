@@ -116,10 +116,13 @@ def _rollAngle(ctx: RunContext, t: float) -> float:
     return float(np.interp(t + ctx.param('rollStartTime'), roll['t'], roll['theta']))
 
 
-def _applyRollGravity(ctx: RunContext, t: float) -> None:
+def _applyRollGravity(ctx: RunContext, t) -> None:
     """Rotate the (down) gravity vector into the tank frame at time ``t``."""
-    theta = _rollAngle(ctx, t)
-    direction = torch.tensor([-math.sin(theta), -math.cos(theta)], device=ctx.device, dtype=ctx.dtype)
+    roll = ctx.scratch['rollInterpolator']
+    clock = torch.as_tensor(t, dtype=ctx.dtype, device=ctx.device) + ctx.param('rollStartTime')
+    clock = clock.clamp(roll.lower[0], roll.upper[0])
+    theta = roll(clock.reshape(1))
+    direction = -torch.stack((theta.sin(), theta.cos()))
     current = ctx.schemeConfig.gravityConfig.direction
     if isinstance(current, torch.Tensor) and current.shape == direction.shape and current.dtype == direction.dtype and current.device == direction.device:
         # IN PLACE: a CUDA-graph replay of the right-hand side (`cudaGraph=True` on this case) reads this tensor's memory; a new tensor every step left the
@@ -233,7 +236,10 @@ def configureScheme(ctx: RunContext) -> None:
     if ctx.param('timeCentredContinuity', None) is not None and hasattr(sc, 'timeCentredContinuity'):
         sc.timeCentredContinuity = bool(ctx.param('timeCentredContinuity'))
 
-    ctx.scratch['rollHistory'] = loadRollHistory(_rollFilePath(ctx))
+    from ...math.interpolation import RegularGridInterpolator
+    roll = ctx.scratch['rollHistory'] = loadRollHistory(_rollFilePath(ctx))
+    ctx.scratch['rollInterpolator'] = RegularGridInterpolator(
+        (roll['t'],), roll['theta'], bounds_error=False, fill_value=None).to(ctx.device, ctx.dtype)
 
 
 def _configureArtificialCompressible(ctx: RunContext) -> None:
@@ -345,15 +351,14 @@ def initialConditions(ctx: RunContext, system) -> None:
         setupTimestep(ctx, system)       # fixes fluid.fixedSoundSpeed and config.dt
 
     ctx.scratch['sensorIndex'] = None
-    _applyRollGravity(ctx, 0.0)
+    _applyRollGravity(ctx, system.state.positions.new_zeros(()))
     if isIncompressibleScheme(ctx.scheme) and ctx.param('hydrostaticInit', False):
         from ...caseUtils.projection import initializeHydrostaticPressure
         initializeHydrostaticPressure(ctx, system)
 
 
 def postStep(ctx: RunContext, state, step: int) -> None:
-    t = state.t.item() if torch.is_tensor(state.t) else float(state.t)
-    _applyRollGravity(ctx, t)
+    _applyRollGravity(ctx, state.t)
 
 
 def sloshingTimestep(ctx: RunContext, state) -> float:
@@ -403,14 +408,18 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     rho = particles.densities[fluid]
     rho0Phys = ctx.param('rho0Physical')
     rho0 = ctx.schemeConfig.fluid.restDensity
+    maxVelocity, rollAngleDeg = torch.stack((
+        torch.linalg.norm(vel, dim=-1).max(),
+        torch.rad2deg(torch.as_tensor(ctx.scratch['rollAngle'], device=vel.device, dtype=vel.dtype)),
+    )).cpu().tolist()
 
     d = {
-        'maxVelocity': torch.linalg.norm(vel, dim=-1).max().item(),
+        'maxVelocity': maxVelocity,
         'kineticEnergy': (0.5 * particles.masses[fluid] * (vel ** 2).sum(-1)).sum().item(),
         'maxDensity': rho.max().item(),
         'minDensity': rho.min().item(),
         'densityP05': torch.quantile(rho.detach().float(), 0.05).cpu().item(),
-        'rollAngleDeg': math.degrees(ctx.scratch.get('rollAngle', 0.0)),
+        'rollAngleDeg': rollAngleDeg,
     }
     d.update(particleDistributionMetrics(ctx, state))
     d.update(stepAccelerationDiagnostics(state))
