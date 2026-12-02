@@ -95,6 +95,13 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     #: particle-to-element lists of the state's non-particle bodies, carried
     #: like `adjacency` (rigidBody/elements.py)
     boundaryAdjacency: Optional['BoundaryAdjacency'] = None
+
+    def graphKey(self):
+        if self.boundaryAdjacency is None:
+            return None
+        from ..rigidBody.elements import boundaryGraphKey
+        return boundaryGraphKey(self.boundaryAdjacency, self.domain)
+
     def initialize(self, dt, *args, **kwargs):
         scheme = kwargs.get('schemeConfig')
         if any(getattr(scheme, name, False) for name in ('freezeDiffusionAcrossStages', 'freezeSurfaceMaskAcrossStages', 'surfaceMaskDiagnostics')):

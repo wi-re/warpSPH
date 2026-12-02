@@ -248,3 +248,92 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
         result = run(case, **options)
         assert observed['accepted'] == [1] and not result.diverged
         assert result.state.t == observed['dt']
+
+
+@pytest.mark.parametrize('invalid', [False, True])
+def test_registered_runner_replays_and_checks_element_body_attempts(invalid):
+    from warpSPH.cases import importCase
+    from warpSPH.rigidBody import withRoster
+    from warpSPH.runner import run
+
+    if not torch.cuda.is_available():
+        pytest.skip('CUDA unavailable')
+    case = importCase('drivenSquare')
+    snapshots = {}
+
+    def run_case(use_graph):
+        accepted = []
+        snapshots[use_graph] = accepted
+
+        def setup(ctx, system):
+            case.initialConditions(ctx, system)
+            state = system.state
+            tensor = state.positions.new_tensor
+            body = _body(tensor, 'polygons', [[[-0.125, 0], [0.125, 0]]])
+            body.bodyID = len(state.rigidBodies)
+            system.state = withRoster(
+                state, (*state.rigidBodies, body),
+                bodyPoses=torch.cat((state.bodyPoses, tensor([[-0.5, 0.3, 0]]))),
+                bodyVelocities=torch.cat((state.bodyVelocities, tensor([[0, 0.04, 0]]))),
+                bodyAccelerations=torch.cat((state.bodyAccelerations, tensor([[0, 0, 0]]))),
+            )
+
+        def observe(ctx, system, step):
+            boundary = system.boundaryAdjacency
+            csr = boundary.lists['polygons'].csr
+            graph = ctx.scratch.get('stepGraph')
+            accepted.append(dict(
+                system=system, particle=system.adjacency.paddedJ.data_ptr(),
+                element=boundary.lists['polygons'],
+                counts=csr.numNeighbors.clone(), columns=csr.paddedJ.clone(),
+                status=boundary.status.clone(), time=system.t.clone(),
+                fields={name: getattr(system.state, name).clone() for name in
+                        ('positions', 'velocities', 'densities', 'bodyPoses')},
+                graph=graph, captures=0 if graph is None else graph.captures,
+                replays=0 if graph is None else graph.replays,
+            ))
+            if step == 3:
+                if invalid:
+                    velocity = system.state.bodyVelocities.clone()
+                    velocity[-1, 1] = float('nan')
+                    system.state = replace(system.state, bodyVelocities=velocity)
+                else:
+                    pose = system.state.bodyPoses.clone()
+                    pose[-1, 1] += 0.15
+                    system.state = replace(system.state, bodyPoses=pose)
+
+        return run(replace(case, initialConditions=setup, acceptedStep=observe),
+                   device='cuda', precision=str(get_torch_precision()).rsplit('.', 1)[-1],
+                   nSteps=6, cudaGraph=use_graph, pipelineOutputs=False, plot=False,
+                   video=False, store=False, show=False, progress=True, quiet=True)
+
+    if invalid:
+        with pytest.raises(ValueError, match='Invalid boundary search input'):
+            run_case(True)
+        accepted = snapshots[True]
+        assert len(accepted) == 3
+        last = accepted[-1]
+        assert last['replays'] > 0 and last['graph'].replays > last['replays']
+        for name, value in last['fields'].items():
+            assert torch.equal(getattr(last['system'].state, name), value), name
+        assert torch.equal(last['system'].t, last['time'])
+        assert torch.equal(last['system'].boundaryAdjacency.status, last['status'])
+        return
+
+    eager, replay = run_case(False), run_case(True)
+    assert not eager.diverged and not replay.diverged
+    assert len(snapshots[False]) == len(snapshots[True]) == 6
+    for left, right in zip(snapshots[False], snapshots[True]):
+        for name in ('counts', 'columns', 'status', 'time'):
+            assert torch.equal(left[name], right[name]), name
+        for name, value in left['fields'].items():
+            assert torch.equal(value, right['fields'][name]), name
+
+    before, rebuilt, recaptured = snapshots[True][2:5]
+    assert before['replays'] > 0 and recaptured['graph'].disabled is None
+    assert before['particle'] == rebuilt['particle'] == recaptured['particle']
+    assert before['element'] is not rebuilt['element']
+    assert rebuilt['element'] is recaptured['element']
+    assert not torch.equal(before['counts'], rebuilt['counts'])
+    assert recaptured['captures'] > rebuilt['captures']
+    assert recaptured['replays'] > rebuilt['replays']

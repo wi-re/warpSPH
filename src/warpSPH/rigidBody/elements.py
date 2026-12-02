@@ -105,5 +105,5 @@ def boundaryGraphKey(boundary, domain: DomainDescription, *, orderingKey: int | 
     from ..utils.cudaGraph import _adjacencyKey
 
     return (id(boundary.groups), orderingKey,
-            tuple((item.status.ptr, _adjacencyKey(item.csr)) for item in boundary.lists.values()),
+            tuple((id(item), item.status.ptr, _adjacencyKey(item.csr)) for item in boundary.lists.values()),
             domain.min.data_ptr(), domain.max.data_ptr(), domain.periodic.data_ptr())

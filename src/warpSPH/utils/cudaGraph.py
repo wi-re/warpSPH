@@ -150,14 +150,14 @@ def _isOutput(value) -> bool:
     return isinstance(value, torch.Tensor) or callable(getattr(value, 'clone', None))
 
 
+def _bitwiseView(value):
+    iv = _INT_VIEW.get(value.dtype)
+    return value if iv is None else value.contiguous().view(iv)
+
+
 def _bitwiseEqual(a: torch.Tensor, b: torch.Tensor) -> bool:
     """Bit-for-bit equality (NaN payloads included, unlike ``torch.equal``)."""
-    if a.shape != b.shape or a.dtype != b.dtype:
-        return False
-    iv = _INT_VIEW.get(a.dtype)
-    if iv is not None:
-        return torch.equal(a.contiguous().view(iv), b.contiguous().view(iv))
-    return torch.equal(a, b)
+    return a.shape == b.shape and a.dtype == b.dtype and torch.equal(_bitwiseView(a), _bitwiseView(b))
 
 
 def _validateAlways() -> bool:
@@ -649,7 +649,7 @@ class GraphedIntegratorStep:
     list, so the replay IS the eager step. Captures are keyed on the adjacency
     object (a rebuild -> recapture on the next step) and the state's tensor
     signature; the first capture of a run is compared bitwise against an eager
-    step (state, last-stage update, step statistics, time), and any mismatch or
+    step (state, all stage updates, step statistics, time), and any mismatch or
     capture error turns this off for the run (warning).
     """
 
@@ -790,11 +790,10 @@ class GraphedIntegratorStep:
         from ..rigidBody.loads import StageLoads
         hasLoads = any(isinstance(value, StageLoads)
                        for stage in result.stages for value in (stage.aux if isinstance(stage.aux, (tuple, list)) else ()))
-        stages = result.stages if hasLoads else ()
-        lastUpdate = result.stages[-1].update if result.stages else None
+        stages = result.stages if hasLoads else [stage._replace(aux=None) for stage in result.stages]
         self._entry = dict(adjacency=state.adjacency, key=self._key(state), graph=graph, decisions=list(decisions),
                            names=list(staticIn), staticIn=[staticIn[n] for n in staticIn],
-                           staticDt=staticDt, staticT=staticT, final=final, stages=stages, lastUpdate=lastUpdate, flag=flag,
+                           staticDt=staticDt, staticT=staticT, final=final, stages=stages, flag=flag,
                            nChecks=nChecks)
         self.lastCaptureChecks = nChecks
         self.captures += 1
@@ -818,6 +817,8 @@ class GraphedIntegratorStep:
 
     @staticmethod
     def _cloneStageAux(aux, stageState):
+        if aux is None:
+            return None
         return tuple(
             dataclasses.replace(value, **{n: t.clone() for n, t in _tensorAttrs(value).items()})
             if type(value) is type(stageState) else value.clone() if _isOutput(value) else value
@@ -834,14 +835,15 @@ class GraphedIntegratorStep:
             setattr(out.state, n, t.clone())
         out.t = final.t.clone()
         out.adjacency = state.adjacency
+        if getattr(final, 'boundaryAdjacency', None) is not None:
+            # Captured per-stage status buffers are overwritten by the next attempt.
+            out.boundaryAdjacency = state.boundaryAdjacency
         diag = getattr(final, 'stepDiagnostics', None)
         if diag is not None and hasattr(diag, 'raw'):
             out.stepDiagnostics = type(diag)(*self._cloneTree(diag.raw))
         stages = [StageResult(aux=self._cloneStageAux(stage.aux, final.state),
                               update=self._cloneUpdate(stage.update))
                   for stage in e['stages']]
-        if not stages:
-            stages = [StageResult(aux=None, update=self._cloneUpdate(e['lastUpdate']))]
         res = IntegrationResult(state=out, stages=stages)
         return res
 
@@ -891,32 +893,58 @@ class GraphedIntegratorStep:
 
     @staticmethod
     def _compare(a, b):
-        bad = []
-        ta, tb = _tensorAttrs(a.state.state), _tensorAttrs(b.state.state)
-        for n in set(ta) | set(tb):
-            if n not in ta or n not in tb or not _bitwiseEqual(ta[n], tb[n]):
-                bad.append(f'state.{n}')
-        if float(a.state.t) != float(b.state.t):
-            bad.append('t')
         from ..rigidBody.loads import StageLoads
-        def loadStages(result):
-            return [[_outputTensors(value) for value in (stage.aux if isinstance(stage.aux, (tuple, list)) else ()) if isinstance(value, StageLoads)]
-                    for stage in result.stages]
 
-        left, right = loadStages(a), loadStages(b)
-        if any(left) or any(right):
+        bad, flags = [], {}
+
+        def compare(a, b, name):
+            if type(a) is not type(b):
+                bad.append(name)
+            elif isinstance(a, torch.Tensor):
+                if a.shape != b.shape or a.dtype != b.dtype or a.device != b.device:
+                    bad.append(name)
+                else:
+                    flag = (_bitwiseView(a) == _bitwiseView(b)).all()
+                    flags.setdefault(a.device, []).append((name, flag))
+            elif isinstance(a, (tuple, list)):
+                if len(a) != len(b):
+                    bad.append(name)
+                else:
+                    for i, (x, y) in enumerate(zip(a, b)):
+                        compare(x, y, f'{name}[{i}]')
+            elif a != b:
+                bad.append(name)
+
+        ta, tb = _tensorAttrs(a.state.state), _tensorAttrs(b.state.state)
+        for n in ta.keys() | tb.keys():
+            compare(ta.get(n), tb.get(n), f'state.{n}')
+        compare(a.state.t, b.state.t, 't')
+        if len(a.stages) != len(b.stages):
+            bad.append('stages')
+
+        def loads(stage):
+            aux = stage.aux if isinstance(stage.aux, (tuple, list)) else ()
+            return [_outputTensors(value) for value in aux if isinstance(value, StageLoads)]
+
+        for i, (stageA, stageB) in enumerate(zip(a.stages, b.stages)):
+            left, right = loads(stageA), loads(stageB)
             if len(left) != len(right):
-                bad.append('stages')
-            for i, (x, y) in enumerate(zip(left, right)):
-                if len(x) != len(y) or any(l.keys() != r.keys() or any(
-                        not _bitwiseEqual(l[key], r[key]) for key in l) for l, r in zip(x, y)):
-                    bad.append(f'stages[{i}].loads')
-        ua, ub = a.stages[-1].update, b.stages[-1].update
-        if ua is not None and dataclasses.is_dataclass(ua):
-            for f in dataclasses.fields(ua):
-                x, y = getattr(ua, f.name), getattr(ub, f.name)
-                if isinstance(x, torch.Tensor) and not _bitwiseEqual(x, y):
-                    bad.append(f'update.{f.name}')
+                bad.append(f'stages[{i}].loads')
+            for j, (x, y) in enumerate(zip(left, right)):
+                for key in x.keys() | y.keys():
+                    compare(x.get(key), y.get(key), f'stages[{i}].loads[{j}].{key}')
+
+            ua, ub = stageA.update, stageB.update
+            if type(ua) is type(ub) and dataclasses.is_dataclass(ua):
+                for f in dataclasses.fields(ua):
+                    compare(getattr(ua, f.name), getattr(ub, f.name), f'stages[{i}].update.{f.name}')
+            else:
+                compare(ua, ub, f'stages[{i}].update')
+
+        # Read the parity flags together, even for graphs with many stages.
+        for checks in flags.values():
+            names, values = zip(*checks)
+            bad.extend(name for name, matches in zip(names, torch.stack(values).tolist()) if not matches)
         da, db = getattr(a.state, 'stepDiagnostics', None), getattr(b.state, 'stepDiagnostics', None)
         if da is not None and db is not None:
             A, B = dict(da), dict(db)

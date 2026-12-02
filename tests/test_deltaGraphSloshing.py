@@ -21,9 +21,34 @@ def _final(cudaGraph, steps):
     return r, {n: getattr(s, n).detach().cpu() for n in ('positions', 'velocities', 'densities')}
 
 
-def test_graphedSloshingTankIsTheEagerTank():
-    eager = _final(False, 12)[1]
-    r, graphed = _final(True, 12)
+def test_graphedSloshingTankIsTheEagerTank(monkeypatch):
+    from importlib import import_module
+    from warpSPH.utils.cudaGraph import GraphedIntegratorStep
+
+    delta = import_module('warpSPH.schemes.weaklyCompressible.deltaSPH')
+    rhs, finish = delta._deltaSPH_rhs, GraphedIntegratorStep.finish
+    eager_updates, graph_updates = [], []
+
+    def observe_rhs(*args, **kwargs):
+        result = rhs(*args, **kwargs)
+        eager_updates.append(result[0].dvdt.clone())
+        return result
+
+    def observe_finish(self, handle):
+        result = finish(self, handle)
+        graph_updates.extend(stage.update.dvdt for stage in result.stages)
+        return result
+
+    with monkeypatch.context() as observe:
+        observe.setattr(delta, '_deltaSPH_rhs', observe_rhs)
+        eager = _final(False, 12)[1]
+    with monkeypatch.context() as observe:
+        observe.setattr(GraphedIntegratorStep, 'finish', observe_finish)
+        r, graphed = _final(True, 12)
+    assert len(eager_updates) == len(graph_updates) > 12
+    for eager_update, graph_update in zip(eager_updates, graph_updates):
+        assert torch.equal(eager_update.contiguous().view(torch.uint8),
+                           graph_update.contiguous().view(torch.uint8))
     # The whole step replays from one graph (its time is a static device
     # input), so every step after the first is a replay, without recapture.
     step = r.ctx.scratch.get('stepGraph')
