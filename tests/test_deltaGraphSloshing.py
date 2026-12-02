@@ -15,8 +15,8 @@ from warpSPH.schemes.weaklyCompressible.graphRoute import liveConfigKey
 importAll()
 
 
-def _final(cudaGraph, steps):
-    r = run(getCase('sloshingTank'), quiet=True, progress=False, nSteps=steps, scheme='deltaSPH', plot=False, video=False, cudaGraph=cudaGraph)
+def _final(cudaGraph, steps, case='sloshingTank'):
+    r = run(getCase(case), quiet=True, progress=False, nSteps=steps, scheme='deltaSPH', plot=False, video=False, cudaGraph=cudaGraph)
     s = r.state.state
     return r, {n: getattr(s, n).detach().cpu() for n in ('positions', 'velocities', 'densities')}
 
@@ -38,6 +38,17 @@ def test_graphedSloshingTankIsTheEagerTank():
     assert times == control.series('t').tolist()
     for name, a in eager.items():
         assert torch.equal(a, graphed[name]), name
+
+
+def test_driven_square_replays_rhs_and_matches_eager_clock():
+    control, eager = _final(False, 8, 'drivenSquare')
+    result, graphed = _final(True, 8, 'drivenSquare')
+    rhs = result.ctx.schemeConfig._rhsGraph
+    assert rhs.disabled is None and rhs.replays > 0
+    assert not control.diverged and not result.diverged
+    assert result.series('t').tolist() == control.series('t').tolist()
+    for name, value in eager.items():
+        assert torch.equal(graphed[name], value), name
 
 
 def test_liveConfigKeyIsTheDirectionAddress():
