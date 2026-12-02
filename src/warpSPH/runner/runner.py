@@ -725,6 +725,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # trajectory/state storing, which reads the per-stage data a replayed
     # step does not reconstruct.
     stepGraph = None
+    historyMethod = ctx.integrator.metadata.history_length > 0
     graphWanted = ctx.scratch['execution'] == 'graph'
     if spatialStepper is None and ctx.scheme in (CompressibleSPHScheme.CompSPH, CompressibleSPHScheme.CRKSPH):
         # CompSPH / CRKSPH have their own switch, `stepMode`, instead of the spec's flag
@@ -733,7 +734,13 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         graphWanted = ctx.scratch['compSPHStepMode'] == 'graph'
     if spatialStepper is None and graphWanted and not spec.store and _stepGraphable(ctx, runningState):
         from ..utils.cudaGraph import GraphedDiagnostics, GraphedIntegratorStep
-        stepGraph = GraphedIntegratorStep(ctx.integrator.function, ctx.stepFunction,
+        integrate = ctx.integrator.function
+        if historyMethod:
+            # Whole-step replay uses the registered fixed-formula driver
+            # with cold history. Keep its entry time tied to the live clock.
+            def integrate(*, state, **kwargs):
+                return ctx.integrator.function(state=state, history_time=state.t, **kwargs)
+        stepGraph = GraphedIntegratorStep(integrate, ctx.stepFunction,
             afterStep=None if nativeLayout is None else nativeLayout.capture_observation)
         if (case.timestep is None or nativeLayout is not None) and not isinstance(ctx.config.dt, torch.Tensor) and ctx.config.dt is not None and ctx.device != 'cpu':
             # a case with a FIXED host-float step (`soundSpeed` + `targetDt`; no `timestep` hook): the replay reads dt from the device, as the adaptive cases already do (theirs becomes a tensor from the hook, the first step stays as eager)
@@ -794,6 +801,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     else:
                         # Stage times are device tensors (`t + c dt`); the runner
                         # reads the step time once below.
+                        historyOptions = {'history_time': ctx.readTime(runningState)} if historyMethod else {}
                         stepResult = ctx.integrator.function(
                             state=runningState,
                             f=ctx.stepFunction,
@@ -803,6 +811,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                             # this is what makes --verbose reach the scheme's own reporting.
                             verbose=spec.verbose,
                             schemeConfig=ctx.schemeConfig,
+                            **historyOptions,
                         )
         except (MemoryError, torch.OutOfMemoryError) as original:
             if recoveryBoundary is None:
