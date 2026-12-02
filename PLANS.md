@@ -49,7 +49,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
 | [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
-| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Registered geometry review | practical | Registered cases exercise fixed, moving, periodic and multiple bodies. The obstacle pair checks same-type and mixed geometry contributions on the same gap particles. | 2026-11-29 | 2026-11-29 |
+| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Steps 6–10 awaiting review | practical | Boundary replay checks all stage updates, isolated element rebuilds and pose rejection. The standalone port uses RHS-only replay for sampled bodies. | 2026-12-02 | 2026-12-02 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
 ## Finished plans
@@ -61,6 +61,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- 2 December 2026: the standalone device-time port keeps RHS replay and eager sampled-body finalization. The boundary branch owns sampled-body whole-step replay.
 
 - 18 November 2026 maintenance planning covers the frontend, Core, Integrators, Cases, Plotting and Remote. Boundaries is maintained separately during its ongoing redesign.
 
