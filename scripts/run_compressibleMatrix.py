@@ -25,7 +25,7 @@ import time
 import traceback
 
 from compressible_matrix import (CASES, METHODS, DEFAULT_ROOT, REPO, clean, comparison,
-    classify_outcome, complete, digest, identifier, make_plan, now, read_json, select_rows, snap_endpoint, write_json)
+    classify_outcome, complete, digest, identifier, make_plan, now, read_json, select_rows, run_endpoint, snap_endpoint, write_json)
 
 
 def git_info(root):
@@ -212,7 +212,7 @@ def worker(root, row, run_id):
                 np.savez_compressed(directory/'initial.npz', **initial)
                 ctx.config.dt = timestep(ctx, system)
                 write_json(directory/'resolved.json', resolvedConfiguration(ctx))
-                record.update(targetTime=float(ctx.spec.tLimit), particles=len(system.state.masses))
+                record.update(targetTime=run_endpoint(float(ctx.spec.tLimit), precision), particles=len(system.state.masses))
                 if cuda:
                     torch.cuda.synchronize(device)
                 latest['loopStart'] = time.perf_counter()
@@ -307,7 +307,7 @@ def worker(root, row, run_id):
                     name='Native compressible matrix | '+row['id'], out=directory)
             else:
                 result = configuration.run(wrapped)
-        record.update(actualTime=float(result.state.t), targetTime=float(result.ctx.spec.tLimit),
+        record.update(actualTime=float(result.state.t), targetTime=run_endpoint(float(result.ctx.spec.tLimit), precision),
             nSteps=result.nSteps, stopReason=result.stopReason, velocityAlarmEvents=len(result.velocityAlarms),
             videoPath=result.videoPath, exportPath=result.exportPath)
         positive = all(math_value > 0 for math_value in (

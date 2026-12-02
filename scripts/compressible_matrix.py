@@ -271,12 +271,21 @@ def case_precisions(plan):
     return precisions
 
 
+def run_endpoint(target, precision):
+    """The end time as the run's clock holds it; the runner rounds tLimit the same way."""
+    import struct
+    return struct.unpack('f', struct.pack('f', target))[0] if precision == 'float32' else float(target)
+
+
 def snap_endpoint(system, target, precision):
     """Remove only a few time-dtype ULPs; never skip a physical remainder."""
+    target = run_endpoint(target, precision)
     actual = float(system.t)
     epsilon = 2.**(-23 if precision == 'float32' else -52)
     if abs(actual-target) <= 4*epsilon*max(abs(target), abs(actual), 1e-30):
-        system.t = float(target)
+        # Keep the clock's own type: a device tensor stays a device tensor.
+        clock = system.t
+        system.t = clock.new_tensor(target) if hasattr(clock, 'new_tensor') else target
         return True
     return False
 
