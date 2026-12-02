@@ -46,6 +46,7 @@ class FourierOU:
         self.knots = [self._draw()]
         self._deviceModes = {}
         self._boundCache = None
+        self._stageClock = None
 
     def _draw(self):
         return torch.randn((2, len(self.modes), self.parameters['dim']),
@@ -62,7 +63,7 @@ class FourierOU:
         raw = (1-(clock-index))*self.knots[index] + (clock-index)*self.knots[index+1]
         return self.scale*torch.einsum('mij,pmj->pmi', self.projection, raw)
 
-    def accelerationBound(self, time):
+    def accelerationBound(self, time, *, like=None):
         """Spatial norm bound over the next fixed update interval.
 
         Three enclosing knots bound both linear segments. Cache only this
@@ -81,7 +82,13 @@ class FourierOU:
         if self._boundCache is None or self._boundCache[0] != key:
             coefficients = self.scale*torch.einsum('mij,kpmj->kpmi', self.projection, torch.stack(knots))
             bound = float(coefficients.norm(dim=-1).sum(dim=(1, 2)).max())
-            self._boundCache = (key, bound)
+            self._boundCache = (key, bound, coefficients)
+            self._stageClock = None
+        if like is not None and self._stageClock is None:
+            from ...math.interpolation import RegularGridInterpolator
+            window = RegularGridInterpolator(([0., 1., 2.],), self._boundCache[2],
+                                              bounds_error=False, fill_value=None)
+            self._stageClock = (index, window.to(like.device, like.dtype))
         return self._boundCache[1]
 
     def __call__(self, positions, time):
@@ -91,7 +98,12 @@ class FourierOU:
         if key not in self._deviceModes:
             self._deviceModes[key] = self.modes.to(device=positions.device, dtype=positions.dtype)*(2*math.pi/self.parameters['length'])
         wave = self._deviceModes[key]
-        coeff = self.coefficients(time).to(device=positions.device, dtype=positions.dtype)
+        if isinstance(time, torch.Tensor) and self._stageClock is not None:
+            index, window = self._stageClock
+            clock = time / self.parameters['updateInterval'] - index
+            coeff = window(clock.reshape(1))
+        else:
+            coeff = self.coefficients(time).to(device=positions.device, dtype=positions.dtype)
         acceleration = torch.zeros_like(positions)
         # Bound temporary phase storage to N x 8, independently of mode count.
         for start in range(0, len(wave), 8):

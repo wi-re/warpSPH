@@ -295,6 +295,7 @@ def restoreChunkedCheckpoint(path,ctx,system):
         system.state=state
         system.adjacency=adjacency
         system.t=time
+        source.accelerationBound(time, like=state.positions)
         system.sourceTerms=replace(system.sourceTerms,acceleration=source)
         for name in ('pairWork','rerunRequest','supportGrid','listGrid','meshlessStages','meshlessContext'):
             if hasattr(system,name):

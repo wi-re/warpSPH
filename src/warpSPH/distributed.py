@@ -34,15 +34,16 @@ def validateSourceClock(system, communication):
         if not isinstance(source, ConservedSources) or not isinstance(source.acceleration, FourierOU):
             raise NotImplementedError('Distributed body sources currently require ConservedSources with FourierOU.')
         field = source.acceleration
-        # Materialize the same prescribed physical clock before hashing knots.
-        field.accelerationBound(float(system.t))
+        # The timestep hook has prepared the knots for the current step.
         state = field.state_dict()
         def digest(t):
             return sha256(t.contiguous().cpu().reshape(-1).view(torch.uint8).numpy().tobytes()).hexdigest()
-        return (float(system.t), state['parameters'], digest(state['knots']), digest(state['generator']),
+        return (state['parameters'], digest(state['knots']), digest(state['generator']),
                 source.removeMeanAcceleration, source.targetInternalEnergy, source.coolingTime)
     contract = communication.localPhase('source:clock-local', metadata)
     communication.agree('source:clock', contract)
+    communication.assertReplicated('source:clock-time', dict(time=torch.as_tensor(
+        system.t, dtype=system.state.positions.dtype, device=system.state.positions.device)), exact=True)
 
 
 def distributedRunStart(ctx, system):
@@ -99,7 +100,9 @@ def distributedStepEnd(ctx, system, communication, step):
     bad = communication.localPhase('runner:state-local', invalid)
     if communication.any(bad, tag='runner:invalid-state'):
         raise RuntimeError(f'Distributed accepted step {step} has a nonfinite or nonpositive state.')
-    communication.assertReplicated('runner:accepted-state', _stateTensors(system),exact=True)
-    communication.agree('runner:accepted-time', (step, float(system.t), system.adjacency.plan.signature))
+    tensors = _stateTensors(system)
+    tensors['time'] = system.t
+    communication.assertReplicated('runner:accepted-state', tensors, exact=True)
+    communication.agree('runner:accepted-time', (step, system.adjacency.plan.signature))
     if getattr(system, 'sourceTerms', None) is not None:
         validateSourceClock(system, communication)
