@@ -17,13 +17,14 @@ __all__ = ['buildRigidBody', 'buildAnalyticRigidBody']
 
 def buildRigidBody(particleState, regions, bodyId):
     bodyIDs = particleBodyIDs(particleState)
-    particleIndices = torch.nonzero((particleState.kinds == 1) & (bodyIDs == bodyId), as_tuple=True)[0]
-    ghostIndices = torch.nonzero((particleState.kinds == 2) & (bodyIDs == bodyId), as_tuple=True)[0]
+    particleIndices = torch.logical_and(particleState.kinds == 1, bodyIDs == bodyId)
+    ghostIndices = torch.logical_and(particleState.kinds == 2, bodyIDs == bodyId)
 
     boundaryRegions = [region for region in regions if region.type == RegionType.Boundary]
     currentRegion = boundaryRegions[bodyId] if len(boundaryRegions) > bodyId else None
 
-    if particleIndices.numel() == 0:
+    # print(torch.sum(particleIndices), torch.sum(ghostIndices))
+    if(torch.sum(particleIndices) == 0):
         print('No particles in body', bodyId)
         return None
 

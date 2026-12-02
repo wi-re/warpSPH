@@ -602,46 +602,6 @@ def _cloneAdjacency(adjacency):
     return clone
 
 
-_BODY_MOTION = ('centerOfMass', 'orientation', 'linearVelocity', 'angularVelocity')
-_BODY_ROWS = ('particleIndices', 'ghostParticleIndices', 'particlePositions', 'ghostParticlePositions')
-
-
-def _sampledBodies(scheme):
-    return tuple(body for body in getattr(scheme, 'rigidBodies', ())
-                 if body.representation is None)
-
-
-def _bodyMotion(body):
-    values = (getattr(body, name) for name in _BODY_MOTION)
-    return tuple(value if isinstance(value, torch.Tensor) else body.centerOfMass.new_tensor(value)
-                 for value in values)
-
-
-def _setBodyMotion(body, values):
-    for name, value in zip(_BODY_MOTION, values):
-        setattr(body, name, value)
-
-
-@contextlib.contextmanager
-def _sampledBodyTrial(scheme):
-    """Run finalization against private sampled-body kinematics."""
-    bodies = _sampledBodies(scheme)
-    trials = tuple(copy.copy(body) for body in bodies)
-    inputs = tuple(tuple(t.clone() for t in _bodyMotion(body)) for body in bodies)
-    if not trials:
-        yield bodies, trials, inputs
-        return
-    original = scheme.rigidBodies
-    copies = {id(body): trial for body, trial in zip(bodies, trials)}
-    for trial, motion in zip(trials, inputs):
-        _setBodyMotion(trial, motion)
-    scheme.rigidBodies = [copies.get(id(body), body) for body in original]
-    try:
-        yield bodies, trials, inputs
-    finally:
-        scheme.rigidBodies = original
-
-
 class GraphedIntegratorStep:
     """Replay a whole integrator step (every RHS evaluation, the state updates
     and `finalize`) from one CUDA graph -- the runner-level extension of
@@ -708,41 +668,27 @@ class GraphedIntegratorStep:
         return res
 
     @staticmethod
-    def _key(state, schemeConfig):
+    def _key(state):
         extra = getattr(state, 'graphKey', None)
-        # Sampled rest geometry and scatter rows are captured by address.
-        # Body motion itself is refreshed from the live inputs on every replay.
-        sampled = tuple(
-            (id(body),
-             tuple(getattr(body, name).data_ptr() for name in _BODY_ROWS),
-             tuple((value.shape, value.dtype, value.device) for value in _bodyMotion(body)))
-            for body in _sampledBodies(schemeConfig))
-        return (_adjacencyKey(state.adjacency), extra() if extra is not None else None, sampled) + tuple(
+        return (_adjacencyKey(state.adjacency), extra() if extra is not None else None) + tuple(
             (n, tuple(t.shape), t.dtype) for n, t in _tensorAttrs(state.state).items())
 
     def __call__(self, state, dt, config, schemeConfig, verbose=False):
         return self.finish(self.launch(state, dt, config, schemeConfig, verbose))
 
-    def _launchEager(self, state, dt, config, schemeConfig, verbose):
-        if _sampledBodies(schemeConfig):
-            # Sampled body poses still belong to the previous step's outputs
-            # until the pipelined runner calls finish.
-            return {'eager': (state, dt, config, schemeConfig, verbose)}
-        return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
-
     def launch(self, state, dt, config, schemeConfig, verbose=False):
         """Start the step. A replayed step is only *enqueued* here (the GPU
         runs it while the caller does other work, e.g. the previous step's
-        diagnostics on another stream). An eager step with shared sampled
-        body poses runs in `finish`; other eager steps run to completion here."""
+        diagnostics on another stream); an eager step runs to completion.
+        Pass the handle to `finish`."""
         if getattr(schemeConfig, 'crkEvolution', 'summation') in ('spheral', 'paper'):
             self._entry = None
             self._validated = False
-            return self._launchEager(state, dt, config, schemeConfig, verbose)
+            return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
         if (self.disabled is not None or verbose or not isinstance(dt, torch.Tensor)
                 or not state.state.positions.is_cuda or not self._warm):
             self._warm = True
-            return self._launchEager(state, dt, config, schemeConfig, verbose)
+            return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
         owner = None
         if getattr(schemeConfig, 'materials', None) is not None:
             from ..modules.eos.materials import materialRuntime
@@ -754,20 +700,17 @@ class GraphedIntegratorStep:
             self._materialOwner = owner
             self._crkDensityPolicy = densityPolicy
         e = self._entry
-        if e is None or e['key'] != self._key(state, schemeConfig):
+        if e is None or e['key'] != self._key(state):
             # new Verlet generation (or first step): capture now
             self._entry = None
             prepare = getattr(state, 'prepareCapture', None)
             if prepare is not None:
                 prepare(config)             # host work a capture cannot do (sizing a grid from a device value)
             if not self._capture(state, dt, config, schemeConfig):
-                return self._launchEager(state, dt, config, schemeConfig, verbose)
+                return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
             e = self._entry
         src = [getattr(state.state, n) for n in e['names']]
-        bodySource = [value for body in e['bodies'] for value in _bodyMotion(body)]
-        bodyInputs = [value for motion in e['bodyInputs'] for value in motion]
-        torch._foreach_copy_(e['staticIn'] + [e['staticDt'], e['staticT']] + bodyInputs,
-                             src + [dt, state.t] + bodySource)
+        torch._foreach_copy_(e['staticIn'] + [e['staticDt'], e['staticT']], src + [dt, state.t])
         e['graph'].replay()
         self.replays += 1
         pending = torch.cat([e['flag'].to(dt.dtype).reshape(1)]
@@ -788,8 +731,6 @@ class GraphedIntegratorStep:
         """Complete a step started by `launch` and return its IntegrationResult."""
         if 'result' in handle:
             return handle['result']
-        if 'eager' in handle:
-            return self._eager(*handle['eager'])
         return self._finishReplay(handle['entry'], handle['state'], handle['dt'], handle['config'],
                                   handle['schemeConfig'], handle['pending'])
 
@@ -809,8 +750,7 @@ class GraphedIntegratorStep:
             torch.cuda.synchronize()
             config.dt = staticDt
             _OUTER_CAPTURE[0] = True
-            with _sampledBodyTrial(schemeConfig) as (bodies, trials, bodyInputs), \
-                    _captureGuard(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
+            with _captureGuard(), deferVerletChecks() as flags, collectStepDecisions() as decisions, \
                     _runtimeStream(stream), \
                     torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
                 result = self._eager(staticSys, staticDt, config, schemeConfig, False)
@@ -837,11 +777,10 @@ class GraphedIntegratorStep:
             self._disable('the captured step replaced the adjacency object')
             return False
         lastUpdate = result.stages[-1].update if result.stages else None
-        self._entry = dict(adjacency=state.adjacency, key=self._key(state, schemeConfig), graph=graph, decisions=list(decisions),
+        self._entry = dict(adjacency=state.adjacency, key=self._key(state), graph=graph, decisions=list(decisions),
                            names=list(staticIn), staticIn=[staticIn[n] for n in staticIn],
                            staticDt=staticDt, staticT=staticT, final=final, lastUpdate=lastUpdate, flag=flag,
-                           nChecks=nChecks, bodies=bodies, bodyInputs=bodyInputs,
-                           bodyOutputs=tuple(_bodyMotion(trial) for trial in trials))
+                           nChecks=nChecks)
         self._entry['loads'] = self._loadTensors(schemeConfig)
         self.lastCaptureChecks = nChecks
         self.captures += 1
@@ -902,26 +841,15 @@ class GraphedIntegratorStep:
             probe = _cloneState(state)
             if e['decisions']:
                 probe.adjacency = _cloneAdjacency(state.adjacency)      # (only where a decision can rebuild it in place)
-            try:
-                with _sampledBodyTrial(schemeConfig) as (_, trials, _):
-                    eager = self._eager(probe, dt, config, schemeConfig, False)
-            finally:
-                for restore in restores:
-                    restore()
+            eager = self._eager(probe, dt, config, schemeConfig, False)
+            for restore in restores:
+                restore()
             bad = self._compare(eager, result)
-            for row, (trial, motion) in enumerate(zip(trials, e['bodyOutputs'])):
-                for name, actual, expected in zip(_BODY_MOTION, motion, _bodyMotion(trial)):
-                    if not _bitwiseEqual(actual, expected):
-                        bad.append(f'rigidBodies[{row}].{name}')
             if bad:
                 self._disable('graph replay differs from the eager step in ' + ', '.join(bad[:8]))
-                for body, trial in zip(e['bodies'], trials):
-                    _setBodyMotion(body, _bodyMotion(trial))
                 return eager
         for d, h in zip(e['decisions'], slices):
             d.apply(h, result.state)
-        for body, motion in zip(e['bodies'], e['bodyOutputs']):
-            _setBodyMotion(body, tuple(t.clone() for t in motion))
         return result
 
     @staticmethod
