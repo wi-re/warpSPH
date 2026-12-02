@@ -353,20 +353,13 @@ def writeInitialData(
         cGroup.create_dataset('particleVelocities', data=rigidBody.particleVelocities.cpu().numpy())
         cGroup.create_dataset('particleMasses', data=rigidBody.particleMasses.cpu().numpy())
         cGroup.create_dataset('particleUIDs', data=rigidBody.particleUIDs.cpu().numpy())
+        cGroup.create_dataset('particleIndices', data=rigidBody.particleIndices.cpu().numpy())
         cGroup.create_dataset('particleBoundaryDistances', data=rigidBody.particleBoundaryDistances.cpu().numpy())
         cGroup.create_dataset('particleBoundaryNormals', data=rigidBody.particleBoundaryNormals.cpu().numpy())
 
-        for name in ('particleIndices', 'ghostParticleIndices'):
-            rows = getattr(rigidBody, name).cpu().numpy()
-            # Legacy input-order trajectories store membership masks.
-            if not uidLayout and rigidBody.representation is None and rows.dtype != np.bool_:
-                mask = np.zeros(runningState.state.positions.shape[0], dtype=np.bool_)
-                mask[rows] = True
-                rows = mask
-            cGroup.create_dataset(name, data=rows)
-
         # the ghost datasets reused the body's names, so any rigid body with ghosts failed with "name already exists"
         cGroup.create_dataset('ghostParticlePositions', data=rigidBody.ghostParticlePositions.cpu().numpy())
+        cGroup.create_dataset('ghostParticleIndices', data=rigidBody.ghostParticleIndices.cpu().numpy())
         cGroup.create_dataset('ghostParticleUIDs', data=rigidBody.ghostParticleUIDs.cpu().numpy())
         cGroup.create_dataset('ghostParticleBoundaryDistances', data=rigidBody.ghostParticleBoundaryDistances.cpu().numpy())
         cGroup.create_dataset('ghostParticleBoundaryNormals', data=rigidBody.ghostParticleBoundaryNormals.cpu().numpy())

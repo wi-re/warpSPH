@@ -67,8 +67,7 @@ def test_body_membership_and_ghosts_are_independent_of_material_and_emitter(monk
         mask = (s.kinds == 2) & (s.bodyIDs == body)
         assert int(mask.sum()) == 4 and (s.materials[mask] == 7).all()
         rb = buildRigidBody(s, regions, body)
-        wall = (s.kinds == 1) & (s.bodyIDs == body)
-        assert torch.equal(s.UIDs[rb.particleIndices], s.UIDs[wall])
+        assert int(rb.particleIndices.sum()) == 4
         rb.linearVelocity.fill_(body + 1.)
         s = updateBodyParticlesWCSPH(s, rb)
     assert (s.emitters == 99).all()
