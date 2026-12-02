@@ -32,8 +32,8 @@ def dumpAdjacency(adjacency, adjacencyGroup):
 
 def dumpState(state, stateGroup):
     for fieldName in state.__dict__.keys():
-        # Body descriptions are template data: the case rebuilds them.
-        if fieldName.startswith('_') or fieldName == 'rigidBodies':
+        # Restore rebuilds the body descriptions and their row ownership from the case.
+        if fieldName.startswith('_') or fieldName in ('rigidBodies', 'sampledWallRows'):
             continue
         fieldValue = getattr(state, fieldName)
         # print(f'Dumping field {fieldName}... -> {type(fieldValue)}')
