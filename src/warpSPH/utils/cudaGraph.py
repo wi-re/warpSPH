@@ -641,8 +641,8 @@ class GraphedIntegratorStep:
     * ``config.dt`` pointed at the static ``dt`` (so captured reads of it follow
       later values), and the nested RHS graphs switched off.
 
-    Replay copies the state and ``dt`` in, replays, and reads the OR of the
-    Verlet flags together with the new time (one transfer). A set flag means
+    Replay copies the state, ``t`` and ``dt`` in, replays, and reads the
+    Verlet and step decision flags together. A set flag means
     an eager step would have rebuilt the list somewhere in this step: the
     replay is discarded and the step runs eagerly (the caller's state was not
     touched). A clear flag means every eager check would have kept the prior
@@ -732,9 +732,7 @@ class GraphedIntegratorStep:
         torch._foreach_copy_(e['staticIn'] + [e['staticDt'], e['staticT']], src + [dt, state.t])
         e['graph'].replay()
         self.replays += 1
-        # the integrator's own time expression, float32: float(t + dt); and
-        # the OR of the deferred Verlet checks -- read together in `finish`
-        pending = torch.cat([torch.stack([e['flag'].to(dt.dtype), (state.t + dt).reshape(())])]
+        pending = torch.cat([e['flag'].to(dt.dtype).reshape(1)]
                             + [d.values.to(dt.dtype).reshape(-1) for d in e['decisions']
                                if d.values is not None])
         return {'entry': e, 'state': state, 'dt': dt, 'config': config,
@@ -851,7 +849,7 @@ class GraphedIntegratorStep:
         from .stepDecisions import collectStepDecisions, pendingStepDecisions, stepDecisionReadings
 
         host = pending.cpu().tolist()
-        readings = list(stepDecisionReadings(e['decisions'], host[2:]))
+        readings = list(stepDecisionReadings(e['decisions'], host[1:]))
         redo = host[0] != 0.0
         # Check every stage for fatal input, even when one list is stale.
         for decision, values in readings:

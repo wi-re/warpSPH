@@ -1043,13 +1043,13 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
     launchDecisions = None
     ts = time.perf_counter()
 
-    def outputs(i, absStep, state, stepRes, stepMs, ready, final, outputCtx=None):
+    def outputs(i, absStep, state, stepRes, t, stepMs, ready, final, outputCtx=None):
         """Diagnostics row + progress + frame for one finished step."""
         observed=ctx if outputCtx is None else outputCtx
         with torch.cuda.stream(side), warp_scope():
             if ready is not None:
                 side.wait_event(ready)
-            row = {'step': absStep, 't': _scalar(state.t), 'stepTime_ms': stepMs}
+            row = {'step': absStep, 't': t, 'stepTime_ms': stepMs}
             if case.diagnostics is not None:
                 row.update(case.diagnostics(observed, state))
             result.trajectory.append(row)
@@ -1087,7 +1087,15 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             case.postStep(ctx, runningState, absStep)
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        t = stepRead[0] if stepRead is not None else _scalar(runningState.t)
+        nativeLayout = ctx.scratch.get('nativeLayout')
+        if stepRead is not None:
+            t, vmax = stepRead
+        elif nativeLayout is None:
+            t, vmax = _scalars(runningState.t, maxSpeed(runningState))
+        else:
+            t, vmax, stale = _scalars(runningState.t, maxSpeed(runningState),
+                                      nativeLayout.flags(runningState, ctx.config))
+            nativeLayout.remember(runningState, ctx.config, stale)
 
         stop = None
         if spec.stallDtSteps is not None and ctx.config.minDt is not None:
@@ -1111,16 +1119,6 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                     f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
                     f'simulated time is effectively frozen.')
                 result.stopReason = 'stallProgress: simulated time frozen'
-        # one host read: the non-finite check (max propagates NaN/inf) and
-        # the velocity alarm's input
-        nativeLayout=ctx.scratch.get('nativeLayout')
-        if stepRead is not None:
-            vmax = stepRead[1]
-        elif nativeLayout is None:
-            vmax = _scalar(maxSpeed(runningState))
-        else:
-            vmax,stale=_scalars(maxSpeed(runningState),nativeLayout.flags(runningState,ctx.config))
-            nativeLayout.remember(runningState,ctx.config,stale)
         nonFinite = not math.isfinite(vmax)
         if stop is None and not nonFinite and alarm.check(ctx, runningState, vmax, absStep, t):
             stop = (f'velocity alarm stops the run at step {absStep} (t={t:g}): '
@@ -1140,7 +1138,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         if last or nonFinite:
             ready = torch.cuda.Event()
             ready.record(torch.cuda.current_stream(ctx.device))
-            outputs(i, absStep, runningState, stepResult, stepMs, ready, final=last)
+            outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=last)
             if nonFinite and not (timeLimited and last):
                 # (the sequential loop stops at tLimit before this check)
                 say(f'non-finite velocities detected at step {absStep}; stopping.')
@@ -1165,7 +1163,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         with collectStepDecisions(capturing=False) as launchDecisions:
             handle = stepGraph.launch(nextState, ctx.config.dt, ctx.config, ctx.schemeConfig,
                                       verbose=spec.verbose)
-        outputs(i, absStep, runningState, stepResult, stepMs, ready, final=False,outputCtx=outputCtx)
+        outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=False,outputCtx=outputCtx)
         # The side-stream output dependency is registered by outputs().
         # Terminal steps retain their stages for the final checkpoint below.
         stepResult = None
