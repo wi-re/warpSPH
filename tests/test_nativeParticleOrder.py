@@ -203,7 +203,8 @@ def test_native_analytic_provider_and_body_pose_restart(tmp_path,solid,box_mode,
             torch.testing.assert_close(actual.out[name],value,rtol=0,atol=0)
 
 
-def test_canonical_body_header_and_ghost_offsets_keep_declared_axes(tmp_path):
+@pytest.mark.parametrize('canonical', [True, False])
+def test_body_header_and_ghost_offsets_keep_declared_axes(tmp_path, canonical):
     from types import SimpleNamespace
     from test_particleBoundaryInputs import ghost_state
     from warpSPH.evaluation import AllParticles
@@ -217,14 +218,18 @@ def test_canonical_body_header_and_ghost_offsets_keep_declared_axes(tmp_path):
     with h5py.File(tmp_path/'body.h5','w') as file:
         writeInitialData(str(tmp_path),file,'deltaSPH',SimpleNamespace(dt=.01),
             SimpleNamespace(rigidBodies=[body]),SimpleNamespace(exportInterval=.01),
-            WeaklyCompressibleSystem(state,canonicalExport=True))
+            WeaklyCompressibleSystem(state,canonicalExport=canonical))
         ids=file['combinedUIDs'][:]
         rows=file['rigidBodies/rigidBody_00/particleIndices'][:]
         assert ids[rows].tolist()==body.particleUIDs.tolist()
         ghosts=file['rigidBodies/rigidBody_00/ghostParticleIndices'][:]
         assert ids[ghosts].tolist()==body.ghostParticleUIDs.tolist()
-        assert file['boundaryOffsets'].dtype.kind=='f'
-        assert file['boundaryOffsets'][:].max()>0
+        if canonical:
+            assert rows.dtype.kind == ghosts.dtype.kind == 'i'
+            assert file['boundaryOffsets'].dtype.kind=='f'
+            assert file['boundaryOffsets'][:].max()>0
+        else:
+            assert rows.dtype.kind == ghosts.dtype.kind == 'b'
 
 
 def test_native_absolute_position_bdf_restart(tmp_path):
