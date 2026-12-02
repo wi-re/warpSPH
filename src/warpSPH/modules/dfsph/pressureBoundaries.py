@@ -14,7 +14,8 @@ from types import SimpleNamespace
 import torch
 from warpSPHCore import (OperationProperties, WarpOperation, GradientScheme,
                         SupportScheme, OperationDirection, warpOperation)
-from warpSPHCore.linalg import CheckSchedule, runStationary
+from warpSPHCore.linalg import CheckSchedule
+from .solver import runDFSPHStationary
 from ..iisph.solver import IISPHResult, applyDensitySourcePolicy
 from ..incompressible.wp_alpha import computeAlphaWarp
 
@@ -118,13 +119,12 @@ def solvePressureBoundaryProjection(state, config, schemeConfig, dt, adjacency, 
 
     schedule = CheckSchedule(SimpleNamespace(), f'dfsph.band2018.{mode}', 'every',
                              policy.minIterations-1, policy.maxIterations)
-    result = runStationary(iteration, q, maxIters=policy.maxIterations,
-        tolerance=.01*policy.maxErrorPercent*rho0/(1 if density else dt),
-        inclusive=True, schedule=schedule)
+    result = runDFSPHStationary(iteration, q, policy, rho0, dt, density, schedule)
     if result.termination == 'nonfinite':
         raise FloatingPointError(f'Nonfinite Band DFSPH {mode} pressure iteration')
+    error = result.stats[-1] if density else result.stats[-1] / result.tracked[-1][0]
     return IISPHResult(result.x*rho0, geometry.acceleration(config, adjacency, result.x),
-                       result.iterations, result.stats[-1], result.termination, source)
+                       result.iterations, error, result.termination, source)
 
 
 MIN_FLUID_CONTACT = 0.02
