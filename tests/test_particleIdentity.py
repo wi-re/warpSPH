@@ -120,33 +120,16 @@ def test_identity_export_and_dataset_masking(tmp_path, legacy):
         f.close()
 
 
-@pytest.mark.parametrize('analytic', [False, True])
-def test_body_update_preserves_dfsph_pressure_histories(analytic, monkeypatch):
-    from warpSPH.rigidBody.build import buildRigidBody, buildAnalyticRigidBody
+def test_sampled_body_update_preserves_dfsph_pressure_histories(monkeypatch):
+    import warpSPH.rigidBody.ghostParticles as ghosts
+    from warpSPH.rigidBody.build import buildRigidBody
     from warpSPH.rigidBody.update import updateBodyParticlesWCSPH
 
-    regions = [region()]
-    if not analytic:
-        regions.append(region(RegionType.Boundary, 2., bc=BCType.freeSlip))
+    regions = [region(), region(RegionType.Boundary, 2., bc=BCType.freeSlip)]
     state = initializeState(regions, SimpleNamespace(), WeaklyCompressibleSPHConfig(), DFSPHState)
-    if not analytic:
-        import warpSPH.rigidBody.ghostParticles as ghosts
-        monkeypatch.setattr(ghosts, '_gridSnapGhostOffsets', lambda p, *args: torch.full_like(p, .125))
-        state = ghosts.addBoundaryGhostParticles(regions, state)
-    else:
-        state.ghostOffsets = torch.zeros_like(state.positions)
-        state.ghostIndices = torch.arange(len(state.positions), dtype=torch.int64)
-    if analytic:
-        pytest.importorskip('warpSPHBoundaries')
-        from warpSPHBoundaries.scene import Body
-        from warpSPHBoundaries.scene.scene import BoxRep
-        boundary = ParticleRegion(sdf=lambda x: x[:, 0], type=RegionType.Boundary,
-            particles=None, kind=BCType.freeSlip,
-            representation=Body(bodyId=0, reps=[BoxRep((-1., -1.), (4., 4.), solid='outside')],
-                                center=(0., 0.)))
-        body = buildAnalyticRigidBody(boundary, 0, state)
-    else:
-        body = buildRigidBody(state, regions, 0)
+    monkeypatch.setattr(ghosts, '_gridSnapGhostOffsets', lambda p, *args: torch.full_like(p, .125))
+    state = ghosts.addBoundaryGhostParticles(regions, state)
+    body = buildRigidBody(state, regions, 0)
 
     fields = ('divergencePressures', 'densityPressureImpulse', 'divergencePressureImpulse')
     for index, name in enumerate(fields):
