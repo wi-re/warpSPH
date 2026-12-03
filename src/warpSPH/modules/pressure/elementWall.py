@@ -59,11 +59,13 @@ def _pairPressure(form: wp.int32, pressure: scalar_t, contact: scalar_t, surface
                   density: scalar_t, restDensity: scalar_t) -> scalar_t:
     """The pair pressure of `_warp_surfaceAware` with `P_j` the contact pressure.
 
-    `symmetric` is `(P_j/rho_j^2 + P_i/rho_i^2) rho_j` with `rho_j` the rest
-    density, the wall density of the element closure.
+    `symmetric` is Monaghan's `(P_j/rho_j^2 + P_i/rho_i^2) rho_i rho_j`, with
+    `rho_j` the rest density, the wall density of the element closure. After
+    the caller's `-(1/rho_i)` it gives `-rho_0 (P^c/rho_0^2 + P_i/rho_i^2) G`,
+    and at uniform density it is `P^c + P_i`, the `nonConservative` pair.
     """
     if form == wp.static(wp.int32(PressureForceScheme.symmetric.value)):
-        return (contact / (restDensity * restDensity) + pressure / (density * density)) * restDensity
+        return (contact / (restDensity * restDensity) + pressure / (density * density)) * (restDensity * density)
     if form == wp.static(wp.int32(PressureForceScheme.conservative.value)):
         return contact - pressure
     if form == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
