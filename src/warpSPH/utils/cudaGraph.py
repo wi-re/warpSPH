@@ -132,8 +132,15 @@ _INT_VIEW = {torch.float16: torch.int16, torch.bfloat16: torch.int16,
              torch.float32: torch.int32, torch.float64: torch.int64}
 
 
-def _outputTensors(value) -> Dict[str, Any]:
-    """The tensors of a returned value: its tensor fields and the tensors of its dict fields."""
+def _outputTensors(value, state) -> Dict[str, Any]:
+    """The tensors whose replay parity can be checked bitwise.
+
+    Atomic element loads are read-only diagnostics. Their magnitudes are
+    qualified against summation error bounds on registered cases. Check
+    their coverage, finiteness pattern and the deterministic load rows
+    here, along with the exact state and updates checked by the caller.
+    """
+    from ..rigidBody.loads import StageLoads
     out = {}
     names = [f.name for f in dataclasses.fields(value)] if dataclasses.is_dataclass(value) else list(vars(value))
     for name in names:
@@ -142,6 +149,16 @@ def _outputTensors(value) -> Dict[str, Any]:
             out[name] = field
         elif isinstance(field, dict):
             out.update({f'{name}[{key}]': item for key, item in field.items() if isinstance(item, torch.Tensor)})
+    if isinstance(value, StageLoads) and value.elements:
+        bodies = value.bodies.clone()
+        for channel, sections in value.elements.items():
+            atomicRows = value.measured[:, channel].clone()
+            atomicRows.index_fill_(0, state.sampledWallRows.bodies, False)
+            bodies[:, channel].masked_fill_(atomicRows[:, None], 0)
+            for kind, loads in sections.items():
+                out[f'elements[{channel}][{kind}]'] = torch.isfinite(loads)
+        out['bodies'] = bodies
+        out['finiteBodies'] = torch.isfinite(value.bodies)
     return out
 
 
@@ -359,7 +376,7 @@ class GraphedStateFunction:
             if isinstance(b, torch.Tensor) and (not isinstance(a, torch.Tensor) or not _bitwiseEqual(a, b)):
                 bad.append(f'return[{3 + i}]')
             elif _isOutput(b) and not isinstance(b, torch.Tensor):
-                ta, tb = _outputTensors(a), _outputTensors(b)
+                ta, tb = _outputTensors(a, eagerSys.state), _outputTensors(b, graphSys.state)
                 if set(ta) != set(tb) or not all(_bitwiseEqual(ta[n], tb[n]) for n in tb):
                     bad.append(f'return[{3 + i}]')
         if bad:
@@ -922,12 +939,12 @@ class GraphedIntegratorStep:
         if len(a.stages) != len(b.stages):
             bad.append('stages')
 
-        def loads(stage):
+        def loads(stage, state):
             aux = stage.aux if isinstance(stage.aux, (tuple, list)) else ()
-            return [_outputTensors(value) for value in aux if isinstance(value, StageLoads)]
+            return [_outputTensors(value, state) for value in aux if isinstance(value, StageLoads)]
 
         for i, (stageA, stageB) in enumerate(zip(a.stages, b.stages)):
-            left, right = loads(stageA), loads(stageB)
+            left, right = loads(stageA, a.state.state), loads(stageB, b.state.state)
             if len(left) != len(right):
                 bad.append(f'stages[{i}].loads')
             for j, (x, y) in enumerate(zip(left, right)):
