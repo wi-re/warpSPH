@@ -562,6 +562,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     system.t = float(f.attrs['time'])
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)
+        _requireElementBodies(ctx, system)
         if not spec.quiet:
             print(f'-- resumed from {spec.resumeFrom} '
                  f'(t={system.t:.6f}, step offset {spec.resumeStepOffset}) --')
