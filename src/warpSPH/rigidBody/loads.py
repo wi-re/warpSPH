@@ -12,7 +12,7 @@ particle has no torque of its own. Row ownership is the roster's
 of a non-particle body has its own force and torque about its body's
 centre, `(E, 3)` per discretization and channel, in the element order of the
 boundary adjacency's groups. `reduceStageLoads` sums the rows and the
-elements of each body with `segment_sum`.
+elements of each body in roster order.
 
 An operation that cannot evaluate its reaction leaves its channel unmeasured
 rather than rejecting the fluid solve. The pressure and viscous channels
@@ -27,6 +27,8 @@ from enum import IntEnum
 import torch
 import warp as wp
 
+from warpSPHCore.autograd.stream import torchWarpStream
+from warpSPHCore.mfm.wp_multigrid import _segmentSum_Kernel
 from ..math.scatter import segment_sum
 
 __all__ = ['BodyLoadChannel', 'StageLoads', 'newStageBodyLoads', 'newStageLoads', 'wallForces',
@@ -111,8 +113,9 @@ def elementLoads(loads, boundary, channel):
         for kind in boundary.lists:
             group = boundary.groups[kind]
             sections[kind] = loads.bodies.new_zeros((len(group), 3))
-            # A device comparison; the counts were set with the roster.
-            loads.measured[:, channel] |= wp.to_torch(group.body_counts) > 0
+            # Empty runs belong to sampled bodies or other discretizations.
+            offsets = wp.to_torch(group.body_offsets)
+            loads.measured[:, channel] |= offsets[1:] > offsets[:-1]
         loads.elements[channel] = sections
     return loads.elements[channel]
 
@@ -144,7 +147,7 @@ def reduceStageLoads(loads, state, boundary=None):
     A wall sample's lever is its rest position rotated by its body's stage
     pose: the vector from the body centre to the sample in the body's chart.
     An element load already holds its torque about its body's centre.
-    `segment_sum` adds the rows and the elements of each body in order, so
+    The sampled reducer and Core's Warp reducer add in row order, so
     the reduction is the same in every run and in a replayed graph. Element
     loads accumulated with atomics carry their own summation order.
     `boundary` is the stage's `BoundaryAdjacency` when elements were measured.
@@ -153,7 +156,13 @@ def reduceStageLoads(loads, state, boundary=None):
         return loads
     for channel, sections in loads.elements.items():
         for kind, values in sections.items():
-            loads.bodies[:, channel] += segment_sum(values, wp.to_torch(boundary.groups[kind].body_counts))
+            group = boundary.groups[kind]
+            offsets = group.body_offsets
+            target = wp.from_torch(loads.bodies[:, channel])
+            with torchWarpStream(group.device):
+                wp.launch(_segmentSum_Kernel, dim=target.shape,
+                          inputs=[group.element_indices, offsets[:-1], offsets[1:], wp.from_torch(values)],
+                          outputs=[target], device=group.device)
     if not loads.walls:
         return loads
     ownership = state.sampledWallRows
