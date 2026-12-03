@@ -448,7 +448,7 @@ def _requireElementTerms(ctx, system):
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
     placed = placeElementBodies(system.state)
     requireContinuityDomains(placed, system.state)
-    requirePressureDomains(placed, system.state)
+    requirePressureDomains(placed, system.state, ctx.schemeConfig)
     system.boundaryAdjacency = placed
 
 
