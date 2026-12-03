@@ -421,9 +421,9 @@ def _requireElementBodies(ctx, system):
 
     Only the delta-SPH step prepares a boundary adjacency, and there the
     bodies contribute the continuity term read-only (a step return): they
-    supply no density, velocity, pressure or shift roles yet. The term's
-    support domain is decided on the initial state; delta-SPH keeps
-    supports constant.
+    supply no density, velocity, pressure or shift roles yet. Runs after
+    any checkpoint restore and its case hook, on the state that takes the
+    first step; delta-SPH keeps supports constant from there.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
@@ -497,7 +497,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
-    _requireElementBodies(ctx, system)
     _requireDynamicBodies(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
@@ -550,6 +549,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         if not spec.quiet:
             print(f'-- resumed from {spec.resumeFrom} '
                  f'(t={system.t:.6f}, step offset {spec.resumeStepOffset}) --')
+    _requireElementBodies(ctx, system)
 
     from ..modules.eos import validateMaterialState
     validateMaterialState(system.state, ctx.schemeConfig)
