@@ -421,7 +421,9 @@ def _requireElementBodies(ctx, system):
 
     Only the delta-SPH step prepares a boundary adjacency, and there the
     bodies contribute the continuity term read-only (a step return): they
-    supply no density, velocity, pressure or shift roles yet.
+    supply no density, velocity, pressure or shift roles yet. The term's
+    support domain is decided on the initial state; delta-SPH keeps
+    supports constant.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
@@ -429,7 +431,7 @@ def _requireElementBodies(ctx, system):
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
         raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
     from ..modules.momentum.elementWall import requireContinuityWall
-    requireContinuityWall(bodies, ctx.config)
+    requireContinuityWall(system.state, ctx.config)
 
 
 def _requireDynamicBodies(ctx, system):

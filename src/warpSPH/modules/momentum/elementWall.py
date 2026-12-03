@@ -42,11 +42,17 @@ def _continuityWall(
     rate[particle] = rate[particle] - densities[particle] * total
 
 
-def requireContinuityWall(bodies, config):
-    """Reject element bodies or kernels without an analytic continuity term."""
-    kinds = tuple(dict.fromkeys(body.discretization.kind for body in bodies
-                                if body.discretization is not None))
-    fb.require_kernel_gradient(kinds, config.kernel, config.dim)
+#: The analytic terms the continuity wall requests.
+CONTINUITY_TERMS = (fb.Term.kernel_gradient,)
+
+
+def requireContinuityWall(state, config):
+    """Reject a roster, kernel or support the continuity term cannot evaluate.
+
+    Call before the first step: every query row of `state` evaluates the
+    term, and delta-SPH keeps its supports constant.
+    """
+    fb.require_terms(state.rigidBodies, CONTINUITY_TERMS, config.kernel, config.dim, state.supports)
 
 
 def continuityWallRate(boundary, state, domain, kernel, *, out=None):
