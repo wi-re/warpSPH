@@ -8,8 +8,11 @@ packing of a force with `d` components and a torque), and `(B, C)` coverage
 unmeasured zero is not a load. Beside them, a sampled wall row has the force
 applied to it directly, `(P, d)` per channel an operation measures; a
 particle has no torque of its own. Row ownership is the roster's
-`SampledWallRows`, fixed when the roster is set (`withRoster`);
-`reduceStageLoads` sums the rows of each body with `segment_sum`.
+`SampledWallRows`, fixed when the roster is set (`withRoster`). An element
+of a non-particle body has its own force and torque about its body's
+centre, `(E, 3)` per discretization and channel, in the element order of the
+boundary adjacency's groups. `reduceStageLoads` sums the rows and the
+elements of each body with `segment_sum`.
 
 An operation that cannot evaluate its reaction leaves its channel unmeasured
 rather than rejecting the fluid solve. The pressure and viscous channels
@@ -22,11 +25,12 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 
 import torch
+import warp as wp
 
 from ..math.scatter import segment_sum
 
 __all__ = ['BodyLoadChannel', 'StageLoads', 'newStageBodyLoads', 'newStageLoads', 'wallForces',
-           'accumulateBodyLoads', 'reduceStageLoads']
+           'elementLoads', 'accumulateBodyLoads', 'reduceStageLoads']
 
 
 class BodyLoadChannel(IntEnum):
@@ -44,17 +48,22 @@ class StageLoads:
     `bodies` is the `(B, C, 3)` load on each body and `measured` its `(B, C)`
     coverage. `walls` maps each channel an operation measured on sampled wall
     rows to their `(P, d)` forces, in the order of the roster's
-    `SampledWallRows`.
+    `SampledWallRows`. `elements` maps each channel an operation measured on
+    elements to a `{discretization: (E, 3)}` load per element: force x,
+    force y and torque about its body's centre.
     """
 
     bodies: torch.Tensor
     measured: torch.Tensor
     walls: dict = field(default_factory=dict)
+    elements: dict = field(default_factory=dict)
 
     def clone(self):
         """A copy with its own tensors, as a replayed graph returns it."""
         return StageLoads(self.bodies.clone(), self.measured.clone(),
-                          {channel: forces.clone() for channel, forces in self.walls.items()})
+                          {channel: forces.clone() for channel, forces in self.walls.items()},
+                          {channel: {kind: value.clone() for kind, value in loads.items()}
+                           for channel, loads in self.elements.items()})
 
 
 def newStageBodyLoads(state):
@@ -90,6 +99,24 @@ def wallForces(loads, state, channel):
     return loads.walls[channel]
 
 
+def elementLoads(loads, boundary, channel):
+    """The `{discretization: (E, 3)}` element loads of `channel`, zero on first
+    use; marks the element bodies' channel measured.
+
+    `boundary` is the stage's `BoundaryAdjacency`; its groups fix the element
+    order and each body's element count.
+    """
+    if channel not in loads.elements:
+        sections = {}
+        for kind in boundary.lists:
+            group = boundary.groups[kind]
+            sections[kind] = loads.bodies.new_zeros((len(group), 3))
+            # A device comparison; the counts were set with the roster.
+            loads.measured[:, channel] |= wp.to_torch(group.body_counts) > 0
+        loads.elements[channel] = sections
+    return loads.elements[channel]
+
+
 def accumulateBodyLoads(loads, bodyRows, forces, levers):
     """Add signed forces on bodies to a caller-owned `(B, 3)` load array.
 
@@ -111,15 +138,23 @@ def accumulateBodyLoads(loads, bodyRows, forces, levers):
     loads[:, 2].index_add_(0, bodyRows, torque)
 
 
-def reduceStageLoads(loads, state):
-    """Add each sampled body's wall-row forces to its load, per measured channel.
+def reduceStageLoads(loads, state, boundary=None):
+    """Add each body's wall-row and element loads to its load, per measured channel.
 
     A wall sample's lever is its rest position rotated by its body's stage
     pose: the vector from the body centre to the sample in the body's chart.
-    `segment_sum` adds the rows of each body in order, so the result is the
-    same in every run and in a replayed graph.
+    An element load already holds its torque about its body's centre.
+    `segment_sum` adds the rows and the elements of each body in order, so
+    the reduction is the same in every run and in a replayed graph. Element
+    loads accumulated with atomics carry their own summation order.
+    `boundary` is the stage's `BoundaryAdjacency` when elements were measured.
     """
-    if loads is None or not loads.walls:
+    if loads is None:
+        return loads
+    for channel, sections in loads.elements.items():
+        for kind, values in sections.items():
+            loads.bodies[:, channel] += segment_sum(values, wp.to_torch(boundary.groups[kind].body_counts))
+    if not loads.walls:
         return loads
     ownership = state.sampledWallRows
     angle = state.bodyPoses[ownership.owners, 2]
