@@ -377,7 +377,15 @@ class GraphedStateFunction:
                 bad.append(f'return[{3 + i}]')
             elif _isOutput(b) and not isinstance(b, torch.Tensor):
                 ta, tb = _outputTensors(a, eagerSys.state), _outputTensors(b, graphSys.state)
-                if set(ta) != set(tb) or not all(_bitwiseEqual(ta[n], tb[n]) for n in tb):
+                if set(ta) != set(tb) or any(
+                        (ta[n].shape, ta[n].dtype, ta[n].device) != (v.shape, v.dtype, v.device)
+                        for n, v in tb.items()):
+                    bad.append(f'return[{3 + i}]')
+                    continue
+                checks = {}
+                for n, v in tb.items():
+                    checks.setdefault(v.device, []).append((_bitwiseView(ta[n]) == _bitwiseView(v)).all())
+                if any(not torch.stack(flags).all().item() for flags in checks.values()):
                     bad.append(f'return[{3 + i}]')
         if bad:
             self._disable('graph replay differs from eager evaluation in ' + ', '.join(sorted(bad)[:8]))
