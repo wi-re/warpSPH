@@ -186,8 +186,8 @@ def _deltaSPH_rhs(
             # reactions go to the element load section.
             pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,
                                                 renormalizationState_, field=currentState.pressures)
-            wallPressure = pressureWallAcceleration(boundary, currentState, config.domain, config.kernel,
-                                                    schemeConfig, pressureGradients, stageLoads)
+            wallPressure = pressureWallAcceleration(boundary, currentState, config, schemeConfig,
+                                                    pressureGradients, stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)

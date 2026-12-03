@@ -11,7 +11,8 @@ body's contact pressure
 
 where `x^c_ib` is the closest point of body `b` to the query and `grad P_i`
 the renormalized pressure gradient. Every element of the body uses the same
-contact pressure for this query. The element takes the opposite force,
+contact pressure for this query. The `symmetric` form takes the rest density
+`rho_0` as the wall density. The element takes the opposite force,
 `F_iE = (m_i/rho_i) p_iE G_iE`. Since `grad_x W` is parallel to `x_i - y`
 and `p_iE` is constant on the element, each contribution acts along a line
 through `x_i`, so the torque about the body centre is `(x_i - c_b) x F_iE`.
@@ -31,15 +32,22 @@ __all__ = ['PRESSURE_TERMS', 'requirePressureWall', 'requirePressureDomains', 'p
 PRESSURE_TERMS = (fb.Term.kernel_gradient,)
 
 # The pair pressures that have an element form: the wall pressure is the
-# contact pressure. `symmetric` weights it by a wall density, which an
-# element does not have.
+# contact pressure, and `symmetric` takes the rest density as the wall's.
 _FORMS = (PressureForceScheme.conservative, PressureForceScheme.nonConservative,
-          PressureForceScheme.Antuono, PressureForceScheme.i, PressureForceScheme.j)
+          PressureForceScheme.Antuono, PressureForceScheme.i, PressureForceScheme.j,
+          PressureForceScheme.symmetric)
 
 
 @wp.func
-def _pairPressure(form: wp.int32, pressure: scalar_t, contact: scalar_t, surface: wp.int32) -> scalar_t:
-    """The pair pressure of `_warp_surfaceAware` with `P_j` the contact pressure."""
+def _pairPressure(form: wp.int32, pressure: scalar_t, contact: scalar_t, surface: wp.int32,
+                  density: scalar_t, restDensity: scalar_t) -> scalar_t:
+    """The pair pressure of `_warp_surfaceAware` with `P_j` the contact pressure.
+
+    `symmetric` is `(P_j/rho_j^2 + P_i/rho_i^2) rho_j` with `rho_j` the rest
+    density, the wall density of the element closure.
+    """
+    if form == wp.static(wp.int32(PressureForceScheme.symmetric.value)):
+        return (contact / (restDensity * restDensity) + pressure / (density * density)) * restDensity
     if form == wp.static(wp.int32(PressureForceScheme.conservative.value)):
         return contact - pressure
     if form == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
@@ -63,6 +71,7 @@ def _pressureWall(
     gradients: wp.array(dtype=vec2),
     surface: wp.array(dtype=wp.int32),
     form: wp.int32,
+    restDensity: scalar_t,
     kernel: wp.int32,
     acceleration: wp.array(dtype=vec2),
     elementLoads: wp.array2d(dtype=scalar_t),
@@ -79,7 +88,7 @@ def _pressureWall(
     while candidate < count:
         contact = fb.body_contact(rows, particle, candidate)
         pair = _pairPressure(form, pressure, pressure + wp.dot(gradient, contact.offset),
-                             surface[particle])
+                             surface[particle], densities[particle], restDensity)
         for neighbor in range(candidate, int(contact.end)):
             hit = fb.element_interaction(rows, particle, neighbor)
             if hit.active:
@@ -98,9 +107,7 @@ def _pressureWall(
 def requirePressureWall(state, config, schemeConfig):
     """Reject a pressure form, roster, kernel or dimension the element pressure cannot evaluate.
 
-    Decided on the host before the first boundary search. The `symmetric`
-    form needs a wall density and a renormalized force applies the fluid
-    particle's matrix to the pair gradient; neither has an element form.
+    Decided on the host before the first boundary search.
     """
     if schemeConfig.pressureForceTerm not in _FORMS:
         raise NotImplementedError(
@@ -119,14 +126,15 @@ def requirePressureDomains(boundary, state):
     fb.require_term_domains(boundary.groups, PRESSURE_TERMS, state.supports)
 
 
-def pressureWallAcceleration(boundary, state, domain, kernel, schemeConfig, pressureGradients, stageLoads=None):
+def pressureWallAcceleration(boundary, state, config, schemeConfig, pressureGradients, stageLoads=None):
     """Element-wall pressure acceleration of every fluid row of `state`.
 
     `boundary` is the stage's `BoundaryAdjacency`, prepared from `state`'s
     body poses. `pressureGradients` is the stage's renormalized pressure
     gradient `(N, d)`. The pair pressure is `schemeConfig.pressureForceTerm`,
     checked by `requirePressureWall`, with the Antuono switch from
-    `state.surfaceIndicators`. With `stageLoads`, each element's reaction
+    `state.surfaceIndicators` and `schemeConfig.fluid.restDensity` as the
+    `symmetric` wall density. With `stageLoads`, each element's reaction
     force and torque about its body centre are added to its pressure
     section. Non-fluid rows are zero. All discretizations add into the same
     rows.
@@ -140,6 +148,7 @@ def pressureWallAcceleration(boundary, state, domain, kernel, schemeConfig, pres
     if surface is None:
         surface = torch.zeros_like(state.kinds)
     form = int(schemeConfig.pressureForceTerm.value)
+    restDensity = float(schemeConfig.fluid.restDensity)
     inputs = (
         wp.from_torch(state.kinds),
         wp.from_torch(state.masses),
@@ -148,9 +157,10 @@ def pressureWallAcceleration(boundary, state, domain, kernel, schemeConfig, pres
         wp.from_torch(pressureGradients.contiguous(), dtype=vec2),
         wp.from_torch(surface.to(torch.int32)),
         form,
-        int(kernel.value),
+        scalar_t(restDensity),
+        int(config.kernel.value),
     )
     rates = wp.from_torch(acceleration, dtype=vec2)
-    boundary.evaluate(dict.fromkeys(boundary.lists, _pressureWall), state.positions, state.supports, domain,
+    boundary.evaluate(dict.fromkeys(boundary.lists, _pressureWall), state.positions, state.supports, config.domain,
                       inputs=inputs, outputs={kind: (rates, wp.from_torch(sections[kind])) for kind in boundary.lists})
     return acceleration
