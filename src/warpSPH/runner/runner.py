@@ -417,21 +417,36 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
 
 
 def _requireElementBodies(ctx, system):
-    """Reject non-particle bodies a scheme cannot evaluate, before any step.
+    """Reject non-particle bodies a scheme cannot evaluate, before its setup uses them.
 
     Only the delta-SPH step prepares a boundary adjacency, and there the
     bodies contribute the continuity term read-only (a step return): they
-    supply no density, velocity, pressure or shift roles yet. Runs after
-    any checkpoint restore and its case hook, on the state that takes the
-    first step; delta-SPH keeps supports constant from there.
+    supply no density, velocity, pressure or shift roles yet.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
         raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
-    from ..modules.momentum.elementWall import requireContinuityWall
+
+
+def _requireElementTerms(ctx, system):
+    """Reject element terms the roster cannot evaluate on the first-step state.
+
+    Runs after any checkpoint restore and its case hook; delta-SPH keeps
+    supports constant from there. The terms, kernel and dimension are
+    checked on the host, then the support domains on the placed element
+    groups, before any boundary search. The first step's search builds its
+    lists from those groups.
+    """
+    from ..rigidBody.elements import hasElementBodies, placeElementBodies
+    if not hasElementBodies(system.state):
+        return
+    from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
     requireContinuityWall(system.state, ctx.config)
+    placed = placeElementBodies(system.state)
+    requireContinuityDomains(placed, system.state)
+    system.boundaryAdjacency = placed
 
 
 def _requireDynamicBodies(ctx, system):
@@ -497,6 +512,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
+    _requireElementBodies(ctx, system)
     _requireDynamicBodies(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import initializeProjectionDensity
@@ -549,7 +565,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         if not spec.quiet:
             print(f'-- resumed from {spec.resumeFrom} '
                  f'(t={system.t:.6f}, step offset {spec.resumeStepOffset}) --')
-    _requireElementBodies(ctx, system)
+    _requireElementTerms(ctx, system)
 
     from ..modules.eos import validateMaterialState
     validateMaterialState(system.state, ctx.schemeConfig)

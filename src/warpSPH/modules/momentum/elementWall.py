@@ -15,7 +15,7 @@ from warpSPHBoundaries import fluxbridge as fb
 from warpSPHBoundaries.fluxbridge.types.geometry import vec2
 from warpSPHCore.wp_type_config import scalar_t
 
-__all__ = ['requireContinuityWall', 'continuityWallRate']
+__all__ = ['requireContinuityWall', 'requireContinuityDomains', 'continuityWallRate']
 
 
 @wp.kernel(enable_backward=False)
@@ -47,16 +47,21 @@ CONTINUITY_TERMS = (fb.Term.kernel_gradient,)
 
 
 def requireContinuityWall(state, config):
-    """Reject a roster, kernel or support the continuity term cannot evaluate.
+    """Reject a roster, kernel or dimension the continuity term cannot evaluate.
 
-    Call with the state that takes the first step: every query row of
-    `state` evaluates the term in `config.domain`, and delta-SPH keeps its
-    supports constant. The element groups are placed as the boundary search
-    places them.
+    Decided on the host from the roster's discretizations, before the first
+    boundary search.
     """
-    from ...rigidBody.elements import _groups
+    fb.require_terms(state.rigidBodies, CONTINUITY_TERMS, config.kernel, config.domain)
 
-    fb.require_terms(_groups(state, None), CONTINUITY_TERMS, config.kernel, config.domain, state.supports)
+
+def requireContinuityDomains(boundary, state):
+    """Reject an element outside the continuity term's support domain.
+
+    `boundary` holds the element groups placed for `state`, the state that
+    takes the first step; delta-SPH keeps its supports constant.
+    """
+    fb.require_term_domains(boundary.groups, CONTINUITY_TERMS, state.supports)
 
 
 def continuityWallRate(boundary, state, domain, kernel, *, out=None):

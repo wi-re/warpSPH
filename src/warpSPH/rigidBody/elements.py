@@ -16,7 +16,7 @@ from warpSPHCore._models import DEFAULT_CAPACITY
 from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
-__all__ = ['hasElementBodies', 'buildBoundaryAdjacency', 'boundaryGraphKey']
+__all__ = ['hasElementBodies', 'placeElementBodies', 'buildBoundaryAdjacency', 'boundaryGraphKey']
 
 
 def hasElementBodies(state) -> bool:
@@ -47,6 +47,18 @@ def _groups(state, prior):
         groups = prior.groups
     groups.update(torch.stack([getTransformationMatrix(pose) for pose in state.bodyPoses]))
     return groups
+
+
+def placeElementBodies(state):
+    """The state's element groups placed at its poses, as a boundary adjacency without lists.
+
+    Setup checks the placed elements before any search. Passed as the first
+    search's prior, its groups are reused and every list is built there.
+    """
+    from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
+
+    status = torch.zeros(0, dtype=torch.int32, device=state.positions.device)
+    return BoundaryAdjacency(tuple(state.rigidBodies), _groups(state, None), {}, status)
 
 
 def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None, *,
