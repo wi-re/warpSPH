@@ -8,6 +8,9 @@
     detection -> gradRho / gradRhoL -> density diffusion -> velocity diffusion -> continuity -> surface-aware pressure force -> forcing
     -> gravity -> mDBC no-penetration shift -> update -> BCs on the update
 
+With element bodies, regions 13 and 14 also evaluate the element walls' continuity rate and pressure acceleration (with the
+elements' pressure reactions in the stage loads); both are returned read-only beside the update.
+
 Details worth knowing (each used to be a paragraph of this docstring):
 
 * ``computeMdbcDensity`` / ``computeBoundaryVelocities`` no-op when there are no boundary-kind particles; ``computeBoundaryVelocities`` overwrites only the
@@ -36,6 +39,8 @@ from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasE
 from ...rigidBody.loads import BodyLoadChannel, newStageLoads, reduceStageLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles, setBodyAccelerations
 from ...modules.pressure import computePressureForceSurfaceAware
+from ...modules.pressure.elementWall import pressureWallAcceleration
+from ...modules.density.gradRhoL import computeGradRhoL
 from ...modules.surfaceDetection import detectFreeSurface
 from warpSPHCore import SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
@@ -174,6 +179,15 @@ def _deltaSPH_rhs(
         dvdt_pressure = computePressureForceSurfaceAware(
             currentState, config, schemeConfig, adjacency,
             renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
+        wallPressure = None
+        if boundary is not None:
+            # Test computation, read-only like the continuity rate: the
+            # acceleration is returned beside the update and the element
+            # reactions go to the element load section.
+            pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,
+                                                renormalizationState_, field=currentState.pressures)
+            wallPressure = pressureWallAcceleration(boundary, currentState, config.domain, config.kernel,
+                                                    schemeConfig, pressureGradients, stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 17] forcing"):
         forcing = computeForcing(currentSystem, config.dt, currentSystem.t, config, schemeConfig)
@@ -205,7 +219,7 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
-        reduceStageLoads(stageLoads, currentState)
+        reduceStageLoads(stageLoads, currentState, boundary)
         update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState, bodyLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
@@ -213,5 +227,6 @@ def _deltaSPH_rhs(
         maskFluidUpdate(update, currentState.kinds)
     if stageLoads is None:
         return update, adjacency, currentState
-    # With rigid bodies: the element lists and their read-only rate (None without element bodies) and the stage loads.
-    return update, adjacency, currentState, boundary, wallRate, stageLoads
+    # With rigid bodies: the element lists, their read-only continuity rate and pressure
+    # acceleration (None without element bodies), and the stage loads.
+    return update, adjacency, currentState, boundary, wallRate, wallPressure, stageLoads

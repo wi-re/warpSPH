@@ -1,0 +1,156 @@
+"""Pressure force of non-particle wall elements on the fluid, and its reaction.
+
+For the particle pairs, `computePressureForceSurfaceAware` evaluates
+`a_i = -(1/rho_i) sum_j (m_j/rho_j) p_ij grad_i W_ij`. An element `E` of
+body `b` contributes `a_iE = -(1/rho_i) p_iE G_iE`, with `G_iE` the integral
+of `grad_x W(x_i - y, h_i)` over the element's solid within the support and
+`p_iE` the configured pair pressure with the wall pressure replaced by the
+body's contact pressure
+
+    P^c_ib = P_i + grad P_i . (x^c_ib - x_i),
+
+where `x^c_ib` is the closest point of body `b` to the query and `grad P_i`
+the renormalized pressure gradient. Every element of the body uses the same
+contact pressure for this query. The element takes the opposite force,
+`F_iE = (m_i/rho_i) p_iE G_iE`. Since `grad_x W` is parallel to `x_i - y`
+and `p_iE` is constant on the element, each contribution acts along a line
+through `x_i`, so the torque about the body centre is `(x_i - c_b) x F_iE`.
+Only fluid rows act on the elements.
+"""
+
+import torch
+import warp as wp
+from warpSPHBoundaries import fluxbridge as fb
+from warpSPHBoundaries.fluxbridge.types.geometry import vec2
+from ...enumTypes import PressureForceScheme
+from warpSPHCore.wp_type_config import scalar_t
+
+__all__ = ['PRESSURE_TERMS', 'requirePressureWall', 'requirePressureDomains', 'pressureWallAcceleration']
+
+#: The analytic terms the pressure wall requests.
+PRESSURE_TERMS = (fb.Term.kernel_gradient,)
+
+# The pair pressures that have an element form: the wall pressure is the
+# contact pressure. `symmetric` weights it by a wall density, which an
+# element does not have.
+_FORMS = (PressureForceScheme.conservative, PressureForceScheme.nonConservative,
+          PressureForceScheme.Antuono, PressureForceScheme.i, PressureForceScheme.j)
+
+
+@wp.func
+def _pairPressure(form: wp.int32, pressure: scalar_t, contact: scalar_t, surface: wp.int32) -> scalar_t:
+    """The pair pressure of `_warp_surfaceAware` with `P_j` the contact pressure."""
+    if form == wp.static(wp.int32(PressureForceScheme.conservative.value)):
+        return contact - pressure
+    if form == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
+        return contact + pressure
+    if form == wp.static(wp.int32(PressureForceScheme.Antuono.value)):
+        if pressure >= scalar_t(0) or surface == 1:
+            return contact + pressure
+        return contact - pressure
+    if form == wp.static(wp.int32(PressureForceScheme.i.value)):
+        return pressure
+    return contact
+
+
+@wp.kernel(enable_backward=False)
+def _pressureWall(
+    rows: fb.InteractionRows,
+    kinds: wp.array(dtype=wp.int32),
+    masses: wp.array(dtype=scalar_t),
+    densities: wp.array(dtype=scalar_t),
+    pressures: wp.array(dtype=scalar_t),
+    gradients: wp.array(dtype=vec2),
+    surface: wp.array(dtype=wp.int32),
+    form: wp.int32,
+    kernel: wp.int32,
+    acceleration: wp.array(dtype=vec2),
+    elementLoads: wp.array2d(dtype=scalar_t),
+):
+    particle = wp.tid()
+    if kinds[particle] != 0:
+        return
+    pressure = pressures[particle]
+    gradient = gradients[particle]
+    volume = masses[particle] / densities[particle]
+    total = vec2(scalar_t(0), scalar_t(0))
+    count = fb.interaction_count(rows, particle)
+    candidate = int(0)
+    while candidate < count:
+        contact = fb.body_contact(rows, particle, candidate)
+        pair = _pairPressure(form, pressure, pressure + wp.dot(gradient, contact.offset),
+                             surface[particle])
+        for neighbor in range(candidate, int(contact.end)):
+            hit = fb.element_interaction(rows, particle, neighbor)
+            if hit.active:
+                term = pair * fb.kernel_gradient(rows, particle, hit, kernel)
+                total += term
+                force = volume * term
+                lever = hit.query - hit.centre
+                element = int(hit.element)
+                wp.atomic_add(elementLoads, element, 0, force[0])
+                wp.atomic_add(elementLoads, element, 1, force[1])
+                wp.atomic_add(elementLoads, element, 2, lever[0] * force[1] - lever[1] * force[0])
+        candidate = int(contact.end)
+    acceleration[particle] = acceleration[particle] - total / densities[particle]
+
+
+def requirePressureWall(state, config, schemeConfig):
+    """Reject a pressure form, roster, kernel or dimension the element pressure cannot evaluate.
+
+    Decided on the host before the first boundary search. The `symmetric`
+    form needs a wall density and a renormalized force applies the fluid
+    particle's matrix to the pair gradient; neither has an element form.
+    """
+    if schemeConfig.pressureForceTerm not in _FORMS:
+        raise NotImplementedError(
+            f'No element wall form of the {schemeConfig.pressureForceTerm.name} pressure force')
+    if getattr(schemeConfig, 'pressureForceRenormalized', False):
+        raise NotImplementedError('No element wall form of the renormalized pressure force')
+    fb.require_terms(state.rigidBodies, PRESSURE_TERMS, config.kernel, config.domain)
+
+
+def requirePressureDomains(boundary, state):
+    """Reject an element outside the pressure term's support domain.
+
+    `boundary` holds the element groups placed for `state`, the state that
+    takes the first step; delta-SPH keeps its supports constant.
+    """
+    fb.require_term_domains(boundary.groups, PRESSURE_TERMS, state.supports)
+
+
+def pressureWallAcceleration(boundary, state, domain, kernel, schemeConfig, pressureGradients, stageLoads=None):
+    """Element-wall pressure acceleration of every fluid row of `state`.
+
+    `boundary` is the stage's `BoundaryAdjacency`, prepared from `state`'s
+    body poses. `pressureGradients` is the stage's renormalized pressure
+    gradient `(N, d)`. The pair pressure is `schemeConfig.pressureForceTerm`,
+    checked by `requirePressureWall`, with the Antuono switch from
+    `state.surfaceIndicators`. With `stageLoads`, each element's reaction
+    force and torque about its body centre are added to its pressure
+    section. Non-fluid rows are zero. All discretizations add into the same
+    rows.
+    """
+    from ...rigidBody.loads import BodyLoadChannel, elementLoads
+
+    acceleration = state.velocities.new_zeros(state.velocities.shape)
+    sections = (elementLoads(stageLoads, boundary, BodyLoadChannel.pressure) if stageLoads is not None
+                else {kind: acceleration.new_zeros((len(boundary.groups[kind]), 3)) for kind in boundary.lists})
+    surface = state.surfaceIndicators
+    if surface is None:
+        surface = torch.zeros_like(state.kinds)
+    form = int(schemeConfig.pressureForceTerm.value)
+    inputs = (
+        wp.from_torch(state.kinds),
+        wp.from_torch(state.masses),
+        wp.from_torch(state.densities),
+        wp.from_torch(state.pressures),
+        wp.from_torch(pressureGradients.contiguous(), dtype=vec2),
+        wp.from_torch(surface.to(torch.int32)),
+        form,
+        int(kernel.value),
+    )
+    rates = wp.from_torch(acceleration, dtype=vec2)
+    boundary.evaluate(dict.fromkeys(boundary.lists, _pressureWall), state.positions, state.supports, domain,
+                      inputs=inputs, outputs={kind: (rates, wp.from_torch(sections[kind])) for kind in boundary.lists})
+    return acceleration
