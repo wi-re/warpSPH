@@ -443,12 +443,12 @@ def _requireElementTerms(ctx, system):
     if not hasElementBodies(system.state):
         return
     from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
-    from ..modules.pressure.elementWall import requirePressureDomains, requirePressureWall
+    from ..modules.pressure.elementWall import requirePressureWall
     requireContinuityWall(system.state, ctx.config)
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
     placed = placeElementBodies(system.state)
+    # Both live operations request G and share its setup domain check.
     requireContinuityDomains(placed, system.state)
-    requirePressureDomains(placed, system.state, ctx.schemeConfig)
     system.boundaryAdjacency = placed
 
 

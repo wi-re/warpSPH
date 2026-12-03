@@ -32,6 +32,26 @@ from ...enumTypes import PressureForceScheme
 __all__ = ['computePressureSurfaceAwareWarp']
 
 @wp.func
+def pairPressure(form: wp.int32, Pi: scalar_t, Pj: scalar_t, surface: wp.int32,
+                 rhoi: scalar_t, rhoj: scalar_t) -> scalar_t:
+    """Pair pressure before volume weighting and division by the query density."""
+    if form == wp.static(wp.int32(PressureForceScheme.conservative.value)):
+        return Pj - Pi
+    if form == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
+        return Pj + Pi
+    if form == wp.static(wp.int32(PressureForceScheme.Antuono.value)):
+        return (Pj + Pi) if Pi >= scalar_t(0) or surface == 1 else (Pj - Pi)
+    if form == wp.static(wp.int32(PressureForceScheme.i.value)):
+        return Pi
+    if form == wp.static(wp.int32(PressureForceScheme.j.value)):
+        return Pj
+    if form == wp.static(wp.int32(PressureForceScheme.symmetric.value)):
+        # V_j = mj / rhoj and the outer division by rhoi leave the mass weight mj.
+        return (Pj / (rhoj * rhoj) + Pi / (rhoi * rhoi)) * (rhoi * rhoj)
+    return scalar_t(0)
+
+
+@wp.func
 def computePressureSurfaceAware_Func_i(
     # General Shape Parameters and indices
     i : wp.int32,  dim: wp.int32, 
@@ -103,22 +123,7 @@ def computePressureSurfaceAware_Func_i(
         if useGradientRenormalization:
             gradw_ij = matmul(Li, gradw_ij)
 
-        p_ij = scalar_t(0.0)
-        if pressureTerm == wp.static(wp.int32(PressureForceScheme.conservative.value)):
-            p_ij = P_j - P_i
-        elif pressureTerm == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
-            p_ij = P_j + P_i
-        elif pressureTerm == wp.static(wp.int32(PressureForceScheme.Antuono.value)):
-            sw = P_i >= 0.0 or (mask_i == 1)
-            p_ij = (P_j + P_i) if sw else (P_j - P_i)
-        elif pressureTerm == wp.static(wp.int32(PressureForceScheme.i.value)):
-            p_ij = P_i
-        elif pressureTerm == wp.static(wp.int32(PressureForceScheme.j.value)):
-            p_ij = P_j
-        elif pressureTerm == wp.static(wp.int32(PressureForceScheme.symmetric.value)):
-            p_ij = (P_j / (rhoj * rhoj) + P_i / (rhoi * rhoi)) * rhoj
-        
-
+        p_ij = pairPressure(pressureTerm, P_i, P_j, mask_i, rhoi, rhoj)
         out += (apparentVolume * p_ij * gradw_ij)
         
     return out
