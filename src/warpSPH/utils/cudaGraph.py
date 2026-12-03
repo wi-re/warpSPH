@@ -863,6 +863,9 @@ class GraphedIntegratorStep:
         if getattr(final, 'boundaryAdjacency', None) is not None:
             # Captured per-stage status buffers are overwritten by the next attempt.
             out.boundaryAdjacency = state.boundaryAdjacency
+        shift = getattr(final, 'elementWallShift', None)
+        if shift is not None:
+            out.elementWallShift = shift.clone()
         diag = getattr(final, 'stepDiagnostics', None)
         if diag is not None and hasattr(diag, 'raw'):
             out.stepDiagnostics = type(diag)(*self._cloneTree(diag.raw))
@@ -944,6 +947,8 @@ class GraphedIntegratorStep:
         for n in ta.keys() | tb.keys():
             compare(ta.get(n), tb.get(n), f'state.{n}')
         compare(a.state.t, b.state.t, 't')
+        compare(getattr(a.state, 'elementWallShift', None), getattr(b.state, 'elementWallShift', None),
+                'elementWallShift')
         if len(a.stages) != len(b.stages):
             bad.append('stages')
 

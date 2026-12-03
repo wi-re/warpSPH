@@ -95,6 +95,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     #: particle-to-element lists of the state's non-particle bodies, carried
     #: like `adjacency` (rigidBody/elements.py)
     boundaryAdjacency: Optional['BoundaryAdjacency'] = None
+    #: read-only element-wall shift returned by finalization, in length units
+    elementWallShift: Optional[torch.Tensor] = None
 
     def graphKey(self):
         if self.boundaryAdjacency is None:
@@ -229,6 +231,16 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                 enforceDirichlet(self, self.t, dt, config, schemeConfig, fields=('velocities',),
                                  rows=self.state.sampledWallRows.placed)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
+        self.elementWallShift = None
+        if dx is not None and self.boundaryAdjacency is not None:
+            from ..modules.shifting.elementWall import elementWallShift
+            from ..rigidBody.elements import buildBoundaryAdjacency
+            # The shifter restores the unshifted accepted positions. The
+            # last RHS list still needs its validity check at these positions
+            # and at the accepted body poses.
+            self.boundaryAdjacency = buildBoundaryAdjacency(
+                self.state, config.domain, self.boundaryAdjacency, verletScale=config.verletScale)
+            self.elementWallShift = elementWallShift(self.boundaryAdjacency, self.state, config.domain, dx)
 
         # Restore boundary density, then protect density before shifting.
         midRho = returnValues[-1][1].densities
