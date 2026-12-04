@@ -4,14 +4,14 @@ Each right-hand-side evaluation of a scheme that supplies body loads owns one
 `StageLoads`. It holds the load on every body, `(B, C, 3)`: force x, force y
 and torque about each body's centre, for each `BodyLoadChannel` (the planar
 packing of a force with `d` components and a torque), and `(B, C)` coverage
-`measured`: whether some operation evaluated that body's channel. An
+`measured`: whether some operation evaluated that body's force in the channel. An
 unmeasured zero is not a load. Beside them, a sampled wall row has the force
 applied to it directly, `(P, d)` per channel an operation measures; a
 particle has no torque of its own. Row ownership is the roster's
 `SampledWallRows`, fixed when the roster is set (`withRoster`). An element
 of a non-particle body has its own force and torque about its body's
-centre, `(E, 3)` per discretization and channel, in the element order of the
-boundary adjacency's groups. `reduceStageLoads` sums the rows and the
+centre when evaluated, per discretization and channel, in the element order
+of the boundary adjacency's groups. `reduceStageLoads` sums the rows and the
 elements of each body in roster order.
 
 An operation that cannot evaluate its reaction leaves its channel unmeasured
@@ -51,8 +51,9 @@ class StageLoads:
     coverage. `walls` maps each channel an operation measured on sampled wall
     rows to their `(P, d)` forces, in the order of the roster's
     `SampledWallRows`. `elements` maps each channel an operation measured on
-    elements to a `{discretization: (E, 3)}` load per element: force x,
-    force y and torque about its body's centre.
+    elements to a `{discretization: (E, components)}` load per element: force
+    x and y, and torque about its body's centre if a third component is present.
+    The body packing keeps the torque slot for every channel.
     """
 
     bodies: torch.Tensor
@@ -101,18 +102,19 @@ def wallForces(loads, state, channel):
     return loads.walls[channel]
 
 
-def elementLoads(loads, boundary, channel):
-    """The `{discretization: (E, 3)}` element loads of `channel`, zero on first
-    use; marks the element bodies' channel measured.
+def elementLoads(loads, boundary, channel, *, includeTorque=True):
+    """The element loads of `channel`, zero on first use, with two force
+    components and optionally a torque. Marks each element body's force measured.
 
     `boundary` is the stage's `BoundaryAdjacency`; its groups fix the element
     order and each body's element count.
     """
     if channel not in loads.elements:
         sections = {}
+        components = 3 if includeTorque else 2
         for kind in boundary.lists:
             group = boundary.groups[kind]
-            sections[kind] = loads.bodies.new_zeros((len(group), 3))
+            sections[kind] = loads.bodies.new_zeros((len(group), components))
             # Empty runs belong to sampled bodies or other discretizations.
             offsets = wp.to_torch(group.body_offsets)
             loads.measured[:, channel] |= offsets[1:] > offsets[:-1]
@@ -146,7 +148,7 @@ def reduceStageLoads(loads, state, boundary=None):
 
     A wall sample's lever is its rest position rotated by its body's stage
     pose: the vector from the body centre to the sample in the body's chart.
-    An element load already holds its torque about its body's centre.
+    A third element-load component is torque about the body's centre.
     The sampled reducer and Core's Warp reducer add in row order, so
     the reduction is the same in every run and in a replayed graph. Element
     loads accumulated with atomics carry their own summation order.
@@ -158,7 +160,7 @@ def reduceStageLoads(loads, state, boundary=None):
         for kind, values in sections.items():
             group = boundary.groups[kind]
             offsets = group.body_offsets
-            target = wp.from_torch(loads.bodies[:, channel])
+            target = wp.from_torch(loads.bodies[:, channel, :values.shape[1]])
             with torchWarpStream(group.device):
                 wp.launch(_segmentSum_Kernel, dim=target.shape,
                           inputs=[group.element_indices, offsets[:-1], offsets[1:], wp.from_torch(values)],
