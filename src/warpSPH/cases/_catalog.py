@@ -4,6 +4,7 @@ CASE_OWNERS = {'blob': 'compressible.blob',
  'bowShock': 'compressibleWalls.bowShock',
  'closedBox': 'compressibleWalls.closedBox',
  'columnCollapse': 'freeSurface.columnCollapse',
+ 'cylinderWake': 'wallBounded.cylinderWake',
  'dambreak': 'freeSurface.dambreak',
  'drivenSquare': 'wallBounded.drivenSquare',
  'drivenTurbulence': 'compressible.drivenTurbulence',
@@ -56,6 +57,7 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'closedBox': 'Quiescent gas in a closed box with solid walls (1D), compressible SPH.',
  'columnCollapse': 'Water-column collapse in a closed tank (2D): a released column oscillates '
                    'under gravity.',
+ 'cylinderWake': 'Periodic delta-SPH wake past a stationary sampled no-slip disc.',
  'dambreak': 'Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
  'drivenSquare': 'Square rigid body driven back and forth through fluid (2D), weakly compressible '
                  'deltaSPH.',

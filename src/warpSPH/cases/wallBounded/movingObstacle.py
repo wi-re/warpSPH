@@ -68,12 +68,18 @@ def configureScheme(ctx: RunContext) -> None:
             raise ValueError('Freestream drive requires a fixed circle in a 2D periodic deltaSPH case')
         radius = ctx.param('obstacleSize')
         centreX, centreY = ctx.param('obstacleOffset')
-        halfLength = 0.5 * ctx.spec.L + ctx.param('band') * ctx.config.dx
+        padding = ctx.param('band') * ctx.config.dx
+        halfLength = 0.5 * ctx.spec.L + padding
+        halfHeight = 0.5 * ctx.param('Ly', ctx.spec.L) + padding
         support = ctx.spec.n_h * ctx.config.dx
         clearanceX = halfLength - abs(centreX) - radius - support
-        clearanceY = halfLength - abs(centreY) - radius
+        clearanceY = halfHeight - abs(centreY) - radius
         if not all(math.isfinite(x) and x > 0 for x in (radius, clearanceX, clearanceY, ctx.param('U_target'))):
             raise ValueError('Freestream drive requires a positive disc and speed, clear of the periodic seams and inlet buffer')
+        domain = ctx.config.domain
+        domain.min[1], domain.max[1] = -halfHeight, halfHeight
+        interior = ctx.scratch['interiorDomain']
+        interior.min[1], interior.max[1] = -(halfHeight - padding), halfHeight - padding
         ctx.scratch['freestreamBoundary'] = _freestreamBoundary(halfLength, support, ctx.param('U_target'))
         ctx.scratch['initialBlendWidth'] = min(2 * radius, clearanceX, clearanceY)
 
