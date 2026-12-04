@@ -11,15 +11,22 @@ nothing until the flow separates) are the same run twice.
 
 The forcing acts on the *mean* velocity only, deliberately: forcing every
 particle towards the target would damp the wake fluctuations that are the whole
-point of the case.
+point of the case. A fixed circle can also use `flowDrive=freestream` with
+no slip at the disc and a prescribed streamwise velocity at the periodic seam.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Dict
 
+import torch
+from warpSPHCore.math import periodic_difference
+
+from ...configurations.moduleConfigurations.boundaryConditions import BoundaryCondition, BoundaryConditionType
 from ...configurations.region import BCType
-from ...enumTypes import isArtificialCompressibleScheme
+from ...enumTypes import WeaklyCompressibleSPHScheme, isArtificialCompressibleScheme
+from ...modules.boundaryConditions import enforceDirichlet
 from ...runner import Case, RunContext, caseMain, registerCase
 from ..common.plotting import particlePlot
 from ..common.weaklyCompressible import (OBSTACLE_PARAMS, VELOCITY_DENSITY_FIELDS,
@@ -36,9 +43,10 @@ __all__ = ['movingObstacleCase']
 def buildSystem(ctx: RunContext):
     fluidSdf = domainFluidSdf(ctx)
     ctx.scratch['fluidSdf'] = fluidSdf
+    wallKind = BCType.noSlip if ctx.param('flowDrive', 'mean') == 'freestream' else BCType.constant
     return buildRegionSystem(ctx, [
         fluidRegion(ctx, fluidSdf),
-        boundaryRegion(ctx, paramShapeSdf(ctx), kind=BCType.constant),
+        boundaryRegion(ctx, paramShapeSdf(ctx), kind=wallKind),
     ])
 
 
@@ -49,6 +57,67 @@ def configureScheme(ctx: RunContext) -> None:
         configureArtificialCompressible(ctx)
     else:
         configureWeaklyCompressible(ctx)
+
+    drive = ctx.param('flowDrive', 'mean')
+    if drive not in ('mean', 'freestream'):
+        raise ValueError("flowDrive must be 'mean' or 'freestream'")
+    if drive == 'freestream':
+        if (ctx.scheme != WeaklyCompressibleSPHScheme.deltaSPH or ctx.spec.dim != 2
+                or ctx.spec.periodic is not True or ctx.param('obstacleShape') != 'circle'
+                or ctx.param('obstacleOmega') != 0):
+            raise ValueError('Freestream drive requires a fixed circle in a 2D periodic deltaSPH case')
+        radius = ctx.param('obstacleSize')
+        centreX, centreY = ctx.param('obstacleOffset')
+        halfLength = 0.5 * ctx.spec.L + ctx.param('band') * ctx.config.dx
+        support = ctx.spec.n_h * ctx.config.dx
+        clearanceX = halfLength - abs(centreX) - radius - support
+        clearanceY = halfLength - abs(centreY) - radius
+        if not all(math.isfinite(x) and x > 0 for x in (radius, clearanceX, clearanceY, ctx.param('U_target'))):
+            raise ValueError('Freestream drive requires a positive disc and speed, clear of the periodic seams and inlet buffer')
+        ctx.scratch['freestreamBoundary'] = _freestreamBoundary(halfLength, support, ctx.param('U_target'))
+        ctx.scratch['initialBlendWidth'] = min(2 * radius, clearanceX, clearanceY)
+
+
+def _freestreamBoundary(halfLength, support, speed):
+    """Prescribe only streamwise velocity, one support deep on either seam side."""
+    def seamSdf(positions):
+        x = positions[:, 0]
+        normals = torch.zeros_like(positions)
+        normals[:, 0] = torch.where(x < 0, 1., -1.)
+        return halfLength - x.abs() - support, normals
+
+    def streamwiseVelocity(state, config, schemeConfig, positions, d, n, t, dt):
+        velocity = state.velocities.clone()
+        velocity[:, 0] = speed
+        return velocity
+
+    return BoundaryCondition(type=BoundaryConditionType.constant, sdf=seamSdf,
+                             dirichletFunctions={'velocities': streamwiseVelocity})
+
+
+def _initializeFreestream(ctx: RunContext, system) -> None:
+    state = system.state
+    domain = ctx.config.domain
+    centre = state.positions.new_tensor(ctx.param('obstacleOffset'))
+    local = periodic_difference(state.positions, centre, domain.periodic, domain.max - domain.min)
+    radius = ctx.param('obstacleSize')
+    distance = torch.linalg.vector_norm(local, dim=1)
+    displacement = local * (1. - radius / distance.clamp_min(radius)).unsqueeze(1)
+    width = ctx.scratch['initialBlendWidth']
+    t = ((distance - radius) / width).clamp(0., 1.)
+    # Curl of U y times the obstacle-distance smoothstep, as in cylinderWake.
+    blend = t**3 * (10. + t * (-15. + 6. * t))
+    slope = 30. * local[:, 1] * t * (1. - t)**2 / width**2
+    speed = ctx.param('U_target')
+    velocity = speed * torch.stack((blend + slope * displacement[:, 1], -slope * displacement[:, 0]), dim=1)
+    state.velocities.copy_(torch.where((state.kinds == 0).unsqueeze(1), velocity, state.velocities))
+    ctx.schemeConfig.boundaryConditions = [ctx.scratch['freestreamBoundary']]
+    applyFreestream(ctx, system, 0)
+
+
+def applyFreestream(ctx: RunContext, system, step: int) -> None:
+    if ctx.param('flowDrive', 'mean') == 'freestream':
+        enforceDirichlet(system, system.t, ctx.config.dt, ctx.config, ctx.schemeConfig)
 
 
 def initialConditions(ctx: RunContext, system) -> None:
@@ -66,8 +135,11 @@ def initialConditions(ctx: RunContext, system) -> None:
     system.state = attachRigidBodies(system.state, ctx.config.regions)
     system.state.bodyVelocities[0, 2] = ctx.param('obstacleOmega')
 
-    ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
-        ctx.scratch['fluidSdf'], ctx.param('U_target'), ctx.param('forcingTau'))]
+    if ctx.param('flowDrive', 'mean') == 'freestream':
+        _initializeFreestream(ctx, system)
+    else:
+        ctx.schemeConfig.boundaryConditions = [meanFlowForcingBC(
+            ctx.scratch['fluidSdf'], ctx.param('U_target'), ctx.param('forcingTau'))]
 
 
 setupPlot, updatePlot = particlePlot(VELOCITY_DENSITY_FIELDS)
@@ -93,6 +165,7 @@ movingObstacleCase = registerCase(Case(
     buildSystem=buildSystem,
     configureScheme=configureScheme,
     initialConditions=initialConditions,
+    acceptedStep=applyFreestream,
     timestep=movingObstacleTimestep,
     diagnostics=diagnostics,
     setupPlot=setupPlot,
@@ -122,6 +195,7 @@ movingObstacleCase = registerCase(Case(
         obstacleOmega=1.0,
         U_target=1.0,
         forcingTau=0.5,
+        flowDrive='mean',
         markerSize=8,
     ),
 ))
