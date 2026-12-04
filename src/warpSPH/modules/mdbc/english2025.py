@@ -28,22 +28,11 @@ against DualSPHysics' own `JSphCpu::Mdbc2PressClone`
 this boundary pressure-density map specifically -- independent of whichever
 bulk EOS (`stiffTait`, etc.) the fluid solver itself uses elsewhere.
 
-The VALUE fit at the ghost (`rho_g`) is `densityBand.py`'s decoupled 0th-order
-Shepard term (`BOUNDARY_DENSITY_PLAN.md` §2-3): exact and well-posed whenever
-there is >=1 real fluid neighbour, no matrix inversion at all, since there is
-no gradient block to decouple it from here -- this scheme never fits a
-gradient in the first place. `densityBand.py`'s Mb-precision-cancellation fix
-(gate "has real neighbours" on the exact integer fluid-neighbour count, not a
-scale-sensitive threshold on `Mb` itself) is reused verbatim rather than
-re-derived, since it was a real, non-obvious bug there.
-
-`BOUNDARY_DENSITY_PLAN.md` §5.2's toy depth-sweep validated this combination
-(analytic extrapolation + Band's Tikhonov/Shepard value) against the exact
-§3.1 failure mode: error stays flat (~1.2x shallow-to-deep) where both
-existing fitted-gradient schemes grow 5-11x. Not yet validated on a real
-case -- see `scripts/probe_deltaSPHMarrone.py --mdbcDensityScheme
-english2025` / `scripts/probe_deltaSPHMarrone34.py --mdbcDensityScheme
-english2025`.
+Equation (8) takes the value component of the Liu–Liu solve at the ghost
+when its scaled infinity-norm condition number is at most 50. The
+existing Shepard estimate and its neighbour-count trust ramp handle
+poorly conditioned stencils. There is no ghost-to-wall extrapolation of
+the fitted gradient itself: Eq. (10) supplies that increment.
 
 `a_b` (boundary acceleration) is read from `currentState.boundaryAccelerations`
 (`WeaklyCompressibleState`'s per-particle field, written every step by
@@ -83,11 +72,12 @@ _CAPTURE: Optional[list] = None
 
 
 @compileGlue
-def _boundaryDensity(M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float, oneSided: bool):
+def _boundaryDensity(M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0: float, c0: float,
+                     oneSided: bool, matrixFit=None):
     """The per-row english2025 boundary density from the ghost gathers:
     Sdelta is sum(V W (rho-rho0)), not the uncentered density sum.
-    Shepard `alpha` with its neighbour-count trust ramp, Eq. (10) pressure
-    extension, rest-density fallbacks. Pure elementwise torch (fused by
+    The Eq. (8) ghost value or the Shepard estimate with its trust ramp
+    supplies the Eq. (10) pressure extension. Pure elementwise torch (fused by
     `compileGlue` when enabled). Returns (rho_b, hasAny, Mb, alpha, P_g, P_b)."""
     hasAny = nNbFluid >= 1
     Mb = M.clamp_min(0.0)
@@ -132,30 +122,17 @@ def _boundaryDensity(M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0: float, c0: flo
     # regularized Shepard relation: alpha-rho0 = Sdelta/(Mb+eps).
     delta = Sdelta / (Mb + _ALPHA_EPS)
 
-    # -- Trust ramp: blend the 0th-order Shepard value `alpha` toward
-    # `rho0` as the fluid-neighbour count drops, instead of trusting it
-    # outright whenever `nNbFluid >= 1` (the `hasAny` gate below, kept
-    # only as the true-zero-neighbour hard fallback). `density2025.py`'s
-    # 'ramped' scheme already does exactly this to blend its 1st-order
-    # fit down to ITS OWN Shepard value (`_MDBC_NBR_FLOOR`/`_RAMP`); this
-    # scheme has no gradient block to blend away, so the same ramp is
-    # applied one level down, to `alpha` itself -- the quantity that
-    # `FREESLIP_DAMBREAK_FINDINGS.md` §6 measured collapsing to 0.525
-    # under a sparse/skewed impact-spray sample (`nNbFluid` a handful,
-    # not the well-supported ~15-30 of a quiescent wall row) while
-    # `P_b`/`rho_b` just carry that bad value through unchanged (no
-    # blend of their own downstream). A magnitude floor on the final
-    # `rho_b` (tried first, reverted here) caught the same rows but also
-    # any well-conditioned deep negative-pressure reading that happened
-    # to sit below the floor -- this ramp instead only discounts rows
-    # whose VALUE fit itself is under-supported, which is the actual
-    # failure condition, so it needs no per-case opt-in.
+    # Discount the Shepard estimate when only a few fluid neighbours
+    # support the ghost value. This ramp applies only to the fallback.
     _ALPHA_NBR_FLOOR = 4.0
     _ALPHA_NBR_RAMP = 1.0
     wAlpha = torch.clamp(
         (nNbFluid.to(delta.dtype) - _ALPHA_NBR_FLOOR) / _ALPHA_NBR_RAMP,
         0.0, 1.0)
     delta = wAlpha * delta
+    if matrixFit is not None:
+        rows, value, valid = matrixFit
+        delta = delta.index_copy(0, rows, torch.where(valid, value, delta[rows]))
     alpha = rho0 + delta
 
     # -- Eq. (10), corrected sign (module docstring / plan §5.1):
@@ -206,9 +183,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
         # densityBand.py's Taylor shift.
         relPos = -currentState.ghostOffsets
 
-        # -- Value-only fit at the ghost: Band et al. 2018's decoupled
-        # 0th-order (Shepard) term, `densityBand.py`'s `alpha` -- no gradient
-        # block computed at all, since this scheme has none to Taylor-shift.
+        # Retain the existing centred Shepard fallback and support scheme.
         props = OperationProperties(
             kernel=config.kernel, operation=WarpOperation.Interpolate,
             supportMode=SupportScheme.SuperSymmetric,
@@ -220,23 +195,35 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
 
         ones = torch.ones_like(currentState.densities)
         M = gather(ones)
-        Sdelta = gather(currentState.densities - rho0)
+        densityOffset = currentState.densities - rho0
+        Sdelta = gather(densityOffset)
 
-        # Exact integer fluid-neighbour count, not a scale-sensitive
-        # threshold on `M` itself -- `densityBand.py`'s Mb-precision fix
-        # (BOUNDARY_DENSITY_PLAN.md §3 item 1), reused verbatim.
-        # Queried at the ghost rows only (cached index, no per-step sync), as
-        # the original `positions[ghost]` query did, then spread back to full
-        # length (0 on non-ghost rows, which are never scattered anyway).
+        # Assemble the centred Liu–Liu system and neighbour count together
+        # on the existing ghost rows. Centering preserves small pressure signals.
         ghostRows = cachedKindIndex(currentState.kinds, 2, config)
-        _, _, _, nNbGhost = computeLiuMatricesWarp(
+        _, rhs, matrix, nNbGhost = computeLiuMatricesWarp(
             queryPositions=currentState.positions.index_select(0, ghostRows),
-            referenceParticles=currentState, referenceQuantities=currentState.densities,
+            referenceParticles=currentState, referenceQuantities=densityOffset,
             operationProperties=OperationProperties(
                 kernel=config.kernel, supportMode=SupportScheme.Scatter,
                 operationMode=OperationDirection.FluidToGhost),
             domain=config.domain,
             adjacency=ghostAdjacency(adjacency, ghostRows))
+
+        # English et al. (2025), Sec. 2.1. inv_ex reports singular rows on
+        # the device, without a synchronizing error check.
+        inverse, info = torch.linalg.inv_ex(matrix.detach())
+        condition = (config.dx**2 * torch.linalg.matrix_norm(matrix.detach(), ord=float("inf"))
+                     * torch.linalg.matrix_norm(inverse, ord=float("inf")))
+        valid = (info == 0) & (condition <= 50) & (nNbGhost > 0)
+        if matrix.requires_grad:
+            # Keep singular inverses off the active autograd path.
+            eye = torch.eye(matrix.shape[-1], dtype=matrix.dtype, device=matrix.device)
+            safe = torch.where(valid[:, None, None], matrix, eye)
+            inverse, _ = torch.linalg.inv_ex(safe)
+        firstRow = torch.where(valid[:, None], inverse[:, 0, :], 0)
+        value = (firstRow * rhs).sum(dim=1)
+        matrixFit = (ghostRows, value, valid & torch.isfinite(value))
 
         nNbFluid = torch.zeros(ghost.shape[0], dtype=nNbGhost.dtype, device=nNbGhost.device) \
             .index_copy(0, ghostRows, nNbGhost)
@@ -249,7 +236,7 @@ def computeMdbcDensityEnglish2025(currentState: Any, config: SimulationConfig, s
             a_b = torch.zeros_like(relPos)
         rho_b, hasAny, Mb, alpha, P_g, P_b = _boundaryDensity(
             M, Sdelta, nNbFluid, g_b, a_b, relPos, rho0, c0,
-            bool(getattr(schemeConfig, 'mdbcOneSidedHydrostatic', False)))
+            bool(getattr(schemeConfig, 'mdbcOneSidedHydrostatic', False)), matrixFit)
 
         densityPerturbation = None
         if returnPerturbation:

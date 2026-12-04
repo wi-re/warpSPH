@@ -223,15 +223,20 @@ def test_boundary_pressure_handoff_keeps_scatter_identity_and_fallback(monkeypat
         return M if len(calls)%2 else D
     monkeypatch.setattr(mdbc,'warpOperation',gather)
     def liu(**kwargs):
-        return None,None,None,torch.tensor([5,0],dtype=torch.int32,device=DEVICE)
+        # An invertible ghost fit has a different pressure from Shepard.
+        # The second row has no neighbours and must retain its rest-density fallback.
+        matrix = torch.stack((torch.eye(3, dtype=dtype, device=DEVICE), rho.new_zeros(3, 3)))
+        rhs = rho.new_tensor([[2e-9, 0., 0.], [-1e-9, 0., 0.]])
+        torch.testing.assert_close(kwargs['referenceQuantities'], rho - 1., rtol=0., atol=0.)
+        return None, rhs, matrix, torch.tensor([5,0], dtype=torch.int32, device=DEVICE)
     monkeypatch.setattr(mdbc,'computeLiuMatricesWarp',liu)
     monkeypatch.setattr(mdbc,'computeGravity',lambda *args:rho.new_zeros(6,2))
     monkeypatch.setattr(mdbc,'_CAPTURE',[] if capture else None)
     fluid=SimpleNamespace(restDensity=1.,fixedSoundSpeed=47.)
-    config=SimpleNamespace(kernel=sph.KernelFunctions.Wendland2,domain=None)
+    config=SimpleNamespace(kernel=sph.KernelFunctions.Wendland2,domain=None,dx=.01)
     result,delta=mdbc.computeMdbcDensityEnglish2025(state,config,SimpleNamespace(fluid=fluid),None,
                                                    returnPerturbation=True)
-    expected=rho.new_zeros(6);expected[4]=1e-9
+    expected=rho.new_zeros(6);expected[4]=2e-9
     torch.testing.assert_close(delta,expected,rtol=3e-6,atol=0.)
     assert result[1]==1.  # zero-neighbor fallback has zero carried pressure
     torch.testing.assert_close(result[[0,2,3,5]],rho[[0,2,3,5]],rtol=0.,atol=0.)
