@@ -8,8 +8,6 @@ def ghostAdjacency(adjacency, rows):
         return adjacency
     if not isinstance(adjacency, AdjacencyList):
         return None
-    if isinstance(adjacency.hashMap, CompactHashMap):
-        return adjacency.hashMap
     # The physical SuperSymmetric list includes every scatter-support neighbor
     # at these exact physical query positions. Gather only row metadata; keep
     # reference IDs global and borrow J without copying or reconstructing COO.
