@@ -15,6 +15,8 @@ from warpSPHBoundaries import fluxbridge as fb
 from warpSPHBoundaries.fluxbridge.types.geometry import vec2
 from warpSPHCore.wp_type_config import scalar_t
 
+from ...rigidBody.transformation import rigidVelocityAtOffset
+
 __all__ = ['requireContinuityWall', 'requireContinuityDomains', 'continuityWallRate']
 
 
@@ -33,11 +35,7 @@ def _continuityWall(
     for candidate in range(fb.interaction_count(rows, particle)):
         hit = fb.element_interaction(rows, particle, candidate)
         if hit.active:
-            body = hit.body
-            lever = hit.query - hit.centre
-            omega = bodyVelocities[body, 2]
-            wall = vec2(bodyVelocities[body, 0] - omega * lever[1],
-                        bodyVelocities[body, 1] + omega * lever[0])
+            wall = rigidVelocityAtOffset(bodyVelocities, int(hit.body), hit.query - hit.centre)
             total += wp.dot(wall - velocity, fb.kernel_gradient(rows, particle, hit, kernel))
     rate[particle] = rate[particle] - densities[particle] * total
 

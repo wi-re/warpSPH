@@ -161,9 +161,16 @@ def _deltaSPH_rhs(
     drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
         renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None))
 
+    boundary = currentSystem.boundaryAdjacency
+    wallViscosity = None
+    if boundary is not None:
+        from ...modules.deltaSPH.elementWall import viscosityWallAcceleration
+        with record_function("[warpSPH] - [deltaSPH - 12] element viscosity"):
+            wallViscosity = viscosityWallAcceleration(boundary, currentState, config,
+                                                       schemeConfig, stageLoads)
+
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
-        boundary = currentSystem.boundaryAdjacency
         wallRate = None
         if boundary is not None:
             # Test computation, read-only: element bodies supply no other wall
@@ -228,6 +235,7 @@ def _deltaSPH_rhs(
         maskFluidUpdate(update, currentState.kinds)
     if stageLoads is None:
         return update, adjacency, currentState
-    # With rigid bodies: the element lists, their read-only continuity rate and pressure
-    # acceleration (None without element bodies), and the stage loads.
-    return update, adjacency, currentState, boundary, wallRate, wallPressure, stageLoads
+    # With rigid bodies: the element lists, their read-only outputs, and the stage loads.
+    if boundary is None:
+        return update, adjacency, currentState, boundary, wallRate, wallPressure, stageLoads
+    return update, adjacency, currentState, boundary, wallRate, wallPressure, wallViscosity, stageLoads

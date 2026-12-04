@@ -444,10 +444,13 @@ def _requireElementTerms(ctx, system):
         return
     from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
     from ..modules.pressure.elementWall import requirePressureWall
+    from ..modules.deltaSPH.elementWall import requireViscosityWall
     requireContinuityWall(system.state, ctx.config)
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
+    requireViscosityWall(system.state, ctx.config, ctx.schemeConfig)
     placed = placeElementBodies(system.state)
-    # Both live operations request G and share its setup domain check.
+    # Continuity and pressure share G's domain check. The disc Laplacian
+    # uses the factored arc integral and has no tube-map radius restriction.
     requireContinuityDomains(placed, system.state)
     system.boundaryAdjacency = placed
 

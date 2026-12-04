@@ -168,7 +168,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def finalize(self, initialState, dt, returnValues, updateValues, weights = ..., *args, **kwargs):
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
-        # With rigid bodies: (adjacency, state, boundaryAdjacency, continuityWallRate, pressureWallAcceleration, stageLoads).
+        # With rigid bodies the aux also returns the boundary lists, their read-only outputs, and stage loads.
         self.boundaryAdjacency = returnValues[-1][2] if len(returnValues[-1]) > 2 else None
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         from warpSPHCore.radiusSearch import ChunkedAdjacency
