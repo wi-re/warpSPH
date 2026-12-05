@@ -36,9 +36,13 @@ def _elementWallImpulse(rows: fb.InteractionRows, kinds: wp.array(dtype=wp.int32
     impulse[particle] = correction
 
 
-def requireImpulseWall(state, schemeConfig):
+def requireImpulseWall(state, config, schemeConfig):
     if schemeConfig.mdbcNoPenShiftMode == 'impulse':
         fb.require_surface_contact(state.rigidBodies)
+        # Prepare the existing device constant before an accepted step can
+        # call the impulse. The first host-to-device copy belongs to setup.
+        if not isinstance(config.dx, torch.Tensor):
+            deviceConstant([config.dx], state.velocities.dtype, state.velocities.device)
 
 
 def elementWallImpulse(boundary, state, config):

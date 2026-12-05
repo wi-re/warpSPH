@@ -419,9 +419,8 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
 def _requireElementBodies(ctx, system):
     """Reject non-particle bodies a scheme cannot evaluate, before its setup uses them.
 
-    Only the delta-SPH step prepares a boundary adjacency, and there the
-    bodies contribute the continuity term read-only (a step return): they
-    supply no density, velocity, pressure or shift roles yet.
+    The delta-SPH stage and finalization paths prepare boundary adjacencies
+    for the read-only element-wall operations.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
@@ -449,7 +448,7 @@ def _requireElementTerms(ctx, system):
     requireContinuityWall(system.state, ctx.config)
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
     requireViscosityWall(system.state, ctx.config, ctx.schemeConfig)
-    requireImpulseWall(system.state, ctx.schemeConfig)
+    requireImpulseWall(system.state, ctx.config, ctx.schemeConfig)
     placed = placeElementBodies(system.state)
     # Continuity and pressure share G's domain check. The disc Laplacian
     # uses the factored arc integral and has no tube-map radius restriction.
