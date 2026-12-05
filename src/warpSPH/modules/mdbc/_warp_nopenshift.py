@@ -207,6 +207,11 @@ from ._util import stateHasBoundaryParticles
 
 
 @wp.func
+def contactImpulseFactor(distanceRatio: scalar_t) -> scalar_t:
+    return -scalar_t(4.0) * wp.clamp(distanceRatio, scalar_t(0.25), scalar_t(1.0)) + scalar_t(3.0)
+
+
+@wp.func
 def computeMdbcNoPenShift_Func_i(
     # General Shape Parameters and indices
     i : wp.int32,  dim: wp.int32, 
@@ -334,9 +339,7 @@ def computeMdbcNoPenShift_Func_i(
             # makes factor negative, accelerating a closing particle inward.
             # For eligible outside contacts the signed distance is positive,
             # so their original ramp is unchanged. Every factor is in [0, 2].
-            ratio = wp.clamp(normDist / (norm_j + scalar_t(1.0e-12)),
-                             scalar_t(0.25), scalar_t(1.0))
-            factor = - scalar_t(4.0) * ratio + scalar_t(3.0)
+            factor = contactImpulseFactor(normDist / (norm_j + scalar_t(1.0e-12)))
 
             if condition_ab and vn < scalar_t(0.0):
                 tempOut = -factor * vn * normal_j

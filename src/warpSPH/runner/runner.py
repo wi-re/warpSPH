@@ -445,9 +445,11 @@ def _requireElementTerms(ctx, system):
     from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
     from ..modules.pressure.elementWall import requirePressureWall
     from ..modules.deltaSPH.elementWall import requireViscosityWall
+    from ..modules.mdbc.elementWall import requireImpulseWall
     requireContinuityWall(system.state, ctx.config)
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
     requireViscosityWall(system.state, ctx.config, ctx.schemeConfig)
+    requireImpulseWall(system.state, ctx.schemeConfig)
     placed = placeElementBodies(system.state)
     # Continuity and pressure share G's domain check. The disc Laplacian
     # uses the factored arc integral and has no tube-map radius restriction.

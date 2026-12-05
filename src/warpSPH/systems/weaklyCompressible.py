@@ -96,6 +96,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     boundaryAdjacency: Optional['BoundaryAdjacency'] = None
     #: read-only element-wall shift returned by finalization, in length units
     elementWallShift: Optional[torch.Tensor] = None
+    #: read-only element-wall impulse returned by finalization, in velocity units
+    elementWallImpulse: Optional[torch.Tensor] = None
 
     def graphKey(self):
         if self.boundaryAdjacency is None:
@@ -232,15 +234,21 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                                  rows=self.state.sampledWallRows.placed)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
         self.elementWallShift = None
-        if dx is not None and self.boundaryAdjacency is not None:
-            from ..modules.shifting.elementWall import elementWallShift
+        self.elementWallImpulse = None
+        elementImpulse = self.boundaryAdjacency is not None and schemeConfig.mdbcNoPenShiftMode == 'impulse'
+        if self.boundaryAdjacency is not None and (dx is not None or elementImpulse):
             from ..rigidBody.elements import buildBoundaryAdjacency
-            # The shifter restores the unshifted accepted positions. The
-            # last RHS list still needs its validity check at these positions
-            # and at the accepted body poses.
+            # Enclose the unshifted and shifted supports in one list checked
+            # at the accepted body pose. Each caller still uses live support.
+            searchState = self.state
+            if dx is not None and elementImpulse:
+                searchState = copy.copy(self.state)
+                searchState.supports = self.state.supports + torch.linalg.vector_norm(dx, dim=1)
             self.boundaryAdjacency = buildBoundaryAdjacency(
-                self.state, config.domain, self.boundaryAdjacency, verletScale=config.verletScale)
-            self.elementWallShift = elementWallShift(self.boundaryAdjacency, self.state, config.domain, dx)
+                searchState, config.domain, self.boundaryAdjacency, verletScale=config.verletScale)
+            if dx is not None:
+                from ..modules.shifting.elementWall import elementWallShift
+                self.elementWallShift = elementWallShift(self.boundaryAdjacency, self.state, config.domain, dx)
 
         # Restore boundary density, then protect density before shifting.
         midRho = returnValues[-1][1].densities
@@ -268,6 +276,9 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                 loneMask, torch.full_like(self.state.densities, schemeConfig.fluid.restDensity),
                 self.state.densities)
 
+        if elementImpulse:
+            from ..modules.mdbc.elementWall import elementWallImpulse
+            self.elementWallImpulse = elementWallImpulse(self.boundaryAdjacency, self.state, config)
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
             restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN)
 
