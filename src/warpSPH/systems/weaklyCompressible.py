@@ -11,7 +11,6 @@ from warpSPHCore import *
 from warpSPHIntegrators.state import BaseIntegrationSystem, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
 from warpSPHIntegrators.state.fields import update_component, update_position
 from .identity import ParticleIdentityState
-from ..modules.mdbc._util import stateHasBoundaryParticles
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
 from ..modules.shifting.transport import shiftTransport
 from ..modules.diagnostics.weaklyCompressible import _LazyStepDiagnostics, _statBlock, _accelStatBlocks
@@ -152,14 +151,15 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         Evaluated on a shallow copy with the stage adjacency when available.
         """
         from ..configurations.weaklyCompressible import Sun2017DeltaSPHConfig
-        from ..modules.mdbc.velocity import computeBoundaryVelocities
+        from ..modules.mdbc.velocity import CONTINUITY_WALL_KINDS, computeBoundaryVelocities
         from ..modules.momentum.inconsistent import computeMomentum
         adjacency = aux[0] if aux else self.adjacency
         state = copy.copy(self.state)
         fluid = (state.kinds == 0).unsqueeze(-1)
         state.velocities = torch.where(fluid, velocities, state.velocities)
-        if not isinstance(schemeConfig, Sun2017DeltaSPHConfig) and stateHasBoundaryParticles(state, config):
-            state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency)
+        if not isinstance(schemeConfig, Sun2017DeltaSPHConfig):
+            state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency,
+                                                         wallKinds=CONTINUITY_WALL_KINDS)
         rate = computeMomentum(state, config, schemeConfig, adjacency)
         rate = torch.where(fluid.squeeze(-1), rate, torch.zeros_like(rate))
         return WeaklyCompressibleSystemUpdate(dxdt=None, dvdt=None, drhodt=None, drhodt_kin=rate)

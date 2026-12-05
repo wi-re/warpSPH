@@ -257,53 +257,64 @@ def zeroVelocity(currentState: Any, config: SimulationConfig, schemeConfig: Weak
     return currentState.velocities.new_zeros(currentState.velocities.shape[0], currentState.velocities.shape[1], device = currentState.velocities.device, dtype = currentState.velocities.dtype)
 
 
-def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
+CONTINUITY_WALL_KINDS = (BCType.zeros, BCType.constant, BCType.extended, BCType.freeSlip)
+
+
+def _boundaryVelocityKinds(state, kinds):
+    from ...systems.identity import particleBodyIDs
+
+    wall = state.kinds == 1
+    bodyIDs = particleBodyIDs(state)
+    indices = torch.where(wall, bodyIDs, torch.zeros_like(bodyIDs))
+    values = deviceConstant([kind.value for kind in kinds], torch.int64, state.velocities.device)
+    return wall, values[indices.long()]
+
+
+def noSlipWallRows(state, config):
+    kinds = [region.kind for region in config.regions if region.type == RegionType.Boundary]
+    wall, rowKinds = _boundaryVelocityKinds(state, kinds)
+    return wall & (rowKinds == BCType.noSlip.value)
+
+
+def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig,
+                             adjacency: Optional[Union[AdjacencyList, CompactHashMap]], *, wallKinds=None) -> torch.Tensor:
+    """Reconstruct the selected sampled-wall modes, keeping other rows as supplied."""
     if not stateHasBoundaryParticles(currentState, config):
         return currentState.velocities
+    BCTypes = [region.kind for region in config.regions if region.type == RegionType.Boundary]
+    activeKinds = BCTypes if wallKinds is None else tuple(kind for kind in BCTypes if kind in wallKinds)
+    if not activeKinds:
+        return currentState.velocities
     with record_function("[warpSPH] - (mdbc) - computeBoundaryVelocities"):
-
-
-
-        boundaryRegions = [region for region in config.regions if region.type == RegionType.Boundary]
-        kinds = [region.kind for region in boundaryRegions]
-        ghostMask = currentState.kinds == 2
-        boundaryMask = currentState.kinds == 1
-
-        BCTypes = [region.kind for region in boundaryRegions]
-        BCTypesT = deviceConstant([bct.value for bct in BCTypes], torch.int64, currentState.velocities.device)
-
-        from ...systems.identity import particleBodyIDs
-        bodyIDs = particleBodyIDs(currentState)
-        boundaryBodies = torch.where(boundaryMask, bodyIDs, torch.zeros_like(bodyIDs))
-        BCmask = BCTypesT[boundaryBodies.long()]
+        boundaryMask, BCmask = _boundaryVelocityKinds(currentState, BCTypes)
         
         outputVelocities = currentState.velocities.clone()
 
-        if BCType.zeros in BCTypes:
+        if BCType.zeros in activeKinds:
             zeroVelocities = zeroVelocity(currentState, config, schemeConfig, adjacency)
             mask = BCmask.view(-1,1) == BCType.zeros.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying zero boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, zeroVelocities, outputVelocities)
-        if BCType.constant in BCTypes:
+        if BCType.constant in activeKinds:
             constantVelocities = constantVelocity(currentState, config, schemeConfig, adjacency)
             mask = BCmask.view(-1,1) == BCType.constant.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying constant boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, constantVelocities, outputVelocities)
-        if BCType.extended in BCTypes:
+        if BCType.extended in activeKinds:
             extendedVelocities = extendedVelocity(currentState, config, schemeConfig, adjacency)
             mask = BCmask.view(-1,1) == BCType.extended.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying extended boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, extendedVelocities, outputVelocities)        
-        if BCType.noSlip in BCTypes:
+        if BCType.noSlip in activeKinds:
             noSlipVelocities = noSlip(currentState, config, schemeConfig, adjacency)
             mask = BCmask.view(-1,1) == BCType.noSlip.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying no-slip boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, noSlipVelocities, outputVelocities)            
-        if BCType.freeSlip in BCTypes:
+        if BCType.freeSlip in activeKinds:
             freeSlipVelocities = freeSlip(currentState, config, schemeConfig, adjacency)
             mask = BCmask.view(-1,1) == BCType.freeSlip.value
             mask = mask & boundaryMask.view(-1,1)

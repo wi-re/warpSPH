@@ -18,7 +18,7 @@ from .wp_viscosityDelta import computeVelocityDiffusionDeltaSPH
 
 __all__ = ['computeVelocityDiffusion']
 
-def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[bool] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryVelocitiesPrepared: bool = True) -> torch.Tensor:
+def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[bool] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryVelocitiesPrepared: bool = True, wallKinds=None, time=None) -> torch.Tensor:
     """Sampled walls use reflected fluid samples unless mDBC ghost rows already
     supply their velocities. ``wall=False`` excludes boundary interactions: it
     removes their viscosity contribution entirely and does not impose a
@@ -46,7 +46,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         if wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
             referenceVelocities = computeViscosityBoundaryVelocities(currentState, config, schemeConfig,
-                adjacency=adjacency, boundaryVelocitiesPrepared=boundaryVelocitiesPrepared)
+                adjacency=adjacency, boundaryVelocitiesPrepared=boundaryVelocitiesPrepared, wallKinds=wallKinds, time=time)
         return computeVelocityDiffusionDeltaSPH(
             currentState,
             operationProperties = OperationProperties(

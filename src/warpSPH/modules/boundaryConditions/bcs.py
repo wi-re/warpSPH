@@ -35,8 +35,8 @@ def enforceDirichlet(
 ):
     """Apply each condition's Dirichlet functions inside its SDF.
 
-    `fields` limits the update to those state fields and `rows` (integer row
-    indices) to those rows; a scoped update writes with `torch.where`, without
+    `fields` limits the update to those state fields. `rows` may be integer
+    row indices or a boolean row mask. A scoped update writes with `torch.where`, without
     a boolean-indexing synchronization.
     """
     with record_function("[warpSPH] - enforceDirichlet"):
@@ -51,7 +51,8 @@ def enforceDirichlet(
                         periodicPositions = getPeriodicPositions(state.positions, config.domain)
                         d, n = bc.sdf(periodicPositions)
                         updatedValues = dirichletFn(state, config, compParams, periodicPositions, d, n, t, dt)
-                        scope = torch.zeros_like(d, dtype=torch.bool).index_fill_(0, rows, True) & (d < 0)
+                        mask = rows if rows.dtype == torch.bool else torch.zeros_like(d, dtype=torch.bool).index_fill_(0, rows, True)
+                        scope = mask & (d < 0)
                         var.copy_(torch.where(scope.view(-1, *([1] * (var.dim() - 1))), updatedValues, var))
                         continue
                     #print(f'Enforcing dirichlet for {varName}')

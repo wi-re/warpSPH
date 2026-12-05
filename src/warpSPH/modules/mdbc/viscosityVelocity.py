@@ -10,11 +10,12 @@ from ..boundaryConditions.mirrorVelocity import mirrorVelocity
 
 
 def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
-                                       adjacency=None, boundaryVelocitiesPrepared=True):
+                                       adjacency=None, boundaryVelocitiesPrepared=True, wallKinds=None, time=None):
     """Sample reflected fluid points and return a separate reference-velocity field.
 
     A caller with mDBC ghost rows must either have prepared their boundary
     velocities or request a fresh, separate viscosity reference field here.
+    With `wallKinds`, rebuild just those modes from the supplied stage state.
     Without ghost rows, construct the same mirrored
     sampling geometry from the contour or the stored boundary-to-ghost offset.
     Stored particle velocities continue to describe the rigid body's motion.
@@ -24,10 +25,11 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
     if not stateHasBoundaryParticles(state,config):
         return state.velocities
     if cachedKindIndex(state.kinds,2,config).numel():
-        if boundaryVelocitiesPrepared:
+        if boundaryVelocitiesPrepared and wallKinds is None:
             return state.velocities
         from .velocity import computeBoundaryVelocities
-        return computeBoundaryVelocities(state, config, schemeConfig, adjacency)
+        reference = computeBoundaryVelocities(state, config, schemeConfig, adjacency, wallKinds=wallKinds)
+        return _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time)
     bodies = getattr(state, 'rigidBodies', ())
     if not bodies:
         return state.velocities
@@ -64,4 +66,18 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         velocity = torch.where(supported[:, None], velocity, wallVelocity)
         reference[indices] = (mirrorVelocity(velocity, wallVelocity, normal)
             if body.kind == BCType.freeSlip else 2 * wallVelocity - velocity)
+    return _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time)
+
+
+def _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time):
+    if wallKinds is not None and reference is not state.velocities and any(
+            'velocities' in (bc.dirichletFunctions or {}) for bc in schemeConfig.boundaryConditions):
+        from copy import copy
+        from ..boundaryConditions.bcs import enforceDirichlet
+        from .velocity import noSlipWallRows
+
+        view = copy(state)
+        view.velocities = reference
+        enforceDirichlet(view, time, config.dt, config, schemeConfig,
+                         fields=('velocities',), rows=noSlipWallRows(state, config))
     return reference

@@ -4,7 +4,7 @@
 `graphRoute.rhsIsGraphable`) from a CUDA graph. The right-hand side is a list of single-purpose regions (one `record_function` each, numbered in call order,
 `[deltaSPH - NN]`):
 
-    density (if unset) -> mDBC density -> boundary velocities -> Dirichlet BCs -> weakly compressible EOS -> free-surface
+    density (if unset) -> mDBC density -> continuity wall velocities -> Dirichlet BCs -> weakly compressible EOS -> free-surface
     detection -> gradRho / gradRhoL -> density diffusion -> velocity diffusion -> continuity -> surface-aware pressure force -> forcing
     -> gravity -> mDBC no-penetration shift -> update -> BCs on the update
 
@@ -13,8 +13,8 @@ elements' pressure reactions in the stage loads); both are returned read-only be
 
 Details worth knowing (each used to be a paragraph of this docstring):
 
-* Generic δ-SPH shares the reconstructed sampled-row velocities between continuity and viscosity.
-  The Sun preset leaves the physical wall velocities in the stage state and reconstructs the viscous reference field when evaluating diffusion.
+* Continuity uses the physical velocity of no-slip walls. Velocity diffusion reconstructs their viscous
+  reference velocities separately. The Sun preset uses its own no-slip mirror for viscosity.
 * ``gradRho`` / ``gradRhoL`` are computed only when ``schemeConfig.diffusionParams.densityDiffusionTerm`` needs them (``denormalized(Only)`` vs ``deltaSPH`` / ``deltaOnly``).
 * ``freezeDiffusionAcrossStages`` (Sun et al. 2017 Sec. 2, the delta+ preset) evaluates the two diffusive terms once per real step and holds them across the RK stages.
 * The mDBC no-penetration shift is a velocity correction made an acceleration by ``/ config.dt`` (the real step length, not the stage dt): see region 19.
@@ -23,6 +23,7 @@ Details worth knowing (each used to be a paragraph of this docstring):
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from ...configurations import SimulationConfig, Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
+from ...configurations.region import BCType, RegionType
 from ...systems import WeaklyCompressibleSystem
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
 from ...modules.deltaSPH.stages import diffusionRates
@@ -32,6 +33,7 @@ from ...modules.density import computeDensities
 from ...modules.eos import weaklyCompressibleEOS
 from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
+from ...modules.mdbc.velocity import CONTINUITY_WALL_KINDS
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
@@ -141,10 +143,15 @@ def _deltaSPH_rhs(
         else:
             currentState.densities = computeMdbcDensity(currentState, config, schemeConfig, adjacency)
 
-    boundaryVelocitiesPrepared = not isinstance(schemeConfig, Sun2017DeltaSPHConfig)
-    if boundaryVelocitiesPrepared:
-        with record_function("[warpSPH] - [deltaSPH - 04] boundary velocities"):
-            currentState.velocities = computeBoundaryVelocities(currentState, config, schemeConfig, adjacency)
+    generic = not isinstance(schemeConfig, Sun2017DeltaSPHConfig)
+    wallKinds = None
+    if generic:
+        with record_function("[warpSPH] - [deltaSPH - 04] continuity wall velocities"):
+            currentState.velocities = computeBoundaryVelocities(currentState, config, schemeConfig, adjacency,
+                                                                wallKinds=CONTINUITY_WALL_KINDS)
+        if any(region.type == RegionType.Boundary and region.kind == BCType.noSlip
+               for region in getattr(config, 'regions', ())):
+            wallKinds = (BCType.noSlip,)
 
     with record_function("[warpSPH] - [deltaSPH - 05] Dirichlet BCs"):
         enforceDirichlet(currentSystem, currentSystem.t, config.dt, config, schemeConfig)
@@ -161,7 +168,7 @@ def _deltaSPH_rhs(
 
     drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
         renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None),
-        boundaryVelocitiesPrepared=boundaryVelocitiesPrepared)
+        boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
 
     boundary = currentSystem.boundaryAdjacency
     wallViscosity = None

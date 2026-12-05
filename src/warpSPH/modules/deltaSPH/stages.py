@@ -20,7 +20,7 @@ class DeltaStages:
 
 
 def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, stageIndex, *,
-                   owner=None, boundaryVelocitiesPrepared=True):
+                   owner=None, boundaryVelocitiesPrepared=True, wallKinds=None, time=None):
     """Density and velocity diffusion rates of one stage."""
     freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
     isFirstStage = stageIndex is None or stageIndex == 0
@@ -45,7 +45,7 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
             drhodt_diss = computeDensityDiffusion(currentState, config, schemeConfig, adjacency, gradRho, gradRhoL)
         with record_function("[warpSPH] - [deltaSPH - 12] velocity diffusion"):
             dvdt_diss = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency,
-                                                  boundaryVelocitiesPrepared=boundaryVelocitiesPrepared)
+                boundaryVelocitiesPrepared=boundaryVelocitiesPrepared, wallKinds=wallKinds, time=time)
         if freezeDiffusion:
             cached = drhodt_diss, dvdt_diss
             if owner is not None:
