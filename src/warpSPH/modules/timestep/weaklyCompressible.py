@@ -45,7 +45,10 @@ def computeTimestep(
     alpha = compParams.diffusionParams.inviscidAlpha
     c_s = compParams.fluid.fixedSoundSpeed
     particleSupport = system.state.supports.min()
-    kernelScale = float(sphKernelScale(config.kernel.value, config.dim))
+    from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
+
+    sun2017 = isinstance(compParams, Sun2017DeltaSPHConfig)
+    kernelScale = 2.0 if sun2017 else float(sphKernelScale(config.kernel.value, config.dim))
 
     dtype =  config.dtype
     device = config.device
@@ -56,11 +59,13 @@ def computeTimestep(
 
     # nu = alpha * c_s * particleSupport / (2 * (dim +2))
     if compParams.diffusionParams.inviscid:
-        nu = alpha * c_s * particleSupport / (2 * (dim +2))
+        viscosityLength = particleSupport / 2 if sun2017 else particleSupport
+        nu = alpha * c_s * viscosityLength / (2 * (dim +2))
     else:
         nu = compParams.diffusionParams.viscidNu
 
-    dt_v = 0.125 * particleSupport**2 / nu / kernelScale
+    dt_v = (0.125 * (particleSupport / kernelScale)**2 / nu if sun2017
+            else 0.125 * particleSupport**2 / nu / kernelScale)
     dt_v = const(dt_v) if not isinstance(dt_v, torch.Tensor) else dt_v
 
     dt_c = timestepCFL * particleSupport / c_s / kernelScale
@@ -76,7 +81,8 @@ def computeTimestep(
         finite = ~torch.isnan(dudt).any(dim=-1) if dudt.ndim > 1 else ~torch.isnan(dudt)
         norms = torch.linalg.norm(dudt, dim = -1) if dudt.ndim > 1 else dudt.abs()
         max_accel = torch.where(finite, norms, torch.zeros_like(norms)).max()
-        dt_a = 0.25 * torch.sqrt(particleSupport / (max_accel + 1e-7)) / kernelScale
+        dt_a = (0.25 * torch.sqrt((particleSupport / kernelScale) / (max_accel + 1e-7)) if sun2017
+                else 0.25 * torch.sqrt(particleSupport / (max_accel + 1e-7)) / kernelScale)
         dt_a = torch.where(finite.any(), dt_a, const(maxDt))
     else:
         dt_a = const(maxDt)

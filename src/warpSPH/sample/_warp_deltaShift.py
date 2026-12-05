@@ -73,7 +73,7 @@ def computeDeltaShift_Func_i(
 
     # DeltaShift function parameters begin here
     R: scalar_t, n: int, CFL: scalar_t, computeMach: bool, c_max: scalar_t,
-    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool, sun2017: bool,
 
 ):
     # Initialize the output value
@@ -122,7 +122,7 @@ def computeDeltaShift_Func_i(
 
         dx_2 = wp.pow(mj / scalar_t(rho0), scalar_t(1.0) /scalar_t(dim))
         
-        dx_ = dx_2 / sphKernelScale(kernelProperties.kernelFunction, dim)
+        dx_ = dx if sun2017 else dx_2 / sphKernelScale(kernelProperties.kernelFunction, dim)
         
         x_ij = computeDistanceVec(xi, xj, domainState)
         r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
@@ -172,7 +172,7 @@ def computeDeltaShift_Func_Adjacency(
     outputValue : Any, # type: ignore
 
     R: scalar_t, n: int, CFL: scalar_t, computeMach: bool, c_max: scalar_t,
-    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: bool, sun2017: bool,
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
@@ -225,7 +225,7 @@ def computeDeltaShift_Func_Adjacency(
 
             # DeltaShift function parameters
             R, n, CFL, computeMach, c_max,
-            rho0, dx, volumeWeighted,
+            rho0, dx, volumeWeighted, sun2017,
         )
     return out
 
@@ -244,7 +244,7 @@ def computeDeltaShift_Kernel(
     # Do not change the parameters above
 
     R: scalar_t, n: wp.int32, CFL: scalar_t, computeMach: wp.bool, c_max: scalar_t,
-    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool, sun2017: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any) # type: ignore
@@ -264,7 +264,7 @@ def computeDeltaShift_Kernel(
         zero_like_warp(outputValues),
 
         R, n, CFL, computeMach, c_max,
-        rho0, dx, volumeWeighted,
+        rho0, dx, volumeWeighted, sun2017,
     )
 
 @wp.kernel
@@ -280,7 +280,7 @@ def computeDeltaShift_KernelTiled(
     # Do not change the parameters above
 
     R: scalar_t, n: wp.int32, CFL: scalar_t, computeMach: wp.bool, c_max: scalar_t,
-    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool,
+    rho0: scalar_t, dx: scalar_t, volumeWeighted: wp.bool, sun2017: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any) # type: ignore
@@ -296,7 +296,7 @@ def computeDeltaShift_KernelTiled(
         kernelProperties,
         zero_like_warp(outputValues),
         R, n, CFL, computeMach, c_max,
-        rho0, dx, volumeWeighted,
+        rho0, dx, volumeWeighted, sun2017,
     )
     total = laneSum(partial)
     if lane == 0:
@@ -321,6 +321,7 @@ _DELTA_SHIFT = OperatorSpec(
         ExtraSpec("rho0", ExtraKind.SCALAR),
         ExtraSpec("dx", ExtraKind.SCALAR),
         ExtraSpec("volumeWeighted", ExtraKind.SCALAR),
+        ExtraSpec("sun2017", ExtraKind.SCALAR),
     ),
 )
 

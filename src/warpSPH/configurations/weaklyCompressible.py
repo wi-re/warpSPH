@@ -179,57 +179,37 @@ class WeaklyCompressibleSPHConfig:
     mdbcDensityScheme: str = field(default='english2025', metadata={'description': "mDBC wall-density reconstruction: 'english2025' uses the matrix-corrected ghost value and pressure cloning with a Shepard fallback, 'ramped' extrapolates the fitted density gradient, and 'band' uses the Band et al. fit"})
 
 def _buildSun2017ShiftProperties() -> ShiftProperties:
-    """`buildDefaultShiftProperties()` with Sun et al. 2017 Eq. (7)'s own
-    constants -- the `+` of delta+-SPH at the intensity the paper specifies.
-
-    The shared default is 1/8 of Eq. (7) (measured:
-    `scripts/probe_deltaPlusShiftMagnitude.py`), which on Sun et al. 2019
-    Sec. 3.1's Taylor-Green benchmark leaves delta+-SPH sitting on top of
-    plain delta-SPH instead of improving on it -- `eps_V = 0.227 %` against
-    the delta-SPH leg's 0.206 %, where the paper's delta+ reaches 0.125 %
-    from the same 0.22 %. See `ShiftProperties.sun2017Eq7Shift`.
-    """
     props = buildDefaultShiftProperties()
     props.sun2017Eq7Shift = True
     return props
 
 
+def _buildSun2017DiffusionParams() -> WeaklyCompressibleDiffusionParams:
+    params = buildDefaultDiffusionParamsWeaklyCompressibleSPH()
+    params.densityDiffusionTerm = DensityDiffusionScheme.deltaSPH
+    params.approachOnly = False
+    return params
+
+
 @dataclass
 class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
-    """Sun et al. 2017's own delta+-SPH prescription -- identical to
-    `WeaklyCompressibleSPHConfig` (same step function, `schemes/weaklyCompressible/deltaSPH.py`;
-    no new physics) except for two field defaults:
+    """Sun et al. (2017) single-resolution δ⁺-SPH in the shared δ-SPH step.
 
-    * `freezeDiffusionAcrossStages` -> `True` (Sec. 2's
-      RK4-with-frozen-diffusion pairing, Antuono/Jameson technique);
-    * `shiftProperties.sun2017Eq7Shift` -> `True` (Eq. (7)'s own shift
-      constants -- `(2h)^2`, `2 m_j/(rho_i+rho_j)`, `R = 0.2`).
-
-    Selected via `WeaklyCompressibleSPHScheme.sun2017DeltaSPH` /
-    `--scheme sun2017DeltaSPH` (`schemes/builder.py`) -- a *named* scheme
-    rather than a changed default on the generic `deltaSPH` scheme, so opting
-    into this paper's exact prescription is explicit, not a silent behaviour
-    change for every existing `deltaSPH` case. `DELTASPH_VALIDATION_PLAN.md`
-    Part 5.1 confirmed the un-frozen RK4 combination produces a spurious,
-    extended (~1.4 t*) violent-impact pressure transient a single-stage
-    integrator (e.g. DualSPHysics' symplectic Euler) never exhibits, since it
-    has no cross-stage inconsistency to freeze against in the first place --
-    frozen diffusion is specifically an RK-multi-stage companion technique.
-
-    Kernel and integrator (Wendland C2, RK4) are case-level settings either
-    way, not part of this config -- `cases/freeSurface/dambreak.py` already defaults to
-    both regardless of which `WeaklyCompressibleSPHScheme` is selected.
+    The wake selects Wendland C2 and RK4 at case resolution. The pressure
+    sum, renormalized density diffusion, frozen dissipation and shifting
+    are Eqs. (1), (4) and (7). The no-slip mirror is used for viscosity.
     """
-    freezeDiffusionAcrossStages: bool = field(
-        default=True,
-        metadata={'description': "Sun et al. 2017 Sec. 2: freeze delta-SPH's "
-                  "diffusive terms across RK sub-stages -- this preset's "
-                  "default (the base WeaklyCompressibleSPHConfig defaults False)"})
-    shiftProperties: ShiftProperties = field(
-        default_factory=_buildSun2017ShiftProperties,
-        metadata={'description': "Sun et al. 2017 Eq. (7)'s own shift constants "
-                  "(sun2017Eq7Shift=True) -- this preset's default; the shared "
-                  "buildDefaultShiftProperties() is 1/8 of Eq. (7)"})
+    freezeDiffusionAcrossStages: bool = True
+    pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative  # p_j + p_i
+    mdbcNoPenShiftMode: str = 'off'
+    diffusionParams: WeaklyCompressibleDiffusionParams = field(default_factory=_buildSun2017DiffusionParams)
+    shiftProperties: ShiftProperties = field(default_factory=_buildSun2017ShiftProperties)
+
+    def validate(self, config):
+        from warpSPHCore._backend import BACKEND
+
+        if BACKEND != 'warp':
+            raise NotImplementedError('The Sun 2017 scheme requires Warp')
 
 
 from typing import Dict, Any
@@ -284,8 +264,9 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
         'bandwith': config.bandwith,
     }
 
-def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any]) -> WeaklyCompressibleSPHConfig:
-    config = WeaklyCompressibleSPHConfig()
+def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
+                                  configType=WeaklyCompressibleSPHConfig) -> WeaklyCompressibleSPHConfig:
+    config = configType()
     config.fluid.eosType = EquationOfState[configDict['eosType']] if isinstance(configDict['eosType'], str) else configDict['eosType']
     config.fluid.restDensity = float(configDict['restDensity'])
     config.fluid.polytropicExponent = float(configDict['polytropicExponent'])

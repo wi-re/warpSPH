@@ -2,6 +2,7 @@
 
 from warpSPHIntegrators.schemes import ProjectedStep, IntegrationSchemeType
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Callable, Union
 
 from ..configurations import (
@@ -200,10 +201,7 @@ def _sun2017DeltaSPH() -> SchemeBundle:
     from ..systems import WeaklyCompressibleState, WeaklyCompressibleSystem
     from .weaklyCompressible.deltaSPH import deltaSPH_step
     from ..systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
-    # Same state/update/step/codecs as `deltaSPH` -- Sun et al. 2017's
-    # prescription is a parameter choice (`freezeDiffusionAcrossStages=True`),
-    # not different physics code. See `Sun2017DeltaSPHConfig`'s docstring and
-    # `DELTASPH_VALIDATION_PLAN.md` Part 5.1.
+    # The named preset selects the Sun operator choices within the shared step.
     return SchemeBundle(
         SimulationSystem=WeaklyCompressibleSystem,
         SimulationState=WeaklyCompressibleState,
@@ -211,7 +209,7 @@ def _sun2017DeltaSPH() -> SchemeBundle:
         SimulationUpdate=WeaklyCompressibleSystemUpdate,
         stepFunction=deltaSPH_step,
         exportFunction=weaklyCompressibleConfigToDict,
-        importFunction=dictToWeaklyCompressibleConfig,
+        importFunction=partial(dictToWeaklyCompressibleConfig, configType=Sun2017DeltaSPHConfig),
     )
 
 

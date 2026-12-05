@@ -296,7 +296,7 @@ def solveShifting(
                 elif schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022:
                     update, adjacency, michelUChar = _selectedShift('computeMichelShift')(systemState, config, schemeConfig, domain, adjacency, beta = michelBeta, dt = dt, iters = 1, returnCharacteristic=True)
                 else:
-                    update, adjacency = computeDeltaShift(systemState, config, schemeConfig, domain, adjacency, iters = 1)
+                    update, adjacency = computeDeltaShift(systemState, config, schemeConfig, domain, adjacency, iters=1, dt=dt)
             # print(f"Iteration {i} [inside solveShifting], max shift magnitude: {update.norm(dim=1).max().item()}")
 
 
@@ -385,8 +385,12 @@ def solveShifting(
                 # and the device dt of a captured one (a float is specialized
                 # on its value); float32 either way, as the scalar product was
                 dt = torch.tensor(dt, dtype=update.dtype, device=update.device)
+            # The 2017 PST is a displacement after the step, without the later Sun 2019 cap.
+            sun2017 = (schemeConfig.shiftProperties.scheme == ShiftingScheme.deltaSPH
+                       and getattr(schemeConfig.shiftProperties, 'sun2017Eq7Shift', False))
             update = _capAndClampShift(update, systemState.velocities, systemState.kinds,
-                                       float(maxShiftVelocityFraction), dt, bound,
+                                       0.0 if sun2017 else float(maxShiftVelocityFraction), dt,
+                                       float('inf') if sun2017 else bound,
                                        michelUChar if schemeConfig.shiftProperties.scheme == ShiftingScheme.michel2022 else None)
 
             systemState.positions += update

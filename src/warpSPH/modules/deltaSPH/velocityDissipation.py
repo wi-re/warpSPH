@@ -33,6 +33,8 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
     with record_function("[warpSPH] - (deltaSPH) - computeVelocityDiffusion"):
         if approachOnly is None:
             approachOnly = schemeConfig.diffusionParams.approachOnly
+        from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
+
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
@@ -64,4 +66,5 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             nu = nu,
             approachOnly = approachOnly,
             morris = morris,
+            sun2017=isinstance(schemeConfig, Sun2017DeltaSPHConfig),
         )

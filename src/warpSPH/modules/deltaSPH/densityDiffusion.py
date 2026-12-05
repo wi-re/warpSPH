@@ -71,9 +71,13 @@ def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adj
 def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], gradRho: Optional[torch.Tensor], gradRhoL: Optional[torch.Tensor]) -> torch.Tensor:
     with record_function("[warpSPH] - (deltaSPH) - computeDensityDiffusion"):
         delta = schemeConfig.diffusionParams.densityDelta
-        xi = float(sphKernel_xi(config.kernel.value, config.dim))
-        drhodt_scaling = delta * currentState.supports / xi * schemeConfig.fluid.fixedSoundSpeed
-        # Fluid-to-fluid only: a boundary neighbour's density is the mDBC
+        from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
+
+        # Sun defines the smoothing length as half the compact support.
+        sun2017 = isinstance(schemeConfig, Sun2017DeltaSPHConfig)
+        scale = 2.0 if sun2017 else float(sphKernel_xi(config.kernel.value, config.dim))
+        drhodt_scaling = delta * currentState.supports / scale * schemeConfig.fluid.fixedSoundSpeed
+        # Generic delta-SPH uses fluid pairs only: a boundary neighbour's density is the mDBC
         # extrapolation, a phase-lagged copy of the fluid's own field, not an
         # independent measurement. Diffusing a fluid particle toward it is a
         # delayed self-coupling that can sustain/pump near-wall oscillations
@@ -102,7 +106,7 @@ def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeC
             currentState, config, adjacency,
             schemeConfig.diffusionParams.densityDiffusionTerm,
             gradField = gradRho, gradFieldL = gradRhoL,
-            operationMode = OperationDirection.FluidToFluid,
+            operationMode = OperationDirection.AllToFluid if sun2017 else OperationDirection.FluidToFluid,
             rho0 = schemeConfig.fluid.restDensity,
             c0 = schemeConfig.fluid.fixedSoundSpeed,
             gravity = gravityVec,

@@ -9,9 +9,9 @@ just a naming difference; pass `R=0.2` to match Eq. 3 exactly when using the
 latter. `computeDeltaShiftWarp` is the Python entry point;
 `modules.shifting.delta.computeDeltaShift` (which re-exports it) applies the
 actual `-CFL * Ma * 2 * h^2` position-delta scaling externally -- by design
-this kernel does not apply it, so its `CFL`/`computeMach`/`c_max`/`dx`
-arguments are accepted but do not affect the returned value (only `rho0`
-feeds the output, via the reference spacing `dx_2`). Also used directly by
+this kernel does not apply it. Sun 2017 uses `dx` for the reference kernel
+value. The other policies derive reference spacing from the particle volume.
+Also used directly by
 `sample.optimal.sampleOptimal` to relax a lattice into a glass-like layout,
 and by `modules.shifting.michel` for the Michel 2022 PST's `grad-tilde(C)`.
 """
@@ -55,6 +55,7 @@ def computeDeltaShiftWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
+    *, sun2017: bool = False,
 ):
     with record_function("warpSPH[CRKVolume]"):
         ctx = SPHContext(
@@ -68,6 +69,8 @@ def computeDeltaShiftWarp(
         from ..native import backend
         selected=_DELTA_SHIFT
         if backend()=='native':
+            if sun2017:
+                raise NotImplementedError('Sun 2017 shifting requires Warp')
             from ..modules.shifting.native.nt_shift import native_spec
             selected=native_spec(selected,1)
         else:
@@ -81,5 +84,6 @@ def computeDeltaShiftWarp(
             selected, ctx, **({'rowStart':0} if backend()=='native' else {}),
             R=R, n=n, CFL=CFL, computeMach=computeMach, c_max=c_max,
             rho0=rho0, dx=dx, volumeWeighted=volumeWeighted,
+            **({'sun2017': sun2017} if backend() == 'warp' else {}),
         )
 

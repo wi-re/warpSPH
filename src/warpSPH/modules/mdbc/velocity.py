@@ -64,7 +64,7 @@ from warpSPH.configurations.region import RegionType
 from warpSPH.configurations.simulationConfig import SimulationConfig
 from ...enumTypes import *
 from ...configurations.moduleConfigurations.gravity import GravityType, gravityConfiguration
-from ...configurations.weaklyCompressible import WeaklyCompressibleSPHConfig
+from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
 
 from ..liu import interpolateLiuLiu
 from ._util import stateHasBoundaryParticles
@@ -123,7 +123,7 @@ def _ghostBodyVelocity(currentState: Any, schemeConfig: Any) -> torch.Tensor:
         for body in bodies:
             idx = getattr(body, 'particleIndices', None)
             if idx is not None:
-                owned[idx] = True
+                owned.index_fill_(0, idx, True)
         bodyVelocity = torch.where(owned.view(-1, 1), currentState.velocities,
                                    bodyVelocity)
     # bodyVelocity[ghostMask] = bodyVelocity[ghostIndices[ghostMask]], without
@@ -163,7 +163,11 @@ def noSlip(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyComp
     # The fluid's normal component stays projected out rather than reflected --
     # a separate, measured deviation; see the module docstring.
     bodyVelocity = _ghostBodyVelocity(currentState, schemeConfig)
-    u_g = _slipVelocity(qVelSum, shepValue, bodyVelocity, currentState.ghostOffsets, False)
+    if isinstance(schemeConfig, Sun2017DeltaSPHConfig):
+        # Sun 2017 uses the antisymmetric extension in the viscous term.
+        u_g = 2 * bodyVelocity - qVelSum / (shepValue[:, None] + 1e-7)
+    else:
+        u_g = _slipVelocity(qVelSum, shepValue, bodyVelocity, currentState.ghostOffsets, False)
 
     # out[ghostIndices[ghost]] = u_g[ghost], sync-free (utils/syncFree.py)
     return scatterRows(currentState.velocities,

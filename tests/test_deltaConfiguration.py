@@ -6,6 +6,8 @@ import pytest
 from warpSPH.configurations.weaklyCompressible import (WeaklyCompressibleSPHConfig,
     Sun2017DeltaSPHConfig, weaklyCompressibleConfigToDict, dictToWeaklyCompressibleConfig)
 from warpSPH.configurations.moduleConfigurations.shifting import ShiftProperties
+from warpSPH.enumTypes import WeaklyCompressibleSPHScheme
+from warpSPH.schemes.builder import buildScheme
 
 
 @pytest.mark.parametrize('cls', [WeaklyCompressibleSPHConfig, Sun2017DeltaSPHConfig])
@@ -23,7 +25,11 @@ def test_deltaConfigurationRoundTripPreservesPresetAndExplicitPolicies(cls):
     config.mdbcNoPenShiftMode = 'off'
     config.mdbcDensityScheme = 'band'
     config.bandwith = 12.5
-    restored = dictToWeaklyCompressibleConfig(json.loads(json.dumps(weaklyCompressibleConfigToDict(config))))
+    scheme = (WeaklyCompressibleSPHScheme.sun2017DeltaSPH if cls is Sun2017DeltaSPHConfig
+              else WeaklyCompressibleSPHScheme.deltaSPH)
+    codec = buildScheme(scheme)
+    restored = codec.importFunction(json.loads(json.dumps(codec.exportFunction(config))))
+    assert type(restored) is cls
     assert restored.shiftProperties == config.shiftProperties
     assert json.loads(json.dumps(weaklyCompressibleConfigToDict(restored))) == json.loads(json.dumps(weaklyCompressibleConfigToDict(config)))
     assert restored.freezeDiffusionAcrossStages == config.freezeDiffusionAcrossStages
