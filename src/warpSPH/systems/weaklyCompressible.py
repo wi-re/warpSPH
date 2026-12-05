@@ -148,17 +148,17 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def drift_rates(self, velocities, aux=None, config=None, schemeConfig=None, **kwargs):
         """The continuity rate `-rho div v` at this system's configuration with the
-        fluid moving at `velocities` (wall rows re-derived from them by the wall
-        BC, as the right-hand side does) -- the density's velocity-linear rate,
-        `drhodt_kin`. Evaluated on a shallow copy; `aux` is the stage's
-        `(adjacency, state)`, else this system's own adjacency."""
+        fluid moving at `velocities`, using the RHS's wall velocity convention.
+        Evaluated on a shallow copy with the stage adjacency when available.
+        """
+        from ..configurations.weaklyCompressible import Sun2017DeltaSPHConfig
         from ..modules.mdbc.velocity import computeBoundaryVelocities
         from ..modules.momentum.inconsistent import computeMomentum
         adjacency = aux[0] if aux else self.adjacency
         state = copy.copy(self.state)
         fluid = (state.kinds == 0).unsqueeze(-1)
         state.velocities = torch.where(fluid, velocities, state.velocities)
-        if stateHasBoundaryParticles(state, config):
+        if not isinstance(schemeConfig, Sun2017DeltaSPHConfig) and stateHasBoundaryParticles(state, config):
             state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency)
         rate = computeMomentum(state, config, schemeConfig, adjacency)
         rate = torch.where(fluid.squeeze(-1), rate, torch.zeros_like(rate))

@@ -195,9 +195,10 @@ def _buildSun2017DiffusionParams() -> WeaklyCompressibleDiffusionParams:
 class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
     """Sun et al. (2017) single-resolution δ⁺-SPH in the shared δ-SPH step.
 
-    The wake selects Wendland C2 and RK4 at case resolution. The pressure
-    sum, renormalized density diffusion, frozen dissipation and shifting
-    are Eqs. (1), (4) and (7). The no-slip mirror is used for viscosity.
+    The wake selects Wendland C2 and defaults to RK4 with frozen dissipation.
+    Its symplectic Euler option reevaluates dissipation at each RHS stage.
+    The pressure sum, renormalized density diffusion, and shifting follow
+    Eqs. (1), (4), and (7). Viscosity uses the no-slip mirror.
     """
     freezeDiffusionAcrossStages: bool = True
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative  # p_j + p_i

@@ -21,6 +21,9 @@ def configureScheme(ctx):
         if ctx.spec.dim != 2 or ctx.param('obstacleShape') != 'circle':
             raise ValueError('Concentric wall sampling requires a two-dimensional circle')
         method = IntegrationSchemeType.rungeKutta4
+        if ctx.config.integrationScheme == IntegrationSchemeType.symplecticEuler:
+            method = IntegrationSchemeType.symplecticEuler
+            ctx.schemeConfig.freezeDiffusionAcrossStages = False
         ctx.config.kernel = KernelFunctions.Wendland2
         ctx.config.integrationScheme = method
         ctx.config.cflFactor = 1.5
