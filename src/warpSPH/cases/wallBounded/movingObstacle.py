@@ -62,7 +62,8 @@ def configureScheme(ctx: RunContext) -> None:
     if drive not in ('mean', 'freestream'):
         raise ValueError("flowDrive must be 'mean' or 'freestream'")
     if drive == 'freestream':
-        if (ctx.scheme != WeaklyCompressibleSPHScheme.deltaSPH or ctx.spec.dim != 2
+        if (ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH)
+                or ctx.spec.dim != 2
                 or ctx.spec.periodic is not True or ctx.param('obstacleShape') != 'circle'
                 or ctx.param('obstacleOmega') != 0):
             raise ValueError('Freestream drive requires a fixed circle in a 2D periodic deltaSPH case')

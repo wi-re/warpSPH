@@ -19,14 +19,16 @@ def buildRegion(
     nGrid: int = 255,
     nx: Optional[int] = None,
     kind: Optional[BCType] = BCType.zeros,
-    shortEdge: bool = True
+    shortEdge: bool = True,
+    *, particles=None,
 ):
     nx_ = nx if nx is not None else config.nx
 
     return ParticleRegion(
         sdf = sdf,
         type = regionType,
-        particles = sampleParticles(config, schemeConfig, sdf, nx_, shortEdge = shortEdge)[0],
+        particles = (sampleParticles(config, schemeConfig, sdf, nx_, shortEdge=shortEdge)[0]
+                     if particles is None else particles),
         contour = find_contour(config, schemeConfig, sdf, nGrid) if config.dim == 2 else None,
         initialConditions = initialConditions,
         kind = kind

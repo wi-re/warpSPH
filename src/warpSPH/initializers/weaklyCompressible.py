@@ -262,12 +262,12 @@ def initializeState(regions, config, schemeConfig, SimulationState, verbose = Tr
     )
 
 
-def initializeSimulation(regions, config, schemeConfig, SimulationSystem, SimulationState, verbose = True):
+def initializeSimulation(regions, config, schemeConfig, SimulationSystem, SimulationState, verbose = True, *, ghostPlacement=None):
     particleState = initializeState(regions, config, schemeConfig, SimulationState, verbose = verbose)
 
 
     particleState = addBoundaryGhostParticles(regions, particleState,
-        persistent_ids=getattr(config, '_persistentParticleIDs', False))
+        persistent_ids=getattr(config, '_persistentParticleIDs', False), placement=ghostPlacement)
     # particleState, emitted = processInlets(particleState, config, config['domain'])
     # particleState.densities[:] = config['fluid']['rho0']
     # particleState.velocities = forcing(particleState.positions)

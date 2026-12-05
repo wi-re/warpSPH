@@ -536,7 +536,7 @@ def _hybridGhostOffsets(bpos, solidSdfs, dx, hMean):
     return torch.where(inSolid.unsqueeze(-1), alt, base)
 
 
-def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=False):
+def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=False, placement=None):
     device = particleState.positions.device
     dtype = particleState.positions.dtype
     
@@ -575,7 +575,7 @@ def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=Fa
             # Ghost placement, geometry-only. `'gridsnap'` is the only live
             # path; the other branches are parked troubleshooting aids (see the
             # module docstring -- nothing sets `WARPSPH_GHOST_PLACEMENT`).
-            mode = _ghostPlacementMode()
+            mode = placement if placement is not None else _ghostPlacementMode()
             offsets = None
             if mode == 'gridsnap':
                 # Node at ceil(d/dx)*dx past the merged solid surface -- layout

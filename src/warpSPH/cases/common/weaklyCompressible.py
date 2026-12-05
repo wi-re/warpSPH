@@ -468,7 +468,7 @@ def paramShapeSdf(ctx: RunContext, prefix: str = 'obstacle') -> Callable:
     return sdf
 
 
-def buildRegionSystem(ctx: RunContext, regions: Sequence) -> Any:
+def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None) -> Any:
     """Filter overlapping regions, register them, and sample the particles.
 
     `filterRegion` is what stops two touching fluid bodies from sampling
@@ -483,7 +483,7 @@ def buildRegionSystem(ctx: RunContext, regions: Sequence) -> Any:
 
     return initializeWeaklyCompressibleSimulation(
         regions, ctx.config, ctx.schemeConfig,
-        ctx.SimulationSystem, ctx.SimulationState, verbose=ctx.spec.verbose)
+        ctx.SimulationSystem, ctx.SimulationState, verbose=ctx.spec.verbose, ghostPlacement=ghostPlacement)
 
 
 def fluidRegion(ctx: RunContext, sdf: Callable, **kwargs):
