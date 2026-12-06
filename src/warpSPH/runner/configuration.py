@@ -178,6 +178,8 @@ def solverParameters(scheme):
         }
     if scheme in ('deltaSPH', 'sun2017DeltaSPH'):
         return {
+            'mdbcNoPenShiftMode': P('string', 'Placement of the no-penetration correction.', 'boundary',
+                                    choices=('off', 'impulse', 'finalize', 'derivative')),
             'diffusionParams.densityDelta': positive('Density-diffusion strength.'),
             'diffusionParams.viscousTerm': P('string', 'Physical viscosity law.', 'diffusion',
                                             choices=('monaghanGingold', 'morris1997')),
