@@ -139,7 +139,10 @@ def initialConditions(ctx: RunContext, system) -> None:
         setupTimestep(ctx, system)
 
     from ...rigidBody import attachRigidBodies
-    system.state = attachRigidBodies(system.state, ctx.config.regions)
+    from ...rigidBody.elements import usesElementWalls
+
+    if not usesElementWalls(system.state):
+        system.state = attachRigidBodies(system.state, ctx.config.regions)
     system.state.bodyVelocities[0, 2] = ctx.param('obstacleOmega')
 
     if ctx.param('flowDrive', 'mean') == 'freestream':

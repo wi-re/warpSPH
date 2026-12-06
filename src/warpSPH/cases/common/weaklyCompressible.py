@@ -21,7 +21,7 @@ import torch
 
 from ...configurations import BoundaryCondition, BoundaryConditionType
 from ...configurations.moduleConfigurations.gravity import GravityType
-from ...configurations.region import BCType, RegionType
+from ...configurations.region import BCType, ParticleRegion, RegionType
 from ...initializers import initializeWeaklyCompressibleSimulation
 from ...modules import setupWeaklyCompressibleTimestep
 from warpSPHCore import sphKernelScale
@@ -39,7 +39,7 @@ __all__ = [
     'configureDomain', 'domainFluidSdf', 'domainBoundarySdf', 'shapeSdf',
     'SHAPE_PRESETS', 'shapeArgs', 'sdfBounds', 'centredShapeSdf',
     'OBSTACLE_PARAMS', 'paramShapeSdf',
-    'buildRegionSystem', 'fluidRegion', 'boundaryRegion', 'meanFlowForcingBC',
+    'buildRegionSystem', 'fluidRegion', 'boundaryRegion', 'meanFlowForcingBC', 'attachElementObstacles',
     'setupTimestep', 'weaklyCompressibleDiagnostics', 'squarePatchAreaMetrics',
     'particleDistributionMetrics', 'calibrateRestDensity', 'calibrateRestDensityMasses',
     'achievedLatticeSpacing', 'latticeDensityDecomposition',
@@ -468,22 +468,54 @@ def paramShapeSdf(ctx: RunContext, prefix: str = 'obstacle') -> Callable:
     return sdf
 
 
-def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None) -> Any:
+def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None, solidSdfs=()) -> Any:
     """Filter overlapping regions, register them, and sample the particles.
 
     `filterRegion` is what stops two touching fluid bodies from sampling
     particles on top of each other, so it has to run before the system is
-    initialised, not after.
+    initialised, not after. `solidSdfs` also clip the fluid lattice and
+    represent walls supplied by the rigid-body element roster.
     """
     regions = list(regions)
+    clippingRegions = regions + [ParticleRegion(sdf, RegionType.Boundary, None) for sdf in solidSdfs]
     for region in regions:
-        region = filterRegion(region, regions)
+        filterRegion(region, clippingRegions)
     ctx.config.regions = ctx.schemeConfig.regions = regions
     ctx.scratch['regions'] = regions
 
     return initializeWeaklyCompressibleSimulation(
         regions, ctx.config, ctx.schemeConfig,
         ctx.SimulationSystem, ctx.SimulationState, verbose=ctx.spec.verbose, ghostPlacement=ghostPlacement)
+
+
+def attachElementObstacles(state, obstacles, *, wallKind):
+    """Attach fixed element obstacles to the integrated rigid-body roster."""
+    from warpSPHBoundaries.fluxbridge import Discretization
+    from ...configurations.rigidBody import RigidBody
+    from ...rigidBody import withRoster
+
+    bodies, poses = [], []
+    like = state.positions
+    for row, (shape, halfSize, centre) in enumerate(obstacles):
+        if shape == 'circle':
+            geometry = Discretization('discs', like.new_zeros((1, 1, 2)), like.new_tensor([halfSize]))
+        else:
+            corners = like.new_tensor([[-halfSize, -halfSize], [halfSize, -halfSize],
+                                       [halfSize, halfSize], [-halfSize, halfSize]])
+            geometry = Discretization('polygons', torch.stack((corners, corners.roll(-1, 0)), dim=1))
+        bodies.append(RigidBody(
+            mass=None, inertia=None, bodyID=row, kind=wallKind, discretization=geometry,
+            sdf=shapeSdf(shape, args=shapeArgs(shape, halfSize), offset=centre),
+            particlePositions=None, particleVelocities=None, particleMasses=None, particleUIDs=None,
+            particleIndices=None, particleBoundaryDistances=None, particleBoundaryNormals=None,
+            ghostParticlePositions=None, ghostParticleIndices=None, ghostParticleUIDs=None,
+            ghostParticleBoundaryDistances=None, ghostParticleBoundaryNormals=None,
+        ))
+        poses.append(like.new_tensor((*centre, 0.0)))
+    poses = torch.stack(poses)
+    return withRoster(state, bodies, bodyPoses=poses, bodyVelocities=torch.zeros_like(poses),
+                      bodyAccelerations=torch.zeros_like(poses))
+
 
 
 def fluidRegion(ctx: RunContext, sdf: Callable, **kwargs):

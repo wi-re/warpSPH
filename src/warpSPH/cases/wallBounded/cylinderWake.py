@@ -1,4 +1,4 @@
-"""Periodic freestream wake past a stationary sampled disc."""
+"""Periodic freestream wake past a stationary disc."""
 
 from dataclasses import replace
 
@@ -8,15 +8,19 @@ from warpSPHIntegrators.schemes import IntegrationSchemeType, get_scheme
 
 from ...configurations.region import BCType
 from ...enumTypes import WeaklyCompressibleSPHScheme
-from ...runner import caseMain, registerCase
+from ...runner import Parameter, caseMain, registerCase
 from ...sample import sampleShellv2
-from ..common.weaklyCompressible import (boundaryRegion, buildRegionSystem, domainFluidSdf,
-                                         fluidRegion, paramShapeSdf)
+from ..common.parameters import WEAKLY_COMPRESSIBLE_PARAMETERS, obstacleParameters
+from ..common.weaklyCompressible import (SHAPE_PRESETS, attachElementObstacles, boundaryRegion,
+                                         buildRegionSystem, domainFluidSdf, fluidRegion, paramShapeSdf)
 from .movingObstacle import movingObstacleCase
 
 
 def configureScheme(ctx):
     movingObstacleCase.configureScheme(ctx)
+    if ctx.param('wallRepresentation') == 'elements':
+        if ctx.scheme != WeaklyCompressibleSPHScheme.deltaSPH or ctx.param('flowDrive') != 'freestream':
+            raise ValueError('Element cylinder wake requires a circular, stationary freestream deltaSPH case')
     if ctx.scheme == WeaklyCompressibleSPHScheme.sun2017DeltaSPH:
         if ctx.spec.dim != 2 or ctx.param('obstacleShape') != 'circle':
             raise ValueError('Concentric wall sampling requires a two-dimensional circle')
@@ -33,6 +37,14 @@ def configureScheme(ctx):
 
 
 def buildSystem(ctx):
+    if ctx.param('wallRepresentation') == 'elements':
+        fluidSdf = domainFluidSdf(ctx)
+        ctx.scratch['fluidSdf'] = fluidSdf
+        system = buildRegionSystem(ctx, [fluidRegion(ctx, fluidSdf)], solidSdfs=(paramShapeSdf(ctx),))
+        obstacle = ('circle', ctx.param('obstacleSize'), ctx.param('obstacleOffset'))
+        system.state = attachElementObstacles(system.state, (obstacle,), wallKind=BCType.noSlip)
+        return system
+
     if ctx.scheme != WeaklyCompressibleSPHScheme.sun2017DeltaSPH:
         return movingObstacleCase.buildSystem(ctx)
 
@@ -72,7 +84,7 @@ def timestep(ctx, system):
 cylinderWakeCase = registerCase(replace(
     movingObstacleCase,
     name='cylinderWake',
-    description='Periodic delta-SPH wake past a stationary sampled no-slip disc.',
+    description='Periodic delta-SPH wake past a stationary no-slip disc.',
     supportedSchemes=('deltaSPH', 'sun2017DeltaSPH'),
     configureScheme=configureScheme,
     buildSystem=buildSystem,
@@ -84,7 +96,30 @@ cylinderWakeCase = registerCase(replace(
                   integrationScheme='rungeKutta2', tLimit=15.),
     params=dict(movingObstacleCase.params, flowDrive='freestream', Ly=7.5,
                 obstacleShape='circle', obstacleSize=0.25, obstacleOffset=[-2.5, 0.],
-                obstacleOmega=0., markerSize=2),
+                obstacleOmega=0., markerSize=2, soundSpeed=None, wallRepresentation='particles'),
+    parameterDefinitions={
+        **WEAKLY_COMPRESSIBLE_PARAMETERS,
+        **{name: replace(parameter, appliesWhen={})
+           for name, parameter in obstacleParameters(SHAPE_PRESETS).items()},
+        'obstacleOmega': Parameter('number', 'Obstacle angular velocity.', 'obstacle'),
+        'Ly': Parameter('number', 'Transverse domain size.', 'domain', units='length', exclusiveMinimum=0),
+        'flowDrive': Parameter('string', 'Freestream seam or mean flow drive.', 'forcing',
+                               choices=('freestream', 'mean')),
+        'U_target': Parameter('number', 'Target streamwise velocity.', 'forcing', units='velocity'),
+        'forcingTau': Parameter('number', 'Mean-flow forcing time scale.', 'forcing', units='time',
+                                exclusiveMinimum=0, appliesWhen={'flowDrive': 'mean'}),
+        'soundSpeed': Parameter('number', 'Fixed sound speed, or null to derive it.', 'fluid',
+                                units='velocity', exclusiveMinimum=0, nullable=True),
+        'wallRepresentation': Parameter('string', 'Obstacle wall representation.', 'obstacle',
+                                        choices=('particles', 'elements')),
+    },
+    variants={
+        **movingObstacleCase.variants,
+        'elementDisc': {
+            'params': {'wallRepresentation': 'elements'},
+            'solver': {'mdbcNoPenShiftMode': 'off'},
+        },
+    },
 ))
 
 
