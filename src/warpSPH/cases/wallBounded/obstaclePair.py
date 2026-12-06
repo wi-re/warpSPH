@@ -108,8 +108,14 @@ obstaclePairCase = registerCase(Case(
     },
     variants={
         'circleBox': {'params': {'upperObstacle': 'box'}},
-        'elementDiscs': {'params': {'wallRepresentation': 'elements'}},
-        'elementCircleBox': {'params': {'wallRepresentation': 'elements', 'upperObstacle': 'box'}},
+        'elementDiscs': {
+            'params': {'wallRepresentation': 'elements'},
+            'solver': {'mdbcNoPenShiftMode': 'off'},
+        },
+        'elementCircleBox': {
+            'params': {'wallRepresentation': 'elements', 'upperObstacle': 'box'},
+            'solver': {'mdbcNoPenShiftMode': 'off'},
+        },
     },
 ))
 
