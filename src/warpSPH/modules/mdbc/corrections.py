@@ -32,12 +32,13 @@ def noPenShift(self, config, schemeConfig):
     from . import computeMdbcNoPenShift
     return computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
 
-def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreGravity=False):
+def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreGravity=False,
+                       elementImpulse=None):
     nopenshiftDiag = None    # (nopenshift, active) for the diagnostics block below
     _noPenMode = getattr(schemeConfig, 'mdbcNoPenShiftMode', 'derivative')
     if _noPenMode == 'impulse':
         with record_function("[warpSPH] - [deltaSPH] - no-pen shift (impulse)"):
-            nopenshift = self._noPenShift(config, schemeConfig)
+            nopenshift = self._noPenShift(config, schemeConfig) if elementImpulse is None else elementImpulse
             active = (nopenshift != 0) & (self.state.kinds == 0).unsqueeze(-1)
             nopenshiftDiag = (nopenshift, active)
             self.state.velocities = torch.where(

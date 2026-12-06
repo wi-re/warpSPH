@@ -94,9 +94,9 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     #: particle-to-element lists of the state's non-particle bodies, carried
     #: like `adjacency` (rigidBody/elements.py)
     boundaryAdjacency: Optional['BoundaryAdjacency'] = None
-    #: read-only element-wall shift returned by finalization, in length units
+    #: projected element-wall shift, in length units
     elementWallShift: Optional[torch.Tensor] = None
-    #: read-only element-wall impulse returned by finalization, in velocity units
+    #: element-wall impulse, in velocity units
     elementWallImpulse: Optional[torch.Tensor] = None
 
     def graphKey(self):
@@ -162,7 +162,12 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         if not isinstance(schemeConfig, Sun2017DeltaSPHConfig):
             state.velocities = computeBoundaryVelocities(state, config, schemeConfig, adjacency,
                                                          wallKinds=CONTINUITY_WALL_KINDS)
-        rate = computeMomentum(state, config, schemeConfig, adjacency)
+        from ..rigidBody.elements import buildBoundaryAdjacency, usesElementWalls
+        boundary = None
+        if usesElementWalls(state):
+            prior = aux[2] if aux and len(aux) > 2 else self.boundaryAdjacency
+            boundary = buildBoundaryAdjacency(state, config.domain, prior, verletScale=config.verletScale)
+        rate = computeMomentum(state, config, schemeConfig, adjacency, boundary)
         rate = torch.where(fluid.squeeze(-1), rate, torch.zeros_like(rate))
         return WeaklyCompressibleSystemUpdate(dxdt=None, dvdt=None, drhodt=None, drhodt_kin=rate)
     def _noPenShift(self, config, schemeConfig):
@@ -170,7 +175,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
 
     def finalize(self, initialState, dt, returnValues, updateValues, weights = ..., *args, **kwargs):
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
-        # With rigid bodies the aux also returns the boundary lists, their read-only outputs, and stage loads.
+        # With rigid bodies the aux also returns the boundary lists, their separate contributions, and stage loads.
         self.boundaryAdjacency = returnValues[-1][2] if len(returnValues[-1]) > 2 else None
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         from warpSPHCore.radiusSearch import ChunkedAdjacency
@@ -232,6 +237,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                 from ..modules.boundaryConditions.bcs import enforceDirichlet
                 enforceDirichlet(self, self.t, dt, config, schemeConfig, fields=('velocities',),
                                  rows=self.state.sampledWallRows.placed)
+        from ..rigidBody.elements import usesElementWalls
+        activeWalls = self.boundaryAdjacency is not None and usesElementWalls(self.state)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
         self.elementWallShift = None
         self.elementWallImpulse = None
@@ -249,6 +256,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             if dx is not None:
                 from ..modules.shifting.elementWall import elementWallShift
                 self.elementWallShift = elementWallShift(self.boundaryAdjacency, self.state, config.domain, dx)
+                if activeWalls:
+                    dx = self.elementWallShift
 
         # Restore boundary density, then protect density before shifting.
         midRho = returnValues[-1][1].densities
@@ -280,7 +289,8 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             from ..modules.mdbc.elementWall import elementWallImpulse
             self.elementWallImpulse = elementWallImpulse(self.boundaryAdjacency, self.state, config)
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
-            restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN)
+            restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
+            elementImpulse=self.elementWallImpulse if activeWalls else None)
 
         fluidMask = self.state.kinds == 0
         accelAll = (self.state.velocities - initialState.state.velocities) / dt

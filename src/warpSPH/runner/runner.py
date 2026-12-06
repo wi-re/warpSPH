@@ -420,7 +420,7 @@ def _requireElementBodies(ctx, system):
     """Reject non-particle bodies a scheme cannot evaluate, before its setup uses them.
 
     The delta-SPH stage and finalization paths prepare boundary adjacencies
-    for the read-only element-wall operations.
+    for the element-wall operations.
     """
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
@@ -438,9 +438,11 @@ def _requireElementTerms(ctx, system):
     groups, before any boundary search. The first step's search builds its
     lists from those groups.
     """
-    from ..rigidBody.elements import hasElementBodies, placeElementBodies
+    from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
     if not hasElementBodies(system.state):
         return
+    if usesElementWalls(system.state):
+        _requireActiveElementWalls(ctx, system.state)
     from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
     from ..modules.pressure.elementWall import requirePressureWall
     from ..modules.deltaSPH.elementWall import requireViscosityWall
@@ -454,6 +456,34 @@ def _requireElementTerms(ctx, system):
     # uses the factored arc integral and has no tube-map radius restriction.
     requireContinuityDomains(placed, system.state)
     system.boundaryAdjacency = placed
+
+
+def _requireActiveElementWalls(ctx, state):
+    from ..enumTypes import DensityDiffusionScheme
+    from ..configurations.moduleConfigurations.shifting import ShiftingScheme
+    from ..modules.mdbc._util import stateHasBoundaryParticles
+    from ..native import backend
+
+    scheme = ctx.schemeConfig
+    if backend() != 'warp' or ctx.scheme != WeaklyCompressibleSPHScheme.deltaSPH:
+        raise NotImplementedError('Active element walls require the Warp delta-SPH scheme')
+    if stateHasBoundaryParticles(state, ctx.config):
+        raise ValueError('An element-only roster cannot own sampled wall rows')
+    if scheme.surfaceDetectionConfig.active:
+        raise NotImplementedError('Free-surface detection has no active element-wall coverage')
+    if scheme.gravityConfig.active:
+        raise NotImplementedError('Hydrostatic pressure has no active element-wall closure')
+    if scheme.diffusionParams.densityDiffusionTerm not in (
+            DensityDiffusionScheme.fourtakas2019, DensityDiffusionScheme.densityOnly):
+        raise NotImplementedError('This density-diffusion model has no active element-wall coverage')
+    if scheme.freezeDiffusionAcrossStages:
+        raise NotImplementedError('Freezing element-wall viscosity across stages is unsupported')
+    if scheme.mdbcNoPenShiftMode not in ('off', 'impulse'):
+        raise NotImplementedError('Active element contact supports only off or impulse placement')
+    shift = scheme.shiftProperties
+    if shift.active and (shift.scheme != ShiftingScheme.deltaSPH or shift.iterations != 1
+                         or shift.summationDensity or shift.correctdrhodt or shift.correctdvdt):
+        raise NotImplementedError('Active element walls support one delta-SPH shift with contact projection')
 
 
 def _requireDynamicBodies(ctx, system):

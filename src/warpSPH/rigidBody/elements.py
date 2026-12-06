@@ -16,11 +16,18 @@ from warpSPHCore._models import DEFAULT_CAPACITY
 from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
 
-__all__ = ['hasElementBodies', 'placeElementBodies', 'buildBoundaryAdjacency', 'boundaryGraphKey']
+__all__ = ['hasElementBodies', 'usesElementWalls', 'placeElementBodies', 'buildBoundaryAdjacency',
+           'boundaryGraphKey']
 
 
 def hasElementBodies(state) -> bool:
     return any(body.discretization is not None for body in getattr(state, 'rigidBodies', ()))
+
+
+def usesElementWalls(state) -> bool:
+    """An element-only roster owns the wall physics. Mixed rosters carry probes."""
+    bodies = getattr(state, 'rigidBodies', ())
+    return bool(bodies) and all(body.discretization is not None for body in bodies)
 
 
 def _needsRebuild(values):

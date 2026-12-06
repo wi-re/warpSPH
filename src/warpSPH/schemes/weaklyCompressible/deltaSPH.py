@@ -8,8 +8,8 @@
     detection -> gradRho / gradRhoL -> density diffusion -> velocity diffusion -> continuity -> surface-aware pressure force -> forcing
     -> gravity -> mDBC no-penetration shift -> update -> BCs on the update
 
-With element bodies, regions 13 and 14 also evaluate the element walls' continuity rate and pressure acceleration (with the
-elements' pressure reactions in the stage loads); both are returned read-only beside the update.
+Regions 12–14 evaluate element mirror viscosity, continuity and pressure. Element-only rosters apply those terms in the stage update;
+mixed rosters keep the sampled wall physics and return the element contributions for comparison.
 
 Details worth knowing (each used to be a paragraph of this docstring):
 
@@ -36,7 +36,7 @@ from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, compu
 from ...modules.mdbc.velocity import CONTINUITY_WALL_KINDS
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
-from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies
+from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies, usesElementWalls
 from ...rigidBody.loads import BodyLoadChannel, newStageLoads, reduceStageLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles, setBodyAccelerations
 from ...modules.pressure import computePressureForceSurfaceAware
@@ -182,10 +182,6 @@ def _deltaSPH_rhs(
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
         wallRate = None
         if boundary is not None:
-            # Test computation, read-only: element bodies supply no other wall
-            # roles yet, so the rate is returned beside the update. The module
-            # path (computeMomentum(..., boundaryAdjacency)) stays off here and
-            # in drift_rates until the whole chain is available.
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
@@ -197,9 +193,6 @@ def _deltaSPH_rhs(
             renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
         wallPressure = None
         if boundary is not None:
-            # Test computation, read-only like the continuity rate: the
-            # acceleration is returned beside the update and the element
-            # reactions go to the element load section.
             pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,
                                                 renormalizationState_, field=currentState.pressures)
             wallPressure = pressureWallAcceleration(boundary, currentState, config, schemeConfig,
@@ -234,6 +227,11 @@ def _deltaSPH_rhs(
             dvdt_nopenshift = torch.zeros_like(currentState.velocities)
 
     with record_function("[warpSPH] - [deltaSPH - 20] update"):
+        if boundary is not None and usesElementWalls(currentState):
+            drhodt = drhodt + wallRate
+            dvdt_pressure = dvdt_pressure + wallPressure
+            if wallViscosity is not None:
+                dvdt_diss = dvdt_diss + wallViscosity
         update = assembleUpdate(currentState, dvdt_pressure, dvdt_forcing, dvdt_gravity,
                                 dvdt_diss, dvdt_nopenshift, drhodt, drhodt_diss)
         reduceStageLoads(stageLoads, currentState, boundary)
@@ -244,7 +242,7 @@ def _deltaSPH_rhs(
         maskFluidUpdate(update, currentState.kinds)
     if stageLoads is None:
         return update, adjacency, currentState
-    # With rigid bodies: the element lists, their read-only outputs, and the stage loads.
+    # With rigid bodies: the element lists, their separate contributions, and the stage loads.
     if boundary is None:
         return update, adjacency, currentState, boundary, wallRate, wallPressure, stageLoads
     return update, adjacency, currentState, boundary, wallRate, wallPressure, wallViscosity, stageLoads
