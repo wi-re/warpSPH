@@ -489,7 +489,7 @@ def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None
 
 
 def attachElementObstacles(state, obstacles, *, wallKind):
-    """Attach fixed element obstacles to the integrated rigid-body roster."""
+    """Attach fixed discs and square obstacles to the integrated rigid-body roster."""
     from warpSPHBoundaries.fluxbridge import Discretization
     from ...configurations.rigidBody import RigidBody
     from ...rigidBody import withRoster
@@ -499,10 +499,12 @@ def attachElementObstacles(state, obstacles, *, wallKind):
     for row, (shape, halfSize, centre) in enumerate(obstacles):
         if shape == 'circle':
             geometry = Discretization('discs', like.new_zeros((1, 1, 2)), like.new_tensor([halfSize]))
-        else:
+        elif shape == 'box':
             corners = like.new_tensor([[-halfSize, -halfSize], [halfSize, -halfSize],
                                        [halfSize, halfSize], [-halfSize, halfSize]])
             geometry = Discretization('polygons', torch.stack((corners, corners.roll(-1, 0)), dim=1))
+        else:
+            raise ValueError(f'Unsupported element obstacle shape: {shape!r}')
         bodies.append(RigidBody(
             mass=None, inertia=None, bodyID=row, kind=wallKind, discretization=geometry,
             sdf=shapeSdf(shape, args=shapeArgs(shape, halfSize), offset=centre),
@@ -515,7 +517,6 @@ def attachElementObstacles(state, obstacles, *, wallKind):
     poses = torch.stack(poses)
     return withRoster(state, bodies, bodyPoses=poses, bodyVelocities=torch.zeros_like(poses),
                       bodyAccelerations=torch.zeros_like(poses))
-
 
 
 def fluidRegion(ctx: RunContext, sdf: Callable, **kwargs):
