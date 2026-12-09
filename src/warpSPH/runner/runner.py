@@ -470,7 +470,8 @@ def _requireActiveElementWalls(ctx, state):
     if stateHasBoundaryParticles(state, ctx.config):
         raise ValueError('An element-only roster cannot own sampled wall rows')
     if scheme.surfaceDetectionConfig.active:
-        raise NotImplementedError('Free-surface detection has no active element-wall coverage')
+        from ..modules.surfaceDetection.elementWall import requireSurfaceWall
+        requireSurfaceWall(state, ctx.config, scheme.surfaceDetectionConfig)
     if scheme.gravityConfig.active and not scheme.elementMirrorPressure:
         raise NotImplementedError('Hydrostatic pressure has no active element-wall closure')
     if scheme.diffusionParams.densityDiffusionTerm not in (

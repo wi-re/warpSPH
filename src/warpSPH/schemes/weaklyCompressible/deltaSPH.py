@@ -159,8 +159,10 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 06] EOS"):
         currentState.pressures = weaklyCompressibleEOS(currentState, schemeConfig, densityPerturbation=densityPerturbation)
 
+    boundary = currentSystem.boundaryAdjacency
     with record_function("[warpSPH] - [deltaSPH - 08] free-surface detection"):
-        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True)
+        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(currentState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals=True,
+            boundaryAdjacency=boundary if usesElementWalls(currentState) else None)
         currentState.surfaceIndicators = (fsm > 0.5).to(torch.int32)
         currentState.surfaceNormals = n
         currentState.surfaceLambdas = lMin
@@ -170,7 +172,6 @@ def _deltaSPH_rhs(
         renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None),
         boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
 
-    boundary = currentSystem.boundaryAdjacency
     wallViscosity = None
     if boundary is not None:
         from ...modules.deltaSPH.elementWall import viscosityWallAcceleration

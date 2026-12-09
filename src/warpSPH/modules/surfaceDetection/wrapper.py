@@ -98,6 +98,7 @@ def detectFreeSurface(
     adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
     renormalizationState: Optional[RenormalizationState] = None,
     returnNormals: bool = True,
+    boundaryAdjacency=None,
 ):
     with record_function("[warpSPH] - (freesurface) - detectFreeSurface"):
         if surfaceConfig.active == False:
@@ -105,57 +106,62 @@ def detectFreeSurface(
             normals = torch.zeros_like(currentState.positions)
             return (fsm, fsm, None, None) if not returnNormals else (fsm, fsm, normals, None, None)
 
-        normals, renormalizationState_, lambdas = computeNormals(
-            currentState,
-            config, schemeConfig, surfaceConfig,
-            adjacency,
-            renormalizationState = renormalizationState
-        )
-        with record_function("[warpSPH] - (freesurface) - detectFreeSurface - scheme"):
-            if surfaceConfig.scheme == SurfaceDetectionScheme.ColorField:
-                fsm, normals2 = detectFreeSurfaceColorField(
-                    currentState,
-                    config, schemeConfig, surfaceConfig,
-                    adjacency,
-                    returnNormals = True
-                )
-            elif surfaceConfig.scheme == SurfaceDetectionScheme.ColorFieldGrad:
-                fsm, normals2 = detectFreeSurfaceColorFieldGradient(
-                    currentState,
-                    config, schemeConfig, surfaceConfig,
-                    adjacency,
-                    returnNormals = True
-                )
-            elif surfaceConfig.scheme == SurfaceDetectionScheme.Barecasco:
-                fsm, normals2 = detectFreeSurfaceBarecasco(
-                    currentState,
-                    config, schemeConfig, surfaceConfig,
-                    adjacency,
-                    returnNormals = True
-                )
-            elif surfaceConfig.scheme == SurfaceDetectionScheme.Maronne:
-                fsm, normals2 = detectFreeSurfaceMaronne(
-                    currentState,
-                    config, schemeConfig, surfaceConfig,
-                    adjacency,
-                    renormalizationState = renormalizationState_,
-                    normals = normals,
-                    returnNormals = True
-                )
-            else:
-                raise ValueError(f"Unknown surface detection scheme: {surfaceConfig.scheme}")
+        if boundaryAdjacency is not None:
+            from .elementWall import detectElementSurface
+            fsm, normals, renormalizationState_, lambdas = detectElementSurface(
+                currentState, config, schemeConfig, adjacency, boundaryAdjacency)
+        else:
+            normals, renormalizationState_, lambdas = computeNormals(
+                currentState,
+                config, schemeConfig, surfaceConfig,
+                adjacency,
+                renormalizationState = renormalizationState
+            )
+            with record_function("[warpSPH] - (freesurface) - detectFreeSurface - scheme"):
+                if surfaceConfig.scheme == SurfaceDetectionScheme.ColorField:
+                    fsm, normals2 = detectFreeSurfaceColorField(
+                        currentState,
+                        config, schemeConfig, surfaceConfig,
+                        adjacency,
+                        returnNormals = True
+                    )
+                elif surfaceConfig.scheme == SurfaceDetectionScheme.ColorFieldGrad:
+                    fsm, normals2 = detectFreeSurfaceColorFieldGradient(
+                        currentState,
+                        config, schemeConfig, surfaceConfig,
+                        adjacency,
+                        returnNormals = True
+                    )
+                elif surfaceConfig.scheme == SurfaceDetectionScheme.Barecasco:
+                    fsm, normals2 = detectFreeSurfaceBarecasco(
+                        currentState,
+                        config, schemeConfig, surfaceConfig,
+                        adjacency,
+                        returnNormals = True
+                    )
+                elif surfaceConfig.scheme == SurfaceDetectionScheme.Maronne:
+                    fsm, normals2 = detectFreeSurfaceMaronne(
+                        currentState,
+                        config, schemeConfig, surfaceConfig,
+                        adjacency,
+                        renormalizationState = renormalizationState_,
+                        normals = normals,
+                        returnNormals = True
+                    )
+                else:
+                    raise ValueError(f"Unknown surface detection scheme: {surfaceConfig.scheme}")
 
-        if surfaceConfig.normalSource == NormalSource.Native:
-            normals = normals2
-        if getattr(surfaceConfig, 'flagIsolated', True):
-            # A row with nothing inside its support has no renormalization
-            # matrix; the lambda-based schemes fall back to the identity and
-            # read it as bulk (lambda = 1), although its support is all air
-            # (OPEN_PROBLEMS.md §8, `isolated.py`). Exact, no threshold. It has
-            # no pair interactions, so this corrects the classification (and
-            # row-local consumers) rather than the neighbour sums.
-            isolated = detectIsolated(currentState, config, adjacency)
-            fsm = (fsm | isolated) if fsm.dtype == torch.bool else torch.where(isolated, torch.ones_like(fsm), fsm)
+            if surfaceConfig.normalSource == NormalSource.Native:
+                normals = normals2
+            if getattr(surfaceConfig, 'flagIsolated', True):
+                # A row with nothing inside its support has no renormalization
+                # matrix; the lambda-based schemes fall back to the identity and
+                # read it as bulk (lambda = 1), although its support is all air
+                # (OPEN_PROBLEMS.md §8, `isolated.py`). Exact, no threshold. It has
+                # no pair interactions, so this corrects the classification (and
+                # row-local consumers) rather than the neighbour sums.
+                isolated = detectIsolated(currentState, config, adjacency)
+                fsm = (fsm | isolated) if fsm.dtype == torch.bool else torch.where(isolated, torch.ones_like(fsm), fsm)
         with record_function("[warpSPH] - (freesurface) - detectFreeSurface - dilation"):
             fs = fsm.clone().to(dtype = currentState.positions.dtype, device = currentState.positions.device)
             for i in range(surfaceConfig.expansionIterations):

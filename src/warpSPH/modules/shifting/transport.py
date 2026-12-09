@@ -41,6 +41,7 @@ def shiftTransport(self, dt, config, schemeConfig):
                 schemeConfig = schemeConfig,
                 adjacency = self.adjacency,
                 dt = dt,
+                boundaryAdjacency=getattr(self, "boundaryAdjacency", None),
             )
             # print(f"Applied shifting update with max shift magnitude: {dx.norm(dim=1).max().item()}")
 

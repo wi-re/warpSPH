@@ -170,7 +170,7 @@ def solveShifting(
     config: SimulationConfig, schemeConfig: Any,
     adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
     dt: float,
-    verbose: bool = False, returnAdjacency: bool = False):
+    verbose: bool = False, returnAdjacency: bool = False, boundaryAdjacency=None):
     with record_function("[warpSPH] - shift"):
         domain = config.domain
         kernel = config.kernel
@@ -228,7 +228,15 @@ def solveShifting(
                         lMin = systemState.surfaceLambdas
                         surfaceIndicator = systemState.surfaceIndicators == 1
                     else:
-                        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(systemState, config, schemeConfig, schemeConfig.surfaceDetectionConfig, adjacency, returnNormals = True)
+                        surfaceBoundary = None
+                        if boundaryAdjacency is not None:
+                            from ...rigidBody.elements import buildBoundaryAdjacency, usesElementWalls
+                            if usesElementWalls(systemState):
+                                surfaceBoundary = buildBoundaryAdjacency(
+                                    systemState, domain, boundaryAdjacency, verletScale=config.verletScale)
+                        fs, fsm, n, renormalizationState_, lMin = detectFreeSurface(
+                            systemState, config, schemeConfig, schemeConfig.surfaceDetectionConfig,
+                            adjacency, returnNormals=True, boundaryAdjacency=surfaceBoundary)
 
                         surfaceIndicator = fsm > 0.5
                     # C, Evals, renormalizationState_ = computeRenormalizationMatrices(
