@@ -355,7 +355,8 @@ def _configureArtificialCompressibleExtra(ctx: RunContext) -> None:
         ctx.integrator = get_scheme(wanted)
 
 
-def buildSystem(ctx: RunContext):
+def prepareRegions(ctx: RunContext):
+    """Prepare the clipped fluid and tank wall regions on the case lattice."""
     args = ctx.scratch['args']
     simSetup = ctx.scratch['simSetup']
     dx = ctx.config.dx
@@ -393,10 +394,14 @@ def buildSystem(ctx: RunContext):
             ctx.config, ctx.schemeConfig, ctx.spec.L, ctx.param('W'),
             interior=ctx.scratch['interiorDomain'])
 
-    system = initializeWeaklyCompressibleSimulation(
-        ctx.schemeConfig.regions, ctx.config, ctx.schemeConfig,
+    return ctx.schemeConfig.regions
+
+
+def buildSystem(ctx: RunContext):
+    regions = prepareRegions(ctx)
+    return initializeWeaklyCompressibleSimulation(
+        regions, ctx.config, ctx.schemeConfig,
         ctx.SimulationSystem, ctx.SimulationState, verbose=ctx.spec.verbose)
-    return system
 
 
 def initialConditions(ctx: RunContext, system) -> None:
