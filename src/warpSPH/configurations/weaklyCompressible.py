@@ -101,6 +101,7 @@ class WeaklyCompressibleSPHConfig:
     dt_viscosityConstraint: bool = field(default=True, metadata={'description': 'Whether to apply viscosity constraint in timestep computation'})
     dt_accelerationConstraint: bool = field(default=True, metadata={'description': 'Whether to apply acceleration constraint in timestep computation'})
     dt_acousticConstraint: bool = field(default=True, metadata={'description': 'Whether to apply acoustic constraint in timestep computation'})
+    elementMirrorPressure: bool = field(default=False, metadata={'description': 'Pair the summed fluid pressure with reflected element pressure and normal continuity'})
     pressureForceTerm: PressureForceScheme = field(default=PressureForceScheme.Antuono, metadata={'description': 'Pressure force term to use'})
     #: Apply the same kernel-gradient renormalization matrix `deltaSPH.py`
     #: already computes for `gradRhoL` (`detectFreeSurface`'s per-particle
@@ -240,6 +241,7 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
         'bandwith': config.bandwith,
 
         'pressureForceTerm': config.pressureForceTerm.name,
+        'elementMirrorPressure': config.elementMirrorPressure,
         'pressureForceRenormalized': config.pressureForceRenormalized,
         'shiftProperties': shiftPropertiesToDict(config.shiftProperties),
         'surfaceDetectionConfig': {
@@ -309,6 +311,7 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.freezeSurfaceMaskAcrossStages = bool(configDict.get('freezeSurfaceMaskAcrossStages', False))
     config.surfaceMaskDiagnostics = bool(configDict.get('surfaceMaskDiagnostics', False))
     config.timeCentredContinuity = bool(configDict.get('timeCentredContinuity', config.timeCentredContinuity))
+    config.elementMirrorPressure = bool(configDict.get('elementMirrorPressure', config.elementMirrorPressure))
     config.loneDensityReset = bool(configDict.get('loneDensityReset', config.loneDensityReset))
     config.mdbcOneSidedHydrostatic = bool(configDict.get('mdbcOneSidedHydrostatic', config.mdbcOneSidedHydrostatic))
     config.mdbcNoPenShiftMode = str(configDict.get('mdbcNoPenShiftMode', config.mdbcNoPenShiftMode))

@@ -7,7 +7,9 @@ integral of `grad_x W(x_i - y, h_i)` over the body's solid within the
 support. Since `grad_x W` is parallel to `x_i - y`, the body's rigid
 velocity `u_b = v_b + omega_b x (x - c_b)` enters only at the query. The
 library evaluates `G` per element; the body coefficient is applied while
-the element's body is known. Units are density per time.
+the element's body is known. The mirrored closure doubles the relative
+velocity contribution and pairs it with the element pressure sum 2 p_i.
+Units are density per time.
 """
 
 import warp as wp
@@ -27,6 +29,7 @@ def _continuityWall(
     velocities: wp.array(dtype=vec2),
     bodyVelocities: wp.array2d(dtype=scalar_t),
     kernel: wp.int32,
+    velocityFactor: scalar_t,
     rate: wp.array(dtype=scalar_t),
 ):
     particle = wp.tid()
@@ -37,7 +40,7 @@ def _continuityWall(
         if hit.active:
             wall = rigidVelocityAtOffset(bodyVelocities, int(hit.body), hit.query - hit.centre)
             total += wp.dot(wall - velocity, fb.kernel_gradient(rows, particle, hit, kernel))
-    rate[particle] = rate[particle] - densities[particle] * total
+    rate[particle] = rate[particle] - velocityFactor * densities[particle] * total
 
 
 #: The analytic terms the continuity wall requests.
@@ -62,7 +65,7 @@ def requireContinuityDomains(boundary, state):
     fb.require_term_domains(boundary.groups, CONTINUITY_TERMS, state.supports)
 
 
-def continuityWallRate(boundary, state, domain, kernel, *, out=None):
+def continuityWallRate(boundary, state, domain, kernel, *, out=None, mirrored=False):
     """Element-wall continuity rate for every particle row of `state`.
 
     `boundary` is the stage's `BoundaryAdjacency`, prepared from `state`'s
@@ -81,6 +84,6 @@ def continuityWallRate(boundary, state, domain, kernel, *, out=None):
         wp.from_torch(state.densities),
         wp.from_torch(state.velocities, dtype=vec2),
         wp.from_torch(state.bodyVelocities),
-        int(kernel.value),
+        int(kernel.value), 2.0 if mirrored else 1.0,
     ), outputs=(wp.from_torch(out),))
     return out

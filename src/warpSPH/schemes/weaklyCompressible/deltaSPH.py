@@ -182,7 +182,8 @@ def _deltaSPH_rhs(
         drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
         wallRate = None
         if boundary is not None:
-            wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel)
+            wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel,
+                                          mirrored=schemeConfig.elementMirrorPressure)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
         pressureRenormalizationState = None
@@ -193,8 +194,10 @@ def _deltaSPH_rhs(
             renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
         wallPressure = None
         if boundary is not None:
-            pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,
-                                                renormalizationState_, field=currentState.pressures)
+            pressureGradients = None
+            if not schemeConfig.elementMirrorPressure:
+                pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,
+                                                    renormalizationState_, field=currentState.pressures)
             wallPressure = pressureWallAcceleration(boundary, currentState, config, schemeConfig,
                                                     pressureGradients, stageLoads,
                                                     renormalizationState=pressureRenormalizationState)

@@ -48,5 +48,6 @@ def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: A
         )
         if boundaryAdjacency is not None:
             from .elementWall import continuityWallRate
-            drhodt = drhodt + continuityWallRate(boundaryAdjacency, currentState, config.domain, config.kernel)
+            drhodt = drhodt + continuityWallRate(boundaryAdjacency, currentState, config.domain, config.kernel,
+                                               mirrored=schemeConfig.elementMirrorPressure)
         return drhodt

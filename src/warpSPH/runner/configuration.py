@@ -177,7 +177,8 @@ def solverParameters(scheme):
             'closure': P('string', 'Effective-face closure treatment.', 'geometry', choices=('none', 'project')),
         }
     if scheme in ('deltaSPH', 'sun2017DeltaSPH'):
-        return {
+        from ..enumTypes import PressureForceScheme
+        out = {
             'mdbcNoPenShiftMode': P('string', 'Placement of the no-penetration correction.', 'boundary',
                                     choices=('off', 'impulse', 'finalize', 'derivative')),
             'diffusionParams.densityDelta': positive('Density-diffusion strength.'),
@@ -185,6 +186,10 @@ def solverParameters(scheme):
                                             choices=('monaghanGingold', 'morris1997')),
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
+        if scheme == 'deltaSPH':
+            out['elementMirrorPressure'] = P('boolean', 'Reflected element pressure and continuity pair.', 'boundary')
+            out['pressureForceTerm'] = choice(PressureForceScheme, 'Fluid pair pressure operator.', 'pressure')
+        return out
     if scheme in ('GSPH', 'InutsukaGSPH'):
         out = {
             'diffusionParams.riemannSolver': choice(RiemannSolver, 'Pair Riemann solver.', 'riemann'),
@@ -447,8 +452,8 @@ def _merge(base, overrides):
 def _solverEnums():
     from ..configurations.moduleConfigurations.diffusionParameters import (
         ViscosityTerms, BetaMode, VelocityPairPolicy, RiemannSolver, StateLimiter)
-    from ..enumTypes import DensityDiffusionScheme, ViscositySwitch, PESPHVariant, AdaptiveSupportScheme, ViscosityTerm
-    return {'diffusionParams.viscosityTerm': ViscosityTerms, 'diffusionParams.thermalConductivityTerm': ViscosityTerms, 'diffusionParams.betaMode': BetaMode,
+    from ..enumTypes import DensityDiffusionScheme, ViscositySwitch, PESPHVariant, AdaptiveSupportScheme, ViscosityTerm, PressureForceScheme
+    return {'pressureForceTerm': PressureForceScheme, 'diffusionParams.viscosityTerm': ViscosityTerms, 'diffusionParams.thermalConductivityTerm': ViscosityTerms, 'diffusionParams.betaMode': BetaMode,
             'diffusionParams.velocityPairPolicy': VelocityPairPolicy, 'diffusionParams.riemannSolver': RiemannSolver,
             'diffusionParams.stateLimiter': StateLimiter, 'diffusionParams.densityDiffusionTerm': DensityDiffusionScheme,
             'diffusionParams.viscousTerm': ViscosityTerm,

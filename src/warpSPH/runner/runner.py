@@ -471,7 +471,7 @@ def _requireActiveElementWalls(ctx, state):
         raise ValueError('An element-only roster cannot own sampled wall rows')
     if scheme.surfaceDetectionConfig.active:
         raise NotImplementedError('Free-surface detection has no active element-wall coverage')
-    if scheme.gravityConfig.active:
+    if scheme.gravityConfig.active and not scheme.elementMirrorPressure:
         raise NotImplementedError('Hydrostatic pressure has no active element-wall closure')
     if scheme.diffusionParams.densityDiffusionTerm not in (
             DensityDiffusionScheme.fourtakas2019, DensityDiffusionScheme.densityOnly):

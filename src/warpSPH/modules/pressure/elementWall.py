@@ -16,7 +16,9 @@ contact pressure for this query. The `symmetric` form takes the rest density
 `F_iE = (m_i/rho_i) p_iE G_iE`. Since `grad_x W` is parallel to `x_i - y`
 and `p_iE` is constant on the element, each contribution acts along a line
 through `x_i`, so the torque about the body centre is `(x_i - c_b) x F_iE`.
-Only fluid rows act on the elements.
+Only fluid rows act on the elements. With elementMirrorPressure the element
+pair pressure is 2 P_i. It requires no reconstructed contact gradient. The
+matching reflected continuity rate cancels its relative pressure work.
 
 The opt-in renormalized force uses the query's gated matrix L_i.
 Its pressure acceleration is available with the sampled surface matrices.
@@ -65,7 +67,6 @@ def _pressureWall(
     if kinds[particle] != 0:
         return
     pressure = pressures[particle]
-    gradient = gradients[particle]
     density = densities[particle]
     renormalized = matrices.shape[0] != 0
     measure = elementLoads.shape[0] != 0
@@ -73,10 +74,14 @@ def _pressureWall(
     count = fb.interaction_count(rows, particle)
     candidate = int(0)
     while candidate < count:
-        contact = fb.body_contact(rows, particle, candidate)
-        pair = pairPressure(form, pressure, pressure + wp.dot(gradient, contact.offset),
-                             surface[particle], density, restDensity)
-        for neighbor in range(candidate, int(contact.end)):
+        end = candidate + 1
+        pair = scalar_t(2) * pressure
+        if gradients.shape[0] != 0:
+            contact = fb.body_contact(rows, particle, candidate)
+            end = int(contact.end)
+            pair = pairPressure(form, pressure, pressure + wp.dot(gradients[particle], contact.offset),
+                                surface[particle], density, restDensity)
+        for neighbor in range(candidate, end):
             hit = fb.element_interaction(rows, particle, neighbor)
             if hit.active:
                 gradientTerm = fb.kernel_gradient(rows, particle, hit, kernel)
@@ -92,7 +97,7 @@ def _pressureWall(
                     wp.atomic_add(elementLoads, element, 0, force[0])
                     wp.atomic_add(elementLoads, element, 1, force[1])
                     wp.atomic_add(elementLoads, element, 2, torque)
-        candidate = int(contact.end)
+        candidate = end
     acceleration[particle] = acceleration[particle] - total / density
 
 
@@ -101,6 +106,9 @@ def requirePressureWall(state, config, schemeConfig):
 
     Decided on the host before the first boundary search.
     """
+    if schemeConfig.elementMirrorPressure and (schemeConfig.pressureForceTerm != PressureForceScheme.nonConservative
+                                             or schemeConfig.pressureForceRenormalized):
+        raise ValueError('Mirrored element pressure requires the unrenormalized fluid pressure sum')
     if schemeConfig.pressureForceTerm not in _FORMS:
         raise NotImplementedError(
             f'No element wall form of the {schemeConfig.pressureForceTerm.name} pressure force')
@@ -144,6 +152,10 @@ def pressureWallAcceleration(boundary, state, config, schemeConfig, pressureGrad
         matrices = wp.from_torch(renormalizationState.renormalizationMatrices.contiguous(), dtype=mat22)
     else:
         matrices = wp.empty(0, dtype=mat22, device=str(state.positions.device))
+    if schemeConfig.elementMirrorPressure:
+        gradients = wp.empty(0, dtype=vec2, device=str(state.positions.device))
+    else:
+        gradients = wp.from_torch(pressureGradients.contiguous(), dtype=vec2)
     form = int(schemeConfig.pressureForceTerm.value)
     restDensity = float(schemeConfig.fluid.restDensity)
     inputs = (
@@ -151,7 +163,7 @@ def pressureWallAcceleration(boundary, state, config, schemeConfig, pressureGrad
         wp.from_torch(state.masses),
         wp.from_torch(state.densities),
         wp.from_torch(state.pressures),
-        wp.from_torch(pressureGradients.contiguous(), dtype=vec2),
+        gradients,
         wp.from_torch(surface.to(torch.int32)),
         matrices,
         form,
