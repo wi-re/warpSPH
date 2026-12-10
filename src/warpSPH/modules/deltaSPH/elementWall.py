@@ -120,6 +120,7 @@ def _affineViscosityWall(
     slip: wp.array(dtype=wp.int32),
     kernel: wp.int32,
     coefficient: scalar_t,
+    projected: bool,
     acceleration: wp.array(dtype=vec2),
     forces: wp.array2d(dtype=scalar_t),
 ):
@@ -129,8 +130,9 @@ def _affineViscosityWall(
     count = fb.interaction_count(rows, particle)
     if count == 0:
         return
-    scale = coefficient * rows.supports[particle] / (
-        scalar_t(8) * sphKernel_xi(kernel, 2) * densities[particle])
+    scale = coefficient * rows.supports[particle] / (sphKernel_xi(kernel, 2) * densities[particle])
+    if not projected:
+        scale /= scalar_t(8)
     total = vec2(scalar_t(0))
     candidate = int(0)
     while candidate < count:
@@ -145,34 +147,55 @@ def _affineViscosityWall(
             rigidGradient = mat22(scalar_t(0), -omega, omega, scalar_t(0))
             relativeVelocity = velocities[particle] - bodyVelocity
             relativeGradient = jacobians[particle] - rigidGradient
-            # The wall-relative trace is zero for no slip. Its only admissible
-            # linear variation is along the normal, which extends as an odd field.
-            trace = vec2(scalar_t(0))
-            extension = relativeGradient * normalPart
-            if slip[body] != 0:
-                tangentPart = wp.identity(n=2, dtype=scalar_t) - normalPart
-                trace = tangentPart * (relativeVelocity - relativeGradient * offset)
-                extension = tangentPart * relativeGradient * tangentPart + normalPart * extension
-            difference = trace + extension * offset - relativeVelocity
-            gradient = extension + rigidGradient
+            identity = wp.identity(n=2, dtype=scalar_t)
+            difference = vec2(scalar_t(0))
+            gradient = rigidGradient
+            if projected:
+                reflection = identity - scalar_t(2) * normalPart
+                velocityReflection = -identity
+                if slip[body] != 0:
+                    velocityReflection = reflection
+                # Reflect the affine field anchored at this particle. In the
+                # zero-gradient limit this recovers the constant mirror pair.
+                difference = (velocityReflection * (relativeVelocity - scalar_t(2) * relativeGradient * offset)
+                              - relativeVelocity)
+                gradient += velocityReflection * relativeGradient * reflection
+            else:
+                trace = vec2(scalar_t(0))
+                extension = relativeGradient * normalPart
+                if slip[body] != 0:
+                    tangentPart = identity - normalPart
+                    trace = tangentPart * (relativeVelocity - relativeGradient * offset)
+                    extension = tangentPart * relativeGradient * tangentPart + normalPart * extension
+                difference = trace + extension * offset - relativeVelocity
+                gradient += extension
             for j in range(candidate, int(contact.end)):
                 hit = fb.element_interaction(rows, particle, j)
                 if hit.active:
-                    term = scale * fb.affine_laplacian(rows, particle, hit, kernel, difference, gradient)
+                    term = vec2(scalar_t(0))
+                    if projected:
+                        term = scale * fb.projected_affine(rows, particle, hit, kernel, difference, gradient)
+                    else:
+                        term = scale * fb.affine_laplacian(rows, particle, hit, kernel, difference, gradient)
                     total += term
                     if forces.shape[0] != 0:
                         force = -masses[particle] * term
                         wp.atomic_add(forces, int(hit.element), 0, force[0])
                         wp.atomic_add(forces, int(hit.element), 1, force[1])
+                        if projected:
+                            lever = hit.query - hit.centre
+                            wp.atomic_add(forces, int(hit.element), 2, lever[0]*force[1] - lever[1]*force[0])
         candidate = int(contact.end)
     acceleration[particle] += total
 
 
-def requireAffineViscosityWall(state, config, schemeConfig):
-    """Prepare the direct Laplacian diagnostic on a straight-sided roster."""
+def requireAffineViscosityWall(state, config, schemeConfig, *, projected=False):
+    """Validate and prepare the requested affine viscosity contraction."""
     diffusion = schemeConfig.diffusionParams
     if not diffusion.inviscid:
-        raise NotImplementedError("Affine element viscosity currently uses the direct artificial-viscosity Laplacian.")
+        raise NotImplementedError("Affine element viscosity currently requires artificial viscosity.")
+    if projected and diffusion.approachOnly:
+        raise NotImplementedError("Affine projected viscosity currently requires the two-sided pair law.")
     for body in state.rigidBodies:
         if body.discretization is None:
             continue
@@ -181,15 +204,20 @@ def requireAffineViscosityWall(state, config, schemeConfig):
         if body.kind not in (BCType.noSlip, BCType.freeSlip):
             raise NotImplementedError(f"No affine element viscosity for {body.kind.name}.")
     fb.require_surface_contact(state.rigidBodies)
-    fb.require_terms(state.rigidBodies, (fb.Term.kernel_laplacian, fb.Term.laplacian_first_moment),
-                     config.kernel, config.domain)
+    terms = ((fb.Term.projected_affine,) if projected
+             else (fb.Term.kernel_laplacian, fb.Term.laplacian_first_moment))
+    fb.require_terms(state.rigidBodies, terms, config.kernel, config.domain)
     return deviceConstant([int(body.kind == BCType.freeSlip) for body in state.rigidBodies],
                           torch.int32, state.positions.device)
 
 
 def affineViscosityWallAcceleration(boundary, state, config, schemeConfig, velocityJacobian, slip,
-                                   stageLoads=None):
-    """Observe affine direct-Laplacian accelerations without updating the fluid.
+                                   stageLoads=None, *, projected=False):
+    """Observe the affine wall acceleration and reaction.
+
+    Projected mode uses the unregularized two-sided particle kernel and
+    the mirrored density rho_b = rho_i. The scalar Laplacian mode is the
+    earlier comparison. Prepare the same mode in requireAffineViscosityWall.
 
     Supply the fluid velocity Jacobian with components dv_a/dx_b and the
     slip metadata from requireAffineViscosityWall. Each body's closest
@@ -202,7 +230,7 @@ def affineViscosityWallAcceleration(boundary, state, config, schemeConfig, veloc
         empty = wp.empty((0, 2), dtype=scalar_t, device=str(state.positions.device))
         forces = dict.fromkeys(boundary.lists, empty)
     else:
-        sections = elementLoads(stageLoads, boundary, BodyLoadChannel.viscous, includeTorque=False)
+        sections = elementLoads(stageLoads, boundary, BodyLoadChannel.viscous, includeTorque=projected)
         forces = {kind: wp.from_torch(values) for kind, values in sections.items()}
     fluid = schemeConfig.fluid
     coefficient = fluid.restDensity * fluid.fixedSoundSpeed * schemeConfig.diffusionParams.inviscidAlpha
@@ -212,6 +240,6 @@ def affineViscosityWallAcceleration(boundary, state, config, schemeConfig, veloc
                       inputs=(wp.from_torch(state.kinds), wp.from_torch(state.velocities, dtype=vec2),
                               wp.from_torch(velocityJacobian, dtype=mat22), wp.from_torch(state.densities),
                               wp.from_torch(state.masses), wp.from_torch(state.bodyVelocities),
-                              wp.from_torch(slip), int(config.kernel.value), scalar_t(coefficient)),
+                              wp.from_torch(slip), int(config.kernel.value), scalar_t(coefficient), projected),
                       outputs={kind: (result, section) for kind, section in forces.items()})
     return acceleration
