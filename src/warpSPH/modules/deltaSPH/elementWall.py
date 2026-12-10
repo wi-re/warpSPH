@@ -1,8 +1,9 @@
 """No-slip mirror viscosity and its reaction for non-particle wall elements."""
 
+import torch
 import warp as wp
 from warpSPHBoundaries import fluxbridge as fb
-from warpSPHBoundaries.fluxbridge.types.geometry import vec2
+from warpSPHBoundaries.fluxbridge.types.geometry import mat22, vec2
 from warpSPHCore.kernels.properties import sphKernel_xi
 from warpSPHCore.wp_type_config import scalar_t
 
@@ -10,6 +11,7 @@ from ...configurations.region import BCType
 from ...enumTypes import ViscosityTerm
 from ...rigidBody.loads import BodyLoadChannel, elementLoads
 from ...rigidBody.transformation import rigidVelocityAtOffset
+from ...utils.syncFree import deviceConstant
 
 
 @wp.kernel(enable_backward=False)
@@ -102,5 +104,114 @@ def viscosityWallAcceleration(boundary, state, config, schemeConfig, stageLoads=
                               wp.from_torch(state.bodyVelocities), int(config.kernel.value),
                               scalar_t(fluid.restDensity), scalar_t(viscosity), term == fb.Term.morris_weight,
                               scalar_t(fluid.fixedSoundSpeed)),
+                      outputs={kind: (result, section) for kind, section in forces.items()})
+    return acceleration
+
+
+@wp.kernel(enable_backward=False)
+def _affineViscosityWall(
+    rows: fb.InteractionRows,
+    kinds: wp.array(dtype=wp.int32),
+    velocities: wp.array(dtype=vec2),
+    jacobians: wp.array(dtype=mat22),
+    densities: wp.array(dtype=scalar_t),
+    masses: wp.array(dtype=scalar_t),
+    bodyVelocities: wp.array2d(dtype=scalar_t),
+    slip: wp.array(dtype=wp.int32),
+    kernel: wp.int32,
+    coefficient: scalar_t,
+    acceleration: wp.array(dtype=vec2),
+    forces: wp.array2d(dtype=scalar_t),
+):
+    particle = wp.tid()
+    if kinds[particle] != 0:
+        return
+    count = fb.interaction_count(rows, particle)
+    if count == 0:
+        return
+    scale = coefficient * rows.supports[particle] / (
+        scalar_t(8) * sphKernel_xi(kernel, 2) * densities[particle])
+    total = vec2(scalar_t(0))
+    candidate = int(0)
+    while candidate < count:
+        contact = fb.body_surface_contact(rows, particle, candidate)
+        if contact.active:
+            body = int(contact.body)
+            normal = contact.normal
+            normalPart = wp.outer(normal, normal)
+            offset = contact.gap * normal
+            bodyVelocity = rigidVelocityAtOffset(bodyVelocities, body, contact.lever + offset)
+            omega = bodyVelocities[body, 2]
+            rigidGradient = mat22(scalar_t(0), -omega, omega, scalar_t(0))
+            relativeVelocity = velocities[particle] - bodyVelocity
+            relativeGradient = jacobians[particle] - rigidGradient
+            # The wall-relative trace is zero for no slip. Its only admissible
+            # linear variation is along the normal, which extends as an odd field.
+            trace = vec2(scalar_t(0))
+            extension = relativeGradient * normalPart
+            if slip[body] != 0:
+                tangentPart = wp.identity(n=2, dtype=scalar_t) - normalPart
+                trace = tangentPart * (relativeVelocity - relativeGradient * offset)
+                extension = tangentPart * relativeGradient * tangentPart + normalPart * extension
+            difference = trace + extension * offset - relativeVelocity
+            gradient = extension + rigidGradient
+            for j in range(candidate, int(contact.end)):
+                hit = fb.element_interaction(rows, particle, j)
+                if hit.active:
+                    term = scale * fb.affine_laplacian(rows, particle, hit, kernel, difference, gradient)
+                    total += term
+                    if forces.shape[0] != 0:
+                        force = -masses[particle] * term
+                        wp.atomic_add(forces, int(hit.element), 0, force[0])
+                        wp.atomic_add(forces, int(hit.element), 1, force[1])
+        candidate = int(contact.end)
+    acceleration[particle] += total
+
+
+def requireAffineViscosityWall(state, config, schemeConfig):
+    """Prepare the direct Laplacian diagnostic on a straight-sided roster."""
+    diffusion = schemeConfig.diffusionParams
+    if not diffusion.inviscid:
+        raise NotImplementedError("Affine element viscosity currently uses the direct artificial-viscosity Laplacian.")
+    for body in state.rigidBodies:
+        if body.discretization is None:
+            continue
+        if body.discretization.kind not in ("triangles", "polygons"):
+            raise NotImplementedError("Affine element viscosity currently requires straight-sided walls.")
+        if body.kind not in (BCType.noSlip, BCType.freeSlip):
+            raise NotImplementedError(f"No affine element viscosity for {body.kind.name}.")
+    fb.require_surface_contact(state.rigidBodies)
+    fb.require_terms(state.rigidBodies, (fb.Term.kernel_laplacian, fb.Term.laplacian_first_moment),
+                     config.kernel, config.domain)
+    return deviceConstant([int(body.kind == BCType.freeSlip) for body in state.rigidBodies],
+                          torch.int32, state.positions.device)
+
+
+def affineViscosityWallAcceleration(boundary, state, config, schemeConfig, velocityJacobian, slip,
+                                   stageLoads=None):
+    """Observe affine direct-Laplacian accelerations without updating the fluid.
+
+    Supply the fluid velocity Jacobian with components dv_a/dx_b and the
+    slip metadata from requireAffineViscosityWall. Each body's closest
+    surface supplies the reflection plane. This is exact for a single
+    planar face in support, with a local tangent approximation at corners.
+    If supplied, stageLoads belongs to this evaluation.
+    """
+    acceleration = state.velocities.new_zeros(state.velocities.shape)
+    if stageLoads is None:
+        empty = wp.empty((0, 2), dtype=scalar_t, device=str(state.positions.device))
+        forces = dict.fromkeys(boundary.lists, empty)
+    else:
+        sections = elementLoads(stageLoads, boundary, BodyLoadChannel.viscous, includeTorque=False)
+        forces = {kind: wp.from_torch(values) for kind, values in sections.items()}
+    fluid = schemeConfig.fluid
+    coefficient = fluid.restDensity * fluid.fixedSoundSpeed * schemeConfig.diffusionParams.inviscidAlpha
+    result = wp.from_torch(acceleration, dtype=vec2)
+    boundary.evaluate(dict.fromkeys(boundary.lists, _affineViscosityWall), state.positions,
+                      state.supports, config.domain,
+                      inputs=(wp.from_torch(state.kinds), wp.from_torch(state.velocities, dtype=vec2),
+                              wp.from_torch(velocityJacobian, dtype=mat22), wp.from_torch(state.densities),
+                              wp.from_torch(state.masses), wp.from_torch(state.bodyVelocities),
+                              wp.from_torch(slip), int(config.kernel.value), scalar_t(coefficient)),
                       outputs={kind: (result, section) for kind, section in forces.items()})
     return acceleration
