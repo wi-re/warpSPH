@@ -252,6 +252,7 @@ class ViscosityTerm(Enum):
     # relative-velocity vector, i.e. a real viscous (shear-carrying) Laplacian,
     # which is what a no-slip wall needs (OPEN_PROBLEMS.md §7).
     morris1997 = 1
+    dualsphysicsLaminar = 2  # JSphCpu laminar viscosity at constant kinematic nu.
 
 class PressureForceScheme(Enum):
     conservative = 0
