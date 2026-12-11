@@ -25,6 +25,7 @@ from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
 from warpSPHCore.autograd.operator_spec import RowRole
+from warpSPHCore.kernels.kernelFunctions.cubicSpline import cubicSpline_k
 
 
 from ...enumTypes import PressureForceScheme
@@ -37,7 +38,8 @@ def pairPressure(form: wp.int32, Pi: scalar_t, Pj: scalar_t, surface: wp.int32,
     """Pair pressure before volume weighting and division by the query density."""
     if form == wp.static(wp.int32(PressureForceScheme.conservative.value)):
         return Pj - Pi
-    if form == wp.static(wp.int32(PressureForceScheme.nonConservative.value)):
+    if (form == wp.static(wp.int32(PressureForceScheme.nonConservative.value))
+            or form == wp.static(wp.int32(PressureForceScheme.dualsphysicsCubic.value))):
         return Pj + Pi
     if form == wp.static(wp.int32(PressureForceScheme.Antuono.value)):
         return (Pj + Pi) if Pi >= scalar_t(0) or surface == 1 else (Pj - Pi)
@@ -124,6 +126,15 @@ def computePressureSurfaceAware_Func_i(
             gradw_ij = matmul(Li, gradw_ij)
 
         p_ij = pairPressure(pressureTerm, P_i, P_j, mask_i, rhoi, rhoj)
+        if pressureTerm == wp.static(PressureForceScheme.dualsphysicsCubic.value):
+            # DualSPHysics GetKernelCubic_Tensil: W_ref is evaluated at r/h=2/3,
+            # i.e. q=r/H=1/3 in Core. The normalization cancels in the ratio.
+            radius = computePairwiseSupport(hi, hj, kernelProperties.supportMode)
+            q = safe_sqrt(wp.length_sq(computeDistanceVec(xi, xj, domainState))) / radius
+            ratio = cubicSpline_k(q, dim) / cubicSpline_k(scalar_t(1.0) / scalar_t(3.0), dim)
+            ti = P_i * (scalar_t(0.01) if P_i > scalar_t(0) else scalar_t(-0.2)) / (rhoi * rhoi)
+            tj = P_j * (scalar_t(0.01) if P_j > scalar_t(0) else scalar_t(-0.2)) / (rhoj * rhoj)
+            p_ij += iPow(ratio, 4) * (ti + tj) * rhoi * rhoj
         out += (apparentVolume * p_ij * gradw_ij)
         
     return out

@@ -60,6 +60,9 @@ def computePressureSurfaceAwareWarp(
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
 ):
+    if pressureTerm == PressureForceScheme.dualsphysicsCubic:
+        if operationProperties.kernel != KernelFunctions.CubicSpline or BACKEND != 'warp':
+            raise ValueError('DualSPHysics cubic pressure requires the Warp cubic spline kernel')
     if referencePressures is None:
         referencePressures = queryPressures
     if referenceSurfaceMask is None:

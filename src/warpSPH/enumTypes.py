@@ -260,3 +260,4 @@ class PressureForceScheme(Enum):
     i = 3
     j = 4
     symmetric = 5
+    dualsphysicsCubic = 6  # Summed pressure with the cubic tensile correction.
