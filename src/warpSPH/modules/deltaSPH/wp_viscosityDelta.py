@@ -109,12 +109,8 @@ def computeVelocityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, sun2017: bool = False, viscousTerm: Optional[ViscosityTerm] = None,
+    *, sun2017: bool = False,
 ):
-    if viscousTerm is None:
-        viscousTerm = ViscosityTerm.morris1997 if morris else ViscosityTerm.monaghanGingold
-    if viscousTerm == ViscosityTerm.dualsphysicsLaminar and BACKEND != 'warp':
-        raise NotImplementedError('DualSPHysics laminar viscosity requires Warp')
     if referenceVelocities is None:
         referenceVelocities = queryVelocities
 
@@ -155,9 +151,8 @@ def computeVelocityDiffusionDeltaSPH(
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
                 inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
                 dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
-                referenceDensity=scalar_t(referenceDensity),
-                **({'sun2017': _hostBool(sun2017), 'viscousTerm': _hostInt(viscousTerm.value)}
-                   if backend() == 'warp' else {'morris': _hostBool(viscousTerm == ViscosityTerm.morris1997)}),
+                morris=_hostBool(morris), referenceDensity=scalar_t(referenceDensity),
+                **({'sun2017': _hostBool(sun2017)} if backend() == 'warp' else {}),
             )
 
 

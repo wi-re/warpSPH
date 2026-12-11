@@ -36,12 +36,12 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
 
         dp = schemeConfig.diffusionParams
-        viscousTerm = getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold)
+        morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
         # Morris already forms dynamic viscosity from each particle's density.
-        nu = rho0 * dp.viscidNu if viscousTerm == ViscosityTerm.monaghanGingold else dp.viscidNu
+        nu = dp.viscidNu if morris else rho0 * dp.viscidNu
         referenceVelocities = currentState.velocities
         if wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
@@ -65,6 +65,6 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             referenceDensity = 1.,
             nu = nu,
             approachOnly = approachOnly,
-            viscousTerm=viscousTerm,
+            morris = morris,
             sun2017=isinstance(schemeConfig, Sun2017DeltaSPHConfig),
         )

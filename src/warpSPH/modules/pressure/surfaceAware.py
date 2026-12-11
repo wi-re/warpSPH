@@ -63,7 +63,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
     zero = torch.zeros_like(pressures)
     if term == PressureForceScheme.conservative:
         query, reference = pressures, -pressures
-    elif term in (PressureForceScheme.nonConservative, PressureForceScheme.dualsphysicsCubic):
+    elif term == PressureForceScheme.nonConservative:
         query, reference = pressures, pressures
     elif term == PressureForceScheme.Antuono:
         query, reference = pressures, antuonoSwitch(pressures, currentState.surfaceIndicators) * pressures
@@ -84,7 +84,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
         adjacency=adjacency,
         queryPressures=query,
         referencePressures=reference,
-        pressureTerm=term if term == PressureForceScheme.dualsphysicsCubic else PressureForceScheme.nonConservative,
+        pressureTerm=PressureForceScheme.nonConservative,
     )
     from ...rigidBody.loads import BodyLoadChannel, wallForces
     rows = currentState.sampledWallRows.rows

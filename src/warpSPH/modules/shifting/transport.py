@@ -30,13 +30,13 @@ def taylorShiftFields(state, dx, config, adjacency, *, pressure=True, velocity=T
     return p, v
 
 
-def shiftTransport(self, dt, config, schemeConfig, lastStage):
+def shiftTransport(self, dt, config, schemeConfig):
     dx = drhodt_shift = dudt = duCross = None
     if schemeConfig.shiftProperties.active:
-        from .wrapper import solveShifting, ShiftingScheme
+        from .wrapper import solveShifting
         with record_function("[warpSPH] - [deltaSPH] - solve shifting"):
             dx = solveShifting(
-                systemState = lastStage if schemeConfig.shiftProperties.scheme == ShiftingScheme.dualsphysicsFull else self.state,
+                systemState = self.state,
                 config = config,
                 schemeConfig = schemeConfig,
                 adjacency = self.adjacency,

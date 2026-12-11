@@ -239,7 +239,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                                  rows=self.state.sampledWallRows.placed)
         from ..rigidBody.elements import usesElementWalls
         activeWalls = self.boundaryAdjacency is not None and usesElementWalls(self.state)
-        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig, lastState)
+        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
         self.elementWallShift = None
         self.elementWallImpulse = None
         elementImpulse = self.boundaryAdjacency is not None and schemeConfig.mdbcNoPenShiftMode == 'impulse'
@@ -289,7 +289,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             from ..modules.mdbc.elementWall import elementWallImpulse
             self.elementWallImpulse = elementWallImpulse(self.boundaryAdjacency, self.state, config)
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
-            lastStage=lastState, positionShift=dx, restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
+            restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
             elementImpulse=self.elementWallImpulse if activeWalls else None)
 
         fluidMask = self.state.kinds == 0

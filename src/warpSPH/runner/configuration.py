@@ -177,16 +177,16 @@ def solverParameters(scheme):
             'closure': P('string', 'Effective-face closure treatment.', 'geometry', choices=('none', 'project')),
         }
     if scheme in ('deltaSPH', 'sun2017DeltaSPH'):
-        from ..enumTypes import PressureForceScheme, ViscosityTerm
+        from ..enumTypes import PressureForceScheme
         out = {
             'mdbcNoPenShiftMode': P('string', 'Placement of the no-penetration correction.', 'boundary',
                                     choices=('off', 'impulse', 'finalize', 'derivative')),
             'diffusionParams.densityDelta': positive('Density-diffusion strength.'),
-            'diffusionParams.viscousTerm': choice(ViscosityTerm, 'Physical viscosity law.', 'diffusion'),
+            'diffusionParams.viscousTerm': P('string', 'Physical viscosity law.', 'diffusion',
+                                            choices=('monaghanGingold', 'morris1997')),
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
         if scheme == 'deltaSPH':
-            out['timeCentredContinuity'] = P('boolean', 'Advance continuity using the drift velocity.', 'time')
             out['elementMirrorPressure'] = P('boolean', 'Reflected element pressure and continuity pair.', 'boundary')
             out['pressureForceTerm'] = choice(PressureForceScheme, 'Fluid pair pressure operator.', 'pressure')
         return out

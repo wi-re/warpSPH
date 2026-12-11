@@ -238,7 +238,6 @@ class DensityDiffusionScheme(Enum):
     # already uses at gamma -> 1); needs `rho0`/`c0`/gravity, which none of
     # the other schemes do.
     fourtakas2019 = 7
-    dualsphysicsDDT1 = 8  # DensityDT=1 with sampled mDBC walls, JSphCpu::Interaction_ForcesFluid.
 
 class ViscosityTerm(Enum):
     # Which physical-viscosity term `inviscid=False` applies
@@ -252,7 +251,6 @@ class ViscosityTerm(Enum):
     # relative-velocity vector, i.e. a real viscous (shear-carrying) Laplacian,
     # which is what a no-slip wall needs (OPEN_PROBLEMS.md §7).
     morris1997 = 1
-    dualsphysicsLaminar = 2  # JSphCpu laminar viscosity at constant kinematic nu.
 
 class PressureForceScheme(Enum):
     conservative = 0
@@ -261,4 +259,3 @@ class PressureForceScheme(Enum):
     i = 3
     j = 4
     symmetric = 5
-    dualsphysicsCubic = 6  # Summed pressure with the cubic tensile correction.
