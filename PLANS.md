@@ -49,7 +49,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
 | [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
-| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Step 15 containment open | practical | The registered element cylinder fails containment in the matched freestream wake with the impulse off. Keep the wall closure open for review. | 2026-12-06 | 2026-12-03 |
+| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Steps 13–14 in qualification | practical | Shifted sampled Poiseuille compared against DualSPHysics. Active no-penetration response and obstacle containment remain open. | 2026-12-11 | 2026-12-03 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
 ## Finished plans
@@ -61,6 +61,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- 11 December 2026: match the sampled delta-SPH channel with DualSPHysics using shifting, optional no-penetration, no-slip mDBC walls, common kernels and initialization.
 
 - 2 December 2026: the standalone device-time port keeps RHS replay and eager sampled-body finalization. The boundary branch owns sampled-body whole-step replay.
 
