@@ -156,6 +156,8 @@ def computeDensityDiffusionDeltaSPH(
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
 ):
+    if densityScheme == DensityDiffusionScheme.dualsphysicsDDT1 and BACKEND != 'warp':
+        raise NotImplementedError('DualSPHysics DDT1 requires the Warp density-diffusion operator')
     if referenceGradRho is None:
         referenceGradRho = queryGradRho
     if referenceGradRhoL is None:

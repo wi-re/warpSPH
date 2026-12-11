@@ -226,6 +226,11 @@ def computeDensityDiffusionDeltaSPH_Func_i(
             grad_ij = gradRho_i + referenceGradRho[j]
             rho_ij = zero_like_warp(gradw_ij)
             psi_ij = - grad_ij
+        elif densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value):
+            # V_j (rho_i-rho_j) = m_j (rho_i/rho_j-1). The outer
+            # prefactor is delta * H/2 * c0, with compact support H = 2h.
+            eta = scalar_t(0.05) * hi
+            psi_ij = scalar_t(2.0) * (f_i - f_j) * x_ij / (wp.dot(x_ij, x_ij) + eta * eta)
         elif densityScheme == wp.int32(DensityDiffusionScheme.moltenicolagrossi2009.value):
             # Molteni & Colagrossi 2009 Eq. (16), literally: a RATIO term
             # (v = 1/rho, specific volume), not a difference -- see the

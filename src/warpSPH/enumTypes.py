@@ -238,6 +238,7 @@ class DensityDiffusionScheme(Enum):
     # already uses at gamma -> 1); needs `rho0`/`c0`/gravity, which none of
     # the other schemes do.
     fourtakas2019 = 7
+    dualsphysicsDDT1 = 8  # DensityDT=1 with sampled mDBC walls, JSphCpu::Interaction_ForcesFluid.
 
 class ViscosityTerm(Enum):
     # Which physical-viscosity term `inviscid=False` applies
