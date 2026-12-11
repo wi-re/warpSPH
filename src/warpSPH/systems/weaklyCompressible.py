@@ -289,7 +289,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             from ..modules.mdbc.elementWall import elementWallImpulse
             self.elementWallImpulse = elementWallImpulse(self.boundaryAdjacency, self.state, config)
         nopenshiftDiag = applyNoPenetration(self, initialState, dt, config, schemeConfig,
-            restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
+            lastStage=lastState, positionShift=dx, restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
             elementImpulse=self.elementWallImpulse if activeWalls else None)
 
         fluidMask = self.state.kinds == 0

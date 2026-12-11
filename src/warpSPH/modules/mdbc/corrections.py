@@ -32,7 +32,7 @@ def noPenShift(self, config, schemeConfig):
     from . import computeMdbcNoPenShift
     return computeMdbcNoPenShift(self.state, config, schemeConfig, self.adjacency)
 
-def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreGravity=False,
+def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, lastStage, positionShift, restoreGravity=False,
                        elementImpulse=None):
     nopenshiftDiag = None    # (nopenshift, active) for the diagnostics block below
     _noPenMode = getattr(schemeConfig, 'mdbcNoPenShiftMode', 'derivative')
@@ -45,7 +45,8 @@ def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreG
                 active, self.state.velocities + nopenshift, self.state.velocities)
     if _noPenMode == 'finalize':
         with record_function("[warpSPH] - [deltaSPH] - no-pen shift (finalize)"):
-            nopenshift = self._noPenShift(config, schemeConfig)
+            from . import computeMdbcNoPenShift
+            nopenshift = computeMdbcNoPenShift(lastStage, config, schemeConfig, self.adjacency)
             active = (nopenshift != 0) & (self.state.kinds == 0).unsqueeze(-1)
             nopenshiftDiag = (nopenshift, active)
             # Unconditional (was `if bool(active.any()):`): every write below
@@ -84,8 +85,12 @@ def applyNoPenetration(self, initialState, dt, config, schemeConfig, *, restoreG
                         torch.zeros_like(gravityRestore))
                 vNew = torch.where(active, vPre + nopenshift + gravityRestore,
                                    self.state.velocities)
-                self.state.positions = torch.where(
-                    active, xPre + vNew * dt, self.state.positions)
+                correctedPosition = xPre + vNew * dt
+                # The corrector adds the particle shift after contact has
+                # replaced the physical drift along the active components.
+                if positionShift is not None:
+                    correctedPosition = correctedPosition + positionShift
+                self.state.positions = torch.where(active, correctedPosition, self.state.positions)
                 self.state.velocities = vNew
 
     return nopenshiftDiag
