@@ -53,6 +53,7 @@ class ShiftingScheme(Enum):
     implicit = 2
     dynamic = 3
     michel2022 = 4
+    dualsphysicsFull = 5  # Full Fickian shifting with the standard ShiftCoef = -2.
 
 
 class ShiftingProjectionScheme(Enum):

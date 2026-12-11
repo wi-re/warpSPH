@@ -175,6 +175,24 @@ def solveShifting(
         domain = config.domain
         kernel = config.kernel
 
+        if schemeConfig.shiftProperties.scheme == ShiftingScheme.dualsphysicsFull:
+            # JSphShifting::RunCpu, SHIFT_Full (ShiftCoef=-2, ShiftTFS=0).
+            # The corrector's fluid and mDBC volumes supply the concentration
+            # gradient. H is the compact radius 2h. Move only the fluid rows.
+            if adjacency is None:
+                adjacency = buildVerletList(systemState, domain, verletScale=config.verletScale,
+                                            supportMode=SupportScheme.SuperSymmetric,
+                                            **neighborSearchOptions(config))
+            gradC = warpOperation(
+                systemState, operationProperties=OperationProperties(
+                    operation=WarpOperation.Gradient, kernel=kernel, gradientMode=GradientScheme.Naive,
+                    supportMode=SupportScheme.Gather, operationMode=OperationDirection.AllToFluid),
+                queryValues=torch.ones_like(systemState.densities), domain=domain, adjacency=adjacency)
+            speed = torch.linalg.vector_norm(systemState.velocities, dim=-1)
+            dx = -(dt * systemState.supports * speed)[:, None] * gradC
+            dx = _capAndClampShift(dx, systemState.velocities, systemState.kinds, 0., dt, 0.1 * config.dx)
+            return (dx, adjacency) if returnAdjacency else dx
+
         shiftIters = schemeConfig.shiftProperties.iterations
         summationDensity = schemeConfig.shiftProperties.summationDensity
         freeSurface = schemeConfig.surfaceDetectionConfig.active

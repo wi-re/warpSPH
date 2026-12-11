@@ -239,7 +239,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                                  rows=self.state.sampledWallRows.placed)
         from ..rigidBody.elements import usesElementWalls
         activeWalls = self.boundaryAdjacency is not None and usesElementWalls(self.state)
-        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
+        dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig, lastState)
         self.elementWallShift = None
         self.elementWallImpulse = None
         elementImpulse = self.boundaryAdjacency is not None and schemeConfig.mdbcNoPenShiftMode == 'impulse'
