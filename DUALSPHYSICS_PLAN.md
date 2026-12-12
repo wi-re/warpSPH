@@ -10,14 +10,15 @@ Before all stages are verified, the runner entry is a partial implementation. Ke
 
 ## Qualified scope
 
-Step 1 has been checked on fixed-resolution Wendland C2 and cubic-spline channels with sampled mDBC.
-The DDT1 mass-weighted density-ratio equation lives in
-[src/warpSPH/modules/dualsphysics/ddt1.py](src/warpSPH/modules/dualsphysics/ddt1.py).
-It reuses the shared pair traversal and support scaling. With identical recorded
-fluid and wall densities, the 8.5 s channel rate has paired RMS error
-$7.30\times10^{-10}$ kg/(m³·s) against DualSPHysics, for a reference signal of
-$1.79\times10^{-4}$ kg/(m³·s). The same cubic-spline comparison gives $2.95\times10^{-10}$ kg/(m³·s) at 5.336 s.
-Core uses the analytic Wendland gradient constant, while DualSPHysics rounds
-its 2D coefficient to 2.7852. The 10 s integrated Wendland run retains excess transverse
-pressure work. The entry currently uses the shared delta-SPH step for all
-other operations. Step 2 begins with the symplectic predictor and corrector.
+Mode-1 diffusion has been checked on fixed-resolution Wendland C2 and cubic
+channels with sampled mDBC. In the unshifted symplectic step, the shared
+mechanical integrator supplies the predictor, velocity kick and trapezoidal
+drift. The [density corrector](src/warpSPH/modules/dualsphysics/symplectic.py)
+uses the full midpoint rate. It reproduced the independent 7,200-particle
+dam-break impact update to 0.000003 kg/m³ RMS when supplied the same rates.
+With each solver computing its own forces, the startup channel still has
+9.347 versus 0.3855 µJ/kg of late near-wall pressure work. Particle exclusion
+and low-density handling remain open. Next compare the force equations,
+starting with the summed pressure in the reference and the negative-pressure
+branch the public preset inherits. The channel driver already selects the sum.
+[Equations and configuration](docs/CONFIGURATION.md#dualsphysics-reference-scheme)
