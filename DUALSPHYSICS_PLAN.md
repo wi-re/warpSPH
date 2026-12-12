@@ -10,7 +10,7 @@ Before all stages are verified, the runner entry is a partial implementation. Ke
 
 ## Qualified scope
 
-Sampled-wall ghost placement uses the configured lattice spacing across schemes. The 5 mm H300 benchmark still shows a pressure impulse difference after correcting the wall geometry.
+Sampled-wall ghost placement uses the configured lattice spacing across schemes. In the 5 mm Lobovský dam break, particle artificial viscosity now uses half the support radius. Its impact-stage acceleration error fell from 27.68% to 3.97%. The pressure impulse moved farther from stock. Wall reconstruction, viscosity density weighting and regularization, and timestep selection still differ.
 
 Mode-1 diffusion has been checked on fixed-resolution Wendland C2 and cubic
 channels with sampled mDBC. In the unshifted symplectic step, the shared
