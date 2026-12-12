@@ -69,10 +69,6 @@ def deltaSPH_step(
     from ...modules.deltaSPH.chunked import checkDeltaChunks
     checkDeltaChunks(system, config, schemeConfig)
     currentSystem = system
-    from ...configurations.weaklyCompressible import DualSPHysicsConfig
-    if isinstance(schemeConfig, DualSPHysicsConfig):
-        from ...modules.dualsphysics.symplectic import periodicFluidPositions
-        currentSystem.state.positions = periodicFluidPositions(currentSystem.state, config.domain)
     # Each body's acceleration at the stage time, then its wall and ghost rows at the stage's pose.
     if getattr(currentSystem.state, 'bodyPoses', None) is not None:
         currentSystem.state = setBodyAccelerations(currentSystem.state, schemeConfig.gravityConfig, currentSystem.t)
