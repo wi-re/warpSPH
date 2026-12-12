@@ -103,7 +103,7 @@ periodic slabs, including transverse sampling and equal-mass controls.
 ## DualSPHysics reference scheme
 
 On a case that supports the reference scheme, select it with
-`solver.scheme: DualSPHysics`. The first implemented operator is the
+`solver.scheme: DualSPHysics`. The scheme uses the
 single-phase, fixed-support density-diffusion mode 1 of DualSPHysics 5.4.355.
 It adds the following density rate to the continuity equation of fluid
 particle $i$:
@@ -118,10 +118,26 @@ Here $H=2h$ is the support radius, $c_0$ is the reference speed of sound,
 $\delta$ is the dimensionless diffusion coefficient and
 $\mathbf r_{ij}=\mathbf x_i-\mathbf x_j$. $F_i$ contains fluid neighbours
 and $B_i$ the physical sampled wall neighbours. Wall ghost sites serve only
-for interpolation. The shared warpSPH step supplies the remaining operators.
-The channel ablation with shifting and contact disabled reduced near-wall
-transverse pressure work over 8–10 s from 15.67 to 8.30 µJ/kg. The
-DualSPHysics reference gave 0.386 µJ/kg.
+for interpolation.
+
+The scheme selects the shared symplectic predictor and corrector. With
+$R=\dot\rho$ the complete continuity and diffusion rate, $a$ the total
+acceleration, and $m$ the predicted midpoint, the unshifted fluid update is
+
+$$
+(x_m,v_m,\rho_m)=(x_n,v_n,\rho_n)+\tfrac12\Delta t\,(v_n,a_n,R_n),
+\qquad
+v_{n+1}=v_n+\Delta t\,a_m,\qquad
+x_{n+1}=x_n+\tfrac12\Delta t\,(v_n+v_{n+1}).
+$$
+
+The accepted fluid density is
+$\rho_{n+1}=\rho_n(1+q/2)/(1-q/2)$ with $q=\Delta t\,R_m/\rho_m$.
+The runner selects this stepper through the scheme registration, including
+on cases with a different default integrator. The shared pressure, viscosity
+and wall modules still supply the stage forces. In the Re = 10 channel
+the integrated near-wall transverse pressure work over 8–10 s is
+9.347 µJ/kg, compared with 0.3855 µJ/kg from DualSPHysics.
 [Operator qualification and remaining stages](../DUALSPHYSICS_PLAN.md)
 
 ## Structured and derived case parameters
