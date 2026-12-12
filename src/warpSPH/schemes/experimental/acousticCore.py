@@ -40,11 +40,9 @@ instability, unlike Phase B's vortex. Both terms are a single
 zero new `warpSPHCore` derivation, same "already expressible" pattern this
 module's own docstring opens with:
 - Density diffusion: a plain Fickian `densityDiffusionCoefficient * h *
-  soundSpeed * Laplacian(densities)` added to `drho/dt` -- the same
-  `delta * h / xi * c_s` prefactor shape `modules/deltaSPH/densityDiffusion.py`
-  uses for the real scheme's own delta-SPH term (with `xi` folded into the
-  coefficient here, since this core has no renormalized-gradient machinery to
-  match it against), minus that module's flux/renormalization machinery.
+  soundSpeed * Laplacian(densities)` added to `drho/dt`. Here the coefficient
+  multiplies the full support. The delta-SPH density-diffusion coefficient
+  multiplies half the support.
 - Velocity diffusion: `velocityDiffusionCoefficient * Laplacian(velocities)`
   added to `dv/dt` -- the classic Brookshaw/Morris SPH-viscosity Laplacian
   formula, computed by the same operator with no modification, since

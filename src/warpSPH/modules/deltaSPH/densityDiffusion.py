@@ -1,9 +1,8 @@
 """Public entry point for the delta-SPH density-diffusion term `drhodt_diss`:
 scales `computeDensityDiffusionDeltaSPH`'s raw (unscaled) divergence output
-by `delta * h / xi * c_s`, the standard delta-SPH prefactor, where `delta` is
-`schemeConfig.diffusionParams.densityDelta`, `h` is the per-particle support,
-`xi = sphKernel_xi(kernel, dim)` is the kernel's normalization constant, and
-`c_s` is `schemeConfig.fluid.fixedSoundSpeed`. Which density-diffusion
+by `delta * (H / 2) * c_s`, where `H` is the compact support radius,
+`delta` is `schemeConfig.diffusionParams.densityDelta` and `c_s` is the
+configured sound speed. Which density-diffusion
 formulation is evaluated (delta-SPH, non-renormalized, density-only, ...) is
 selected via `schemeConfig.diffusionParams.densityDiffusionTerm`
 (`DensityDiffusionScheme`) and forwarded to the underlying kernel; the caller
@@ -73,10 +72,8 @@ def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeC
         delta = schemeConfig.diffusionParams.densityDelta
         from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
 
-        # Sun defines the smoothing length as half the compact support.
         sun2017 = isinstance(schemeConfig, Sun2017DeltaSPHConfig)
-        scale = 2.0 if sun2017 else float(sphKernel_xi(config.kernel.value, config.dim))
-        drhodt_scaling = delta * currentState.supports / scale * schemeConfig.fluid.fixedSoundSpeed
+        drhodt_scaling = delta * currentState.supports / 2.0 * schemeConfig.fluid.fixedSoundSpeed
         # Generic delta-SPH uses fluid pairs only: a boundary neighbour's density is the mDBC
         # extrapolation, a phase-lagged copy of the fluid's own field, not an
         # independent measurement. Diffusing a fluid particle toward it is a

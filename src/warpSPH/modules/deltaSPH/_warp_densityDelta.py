@@ -34,7 +34,7 @@ restates it as a plain *difference*, `2(rho_j-rho_i) x_ij/|x_ij|^2`, with
 no ratio and no `eps_h h^2` regularizer at all -- algebraically distinct
 from both. `moltenicolagrossi2009` here implements Molteni's own Eq. (16)
 literally (the ratio form, scaled by `rho0` to carry density units so it
-composes with this file's shared `delta*h/xi*c0` caller-side prefactor the
+composes with the density-diffusion prefactor in the caller the
 same way the difference-based schemes do); `densityOnly` is the
 difference-based restatement Fourtakas' Eq. (13) and this codebase's own
 prior "plain Molteni-Colagrossi" claim actually match. `fourtakas2019`
@@ -236,7 +236,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
             # smoothing scale -- distinct from this file's other branches'
             # `1e-14*h` guard, which exists only to avoid a literal
             # divide-by-zero. Scaled by `rho0` so psi carries density units
-            # and composes with the shared delta*h/xi*c0 prefactor the same
+            # and composes with the caller's density-diffusion prefactor the same
             # way the difference-based schemes do.
             epsH = scalar_t(0.01)
             denom = r_ij * r_ij + epsH * hi * hi

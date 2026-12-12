@@ -34,7 +34,7 @@ restates it as a plain *difference*, `2(rho_j-rho_i) x_ij/|x_ij|^2`, with
 no ratio and no `eps_h h^2` regularizer at all -- algebraically distinct
 from both. `moltenicolagrossi2009` here implements Molteni's own Eq. (16)
 literally (the ratio form, scaled by `rho0` to carry density units so it
-composes with this file's shared `delta*h/xi*c0` caller-side prefactor the
+composes with the density-diffusion prefactor in the caller the
 same way the difference-based schemes do); `densityOnly` is the
 difference-based restatement Fourtakas' Eq. (13) and this codebase's own
 prior "plain Molteni-Colagrossi" claim actually match. `fourtakas2019`
