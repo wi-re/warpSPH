@@ -131,6 +131,13 @@ v_{n+1}=v_n+\Delta t\,a_m,\qquad
 x_{n+1}=x_n+\tfrac12\Delta t\,(v_n+v_{n+1}).
 $$
 
+Along each periodic axis with lower bound $a$ and length $L$, the reference
+scheme uses $P(x)=a+((x-a)\bmod L)$ for fluid coordinates before each
+force evaluation and after the final position corrections. Thus the stage
+and accepted coordinates lie in $[a,a+L)$. Pair gradients use the minimum
+image of the separation. A wall and its associated ghost retain their shared
+body coordinates during placement.
+
 The accepted fluid density is
 $\rho_{n+1}=\rho_n(1+q/2)/(1-q/2)$ with $q=\Delta t\,R_m/\rho_m$.
 The runner selects this stepper through the scheme registration, including

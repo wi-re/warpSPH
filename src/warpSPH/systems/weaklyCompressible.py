@@ -297,6 +297,10 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             restoreGravity=_RESTORE_GRAVITY_ON_CEILING_NOPEN,
             elementImpulse=self.elementWallImpulse if activeWalls else None)
 
+        if isinstance(schemeConfig, DualSPHysicsConfig):
+            from ..modules.dualsphysics.symplectic import periodicFluidPositions
+            self.state.positions = periodicFluidPositions(self.state, config.domain)
+
         fluidMask = self.state.kinds == 0
         accelAll = (self.state.velocities - initialState.state.velocities) / dt
         self.stepDiagnostics = _LazyStepDiagnostics(accelAll, fluidMask, nopenshiftDiag)

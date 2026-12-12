@@ -1,8 +1,16 @@
-"""Fluid density in JSphCpu::ComputeSymplecticCorr, before shifting and contact."""
+"""Fluid position images and density in the DualSPHysics symplectic update."""
 import torch
 import warp as wp
 from warpSPHCore import scalar_t
 from warpSPHCore.autograd.stream import torchWarpStream
+
+from ...math import getPeriodicPositions
+
+
+def periodicFluidPositions(state, domain):
+    """Use the primary image for fluid. Wall and ghost sites stay in their body chart."""
+    positions = state.positions
+    return torch.where((state.kinds == 0).unsqueeze(-1), getPeriodicPositions(positions, domain), positions)
 
 
 @wp.kernel
