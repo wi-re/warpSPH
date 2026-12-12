@@ -106,6 +106,7 @@ __all__ = ['computeDensityDiffusionDeltaSPH']
 
 
 from ...enumTypes import *
+from ..dualsphysics.ddt1 import ddt1Pair
 
 @wp.func
 def computeDensityDiffusionDeltaSPH_Func_i(
@@ -184,6 +185,9 @@ def computeDensityDiffusionDeltaSPH_Func_i(
 
         
         x_ij = computeDistanceVec(xi, xj, domainState)
+        if densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value):
+            out += ddt1Pair(rhoi, rhoj, mj, hi, x_ij, gradw_ij)
+            continue
         r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
         n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
 

@@ -176,7 +176,7 @@ def solverParameters(scheme):
             'neighborSkin': P('number', 'Validity-checked neighbor-search skin; 1 rebuilds, >1 caches padded lists and filters current pairs.', 'geometry', minimum=1),
             'closure': P('string', 'Effective-face closure treatment.', 'geometry', choices=('none', 'project')),
         }
-    if scheme in ('deltaSPH', 'sun2017DeltaSPH'):
+    if scheme in ('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics'):
         from ..enumTypes import PressureForceScheme
         out = {
             'mdbcNoPenShiftMode': P('string', 'Placement of the no-penetration correction.', 'boundary',
@@ -186,7 +186,10 @@ def solverParameters(scheme):
                                             choices=('monaghanGingold', 'morris1997')),
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
-        if scheme == 'deltaSPH':
+        if scheme == 'DualSPHysics':
+            out['diffusionParams.densityDiffusionTerm'] = P('string', 'DualSPHysics density diffusion.', 'diffusion',
+                                                          choices=('dualsphysicsDDT1',))
+        if scheme in ('deltaSPH', 'DualSPHysics'):
             out['elementMirrorPressure'] = P('boolean', 'Reflected element pressure and continuity pair.', 'boundary')
             out['pressureForceTerm'] = choice(PressureForceScheme, 'Fluid pair pressure operator.', 'pressure')
         return out

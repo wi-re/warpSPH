@@ -424,7 +424,7 @@ tgvWeaklyCompressibleCase = registerCase(Case(
         tLimit=2.0,
     ),
     validateConfiguration=validateConfiguration,
-    supportedSchemes=('deltaSPH', 'sun2017DeltaSPH', 'artificialCompressible'),
+    supportedSchemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics', 'artificialCompressible'),
     simulationParameters={
         'dim': P('integer', 'This Taylor-Green initial field is two-dimensional.', choices=(2,)),
         'periodic': P('boolean', 'The Taylor-Green validation box is periodic.', choices=(True,)),
@@ -439,9 +439,9 @@ tgvWeaklyCompressibleCase = registerCase(Case(
         'jitter': P('number', 'Jitter for initial particle relaxation.', 'sampling', minimum=0),
         'shifting': P('boolean', 'Enable particle shifting; null keeps the solver default.', 'shifting', nullable=True),
         'shuffleEq7': P('boolean', 'Eq. 7 strength during initial relaxation only; null inherits the solver.', 'sampling', nullable=True),
-        'initialPressure': P('boolean', 'Start from the analytical pressure field.', 'initial', schemes=('deltaSPH', 'sun2017DeltaSPH')),
-        'machTarget': P('number', 'Target Mach number for sound-speed selection; null uses targetDt.', 'fluid', exclusiveMinimum=0, nullable=True, schemes=('deltaSPH', 'sun2017DeltaSPH')),
-        'referenceVelocity': P('number', 'Velocity used with machTarget to select sound speed.', 'fluid', units='velocity', exclusiveMinimum=0, nullable=True, schemes=('deltaSPH', 'sun2017DeltaSPH')),
+        'initialPressure': P('boolean', 'Start from the analytical pressure field.', 'initial', schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics')),
+        'machTarget': P('number', 'Target Mach number for sound-speed selection; null uses targetDt.', 'fluid', exclusiveMinimum=0, nullable=True, schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics')),
+        'referenceVelocity': P('number', 'Velocity used with machTarget to select sound speed.', 'fluid', units='velocity', exclusiveMinimum=0, nullable=True, schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics')),
     },
     variants={
         'analytic-pressure': {'params': {'initialPressure': True, 'machTarget': 0.1, 'referenceVelocity': 1.0}},

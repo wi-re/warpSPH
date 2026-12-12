@@ -14,8 +14,9 @@ is applied by the caller (`densityDiffusion.py`).
   unrenormalized gradient sum (no density-difference term).
 - `deltaSPH_wrongSign`: A/B-only, the pre-fix sign (see below) -- never a
   default, kept for controlled comparison per Part 4's own instruction.
-- `moltenicolagrossi2009` / `fourtakas2019`: DualSPHysics' two actual DDT
-  schemes (`DDT_DDT` / `DDT_DDT2`), transcribed from their own source
+- `dualsphysicsDDT1`: the mass-weighted density-ratio flux in DualSPHysics
+  5.4 mode 1, documented in `modules/dualsphysics/ddt1.py`.
+- `moltenicolagrossi2009` / `fourtakas2019`: formulations transcribed from the
   papers (`literature/molteni2009_*.pdf`, `literature/fourtakas2019_*.pdf`)
   rather than from DualSPHysics' C++ directly -- see each enum member's own
   docstring for exactly where they diverge from the C++ and from each
@@ -60,7 +61,7 @@ up, but second-order rather than fourth and actively diffusing exactly the
 gradients it is supposed to leave alone.
 `tests/test_deltaSPHDiffusion.py` pins both the linear (`~1e-13`) and the
 quadratic (a bi-Laplacian annihilates those too) cancellation.
-All branches guard the `x_ij` normalization and the density-difference
+Branches that normalize `x_ij` guard the normalization and the density-difference
 term's `1/r_ij` with a `1e-14 * h_i` epsilon to avoid division by zero at
 zero separation. `computeDensityDiffusionDeltaSPH` is the public torch/warp
 bridge; `_Func_i`/`_Func_Adjacency`/`_Kernel` are its warp-side
@@ -167,6 +168,12 @@ def computeDensityDiffusionDeltaSPH(
             "queryField and referenceField must be supplied together (or "
             "neither, to diffuse the state's density)")
     useField = queryField is not None
+    if densityScheme == DensityDiffusionScheme.dualsphysicsDDT1:
+        from ...native import backend
+        if BACKEND != 'warp' or backend() != 'warp':
+            raise NotImplementedError('DualSPHysics DDT1 requires Warp')
+        if useField or any(v is not None for v in (referenceVolumes, queryVolumes, crkState, renormalizationState)):
+            raise ValueError('DualSPHysics DDT1 uses particle masses, densities and the uncorrected kernel gradient')
 
     with record_function("warpSPH[computeDensityDiffusion]"):
         with record_function("warpSPH[computeDensityDiffusion] - Preprocessing"):

@@ -102,6 +102,7 @@ class WeaklyCompressibleSPHScheme(Enum):
     #: Sun et al. (2017) uniform-resolution δ⁺-SPH within the shared delta-SPH step.
     #: The configured case selects the kernel, integrator, and sampled wall geometry.
     sun2017DeltaSPH = 1
+    DualSPHysics = 2
 
 # @torch.jit.script
 class IncompressibleSPHScheme(Enum):
@@ -238,6 +239,7 @@ class DensityDiffusionScheme(Enum):
     # already uses at gamma -> 1); needs `rho0`/`c0`/gravity, which none of
     # the other schemes do.
     fourtakas2019 = 7
+    dualsphysicsDDT1 = 8
 
 class ViscosityTerm(Enum):
     # Which physical-viscosity term `inviscid=False` applies

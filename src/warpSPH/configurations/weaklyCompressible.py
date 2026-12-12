@@ -10,7 +10,7 @@ particle state. Unlike `IncompressibleSPHConfig`'s round-trip pair,
 `regions`.
 """
 
-__all__ = ['WeaklyCompressibleSPHConfig', 'Sun2017DeltaSPHConfig', 'weaklyCompressibleConfigToDict', 'dictToWeaklyCompressibleConfig']
+__all__ = ['WeaklyCompressibleSPHConfig', 'Sun2017DeltaSPHConfig', 'DualSPHysicsConfig', 'weaklyCompressibleConfigToDict', 'dictToWeaklyCompressibleConfig']
 
 # from ..system import CompressibleSystem, CompressibleSystemUpdate
 # from ..config import SimulationConfig
@@ -212,6 +212,27 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
 
         if BACKEND != 'warp':
             raise NotImplementedError('The Sun 2017 scheme requires Warp')
+
+
+@dataclass
+class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
+    """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
+    schemeName: str = 'DualSPHysics'
+    diffusionParams: WeaklyCompressibleDiffusionParams = field(
+        default_factory=lambda: WeaklyCompressibleDiffusionParams(
+            densityDiffusionTerm=DensityDiffusionScheme.dualsphysicsDDT1))
+
+    def validate(self, config):
+        from warpSPHCore._backend import BACKEND
+        from ..native import backend
+        if BACKEND != 'warp' or backend() != 'warp':
+            raise NotImplementedError('The DualSPHysics scheme requires Warp')
+        if config.kernel not in (KernelFunctions.Wendland2, KernelFunctions.CubicSpline):
+            raise NotImplementedError('DualSPHysics 5.4 uses Wendland C2 or cubic spline')
+        if self.adaptiveSupportScheme != AdaptiveSupportScheme.NoScheme:
+            raise NotImplementedError('DualSPHysics DDT1 currently supports fixed resolution')
+        if self.diffusionParams.densityDiffusionTerm != DensityDiffusionScheme.dualsphysicsDDT1:
+            raise NotImplementedError('The DualSPHysics scheme currently implements density diffusion mode 1')
 
 
 from typing import Dict, Any

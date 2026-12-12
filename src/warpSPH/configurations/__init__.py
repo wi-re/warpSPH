@@ -25,7 +25,7 @@ from .compSPHConfig import CompSPHConfig, compSPHConfigToDict, dictToCompSPHConf
 from .crkSPH import CRKViscosity, CRKSPHConfig, crkSPHConfigToDict, dictToCRKSPHConfig
 from .gsph import GSPHConfig, InutsukaGSPHConfig, gsphConfigToDict, dictToGSPHConfig, dictToInutsukaGSPHConfig
 from .moduleConfigurations.boundaryConditions import *
-from .weaklyCompressible import WeaklyCompressibleSPHConfig, Sun2017DeltaSPHConfig, weaklyCompressibleConfigToDict, dictToWeaklyCompressibleConfig
+from .weaklyCompressible import WeaklyCompressibleSPHConfig, Sun2017DeltaSPHConfig, DualSPHysicsConfig, weaklyCompressibleConfigToDict, dictToWeaklyCompressibleConfig
 from .region import RegionType, ParticleRegion
 from .rigidBody import RigidBody
 from .moduleConfigurations.surfaceDetection import SurfaceDetectionConfig, SurfaceDetectionScheme, NormalSource
@@ -78,6 +78,7 @@ __all__ = [
     'dictToCRKSPHConfig',
     'WeaklyCompressibleSPHConfig',
     'Sun2017DeltaSPHConfig',
+    'DualSPHysicsConfig',
     'weaklyCompressibleConfigToDict',
     'dictToWeaklyCompressibleConfig',
     'ArtificialCompressibilityParams',
