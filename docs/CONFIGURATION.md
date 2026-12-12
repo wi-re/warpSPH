@@ -100,6 +100,30 @@ are not advertised as editable until sampling and reference evaluation support
 them. The `sod2d` and `sod3d` contracts describe the existing fixed-length
 periodic slabs, including transverse sampling and equal-mass controls.
 
+## DualSPHysics reference scheme
+
+On a case that supports the reference scheme, select it with
+`solver.scheme: DualSPHysics`. The first implemented operator is the
+single-phase, fixed-support density-diffusion mode 1 of DualSPHysics 5.4.355.
+It adds the following density rate to the continuity equation of fluid
+particle $i$:
+
+$$
+D_i=\delta H c_0\sum_{j\in F_i\cup B_i}m_j
+\left(\frac{\rho_i}{\rho_j}-1\right)
+\frac{\mathbf r_{ij}\cdot\nabla_i W_{ij}}{r_{ij}^2+(0.05H)^2}.
+$$
+
+Here $H=2h$ is the support radius, $c_0$ is the reference speed of sound,
+$\delta$ is the dimensionless diffusion coefficient and
+$\mathbf r_{ij}=\mathbf x_i-\mathbf x_j$. $F_i$ contains fluid neighbours
+and $B_i$ the physical sampled wall neighbours. Wall ghost sites serve only
+for interpolation. The shared warpSPH step supplies the remaining operators.
+The channel ablation with shifting and contact disabled reduced near-wall
+transverse pressure work over 8–10 s from 15.67 to 8.30 µJ/kg. The
+DualSPHysics reference gave 0.386 µJ/kg.
+[Operator qualification and remaining stages](../DUALSPHYSICS_PLAN.md)
+
 ## Structured and derived case parameters
 
 Descriptors support typed vectors and arrays of objects. For example,
