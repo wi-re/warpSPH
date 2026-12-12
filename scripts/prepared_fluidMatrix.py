@@ -319,7 +319,7 @@ def prepared_case(case, root, row):
             # Keep the normal sampled-wall auxiliary representation for the
             # legacy solvers too. Ghosts carry no physical fluid mass.
             from warpSPH.rigidBody.ghostParticles import addBoundaryGhostParticles
-            st=addBoundaryGhostParticles(regs,st)
+            st=addBoundaryGhostParticles(regs,st,dx=dx)
         if row['boundary'] == 'particles':
             from warpSPH.rigidBody import attachRigidBodies
             st = attachRigidBodies(st, regs)

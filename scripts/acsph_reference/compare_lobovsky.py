@@ -9,7 +9,6 @@ wall, RK and damping controls are reference-code diagnostics.
 from __future__ import annotations
 import argparse
 from dataclasses import asdict
-from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -20,7 +19,7 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from render import read_snapshot
-from fixture_geometry import lobovsky_tank_sdf, audit_flat_wall_normals, volume_ghost_initializer
+from fixture_geometry import lobovsky_tank_sdf, audit_flat_wall_normals
 from viscosity_diagnostics import audit_viscosity
 
 
@@ -49,7 +48,7 @@ def main(argv=None, *, case_transform=None, run_callable=None):
     ap.add_argument('--position-form',choices=('absolute','increment'),default='absolute',help='Explicit BDF position arithmetic comparison')
     ap.add_argument('--fused-residual',action='store_true',help='Use the fused ACSPH stage pair sums')
     ap.add_argument('--wall-bounce-ramp',type=float,default=0.,help='D5 smoothing width in dx; 0 retains the native hard switch')
-    ap.add_argument('--ghost-spacing',choices=('legacy-mass','volume'),default='legacy-mass',help='Explicit ghost-init unit control; volume uses (m/rho)^(1/dim)')
+    ap.add_argument('--ghost-spacing',choices=('volume',), help='Accepted for archived replay commands. Ghost placement uses the configured spacing.')
     ap.add_argument('--shifting',choices=('warpsph-michel','dyngpusph-reference'),default='warpsph-michel',help='External shift/field-transport model; reference includes compiled-code history and velocity-remap quirks')
     ap.add_argument('--solver-model',choices=('warpsph','dyngpusph-static-2d'),default='warpsph',help='Complete static-2D compiled-reference AC-2L solve; legacy comparison hooks stay separate')
     ap.add_argument('--epsilon-v',type=float,help='Explicit convergence target for matched screening')
@@ -151,11 +150,8 @@ def main(argv=None, *, case_transform=None, run_callable=None):
             regs.append(ParticleRegion(sdf=lobovsky_tank_sdf,type=kind,particles=particles,kind=BCType.freeSlip,
                 initialConditions={'pressures':lambda x,p=tensor(ref['p'][mask]):p,'velocities':tensor(ref['v'][mask]),'densities':tensor(ref['rho'][mask])}))
         ctx.schemeConfig.regions=regs
-        geometry_audit={'mode':args.ghost_spacing}
-        context=volume_ghost_initializer(geometry_audit) if args.ghost_spacing=='volume' else nullcontext()
-        with context:
-            system=initializeSimulation(regs,ctx.config,ctx.schemeConfig,ctx.SimulationSystem,ctx.SimulationState,verbose=False)
-        state_info['ghost_geometry']=geometry_audit
+        system=initializeSimulation(regs,ctx.config,ctx.schemeConfig,ctx.SimulationSystem,ctx.SimulationState,verbose=False)
+        state_info['ghost_geometry']={'mode':'configured', 'spacing':ctx.config.dx}
         ctx.schemeConfig.rigidBodies=ctx.config.rigidBodies
         # Rigid-body COM subtraction/addition can round static wall coordinates.
         # Restore the exact physical IC after building its derived ghost geometry.
@@ -177,7 +173,7 @@ def main(argv=None, *, case_transform=None, run_callable=None):
 
     def initialize(ctx,system):
         state_info['derived_wall_geometry']=audit_flat_wall_normals(system.state,
-            margin=2*support if args.ghost_spacing=='volume' else .05)
+            margin=2*support)
         if args.solver_model=='warpsph' and (args.audit_stages or args.wall_diffusion != 'native' or args.acoustic_damper != 'off' or args.rk_treatment != 'native' or args.wall_velocity != 'native'):
             from audit_local import install
             install(args.out/'operators',observe=args.audit_stages,wall_diffusion=args.wall_diffusion,

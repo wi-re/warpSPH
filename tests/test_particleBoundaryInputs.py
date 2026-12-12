@@ -162,8 +162,8 @@ def test_fresh_ghost_identity_avoids_uid_zero_collision_without_changing_legacy_
         for name in state.__dataclass_fields__})
     monkeypatch.setattr(module,'_gridSnapGhostOffsets',lambda p,*args:torch.zeros_like(p)+.1)
     region=SimpleNamespace(type=RegionType.Boundary,sdf=AllParticles(),representation=None)
-    legacy=module.addBoundaryGhostParticles([region],state)
-    result=module.addBoundaryGhostParticles([region],state,persistent_ids=True)
+    legacy=module.addBoundaryGhostParticles([region],state, dx=1.)
+    result=module.addBoundaryGhostParticles([region],state, dx=1., persistent_ids=True)
     assert legacy.UIDs.tolist()==[0,2**35,19,0,-19]
     assert len(result.UIDs.unique())==5 and result.UIDcounter==state.UIDcounter+2
     assert result.UIDs[-2:].tolist()==[state.UIDcounter,state.UIDcounter+1]

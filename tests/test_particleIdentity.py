@@ -61,7 +61,7 @@ def test_body_membership_and_ghosts_are_independent_of_material_and_emitter(monk
     s = initializeState(regions, cfg, scfg, WeaklyCompressibleState)
     s.emitters.fill_(99)  # Body membership must not depend on this label.
     monkeypatch.setattr(ghosts, '_gridSnapGhostOffsets', lambda p, *args: torch.full_like(p, .1))
-    s = ghosts.addBoundaryGhostParticles(regions, s)
+    s = ghosts.addBoundaryGhostParticles(regions, s, dx=1.)
     assert int((s.kinds == 2).sum()) == 8
     for body in (0, 1):
         mask = (s.kinds == 2) & (s.bodyIDs == body)
@@ -127,7 +127,7 @@ def test_body_update_preserves_dfsph_pressure_histories(monkeypatch):
     state = initializeState(regions, SimpleNamespace(), WeaklyCompressibleSPHConfig(), DFSPHState)
     import warpSPH.rigidBody.ghostParticles as ghosts
     monkeypatch.setattr(ghosts, '_gridSnapGhostOffsets', lambda p, *args: torch.full_like(p, .125))
-    state = ghosts.addBoundaryGhostParticles(regions, state)
+    state = ghosts.addBoundaryGhostParticles(regions, state, dx=1.)
     centre, body = buildRigidBody(state, regions, 0)
     pose = torch.cat((centre, centre.new_zeros(1)))[None]
 
