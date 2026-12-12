@@ -218,6 +218,7 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
 class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
     """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
     schemeName: str = 'DualSPHysics'
+    timeCentredContinuity: bool = False
     diffusionParams: WeaklyCompressibleDiffusionParams = field(
         default_factory=lambda: WeaklyCompressibleDiffusionParams(
             densityDiffusionTerm=DensityDiffusionScheme.dualsphysicsDDT1))
@@ -227,6 +228,11 @@ class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
         from ..native import backend
         if BACKEND != 'warp' or backend() != 'warp':
             raise NotImplementedError('The DualSPHysics scheme requires Warp')
+        from warpSPHIntegrators.schemes import IntegrationSchemeType
+        if config.integrationScheme != IntegrationSchemeType.symplecticEuler:
+            raise ValueError('DualSPHysics density correction requires the symplectic predictor and corrector')
+        if self.timeCentredContinuity:
+            raise ValueError('DualSPHysics Symplectic uses the complete midpoint density rate')
         if config.kernel not in (KernelFunctions.Wendland2, KernelFunctions.CubicSpline):
             raise NotImplementedError('DualSPHysics 5.4 uses Wendland C2 or cubic spline')
         if self.adaptiveSupportScheme != AdaptiveSupportScheme.NoScheme:

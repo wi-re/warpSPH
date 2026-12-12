@@ -27,9 +27,11 @@ def test_channel_diffusion_with_fluid_wall_and_ghost(runtime, device_name):
                           masses=torch.tensor(masses, dtype=dtype, device=device),
                           supports=torch.full((4,), H, dtype=dtype, device=device),
                           kinds=torch.tensor([0, 0, 1, 2], dtype=torch.int32, device=device))
+    bundle = buildScheme('DualSPHysics')
     config = SimulationConfig(device=device, dtype=dtype, dim=2, kernel=KernelFunctions.Wendland2,
+                              integrationScheme=bundle.integrationMethod,
                               domain=buildDomainDescription(1., 2, False, device, dtype))
-    scheme = buildScheme('DualSPHysics').SimulationConfig()
+    scheme = bundle.SimulationConfig()
     scheme.fluid.fixedSoundSpeed = c0
     scheme.diffusionParams.densityDelta = delta
     scheme.validate(config)

@@ -239,6 +239,11 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                                  rows=self.state.sampledWallRows.placed)
         from ..rigidBody.elements import usesElementWalls
         activeWalls = self.boundaryAdjacency is not None and usesElementWalls(self.state)
+        from ..configurations.weaklyCompressible import DualSPHysicsConfig
+        if isinstance(schemeConfig, DualSPHysicsConfig):
+            from ..modules.dualsphysics.symplectic import correctDensity
+            self.state.densities = correctDensity(initialState.state.densities, lastState.densities,
+                                                 updateValues[-1].drhodt, self.state.kinds, dt)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
         self.elementWallShift = None
         self.elementWallImpulse = None

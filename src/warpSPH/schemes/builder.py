@@ -216,6 +216,7 @@ def _sun2017DeltaSPH() -> SchemeBundle:
 def _dualSPHysics() -> SchemeBundle:
     from ..configurations.weaklyCompressible import DualSPHysicsConfig
     return replace(_deltaSPH(), SimulationConfig=DualSPHysicsConfig,
+                   integrationMethod=IntegrationSchemeType.symplecticEuler,
                    importFunction=partial(dictToWeaklyCompressibleConfig, configType=DualSPHysicsConfig))
 
 
