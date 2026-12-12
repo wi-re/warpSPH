@@ -10,6 +10,8 @@ Before all stages are verified, the runner entry is a partial implementation. Ke
 
 ## Qualified scope
 
+Sampled-wall ghost placement uses the configured lattice spacing across schemes. The 5 mm H300 benchmark still shows a pressure impulse difference after correcting the wall geometry.
+
 Mode-1 diffusion has been checked on fixed-resolution Wendland C2 and cubic
 channels with sampled mDBC. In the unshifted symplectic step, the shared
 mechanical integrator supplies the predictor, velocity kick and trapezoidal
