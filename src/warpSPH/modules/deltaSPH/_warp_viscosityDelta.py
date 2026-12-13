@@ -132,16 +132,21 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
         x_ij = computeDistanceVec(xi, xj, domainState)
         rr2 = wp.dot(x_ij, x_ij)
         vel_ij = vel_i - referenceVelocities[j]
-        if dualsphysics and inviscid:
+        if dualsphysics:
             # DualSPHysics 5.4 JSphCpu::Interaction_ForcesFluid, h = H/2.
             # ALMOSTZERO is a squared distance in square metres.
             contrib = zero_like_warp(gradw_ij)
             if rr2 >= scalar_t(1.0e-18):
                 h = hi / scalar_t(2.0)
                 denominator = rr2 + scalar_t(0.01) * h * h
-                meanDensity = (rhoi + rhoj) / scalar_t(2.0)
-                approach = wp.min(wp.dot(vel_ij, x_ij), scalar_t(0.0))
-                contrib = (mj * alpha * c_s * h * approach / (meanDensity * denominator)) * gradw_ij
+                densitySum = rhoi + rhoj
+                if inviscid:
+                    meanDensity = densitySum / scalar_t(2.0)
+                    approach = wp.min(wp.dot(vel_ij, x_ij), scalar_t(0.0))
+                    contrib = (mj * alpha * c_s * h * approach / (meanDensity * denominator)) * gradw_ij
+                else:
+                    coeff = scalar_t(4.0) * mj * nu * wp.dot(x_ij, gradw_ij) / (densitySum * denominator)
+                    contrib = coeff * vel_ij
         else:
             factor = scalar_t(0.0)
             if inviscid:

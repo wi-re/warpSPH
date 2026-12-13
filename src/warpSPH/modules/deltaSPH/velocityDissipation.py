@@ -42,7 +42,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
         # Morris already forms dynamic viscosity from each particle's density.
-        nu = dp.viscidNu if morris else rho0 * dp.viscidNu
+        nu = dp.viscidNu if (morris or dualsphysics) else rho0 * dp.viscidNu
         referenceVelocities = currentState.velocities
         if wall is not False:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
