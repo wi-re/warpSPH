@@ -19,7 +19,7 @@ import torch
 # from ..modules import *
 from warpSPHCore import *
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Optional
 from ..enumTypes import AdaptiveSupportScheme, ViscositySwitch, EquationOfState
 
@@ -219,6 +219,7 @@ class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
     """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
     schemeName: str = 'DualSPHysics'
     viscoBoundFactor: float = 1.0
+    shiftProperties: ShiftProperties = field(default_factory=lambda: replace(buildDefaultShiftProperties(), active=False))
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative
     fluid: fluidProperties = field(default_factory=lambda: fluidProperties(eosType=EquationOfState.stiffTait))
     timeCentredContinuity: bool = False
@@ -325,7 +326,10 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.pressureForceTerm = PressureForceScheme[configDict['pressureForceTerm']] if isinstance(configDict['pressureForceTerm'], str) else configDict['pressureForceTerm']
     config.pressureForceRenormalized = bool(configDict.get('pressureForceRenormalized', False))
     config.bandwith = float(configDict.get('bandwith', 10.0))
-    config.shiftProperties = dictToShiftProperties(configDict.get('shiftProperties', {}))
+    shift = configDict.get('shiftProperties', {})
+    if isinstance(config, DualSPHysicsConfig):
+        shift = {**shiftPropertiesToDict(config.shiftProperties), **shift}
+    config.shiftProperties = dictToShiftProperties(shift)
     surfaceConfigDict = configDict.get('surfaceDetectionConfig')
     if surfaceConfigDict is not None:
         config.surfaceDetectionConfig = SurfaceDetectionConfig(
