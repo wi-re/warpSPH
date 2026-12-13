@@ -2,11 +2,14 @@
 
 Target the single-phase DualSPHysics 5.4.355 Symplectic implementation, starting with fixed-resolution fluid and prescribed sampled mDBC walls. The user requested independent qualification of each module on 12 December 2026.
 
-1. Register the Warp scheme and qualify density-diffusion mode 1 on actual DualSPHysics fluid and wall contributions.
-2. Match the predictor and Padé corrector, then the continuity, pressure, viscosity and mDBC reconstruction stages against per-particle reference values.
-3. Check initialization, timestep selection, kernel-specific terms, shifting, optional contact and particle exclusion against the corresponding reference branches. Run the complete trajectory and compare physical benchmarks.
+## Equation audit and repair order
 
-Before all stages are verified, the runner entry is a partial implementation. Keep existing schemes independent and stop after each measured change.
+1. Record the differences already established. The named default inherits the negative-pressure Antuono branch. The moving tank selects stock's pressure sum in the driver. Artificial viscosity still differs in its distance regularization and density weighting. The two wall density extensions, fit selection, wall continuity and stage timing differ. The tank drivers prescribe different motion quantities. Stock uses adaptive steps and excludes out-of-range particles. The reference and Core kernel coefficients differ. Field precision, expression ordering and time accumulation also differ.
+2. Trace the public entry point through release, both stages, finalization, restart and output. Compare both point kernels, every fluid and wall term, all configured slip, shift, viscosity and density-diffusion options, particle selection, and inactive or unavailable extensions. Record the actual dispatch, units and algebra. Mark unsupported and unverified paths explicitly.
+3. Audit registered scenes, case data, drivers and temporary source patches. Flag each solver override for deletion from the reference path once the corresponding scheme behavior exists. Preserve measured geometry, material parameters, laboratory excitation and diagnostic replays with their proper provenance.
+4. Independently check the audit against the source before making fixes. Classify rounding, equation differences and other differences (inputs, scheduling, capabilities or observations). Keep matching equations alongside the mismatches. An untested equivalence remains open.
+5. Start with the smallest verified mismatch with a resolved physical signal, then address viscosity coefficients individually, kernel-specific pressure terms, sampled wall reconstruction and staging, integration/step selection, and optional operators. Set the order from the findings. For each repair require the public scheme path, a reference comparison that failed before the change, and a check on the scene overrides that could hide it. Keep one model change per commit and stop for review after the first fix.
+6. Repeat the stock benchmark suite from release after the relevant equations and inputs match. Report containment, particle exclusions, pressure and the published observable separately for each case.
 
 ## Failed physical benchmark
 
