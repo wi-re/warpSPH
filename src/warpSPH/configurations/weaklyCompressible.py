@@ -219,6 +219,7 @@ class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
     """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
     schemeName: str = 'DualSPHysics'
     viscoBoundFactor: float = 1.0
+    mdbcNoPenShiftMode: str = 'off'
     shiftProperties: ShiftProperties = field(default_factory=lambda: replace(buildDefaultShiftProperties(), active=False))
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative
     fluid: fluidProperties = field(default_factory=lambda: fluidProperties(eosType=EquationOfState.stiffTait))
