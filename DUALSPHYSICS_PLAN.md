@@ -17,9 +17,9 @@ The inventory and measurements are in the companion curvatureBoundaries reposito
 
 The next wall work is mDBC2. Implement its low-volume and determinant selection, effective mass on inactive rows, distinct velocities for continuity and viscous force, and accepted wall state. Then resolve moving-wall kinematics and stock timestep selection, including predictor/corrector viscous-rate maxima. Low-density exclusion, enabled stock shifting/contact, time-dependent viscosity/diffusion, SPS and advanced transport/cleaning remain open. Stock's tabulated Wendland coefficients and Core's coefficients differ. Precision and summation-order differences are recorded separately in the source audit.
 
-## Moving-tank containment
+## Moving-tank containment failure
 
-The repaired 4 mm SPHERIC Test Case 10 moving tank ran from release to 7.2 s at `c0ed9b48`. The deepest sampled FP32 penetration fell from 26.43 m to 2.606 mm, with every fluid centre inside at the end. FP64 fell from 12.563 mm to 2.318 mm, with one centre 0.996 mm outside at the end. On the 361 native output times, the repaired depths were 2.528 mm in FP32 and 2.318 mm in FP64 against 1.525 mm for native DualSPHysics. The release fields and prescribed roll agree with each previous same-precision warpSPH run. These are combined-repair results. The remaining shallow penetration and the contribution of individual repairs are unresolved. See the companion curvatureBoundaries report `docs/warpsph-sloshing-rest-comparison.md`, “Moving-tank containment after the equation repairs.”
+Fluid particle centres crossed the physical wall in both 4 mm SPHERIC Test Case 10 runs at `c0ed9b48`. The first observed crossings occurred at 2.966 s in FP32 and 2.682 s in FP64. The maximum penetration fell from 26.43 m to 2.606 mm in FP32 and from 12.563 mm to 2.318 mm in FP64. At 7.2 s, one FP64 particle remained 0.996 mm beyond the right wall. On the 361 native output times the depths were 2.528 mm in FP32, 2.318 mm in FP64 and 1.525 mm in native DualSPHysics. All three runs failed to contain every fluid centre throughout the roll. The cause remains open. See the companion curvatureBoundaries report `docs/warpsph-sloshing-rest-comparison.md`, “Moving-tank containment failed in FP32 and FP64.”
 
 ## Measured scope
 
