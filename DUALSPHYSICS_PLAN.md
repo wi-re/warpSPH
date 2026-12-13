@@ -17,15 +17,9 @@ The inventory and measurements are in the companion curvatureBoundaries reposito
 
 The next wall work is mDBC2. Implement its low-volume and determinant selection, effective mass on inactive rows, distinct velocities for continuity and viscous force, and accepted wall state. Then resolve moving-wall kinematics and stock timestep selection, including predictor/corrector viscous-rate maxima. Low-density exclusion, enabled stock shifting/contact, time-dependent viscosity/diffusion, SPS and advanced transport/cleaning remain open. Stock's tabulated Wendland coefficients and Core's coefficients differ. Precision and summation-order differences are recorded separately in the source audit.
 
-## Failed physical benchmark
+## Moving-tank containment
 
-The pre-repair 4 mm SPHERIC Test Case 10 moving tank lost fluid.
-The deepest sampled crossing over 7.2 s is 26.43 m in the preset,
-12.715 mm in base deltaSPH and 1.525 mm in native DualSPHysics.
-The two warpSPH runs have identical initial particle hashes and tank
-angles at every saved time. Following the prescribed roll and reproducing
-local pressure peaks are insufficient to qualify the fluid trajectory.
-The term responsible for the containment regression is unresolved.
+The repaired 4 mm SPHERIC Test Case 10 moving tank ran from release to 7.2 s at `c0ed9b48`. The deepest sampled FP32 penetration fell from 26.43 m to 2.606 mm, with every fluid centre inside at the end. FP64 fell from 12.563 mm to 2.318 mm, with one centre 0.996 mm outside at the end. On the 361 native output times, the repaired depths were 2.528 mm in FP32 and 2.318 mm in FP64 against 1.525 mm for native DualSPHysics. The release fields and prescribed roll agree with each previous same-precision warpSPH run. These are combined-repair results. The remaining shallow penetration and the contribution of individual repairs are unresolved. See the companion curvatureBoundaries report `docs/warpsph-sloshing-rest-comparison.md`, “Moving-tank containment after the equation repairs.”
 
 ## Measured scope
 
@@ -33,4 +27,4 @@ The term responsible for the containment regression is unresolved.
 * The cubic Poiseuille stage had transverse pressure acceleration of 0.0124344 m/s² RMS. The FP64 difference fell from 0.00170053 to 0.0000000111 m/s² with the tensile term.
 * On the 4 mm SPHERIC fixed-wall control at 0.010 s, original mDBC reduced the FP64 wall-density RMS difference from 0.00962205 to 0.000265655 kg/m³. On the English DBC wedge at step 25, retaining the accepted density reduced its wall RMS difference from 1.46482 to 0.00008237 kg/m³. The fixed-wall results establish neither moving-wall containment nor full-trajectory agreement.
 * On the dam-break release, the FP32 mode-1 DBC predictor and corrector agreed with stock CPU on every zero diffusion rate over 7,200 particles. The predictor RMS difference fell from 1.18966 to 0.000137525 kg/m³/s. In FP64 with the same stored support radius, 33 corrector rows switch because the relative distances round onto the inclusive support boundary in stock.
-* The shared unshifted fluid predictor, velocity kick, trapezoidal drift and rational density corrector have been checked on matched rates. The old startup-channel pressure-work and moving-tank trajectory comparisons predate these repairs. Full runs from release are step 6.
+* The shared unshifted fluid predictor, velocity kick, trapezoidal drift and rational density corrector have been checked on matched rates. The startup-channel pressure-work comparison predates the repairs. The rolling tank has been rerun from release. The remaining full benchmark comparisons are step 6.
