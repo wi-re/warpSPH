@@ -106,7 +106,8 @@ On a case that supports the reference scheme, select it with
 `solver.scheme: DualSPHysics`. The scheme uses the
 single-phase, fixed-support density-diffusion mode 1 of DualSPHysics 5.4.355.
 Its default pressure law is $p=(\rho_0 c_0^2/\gamma)[(\rho/\rho_0)^\gamma-1]$ with $\gamma=7$ and zero background pressure.
-It adds the following density rate to the continuity equation of fluid
+The standard pair pressure uses $p_i+p_j$ at all pressure signs and surface classifications. The stock cubic-spline tensile term is still outstanding.
+The scheme adds the following density rate to the continuity equation of fluid
 particle $i$:
 
 $$
