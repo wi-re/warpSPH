@@ -121,7 +121,7 @@ def solverParameters(scheme):
     """
     from ..configurations.moduleConfigurations.diffusionParameters import (
         ViscosityTerms, BetaMode, VelocityPairPolicy, RiemannSolver, StateLimiter)
-    from ..enumTypes import DensityDiffusionScheme, ViscositySwitch
+    from ..enumTypes import DensityDiffusionScheme, DualDensityModes, ViscositySwitch
     def choice(enum, description, group):
         return P('string', description, group, choices=tuple(m.name for m in enum))
     def positive(description, group='diffusion'):
@@ -191,7 +191,7 @@ def solverParameters(scheme):
                                          choices=('dualsphysicsOriginal', 'dualsphysicsDBC', 'english2025'))
             out['viscoBoundFactor'] = positive('Multiplier for viscosity from sampled wall neighbours.')
             out['diffusionParams.densityDiffusionTerm'] = P('string', 'DualSPHysics density diffusion.', 'diffusion',
-                                                          choices=('dualsphysicsDDT1',))
+                                                          choices=tuple(mode.name for mode in DualDensityModes))
         if scheme in ('deltaSPH', 'DualSPHysics'):
             out['elementMirrorPressure'] = P('boolean', 'Reflected element pressure and continuity pair.', 'boundary')
             out['pressureForceTerm'] = choice(PressureForceScheme, 'Fluid pair pressure operator.', 'pressure')

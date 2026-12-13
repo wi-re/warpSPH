@@ -107,6 +107,7 @@ __all__ = ['computeDensityDiffusionDeltaSPH']
 
 from ...enumTypes import *
 from ..dualsphysics.ddt1 import ddt1Pair
+from ..dualsphysics.ddt2 import ddt2Pair
 
 @wp.func
 def computeDensityDiffusionDeltaSPH_Func_i(
@@ -149,9 +150,8 @@ def computeDensityDiffusionDeltaSPH_Func_i(
     # The diffused scalar field. `useField == 0` reads the state's density (the
     # delta-SPH case); otherwise these replace it -- see the module docstring.
     useField: wp.int32, field_i: scalar_t, referenceField: wp.array(dtype = scalar_t), # type: ignore
-    densityScheme: wp.int32,
-    # Only `moltenicolagrossi2009` (rho0) and `fourtakas2019` (all three)
-    # read these; every other branch ignores them.
+    densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
+    # Hydrostatic schemes use the appropriate constant gravity or density scale.
     rho0: scalar_t, c0: scalar_t, gravity_i: vector(length=Any, dtype=scalar_t), # type: ignore
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -159,6 +159,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
     # Initialize the output value
     out     = (zero_like_warp(outputValue))
     
+    blocked = wp.int32(0)
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
         jj = beginIndex + offset_t(neighborIndex)
@@ -185,8 +186,20 @@ def computeDensityDiffusionDeltaSPH_Func_i(
 
         
         x_ij = computeDistanceVec(xi, xj, domainState)
-        if densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value):
-            out += ddt1Pair(rhoi, rhoj, mj, hi, x_ij, gradw_ij)
+        if (densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value)
+                or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2.value)
+                or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2Full.value)):
+            rr = wp.dot(x_ij, x_ij)
+            if rr < scalar_t(1e-18) or rr > hi * hi:
+                continue
+            if kj == wp.static(ParticleType.Boundary.value) and blockAtWall:
+                blocked = wp.int32(1)
+            elif densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value):
+                out += ddt1Pair(rhoi, rhoj, mj, hi, x_ij, gradw_ij)
+            elif kj == wp.static(ParticleType.Fluid.value):
+                # Stock z is the last stored component (x,z in two dimensions).
+                out += ddt2Pair(rhoi, rhoj, apparentVolume, hi, x_ij, gradw_ij,
+                                x_ij[dim - 1], rho0, gamma, gravity_i[dim - 1])
             continue
         r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
         n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
@@ -273,7 +286,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
 
         out += (apparentVolume * prod)
         
-    return out
+    return out, blocked
 
 
 
@@ -296,9 +309,8 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     queryGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     useField: wp.int32, queryField: wp.array(dtype = scalar_t), referenceField: wp.array(dtype = scalar_t), # type: ignore
-    densityScheme: wp.int32,
-    # Only `moltenicolagrossi2009`/`fourtakas2019` read these -- see
-    # `computeDensityDiffusionDeltaSPH_Func_i`. `queryGravity` is the same
+    densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
+    # For hydrostatic schemes `queryGravity` is the same
     # constant vector broadcast to every particle (Python side), not a real
     # per-particle field -- reusing the existing per-particle TENSOR-extra
     # plumbing rather than inventing a genuinely-constant kind.
@@ -309,7 +321,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return (zero_like_warp(outputValue))
+            return zero_like_warp(outputValue), wp.int32(0)
 
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -324,6 +336,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
         field_i = queryField[i]
 
     out = (zero_like_warp(outputValue))
+    blocked = wp.int32(0)
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -344,7 +357,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
                 continue
         
         beginIndex, numIndices = laneSlice(beginIndex, numIndices, lane, lanes, useAdjacency)
-        out += computeDensityDiffusionDeltaSPH_Func_i(
+        contribution, cellBlocked = computeDensityDiffusionDeltaSPH_Func_i(
             i, dim, 
             xi, hi, mi, rhoi,
             referenceState, domainState,
@@ -360,14 +373,15 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
             gradRho_i, referenceGradRho,
             gradRhoL_i, referenceGradRhoL,
             useField, field_i, referenceField,
-            densityScheme,
+            densityScheme, blockAtWall, gamma,
             rho0, c0, gravity_i,
 
             outputValue,
 
-            # Viscosity function parameters
         )
-    return out
+        out += contribution
+        blocked = wp.max(blocked, cellBlocked)
+    return out, blocked
 
 
 
@@ -385,7 +399,7 @@ def computeDensityDiffusionDeltaSPH_Kernel(
     queryGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     useField: wp.int32, queryField: wp.array(dtype = scalar_t), referenceField: wp.array(dtype = scalar_t), # type: ignore
-    densityScheme: wp.int32,
+    densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
     rho0: scalar_t, c0: scalar_t, queryGravity: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -396,7 +410,7 @@ def computeDensityDiffusionDeltaSPH_Kernel(
     if i >= numParticles:
         return
 
-    outputValues[i] = (computeDensityDiffusionDeltaSPH_Func_Adjacency(
+    total, blocked = computeDensityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, 0, 1,
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -405,11 +419,12 @@ def computeDensityDiffusionDeltaSPH_Kernel(
         queryGradRho, referenceGradRho,
         queryGradRhoL, referenceGradRhoL,
         useField, queryField, referenceField,
-        densityScheme,
+        densityScheme, blockAtWall, gamma,
         rho0, c0, queryGravity,
 
         zero_like_warp(outputValues)
-    ))
+    )
+    outputValues[i] = scalar_t(0) if blocked != 0 else total
 
 
 @wp.kernel
@@ -426,7 +441,7 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
     queryGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRho: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     useField: wp.int32, queryField: wp.array(dtype = scalar_t), referenceField: wp.array(dtype = scalar_t), # type: ignore
-    densityScheme: wp.int32,
+    densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
     rho0: scalar_t, c0: scalar_t, queryGravity: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -436,7 +451,7 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
     # launched dim=[N, lanes]; each lane walks a slice of i's neighbours.
 
     i, lane = wp.tid()
-    partial = computeDensityDiffusionDeltaSPH_Func_Adjacency(
+    partial, blocked = computeDensityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, lane, wp.block_dim(),
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -444,13 +459,15 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
         queryGradRho, referenceGradRho,
         queryGradRhoL, referenceGradRhoL,
         useField, queryField, referenceField,
-        densityScheme,
+        densityScheme, blockAtWall, gamma,
         rho0, c0, queryGravity,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
+    if blockAtWall:
+        blocked = laneSum(blocked)
     if lane == 0:
-        outputValues[i] = (total)
+        outputValues[i] = scalar_t(0) if blocked != 0 else total
 
 
 def _densityDiffusionDtype(ctx, extras):
@@ -471,7 +488,8 @@ _DENSITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("queryField", ExtraKind.TENSOR, RowRole.QUERY),
         ExtraSpec("referenceField", ExtraKind.TENSOR, RowRole.REFERENCE),
         ExtraSpec("densityScheme", ExtraKind.SCALAR),
-        # Only `moltenicolagrossi2009`/`fourtakas2019` read these.
+        ExtraSpec("blockAtWall", ExtraKind.SCALAR),
+        ExtraSpec("gamma", ExtraKind.SCALAR),
         ExtraSpec("rho0", ExtraKind.SCALAR),
         ExtraSpec("c0", ExtraKind.SCALAR),
         ExtraSpec("queryGravity", ExtraKind.TENSOR, RowRole.QUERY),

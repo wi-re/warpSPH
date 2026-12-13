@@ -242,9 +242,9 @@ class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
         if config.kernel not in (KernelFunctions.Wendland2, KernelFunctions.CubicSpline):
             raise NotImplementedError('DualSPHysics 5.4 uses Wendland C2 or cubic spline')
         if self.adaptiveSupportScheme != AdaptiveSupportScheme.NoScheme:
-            raise NotImplementedError('DualSPHysics DDT1 currently supports fixed resolution')
-        if self.diffusionParams.densityDiffusionTerm != DensityDiffusionScheme.dualsphysicsDDT1:
-            raise NotImplementedError('The DualSPHysics scheme currently implements density diffusion mode 1')
+            raise NotImplementedError('DualSPHysics currently supports fixed resolution')
+        if self.diffusionParams.densityDiffusionTerm not in DualDensityModes:
+            raise NotImplementedError('DualSPHysics density diffusion uses modes 0, 1, 2 or 3')
 
 
 from typing import Dict, Any

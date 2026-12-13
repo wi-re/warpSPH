@@ -35,7 +35,7 @@ from .wp_densityDelta import computeDensityDiffusionDeltaSPH
 
 __all__ = ['computeDensityDiffusion', 'computeScalarFieldDiffusion']
 
-def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], scheme: DensityDiffusionScheme, gradField: Optional[torch.Tensor] = None, gradFieldL: Optional[torch.Tensor] = None, field: Optional[torch.Tensor] = None, operationMode: OperationDirection = OperationDirection.AllToAll, rho0: Optional[float] = None, c0: Optional[float] = None, gravity: Optional[torch.Tensor] = None) -> torch.Tensor:
+def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], scheme: DensityDiffusionScheme, gradField: Optional[torch.Tensor] = None, gradFieldL: Optional[torch.Tensor] = None, field: Optional[torch.Tensor] = None, operationMode: OperationDirection = OperationDirection.AllToAll, rho0: Optional[float] = None, c0: Optional[float] = None, gravity: Optional[torch.Tensor] = None, *, originalDBC: bool = False, gamma: Optional[float] = None) -> torch.Tensor:
     """The raw (unscaled) delta-SPH diffusion divergence for an arbitrary scalar
     `field` and its gradients. `field=None` diffuses the state's density, i.e.
     reproduces `computeDensityDiffusion` without its prefactor. No
@@ -63,12 +63,15 @@ def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adj
             queryGradRhoL = gradFieldL,
             queryField = field,
             densityScheme = scheme,
-            rho0 = rho0, c0 = c0, gravity = gravity,
+            rho0 = rho0, c0 = c0, gravity = gravity, originalDBC = originalDBC, gamma = gamma,
         )
 
 
 def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], gradRho: Optional[torch.Tensor], gradRhoL: Optional[torch.Tensor]) -> torch.Tensor:
     with record_function("[warpSPH] - (deltaSPH) - computeDensityDiffusion"):
+        mode = schemeConfig.diffusionParams.densityDiffusionTerm
+        if mode == DensityDiffusionScheme.dualsphysicsNone:
+            return torch.zeros_like(currentState.densities)
         delta = schemeConfig.diffusionParams.densityDelta
         from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
 
@@ -76,9 +79,10 @@ def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeC
         drhodt_scaling = delta * currentState.supports / 2.0 * schemeConfig.fluid.fixedSoundSpeed
         # Both reference schemes include physical sampled walls in the sum.
         # The generic delta-SPH operator diffuses between fluid particles.
-        ddt1 = schemeConfig.diffusionParams.densityDiffusionTerm == DensityDiffusionScheme.dualsphysicsDDT1
+        stock = mode in DualDensityModes
+        hydrostatic = mode in (DensityDiffusionScheme.dualsphysicsDDT2, DensityDiffusionScheme.dualsphysicsDDT2Full)
         gravityVec = None
-        if (schemeConfig.diffusionParams.densityDiffusionTerm == DensityDiffusionScheme.fourtakas2019
+        if ((hydrostatic or mode == DensityDiffusionScheme.fourtakas2019)
                 and schemeConfig.gravityConfig.active):
             direction = schemeConfig.gravityConfig.direction
             if not isinstance(direction, torch.Tensor):
@@ -87,11 +91,13 @@ def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeC
 
         drhodt_diss = drhodt_scaling * computeScalarFieldDiffusion(
             currentState, config, adjacency,
-            schemeConfig.diffusionParams.densityDiffusionTerm,
+            mode,
             gradField = gradRho, gradFieldL = gradRhoL,
-            operationMode = OperationDirection.AllToFluid if sun2017 or ddt1 else OperationDirection.FluidToFluid,
+            operationMode = OperationDirection.AllToFluid if sun2017 or stock else OperationDirection.FluidToFluid,
             rho0 = schemeConfig.fluid.restDensity,
-            c0 = None if ddt1 else schemeConfig.fluid.fixedSoundSpeed,
+            c0 = None if mode == DensityDiffusionScheme.dualsphysicsDDT1 else schemeConfig.fluid.fixedSoundSpeed,
+            gamma = schemeConfig.fluid.polytropicExponent if hydrostatic else None,
+            originalDBC = stock and schemeConfig.mdbcDensityScheme == "dualsphysicsDBC",
             gravity = gravityVec,
         )
         return drhodt_diss

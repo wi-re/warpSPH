@@ -20,7 +20,7 @@ __all__ = [
     'PressureSmoothingScheme',
     'WaveEquationScheme',
     'EquationOfState',
-    'DensityDiffusionScheme',
+    'DensityDiffusionScheme', 'DualDensityModes',
     'ViscosityTerm',
     'PressureForceScheme',
     'isArtificialCompressibleScheme',
@@ -240,6 +240,15 @@ class DensityDiffusionScheme(Enum):
     # the other schemes do.
     fourtakas2019 = 7
     dualsphysicsDDT1 = 8
+    dualsphysicsNone = 9
+    dualsphysicsDDT2 = 10
+    dualsphysicsDDT2Full = 11
+
+
+DualDensityModes = (
+    DensityDiffusionScheme.dualsphysicsNone, DensityDiffusionScheme.dualsphysicsDDT1,
+    DensityDiffusionScheme.dualsphysicsDDT2, DensityDiffusionScheme.dualsphysicsDDT2Full,
+)
 
 class ViscosityTerm(Enum):
     # Which physical-viscosity term `inviscid=False` applies
