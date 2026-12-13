@@ -34,6 +34,8 @@ from ...modules.eos import weaklyCompressibleEOS
 from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
 from ...modules.mdbc.velocity import CONTINUITY_WALL_KINDS
+from ...modules.mdbc.original import INTEGRATED_WALL_DENSITY, reconstructOriginalMdbc
+from ...utils.syncFree import cachedKindIndex
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies, usesElementWalls
@@ -43,7 +45,7 @@ from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.pressure.elementWall import pressureWallAcceleration
 from ...modules.density.gradRhoL import computeGradRhoL
 from ...modules.surfaceDetection import detectFreeSurface
-from warpSPHCore import SupportScheme, buildVerletList
+from warpSPHCore import OperationDirection, SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 
 import torch
@@ -69,6 +71,8 @@ def deltaSPH_step(
     from ...modules.deltaSPH.chunked import checkDeltaChunks
     checkDeltaChunks(system, config, schemeConfig)
     currentSystem = system
+    if getattr(schemeConfig, 'mdbcDensityScheme', None) in INTEGRATED_WALL_DENSITY and stageIndex is None:
+        stageIndex = int(currentSystem.predictedWallDensity)
     # Each body's acceleration at the stage time, then its wall and ghost rows at the stage's pose.
     if getattr(currentSystem.state, 'bodyPoses', None) is not None:
         currentSystem.state = setBodyAccelerations(currentSystem.state, schemeConfig.gravityConfig, currentSystem.t)
@@ -126,7 +130,12 @@ def _deltaSPH_rhs(
     densityPerturbation = None
     with record_function("[warpSPH] - [deltaSPH - 03] mDBC density"):
         _mdbcDensityScheme = getattr(schemeConfig, 'mdbcDensityScheme', 'ramped')
-        if _mdbcDensityScheme == 'band':
+        integratedWall = _mdbcDensityScheme in INTEGRATED_WALL_DENSITY
+        if integratedWall:
+            if _mdbcDensityScheme == 'dualsphysicsOriginal' and stageIndex != 1:
+                currentState.densities = reconstructOriginalMdbc(
+                    currentState, config, adjacency, schemeConfig.fluid.restDensity)
+        elif _mdbcDensityScheme == 'band':
             currentState.densities = computeMdbcDensityBand(currentState, config, schemeConfig, adjacency)
         elif _mdbcDensityScheme == 'english2025':
             # A prescribed density is authoritative, even if its rounded value
@@ -145,7 +154,7 @@ def _deltaSPH_rhs(
 
     generic = not isinstance(schemeConfig, Sun2017DeltaSPHConfig)
     wallKinds = None
-    if generic:
+    if generic and not integratedWall:
         with record_function("[warpSPH] - [deltaSPH - 04] continuity wall velocities"):
             currentState.velocities = computeBoundaryVelocities(currentState, config, schemeConfig, adjacency,
                                                                 wallKinds=CONTINUITY_WALL_KINDS)
@@ -180,7 +189,9 @@ def _deltaSPH_rhs(
                                                        schemeConfig, stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
-        drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
+        drhodt = computeMomentum(
+            currentState, config, schemeConfig, adjacency,
+            operationMode=OperationDirection.AllToFluid if integratedWall else OperationDirection.AllToAll)
         wallRate = None
         if boundary is not None:
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel,
@@ -244,6 +255,16 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
         maskFluidUpdate(update, currentState.kinds)
+        if integratedWall:
+            walls = cachedKindIndex(currentState.kinds, 1, config)
+            if walls.numel():
+                # Stock's boundary continuity uses fluid contributors only.
+                wallContinuity = computeMomentum(
+                    currentState, config, schemeConfig, adjacency,
+                    operationMode=OperationDirection.FluidToBoundary)
+                update.drhodt = update.drhodt + wallContinuity
+                if stageIndex != 1:
+                    update.predictorWallDensity = currentState.densities.index_select(0, walls)
     if stageLoads is None:
         return update, adjacency, currentState
     # With rigid bodies: the element lists, their separate contributions, and the stage loads.

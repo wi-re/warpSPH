@@ -44,7 +44,9 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
         # Morris already forms dynamic viscosity from each particle's density.
         nu = dp.viscidNu if (morris or dualsphysics) else rho0 * dp.viscidNu
         referenceVelocities = currentState.velocities
-        if wall is not False:
+        from ..mdbc.original import INTEGRATED_WALL_DENSITY
+        carriedWallVelocity = dualsphysics and schemeConfig.mdbcDensityScheme in INTEGRATED_WALL_DENSITY
+        if wall is not False and not carriedWallVelocity:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
             referenceVelocities = computeViscosityBoundaryVelocities(currentState, config, schemeConfig,
                 adjacency=adjacency, boundaryVelocitiesPrepared=boundaryVelocitiesPrepared, wallKinds=wallKinds, time=time)
