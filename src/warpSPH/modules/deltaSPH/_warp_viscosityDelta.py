@@ -96,7 +96,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -130,37 +130,45 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
 
         
         x_ij = computeDistanceVec(xi, xj, domainState)
-        r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
-        n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
-
-        factor = scalar_t(0.0)
-        if inviscid:
-            divisor = scalar_t(2.0) if halfSupport else sphKernel_xi(kernelProperties.kernelFunction, n)
-            factor = referenceDensity * alpha * c_s * hi / divisor
-        else:
-            factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
-            # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
-            # factor = scalar_t(2 * (n + 2)) * factor
-            # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
-
+        rr2 = wp.dot(x_ij, x_ij)
         vel_ij = vel_i - referenceVelocities[j]
+        if dualsphysics and inviscid:
+            # DualSPHysics 5.4 JSphCpu::Interaction_ForcesFluid, h = H/2.
+            # ALMOSTZERO is a squared distance in square metres.
+            contrib = zero_like_warp(gradw_ij)
+            if rr2 >= scalar_t(1.0e-18):
+                h = hi / scalar_t(2.0)
+                denominator = rr2 + scalar_t(0.01) * h * h
+                meanDensity = (rhoi + rhoj) / scalar_t(2.0)
+                approach = wp.min(wp.dot(vel_ij, x_ij), scalar_t(0.0))
+                contrib = (mj * alpha * c_s * h * approach / (meanDensity * denominator)) * gradw_ij
+        else:
+            factor = scalar_t(0.0)
+            if inviscid:
+                divisor = scalar_t(2.0) if halfSupport else sphKernel_xi(kernelProperties.kernelFunction, n)
+                factor = referenceDensity * alpha * c_s * hi / divisor
+            else:
+                factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
+                # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
+                # factor = scalar_t(2 * (n + 2)) * factor
+                # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
 
-        mu_ij = wp.dot(vel_ij, x_ij) / ((wp.dot(x_ij, x_ij)) + scalar_t(1.0e-14) * hi*hi)
-        if approachOnly and mu_ij > 0:
-            mu_ij = scalar_t(0.0)
+            mu_ij = wp.dot(vel_ij, x_ij) / ((wp.dot(x_ij, x_ij)) + scalar_t(1.0e-14) * hi*hi)
+            if approachOnly and mu_ij > 0:
+                mu_ij = scalar_t(0.0)
 
-        # One contribution, chosen by an if/else rather than a `continue`:
-        # a `continue` in this loop broke the position adjoint (gradcheck).
-        densityWeight = rhoi if sun2017 else (rhoj + rhoi) / scalar_t(2.0)
-        contrib = apparentVolume * mu_ij * factor * gradw_ij / densityWeight
-        if morris and not inviscid:
-            # Morris et al. 1997 Eq. (8) with mu = rho nu:
-            # m_j (mu_i + mu_j)/(rho_i rho_j) = V_j nu (rho_i + rho_j)/rho_i.
-            # x_ij . gradW_ij < 0, so the term pulls v_i towards v_j along the
-            # full relative velocity -- shear included. eta^2 = 0.0025 H^2 ~
-            # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
-            morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
-            contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
+            # One contribution, chosen by an if/else rather than a `continue`:
+            # a `continue` in this loop broke the position adjoint (gradcheck).
+            densityWeight = rhoi if sun2017 else (rhoj + rhoi) / scalar_t(2.0)
+            contrib = apparentVolume * mu_ij * factor * gradw_ij / densityWeight
+            if morris and not inviscid:
+                # Morris et al. 1997 Eq. (8) with mu = rho nu:
+                # m_j (mu_i + mu_j)/(rho_i rho_j) = V_j nu (rho_i + rho_j)/rho_i.
+                # x_ij . gradW_ij < 0, so the term pulls v_i towards v_j along the
+                # full relative velocity -- shear included. eta^2 = 0.0025 H^2 ~
+                # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
+                morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
+                contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
         out += (contrib)
         
     return out
@@ -194,7 +202,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
     
     outputValue : Any, # type: ignore
 ):
@@ -247,7 +255,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
             
             v_i, referenceVelocities,
             inviscid, alpha, c_s, nu, n,
-            approachOnly, morris, referenceDensity, sun2017, halfSupport,
+            approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
 
 
             outputValue,
@@ -271,7 +279,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -289,7 +297,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport,
+        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
 
 
         zero_like_warp(outputValues)
@@ -309,7 +317,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -325,7 +333,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
         kernelProperties,
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport,
+        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
@@ -355,6 +363,7 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("referenceDensity", ExtraKind.SCALAR),
         ExtraSpec("sun2017", ExtraKind.SCALAR),
         ExtraSpec("halfSupport", ExtraKind.SCALAR),
+        ExtraSpec("dualsphysics", ExtraKind.SCALAR),
     ),
 )
 

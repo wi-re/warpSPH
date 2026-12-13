@@ -110,7 +110,7 @@ def computeVelocityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, sun2017: bool = False, halfSupport: bool = False,
+    *, sun2017: bool = False, halfSupport: bool = False, dualsphysics: bool = False,
 ):
     if referenceVelocities is None:
         referenceVelocities = queryVelocities
@@ -143,6 +143,8 @@ def computeVelocityDiffusionDeltaSPH(
             from ...native import backend
             selected = _VELOCITY_DIFFUSION_DELTA_SPH
             if backend() == 'native':
+                if dualsphysics:
+                    raise NotImplementedError('DualSPHysics viscosity requires Warp')
                 if sun2017 or halfSupport:
                     raise NotImplementedError('Half-support artificial viscosity requires Warp')
                 from ..deltaSPH.native.nt_diffusion import native_spec
@@ -153,7 +155,8 @@ def computeVelocityDiffusionDeltaSPH(
                 inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
                 dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
                 morris=_hostBool(morris), referenceDensity=scalar_t(referenceDensity),
-                **({'sun2017': _hostBool(sun2017), 'halfSupport': _hostBool(halfSupport or sun2017)} if backend() == 'warp' else {}),
+                **(dict(sun2017=_hostBool(sun2017), halfSupport=_hostBool(halfSupport or sun2017),
+                        dualsphysics=_hostBool(dualsphysics)) if backend() == 'warp' else {}),
             )
 
 

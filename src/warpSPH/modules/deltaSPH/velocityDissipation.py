@@ -35,6 +35,7 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             approachOnly = schemeConfig.diffusionParams.approachOnly
         from ...configurations.weaklyCompressible import DualSPHysicsConfig, Sun2017DeltaSPHConfig
 
+        dualsphysics = isinstance(schemeConfig, DualSPHysicsConfig)
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
@@ -61,11 +62,11 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             referenceVelocities = referenceVelocities,
             inviscid = schemeConfig.diffusionParams.inviscid,
             c_s = schemeConfig.fluid.fixedSoundSpeed,
-            alpha = rho0 * dp.inviscidAlpha,
+            alpha = dp.inviscidAlpha if dualsphysics else rho0 * dp.inviscidAlpha,
             referenceDensity = 1.,
             nu = nu,
             approachOnly = approachOnly,
             morris = morris,
             sun2017=isinstance(schemeConfig, Sun2017DeltaSPHConfig),
-            halfSupport=isinstance(schemeConfig, DualSPHysicsConfig) and dp.inviscid,
+            dualsphysics=dualsphysics,
         )
