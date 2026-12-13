@@ -28,6 +28,12 @@ def antuonoSwitch(pressures: torch.Tensor, surfaceIndicators: torch.Tensor) -> t
     """The Antuono switch s of the pressure force (`p_i + s p_j` form): +1 where the pressure is non-negative or the particle is a free-surface particle, -1 elsewhere."""
     return torch.where((pressures >= 0) | (surfaceIndicators == 1), torch.ones_like(pressures), -torch.ones_like(pressures))
 
+def _usesCubicTensile(config, schemeConfig):
+    from ...configurations.weaklyCompressible import DualSPHysicsConfig
+    return (config.kernel == KernelFunctions.CubicSpline and isinstance(schemeConfig, DualSPHysicsConfig)
+            and schemeConfig.pressureForceTerm == PressureForceScheme.nonConservative)
+
+
 def pressureReactionAvailable(schemeConfig: Any) -> bool:
     """Whether the wall reaction of the configured pressure force has an evaluation here.
 
@@ -85,6 +91,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
         queryPressures=query,
         referencePressures=reference,
         pressureTerm=PressureForceScheme.nonConservative,
+        cubicTensile=_usesCubicTensile(config, schemeConfig),
     )
     from ...rigidBody.loads import BodyLoadChannel, wallForces
     rows = currentState.sampledWallRows.rows
@@ -112,6 +119,7 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             adjacency = adjacency,
             queryPressures = currentState.pressures,
             pressureTerm = schemeConfig.pressureForceTerm,
+            cubicTensile = _usesCubicTensile(config, schemeConfig),
             querySurfaceMask = currentState.surfaceIndicators,
             # `renormalizationState` (`None` unless the caller opts in via
             # `schemeConfig.pressureForceRenormalized`) makes
