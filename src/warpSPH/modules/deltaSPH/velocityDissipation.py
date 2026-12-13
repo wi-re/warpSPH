@@ -69,4 +69,5 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             morris = morris,
             sun2017=isinstance(schemeConfig, Sun2017DeltaSPHConfig),
             dualsphysics=dualsphysics,
+            wallFactor=schemeConfig.viscoBoundFactor if dualsphysics else 1.0,
         )

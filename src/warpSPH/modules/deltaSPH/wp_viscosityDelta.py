@@ -110,7 +110,7 @@ def computeVelocityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, sun2017: bool = False, halfSupport: bool = False, dualsphysics: bool = False,
+    *, sun2017: bool = False, halfSupport: bool = False, dualsphysics: bool = False, wallFactor: float = 1.0,
 ):
     if referenceVelocities is None:
         referenceVelocities = queryVelocities
@@ -156,7 +156,7 @@ def computeVelocityDiffusionDeltaSPH(
                 dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
                 morris=_hostBool(morris), referenceDensity=scalar_t(referenceDensity),
                 **(dict(sun2017=_hostBool(sun2017), halfSupport=_hostBool(halfSupport or sun2017),
-                        dualsphysics=_hostBool(dualsphysics)) if backend() == 'warp' else {}),
+                        dualsphysics=_hostBool(dualsphysics), wallFactor=scalar_t(wallFactor)) if backend() == 'warp' else {}),
             )
 
 

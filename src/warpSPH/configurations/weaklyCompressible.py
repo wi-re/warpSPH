@@ -218,6 +218,7 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
 class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
     """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
     schemeName: str = 'DualSPHysics'
+    viscoBoundFactor: float = 1.0
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative
     fluid: fluidProperties = field(default_factory=lambda: fluidProperties(eosType=EquationOfState.stiffTait))
     timeCentredContinuity: bool = False
@@ -263,6 +264,7 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
         'diffusionParams': wcDiffusionParamsToDict(config.diffusionParams),
         'viscositySwitchParams': viscositySwitchConfigToDict(config.viscositySwitchParams),
         'schemeName': config.schemeName,
+        **({'viscoBoundFactor': config.viscoBoundFactor} if isinstance(config, DualSPHysicsConfig) else {}),
         'boundaryConditions': [boundaryConditionToDict(bc) for bc in config.boundaryConditions],
         'dt_viscosityConstraint': config.dt_viscosityConstraint,
         'dt_accelerationConstraint': config.dt_accelerationConstraint,
@@ -299,6 +301,8 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
 def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
                                   configType=WeaklyCompressibleSPHConfig) -> WeaklyCompressibleSPHConfig:
     config = configType()
+    if isinstance(config, DualSPHysicsConfig):
+        config.viscoBoundFactor = float(configDict.get('viscoBoundFactor', config.viscoBoundFactor))
     config.fluid.eosType = EquationOfState[configDict['eosType']] if isinstance(configDict['eosType'], str) else configDict['eosType']
     config.fluid.restDensity = float(configDict['restDensity'])
     config.fluid.polytropicExponent = float(configDict['polytropicExponent'])

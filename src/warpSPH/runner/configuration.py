@@ -187,6 +187,7 @@ def solverParameters(scheme):
             'diffusionParams.densityDiffusionTerm': choice(DensityDiffusionScheme, 'Density-diffusion formulation.', 'diffusion'),
         }
         if scheme == 'DualSPHysics':
+            out['viscoBoundFactor'] = positive('Multiplier for viscosity from sampled wall neighbours.')
             out['diffusionParams.densityDiffusionTerm'] = P('string', 'DualSPHysics density diffusion.', 'diffusion',
                                                           choices=('dualsphysicsDDT1',))
         if scheme in ('deltaSPH', 'DualSPHysics'):

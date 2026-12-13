@@ -96,7 +96,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t,
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -147,6 +147,8 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
                 else:
                     coeff = scalar_t(4.0) * mj * nu * wp.dot(x_ij, gradw_ij) / (densitySum * denominator)
                     contrib = coeff * vel_ij
+                if kj == wp.int32(1):
+                    contrib = wallFactor * contrib
         else:
             factor = scalar_t(0.0)
             if inviscid:
@@ -207,7 +209,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t,
     
     outputValue : Any, # type: ignore
 ):
@@ -260,7 +262,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
             
             v_i, referenceVelocities,
             inviscid, alpha, c_s, nu, n,
-            approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
+            approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor,
 
 
             outputValue,
@@ -284,7 +286,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -302,7 +304,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
+        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor,
 
 
         zero_like_warp(outputValues)
@@ -322,7 +324,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
@@ -338,7 +340,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
         kernelProperties,
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics,
+        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
@@ -369,6 +371,7 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("sun2017", ExtraKind.SCALAR),
         ExtraSpec("halfSupport", ExtraKind.SCALAR),
         ExtraSpec("dualsphysics", ExtraKind.SCALAR),
+        ExtraSpec("wallFactor", ExtraKind.SCALAR),
     ),
 )
 
