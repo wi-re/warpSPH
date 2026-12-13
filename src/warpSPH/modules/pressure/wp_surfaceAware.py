@@ -34,7 +34,7 @@ else:
         ExtraSpec("referenceSurfaceMask", ExtraKind.TENSOR, lambda ctx, extras: RowRole.REPLICATED if extras["referenceSurfaceMask"].shape[0] == 1 else RowRole.REFERENCE),
         ExtraSpec("queryMaskIsField", ExtraKind.SCALAR),
         ExtraSpec("pressureTerm", ExtraKind.SCALAR),
-        ExtraSpec("cubicTensile", ExtraKind.SCALAR),
+        ExtraSpec("dualsphysics", ExtraKind.SCALAR),
     ))
 
 
@@ -60,11 +60,10 @@ def computePressureSurfaceAwareWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, cubicTensile: bool = False,
+    *, dualsphysics: bool = False,
 ):
-    if cubicTensile and (operationProperties.kernel != KernelFunctions.CubicSpline
-                         or pressureTerm != PressureForceScheme.nonConservative):
-        raise ValueError("Stock cubic tensile pressure requires a cubic spline and the summed pressure form")
+    if dualsphysics and pressureTerm != PressureForceScheme.nonConservative:
+        raise ValueError("Standard DualSPHysics pressure requires the summed pressure form")
     if referencePressures is None:
         referencePressures = queryPressures
     if referenceSurfaceMask is None:
@@ -99,8 +98,8 @@ def computePressureSurfaceAwareWarp(
             from ...native import backend
             selected = _PRESSURE_SURFACE_AWARE
             if backend() == 'native':
-                if cubicTensile:
-                    raise NotImplementedError("Stock cubic tensile pressure requires Warp")
+                if dualsphysics:
+                    raise NotImplementedError("DualSPHysics pressure requires Warp")
                 from ..deltaSPH.native.nt_diffusion import native_spec
                 selected = native_spec(selected, 2)
             return launchOperator(
@@ -108,7 +107,7 @@ def computePressureSurfaceAwareWarp(
                 queryPressures=queryPressures, referencePressures=referencePressures,
                 querySurfaceMask=querySurfaceMask_, referenceSurfaceMask=referenceSurfaceMask_,
                 queryMaskIsField=_hostInt(querySurfaceMask_.shape[0] > 1),
-                pressureTerm=_hostInt(pressureTerm.value), cubicTensile=cubicTensile,
+                pressureTerm=_hostInt(pressureTerm.value), dualsphysics=dualsphysics,
             )
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

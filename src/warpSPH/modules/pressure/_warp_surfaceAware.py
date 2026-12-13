@@ -57,8 +57,6 @@ def _cubicTensilePressure(pi: scalar_t, pj: scalar_t, rhoi: scalar_t, rhoj: scal
                          distance2: scalar_t, support: scalar_t, dim: wp.int32):
     # FunSphKernel.h::GetKernelCubic_Tensil, multiplied by rho_i*rho_j to
     # use the same pair volume and outer density division as the pressure sum.
-    if distance2 < scalar_t(1e-18):
-        return scalar_t(0)
     q = safe_sqrt(distance2) / support
     # Stock uses W(2h/3); Core's support radius is H=2h. Normalization cancels.
     ratio = cubicSpline_k(q, dim) / cubicSpline_k(scalar_t(1) / scalar_t(3), dim)
@@ -106,7 +104,7 @@ def computePressureSurfaceAware_Func_i(
     
     P_i: scalar_t, referencePressures: wp.array(dtype = scalar_t), # type: ignore
     mask_i: wp.int32, referenceSurfaceMask: wp.array(dtype = wp.int32), # type: ignore
-    pressureTerm: wp.int32, cubicTensile: wp.bool, # type: ignore
+    pressureTerm: wp.int32, dualsphysics: wp.bool, # type: ignore
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -141,9 +139,13 @@ def computePressureSurfaceAware_Func_i(
             gradw_ij = matmul(Li, gradw_ij)
 
         p_ij = pairPressure(pressureTerm, P_i, P_j, mask_i, rhoi, rhoj)
-        if cubicTensile:
+        if dualsphysics:
             r = computeDistanceVec(xi, xj, domainState)
-            p_ij += _cubicTensilePressure(P_i, P_j, rhoi, rhoj, wp.dot(r, r), hi, dim)
+            rr2 = wp.dot(r, r)
+            if rr2 < scalar_t(1e-18) or rr2 > hi * hi:
+                p_ij = scalar_t(0)
+            elif kernelProperties.kernelFunction == wp.static(KernelFunctions.CubicSpline.value):
+                p_ij += _cubicTensilePressure(P_i, P_j, rhoi, rhoj, rr2, hi, dim)
         out += (apparentVolume * p_ij * gradw_ij)
         
     return out
@@ -168,7 +170,7 @@ def computePressureSurfaceAware_Func_Adjacency(
     
     queryPressures: wp.array(dtype = scalar_t), referencePressures: wp.array(dtype = scalar_t), # type: ignore
     querySurfaceMask: wp.array(dtype = wp.int32), referenceSurfaceMask: wp.array(dtype = wp.int32), # type: ignore
-    queryMaskIsField: wp.int32, pressureTerm: wp.int32, cubicTensile: wp.bool, # type: ignore
+    queryMaskIsField: wp.int32, pressureTerm: wp.int32, dualsphysics: wp.bool, # type: ignore
 
     outputValue : Any, # type: ignore
 ):
@@ -222,7 +224,7 @@ def computePressureSurfaceAware_Func_Adjacency(
             
             P_i, referencePressures,
             mask_i, referenceSurfaceMask,
-            pressureTerm, cubicTensile,
+            pressureTerm, dualsphysics,
 
 
             outputValue,
@@ -246,7 +248,7 @@ def computePressureSurfaceAware_Kernel(
     # Do not change the parameters above
     queryPressures: wp.array(dtype = scalar_t), referencePressures: wp.array(dtype = scalar_t), # type: ignore
     querySurfaceMask: wp.array(dtype = wp.int32), referenceSurfaceMask: wp.array(dtype = wp.int32), # type: ignore
-    queryMaskIsField: wp.int32, pressureTerm: wp.int32, cubicTensile: wp.bool, # type: ignore
+    queryMaskIsField: wp.int32, pressureTerm: wp.int32, dualsphysics: wp.bool, # type: ignore
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
 ):                                                                                    
@@ -263,7 +265,7 @@ def computePressureSurfaceAware_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryPressures, referencePressures,
         querySurfaceMask, referenceSurfaceMask,
-        queryMaskIsField, pressureTerm, cubicTensile,
+        queryMaskIsField, pressureTerm, dualsphysics,
 
         zero_like_warp(outputValues)
     )) / queryState.densities[i]
@@ -282,7 +284,7 @@ def computePressureSurfaceAware_KernelTiled(
     # Do not change the parameters above
     queryPressures: wp.array(dtype = scalar_t), referencePressures: wp.array(dtype = scalar_t), # type: ignore
     querySurfaceMask: wp.array(dtype = wp.int32), referenceSurfaceMask: wp.array(dtype = wp.int32), # type: ignore
-    queryMaskIsField: wp.int32, pressureTerm: wp.int32, cubicTensile: wp.bool, # type: ignore
+    queryMaskIsField: wp.int32, pressureTerm: wp.int32, dualsphysics: wp.bool, # type: ignore
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
 ):
@@ -297,7 +299,7 @@ def computePressureSurfaceAware_KernelTiled(
         kernelProperties,
         queryPressures, referencePressures,
         querySurfaceMask, referenceSurfaceMask,
-        queryMaskIsField, pressureTerm, cubicTensile,
+        queryMaskIsField, pressureTerm, dualsphysics,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
@@ -321,7 +323,7 @@ _PRESSURE_SURFACE_AWARE = OperatorSpec(
         ExtraSpec("referenceSurfaceMask", ExtraKind.TENSOR, lambda ctx, extras: RowRole.REPLICATED if extras["referenceSurfaceMask"].shape[0] == 1 else RowRole.REFERENCE),
         ExtraSpec("queryMaskIsField", ExtraKind.SCALAR),
         ExtraSpec("pressureTerm", ExtraKind.SCALAR),
-        ExtraSpec("cubicTensile", ExtraKind.SCALAR),
+        ExtraSpec("dualsphysics", ExtraKind.SCALAR),
     ),
 )
 
