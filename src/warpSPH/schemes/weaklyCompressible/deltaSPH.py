@@ -23,10 +23,13 @@ Details worth knowing (each used to be a paragraph of this docstring):
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from ...configurations import SimulationConfig, Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
+from ...configurations.weaklyCompressible import DualSPHysicsConfig
+from ...enumTypes import DensityDiffusionScheme
+from ...modules.dualsphysics.interactions import cpuInteractionRates
 from ...configurations.region import BCType, RegionType
 from ...systems import WeaklyCompressibleSystem
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
-from ...modules.deltaSPH.stages import diffusionRates
+from ...modules.deltaSPH.stages import cachedDiffusion, diffusionRates, storeDiffusion
 from ...modules.deltaSPH.updates import assembleUpdate, maskFluidUpdate
 from ...modules.pressure.renormalization import _gatedPressureRenormalization
 from ...modules.density import computeDensities
@@ -177,9 +180,30 @@ def _deltaSPH_rhs(
         currentState.surfaceLambdas = lMin
         surfaceMaskAcrossStages(currentState, dt, schemeConfig, stageIndex, currentSystem.t, owner=getattr(currentSystem, "deltaStages", None))
 
-    drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
-        renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None),
-        boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+    pressureRenormalizationState = None
+    if getattr(schemeConfig, 'pressureForceRenormalized', False):
+        pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
+    owner = getattr(currentSystem, "deltaStages", None)
+    gateDiffusion = (isinstance(schemeConfig, DualSPHysicsConfig)
+                     and schemeConfig.diffusionParams.densityDiffusionTerm != DensityDiffusionScheme.dualsphysicsNone
+                     and not schemeConfig.shiftProperties.active)
+    # An explicitly frozen second stage reuses the already gated diffusion.
+    # Its continuity and pressure still use the current stage's particle state.
+    if gateDiffusion and cachedDiffusion(schemeConfig, owner, stageIndex) is None:
+        drhodt, dvdt_pressure, dvdt_diss, drhodt_diss = cpuInteractionRates(
+            currentState, config, schemeConfig, adjacency, renormalization=pressureRenormalizationState,
+            stageLoads=stageLoads, boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+        storeDiffusion(schemeConfig, owner, drhodt_diss, dvdt_diss)
+    else:
+        drhodt_diss, dvdt_diss = diffusionRates(
+            currentState, config, schemeConfig, adjacency, renormalizationState_, stageIndex, owner=owner,
+            boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+        drhodt = computeMomentum(
+            currentState, config, schemeConfig, adjacency,
+            operationMode=OperationDirection.AllToFluid if integratedWall else OperationDirection.AllToAll)
+        dvdt_pressure = computePressureForceSurfaceAware(
+            currentState, config, schemeConfig, adjacency,
+            renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
 
     wallViscosity = None
     if boundary is not None:
@@ -189,21 +213,12 @@ def _deltaSPH_rhs(
                                                        schemeConfig, stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
-        drhodt = computeMomentum(
-            currentState, config, schemeConfig, adjacency,
-            operationMode=OperationDirection.AllToFluid if integratedWall else OperationDirection.AllToAll)
         wallRate = None
         if boundary is not None:
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel,
                                           mirrored=schemeConfig.elementMirrorPressure)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
-        pressureRenormalizationState = None
-        if getattr(schemeConfig, 'pressureForceRenormalized', False):
-            pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
-        dvdt_pressure = computePressureForceSurfaceAware(
-            currentState, config, schemeConfig, adjacency,
-            renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
         wallPressure = None
         if boundary is not None:
             pressureGradients = None

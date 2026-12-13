@@ -35,7 +35,7 @@ from .wp_densityDelta import computeDensityDiffusionDeltaSPH
 
 __all__ = ['computeDensityDiffusion', 'computeScalarFieldDiffusion']
 
-def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], scheme: DensityDiffusionScheme, gradField: Optional[torch.Tensor] = None, gradFieldL: Optional[torch.Tensor] = None, field: Optional[torch.Tensor] = None, operationMode: OperationDirection = OperationDirection.AllToAll, rho0: Optional[float] = None, c0: Optional[float] = None, gravity: Optional[torch.Tensor] = None, *, originalDBC: bool = False, gamma: Optional[float] = None) -> torch.Tensor:
+def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], scheme: DensityDiffusionScheme, gradField: Optional[torch.Tensor] = None, gradFieldL: Optional[torch.Tensor] = None, field: Optional[torch.Tensor] = None, operationMode: OperationDirection = OperationDirection.AllToAll, rho0: Optional[float] = None, c0: Optional[float] = None, gravity: Optional[torch.Tensor] = None, *, originalDBC: bool = False, gamma: Optional[float] = None, sweepWrites: Optional[torch.Tensor] = None) -> torch.Tensor:
     """The raw (unscaled) delta-SPH diffusion divergence for an arbitrary scalar
     `field` and its gradients. `field=None` diffuses the state's density, i.e.
     reproduces `computeDensityDiffusion` without its prefactor. No
@@ -64,10 +64,11 @@ def computeScalarFieldDiffusion(currentState: Any, config: SimulationConfig, adj
             queryField = field,
             densityScheme = scheme,
             rho0 = rho0, c0 = c0, gravity = gravity, originalDBC = originalDBC, gamma = gamma,
+            sweepWrites = sweepWrites,
         )
 
 
-def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], gradRho: Optional[torch.Tensor], gradRhoL: Optional[torch.Tensor]) -> torch.Tensor:
+def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], gradRho: Optional[torch.Tensor], gradRhoL: Optional[torch.Tensor], *, sweepWrites: Optional[torch.Tensor] = None) -> torch.Tensor:
     with record_function("[warpSPH] - (deltaSPH) - computeDensityDiffusion"):
         mode = schemeConfig.diffusionParams.densityDiffusionTerm
         if mode == DensityDiffusionScheme.dualsphysicsNone:
@@ -98,6 +99,6 @@ def computeDensityDiffusion(currentState: Any, config: SimulationConfig, schemeC
             c0 = None if mode == DensityDiffusionScheme.dualsphysicsDDT1 else schemeConfig.fluid.fixedSoundSpeed,
             gamma = schemeConfig.fluid.polytropicExponent if hydrostatic else None,
             originalDBC = stock and schemeConfig.mdbcDensityScheme == "dualsphysicsDBC",
-            gravity = gravityVec,
+            gravity = gravityVec, sweepWrites = sweepWrites,
         )
         return drhodt_diss

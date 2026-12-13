@@ -155,7 +155,7 @@ def computeDensityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, originalDBC: bool = False, gamma: Optional[float] = None,
+    *, originalDBC: bool = False, gamma: Optional[float] = None, sweepWrites: Optional[torch.Tensor] = None,
 ):
     if referenceGradRho is None:
         referenceGradRho = queryGradRho
@@ -218,6 +218,8 @@ def computeDensityDiffusionDeltaSPH(
             # `scalar_t(...)` (not a bare `float`): the kernel is generic and
             # warp infers a Python float as float32, which mismatches the
             # scalar_t build precision (the viscosity wrapper does the same).
+            writeMask = sweepWrites if sweepWrites is not None else getCachedDummyTensor(
+                (1,), dtype=torch.int32, device=device)
             rho0_ = scalar_t(float(rho0) if rho0 is not None else 1.0)
             # The runner may keep the sound speed on CUDA. Compute the stock
             # hydrostatic coefficient on that device, once per constant vector.
@@ -251,6 +253,8 @@ def computeDensityDiffusionDeltaSPH(
                 queryField=queryField_, referenceField=referenceField_,
                 densityScheme=_hostInt(densityScheme.value),
                 blockAtWall=_hostBool(blockAtWall), gamma=scalar_t(gamma if hydrostatic else 1),
+                **(dict(useWrites=_hostBool(sweepWrites is not None), queryWrites=writeMask)
+                   if BACKEND == 'warp' else {}),
                 rho0=rho0_, c0=c0_, queryGravity=queryGravity_,
             )
 

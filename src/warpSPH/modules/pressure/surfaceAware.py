@@ -100,7 +100,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
 
 
 def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], renormalizationState: Optional[Any] = None,
-                                     stageLoads: Optional[Any] = None) -> torch.Tensor:
+                                     stageLoads: Optional[Any] = None, *, operationMode=OperationDirection.AllToAll) -> torch.Tensor:
     """Surface-aware pressure force of the particle pairs, including boundary particles.
 
     With `stageLoads` that have sampled wall rows, the fluid's pressure force
@@ -114,6 +114,7 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             operationProperties = OperationProperties(
                 kernel = config.kernel,
                 supportMode = SupportScheme.SuperSymmetric,
+                operationMode = operationMode,
             ),
             domain = config.domain,
             adjacency = adjacency,

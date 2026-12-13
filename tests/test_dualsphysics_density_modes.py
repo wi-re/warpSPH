@@ -64,3 +64,48 @@ def test_density_modes_at_sampled_wall(runtime, device_name, lanes, csr):
             torch.testing.assert_close(actual[2:], values([0.,0.]), rtol=0., atol=0.)
     finally:
         setNeighborLanes(None)
+
+
+@pytest.mark.parametrize('device_name,lanes', [('cpu', 1), ('cuda', 1), ('cuda', 32)])
+def test_cpu_wall_write_uses_separating_velocity(runtime, device_name, lanes):
+    """A wall at H has zero force and continuity. Positive ViscDt alone writes its DDT sentinel."""
+    from warpSPH.modules.dualsphysics.interactions import cpuInteractionRates
+    if device_name == 'cuda' and not torch.cuda.is_available():
+        pytest.skip('CUDA unavailable')
+    dtype, device = get_torch_precision(), torch.device(device_name)
+    def values(x):
+        return torch.tensor(x, device=device, dtype=dtype)
+
+    bundle = buildScheme('DualSPHysics')
+    sc = bundle.SimulationConfig()
+    h, mass, delta, c0 = .0625, .025, .1, 20.
+    domain = buildDomainDescription(2., 2, False, device, dtype)
+    cfg = SimulationConfig(device=device, dtype=dtype, dim=2, kernel=KernelFunctions.Wendland2,
+                           integrationScheme=bundle.integrationMethod, domain=domain)
+    sc.mdbcDensityScheme = 'dualsphysicsDBC'
+    sc.fluid.fixedSoundSpeed = values(c0)
+    sc.diffusionParams.densityDelta = delta
+    sc.diffusionParams.densityDiffusionTerm = DualDensityModes[1]
+    sc.validate(cfg)
+    positions = values([[0.,0.], [.01,.005], [h,0.]])
+    state = ParticleState(positions=positions, supports=values([h]*3), masses=values([mass]*3),
+                          densities=values([1000.,1005.,1000.]),
+                          kinds=torch.tensor([0,0,1], dtype=torch.int32, device=device))
+    state.pressures = values([0.,1000.,0.])
+    state.velocities = torch.zeros_like(positions)
+    state.surfaceIndicators = torch.zeros(3, dtype=torch.int32, device=device)
+    x, z = (float(v) for v in positions[1].tolist())
+    r2 = x*x + z*z
+    dot_w = -140./(pi*h**4) * (1.-r2**.5/h)**3 * r2
+    fluid_ddt = delta*h*c0*mass*(1000./1005.-1.)*dot_w/(r2 + (.05*h)**2)
+    setNeighborLanes(lanes)
+    try:
+        csr = buildVerletList(state, domain, 1.25, SupportScheme.SuperSymmetric)
+        for adjacency in (None, csr):
+            for wall_velocity, answer in [(0., fluid_ddt), (1., 0.), (-1., fluid_ddt)]:
+                state.velocities[2,0] = wall_velocity
+                density, pressure, viscosity, ddt = cpuInteractionRates(state, cfg, sc, adjacency)
+                torch.testing.assert_close(ddt[0], values(answer), rtol=3e-5 if dtype==torch.float32 else 2e-12, atol=0.)
+                assert density[0] == 0 and viscosity[0].abs().max() == 0 and pressure[0].abs().max() > 0
+    finally:
+        setNeighborLanes(None)

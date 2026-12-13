@@ -152,6 +152,7 @@ def computeDensityDiffusionDeltaSPH_Func_i(
     useField: wp.int32, field_i: scalar_t, referenceField: wp.array(dtype = scalar_t), # type: ignore
     densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
     # Hydrostatic schemes use the appropriate constant gravity or density scale.
+    writes: wp.int32,
     rho0: scalar_t, c0: scalar_t, gravity_i: vector(length=Any, dtype=scalar_t), # type: ignore
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -189,6 +190,11 @@ def computeDensityDiffusionDeltaSPH_Func_i(
         if (densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value)
                 or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2.value)
                 or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2Full.value)):
+            # Stock CPU commits the DDT contribution and its wall sentinel only
+            # when the corresponding fluid or boundary interaction sweep writes.
+            sweep = wp.int32(2) if kj == wp.static(ParticleType.Boundary.value) else wp.int32(1)
+            if (writes & sweep) == 0:
+                continue
             rr = wp.dot(x_ij, x_ij)
             if rr < scalar_t(1e-18) or rr > hi * hi:
                 continue
@@ -314,6 +320,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     # constant vector broadcast to every particle (Python side), not a real
     # per-particle field -- reusing the existing per-particle TENSOR-extra
     # plumbing rather than inventing a genuinely-constant kind.
+    useWrites: wp.bool, queryWrites: wp.array(dtype=wp.int32),
     rho0: scalar_t, c0: scalar_t, queryGravity: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     outputValue : Any, # type: ignore
@@ -331,6 +338,9 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
     gradRho_i = queryGradRho[i]
     gradRhoL_i = queryGradRhoL[i]
     gravity_i = queryGravity[i]
+    writes = wp.int32(3)
+    if useWrites:
+        writes = queryWrites[i]
     field_i = scalar_t(0.0)
     if useField != wp.int32(0):
         field_i = queryField[i]
@@ -374,7 +384,7 @@ def computeDensityDiffusionDeltaSPH_Func_Adjacency(
             gradRhoL_i, referenceGradRhoL,
             useField, field_i, referenceField,
             densityScheme, blockAtWall, gamma,
-            rho0, c0, gravity_i,
+            writes, rho0, c0, gravity_i,
 
             outputValue,
 
@@ -400,6 +410,7 @@ def computeDensityDiffusionDeltaSPH_Kernel(
     queryGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     useField: wp.int32, queryField: wp.array(dtype = scalar_t), referenceField: wp.array(dtype = scalar_t), # type: ignore
     densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
+    useWrites: wp.bool, queryWrites: wp.array(dtype=wp.int32),
     rho0: scalar_t, c0: scalar_t, queryGravity: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -420,7 +431,7 @@ def computeDensityDiffusionDeltaSPH_Kernel(
         queryGradRhoL, referenceGradRhoL,
         useField, queryField, referenceField,
         densityScheme, blockAtWall, gamma,
-        rho0, c0, queryGravity,
+        useWrites, queryWrites, rho0, c0, queryGravity,
 
         zero_like_warp(outputValues)
     )
@@ -442,6 +453,7 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
     queryGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceGradRhoL: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     useField: wp.int32, queryField: wp.array(dtype = scalar_t), referenceField: wp.array(dtype = scalar_t), # type: ignore
     densityScheme: wp.int32, blockAtWall: wp.bool, gamma: scalar_t,
+    useWrites: wp.bool, queryWrites: wp.array(dtype=wp.int32),
     rho0: scalar_t, c0: scalar_t, queryGravity: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     # The last parameter is always the output array and should not be changed
@@ -460,7 +472,7 @@ def computeDensityDiffusionDeltaSPH_KernelTiled(
         queryGradRhoL, referenceGradRhoL,
         useField, queryField, referenceField,
         densityScheme, blockAtWall, gamma,
-        rho0, c0, queryGravity,
+        useWrites, queryWrites, rho0, c0, queryGravity,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
@@ -490,6 +502,9 @@ _DENSITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("densityScheme", ExtraKind.SCALAR),
         ExtraSpec("blockAtWall", ExtraKind.SCALAR),
         ExtraSpec("gamma", ExtraKind.SCALAR),
+        ExtraSpec("useWrites", ExtraKind.SCALAR),
+        ExtraSpec("queryWrites", ExtraKind.TENSOR,
+                  lambda ctx, extras: RowRole.REPLICATED if extras["queryWrites"].shape[0] == 1 else RowRole.QUERY),
         ExtraSpec("rho0", ExtraKind.SCALAR),
         ExtraSpec("c0", ExtraKind.SCALAR),
         ExtraSpec("queryGravity", ExtraKind.TENSOR, RowRole.QUERY),
