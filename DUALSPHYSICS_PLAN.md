@@ -8,6 +8,16 @@ Target the single-phase DualSPHysics 5.4.355 Symplectic implementation, starting
 
 Before all stages are verified, the runner entry is a partial implementation. Keep existing schemes independent and stop after each measured change.
 
+## Failed physical benchmark
+
+On the 4 mm SPHERIC Test Case 10 moving tank, the preset loses fluid.
+The deepest sampled crossing over 7.2 s is 26.43 m in the preset,
+12.715 mm in base deltaSPH and 1.525 mm in native DualSPHysics.
+The two warpSPH runs have identical initial particle hashes and tank
+angles at every saved time. Following the prescribed roll and reproducing
+local pressure peaks are insufficient to qualify the fluid trajectory.
+The term responsible for the containment regression is unresolved.
+
 ## Qualified scope
 
 Sampled-wall ghost placement uses the configured lattice spacing across schemes. In the 5 mm Lobovský dam break, particle artificial viscosity now uses half the support radius. Its impact-stage acceleration error fell from 27.68% to 3.97%. The pressure impulse moved farther from stock. Wall reconstruction, viscosity density weighting and regularization, and timestep selection still differ.
