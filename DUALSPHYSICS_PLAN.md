@@ -11,6 +11,10 @@ Target the single-phase DualSPHysics 5.4.355 Symplectic implementation, starting
 5. Start with the smallest verified mismatch with a resolved physical signal, then address viscosity coefficients individually, kernel-specific pressure terms, sampled wall reconstruction and staging, integration/step selection, and optional operators. Set the order from the findings. For each repair require the public scheme path, a reference comparison that failed before the change, and a check on the scene overrides that could hide it. Keep one model change per commit and stop for review after the first fix.
 6. Repeat the stock benchmark suite from release after the relevant equations and inputs match. Report containment, particle exclusions, pressure and the published observable separately for each case.
 
+## Current review point
+
+The pre-repair inventory (fluid, walls, integration and scene overrides) is in the companion curvatureBoundaries repository, `docs/dualsphysics-equation-audit.md`. Commit `2ca55674` selects the stock Tait EOS by default. On the 7,200 stock dam-break impact densities its pressure error dropped from 85.97 to 0.0354 Pa RMS. The moving-tank benchmark already forced Tait. The next individual repair is the negative-pressure bulk branch in the default pressure force. The scene audit lists the drivers that currently override that branch.
+
 ## Failed physical benchmark
 
 On the 4 mm SPHERIC Test Case 10 moving tank, the preset loses fluid.
