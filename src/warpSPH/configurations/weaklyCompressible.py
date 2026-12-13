@@ -218,6 +218,7 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
 class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
     """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
     schemeName: str = 'DualSPHysics'
+    fluid: fluidProperties = field(default_factory=lambda: fluidProperties(eosType=EquationOfState.stiffTait))
     timeCentredContinuity: bool = False
     diffusionParams: WeaklyCompressibleDiffusionParams = field(
         default_factory=lambda: WeaklyCompressibleDiffusionParams(

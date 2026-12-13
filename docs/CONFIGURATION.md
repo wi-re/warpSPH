@@ -105,6 +105,7 @@ periodic slabs, including transverse sampling and equal-mass controls.
 On a case that supports the reference scheme, select it with
 `solver.scheme: DualSPHysics`. The scheme uses the
 single-phase, fixed-support density-diffusion mode 1 of DualSPHysics 5.4.355.
+Its default pressure law is $p=(\rho_0 c_0^2/\gamma)[(\rho/\rho_0)^\gamma-1]$ with $\gamma=7$ and zero background pressure.
 It adds the following density rate to the continuity equation of fluid
 particle $i$:
 
