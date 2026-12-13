@@ -104,23 +104,45 @@ periodic slabs, including transverse sampling and equal-mass controls.
 
 On a case that supports the reference scheme, select it with
 `solver.scheme: DualSPHysics`. The scheme uses the
-single-phase, fixed-support density-diffusion mode 1 of DualSPHysics 5.4.355.
-Its default pressure law is $p=(\rho_0 c_0^2/\gamma)[(\rho/\rho_0)^\gamma-1]$ with $\gamma=7$ and zero background pressure.
-The standard pair pressure uses $p_i+p_j$ at all pressure signs and surface classifications. The stock cubic-spline tensile term is still outstanding.
-The scheme adds the following density rate to the continuity equation of fluid
-particle $i$:
+single-phase fixed-resolution formulation of DualSPHysics 5.4.355.
+Its default pressure law is $p=(\rho_0 c_0^2/\gamma)[(\rho/\rho_0)^\gamma-1]$, with $\gamma=7$ and zero background pressure. The compact support is $H=2h$. Write $r=x_i-x_j$ in the periodic minimum image, $u=v_i-v_j$, $G=\nabla_i W_{ij}$ and $E=r\cdot r+0.01h^2$.
 
+**Pressure.** For a sampled pair the acceleration is
 $$
-D_i=\delta H c_0\sum_{j\in F_i\cup B_i}m_j
-\left(\frac{\rho_i}{\rho_j}-1\right)
-\frac{\mathbf r_{ij}\cdot\nabla_i W_{ij}}{r_{ij}^2+(0.05H)^2}.
+a^p_{ij}=-m_j\left[\frac{p_i+p_j}{\rho_i\rho_j}+T_{ij}\right]G .
 $$
+For Wendland C2, $T_{ij}=0$. For the cubic spline the stock tensile correction is
+$$
+T_{ij}=\left[\frac{W(|r|)}{W(2h/3)}\right]^4
+\left[C(p_i)\frac{p_i}{\rho_i^2}+C(p_j)\frac{p_j}{\rho_j^2}\right],\qquad
+C(p)=\begin{cases}0.01&p>0,\\-0.2&p\le0.\end{cases}
+$$
+The same coefficient enters the equal and opposite sampled-wall pressure load.
 
-Here $H=2h$ is the support radius, $c_0$ is the reference speed of sound,
-$\delta$ is the dimensionless diffusion coefficient and
-$\mathbf r_{ij}=\mathbf x_i-\mathbf x_j$. $F_i$ contains fluid neighbours
-and $B_i$ the physical sampled wall neighbours. Wall ghost sites serve only
-for interpolation.
+**Viscosity.** With $\bar\rho=(\rho_i+\rho_j)/2$, the two single-phase laws in DualSPHysics 5.4.355 are
+$$
+a^{\mathrm{art}}_{ij}=m_j\alpha c_0 h\frac{\min(0,u\cdot r)}{\bar\rho E}G,
+\qquad
+a^{\mathrm{lam}}_{ij}=4\nu m_j\frac{r\cdot G}{(\rho_i+\rho_j)E}u .
+$$
+The artificial term acts on approaching particles. The laminar term dissipates relative tangential velocity as well. The named scheme selects these using `diffusionParams.inviscid`, with `inviscidAlpha` or the kinematic viscosity `viscidNu` (m²/s). `viscoBoundFactor` multiplies contributions from a physical wall neighbour and defaults to one. Both laws and the pressure pair admit $10^{-18}\,\mathrm{m^2}\le |r|^2\le H^2$. The point gradients still use Core's kernel coefficients.
+
+**Density diffusion.** The fixed-support default selects mode 1. For fluid particle $i$ beside an original mDBC wall, its contribution is
+$$
+D_i=\delta Hc_0\sum_{j\in F_i\cup B_i}m_j\left(\frac{\rho_i}{\rho_j}-1\right)\frac{r\cdot G}{E}.
+$$
+Here $F_i$ contains fluid neighbours, $B_i$ contains physical boundary particles, and $\delta$ is dimensionless. With DBC, a physical boundary neighbour cancels the entire mode-1 sum for that fluid particle. Mode 0 disables density diffusion. Modes 2 and 3 apply the following hydrostatic correction on fluid pairs:
+$$
+\Delta\rho_H=\rho_0\left[\left(1+\frac{\gamma |g_z|r_z}{c_0^2}\right)^{1/\gamma}-1\right],\qquad
+D_{ij}=-\delta H c_0\frac{m_j}{\rho_j}(\rho_j-\rho_i-\Delta\rho_H)\frac{r\cdot G}{E}.
+$$
+The vertical coordinate $z$ is the second stored coordinate in a planar tank. In mode 2 a physical wall neighbour cancels the whole sum. Mode 3 keeps the fluid sum next to a wall. These options are `dualsphysicsNone`, `dualsphysicsDDT1`, `dualsphysicsDDT2` and `dualsphysicsDDT2Full`, respectively. The reference CPU implementation has a further conditional write per neighbour sweep. Equality on every possible particle state remains open.
+
+**Original mDBC and DBC walls.** The named sampled-wall preset uses original mDBC (`SlipMode=1`). On the predictor it fits fluid density and gradient at the ghost site $g$ and extrapolates $\widehat\rho_b=\rho_g+(x_b-x_g)\cdot\nabla\rho_g$. At $|\det A|<10^{-3}$ it uses a Shepard average when the kernel sum is positive and $\rho_0$ otherwise. A zero ghost offset keeps the entering density. DBC uses the entering wall density directly. Each stage computes the wall continuity rate from fluid neighbours and the prescribed physical wall velocity:
+$$
+R_b=\sum_{j\in F_b}m_j\frac{\rho_b}{\rho_j}(v_b-v_j)\cdot\nabla_b W_{bj}.
+$$
+The half-step wall density is $\max(\rho_0,\widehat\rho_b+\Delta t R_b^n/2)$. The final density is $\max(\rho_0,\widehat\rho_b(1+q_b/2)/(1-q_b/2))$, where $q_b=\Delta t R_b^m/\rho_b^m$. Original mDBC fits once per step. Select `dualsphysicsDBC` for DBC. The no-slip/free-slip mDBC2 path still has differences in fit selection, wall activity and viscous velocity. Shifting and the separate no-penetration correction are opt-in.
 
 The scheme selects the shared symplectic predictor and corrector. With
 $R=\dot\rho$ the complete continuity and diffusion rate, $a$ the total
@@ -136,8 +158,7 @@ $$
 The accepted fluid density is
 $\rho_{n+1}=\rho_n(1+q/2)/(1-q/2)$ with $q=\Delta t\,R_m/\rho_m$.
 The runner selects this stepper through the scheme registration, including
-on cases with a different default integrator. The shared pressure, viscosity
-and wall modules still supply the stage forces. In the Re = 10 channel
+on cases with a different default integrator. In the earlier Re = 10 channel comparison,
 the integrated near-wall transverse pressure work over 8–10 s is
 9.347 µJ/kg, compared with 0.3855 µJ/kg from DualSPHysics.
 [Operator qualification and remaining stages](../DUALSPHYSICS_PLAN.md)

@@ -2,9 +2,13 @@
 `alphaToNu`/`nuToAlpha` conversions between its two dissipation
 parameterizations.
 
+The named DualSPHysics branch uses the stock mass-weighted artificial or
+laminar law documented in docs/CONFIGURATION.md. The following options
+describe the other delta-SPH viscosity branches.
+
 `inviscid=True` (the default) gives a Monaghan-style artificial-viscosity
 term with coefficient `alpha * c_s * length`, where length is half the support
-for DualSPHysics and Sun 2017, or the support divided by kernelXi otherwise; `inviscid=False` gives
+for Sun 2017, or the support divided by kernelXi otherwise; `inviscid=False` gives
 a physical-viscosity Laplacian term with coefficient `2*(dim+2) * nu`. Both
 share the switch `mu_ij = dot(vel_ij, x_ij) / (|x_ij|^2 + eps*h_i^2)`, and the
 contribution is `apparentVolume * mu_ij * factor * gradW_ij /
