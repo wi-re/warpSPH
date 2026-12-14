@@ -16,12 +16,12 @@ WEAKLY_COMPRESSIBLE_PARAMETERS = {
                   'time', units='time', exclusiveMinimum=0, appliesWhen={'machTarget': None}),
     'band': P('integer', 'Extra particle layers outside each side of the domain.', 'domain', minimum=0),
     'freeSurface': P('boolean', 'Enable free-surface detection.', 'surface'),
-    'inviscid': P('boolean', 'Use artificial viscosity instead of physical kinematic viscosity.', 'viscosity', schemes=('deltaSPH', 'sun2017DeltaSPH')),
+    'inviscid': P('boolean', 'Use artificial viscosity instead of physical kinematic viscosity.', 'viscosity', schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics')),
     'nu': P('number', 'Physical kinematic viscosity.', 'viscosity', units='length^2/time', minimum=0,
             appliesWhenAny=({'inviscid': False}, {'solver.scheme': 'artificialCompressible'})),
-    'alpha': P('number', 'Artificial-viscosity coefficient.', 'viscosity', minimum=0, schemes=('deltaSPH', 'sun2017DeltaSPH'),
+    'alpha': P('number', 'Artificial-viscosity coefficient.', 'viscosity', minimum=0, schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics'),
                appliesWhen={'inviscid': True}),
-    'backgroundPressure': P('number', 'Uniform EOS background-pressure offset.', 'fluid', units='pressure', schemes=('deltaSPH', 'sun2017DeltaSPH')),
+    'backgroundPressure': P('number', 'Uniform EOS background-pressure offset.', 'fluid', units='pressure', schemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics')),
     'markerSize': P('number', 'Legacy local plotting marker size.', 'appearance', exclusiveMinimum=0),
 }
 

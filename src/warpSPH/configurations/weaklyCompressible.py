@@ -10,7 +10,7 @@ particle state. Unlike `IncompressibleSPHConfig`'s round-trip pair,
 `regions`.
 """
 
-__all__ = ['WeaklyCompressibleSPHConfig', 'Sun2017DeltaSPHConfig', 'weaklyCompressibleConfigToDict', 'dictToWeaklyCompressibleConfig']
+__all__ = ['WeaklyCompressibleSPHConfig', 'Sun2017DeltaSPHConfig', 'DualSPHysicsConfig', 'weaklyCompressibleConfigToDict', 'dictToWeaklyCompressibleConfig']
 
 # from ..system import CompressibleSystem, CompressibleSystemUpdate
 # from ..config import SimulationConfig
@@ -19,7 +19,7 @@ import torch
 # from ..modules import *
 from warpSPHCore import *
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Optional
 from ..enumTypes import AdaptiveSupportScheme, ViscositySwitch, EquationOfState
 
@@ -82,7 +82,9 @@ class WeaklyCompressibleSPHConfig:
     #: mass is unchanged, a low density means the parcel is smeared out, and
     #: surface tension would pull it back into a compact blob at rest. Default
     #: off; diagnostic until validated.
-    timeCentredContinuity: bool = field(default=True, metadata={'description': "Default on since 2026-09-29 (CEILING_STICKING_PLAN.md §7.2). Density as a drift field (warpSPHIntegrators/drift.py): under the Verlet-family integrators (symplecticEuler, velocityVerlet, leapFrog, semiImplicitEuler, pefrl, vefrl) the continuity rate -rho div v is advanced with the drifts, i.e. with the velocity the positions move with, instead of alongside the kicks. symplecticEuler then advances rho with (v^n + v^{n+1})/2 instead of the predictor velocity: the (rho, v) pair becomes Stormer-Verlet (|lambda| = 1 for omega dt < 2) instead of explicit midpoint (|lambda|^2 = 1 + (omega dt)^4/4, growth at any dt). RK integrators are unaffected. CEILING_STICKING_PLAN.md sections 3 and 6"})
+    timeCentredContinuity: Optional[bool] = field(default=True, metadata={'description':
+        "Advance kinematic continuity with the position drift. For symplecticEuler, "
+        "False uses the predicted midpoint velocity instead."})
     loneDensityReset: bool = field(default=False, metadata={'description': 'rho = rho0 on fluid rows with no fluid neighbour, every step'})
     #: english2025 mDBC: extrapolate the hydrostatic increment ghost -> wall
     #: one-sided, `P_b = P_g + max(0, rho0 (g - a_b) . relPos)` (SPHinXsys,
@@ -214,6 +216,39 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
             raise NotImplementedError('The Sun 2017 scheme requires Warp')
 
 
+@dataclass
+class DualSPHysicsConfig(WeaklyCompressibleSPHConfig):
+    """Partial single-phase, fixed-resolution mDBC replica; see DUALSPHYSICS_PLAN.md."""
+    schemeName: str = 'DualSPHysics'
+    viscoBoundFactor: float = 1.0
+    mdbcDensityScheme: str = 'dualsphysicsOriginal'
+    mdbcNoPenShiftMode: str = 'off'
+    shiftProperties: ShiftProperties = field(default_factory=lambda: replace(buildDefaultShiftProperties(), active=False))
+    pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative
+    fluid: fluidProperties = field(default_factory=lambda: fluidProperties(eosType=EquationOfState.stiffTait))
+    timeCentredContinuity: bool = False
+    diffusionParams: WeaklyCompressibleDiffusionParams = field(
+        default_factory=lambda: WeaklyCompressibleDiffusionParams(
+            densityDiffusionTerm=DensityDiffusionScheme.dualsphysicsDDT1))
+
+    def validate(self, config):
+        from warpSPHCore._backend import BACKEND
+        from ..native import backend
+        if BACKEND != 'warp' or backend() != 'warp':
+            raise NotImplementedError('The DualSPHysics scheme requires Warp')
+        from warpSPHIntegrators.schemes import IntegrationSchemeType
+        if config.integrationScheme != IntegrationSchemeType.symplecticEuler:
+            raise ValueError('DualSPHysics density correction requires the symplectic predictor and corrector')
+        if self.timeCentredContinuity:
+            raise ValueError('DualSPHysics Symplectic uses the complete midpoint density rate')
+        if config.kernel not in (KernelFunctions.Wendland2, KernelFunctions.CubicSpline):
+            raise NotImplementedError('DualSPHysics 5.4 uses Wendland C2 or cubic spline')
+        if self.adaptiveSupportScheme != AdaptiveSupportScheme.NoScheme:
+            raise NotImplementedError('DualSPHysics currently supports fixed resolution')
+        if self.diffusionParams.densityDiffusionTerm not in DualDensityModes:
+            raise NotImplementedError('DualSPHysics density diffusion uses modes 0, 1, 2 or 3')
+
+
 from typing import Dict, Any
 
 
@@ -234,6 +269,7 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
         'diffusionParams': wcDiffusionParamsToDict(config.diffusionParams),
         'viscositySwitchParams': viscositySwitchConfigToDict(config.viscositySwitchParams),
         'schemeName': config.schemeName,
+        **({'viscoBoundFactor': config.viscoBoundFactor} if isinstance(config, DualSPHysicsConfig) else {}),
         'boundaryConditions': [boundaryConditionToDict(bc) for bc in config.boundaryConditions],
         'dt_viscosityConstraint': config.dt_viscosityConstraint,
         'dt_accelerationConstraint': config.dt_accelerationConstraint,
@@ -270,6 +306,8 @@ def weaklyCompressibleConfigToDict(config: WeaklyCompressibleSPHConfig) -> Dict[
 def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
                                   configType=WeaklyCompressibleSPHConfig) -> WeaklyCompressibleSPHConfig:
     config = configType()
+    if isinstance(config, DualSPHysicsConfig):
+        config.viscoBoundFactor = float(configDict.get('viscoBoundFactor', config.viscoBoundFactor))
     config.fluid.eosType = EquationOfState[configDict['eosType']] if isinstance(configDict['eosType'], str) else configDict['eosType']
     config.fluid.restDensity = float(configDict['restDensity'])
     config.fluid.polytropicExponent = float(configDict['polytropicExponent'])
@@ -292,7 +330,10 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.pressureForceTerm = PressureForceScheme[configDict['pressureForceTerm']] if isinstance(configDict['pressureForceTerm'], str) else configDict['pressureForceTerm']
     config.pressureForceRenormalized = bool(configDict.get('pressureForceRenormalized', False))
     config.bandwith = float(configDict.get('bandwith', 10.0))
-    config.shiftProperties = dictToShiftProperties(configDict.get('shiftProperties', {}))
+    shift = configDict.get('shiftProperties', {})
+    if isinstance(config, DualSPHysicsConfig):
+        shift = {**shiftPropertiesToDict(config.shiftProperties), **shift}
+    config.shiftProperties = dictToShiftProperties(shift)
     surfaceConfigDict = configDict.get('surfaceDetectionConfig')
     if surfaceConfigDict is not None:
         config.surfaceDetectionConfig = SurfaceDetectionConfig(
@@ -310,7 +351,9 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.freezeDiffusionAcrossStages = bool(configDict.get('freezeDiffusionAcrossStages', False))
     config.freezeSurfaceMaskAcrossStages = bool(configDict.get('freezeSurfaceMaskAcrossStages', False))
     config.surfaceMaskDiagnostics = bool(configDict.get('surfaceMaskDiagnostics', False))
-    config.timeCentredContinuity = bool(configDict.get('timeCentredContinuity', config.timeCentredContinuity))
+    continuity = configDict.get('timeCentredContinuity')
+    if continuity is not None:
+        config.timeCentredContinuity = continuity
     config.elementMirrorPressure = bool(configDict.get('elementMirrorPressure', config.elementMirrorPressure))
     config.loneDensityReset = bool(configDict.get('loneDensityReset', config.loneDensityReset))
     config.mdbcOneSidedHydrostatic = bool(configDict.get('mdbcOneSidedHydrostatic', config.mdbcOneSidedHydrostatic))

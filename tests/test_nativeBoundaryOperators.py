@@ -42,7 +42,7 @@ def calls(ctx,e):
     common=dict(operationProperties=ctx.properties,domain=ctx.domain,adjacency=ctx.adjacency,queryVolumes=c.volumes[0],referenceVolumes=c.volumes[1],crkState=c.crk,renormalizationState=c.renorm)
     # Liu positions are independent of the particle/correction query prefix.
     liu=computeLiuMatricesWarp(queryPositions=(q.positions+.03).contiguous(),referenceParticles=r,referenceQuantities=e['referencePressures'],**common)
-    mdbc=computeMdbcNoPenShiftWarp(queryParticles=q,referenceParticles=r,queryVelocities=e['queryVelocities'],referenceVelocities=e['referenceVelocities'],queryOffsets=q.positions*.1,referenceOffsets=(r.positions-.5)*.1,**common)
+    mdbc=computeMdbcNoPenShiftWarp(spacing=0.5,queryParticles=q,referenceParticles=r,queryVelocities=e['queryVelocities'],referenceVelocities=e['referenceVelocities'],queryOffsets=q.positions*.1,referenceOffsets=(r.positions-.5)*.1,**common)
     return *liu,*mdbc
 
 @pytest.mark.parametrize('dim',[1,2,3])

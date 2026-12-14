@@ -34,6 +34,7 @@ else:
         ExtraSpec("referenceSurfaceMask", ExtraKind.TENSOR, lambda ctx, extras: RowRole.REPLICATED if extras["referenceSurfaceMask"].shape[0] == 1 else RowRole.REFERENCE),
         ExtraSpec("queryMaskIsField", ExtraKind.SCALAR),
         ExtraSpec("pressureTerm", ExtraKind.SCALAR),
+        ExtraSpec("dualsphysics", ExtraKind.SCALAR),
     ))
 
 
@@ -59,7 +60,10 @@ def computePressureSurfaceAwareWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
+    *, dualsphysics: bool = False,
 ):
+    if dualsphysics and pressureTerm != PressureForceScheme.nonConservative:
+        raise ValueError("Standard DualSPHysics pressure requires the summed pressure form")
     if referencePressures is None:
         referencePressures = queryPressures
     if referenceSurfaceMask is None:
@@ -94,6 +98,8 @@ def computePressureSurfaceAwareWarp(
             from ...native import backend
             selected = _PRESSURE_SURFACE_AWARE
             if backend() == 'native':
+                if dualsphysics:
+                    raise NotImplementedError("DualSPHysics pressure requires Warp")
                 from ..deltaSPH.native.nt_diffusion import native_spec
                 selected = native_spec(selected, 2)
             return launchOperator(
@@ -101,7 +107,7 @@ def computePressureSurfaceAwareWarp(
                 queryPressures=queryPressures, referencePressures=referencePressures,
                 querySurfaceMask=querySurfaceMask_, referenceSurfaceMask=referenceSurfaceMask_,
                 queryMaskIsField=_hostInt(querySurfaceMask_.shape[0] > 1),
-                pressureTerm=_hostInt(pressureTerm.value),
+                pressureTerm=_hostInt(pressureTerm.value), dualsphysics=dualsphysics,
             )
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

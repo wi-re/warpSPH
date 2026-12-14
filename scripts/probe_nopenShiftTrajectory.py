@@ -82,7 +82,7 @@ st.masses = torch.full((n,), dx * dx, device=dev, dtype=DT)
 st.densities = torch.ones(n, device=dev, dtype=DT)
 
 class C: pass
-cfg = C(); cfg.kernel = KernelFunctions.Wendland2; cfg.dim = 2; cfg.verletScale = 1.0
+cfg = C(); cfg.dx = dx; cfg.kernel = KernelFunctions.Wendland2; cfg.dim = 2; cfg.verletScale = 1.0
 cfg.domain = DomainDescription(
     torch.tensor([-0.2, -0.2], device=dev, dtype=DT),
     torch.tensor([xSpan + 0.2, 0.6], device=dev, dtype=DT),

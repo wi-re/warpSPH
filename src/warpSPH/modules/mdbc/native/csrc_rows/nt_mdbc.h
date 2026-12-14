@@ -6,7 +6,7 @@
 #include "util/directionality.h"
 #include <cmath>
 namespace sph_native::frontend::mdbc {
-enum Field{QRHO,RRHO,QMAS,VOLUME,A,B,GA,GB,L,VALUE,QVEL,RVEL,OFFSET,FIELDS};
+enum Field{QRHO,RRHO,SPACING,VOLUME,A,B,GA,GB,L,VALUE,QVEL,RVEL,OFFSET,FIELDS};
 struct Buffers{Tensors fields,outputs;double normalization;};
 template<class T,int D>struct Operator{
  RowArgs<T,D> a;const T* f[FIELDS];T* out[3];int32_t* counts;T normalization;
@@ -23,7 +23,7 @@ template<class T,int D>struct Operator{
   w=crk::value(q.correction,dx,w);
   if(!(w>T(0)))return;T length=T(0),normal[D],distance=T(0),vn=T(0);for(int d=0;d<D;++d)length+=f[OFFSET][j*D+d]*f[OFFSET][j*D+d];length=std::sqrt(length)+T(1e-12);
   for(int d=0;d<D;++d){normal[d]=-f[OFFSET][j*D+d]/length;distance+=dx[d]*normal[d];vn+=(f[QVEL][i*D+d]-f[RVEL][j*D+d])*normal[d];}
-  const T spacing=std::pow(f[QMAS][i],T(1)/T(D));if(radius<T(1.25)*spacing&&distance<T(.75)*length&&length<T(1.75)*spacing&&vn<T(0)){
+  const T spacing=f[SPACING][0];if(radius<T(1.25)*spacing&&distance<T(.75)*length&&length<T(1.75)*spacing&&vn<T(0)){
    // Signed penetration saturates at full reflection instead of reversing
    // the impulse. This matches Warp and retains the original outside ramp.
    const T ratio=distance/(length+T(1e-12)),bounded=ratio<T(.25)?T(.25):(ratio>T(1)?T(1):ratio),factor=-T(4)*bounded+T(3);

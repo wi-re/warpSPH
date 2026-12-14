@@ -2,8 +2,12 @@
 `alphaToNu`/`nuToAlpha` conversions between its two dissipation
 parameterizations.
 
+The named DualSPHysics branch uses the stock mass-weighted artificial or
+laminar law documented in docs/CONFIGURATION.md. The following options
+describe the other delta-SPH viscosity branches.
+
 `inviscid=True` (the default) gives a Monaghan-style artificial-viscosity
-term with coefficient `alpha * c_s * h_i / kernelXi`; `inviscid=False` gives
+term with coefficient `alpha * c_s * length`, where length is half the compact support radius; `inviscid=False` gives
 a physical-viscosity Laplacian term with coefficient `2*(dim+2) * nu`. Both
 share the switch `mu_ij = dot(vel_ij, x_ij) / (|x_ij|^2 + eps*h_i^2)`, and the
 contribution is `apparentVolume * mu_ij * factor * gradW_ij /
@@ -42,6 +46,7 @@ from warpSPHCore.type_config import index_t, offset_t
 
 import warp as wp
 from warp.types import vector, matrix
+from dataclasses import replace
 from typing import Any
 import torch
 from torch.profiler import profile, ProfilerActivity
@@ -95,7 +100,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -103,6 +108,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     # Initialize the output value
     out     = (zero_like_warp(outputValue))
     
+    maxRate = scalar_t(0)
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
         jj = beginIndex + offset_t(neighborIndex)
@@ -129,40 +135,57 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
 
         
         x_ij = computeDistanceVec(xi, xj, domainState)
-        r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
-        n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
-
-        kernelXi = scalar_t(2.0) if sun2017 else sphKernel_xi(kernelProperties.kernelFunction, n)
-        factor = scalar_t(0.0)
-        if inviscid:
-            factor = referenceDensity * alpha * c_s * hi / kernelXi
-        else:
-            factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
-            # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
-            # factor = scalar_t(2 * (n + 2)) * factor
-            # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
-
+        rr2 = wp.dot(x_ij, x_ij)
         vel_ij = vel_i - referenceVelocities[j]
+        if dualsphysics:
+            # DualSPHysics 5.4 JSphCpu::Interaction_ForcesFluid, h = H/2.
+            # ALMOSTZERO is a squared distance in square metres.
+            contrib = zero_like_warp(gradw_ij)
+            if rr2 >= scalar_t(1.0e-18) and rr2 <= hi * hi:
+                h = hi / scalar_t(2.0)
+                denominator = rr2 + scalar_t(0.01) * h * h
+                dot = wp.dot(vel_ij, x_ij)
+                if viscousRate:
+                    maxRate = wp.max(maxRate, dot / denominator)
+                densitySum = rhoi + rhoj
+                if inviscid:
+                    meanDensity = densitySum / scalar_t(2.0)
+                    approach = wp.min(dot, scalar_t(0.0))
+                    contrib = (mj * alpha * c_s * h * approach / (meanDensity * denominator)) * gradw_ij
+                else:
+                    coeff = scalar_t(4.0) * mj * nu * wp.dot(x_ij, gradw_ij) / (densitySum * denominator)
+                    contrib = coeff * vel_ij
+                if kj == wp.int32(1):
+                    contrib = wallFactor * contrib
+        else:
+            factor = scalar_t(0.0)
+            if inviscid:
+                factor = referenceDensity * alpha * c_s * (hi / scalar_t(2.0))
+            else:
+                factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
+                # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
+                # factor = scalar_t(2 * (n + 2)) * factor
+                # factor = factor * scalar_t(2.0) * rhoi  * rhoj / (rhoi + rhoj) # This is the standard SPH symmetrization for viscosity to ensure momentum conservation and stability.
 
-        mu_ij = wp.dot(vel_ij, x_ij) / ((wp.dot(x_ij, x_ij)) + scalar_t(1.0e-14) * hi*hi)
-        if approachOnly and mu_ij > 0:
-            mu_ij = scalar_t(0.0)
+            mu_ij = wp.dot(vel_ij, x_ij) / ((wp.dot(x_ij, x_ij)) + scalar_t(1.0e-14) * hi*hi)
+            if approachOnly and mu_ij > 0:
+                mu_ij = scalar_t(0.0)
 
-        # One contribution, chosen by an if/else rather than a `continue`:
-        # a `continue` in this loop broke the position adjoint (gradcheck).
-        densityWeight = rhoi if sun2017 else (rhoj + rhoi) / scalar_t(2.0)
-        contrib = apparentVolume * mu_ij * factor * gradw_ij / densityWeight
-        if morris and not inviscid:
-            # Morris et al. 1997 Eq. (8) with mu = rho nu:
-            # m_j (mu_i + mu_j)/(rho_i rho_j) = V_j nu (rho_i + rho_j)/rho_i.
-            # x_ij . gradW_ij < 0, so the term pulls v_i towards v_j along the
-            # full relative velocity -- shear included. eta^2 = 0.0025 H^2 ~
-            # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
-            morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
-            contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
+            # One contribution, chosen by an if/else rather than a `continue`:
+            # a `continue` in this loop broke the position adjoint (gradcheck).
+            densityWeight = rhoi if sun2017 else (rhoj + rhoi) / scalar_t(2.0)
+            contrib = apparentVolume * mu_ij * factor * gradw_ij / densityWeight
+            if morris and not inviscid:
+                # Morris et al. 1997 Eq. (8) with mu = rho nu:
+                # m_j (mu_i + mu_j)/(rho_i rho_j) = V_j nu (rho_i + rho_j)/rho_i.
+                # x_ij . gradW_ij < 0, so the term pulls v_i towards v_j along the
+                # full relative velocity -- shear included. eta^2 = 0.0025 H^2 ~
+                # Morris' (0.1 h)^2 with the support H ~ 2h; no approach clamp.
+                morrisFactor = apparentVolume * nu * (rhoi + rhoj) / rhoi
+                contrib = morrisFactor * wp.dot(x_ij, gradw_ij) / (wp.dot(x_ij, x_ij) + scalar_t(0.0025) * hi * hi) * vel_ij
         out += (contrib)
         
-    return out
+    return out, maxRate
 
 def alphaToNu(
     alpha: float, c_s: float, h: float, n: int
@@ -193,14 +216,14 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
     
     outputValue : Any, # type: ignore
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
-            return (zero_like_warp(outputValue))
+            return zero_like_warp(outputValue), scalar_t(0)
         
     useGradientRenormalization, Li = getL_i(correctionData, i)
     useGradHTerms, omega_i = getGradH_i(correctionData, i)
@@ -210,6 +233,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     v_i = queryVelocities[i]
 
     out = (zero_like_warp(outputValue))
+    maxRate = scalar_t(0)
     for o in range(numOffsets):
         # grid traversal: lanes take whole cells round-robin (no-op for lanes == 1)
         if not useAdjacency and (o % lanes) != lane:
@@ -230,7 +254,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
                 continue
         
         beginIndex, numIndices = laneSlice(beginIndex, numIndices, lane, lanes, useAdjacency)
-        out += computeVelocityDiffusionDeltaSPH_Func_i(
+        contribution, cellMax = computeVelocityDiffusionDeltaSPH_Func_i(
             i, dim, 
             xi, hi, mi, rhoi,
             referenceState, domainState,
@@ -246,14 +270,15 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
             
             v_i, referenceVelocities,
             inviscid, alpha, c_s, nu, n,
-            approachOnly, morris, referenceDensity, sun2017,
+            approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
 
 
             outputValue,
 
-            # Viscosity function parameters
         )
-    return out
+        out += contribution
+        maxRate = wp.max(maxRate, cellMax)
+    return out, maxRate
 
 
 
@@ -270,17 +295,18 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
+    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    maxRates: wp.array(dtype=scalar_t),
 ):                                                                                    
     i = wp.tid()
     numParticles = queryState.positions.shape[0]
     if i >= numParticles:
         return
 
-    outputValues[i] = (computeVelocityDiffusionDeltaSPH_Func_Adjacency(
+    value, maxRate = computeVelocityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, 0, 1, 
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
@@ -288,11 +314,14 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017,
+        approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
 
 
         zero_like_warp(outputValues)
-    ))
+    )
+    outputValues[i] = value
+    if viscousRate:
+        maxRates[i] = maxRate
 
 
 @wp.kernel
@@ -308,28 +337,33 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # The last parameter is always the output array and should not be changed
-    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
+    outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    maxRates: wp.array(dtype=scalar_t),
 ):
     # Multi-lane variant of computeVelocityDiffusionDeltaSPH_Kernel (warpSPHCore autograd/lanes.py):
     # launched dim=[N, lanes]; each lane walks a slice of i's neighbours.
 
     i, lane = wp.tid()
-    partial = computeVelocityDiffusionDeltaSPH_Func_Adjacency(
+    partial, maxRate = computeVelocityDiffusionDeltaSPH_Func_Adjacency(
         i, domainState.dim, lane, wp.block_dim(),
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017,
+        approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
+    if viscousRate:
+        maxRate = wp.tile_max(wp.tile(maxRate, preserve_type=True))[0]
     if lane == 0:
-        outputValues[i] = (total)
+        outputValues[i] = total
+        if viscousRate:
+            maxRates[i] = maxRate
 
 
 def _velocityDiffusionDtype(ctx, extras):
@@ -340,7 +374,7 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
     rowChunked=True,
     kernel=computeVelocityDiffusionDeltaSPH_Kernel,
     tiledKernel=computeVelocityDiffusionDeltaSPH_KernelTiled,
-    outputs=(OutputSpec(dtype=_velocityDiffusionDtype, shape=ShapeOf.QUERY),),
+    outputs=(OutputSpec(dtype=_velocityDiffusionDtype), OutputSpec(dtype=scalar_t, shape=1, chunkScratch=True)),
     extras=(
         ExtraSpec("queryVelocities", ExtraKind.TENSOR, RowRole.QUERY),
         ExtraSpec("referenceVelocities", ExtraKind.TENSOR, RowRole.REFERENCE),
@@ -353,7 +387,14 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("morris", ExtraKind.SCALAR),
         ExtraSpec("referenceDensity", ExtraKind.SCALAR),
         ExtraSpec("sun2017", ExtraKind.SCALAR),
+        ExtraSpec("dualsphysics", ExtraKind.SCALAR),
+        ExtraSpec("wallFactor", ExtraKind.SCALAR),
+        ExtraSpec("viscousRate", ExtraKind.SCALAR),
     ),
 )
 
 
+_VELOCITY_DIFFUSION_WITH_RATE = replace(
+    _VELOCITY_DIFFUSION_DELTA_SPH,
+    outputs=(_VELOCITY_DIFFUSION_DELTA_SPH.outputs[0], OutputSpec(dtype=scalar_t)),
+)

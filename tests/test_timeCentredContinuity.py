@@ -32,7 +32,8 @@ def _acousticEnergyRatio(timeCentred: bool, nx=32, courant=0.6, lamDx=6.0, nStep
         sc.diffusionParams.densityDelta = 0.0
         sc.shiftProperties.active = False
         sc.pressureForceTerm = PressureForceScheme.nonConservative
-        sc.timeCentredContinuity = timeCentred
+        if timeCentred is not None:
+            sc.timeCentredContinuity = timeCentred
 
     def ic(ctx, system):
         ic0(ctx, system)
@@ -71,3 +72,10 @@ def test_timeCentredContinuityConservesAcousticEnergy(runtime, integrator):
     ~h^2 per step, symplecticEuler at h^4/4)."""
     ratio = _acousticEnergyRatio(True, integrator=integrator)
     assert abs(np.log(ratio)) < 0.05
+
+
+def test_default_midpoint_uses_drift_continuity(runtime):
+    default = _acousticEnergyRatio(None)
+    drift = _acousticEnergyRatio(True)
+    assert abs(np.log(default)) < 0.05
+    assert default == pytest.approx(drift, rel=1e-6)

@@ -28,6 +28,12 @@ def antuonoSwitch(pressures: torch.Tensor, surfaceIndicators: torch.Tensor) -> t
     """The Antuono switch s of the pressure force (`p_i + s p_j` form): +1 where the pressure is non-negative or the particle is a free-surface particle, -1 elsewhere."""
     return torch.where((pressures >= 0) | (surfaceIndicators == 1), torch.ones_like(pressures), -torch.ones_like(pressures))
 
+def _usesDualPressure(schemeConfig):
+    from ...configurations.weaklyCompressible import DualSPHysicsConfig
+    return (isinstance(schemeConfig, DualSPHysicsConfig)
+            and schemeConfig.pressureForceTerm == PressureForceScheme.nonConservative)
+
+
 def pressureReactionAvailable(schemeConfig: Any) -> bool:
     """Whether the wall reaction of the configured pressure force has an evaluation here.
 
@@ -81,6 +87,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
         queryPressures=query,
         referencePressures=reference,
         pressureTerm=PressureForceScheme.nonConservative,
+        dualsphysics=_usesDualPressure(schemeConfig),
     )
     from ...rigidBody.loads import BodyLoadChannel, wallForces
     rows = currentState.sampledWallRows.rows
@@ -89,7 +96,7 @@ def pressureReactionOnWalls(currentState: Any, config: SimulationConfig, schemeC
 
 
 def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], renormalizationState: Optional[Any] = None,
-                                     stageLoads: Optional[Any] = None) -> torch.Tensor:
+                                     stageLoads: Optional[Any] = None, *, operationMode=OperationDirection.AllToAll) -> torch.Tensor:
     """Surface-aware pressure force of the particle pairs, including boundary particles.
 
     With `stageLoads` that have sampled wall rows, the fluid's pressure force
@@ -103,11 +110,13 @@ def computePressureForceSurfaceAware(currentState: Any, config: SimulationConfig
             operationProperties = OperationProperties(
                 kernel = config.kernel,
                 supportMode = SupportScheme.SuperSymmetric,
+                operationMode = operationMode,
             ),
             domain = config.domain,
             adjacency = adjacency,
             queryPressures = currentState.pressures,
             pressureTerm = schemeConfig.pressureForceTerm,
+            dualsphysics = _usesDualPressure(schemeConfig),
             querySurfaceMask = currentState.surfaceIndicators,
             # `renormalizationState` (`None` unless the caller opts in via
             # `schemeConfig.pressureForceRenormalized`) makes

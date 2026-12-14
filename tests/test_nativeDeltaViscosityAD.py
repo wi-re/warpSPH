@@ -31,7 +31,7 @@ def equation(v,ctx,alias=False,correction='all',inviscid=True,approach=True,morr
     dx,r,g,volume,rho,rrho=geometry(v,ctx,alias,correction);h=v[2][:,None];u=v[8];ru=v[8] if alias else v[9];dv=u[:,None]-ru[None]
     squared=(dx*dx).sum(-1);mu=(dv*dx).sum(-1)/(squared+1e-14*h*h)
     if approach:mu=torch.where(mu>0,torch.zeros_like(mu),mu)
-    factor=alpha*c_s*h/float(sph.sphKernel_xi(ctx.properties.kernel.value,ctx.domain.dim)) if inviscid else 2*(ctx.domain.dim+2)*nu
+    factor=alpha*c_s*(h/2) if inviscid else 2*(ctx.domain.dim+2)*nu
     value=(volume*mu*factor/(.5*(rho[:,None]+rrho[None])))[...,None]*g
     if morris and not inviscid:value=(volume*nu*(rho[:,None]+rrho[None])/rho[:,None]*(dx*g).sum(-1)/(squared+.0025*h*h))[...,None]*dv
     topology=torch.zeros_like(squared,dtype=torch.bool)

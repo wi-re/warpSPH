@@ -4,9 +4,10 @@ import torch
 from warpSPHCore import (ParticleState, OperationProperties, OperationDirection,
     SupportScheme, WarpOperation, buildVerletList, warpOperation)
 from ...configurations.compute import neighborSearchOptions
-from ...configurations.region import BCType
+from ...configurations.region import BCType, RegionType
 from ...systems.identity import particleBodyIDs
 from ..boundaryConditions.mirrorVelocity import mirrorVelocity
+from .velocity import usesDualMdbc2
 
 
 def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
@@ -24,11 +25,18 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
     from ...utils.syncFree import cachedKindIndex
     if not stateHasBoundaryParticles(state,config):
         return state.velocities
+    from .velocity import dualMdbc2Tangent
+    dualMdbc2 = usesDualMdbc2(schemeConfig)
     if cachedKindIndex(state.kinds,2,config).numel():
+        if dualMdbc2 and boundaryVelocitiesPrepared:
+            slipKinds = {region.kind for region in config.regions if region.type == RegionType.Boundary
+                         and region.kind in (BCType.noSlip, BCType.freeSlip)}
+            if slipKinds:
+                wallKinds = slipKinds.union(wallKinds or ())
         if boundaryVelocitiesPrepared and wallKinds is None:
             return state.velocities
         from .velocity import computeBoundaryVelocities
-        reference = computeBoundaryVelocities(state, config, schemeConfig, adjacency, wallKinds=wallKinds)
+        reference = computeBoundaryVelocities(state, config, schemeConfig, adjacency, wallKinds=wallKinds, viscosity=True)
         return _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time)
     bodies = getattr(state, 'rigidBodies', ())
     if not bodies:
@@ -44,9 +52,8 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         positions = state.positions[indices]
         offsets = state.ghostOffsets[indices]
         length = offsets.norm(dim=-1, keepdim=True)
-        if bool((length == 0).any()):
+        if not dualMdbc2 and bool((length == 0).any()):
             raise ValueError('Viscous mirror sampling requires boundary-to-ghost offsets')
-        normal = offsets / length
         points = positions - offsets
         query = ParticleState(positions=points.contiguous(), supports=state.supports[indices],
             masses=state.masses[indices], densities=state.densities[indices],
@@ -60,8 +67,13 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         weight = warpOperation(query, properties, domain=config.domain, adjacency=adjacency,
             referenceParticles=state, queryValues=torch.zeros_like(query.masses),
             referenceValues=torch.ones_like(state.masses))
-        supported = weight > 0
         wallVelocity = state.velocities[indices]
+        if dualMdbc2:
+            reference[indices] = dualMdbc2Tangent(query, config, adjacency, OperationDirection.FluidToFluid,
+                                                     velocity, weight, wallVelocity, offsets, body.kind, reference=state)
+            continue
+        normal = offsets / length
+        supported = weight > 0
         velocity = velocity / torch.where(supported, weight, 1)[:, None]
         velocity = torch.where(supported[:, None], velocity, wallVelocity)
         reference[indices] = (mirrorVelocity(velocity, wallVelocity, normal)
@@ -70,14 +82,16 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
 
 
 def _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time):
-    if wallKinds is not None and reference is not state.velocities and any(
+    # The named scheme has already applied prescribed motion to the material
+    # velocity. Prescribing it again here would overwrite the viscous extension.
+    if not usesDualMdbc2(schemeConfig) and wallKinds is not None and reference is not state.velocities and any(
             'velocities' in (bc.dirichletFunctions or {}) for bc in schemeConfig.boundaryConditions):
         from copy import copy
         from ..boundaryConditions.bcs import enforceDirichlet
-        from .velocity import noSlipWallRows
+        from .velocity import slipWallRows
 
         view = copy(state)
         view.velocities = reference
         enforceDirichlet(view, time, config.dt, config, schemeConfig,
-                         fields=('velocities',), rows=noSlipWallRows(state, config))
+                         fields=('velocities',), rows=slipWallRows(state, config))
     return reference

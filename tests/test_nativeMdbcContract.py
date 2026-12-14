@@ -3,7 +3,7 @@ from dataclasses import replace
 import os
 import pytest,torch
 import warpSPHCore as sph
-from _mdbc_contract import case,oracle,close
+from _mdbc_contract import case,oracle,close,SPACING
 
 
 def compare(v,run,p=None):
@@ -125,7 +125,7 @@ def test_shared_particle_velocity_and_offset_roles(monkeypatch):
     x=q.positions.detach().requires_grad_();velocity=e['queryVelocities'].detach().requires_grad_();offset=((q.positions-.5)*.1).detach().requires_grad_()
     def run(backend):
         monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
-        return computeMdbcNoPenShiftWarp(replace(q,positions=x),replace(ctx.properties,operationMode=sph.OperationDirection.TrueAllToToAll),ctx.domain,queryVelocities=velocity,queryOffsets=offset,adjacency=ctx.adjacency)
+        return computeMdbcNoPenShiftWarp(replace(q,positions=x),replace(ctx.properties,operationMode=sph.OperationDirection.TrueAllToToAll),ctx.domain,spacing=0.5,queryVelocities=velocity,queryOffsets=offset,adjacency=ctx.adjacency)
     a=run('native');b=run('warp');close(a[0],b[0]);seed=torch.ones_like(a[0])
     ga=torch.autograd.grad(a[0],(x,velocity,offset),seed);gb=torch.autograd.grad(b[0],(x,velocity,offset),seed)
     for y,z in zip(ga,gb):close(y,z)
@@ -139,7 +139,7 @@ def test_empty_population_and_zero_reverse(populations,monkeypatch):
     r=replace(r,positions=v[1][:m],supports=v[3][:m],masses=v[5][:m],densities=v[7][:m],kinds=r.kinds[:m])
     graph=sph.AdjacencyList(None,torch.empty(0,device=v[0].device,dtype=torch.int64),torch.zeros(n,device=v[0].device,dtype=torch.int32),torch.zeros(n,device=v[0].device,dtype=torch.int64),n,m)
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
-    y=computeMdbcNoPenShiftWarp(q,p,d,queryVelocities=v[18][:n],referenceVelocities=v[19][:m],queryOffsets=v[21][:n],referenceOffsets=v[20][:m],adjacency=graph,referenceParticles=r)
+    y=computeMdbcNoPenShiftWarp(q,p,d,spacing=SPACING,queryVelocities=v[18][:n],referenceVelocities=v[19][:m],queryOffsets=v[21][:n],referenceOffsets=v[20][:m],adjacency=graph,referenceParticles=r)
     assert y[0].shape==(n,d.dim) and not y[0].count_nonzero() and not y[1].count_nonzero()
     assert all(x is None or not x.count_nonzero() for x in torch.autograd.grad(y[0].sum(),v,allow_unused=True))
 
@@ -164,7 +164,7 @@ def test_public_post_step_impulse_composition(monkeypatch):
     def run(backend):
         monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS',backend)
         state=SimpleNamespace(**vars(replace(q,positions=x)),velocities=velocity,ghostOffsets=offset)
-        config=SimpleNamespace(kernel=ctx.properties.kernel,domain=ctx.domain,_hasBoundaryParticles=True)
+        config=SimpleNamespace(dx=0.5,kernel=ctx.properties.kernel,domain=ctx.domain,_hasBoundaryParticles=True)
         scheme=SimpleNamespace(mdbcNoPenShiftMode='impulse')
         system=SimpleNamespace(state=state,adjacency=ctx.adjacency)
         system._noPenShift=lambda c,s:noPenShift(system,c,s)
@@ -183,6 +183,6 @@ def test_native_unused_density_can_be_absent(monkeypatch):
     velocity=e['queryVelocities'].detach().requires_grad_();offset=((q.positions-.5)*.1).detach().requires_grad_()
     monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS','native')
     def evaluate(state):
-        return computeMdbcNoPenShiftWarp(state,ctx.properties,ctx.domain,queryVelocities=velocity,queryOffsets=offset,adjacency=ctx.adjacency)[0]
+        return computeMdbcNoPenShiftWarp(state,ctx.properties,ctx.domain,spacing=0.5,queryVelocities=velocity,queryOffsets=offset,adjacency=ctx.adjacency)[0]
     a=evaluate(q);b=evaluate(replace(q,densities=None));close(a,b)
     for x,y in zip(torch.autograd.grad(a,(velocity,offset),torch.ones_like(a)),torch.autograd.grad(b,(velocity,offset),torch.ones_like(b))):close(x,y)

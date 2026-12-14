@@ -8,6 +8,9 @@ from _liu_contract import close
 from warpSPH.modules.mdbc.wp_nopenshift import computeMdbcNoPenShiftWarp
 
 
+SPACING = 0.2
+
+
 def case(dimension=2,kernel=None,correction=True):
     q,r,d,p,g,v,states,_=sum_case(dimension,kernel=kernel);v=list(v)
     def leaf(x):return x.detach().requires_grad_()
@@ -20,7 +23,7 @@ def case(dimension=2,kernel=None,correction=True):
     def run(values,backend='native',adjacency=g,properties=p):
         qi,rj,domain=states(values);crk=sph.CRKState(*values[10:14]) if correction else None
         prior=os.environ.get('WARPSPH_FRONTEND_OPERATORS');os.environ['WARPSPH_FRONTEND_OPERATORS']=backend
-        try:return computeMdbcNoPenShiftWarp(qi,properties,domain,queryVelocities=values[18],referenceVelocities=values[19],queryOffsets=values[21],referenceOffsets=values[20],queryVolumes=values[14],referenceVolumes=values[15],adjacency=adjacency,referenceParticles=rj,crkState=crk,renormalizationState=values[17] if correction else None)
+        try:return computeMdbcNoPenShiftWarp(qi,properties,domain,spacing=SPACING,queryVelocities=values[18],referenceVelocities=values[19],queryOffsets=values[21],referenceOffsets=values[20],queryVolumes=values[14],referenceVolumes=values[15],adjacency=adjacency,referenceParticles=rj,crkState=crk,renormalizationState=values[17] if correction else None)
         finally:
             if prior is None:os.environ.pop('WARPSPH_FRONTEND_OPERATORS',None)
             else:os.environ['WARPSPH_FRONTEND_OPERATORS']=prior
@@ -30,7 +33,7 @@ def case(dimension=2,kernel=None,correction=True):
 def oracle(v,d):
     D=v[0].shape[1];dx=v[0][:,None]-v[1][None];L=v[9]-v[8];dx=torch.where(d.periodic,dx-L*torch.floor((dx+L/2)/L),dx)
     length=v[20].norm(dim=-1)+1e-12;normal=-v[20]/length[:,None];gap=(dx*normal[None]).sum(-1);vn=((v[18][:,None]-v[19][None])*normal[None]).sum(-1)
-    spacing=v[4].pow(1/D);active=(dx.norm(dim=-1)<1.25*spacing[:,None])&(gap<.75*length[None])&(length[None]<1.75*spacing[:,None])&(vn<0)
+    active=(dx.norm(dim=-1)<1.25*SPACING)&(gap<.75*length[None])&(length[None]<1.75*SPACING)&(vn<0)
     factor=3-4*(gap/(length[None]+1e-12)).clamp(.25,1)
     out=(-factor[...,None]*vn[...,None]*normal[None]*active[...,None]).sum(1)/(active.sum(1)[:,None]+1e-12)
     return out,active.sum(1).int()[:,None].expand(-1,D)

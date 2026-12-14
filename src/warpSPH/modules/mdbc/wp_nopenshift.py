@@ -19,8 +19,10 @@ from __future__ import annotations
 from typing import Any, Optional, Union, Tuple
 import torch
 from warpSPHCore import *
+from warpSPHCore.autograd import RowRole
 from warpSPHCore._backend import BACKEND
 from warpSPHCore.profiling import record_function
+from ...utils.syncFree import deviceConstant
 from ._util import stateHasBoundaryParticles
 
 __all__ = ['computeMdbcNoPenShift']
@@ -34,6 +36,7 @@ else:
         ExtraSpec("referenceVelocities", ExtraKind.TENSOR),
         ExtraSpec("queryOffsets", ExtraKind.TENSOR),
         ExtraSpec("referenceOffsets", ExtraKind.TENSOR),
+        ExtraSpec("spacing", ExtraKind.TENSOR, RowRole.REPLICATED),
     ))
 
 
@@ -58,7 +61,10 @@ def computeMdbcNoPenShiftWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
+    *, spacing,
 ):
+    spacing = spacing.reshape(1) if isinstance(spacing, torch.Tensor) else deviceConstant(
+        [spacing], queryParticles.positions.dtype, queryParticles.positions.device)
     if referenceVelocities is None:
         referenceVelocities = queryVelocities
     if referenceOffsets is None:
@@ -96,7 +102,7 @@ def computeMdbcNoPenShiftWarp(
             return launchOperator(
                 selected, ctx,
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
-                queryOffsets=queryOffsets, referenceOffsets=referenceOffsets,
+                queryOffsets=queryOffsets, referenceOffsets=referenceOffsets, spacing=spacing,
             )
 
 
@@ -127,6 +133,7 @@ def computeMdbcNoPenShift(currentState: Any, config: Any, schemeConfig: Any, adj
                 operationMode = OperationDirection.BoundaryToFluid,
             ),
             domain = config.domain,
+            spacing = config.dx,
             adjacency = adjacency,
             queryOffsets = currentState.ghostOffsets,
             queryVelocities = currentState.velocities

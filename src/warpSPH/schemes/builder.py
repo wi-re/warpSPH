@@ -213,6 +213,13 @@ def _sun2017DeltaSPH() -> SchemeBundle:
     )
 
 
+def _dualSPHysics() -> SchemeBundle:
+    from ..configurations.weaklyCompressible import DualSPHysicsConfig
+    return replace(_deltaSPH(), SimulationConfig=DualSPHysicsConfig,
+                   integrationMethod=IntegrationSchemeType.symplecticEuler,
+                   importFunction=partial(dictToWeaklyCompressibleConfig, configType=DualSPHysicsConfig))
+
+
 def _dfsph(ordering='df_np_cd') -> SchemeBundle:
     from .incompressible.dfsph import dfsph_step
     from ..configurations.incompressible import PredictorDFSPHConfig, ShiftDFSPHConfig
@@ -298,6 +305,7 @@ _SCHEMES = {
     CompressibleSPHScheme.MFV: _mfv,
     WeaklyCompressibleSPHScheme.deltaSPH: _deltaSPH,
     WeaklyCompressibleSPHScheme.sun2017DeltaSPH: _sun2017DeltaSPH,
+    WeaklyCompressibleSPHScheme.DualSPHysics: _dualSPHysics,
     IncompressibleSPHScheme.dfsph: _dfsph,
     IncompressibleSPHScheme.dfsphPredictor: lambda: _dfsph('np_df_cd'),
     IncompressibleSPHScheme.dfsphShift: lambda: _dfsph('np_df_shift'),

@@ -25,6 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
+| [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | Verified the published viscosity density weight and measured the base pair-force imbalance. Measured wall diffusion at Taylor–Green release. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-14 | 2026-12-14 |
 | [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Open | practical | Align the Python floor and document a reproducible install, verify the optional dependency and runner, reconcile worktree provenance. | 2026-11-18 | 2026-11-18 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-12-03 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
@@ -65,6 +66,10 @@ with their examples.
 - 13 December 2026: the internal solver presentation has a seven-minute limit. Discussion follows separately.
 
 - On 3 December 2026 the user requested restoring the query-density factor for the optional symmetric pressure equation across sampled, analytic and fused ACSPH evaluations.
+- On 14 December 2026 the user agreed to retain drift-based continuity for base midpoint integration. Sampled free-slip continuity uses material wall motion and artificial viscosity uses half support.
+
+- On 13 December 2026 the user clarified that numerical implementation correctness is judged against the discrete equation throughout its supported domain. Scene comparisons measure physical outcomes.
+- On 12 December 2026 the user requested a modular, equation-for-equation DualSPHysics scheme and independent physical and published benchmark comparisons.
 
 - 2 December 2026: the standalone device-time port keeps RHS replay and eager sampled-body finalization. The boundary branch owns sampled-body whole-step replay.
 

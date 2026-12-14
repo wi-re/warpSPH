@@ -81,7 +81,7 @@ template<class T,int D,class Source,int Product,int Mode=0>struct DensityRow{
    value[0]=density_flux(fi,fj,volume,dx,radius,hi,g,sums,gravity,p.scheme,S(p.rho0),S(p.c0));
   }else{
    S dv[D];for(int c=0;c<D;++c)dv[c]=field(QVEL,i*D+c)-field(RVEL,j*D+c);
-   velocity_flux(volume,field(QRHO,i),field(RRHO,j),dx,hi,g,dv,p,S(packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel)),value);
+   velocity_flux(volume,field(QRHO,i),field(RRHO,j),dx,hi,g,dv,p,value);
   }
   constexpr int Outputs=Mode==0?1:D;
   if constexpr(Product==0){for(int c=0;c<Outputs;++c)products[c]=value[c];}

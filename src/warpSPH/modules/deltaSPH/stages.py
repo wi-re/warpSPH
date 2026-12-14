@@ -19,15 +19,27 @@ class DeltaStages:
     surfaceStats: object = None
 
 
+def cachedDiffusion(schemeConfig, owner, stageIndex):
+    if not getattr(schemeConfig, "freezeDiffusionAcrossStages", False) or stageIndex in (None, 0):
+        return None
+    return owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)
+
+
+def storeDiffusion(schemeConfig, owner, density, viscosity):
+    if getattr(schemeConfig, "freezeDiffusionAcrossStages", False):
+        if owner is not None:
+            owner.diffusion = density, viscosity
+        else:
+            schemeConfig._frozenDiffusionCache = density, viscosity
+
+
 def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizationState_, stageIndex, *,
                    owner=None, boundaryVelocitiesPrepared=True, wallKinds=None, time=None):
     """Density and velocity diffusion rates of one stage."""
-    freezeDiffusion = getattr(schemeConfig, 'freezeDiffusionAcrossStages', False)
-    isFirstStage = stageIndex is None or stageIndex == 0
-    cached = (owner.diffusion if owner is not None else getattr(schemeConfig, '_frozenDiffusionCache', None)) if freezeDiffusion else None
+    cached = cachedDiffusion(schemeConfig, owner, stageIndex)
     diffusionTerm = schemeConfig.diffusionParams.densityDiffusionTerm
 
-    if freezeDiffusion and not isFirstStage and cached is not None:
+    if cached is not None:
         with record_function("[warpSPH] - [deltaSPH - 09-12] reuse frozen diffusion"):
             drhodt_diss, dvdt_diss = cached
     else:
@@ -46,11 +58,6 @@ def diffusionRates(currentState, config, schemeConfig, adjacency, renormalizatio
         with record_function("[warpSPH] - [deltaSPH - 12] velocity diffusion"):
             dvdt_diss = computeVelocityDiffusion(currentState, config, schemeConfig, adjacency,
                 boundaryVelocitiesPrepared=boundaryVelocitiesPrepared, wallKinds=wallKinds, time=time)
-        if freezeDiffusion:
-            cached = drhodt_diss, dvdt_diss
-            if owner is not None:
-                owner.diffusion = cached
-            else:
-                schemeConfig._frozenDiffusionCache = cached
+        storeDiffusion(schemeConfig, owner, drhodt_diss, dvdt_diss)
 
     return drhodt_diss, dvdt_diss

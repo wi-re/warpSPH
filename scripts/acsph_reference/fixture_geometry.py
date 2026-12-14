@@ -1,56 +1,5 @@
 """Geometry contracts for the exact-particle Lobovsky comparison fixture."""
 import torch
-from contextlib import contextmanager
-
-
-@contextmanager
-def volume_ghost_initializer(audit):
-    """Fixture-only unit correction; restore shared initializer hooks on exit.
-
-    State masses already contain rho. Use (m/rho)^(1/dim) for both the
-    grid-snap node placement and SDF mollifier, without changing physical ICs.
-    This diagnostic context is scoped to single-threaded case initialization.
-    """
-    import warpSPH.initializers.weaklyCompressible as initializer
-    import warpSPH.rigidBody.ghostParticles as geometry
-    original_add = initializer.addBoundaryGhostParticles
-    original_place = geometry._gridSnapGhostOffsets
-    original_hybrid = geometry._hybridGhostOffsets
-
-    def add(regions, state, *, persistent_ids=False):
-        mode = geometry._ghostPlacementMode()
-        if mode not in ('gridsnap', 'hybrid'):
-            raise ValueError('Volume-spacing Lobovsky control requires gridsnap/hybrid ghost placement')
-        dim = state.positions.shape[-1]
-        volume = state.masses / state.densities
-        if not bool(torch.isfinite(volume).all() & (volume > 0).all()):
-            raise ValueError('Ghost spacing requires finite positive particle volumes')
-        spacing = float(volume.mean().pow(1. / dim))
-        audit.update(mode='volume', spacing=spacing,
-                     placement=mode,
-                     legacy_mass_spacing=float(state.masses.mean().pow(1. / dim)))
-
-        def place(bpos, sdfs, ignored_spacing, support, **kwargs):
-            return original_place(bpos, sdfs, spacing, support, **kwargs)
-
-        def hybrid(bpos, sdfs, ignored_spacing, support):
-            return original_hybrid(bpos, sdfs, spacing, support)
-
-        geometry._gridSnapGhostOffsets = place
-        geometry._hybridGhostOffsets = hybrid
-        try:
-            return original_add(regions, state, persistent_ids=persistent_ids)
-        finally:
-            geometry._gridSnapGhostOffsets = original_place
-            geometry._hybridGhostOffsets = original_hybrid
-
-    initializer.addBoundaryGhostParticles = add
-    try:
-        yield
-    finally:
-        initializer.addBoundaryGhostParticles = original_add
-        geometry._gridSnapGhostOffsets = original_place
-        geometry._hybridGhostOffsets = original_hybrid
 
 
 def lobovsky_tank_sdf(x):

@@ -94,7 +94,7 @@ def decimal_products(v,ctx,seed,alias,correction,use_field,scheme,velocity=None)
                     rhoi=field(6,i);rhoj=field(6 if alias else 7,j);dv=field(8,i)-field(8 if alias else 9,j)
                     mu=dv*dx/(dx*dx+epsilon*h*h)
                     if approach and mu.v>0:mu=Jet(0)
-                    factor=scalar(alpha)*scalar(c_s)*h/scalar(float(sph.sphKernel_xi(ctx.properties.kernel.value,1))) if inviscid else 6*scalar(nu)
+                    factor=scalar(alpha)*scalar(c_s)*(h/scalar(2)) if inviscid else 6*scalar(nu)
                     value=volume*mu*factor*g/((rhoi+rhoj)/2)
                     if morris and not inviscid:value=(volume*scalar(nu)*(rhoi+rhoj)/rhoi)*(dx*g)/(dx*dx+scalar(.0025)*h*h)*dv
                 else:

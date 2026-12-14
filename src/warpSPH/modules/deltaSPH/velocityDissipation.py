@@ -18,7 +18,7 @@ from .wp_viscosityDelta import computeVelocityDiffusionDeltaSPH
 
 __all__ = ['computeVelocityDiffusion']
 
-def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[bool] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryVelocitiesPrepared: bool = True, wallKinds=None, time=None) -> torch.Tensor:
+def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], approachOnly: Optional[bool] = None, wall: Optional[bool] = None, operationMode: OperationDirection = OperationDirection.AllToAll, *, boundaryVelocitiesPrepared: bool = True, wallKinds=None, time=None, viscousRate: bool = False):
     """Sampled walls use reflected fluid samples unless mDBC ghost rows already
     supply their velocities. ``wall=False`` excludes boundary interactions: it
     removes their viscosity contribution entirely and does not impose a
@@ -33,17 +33,20 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
     with record_function("[warpSPH] - (deltaSPH) - computeVelocityDiffusion"):
         if approachOnly is None:
             approachOnly = schemeConfig.diffusionParams.approachOnly
-        from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig
+        from ...configurations.weaklyCompressible import DualSPHysicsConfig, Sun2017DeltaSPHConfig
 
+        dualsphysics = isinstance(schemeConfig, DualSPHysicsConfig)
         dp = schemeConfig.diffusionParams
         morris = (getattr(dp, 'viscousTerm', ViscosityTerm.monaghanGingold) == ViscosityTerm.morris1997)
         rho0 = getattr(schemeConfig.fluid, 'restDensity', 1.0)
         # Projected viscosity divides by mean density. Convert the configured
         # kinematic coefficient to its reference dynamic coefficient mu0=rho0*nu.
         # Morris already forms dynamic viscosity from each particle's density.
-        nu = dp.viscidNu if morris else rho0 * dp.viscidNu
+        nu = dp.viscidNu if (morris or dualsphysics) else rho0 * dp.viscidNu
         referenceVelocities = currentState.velocities
-        if wall is not False:
+        from ..mdbc.original import INTEGRATED_WALL_DENSITY
+        carriedWallVelocity = dualsphysics and schemeConfig.mdbcDensityScheme in INTEGRATED_WALL_DENSITY
+        if wall is not False and not carriedWallVelocity:
             from ..mdbc.viscosityVelocity import computeViscosityBoundaryVelocities
             referenceVelocities = computeViscosityBoundaryVelocities(currentState, config, schemeConfig,
                 adjacency=adjacency, boundaryVelocitiesPrepared=boundaryVelocitiesPrepared, wallKinds=wallKinds, time=time)
@@ -61,10 +64,13 @@ def computeVelocityDiffusion(currentState: Any, config: SimulationConfig, scheme
             referenceVelocities = referenceVelocities,
             inviscid = schemeConfig.diffusionParams.inviscid,
             c_s = schemeConfig.fluid.fixedSoundSpeed,
-            alpha = rho0 * dp.inviscidAlpha,
+            alpha = dp.inviscidAlpha if dualsphysics else rho0 * dp.inviscidAlpha,
             referenceDensity = 1.,
             nu = nu,
             approachOnly = approachOnly,
             morris = morris,
             sun2017=isinstance(schemeConfig, Sun2017DeltaSPHConfig),
+            dualsphysics=dualsphysics,
+            wallFactor=schemeConfig.viscoBoundFactor if dualsphysics else 1.0,
+            viscousRate=viscousRate,
         )

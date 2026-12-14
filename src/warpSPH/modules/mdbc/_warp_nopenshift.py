@@ -201,6 +201,7 @@ from torch.profiler import profile, ProfilerActivity
 from warpSPHCore.profiling import record_function
 from typing import Optional, Union, Tuple
 from warpSPHCore import *
+from warpSPHCore.autograd import RowRole
 from ._util import stateHasBoundaryParticles
 
 
@@ -249,6 +250,7 @@ def computeMdbcNoPenShift_Func_i(
     
     vel_i: vector(length=Any, dtype=scalar_t), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     ghostOffset_i: vector(length=Any, dtype=scalar_t), referenceGhostOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    spacing: scalar_t,
     outCtr: Any
 ):
     # Initialize the output value
@@ -296,19 +298,18 @@ def computeMdbcNoPenShift_Func_i(
         normal_j = -offset_j / norm_j
         normDist = wp.dot(x_ij, normal_j)
 
-        dp_i = mi**(scalar_t(1.0) / scalar_t(dim))
 
         tempOut = zero_like_warp(xi)
         tempCtr = zero_like_warp(outCtr)
         if w_ij > scalar_t(0.0):
-            condition_a = r_ij < scalar_t(1.25) * dp_i
+            condition_a = r_ij < scalar_t(1.25) * spacing
             # SIGNED, matching DualSPHysics `normdist < 0.75f*norm`. With
             # `wp.abs()` here the test also rejects particles that have
             # penetrated *deeper* than 0.75*norm past the first boundary row,
             # so the anti-penetration correction switched off exactly where the
             # penetration was worst -- measured as a hard cutoff at
             # n = -1.17 dx by `scripts/probe_nopenShiftResponse.py`.
-            condition_b = normDist < scalar_t(0.75) * norm_j and norm_j < scalar_t(1.75) * dp_i
+            condition_b = normDist < scalar_t(0.75) * norm_j and norm_j < scalar_t(1.75) * spacing
             condition_c = wp.dot(vel_i - vel_j, normal_j) < 0
 
             condition_ab = condition_a and condition_b
@@ -351,6 +352,7 @@ def computeMdbcNoPenShift_Func_i(
         
     return out, outCounter
 from warpSPHCore import *
+from warpSPHCore.autograd import RowRole
 
 @wp.func
 def computeMdbcNoPenShift_Func_Adjacency(
@@ -370,6 +372,7 @@ def computeMdbcNoPenShift_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    spacing: wp.array(dtype=scalar_t),
     outCtr: Any
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
@@ -424,7 +427,7 @@ def computeMdbcNoPenShift_Func_Adjacency(
             useVolume, Vi , correctionData.referenceVolumes,
             useCRK, Ai, Bi, gradA_i, gradB_i,
             vel_i, referenceVelocities,
-            offset_i, referenceOffsets,
+            offset_i, referenceOffsets, spacing[0],
 
             outCtr
         )
@@ -447,6 +450,7 @@ def computeMdbcNoPenShift_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    spacing: wp.array(dtype=scalar_t),
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any), # type: ignore
     outputCounters : wp.array(dtype = Any) # type: ignore
@@ -463,7 +467,7 @@ def computeMdbcNoPenShift_Kernel(
         kernelProperties,  #queryKinds, referenceKinds,
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
-        queryOffsets, referenceOffsets,
+        queryOffsets, referenceOffsets, spacing,
 
         outputCounters
     )
@@ -487,6 +491,7 @@ def computeMdbcNoPenShift_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     queryOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceOffsets: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
+    spacing: wp.array(dtype=scalar_t),
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = Any), # type: ignore
     outputCounters : wp.array(dtype = Any) # type: ignore
@@ -501,7 +506,7 @@ def computeMdbcNoPenShift_KernelTiled(
         useAdjacency, adjacencyState, gridState, gridState.numOffsets if not useAdjacency else 1,
         kernelProperties,
         queryVelocities, referenceVelocities,
-        queryOffsets, referenceOffsets,
+        queryOffsets, referenceOffsets, spacing,
         outputCounters
     )
     sum_out = laneSum(ret_out)
@@ -534,6 +539,7 @@ _MDBC_NOPEN_SHIFT = OperatorSpec(
         ExtraSpec("referenceVelocities", ExtraKind.TENSOR),
         ExtraSpec("queryOffsets", ExtraKind.TENSOR),
         ExtraSpec("referenceOffsets", ExtraKind.TENSOR),
+        ExtraSpec("spacing", ExtraKind.TENSOR, RowRole.REPLICATED),
     ),
 )
 

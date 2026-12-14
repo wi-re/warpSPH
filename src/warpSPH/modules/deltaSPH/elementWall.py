@@ -4,7 +4,6 @@ import torch
 import warp as wp
 from warpSPHBoundaries import fluxbridge as fb
 from warpSPHBoundaries.fluxbridge.types.geometry import mat22, vec2
-from warpSPHCore.kernels.properties import sphKernel_xi
 from warpSPHCore.wp_type_config import scalar_t
 
 from ...configurations.region import BCType
@@ -37,7 +36,7 @@ def _viscosityWall(
     scale = -scalar_t(4) * viscosity
     if not morris:
         scale = -(restDensity * viscosity * soundSpeed) * rows.supports[particle] / (
-            scalar_t(4) * sphKernel_xi(kernel, 2) * densities[particle])
+            scalar_t(8) * densities[particle])
     total = vec2(scalar_t(0))
     for candidate in range(candidates):
         hit = fb.element_interaction(rows, particle, candidate)
@@ -80,7 +79,7 @@ def viscosityWallAcceleration(boundary, state, config, schemeConfig, stageLoads=
     """Mirror acceleration and element reaction for the selected fluid viscosity.
 
     Each element contributes -2 rho_0 nu_alpha L_0 (v_i - u_b(x_i)) / rho_i,
-    for artificial viscosity, with nu_alpha = alpha c h_i / (8 xi). Morris
+    for artificial viscosity, with nu_alpha = alpha c (H_i / 2) / 8 for compact support radius H_i. Morris
     contributes -4 nu I_0[K_1] (v_i - u_b(x_i)). Element loads contain the two
     force components. Distributed torque needs the first spatial moment of the selected weight.
     """
@@ -130,7 +129,7 @@ def _affineViscosityWall(
     count = fb.interaction_count(rows, particle)
     if count == 0:
         return
-    scale = coefficient * rows.supports[particle] / (sphKernel_xi(kernel, 2) * densities[particle])
+    scale = coefficient * rows.supports[particle] / (scalar_t(2) * densities[particle])
     if not projected:
         scale /= scalar_t(8)
     total = vec2(scalar_t(0))

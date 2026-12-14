@@ -498,7 +498,9 @@ def _requireDynamicBodies(ctx, system):
     bodies = getattr(system.state, 'rigidBodies', ())
     if not any(body.dynamic or body.prescribedAcceleration is not None for body in bodies):
         return
-    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
+    # Presets share the stage implementation that evaluates body rates.
+    from ..schemes.weaklyCompressible.deltaSPH import deltaSPH_step
+    if buildScheme(ctx.scheme).stepFunction is not deltaSPH_step:
         if any(body.dynamic for body in bodies):
             raise NotImplementedError(f'{ctx.scheme.name} supplies no per-stage loads for dynamic rigid bodies')
         raise NotImplementedError(f'{ctx.scheme.name} does not evaluate prescribed rigid-body accelerations')

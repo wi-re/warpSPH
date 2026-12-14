@@ -14,8 +14,9 @@ is applied by the caller (`densityDiffusion.py`).
   unrenormalized gradient sum (no density-difference term).
 - `deltaSPH_wrongSign`: A/B-only, the pre-fix sign (see below) -- never a
   default, kept for controlled comparison per Part 4's own instruction.
-- `moltenicolagrossi2009` / `fourtakas2019`: DualSPHysics' two actual DDT
-  schemes (`DDT_DDT` / `DDT_DDT2`), transcribed from their own source
+- `dualsphysicsDDT1`: the mass-weighted density-ratio flux in DualSPHysics
+  5.4 mode 1, documented in `modules/dualsphysics/ddt1.py`.
+- `moltenicolagrossi2009` / `fourtakas2019`: formulations transcribed from the
   papers (`literature/molteni2009_*.pdf`, `literature/fourtakas2019_*.pdf`)
   rather than from DualSPHysics' C++ directly -- see each enum member's own
   docstring for exactly where they diverge from the C++ and from each
@@ -60,7 +61,7 @@ up, but second-order rather than fourth and actively diffusing exactly the
 gradients it is supposed to leave alone.
 `tests/test_deltaSPHDiffusion.py` pins both the linear (`~1e-13`) and the
 quadratic (a bi-Laplacian annihilates those too) cancellation.
-All branches guard the `x_ij` normalization and the density-difference
+Branches that normalize `x_ij` guard the normalization and the density-difference
 term's `1/r_ij` with a `1e-14 * h_i` epsilon to avoid division by zero at
 zero separation. `computeDensityDiffusionDeltaSPH` is the public torch/warp
 bridge; `_Func_i`/`_Func_Adjacency`/`_Kernel` are its warp-side
@@ -115,7 +116,8 @@ else:
         ExtraSpec("queryField", ExtraKind.TENSOR, RowRole.QUERY),
         ExtraSpec("referenceField", ExtraKind.TENSOR, RowRole.REFERENCE),
         ExtraSpec("densityScheme", ExtraKind.SCALAR),
-        # Only `moltenicolagrossi2009`/`fourtakas2019` read these.
+        ExtraSpec("blockAtWall", ExtraKind.SCALAR),
+        ExtraSpec("gamma", ExtraKind.SCALAR),
         ExtraSpec("rho0", ExtraKind.SCALAR),
         ExtraSpec("c0", ExtraKind.SCALAR),
         ExtraSpec("queryGravity", ExtraKind.TENSOR, RowRole.QUERY),
@@ -141,9 +143,7 @@ def computeDensityDiffusionDeltaSPH(
     queryGradRhoL: Optional[torch.Tensor] = None, referenceGradRhoL: Optional[torch.Tensor] = None,
     queryField: Optional[torch.Tensor] = None, referenceField: Optional[torch.Tensor] = None,
 
-    # Only `moltenicolagrossi2009` (rho0) / `fourtakas2019` (all three) read
-    # these -- unused (and left at their harmless defaults) by every other
-    # scheme. `gravity` is the constant acceleration vector (e.g.
+    # Hydrostatic formulations use rho0, sound speed and acceleration. `gravity` is the constant acceleration vector (e.g.
     # `schemeConfig.gravityConfig.magnitude * .direction`), broadcast to
     # every particle by this function, not supplied pre-broadcast.
     rho0: Optional[float] = None, c0: Optional[float] = None,
@@ -155,6 +155,7 @@ def computeDensityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
+    *, originalDBC: bool = False, gamma: Optional[float] = None, sweepWrites: Optional[torch.Tensor] = None,
 ):
     if referenceGradRho is None:
         referenceGradRho = queryGradRho
@@ -167,6 +168,19 @@ def computeDensityDiffusionDeltaSPH(
             "queryField and referenceField must be supplied together (or "
             "neither, to diffuse the state's density)")
     useField = queryField is not None
+    if densityScheme == DensityDiffusionScheme.dualsphysicsNone:
+        return torch.zeros_like(queryParticles.densities)
+    hydrostatic = densityScheme in (DensityDiffusionScheme.dualsphysicsDDT2, DensityDiffusionScheme.dualsphysicsDDT2Full)
+    blockAtWall = (densityScheme == DensityDiffusionScheme.dualsphysicsDDT1 and originalDBC
+                   or densityScheme == DensityDiffusionScheme.dualsphysicsDDT2)
+    if hydrostatic and (gamma is None or gamma <= 0 or rho0 is None or rho0 <= 0 or c0 is None or (not isinstance(c0, torch.Tensor) and c0 <= 0)):
+        raise ValueError('DualSPHysics modes 2 and 3 require positive Tait exponent, rest density and sound speed')
+    if densityScheme in DualDensityModes:
+        from ...native import backend
+        if BACKEND != 'warp' or backend() != 'warp':
+            raise NotImplementedError('DualSPHysics density diffusion requires Warp')
+        if useField or any(v is not None for v in (referenceVolumes, queryVolumes, crkState, renormalizationState)):
+            raise ValueError('DualSPHysics density diffusion uses particle masses, densities and the uncorrected kernel gradient')
 
     with record_function("warpSPH[computeDensityDiffusion]"):
         with record_function("warpSPH[computeDensityDiffusion] - Preprocessing"):
@@ -196,7 +210,7 @@ def computeDensityDiffusionDeltaSPH(
             queryField_ = queryField if queryField is not None else getCachedDummyTensor((outputSize,), dtype=get_torch_precision(), device=device)
             referenceField_ = referenceField if referenceField is not None else getCachedDummyTensor((referenceParticles.positions.shape[0],), dtype=get_torch_precision(), device=device)
 
-            # `moltenicolagrossi2009`/`fourtakas2019`-only inputs. `gravity`
+            # The hydrostatic density terms use a constant vector. `gravity`
             # is one constant vector, broadcast here to a per-particle array
             # to reuse the existing TENSOR-extra plumbing (see the kernel's
             # own comment) -- every other scheme ignores it, so the zero
@@ -204,8 +218,14 @@ def computeDensityDiffusionDeltaSPH(
             # `scalar_t(...)` (not a bare `float`): the kernel is generic and
             # warp infers a Python float as float32, which mismatches the
             # scalar_t build precision (the viscosity wrapper does the same).
+            writeMask = sweepWrites if sweepWrites is not None else getCachedDummyTensor(
+                (1,), dtype=torch.int32, device=device)
             rho0_ = scalar_t(float(rho0) if rho0 is not None else 1.0)
-            c0_ = scalar_t(float(c0) if c0 is not None else 1.0)
+            # The runner may keep the sound speed on CUDA. Compute the stock
+            # hydrostatic coefficient on that device, once per constant vector.
+            c0_ = scalar_t(float(c0) if c0 is not None and not hydrostatic else 1.0)
+            if hydrostatic and gravity is not None:
+                gravity = gravity * gamma / (c0 * c0)
             if gravity is not None:
                 queryGravity_ = gravity.to(dtype=get_torch_precision(), device=device).reshape(1, domain.dim).expand(outputSize, domain.dim).contiguous()
             else:
@@ -232,6 +252,9 @@ def computeDensityDiffusionDeltaSPH(
                 useField=_hostInt(1 if useField else 0),
                 queryField=queryField_, referenceField=referenceField_,
                 densityScheme=_hostInt(densityScheme.value),
+                blockAtWall=_hostBool(blockAtWall), gamma=scalar_t(gamma if hydrostatic else 1),
+                **(dict(useWrites=_hostBool(sweepWrites is not None), queryWrites=writeMask)
+                   if BACKEND == 'warp' else {}),
                 rho0=rho0_, c0=c0_, queryGravity=queryGravity_,
             )
 

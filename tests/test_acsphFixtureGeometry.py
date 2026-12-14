@@ -3,7 +3,7 @@ import torch
 import pytest
 from types import SimpleNamespace
 from scripts.acsph_reference.fixture_geometry import (
-    lobovsky_tank_sdf, audit_flat_wall_normals, volume_ghost_initializer)
+    lobovsky_tank_sdf, audit_flat_wall_normals)
 from warpSPH.rigidBody.ghostParticles import _mergedSurface
 
 
@@ -55,43 +55,16 @@ def _ghost_fixture(rho):
     return [region],state
 
 
-@pytest.mark.parametrize('mode', ['gridsnap','hybrid'])
-def test_volume_ghost_geometry_is_invariant_under_density_unit_scaling(monkeypatch,mode):
-    monkeypatch.setenv('WARPSPH_GHOST_PLACEMENT',mode)
-    import warpSPH.initializers.weaklyCompressible as initializer
-    import warpSPH.rigidBody.ghostParticles as geometry
-    original_add=initializer.addBoundaryGhostParticles
-    original_place=geometry._gridSnapGhostOffsets
-    original_hybrid=geometry._hybridGhostOffsets
-    results=[]
-    for rho in (1.,1000.):
-        regions,state=_ghost_fixture(rho);audit={}
-        with volume_ghost_initializer(audit):
-            results.append(initializer.addBoundaryGhostParticles(regions,state))
-        assert audit['spacing']==pytest.approx(.00075)
-        assert initializer.addBoundaryGhostParticles is original_add
-        assert geometry._gridSnapGhostOffsets is original_place
-        assert geometry._hybridGhostOffsets is original_hybrid
-    torch.testing.assert_close(results[0].positions,results[1].positions,rtol=0,atol=1e-15)
-    torch.testing.assert_close(results[0].ghostOffsets,results[1].ghostOffsets,rtol=0,atol=1e-15)
-    unit=results[1].ghostOffsets[4:]/results[1].ghostOffsets[4:].norm(dim=-1,keepdim=True)
-    torch.testing.assert_close(unit,unit.new_tensor([[0,1]]).expand_as(unit),rtol=0,atol=1e-12)
-    # The first-layer node sits 0.5dx into the fluid, not centimetres away.
-    assert results[1].positions[-1,1]==pytest.approx(.5*.00075)
-    regions,state=_ghost_fixture(1000.)
-    legacy=original_add(regions,state)
-    legacy_unit=legacy.ghostOffsets[5]/legacy.ghostOffsets[5].norm()
-    assert abs(float(legacy_unit[0]))>.1
+@pytest.mark.parametrize('mode', ['gridsnap', 'hybrid'])
+@pytest.mark.parametrize('rho', [1., 1000.])
+def test_flat_wall_ghost_depth_uses_lattice_spacing(mode, rho):
+    from warpSPH.rigidBody.ghostParticles import addBoundaryGhostParticles
 
-
-def test_volume_ghost_initializer_restores_hooks_after_failure():
-    import warpSPH.initializers.weaklyCompressible as initializer
-    import warpSPH.rigidBody.ghostParticles as geometry
-    original_add=initializer.addBoundaryGhostParticles
-    original_place=geometry._gridSnapGhostOffsets
-    regions,state=_ghost_fixture(1000.);state.densities[0]=0
-    with pytest.raises(ValueError,match='finite positive particle volumes'):
-        with volume_ghost_initializer({}):
-            initializer.addBoundaryGhostParticles(regions,state)
-    assert initializer.addBoundaryGhostParticles is original_add
-    assert geometry._gridSnapGhostOffsets is original_place
+    regions, state = _ghost_fixture(rho)
+    dx = .00075
+    result = addBoundaryGhostParticles(regions, state, dx=dx, placement=mode)
+    ghosts = result.positions[result.kinds == 2]
+    # The bed is at y=0. The three wall rows lie 2, 1 and 1 spacings below it.
+    torch.testing.assert_close(ghosts[:, 0], state.positions[1:, 0], rtol=0, atol=1e-12)
+    torch.testing.assert_close(ghosts[:, 1], ghosts.new_tensor([1.5, .5, .5]) * dx,
+                               rtol=0, atol=1e-12)

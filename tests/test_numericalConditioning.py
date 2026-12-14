@@ -301,7 +301,7 @@ def test_contact_cannot_inject_relative_energy_after_penetration(monkeypatch,bac
                                    operationMode=sph.OperationDirection.BoundaryToFluid)
     wall=(normal*.3 if moving else normal*0.).reshape(1,2)
     before=(wall-.2*normal+.1*tangent).expand(size,2).contiguous()
-    correction,count=computeMdbcNoPenShiftWarp(q,props,domain,queryVelocities=before,referenceVelocities=wall,
+    correction,count=computeMdbcNoPenShiftWarp(q,props,domain,spacing=0.01,queryVelocities=before,referenceVelocities=wall,
         queryOffsets=torch.zeros_like(pos),referenceOffsets=(-.01*normal).reshape(1,2),referenceParticles=r,adjacency=adj)
     after=before+correction-wall;relative=before-wall
     tol=3e-6 if dtype==torch.float32 else 3e-11
@@ -317,3 +317,38 @@ def test_contact_cannot_inject_relative_energy_after_penetration(monkeypatch,bac
     correction=-factor*(dv*unit).sum()*unit/(1.+1e-12)
     expected=(dv+correction)@normal.double()
     torch.testing.assert_close((after[0]@normal).double(),expected,rtol=tol,atol=tol)
+
+
+@pytest.mark.parametrize('backend', ['warp', 'native'])
+@pytest.mark.parametrize('density', [1.0, 1000.0])
+def test_wall_contact_uses_configured_spacing(monkeypatch, backend, density):
+    from types import SimpleNamespace
+    from warpSPH.modules.mdbc.wp_nopenshift import computeMdbcNoPenShift
+
+    monkeypatch.setenv('WARPSPH_FRONTEND_OPERATORS', backend)
+    spacing = 0.01
+    # Pairs on opposite sides of each of the two cutoffs. All fluid particles
+    # approach at 1 m/s, at a normal gap of half the wall-to-ghost distance.
+    reference = torch.tensor([[0, 0], [10, 0], [20, 0], [30, 0]],
+                             dtype=sph.get_torch_precision(), device=DEVICE) * spacing
+    ghost_lengths = reference.new_tensor([1, 1, 1.74, 1.76]) * spacing
+    fluid = reference.clone()
+    fluid[:, 1] += ghost_lengths / 2
+    radii = reference.new_tensor([1.24, 1.26]) * spacing
+    fluid[:2, 0] += torch.sqrt(radii**2 - fluid[:2, 1]**2)
+    positions = torch.cat((fluid, reference))
+    state = sph.ParticleState(positions, positions.new_full((8,), 4 * spacing),
+                              positions.new_full((8,), density * spacing**2),
+                              torch.tensor([0] * 4 + [1] * 4, dtype=torch.int32, device=DEVICE),
+                              positions.new_full((8,), density))
+    state.velocities = torch.zeros_like(positions)
+    state.velocities[:4, 1] = -1
+    state.ghostOffsets = torch.zeros_like(positions)
+    state.ghostOffsets[4:, 1] = -ghost_lengths
+    domain = sph.DomainDescription(positions.new_full((2,), -1), positions.new_full((2,), 1),
+                                   torch.zeros(2, dtype=torch.bool, device=DEVICE), 2)
+    config = SimpleNamespace(dx=spacing, kernel=sph.KernelFunctions.Wendland2, domain=domain)
+    correction = computeMdbcNoPenShift(state, config, None, None)
+    expected = torch.zeros_like(positions)
+    expected[[0, 2], 1] = 1
+    torch.testing.assert_close(correction, expected, rtol=1e-6, atol=1e-8)

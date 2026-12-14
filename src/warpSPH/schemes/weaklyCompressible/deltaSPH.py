@@ -13,7 +13,7 @@ mixed rosters keep the sampled wall physics and return the element contributions
 
 Details worth knowing (each used to be a paragraph of this docstring):
 
-* Continuity uses the physical velocity of no-slip walls. Velocity diffusion reconstructs their viscous
+* Continuity uses the physical velocity of free-slip and no-slip walls. Velocity diffusion reconstructs their viscous
   reference velocities separately. The Sun preset uses its own no-slip mirror for viscosity.
 * ``gradRho`` / ``gradRhoL`` are computed only when ``schemeConfig.diffusionParams.densityDiffusionTerm`` needs them (``denormalized(Only)`` vs ``deltaSPH`` / ``deltaOnly``).
 * ``freezeDiffusionAcrossStages`` (Sun et al. 2017 Sec. 2, the delta+ preset) evaluates the two diffusive terms once per real step and holds them across the RK stages.
@@ -23,10 +23,13 @@ Details worth knowing (each used to be a paragraph of this docstring):
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from ...configurations import SimulationConfig, Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
+from ...configurations.weaklyCompressible import DualSPHysicsConfig
+from ...enumTypes import DensityDiffusionScheme
+from ...modules.dualsphysics.interactions import cpuInteractionRates
 from ...configurations.region import BCType, RegionType
 from ...systems import WeaklyCompressibleSystem
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
-from ...modules.deltaSPH.stages import diffusionRates
+from ...modules.deltaSPH.stages import cachedDiffusion, diffusionRates, storeDiffusion
 from ...modules.deltaSPH.updates import assembleUpdate, maskFluidUpdate
 from ...modules.pressure.renormalization import _gatedPressureRenormalization
 from ...modules.density import computeDensities
@@ -34,6 +37,8 @@ from ...modules.eos import weaklyCompressibleEOS
 from ...modules.gravity import computeGravity, computeBodyForce, bodyForceVector
 from ...modules.mdbc import computeBoundaryVelocities, computeMdbcDensity, computeMdbcDensityBand, computeMdbcDensityEnglish2025, computeMdbcNoPenShift
 from ...modules.mdbc.velocity import CONTINUITY_WALL_KINDS
+from ...modules.mdbc.original import INTEGRATED_WALL_DENSITY, reconstructOriginalMdbc
+from ...utils.syncFree import cachedKindIndex
 from ...modules.momentum import computeMomentum
 from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies, usesElementWalls
@@ -43,7 +48,7 @@ from ...modules.pressure import computePressureForceSurfaceAware
 from ...modules.pressure.elementWall import pressureWallAcceleration
 from ...modules.density.gradRhoL import computeGradRhoL
 from ...modules.surfaceDetection import detectFreeSurface
-from warpSPHCore import SupportScheme, buildVerletList
+from warpSPHCore import OperationDirection, SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 
 import torch
@@ -69,6 +74,8 @@ def deltaSPH_step(
     from ...modules.deltaSPH.chunked import checkDeltaChunks
     checkDeltaChunks(system, config, schemeConfig)
     currentSystem = system
+    if getattr(schemeConfig, 'mdbcDensityScheme', None) in INTEGRATED_WALL_DENSITY and stageIndex is None:
+        stageIndex = int(currentSystem.predictedWallDensity)
     # Each body's acceleration at the stage time, then its wall and ghost rows at the stage's pose.
     if getattr(currentSystem.state, 'bodyPoses', None) is not None:
         currentSystem.state = setBodyAccelerations(currentSystem.state, schemeConfig.gravityConfig, currentSystem.t)
@@ -126,7 +133,12 @@ def _deltaSPH_rhs(
     densityPerturbation = None
     with record_function("[warpSPH] - [deltaSPH - 03] mDBC density"):
         _mdbcDensityScheme = getattr(schemeConfig, 'mdbcDensityScheme', 'ramped')
-        if _mdbcDensityScheme == 'band':
+        integratedWall = _mdbcDensityScheme in INTEGRATED_WALL_DENSITY
+        if integratedWall:
+            if _mdbcDensityScheme == 'dualsphysicsOriginal' and stageIndex != 1:
+                currentState.densities = reconstructOriginalMdbc(
+                    currentState, config, adjacency, schemeConfig.fluid.restDensity)
+        elif _mdbcDensityScheme == 'band':
             currentState.densities = computeMdbcDensityBand(currentState, config, schemeConfig, adjacency)
         elif _mdbcDensityScheme == 'english2025':
             # A prescribed density is authoritative, even if its rounded value
@@ -145,13 +157,13 @@ def _deltaSPH_rhs(
 
     generic = not isinstance(schemeConfig, Sun2017DeltaSPHConfig)
     wallKinds = None
-    if generic:
+    if generic and not integratedWall:
         with record_function("[warpSPH] - [deltaSPH - 04] continuity wall velocities"):
             currentState.velocities = computeBoundaryVelocities(currentState, config, schemeConfig, adjacency,
                                                                 wallKinds=CONTINUITY_WALL_KINDS)
-        if any(region.type == RegionType.Boundary and region.kind == BCType.noSlip
+        if any(region.type == RegionType.Boundary and region.kind in (BCType.freeSlip, BCType.noSlip)
                for region in getattr(config, 'regions', ())):
-            wallKinds = (BCType.noSlip,)
+            wallKinds = (BCType.freeSlip, BCType.noSlip)
 
     with record_function("[warpSPH] - [deltaSPH - 05] Dirichlet BCs"):
         enforceDirichlet(currentSystem, currentSystem.t, config.dt, config, schemeConfig)
@@ -168,9 +180,30 @@ def _deltaSPH_rhs(
         currentState.surfaceLambdas = lMin
         surfaceMaskAcrossStages(currentState, dt, schemeConfig, stageIndex, currentSystem.t, owner=getattr(currentSystem, "deltaStages", None))
 
-    drhodt_diss, dvdt_diss = diffusionRates(currentState, config, schemeConfig, adjacency,
-        renormalizationState_, stageIndex, owner=getattr(currentSystem, "deltaStages", None),
-        boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+    pressureRenormalizationState = None
+    if getattr(schemeConfig, 'pressureForceRenormalized', False):
+        pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
+    owner = getattr(currentSystem, "deltaStages", None)
+    gateDiffusion = (isinstance(schemeConfig, DualSPHysicsConfig)
+                     and schemeConfig.diffusionParams.densityDiffusionTerm != DensityDiffusionScheme.dualsphysicsNone
+                     and not schemeConfig.shiftProperties.active)
+    # An explicitly frozen second stage reuses the already gated diffusion.
+    # Its continuity and pressure still use the current stage's particle state.
+    if gateDiffusion and cachedDiffusion(schemeConfig, owner, stageIndex) is None:
+        drhodt, dvdt_pressure, dvdt_diss, drhodt_diss = cpuInteractionRates(
+            currentState, config, schemeConfig, adjacency, renormalization=pressureRenormalizationState,
+            stageLoads=stageLoads, boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+        storeDiffusion(schemeConfig, owner, drhodt_diss, dvdt_diss)
+    else:
+        drhodt_diss, dvdt_diss = diffusionRates(
+            currentState, config, schemeConfig, adjacency, renormalizationState_, stageIndex, owner=owner,
+            boundaryVelocitiesPrepared=generic, wallKinds=wallKinds, time=currentSystem.t)
+        drhodt = computeMomentum(
+            currentState, config, schemeConfig, adjacency,
+            operationMode=OperationDirection.AllToFluid if integratedWall else OperationDirection.AllToAll)
+        dvdt_pressure = computePressureForceSurfaceAware(
+            currentState, config, schemeConfig, adjacency,
+            renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
 
     wallViscosity = None
     if boundary is not None:
@@ -180,19 +213,12 @@ def _deltaSPH_rhs(
                                                        schemeConfig, stageLoads)
 
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
-        drhodt = computeMomentum(currentState, config, schemeConfig, adjacency)
         wallRate = None
         if boundary is not None:
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel,
                                           mirrored=schemeConfig.elementMirrorPressure)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
-        pressureRenormalizationState = None
-        if getattr(schemeConfig, 'pressureForceRenormalized', False):
-            pressureRenormalizationState = _gatedPressureRenormalization(currentState, config, adjacency, renormalizationState_)
-        dvdt_pressure = computePressureForceSurfaceAware(
-            currentState, config, schemeConfig, adjacency,
-            renormalizationState=pressureRenormalizationState, stageLoads=stageLoads)
         wallPressure = None
         if boundary is not None:
             pressureGradients = None
@@ -244,6 +270,16 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 21] enforce updates"):
         enforceUpdates(update, currentSystem, config.dt, currentSystem.t, config, schemeConfig)
         maskFluidUpdate(update, currentState.kinds)
+        if integratedWall:
+            walls = cachedKindIndex(currentState.kinds, 1, config)
+            if walls.numel():
+                # Stock's boundary continuity uses fluid contributors only.
+                wallContinuity = computeMomentum(
+                    currentState, config, schemeConfig, adjacency,
+                    operationMode=OperationDirection.FluidToBoundary)
+                update.drhodt = update.drhodt + wallContinuity
+                if stageIndex != 1:
+                    update.predictorWallDensity = currentState.densities.index_select(0, walls)
     if stageLoads is None:
         return update, adjacency, currentState
     # With rigid bodies: the element lists, their separate contributions, and the stage loads.

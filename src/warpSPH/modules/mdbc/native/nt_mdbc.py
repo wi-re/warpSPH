@@ -17,7 +17,7 @@ def _launch(ctx,e):
     volume=c.volumes[1] if c.volumes[1] is not None else c.volumes[0]
     L=c.renorm
     if hasattr(L,'renormalizationMatrices'):L=L.renormalizationMatrices
-    fields=[q.densities,r.densities,q.masses,volume,
+    fields=[q.densities,r.densities,e['spacing'],volume,
         *(getattr(crk,k)[:len(q.supports)] if crk is not None else None for k in ('A','B','gradA','gradB')),L[:len(q.supports)] if L is not None else None,
         e.get('referenceQuantities'),e.get('queryVelocities'),e.get('referenceVelocities'),e.get('referenceOffsets')]
     check_execution(*fields,e.get('queryPositions'),allow_reverse=True,allow_forward=True)
@@ -36,7 +36,7 @@ def _launch(ctx,e):
 
 
 def native_spec(original):
-    extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name in ('queryPositions','queryVelocities','queryOffsets') else RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR else e for e in original.extras)
+    extras=tuple(replace(e,rowRole=RowRole.QUERY if e.name in ('queryPositions','queryVelocities','queryOffsets') else RowRole.REFERENCE) if e.kind is ExtraKind.TENSOR and e.rowRole is None else e for e in original.extras)
     return replace(original,kernel=Kernel(original.kernel.key if original.kernel.key.startswith('frontend.native.') else 'frontend.native.'+original.kernel.key,_launch),tiledKernel=None,outputs=(output(lambda ctx,e:(ctx.domain.dim,)),output(lambda ctx,e:(ctx.domain.dim,),dtype=torch.int32)),extras=extras,rowChunked=True,queryOnlyCRK=True)
 
 

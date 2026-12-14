@@ -81,6 +81,7 @@ class WeaklyCompressibleSystemUpdate:
     drhodt_kin: Optional[torch.Tensor] = tagged(default=None)
     dBodyPoses: Optional[torch.Tensor] = tagged(tags=('body_pose_derivative',), default=None)
     dBodyVelocities: Optional[torch.Tensor] = tagged(tags=('body_velocity_derivative',), default=None)
+    predictorWallDensity: Optional[torch.Tensor] = tagged(default=None)
 
 
 @dataclass
@@ -90,6 +91,7 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
     domain: Optional[DomainDescription] = None
     t: float = 0.0
     deltaStages: object = None
+    predictedWallDensity: bool = False
     canonicalExport: bool = False
     #: particle-to-element lists of the state's non-particle bodies, carried
     #: like `adjacency` (rigidBody/elements.py)
@@ -140,12 +142,22 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
         self.apply_position_update(update, position_spec, **kwargs)
         self.apply_velocity_update(update, spec, **kwargs)
         self.apply_quantity_update(update, spec, **kwargs)
+        fitted = getattr(update, 'predictorWallDensity', None)
+        if fitted is not None:
+            from ..utils.syncFree import cachedKindIndex
+            walls = cachedKindIndex(self.state.kinds, 1, kwargs['config'])
+            midpoint = fitted + spec.derivative_dt * update.drhodt.index_select(0, walls)
+            self.state.densities = self.state.densities.index_copy(
+                0, walls, midpoint.clamp_min(kwargs['schemeConfig'].fluid.restDensity))
+            self.predictedWallDensity = True
         return self
     
     def drift_fields_enabled(self, schemeConfig=None, **kwargs):
-        """Density as a drift field (warpSPHIntegrators/drift.py): on with
-        `schemeConfig.timeCentredContinuity` (CEILING_STICKING_PLAN.md §3, §6)."""
-        return bool(getattr(schemeConfig, 'timeCentredContinuity', False))
+        """Use the position drift for kinematic continuity when the scheme requests it."""
+        setting = getattr(schemeConfig, 'timeCentredContinuity', False)
+        if setting is None:
+            return getattr(type(schemeConfig), 'timeCentredContinuity', True)
+        return setting
 
     def drift_rates(self, velocities, aux=None, config=None, schemeConfig=None, **kwargs):
         """The continuity rate `-rho div v` at this system's configuration with the
@@ -239,6 +251,14 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                                  rows=self.state.sampledWallRows.placed)
         from ..rigidBody.elements import usesElementWalls
         activeWalls = self.boundaryAdjacency is not None and usesElementWalls(self.state)
+        from ..configurations.weaklyCompressible import DualSPHysicsConfig
+        if isinstance(schemeConfig, DualSPHysicsConfig):
+            from ..modules.dualsphysics.symplectic import correctDensity
+            predictor = updateValues[0].predictorWallDensity
+            self.state.densities = correctDensity(
+                initialState.state.densities, lastState.densities, updateValues[-1].drhodt,
+                self.state.kinds, dt, wallStart=returnValues[0][1].densities if predictor is not None else None,
+                rho0=schemeConfig.fluid.restDensity)
         dx, drhodt_shift, dudt, duCross = shiftTransport(self, dt, config, schemeConfig)
         self.elementWallShift = None
         self.elementWallImpulse = None
@@ -259,9 +279,9 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
                 if activeWalls:
                     dx = self.elementWallShift
 
-        # Restore boundary density, then protect density before shifting.
-        midRho = returnValues[-1][1].densities
-        self.state.densities = torch.where(self.state.kinds != 0, midRho, self.state.densities)
+        # The DualSPHysics corrector has already selected the density for every row.
+        if not isinstance(schemeConfig, DualSPHysicsConfig):
+            self.state.densities = torch.where(self.state.kinds != 0, lastState.densities, self.state.densities)
 
         self.state.densities = torch.nan_to_num(
             self.state.densities, nan=schemeConfig.fluid.restDensity,

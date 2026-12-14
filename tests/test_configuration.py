@@ -225,3 +225,22 @@ def test_meshless_material_eos_table_roundtrips(scheme):
     assert restored.mode == scheme
     assert document['materials'][0]['eos']['gamma'] == 1.4
     assert document['materials'][1]['eos']['gamma'] == 5/3
+
+
+@pytest.mark.parametrize('scheme', ['deltaSPH', 'DualSPHysics'])
+@pytest.mark.parametrize('law', ['isoThermal', 'stiffTait'])
+def test_delta_fluid_pressure_from_configured_eos(scheme, law):
+    from types import SimpleNamespace
+    from warpSPH.modules.eos import weaklyCompressibleEOS
+
+    requested = RunConfiguration(tgvCase.name, simulation={'kernel': 'Wendland2', 'device': 'cpu'},
+                                 solver={'scheme': scheme, 'fluid': {'eosType': law}})
+    config = requested.prepare(tgvCase).schemeConfig
+    fluid = config.fluid
+    ratio = torch.tensor([0.98, 1.02], dtype=torch.float64)
+    state = SimpleNamespace(densities=fluid.restDensity * ratio)
+    measured = weaklyCompressibleEOS(state, config)
+    gamma = fluid.polytropicExponent
+    compression = ratio - 1 if law == 'isoThermal' else (ratio**gamma - 1) / gamma
+    expected = fluid.restDensity * fluid.fixedSoundSpeed**2 * compression + fluid.backgroundPressure
+    torch.testing.assert_close(measured, expected, rtol=1e-12, atol=0)

@@ -13,7 +13,7 @@ template<class T,int D,class Source>struct ProductRow {
  SPH_HD void add(int slot,int64_t at,T value)const{if(mask&(int64_t(1)<<slot)){if(deterministic)gradients[slot][at]+=value;else add_atomic(gradients[slot]+at,value);}}
  template<bool Reverse>SPH_HD void pair(int64_t i,int64_t j,T* sum)const{
   // Every branch/count is frozen at this linearization. Reuse the primal
-  // admission instead of differentiating distance/mass/kernel predicates.
+  // admission instead of differentiating distance/spacing/kernel predicates.
   typename Operator<T,D>::Accumulator admitted{};op.interact(op.prepare(i),j,{},admitted);
   using S=pair_ad::Number<T,Reverse,768>;explicit_ad::Trace<T,768> trace;
   auto leaf=[&](T value,int slot,int64_t at){return S::leaf(value,tangent(slot,at),&trace,slot,at,Reverse?bool(mask&(int64_t(1)<<slot)):bool(tangents[slot]));};
@@ -24,7 +24,7 @@ template<class T,int D,class Source>struct ProductRow {
   const S length=pair_ad::sqrt(length2)+S(T(1e-12));
   for(int d=0;d<D;++d){normal[d]=explicit_ad::matrix_divide(-normal[d],length);distance+=x[d]*normal[d];vn+=(leaf(op.f[QVEL][i*D+d],OUTPUT+QVEL,i*D+d)-leaf(op.f[RVEL][j*D+d],OUTPUT+RVEL,j*D+d))*normal[d];}
   if constexpr(Reverse){
-   // Warp replays the unused kernel/gradient/volume/spacing calculations
+   // Warp replays the unused kernel/gradient/volume calculations
    // with zero adjoints. Preserve their NaN/Inf categories at singular
    // inputs without inventing derivatives of the admission predicates.
    auto f=[&](int k,int64_t at){return leaf(op.f[k][at],OUTPUT+k,at);};
@@ -44,7 +44,6 @@ template<class T,int D,class Source>struct ProductRow {
    }else for(int c=0;c<D;++c)raw[c]=G[c];
    if(op.f[L])for(int c=0;c<D;++c){S gradient(0);for(int e=0;e<D;++e)gradient+=f(L,i*D*D+c*D+e)*raw[e];}
    if(!op.f[VOLUME]&&op.f[RRHO]&&a.mass){const S volume=explicit_ad::divide(leaf(a.mass[j],MASS,j),f(RRHO,j));}
-   const S spacing=pair_ad::pow(f(QMAS,i),S(T(1)/T(D)));
   }
   if(!admitted.count){if constexpr(Reverse){trace.reverse();for(int k=0;k<trace.inputs;++k){auto l=trace.leaves[k];add(l.slot,l.at,trace.nodes[l.node].bar);}}return;}
   S ratio=explicit_ad::divide(distance,length+S(T(1e-12)));

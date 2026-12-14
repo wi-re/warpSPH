@@ -144,7 +144,7 @@ randomFlowCase = registerCase(Case(
         L=2.0,
         tLimit=10.0,
     ),
-    supportedSchemes=('deltaSPH', 'sun2017DeltaSPH', 'artificialCompressible'),
+    supportedSchemes=('deltaSPH', 'sun2017DeltaSPH', 'DualSPHysics', 'artificialCompressible'),
     parameterDefinitions={
         **WEAKLY_COMPRESSIBLE_PARAMETERS, **NOISE_PARAMETERS, **obstacleParameters(SHAPE_PRESETS),
         'bounded': P('boolean', 'Add the surrounding wall region.', 'boundary'),

@@ -24,7 +24,8 @@ from ...enumTypes import *
 
 
 def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]],
-                    boundaryAdjacency: Optional['BoundaryAdjacency'] = None) -> torch.Tensor:
+                    boundaryAdjacency: Optional['BoundaryAdjacency'] = None, *,
+                    operationMode=OperationDirection.AllToAll) -> torch.Tensor:
     """Continuity rate of the particle pairs, including boundary particles.
 
     With `boundaryAdjacency`, the rate also contains the analytic wall term
@@ -38,7 +39,7 @@ def computeMomentum(currentState: Any, config: SimulationConfig, schemeConfig: A
                 kernel = config.kernel,
                 operation = WarpOperation.Divergence,
                 supportMode = SupportScheme.SuperSymmetric,
-                operationMode = OperationDirection.AllToAll,
+                operationMode = operationMode,
                 gradientMode = GradientScheme.Difference
             ),
             queryValues = currentState.velocities,

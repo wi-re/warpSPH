@@ -2,8 +2,12 @@
 `alphaToNu`/`nuToAlpha` conversions between its two dissipation
 parameterizations.
 
+The named DualSPHysics branch uses the stock mass-weighted artificial or
+laminar law documented in docs/CONFIGURATION.md. The following options
+describe the other delta-SPH viscosity branches.
+
 `inviscid=True` (the default) gives a Monaghan-style artificial-viscosity
-term with coefficient `alpha * c_s * h_i / kernelXi`; `inviscid=False` gives
+term with coefficient `alpha * c_s * length`, where length is half the compact support radius; `inviscid=False` gives
 a physical-viscosity Laplacian term with coefficient `2*(dim+2) * nu`. Both
 share the switch `mu_ij = dot(vel_ij, x_ij) / (|x_ij|^2 + eps*h_i^2)`, and the
 contribution is `apparentVolume * mu_ij * factor * gradW_ij /
@@ -48,7 +52,7 @@ from ...enumTypes import *
 __all__ = ['computeVelocityDiffusionDeltaSPH', 'nuToAlpha', 'alphaToNu']
 
 if BACKEND == "warp":
-    from ._warp_viscosityDelta import _VELOCITY_DIFFUSION_DELTA_SPH
+    from ._warp_viscosityDelta import _VELOCITY_DIFFUSION_DELTA_SPH, _VELOCITY_DIFFUSION_WITH_RATE
     from warp import bool as _hostBool, int32 as _hostInt
 else:
     scalar_t = float
@@ -109,7 +113,7 @@ def computeVelocityDiffusionDeltaSPH(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, sun2017: bool = False,
+    *, sun2017: bool = False, dualsphysics: bool = False, wallFactor: float = 1.0, viscousRate: bool = False,
 ):
     if referenceVelocities is None:
         referenceVelocities = queryVelocities
@@ -140,20 +144,33 @@ def computeVelocityDiffusionDeltaSPH(
                 ),
             )
             from ...native import backend
-            selected = _VELOCITY_DIFFUSION_DELTA_SPH
+            if viscousRate and not dualsphysics:
+                raise ValueError("The positive pair rate belongs to DualSPHysics viscosity")
+            selected = _VELOCITY_DIFFUSION_WITH_RATE if viscousRate and backend() == "warp" else _VELOCITY_DIFFUSION_DELTA_SPH
             if backend() == 'native':
+                if dualsphysics:
+                    raise NotImplementedError('DualSPHysics viscosity requires Warp')
                 if sun2017:
-                    raise NotImplementedError('Sun 2017 viscosity requires Warp')
+                    raise NotImplementedError('Sun 2017 query-density weighting requires Warp')
                 from ..deltaSPH.native.nt_diffusion import native_spec
                 selected = native_spec(selected, 1)
-            return launchOperator(
+            # Named artificial viscosity is linear in c0. Apply a device-held
+            # coefficient after the sum, keeping ViscDt in its physical units.
+            deviceSoundSpeed = dualsphysics and isinstance(c_s, torch.Tensor)
+            result = launchOperator(
                 selected, ctx,
                 queryVelocities=queryVelocities, referenceVelocities=referenceVelocities,
-                inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(c_s), nu=scalar_t(nu),
+                inviscid=_hostBool(inviscid), alpha=scalar_t(alpha), c_s=scalar_t(1.0 if deviceSoundSpeed else c_s), nu=scalar_t(nu),
                 dim=_hostInt(domain.dim), approachOnly=_hostBool(approachOnly),
                 morris=_hostBool(morris), referenceDensity=scalar_t(referenceDensity),
-                **({'sun2017': _hostBool(sun2017)} if backend() == 'warp' else {}),
+                **(dict(sun2017=_hostBool(sun2017),
+                        dualsphysics=_hostBool(dualsphysics), wallFactor=scalar_t(wallFactor),
+                        viscousRate=_hostBool(viscousRate)) if backend() == 'warp' else {}),
             )
+            if backend() == "native":
+                return result
+            accel = result[0] * c_s if deviceSoundSpeed and inviscid else result[0]
+            return (accel, result[1]) if viscousRate else accel
 
 
         # with record_function("warpSPH[CRKVolume] - Kernel Execution"):

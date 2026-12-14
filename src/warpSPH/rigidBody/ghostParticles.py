@@ -536,7 +536,7 @@ def _hybridGhostOffsets(bpos, solidSdfs, dx, hMean):
     return torch.where(inSolid.unsqueeze(-1), alt, base)
 
 
-def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=False, placement=None):
+def addBoundaryGhostParticles(regions, particleState : Any, *, dx: float, persistent_ids=False, placement=None):
     device = particleState.positions.device
     dtype = particleState.positions.dtype
     
@@ -567,8 +567,6 @@ def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=Fa
             # print('Boundary region', boundaryBody, 'has', torch.sum(relevantParticles).item(), 'fluid particles.')
             relevantParticles = particleIndices[relevantParticles]
 
-            dim = float(particleState.positions.shape[-1])
-            dx = particleState.masses.mean() ** (1.0 / dim)
             bpos = particleState.positions[relevantParticles]
             hMean = float(particleState.supports.mean())
 
@@ -599,7 +597,7 @@ def addBoundaryGhostParticles(regions, particleState : Any, *, persistent_ids=Fa
                 legacyOffsets = clampedDist.view(-1, 1) * sdfNormals
                 if mode == 'simple':
                     offsets = legacyOffsets                      # raw capped mirror, no retract
-                elif mode == 'bodynode' and int(dim) == 2:
+                elif mode == 'bodynode' and bpos.shape[-1] == 2:
                     offsets = _bodyNodeGhostOffsets(bpos, region.sdf, solidSdfs, dx, hMean)
                 if offsets is None:                              # 'geometric', or 3D bodynode
                     offsets = _geometricGhostOffsets(bpos, solidSdfs, dx, legacyOffsets)
