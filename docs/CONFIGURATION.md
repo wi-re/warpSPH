@@ -100,6 +100,22 @@ are not advertised as editable until sampling and reference evaluation support
 them. The `sod2d` and `sod3d` contracts describe the existing fixed-length
 periodic slabs, including transverse sampling and equal-mass controls.
 
+## Base delta-SPH midpoint and sampled walls
+
+With `deltaSPH` and `symplecticEuler` (the two-stage midpoint variant),
+the predictor gives $v_m=v_n+\Delta t\,a_n/2$. The default density update is
+$\rho_{n+1}=\rho_n+\Delta t[-\rho_m\,\mathrm{div}_{x_m}(v_m)+D_m]$,
+where $D_m$ is the configured density diffusion supplied to the corrector.
+Setting `timeCentredContinuity=true` evaluates that divergence with
+$(v_n+v_{n+1})/2$. This choice affects acoustic energy growth in undamped flows.
+
+At a sampled free-slip wall, continuity uses the material wall velocity $u_b$.
+Viscosity uses $v_g-2[(v_g-u_b)\cdot n]n$, where $v_g$ is the velocity
+interpolated from fluid at the ghost point and $n$ is the unit wall normal.
+For a stationary flat wall this preserves tangential velocity and reverses
+normal velocity. An explicit wall-velocity Dirichlet condition still takes precedence on its prescribed rows. The base artificial-viscosity coefficient uses
+$\alpha c_0 H/2$, where $H$ is the compact support radius.
+
 ## DualSPHysics reference scheme
 
 On a case that supports the reference scheme, select it with
