@@ -4,7 +4,7 @@ import torch
 from warpSPHCore import (ParticleState, OperationProperties, OperationDirection,
     SupportScheme, WarpOperation, buildVerletList, warpOperation)
 from ...configurations.compute import neighborSearchOptions
-from ...configurations.region import BCType
+from ...configurations.region import BCType, RegionType
 from ...systems.identity import particleBodyIDs
 from ..boundaryConditions.mirrorVelocity import mirrorVelocity
 
@@ -24,11 +24,16 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
     from ...utils.syncFree import cachedKindIndex
     if not stateHasBoundaryParticles(state,config):
         return state.velocities
+    from .velocity import dualFreeSlipTangent, usesDualFreeSlip
+    dualFreeSlip = usesDualFreeSlip(schemeConfig)
     if cachedKindIndex(state.kinds,2,config).numel():
+        if dualFreeSlip and boundaryVelocitiesPrepared and any(
+                region.type == RegionType.Boundary and region.kind == BCType.freeSlip for region in config.regions):
+            wallKinds = (*(wallKinds or ()), BCType.freeSlip)
         if boundaryVelocitiesPrepared and wallKinds is None:
             return state.velocities
         from .velocity import computeBoundaryVelocities
-        reference = computeBoundaryVelocities(state, config, schemeConfig, adjacency, wallKinds=wallKinds)
+        reference = computeBoundaryVelocities(state, config, schemeConfig, adjacency, wallKinds=wallKinds, viscosity=True)
         return _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKinds, time)
     bodies = getattr(state, 'rigidBodies', ())
     if not bodies:
@@ -44,9 +49,9 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         positions = state.positions[indices]
         offsets = state.ghostOffsets[indices]
         length = offsets.norm(dim=-1, keepdim=True)
-        if bool((length == 0).any()):
+        projected = dualFreeSlip and body.kind == BCType.freeSlip
+        if not projected and bool((length == 0).any()):
             raise ValueError('Viscous mirror sampling requires boundary-to-ghost offsets')
-        normal = offsets / length
         points = positions - offsets
         query = ParticleState(positions=points.contiguous(), supports=state.supports[indices],
             masses=state.masses[indices], densities=state.densities[indices],
@@ -60,8 +65,13 @@ def computeViscosityBoundaryVelocities(state, config, schemeConfig, *,
         weight = warpOperation(query, properties, domain=config.domain, adjacency=adjacency,
             referenceParticles=state, queryValues=torch.zeros_like(query.masses),
             referenceValues=torch.ones_like(state.masses))
-        supported = weight > 0
         wallVelocity = state.velocities[indices]
+        if projected:
+            reference[indices] = dualFreeSlipTangent(query, config, adjacency, OperationDirection.FluidToFluid,
+                                                     velocity, weight, wallVelocity, offsets, reference=state)
+            continue
+        normal = offsets / length
+        supported = weight > 0
         velocity = velocity / torch.where(supported, weight, 1)[:, None]
         velocity = torch.where(supported[:, None], velocity, wallVelocity)
         reference[indices] = (mirrorVelocity(velocity, wallVelocity, normal)

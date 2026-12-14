@@ -43,7 +43,8 @@ addendum measured the reflecting form as *worse* on the bounded DFSPH case, with
 or without `mdbcNoPenetrationShift`. Revisit it with that case in hand, not
 blind.
 
-For a stationary wall (`u_body = 0`), `noSlip` is bit-for-bit what this module
+The DualSPHysics scheme uses the separate mDBC2 continuity and viscosity laws.
+For the generic delta-SPH closure at a stationary wall (`u_body = 0`), `noSlip` is bit-for-bit what this module
 computed before; `freeSlip` is not, by design.
 """
 
@@ -64,7 +65,7 @@ from warpSPH.configurations.region import RegionType
 from warpSPH.configurations.simulationConfig import SimulationConfig
 from ...enumTypes import *
 from ...configurations.moduleConfigurations.gravity import GravityType, gravityConfiguration
-from ...configurations.weaklyCompressible import Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
+from ...configurations.weaklyCompressible import DualSPHysicsConfig, Sun2017DeltaSPHConfig, WeaklyCompressibleSPHConfig
 
 from ..liu import interpolateLiuLiu
 from ._util import stateHasBoundaryParticles
@@ -173,11 +174,39 @@ def noSlip(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyComp
     return scatterRows(currentState.velocities,
                        ghostTargetIndex(currentState.kinds, currentState.ghostIndices), u_g)
 
+def usesDualFreeSlip(schemeConfig):
+    return isinstance(schemeConfig, DualSPHysicsConfig) and schemeConfig.mdbcDensityScheme == 'english2025'
+
+
+def dualFreeSlipTangent(query, config, adjacency, direction, weightedVelocity, weight,
+                        wallVelocity, offsets, reference=None):
+    """Viscous reference of JSphCpu::InteractionMdbc2CorrectionT2 for SLIP_FreeSlip."""
+    props = OperationProperties(kernel=config.kernel, operation=WarpOperation.Covariance,
+                                supportMode=SupportScheme.Gather, operationMode=direction)
+    covariance = warpOperation(query, props, config.domain, adjacency=adjacency, referenceParticles=reference)
+    # trace(C) = -sum_j V_j (x_g-x_j) dot grad W_gj, including periodic images.
+    submerged = covariance.diagonal(dim1=-2, dim2=-1).sum(-1) > 0
+    mean = weightedVelocity / torch.where(weight > 0, weight, 1)[:, None]
+    source = torch.where(submerged[:, None], mean, wallVelocity)
+    length = offsets.norm(dim=-1, keepdim=True)
+    normal = offsets / torch.where(length > 0, length, 1)
+    tangent = source - (source * normal).sum(-1, keepdim=True) * normal
+    # A zero offset has no ghost stencil or plane of projection.
+    return torch.where(length > 0, tangent, wallVelocity)
+
+
 def freeSlip(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
     """
     Computes the free-slip boundary condition for ghost particles based on the velocities of fluid particles.
     """
     qVelSum, shepValue = _shepardFluidVelocity(currentState, config, adjacency)
+
+    if usesDualFreeSlip(schemeConfig):
+        source = ghostSourceIndex(currentState.kinds, currentState.ghostIndices)
+        tangent = dualFreeSlipTangent(currentState, config, adjacency, OperationDirection.FluidToGhost,
+                                      qVelSum, shepValue, currentState.velocities[source], currentState.ghostOffsets)
+        return scatterRows(currentState.velocities, ghostTargetIndex(currentState.kinds, currentState.ghostIndices),
+                           tangent)
 
     # Free slip, published form, on the *relative* velocity: keep the fluid's
     # tangential share and **reflect** its normal component, then add the
@@ -277,12 +306,16 @@ def noSlipWallRows(state, config):
 
 
 def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig,
-                             adjacency: Optional[Union[AdjacencyList, CompactHashMap]], *, wallKinds=None) -> torch.Tensor:
+                             adjacency: Optional[Union[AdjacencyList, CompactHashMap]], *, wallKinds=None, viscosity=False) -> torch.Tensor:
     """Reconstruct the selected sampled-wall modes, keeping other rows as supplied."""
     if not stateHasBoundaryParticles(currentState, config):
         return currentState.velocities
     BCTypes = [region.kind for region in config.regions if region.type == RegionType.Boundary]
     activeKinds = BCTypes if wallKinds is None else tuple(kind for kind in BCTypes if kind in wallKinds)
+    # In mDBC2 the physical wall motion enters continuity. Only viscosity
+    # consumes the tangential velocity reconstructed from the ghost neighbours.
+    if not viscosity and usesDualFreeSlip(schemeConfig):
+        activeKinds = tuple(kind for kind in activeKinds if kind != BCType.freeSlip)
     if not activeKinds:
         return currentState.velocities
     with record_function("[warpSPH] - (mdbc) - computeBoundaryVelocities"):
