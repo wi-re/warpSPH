@@ -111,7 +111,7 @@ template<class T,int D,class Source,int Product>struct Row{
   }
   if(f[6]){S transformed[D];for(int d=0;d<D;++d){transformed[d]=S(0);for(int e=0;e<D;++e)transformed[d]+=field(6,i*D*D+d*D+e)*G[e];}for(int d=0;d<D;++d)G[d]=transformed[d];}
   const S Pi=field(8,broadcast_q?0:i),Pj=field(9,broadcast_r?0:j),rhoi=field(0,i);S pressure(0);
-  switch(scheme){case 0:pressure=Pj-Pi;break;case 1:pressure=Pj+Pi;break;case 2:pressure=(Pi>=S(0)||(surface_mask&&surface_mask[i]==1))?Pj+Pi:Pj-Pi;break;case 3:pressure=Pi;break;case 4:pressure=Pj;break;case 5:pressure=(Pj/(rhoj*rhoj)+Pi/(rhoi*rhoi))*rhoj;break;}
+  switch(scheme){case 0:pressure=Pj-Pi;break;case 1:pressure=Pj+Pi;break;case 2:pressure=(Pi>=S(0)||(surface_mask&&surface_mask[i]==1))?Pj+Pi:Pj-Pi;break;case 3:pressure=Pi;break;case 4:pressure=Pj;break;case 5:pressure=(Pj/(rhoj*rhoj)+Pi/(rhoi*rhoi))*(rhoi*rhoj);break;}
   const S scale=apparent*pressure;S value[D];for(int d=0;d<D;++d)value[d]=scale*G[d];
   if constexpr(Product==0){for(int d=0;d<D;++d)output[d]=value[d];}
   else{

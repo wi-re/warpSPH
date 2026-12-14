@@ -69,7 +69,7 @@ def equation(v,ctx,alias=False,correction=True,volume=True,scheme=PressureForceS
             elif scheme==PressureForceScheme.Antuono:p=Pj+Pi if bool(Pi>=0) or (mask=='field' and i%2==1) else Pj-Pi
             elif scheme==PressureForceScheme.i:p=Pi
             elif scheme==PressureForceScheme.j:p=Pj
-            else:p=(Pj/(rr[j]*rr[j])+Pi/(rho[i]*rho[i]))*rr[j]
+            else:p=Pi * (rr[j] / rho[i]) + Pj * (rho[i] / rr[j])
             pairs.append((v[18][j] if volume else mr[j]/rr[j])*p*G)
         total=torch.stack(pairs).double().sum(0).to(x.dtype) if pairs else x[i]*0
         result.append(-total/rho[i])

@@ -83,7 +83,7 @@ template<class T,int D>struct Operator {
             case 1:pressure=Pj+Pi;break;
             case 2:pressure=(Pi>=T(0)||(p.mask_field&&mask[i]==1))?Pj+Pi:Pj-Pi;break;
             case 3:pressure=Pi;break;case 4:pressure=Pj;break;
-            case 5:pressure=(Pj/(rhoj*rhoj)+Pi/(q.rho*q.rho))*rhoj;break;
+            case 5:pressure=(Pj/(rhoj*rhoj)+Pi/(q.rho*q.rho))*(q.rho*rhoj);break;
             }
             for(int d=0;d<D;++d)out.values[d]+=volume*pressure*gradient[d];
         }

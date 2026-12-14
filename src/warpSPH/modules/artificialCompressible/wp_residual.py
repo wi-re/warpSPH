@@ -80,7 +80,7 @@ def _sums(i: wp.int32, lane: wp.int32, lanes: wp.int32,
             elif pressureTerm == wp.static(PressureForceScheme.j.value):
                 pairP = pj
             elif pressureTerm == wp.static(PressureForceScheme.symmetric.value):
-                pairP = (pj / (rhoj*rhoj) + pi / (rhoi*rhoi)) * rhoj
+                pairP = (pj / (rhoj*rhoj) + pi / (rhoi*rhoi)) * (rhoi * rhoj)
             if splitPressure:
                 # Exact nonConservative identity: accumulate the small pressure
                 # difference separately from the constant-pressure geometry.

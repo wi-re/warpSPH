@@ -1,4 +1,5 @@
 """Frozen-state parity for the fused ACSPH stage pair loop."""
+import math
 import pytest
 import torch
 from types import SimpleNamespace
@@ -8,9 +9,42 @@ from warpSPH.modules.artificialCompressible.residual import spatialResidual
 from test_artificialCompressible import buildSystem
 from warpSPH.enumTypes import PressureForceScheme
 from warpSPH.modules.artificialCompressible.residual import fusedResidualTerms
+from warpSPH.modules.artificialCompressible.wp_residual import fusedPairSums
+from warpSPH.modules.pressure.wp_surfaceAware import computePressureSurfaceAwareWarp
 from warpSPH.configurations import ArtificialCompressibleSPHConfig
 from warpSPH.configurations.simulationConfig import SimulationConfig
 from warpSPH.utils.domain import buildDomainDescription
+
+
+def test_symmetric_pressure_matches_monaghan_pair_at_unequal_densities(runtime):
+    dtype = get_torch_precision()
+    positions = torch.tensor([[0., 0.], [.2, 0.]], dtype=dtype)
+    support = .5
+    state = SimpleNamespace(
+        positions=positions, velocities=torch.zeros_like(positions),
+        supports=torch.full((2,), support, dtype=dtype),
+        densities=torch.tensor([900., 1200.], dtype=dtype),
+        masses=torch.tensor([1.3, .7], dtype=dtype),
+        pressures=torch.tensor([2400., 3300.], dtype=dtype),
+        kinds=torch.zeros(2, dtype=torch.int32), surfaceIndicators=None,
+    )
+    config = SimulationConfig(device=positions.device, dtype=dtype,
+                              domain=buildDomainDescription(1., 2, dtype=dtype))
+    term = PressureForceScheme.symmetric
+    properties = OperationProperties(kernel=config.kernel, supportMode=SupportScheme.SuperSymmetric)
+
+    # Analytic gradient of the 2D Wendland2 kernel for the two directed pairs.
+    q = .2 / support
+    grad_x = 20 * (7 / math.pi) * q * (1 - q)**3 / support**3
+    gradients = positions.new_tensor([[grad_x, 0.], [-grad_x, 0.]])
+    expected = -state.masses.flip(0)[:, None] * (state.pressures / state.densities.square()).sum() * gradients
+
+    sampled = computePressureSurfaceAwareWarp(state, properties, config.domain, term,
+                                              queryPressures=state.pressures)
+    _, fused, _, _ = fusedPairSums(state, config, SimpleNamespace(pressureForceTerm=term),
+                                   None, 0., state.velocities)
+    torch.testing.assert_close(sampled, expected)
+    torch.testing.assert_close(fused, expected)
 
 
 @pytest.mark.parametrize('term',list(PressureForceScheme))

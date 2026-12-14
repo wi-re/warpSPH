@@ -17,7 +17,7 @@ template<class T,int D,int Mode>struct Operator{
   const T rhoi=f[QRHO][i],rhoj=f[RRHO][j],volume=f[VOLUME]?f[VOLUME][j]:a.mass[j]/rhoj;
   if constexpr(Mode==0){const T pi=f[QP][i],pj=f[RP][j],den=std::abs(pi+pj);sum.values[0]+=(std::abs(pi-pj)/(den>T(1e-8)?den:T(1e-8)))*w*volume;sum.values[1]+=w*volume;}
   else{const auto qi=i+row_start;const T pi=f[QP][qi],pj=f[RP][j];T pairP=pi+pj;
-   if(pressure==0)pairP=pj-pi;else if(pressure==2){const int32_t mask=mask_field?masks[qi]:0;if(pi<T(0)&&mask!=1)pairP=pj-pi;}else if(pressure==3)pairP=pi;else if(pressure==4)pairP=pj;else if(pressure==5)pairP=(pj/(rhoj*rhoj)+pi/(rhoi*rhoi))*rhoj;
+   if(pressure==0)pairP=pj-pi;else if(pressure==2){const int32_t mask=mask_field?masks[qi]:0;if(pi<T(0)&&mask!=1)pairP=pj-pi;}else if(pressure==3)pairP=pi;else if(pressure==4)pairP=pj;else if(pressure==5)pairP=(pj/(rhoj*rhoj)+pi/(rhoi*rhoi))*(rhoi*rhoj);
    T ux=T(0),r2=T(0),div=T(0);for(int d=0;d<D;++d){ux+=(f[VELOCITY][qi*D+d]-f[VISCOSITY_VELOCITY][j*D+d])*dx[d];r2+=dx[d]*dx[d];div+=((f[VELOCITY][j*D+d]-f[VELOCITY][qi*D+d])*volume)*(g*dx[d]);}sum.values[0]+=div;
    const T mu=ux/(r2+T(1e-14)*a.qh[i]*a.qh[i]),factor=T(2*(D+2))*nu;
    for(int d=0;d<D;++d){const T grad=g*dx[d];sum.values[1+d]+=volume*pairP*grad;sum.values[D+1+d]+=volume*mu*factor*grad/((rhoj+rhoi)/T(2));if(acoustic&&a.qkind[i]==0&&a.rkind[j]==0)sum.values[2*D+1+d]+=(f[FLUID_DIV][qi]+f[FLUID_DIV][j])*volume*grad;}

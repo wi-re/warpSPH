@@ -31,12 +31,8 @@ def antuonoSwitch(pressures: torch.Tensor, surfaceIndicators: torch.Tensor) -> t
 def pressureReactionAvailable(schemeConfig: Any) -> bool:
     """Whether the wall reaction of the configured pressure force has an evaluation here.
 
-    The reaction is evaluated from the wall row with the pair pressure the
-    fluid particle uses (`pressureReactionOnWalls`). The `symmetric` form
-    weights it by the wall row's density and a renormalized force applies the
-    fluid particle's own matrix to the kernel gradient; neither is a wall-row
-    pair pressure, so their pressure load stays unmeasured. The fluid solve is
-    unaffected.
+    The wall-row evaluation implements the sum, difference, one-sided and
+    Antuono pair pressures with uncorrected kernel gradients.
     """
     return (schemeConfig.pressureForceTerm != PressureForceScheme.symmetric
             and not getattr(schemeConfig, 'pressureForceRenormalized', False))
