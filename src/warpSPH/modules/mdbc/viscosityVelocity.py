@@ -88,10 +88,10 @@ def _prescribeViscousWallVelocity(state, reference, config, schemeConfig, wallKi
             'velocities' in (bc.dirichletFunctions or {}) for bc in schemeConfig.boundaryConditions):
         from copy import copy
         from ..boundaryConditions.bcs import enforceDirichlet
-        from .velocity import noSlipWallRows
+        from .velocity import slipWallRows
 
         view = copy(state)
         view.velocities = reference
         enforceDirichlet(view, time, config.dt, config, schemeConfig,
-                         fields=('velocities',), rows=noSlipWallRows(state, config))
+                         fields=('velocities',), rows=slipWallRows(state, config))
     return reference

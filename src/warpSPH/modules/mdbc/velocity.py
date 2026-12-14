@@ -16,26 +16,12 @@ wall rather than being pinned to zero:
     noSlip    u_g = u_body - w_t             (normal component = u_body . n)
     freeSlip  u_g = u_body + w_t - w_n       (published form: normal reflected)
 
-That matters for the continuity equation, not just for advection: a wall moving
-into the fluid has to enter `div(v)` with its own normal velocity, otherwise the
-density change the wall drives is missing while gravity's forcing is not, and
-the two diverge. diffSPH's delta-SPH does the same thing by a different route --
-it restores `boundaryBodyVelocities` before `computeMomentum`
-(`schemes/weaklyCompressible/deltaSPH.py:169`) instead of folding the body velocity into the BC.
+Base delta-SPH uses the physical wall velocity in continuity. Its viscosity
+operator uses the slip velocities above from the same force stage.
 
 Graded against the wall normal (`scripts/probe_boundaryVelocityModes.py --mode
 verify`) the decomposition (normal, tangential) is now `freeSlip` **(-1, +1)**,
 the published form, and `noSlip` **(0, -1)**.
-
-**`freeSlip` reflects the fluid's normal component as of
-`DELTASPH_VALIDATION_PLAN.md` 5.7.** It used to project it out (0, +1), so the
-wall never opposed an approaching fluid particle and contributed half the
-compression signal it should to the SPH divergence. Measured cost on Marrone
-3.1: with a non-reflecting, non-slipping bed the dam-break tongue thinned to
-2.8 dx and shed fliers 8 dx ahead of the front, which reached the far wall
-early and drove the P1 probe to ~10x the reference; the bed also went to
-*negative* pressure under the front (an attracting wall). Switching this case's
-wall to free slip restored the tongue to 10-14 dx and halved the flier lead.
 
 **`noSlip` still projects rather than reflects** ((0, -1) against the published
 (-1, -1)) -- deliberately, not overlooked. `DFSPH_IMPROVEMENT_PLAN.md` Part 9's
@@ -288,7 +274,7 @@ def zeroVelocity(currentState: Any, config: SimulationConfig, schemeConfig: Weak
     return currentState.velocities.new_zeros(currentState.velocities.shape[0], currentState.velocities.shape[1], device = currentState.velocities.device, dtype = currentState.velocities.dtype)
 
 
-CONTINUITY_WALL_KINDS = (BCType.zeros, BCType.constant, BCType.extended, BCType.freeSlip)
+CONTINUITY_WALL_KINDS = (BCType.zeros, BCType.constant, BCType.extended)
 
 
 def _boundaryVelocityKinds(state, kinds):
@@ -301,10 +287,10 @@ def _boundaryVelocityKinds(state, kinds):
     return wall, values[indices.long()]
 
 
-def noSlipWallRows(state, config):
+def slipWallRows(state, config):
     kinds = [region.kind for region in config.regions if region.type == RegionType.Boundary]
     wall, rowKinds = _boundaryVelocityKinds(state, kinds)
-    return wall & (rowKinds == BCType.noSlip.value)
+    return wall & ((rowKinds == BCType.freeSlip.value) | (rowKinds == BCType.noSlip.value))
 
 
 def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig,

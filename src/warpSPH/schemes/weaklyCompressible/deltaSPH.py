@@ -13,7 +13,7 @@ mixed rosters keep the sampled wall physics and return the element contributions
 
 Details worth knowing (each used to be a paragraph of this docstring):
 
-* Continuity uses the physical velocity of no-slip walls. Velocity diffusion reconstructs their viscous
+* Continuity uses the physical velocity of free-slip and no-slip walls. Velocity diffusion reconstructs their viscous
   reference velocities separately. The Sun preset uses its own no-slip mirror for viscosity.
 * ``gradRho`` / ``gradRhoL`` are computed only when ``schemeConfig.diffusionParams.densityDiffusionTerm`` needs them (``denormalized(Only)`` vs ``deltaSPH`` / ``deltaOnly``).
 * ``freezeDiffusionAcrossStages`` (Sun et al. 2017 Sec. 2, the delta+ preset) evaluates the two diffusive terms once per real step and holds them across the RK stages.
@@ -161,9 +161,9 @@ def _deltaSPH_rhs(
         with record_function("[warpSPH] - [deltaSPH - 04] continuity wall velocities"):
             currentState.velocities = computeBoundaryVelocities(currentState, config, schemeConfig, adjacency,
                                                                 wallKinds=CONTINUITY_WALL_KINDS)
-        if any(region.type == RegionType.Boundary and region.kind == BCType.noSlip
+        if any(region.type == RegionType.Boundary and region.kind in (BCType.freeSlip, BCType.noSlip)
                for region in getattr(config, 'regions', ())):
-            wallKinds = (BCType.noSlip,)
+            wallKinds = (BCType.freeSlip, BCType.noSlip)
 
     with record_function("[warpSPH] - [deltaSPH - 05] Dirichlet BCs"):
         enforceDirichlet(currentSystem, currentSystem.t, config.dt, config, schemeConfig)
