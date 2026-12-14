@@ -9,7 +9,6 @@ import copy
 import torch
 from warpSPHCore import *
 from warpSPHIntegrators.state import BaseIntegrationSystem, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
-from warpSPHIntegrators.schemes import IntegrationSchemeType
 from warpSPHIntegrators.state.fields import update_component, update_position
 from .identity import ParticleIdentityState
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
@@ -153,11 +152,11 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             self.predictedWallDensity = True
         return self
     
-    def drift_fields_enabled(self, schemeConfig=None, config=None, **kwargs):
-        """The midpoint method uses its stage velocity unless drift centring is requested."""
+    def drift_fields_enabled(self, schemeConfig=None, **kwargs):
+        """Use the position drift for kinematic continuity when the scheme requests it."""
         setting = getattr(schemeConfig, 'timeCentredContinuity', False)
         if setting is None:
-            return config.integrationScheme != IntegrationSchemeType.symplecticEuler
+            return getattr(type(schemeConfig), 'timeCentredContinuity', True)
         return setting
 
     def drift_rates(self, velocities, aux=None, config=None, schemeConfig=None, **kwargs):

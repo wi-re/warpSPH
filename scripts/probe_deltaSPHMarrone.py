@@ -973,7 +973,7 @@ def main():
                     help='OPEN_PROBLEMS §1 step 1: count Antuono surface-mask flips per step '
                          '(maskFlipsIntraStep / maskFlipsStepToStep columns); eager')
     ap.add_argument('--timeCentredContinuity', action=argparse.BooleanOptionalAction, default=None,
-                    help="use drift-centred continuity; omit to use the integrator default")
+                    help="use drift-centred continuity; omit to use the scheme default")
     ap.add_argument('--freezeSurfaceMask', action='store_true',
                     help="reuse the step's first-stage surface mask at its later stages "
                          '(schemeConfig.freezeSurfaceMaskAcrossStages); eager')

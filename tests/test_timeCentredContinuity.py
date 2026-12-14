@@ -74,8 +74,8 @@ def test_timeCentredContinuityConservesAcousticEnergy(runtime, integrator):
     assert abs(np.log(ratio)) < 0.05
 
 
-def test_default_midpoint_uses_predictor_continuity(runtime):
+def test_default_midpoint_uses_drift_continuity(runtime):
     default = _acousticEnergyRatio(None)
-    predictor = _acousticEnergyRatio(False)
-    assert predictor > 1.5
-    assert default == pytest.approx(predictor, rel=1e-6)
+    drift = _acousticEnergyRatio(True)
+    assert abs(np.log(default)) < 0.05
+    assert default == pytest.approx(drift, rel=1e-6)

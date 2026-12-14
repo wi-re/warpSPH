@@ -82,9 +82,9 @@ class WeaklyCompressibleSPHConfig:
     #: mass is unchanged, a low density means the parcel is smeared out, and
     #: surface tension would pull it back into a compact blob at rest. Default
     #: off; diagnostic until validated.
-    timeCentredContinuity: Optional[bool] = field(default=None, metadata={'description':
-        "Use drift-centred velocity for continuity. By default symplecticEuler uses its predictor "
-        "velocity and the other Verlet integrators use drift-centred velocity."})
+    timeCentredContinuity: Optional[bool] = field(default=True, metadata={'description':
+        "Advance kinematic continuity with the position drift. For symplecticEuler, "
+        "False uses the predicted midpoint velocity instead."})
     loneDensityReset: bool = field(default=False, metadata={'description': 'rho = rho0 on fluid rows with no fluid neighbour, every step'})
     #: english2025 mDBC: extrapolate the hydrostatic increment ghost -> wall
     #: one-sided, `P_b = P_g + max(0, rho0 (g - a_b) . relPos)` (SPHinXsys,
@@ -203,7 +203,6 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
     The pressure sum, renormalized density diffusion, and shifting follow
     Eqs. (1), (4), and (7). Viscosity uses the no-slip mirror.
     """
-    timeCentredContinuity: bool = True
     freezeDiffusionAcrossStages: bool = True
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative  # p_j + p_i
     mdbcNoPenShiftMode: str = 'off'
@@ -352,7 +351,9 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.freezeDiffusionAcrossStages = bool(configDict.get('freezeDiffusionAcrossStages', False))
     config.freezeSurfaceMaskAcrossStages = bool(configDict.get('freezeSurfaceMaskAcrossStages', False))
     config.surfaceMaskDiagnostics = bool(configDict.get('surfaceMaskDiagnostics', False))
-    config.timeCentredContinuity = configDict.get('timeCentredContinuity', config.timeCentredContinuity)
+    continuity = configDict.get('timeCentredContinuity')
+    if continuity is not None:
+        config.timeCentredContinuity = continuity
     config.elementMirrorPressure = bool(configDict.get('elementMirrorPressure', config.elementMirrorPressure))
     config.loneDensityReset = bool(configDict.get('loneDensityReset', config.loneDensityReset))
     config.mdbcOneSidedHydrostatic = bool(configDict.get('mdbcOneSidedHydrostatic', config.mdbcOneSidedHydrostatic))

@@ -767,7 +767,7 @@ def main(argv=None):
                          "English 2025's analytic-hydrostatic extrapolation). "
                          "BOUNDARY_DENSITY_PLAN.md §5.")
     ap.add_argument('--timeCentredContinuity', action=argparse.BooleanOptionalAction, default=None,
-                    help="use drift-centred continuity; omit to use the integrator default")
+                    help="use drift-centred continuity; omit to use the scheme default")
     args = ap.parse_args(argv)
 
     if args.traceFigure:
