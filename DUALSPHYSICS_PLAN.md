@@ -21,6 +21,8 @@ For both mDBC2 slip modes, continuity reads the material wall velocity. For visc
 
 Fluid particle centres crossed the physical wall in both 4 mm SPHERIC Test Case 10 runs at `c0ed9b48`. The first observed crossings occurred at 2.966 s in FP32 and 2.682 s in FP64. The maximum penetration fell from 26.43 m to 2.606 mm in FP32 and from 12.563 mm to 2.318 mm in FP64. At 7.2 s, one FP64 particle remained 0.996 mm beyond the right wall. On the 361 native output times the depths were 2.528 mm in FP32, 2.318 mm in FP64 and 1.525 mm in native DualSPHysics. All three runs failed to contain every fluid centre throughout the roll. The cause remains open. See the companion curvatureBoundaries report `docs/warpsph-sloshing-rest-comparison.md`, “Moving-tank containment failed in FP32 and FP64.”
 
+The base delta-SPH comparison now uses predictor velocity for midpoint continuity, material velocity in free-slip wall continuity, and half the compact support radius for artificial viscosity. The scheme equations are in [the configuration guide](docs/CONFIGURATION.md#base-delta-sph-midpoint-and-sampled-walls). The companion measurements are under `results/base-delta-align/`.
+
 ## Measured scope
 
 * At the recorded Lobovský dam-break impact stage the fluid–fluid artificial-viscosity RMS acceleration error fell from 0.0521924 to 0.00000283 m/s² over 7,200 particles on matched inputs. Stock RMS was 0.690766 m/s².
