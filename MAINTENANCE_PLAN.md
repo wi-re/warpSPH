@@ -14,10 +14,15 @@ runner that applies it. Trace the cylinder-wake kernel, CFL, integration and
 diffusion settings, and the artificial-compressibility integration assignments
 in both dam break and sloshing. Determine which settings describe a published
 numerical method and which merely compensate for another path. Review the
-423 tracked files under `scripts/` by caller, starting with the 86 `probe*`
-files. Retain maintained commands and independent references, preserve
-historical experiments at a known revision, and verify the remaining entry
-points in a clean checkout. Use the existing artifact locations for evidence.
+423 tracked files under `scripts/` by responsibility. A case driver runs
+the physical case, compares it with measurements and produces usable results.
+Keep reusable dynamics in the registered case. Put the end-to-end published
+driver beside its study and measurement provenance in
+[warpSPHCases reproductions](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md).
+Keep solver performance benchmarks in the existing benchmark suite. Review
+the 86 `probe*` files for one-off diagnostics to retire at their historical
+revision. Verify each maintained case command from a clean checkout through
+its comparison output, independently of the debug scripts.
 
 The historical compressible-wall, native-operator, PESPH and reference-data
 states have local branch checkpoints. Review unique changes against main
