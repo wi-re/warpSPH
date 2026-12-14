@@ -116,7 +116,7 @@ def viscosityScales(ctx: RunContext, state) -> Dict[str, float]:
     """
     dim = ctx.spec.dim
     c0 = float(ctx.schemeConfig.fluid.fixedSoundSpeed)
-    h = float(state.state.supports.mean().detach().cpu())
+    h = float(state.state.supports.mean().detach().cpu()) / 2
     # The velocity scale is uMag and the length scale is half the box: one
     # vortex, not the periodic tile that holds four of them.
     scale = ctx.param('uMag') * ctx.spec.L / 2

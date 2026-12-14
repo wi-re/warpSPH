@@ -32,10 +32,10 @@ template<class T,bool Reverse,int Capacity,int D>SPH_HD void velocity_divide(con
  // dividing by the squared denominator, matching Warp's vector division.
  for(int c=0;c<D;++c){value[c]=numerator[c]*inverse;value[c].v=numerator[c].v/denominator.v;}
 }
-template<class T,int D,class P>SPH_HD void velocity_flux(T volume,T rhoi,T rhoj,const T (&dx)[D],T hi,const T (&gradient)[D],const T (&dv)[D],const P& p,T xi,T (&value)[D]){
+template<class T,int D,class P>SPH_HD void velocity_flux(T volume,T rhoi,T rhoj,const T (&dx)[D],T hi,const T (&gradient)[D],const T (&dv)[D],const P& p,T (&value)[D]){
  T squared(0),ux(0),xg(0);for(int d=0;d<D;++d){squared+=dx[d]*dx[d];ux+=dv[d]*dx[d];xg+=dx[d]*gradient[d];}
  T mu=ux/(squared+T(1e-14)*hi*hi);if(p.approach&&mu>T(0))mu=T(0);
- const T factor=p.inviscid?T(p.alpha)*T(p.cs)*hi/xi:T(2*(D+2))*T(p.nu);
+ const T factor=p.inviscid?T(p.alpha)*T(p.cs)*(hi/T(2)):T(2*(D+2))*T(p.nu);
  const T coefficient=volume*mu*factor;T numerator[D];for(int d=0;d<D;++d)numerator[d]=coefficient*gradient[d];velocity_divide(numerator,(rhoj+rhoi)/T(2),value);
  // Keep the overwritten contribution in the reverse trace. The reference
  // replays its zero adjoints; the ordinary JVP follows the selected map.
@@ -73,7 +73,7 @@ template<class T,int D>struct Operator {
             out.values[0]+=density_flux(fi,fj,volume,dx,radius,q.support,gradient,sums,gravity,p.scheme,T(p.rho0),T(p.c0));
         } else if(p.mode==1) {
             T dv[D],value[D];for(int d=0;d<D;++d)dv[d]=f[QVEL][i*D+d]-f[RVEL][j*D+d];
-            velocity_flux(volume,q.rho,rhoj,dx,q.support,gradient,dv,p,T(packing_ratio<T>(a.kernel)*kernel_scale<T,D>(a.kernel)),value);
+            velocity_flux(volume,q.rho,rhoj,dx,q.support,gradient,dv,p,value);
             for(int d=0;d<D;++d)out.values[d]+=value[d];
         } else {
             const T Pi=f[QP][broadcast_q?0:i],Pj=f[RP][broadcast_r?0:j];

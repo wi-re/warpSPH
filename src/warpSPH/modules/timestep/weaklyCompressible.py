@@ -57,9 +57,8 @@ def computeTimestep(
     state = system.state
     dim = state.positions.shape[1]
 
-    # nu = alpha * c_s * particleSupport / (2 * (dim +2))
     if compParams.diffusionParams.inviscid:
-        viscosityLength = particleSupport / 2 if sun2017 else particleSupport
+        viscosityLength = particleSupport / 2
         nu = alpha * c_s * viscosityLength / (2 * (dim +2))
     else:
         nu = compParams.diffusionParams.viscidNu

@@ -7,8 +7,7 @@ laminar law documented in docs/CONFIGURATION.md. The following options
 describe the other delta-SPH viscosity branches.
 
 `inviscid=True` (the default) gives a Monaghan-style artificial-viscosity
-term with coefficient `alpha * c_s * length`, where length is half the support
-for Sun 2017, or the support divided by kernelXi otherwise; `inviscid=False` gives
+term with coefficient `alpha * c_s * length`, where length is half the compact support radius; `inviscid=False` gives
 a physical-viscosity Laplacian term with coefficient `2*(dim+2) * nu`. Both
 share the switch `mu_ij = dot(vel_ij, x_ij) / (|x_ij|^2 + eps*h_i^2)`, and the
 contribution is `apparentVolume * mu_ij * factor * gradW_ij /
@@ -101,7 +100,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
     referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
 
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # Dummy value to allow allocation
     outputValue: Any, # type: ignore
@@ -161,8 +160,7 @@ def computeVelocityDiffusionDeltaSPH_Func_i(
         else:
             factor = scalar_t(0.0)
             if inviscid:
-                divisor = scalar_t(2.0) if halfSupport else sphKernel_xi(kernelProperties.kernelFunction, n)
-                factor = referenceDensity * alpha * c_s * hi / divisor
+                factor = referenceDensity * alpha * c_s * (hi / scalar_t(2.0))
             else:
                 factor = scalar_t(2 * (n + 2)) * referenceDensity * nu
                 # factor = factor * scalar_t(2.0) # account for rhoi + rhoj in the denominator of the symmetrization term
@@ -218,7 +216,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
     
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, n: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
     
     outputValue : Any, # type: ignore
 ):
@@ -272,7 +270,7 @@ def computeVelocityDiffusionDeltaSPH_Func_Adjacency(
             
             v_i, referenceVelocities,
             inviscid, alpha, c_s, nu, n,
-            approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor, viscousRate,
+            approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
 
 
             outputValue,
@@ -297,7 +295,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
@@ -316,7 +314,7 @@ def computeVelocityDiffusionDeltaSPH_Kernel(
         # The parameters above are default parameters and shold not be changed
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor, viscousRate,
+        approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
 
 
         zero_like_warp(outputValues)
@@ -339,7 +337,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
     # Do not change the parameters above
     queryVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), referenceVelocities: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     inviscid: wp.bool, alpha: scalar_t, c_s: scalar_t, nu: scalar_t, dim: wp.int32,
-    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, halfSupport: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
+    approachOnly: wp.bool, morris: wp.bool, referenceDensity: scalar_t, sun2017: wp.bool, dualsphysics: wp.bool, wallFactor: scalar_t, viscousRate: wp.bool,
 
     # The last parameter is always the output array and should not be changed
     outputValues : wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
@@ -356,7 +354,7 @@ def computeVelocityDiffusionDeltaSPH_KernelTiled(
         kernelProperties,
         queryVelocities, referenceVelocities,
         inviscid, alpha, c_s, nu, dim,
-        approachOnly, morris, referenceDensity, sun2017, halfSupport, dualsphysics, wallFactor, viscousRate,
+        approachOnly, morris, referenceDensity, sun2017, dualsphysics, wallFactor, viscousRate,
         zero_like_warp(outputValues)
     )
     total = laneSum(partial)
@@ -389,7 +387,6 @@ _VELOCITY_DIFFUSION_DELTA_SPH = OperatorSpec(
         ExtraSpec("morris", ExtraKind.SCALAR),
         ExtraSpec("referenceDensity", ExtraKind.SCALAR),
         ExtraSpec("sun2017", ExtraKind.SCALAR),
-        ExtraSpec("halfSupport", ExtraKind.SCALAR),
         ExtraSpec("dualsphysics", ExtraKind.SCALAR),
         ExtraSpec("wallFactor", ExtraKind.SCALAR),
         ExtraSpec("viscousRate", ExtraKind.SCALAR),
