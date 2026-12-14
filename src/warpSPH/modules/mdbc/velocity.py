@@ -174,20 +174,21 @@ def noSlip(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyComp
     return scatterRows(currentState.velocities,
                        ghostTargetIndex(currentState.kinds, currentState.ghostIndices), u_g)
 
-def usesDualFreeSlip(schemeConfig):
+def usesDualMdbc2(schemeConfig):
     return isinstance(schemeConfig, DualSPHysicsConfig) and schemeConfig.mdbcDensityScheme == 'english2025'
 
 
-def dualFreeSlipTangent(query, config, adjacency, direction, weightedVelocity, weight,
-                        wallVelocity, offsets, reference=None):
-    """Viscous reference of JSphCpu::InteractionMdbc2CorrectionT2 for SLIP_FreeSlip."""
+def dualMdbc2Tangent(query, config, adjacency, direction, weightedVelocity, weight,
+                        wallVelocity, offsets, kind, reference=None):
+    """Viscous reference of JSphCpu::InteractionMdbc2CorrectionT2 for wet and dry slip walls."""
     props = OperationProperties(kernel=config.kernel, operation=WarpOperation.Covariance,
                                 supportMode=SupportScheme.Gather, operationMode=direction)
     covariance = warpOperation(query, props, config.domain, adjacency=adjacency, referenceParticles=reference)
     # trace(C) = -sum_j V_j (x_g-x_j) dot grad W_gj, including periodic images.
     submerged = covariance.diagonal(dim1=-2, dim2=-1).sum(-1) > 0
     mean = weightedVelocity / torch.where(weight > 0, weight, 1)[:, None]
-    source = torch.where(submerged[:, None], mean, wallVelocity)
+    wetVelocity = 2 * wallVelocity - mean if kind == BCType.noSlip else mean
+    source = torch.where(submerged[:, None], wetVelocity, wallVelocity)
     length = offsets.norm(dim=-1, keepdim=True)
     normal = offsets / torch.where(length > 0, length, 1)
     tangent = source - (source * normal).sum(-1, keepdim=True) * normal
@@ -195,18 +196,19 @@ def dualFreeSlipTangent(query, config, adjacency, direction, weightedVelocity, w
     return torch.where(length > 0, tangent, wallVelocity)
 
 
+def _dualMdbc2ViscousVelocity(state, config, adjacency, kind):
+    weightedVelocity, weight = _shepardFluidVelocity(state, config, adjacency)
+    source = ghostSourceIndex(state.kinds, state.ghostIndices)
+    tangent = dualMdbc2Tangent(state, config, adjacency, OperationDirection.FluidToGhost,
+                               weightedVelocity, weight, state.velocities[source], state.ghostOffsets, kind)
+    return scatterRows(state.velocities, ghostTargetIndex(state.kinds, state.ghostIndices), tangent)
+
+
 def freeSlip(currentState: Any, config: SimulationConfig, schemeConfig: WeaklyCompressibleSPHConfig, adjacency: Optional[Union[AdjacencyList, CompactHashMap]]) -> torch.Tensor:
     """
     Computes the free-slip boundary condition for ghost particles based on the velocities of fluid particles.
     """
     qVelSum, shepValue = _shepardFluidVelocity(currentState, config, adjacency)
-
-    if usesDualFreeSlip(schemeConfig):
-        source = ghostSourceIndex(currentState.kinds, currentState.ghostIndices)
-        tangent = dualFreeSlipTangent(currentState, config, adjacency, OperationDirection.FluidToGhost,
-                                      qVelSum, shepValue, currentState.velocities[source], currentState.ghostOffsets)
-        return scatterRows(currentState.velocities, ghostTargetIndex(currentState.kinds, currentState.ghostIndices),
-                           tangent)
 
     # Free slip, published form, on the *relative* velocity: keep the fluid's
     # tangential share and **reflect** its normal component, then add the
@@ -314,8 +316,8 @@ def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schem
     activeKinds = BCTypes if wallKinds is None else tuple(kind for kind in BCTypes if kind in wallKinds)
     # In mDBC2 the physical wall motion enters continuity. Only viscosity
     # consumes the tangential velocity reconstructed from the ghost neighbours.
-    if not viscosity and usesDualFreeSlip(schemeConfig):
-        activeKinds = tuple(kind for kind in activeKinds if kind != BCType.freeSlip)
+    if not viscosity and usesDualMdbc2(schemeConfig):
+        activeKinds = tuple(kind for kind in activeKinds if kind not in (BCType.freeSlip, BCType.noSlip))
     if not activeKinds:
         return currentState.velocities
     with record_function("[warpSPH] - (mdbc) - computeBoundaryVelocities"):
@@ -342,13 +344,15 @@ def computeBoundaryVelocities(currentState: Any, config: SimulationConfig, schem
             # print("Applying extended boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, extendedVelocities, outputVelocities)        
         if BCType.noSlip in activeKinds:
-            noSlipVelocities = noSlip(currentState, config, schemeConfig, adjacency)
+            noSlipVelocities = (_dualMdbc2ViscousVelocity(currentState, config, adjacency, BCType.noSlip)
+                                if usesDualMdbc2(schemeConfig) else noSlip(currentState, config, schemeConfig, adjacency))
             mask = BCmask.view(-1,1) == BCType.noSlip.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying no-slip boundary condition to", torch.sum(mask).item(), "particles.")
             outputVelocities = torch.where(mask, noSlipVelocities, outputVelocities)            
         if BCType.freeSlip in activeKinds:
-            freeSlipVelocities = freeSlip(currentState, config, schemeConfig, adjacency)
+            freeSlipVelocities = (_dualMdbc2ViscousVelocity(currentState, config, adjacency, BCType.freeSlip)
+                                if usesDualMdbc2(schemeConfig) else freeSlip(currentState, config, schemeConfig, adjacency))
             mask = BCmask.view(-1,1) == BCType.freeSlip.value
             mask = mask & boundaryMask.view(-1,1)
             # print("Applying free-slip boundary condition to", torch.sum(mask).item(), "particles.")
