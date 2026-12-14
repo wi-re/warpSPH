@@ -103,11 +103,12 @@ periodic slabs, including transverse sampling and equal-mass controls.
 ## Base delta-SPH midpoint and sampled walls
 
 With `deltaSPH` and `symplecticEuler` (the two-stage midpoint variant),
-the predictor gives $v_m=v_n+\Delta t\,a_n/2$. The default density update is
-$\rho_{n+1}=\rho_n+\Delta t[-\rho_m\,\mathrm{div}_{x_m}(v_m)+D_m]$,
+the default uses the velocity of the position drift, $\bar v=(v_n+v_{n+1})/2$.
+The fluid density update is
+$\rho_{n+1}=\rho_n+\Delta t[-\rho_m\,\mathrm{div}_{x_m}(\bar v)+D_m]$,
 where $D_m$ is the configured density diffusion supplied to the corrector.
-Setting `timeCentredContinuity=true` evaluates that divergence with
-$(v_n+v_{n+1})/2$. This choice affects acoustic energy growth in undamped flows.
+Setting `timeCentredContinuity=false` uses the predictor velocity
+$v_m=v_n+\Delta t\,a_n/2$ in the divergence.
 
 At a sampled free-slip wall, continuity uses the material wall velocity $u_b$.
 Viscosity uses $v_g-2[(v_g-u_b)\cdot n]n$, where $v_g$ is the velocity
@@ -115,6 +116,20 @@ interpolated from fluid at the ghost point and $n$ is the unit wall normal.
 For a stationary flat wall this preserves tangential velocity and reverses
 normal velocity. An explicit wall-velocity Dirichlet condition still takes precedence on its prescribed rows. The base artificial-viscosity coefficient uses
 $\alpha c_0 H/2$, where $H$ is the compact support radius.
+
+### Comparing base delta-SPH with the DualSPHysics scheme inside warpSPH
+
+For fixed support and the same kernel, both use Core's kernel gradient and periodic displacement. With the midpoint integrator and shifting off they share the fluid half-step predictor, full velocity update and trapezoidal position update. For the accepted density, base delta-SPH applies the drift-based additive update above. The DualSPHysics scheme uses the predictor velocity in the midpoint density rate and the rational corrector below.
+
+| Operator | Base delta-SPH defaults | DualSPHysics scheme defaults |
+|---|---|---|
+| Fluid pressure | Linear isothermal EOS. The Antuono pressure pair uses $p_j-p_i$ when $p_i<0$ in the interior and $p_i+p_j$ otherwise. | Tait EOS, $p_i+p_j$, plus the tensile term below for the cubic spline. |
+| Density diffusion | Fourtakas density difference with a linear hydrostatic correction, summed over fluid neighbours. | Mode 1 density ratio, summed over eligible fluid and mDBC wall neighbours, with the separate sweep conditions below. |
+| Artificial viscosity | For ordinary particle volumes the mass weight is $m_j\rho_0/\rho_j$. The denominator is $r^2+10^{-14}H^2$. The approaching-pair clamp is optional and off in the default configuration. | The mass weight is $m_j$. The denominator is $r^2+0.01h^2$. Only approaching pairs contribute. A separate factor can scale wall viscosity. Both use $h=H/2$. |
+| Physical viscosity | The default projected operator acts along the pair separation. An optional Morris operator uses the full relative velocity. | The laminar operator uses the full relative velocity and the density weighting below. |
+| Sampled wall density | The default English pressure reconstruction evaluates the ghost and wall state at each force stage. | Original mDBC fits at the predictor and advances wall density through the corrector with a rest-density floor. DBC and mDBC2 are separate choices. |
+| Sampled free-slip wall velocity | Material velocity in continuity. Viscosity reflects the fluid velocity normal to the wall about its material motion. | With mDBC2, material velocity in continuity. Viscosity uses the tangential projection at wet ghosts, with the dry-ghost rule below. |
+| Post-step corrections | Particle shifting and the wall contact impulse default on. | Both default off. Enabling either routes through the existing warpSPH implementation. |
 
 ## DualSPHysics reference scheme
 
