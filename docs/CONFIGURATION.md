@@ -137,6 +137,15 @@ For fixed support and the same kernel, both use Core's kernel gradient and perio
 | Sampled free-slip wall velocity | Material velocity in continuity. Viscosity reflects the fluid velocity normal to the wall about its material motion. | With mDBC2, material velocity in continuity. Viscosity uses the tangential projection at wet ghosts, with the dry-ghost rule below. |
 | Post-step corrections | Particle shifting and the wall contact impulse default on. | Both default off. Enabling either routes through the existing warpSPH implementation. |
 
+For ordinary particle volumes, the published δ-SPH artificial-viscosity
+acceleration contains $\rho_0 V_j/\rho_i=m_j\rho_0/(\rho_j\rho_i)$.
+The Sun 2017 preset implements this density weight. Base delta-SPH uses
+$\bar\rho_{ij}=(\rho_i+\rho_j)/2$ in place of $\rho_i$. Multiplication
+by $m_i$ then gives unequal opposite force magnitudes at unequal densities,
+even with identical smoothing lengths and antisymmetric kernel gradients.
+For such a pair $|F_{ij}|/|F_{ji}|=\rho_i/\rho_j$ in the base scheme.
+[Marrone et al., Eq. (5)](https://www.sciencedirect.com/science/article/pii/S0045782510003725) · [Sun et al., Eq. (1)](https://www.sciencedirect.com/science/article/pii/S0045782516309112)
+
 ## DualSPHysics reference scheme
 
 On a case that supports the reference scheme, select it with
