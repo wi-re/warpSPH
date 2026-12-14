@@ -1,5 +1,31 @@
 # Frontend cleanup and maintenance
 
+## Integrated solver and boundary cleanup
+
+The 14 December 2026 solver baseline is `5ec9f7c2`. Follow the
+[ordered cleanup in the boundary plan](../curvatureBoundaries/PLAN.md#cleanup-before-further-solver-or-boundary-development)
+for the shared benchmark work. Free-surface cases require active surface
+detection. Runs with the detector disabled have a setup failure. Preserve
+cylinder support and identify its three-dimensional flow-past-obstacle
+consumer in geometry order.
+
+For the frontend review, start with the public case configuration and the
+runner that applies it. Trace the cylinder-wake kernel, CFL, integration and
+diffusion settings, and the artificial-compressibility integration assignments
+in both dam break and sloshing. Determine which settings describe a published
+numerical method and which merely compensate for another path. Review the
+423 tracked files under `scripts/` by caller, starting with the 86 `probe*`
+files. Retain maintained commands and independent references, preserve
+historical experiments at a known revision, and verify the remaining entry
+points in a clean checkout. Use the existing artifact locations for evidence.
+
+The historical compressible-wall, native-operator, PESPH and reference-data
+states have local branch checkpoints. Review unique changes against main
+before merging any of them. The preserved PESPH run files and checksum
+manifest are under `warpSPHDevelopment/core/experiments/pesph/checkpoint-bd512d7c/`.
+
+## Earlier maintenance items
+
 Open work from the 18 November 2026 survey of `de1ad655`. Run commands from this checkout in the documented Warp environment. The ordinary solver and the optional analytic-wall installation have different prerequisites and can be checked independently.
 
 - [ ] **Make the installation instructions reproducible.** Compare `requires-python` and classifiers in [pyproject.toml](pyproject.toml) with the required Integrators 0.7.1 floor of Python 3.11. Align the advertised floor with a tested interpreter. Give the install instructions a table of tested frontend, Core and Integrators revisions or wheel hashes. The 0.7.1 Git tags and the older PyPI distributions are separate installation choices. Verify the chosen source or wheel instructions in a clean environment, outside the checkout, and print the imported paths and versions.

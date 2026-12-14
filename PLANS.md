@@ -26,7 +26,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | Verified the published viscosity density weight and measured the base pair-force imbalance. Measured wall diffusion at Taylor–Green release. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-14 | 2026-12-14 |
-| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Open | practical | Align the Python floor and document a reproducible install, verify the optional dependency and runner, reconcile worktree provenance. | 2026-11-18 | 2026-11-18 |
+| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Open | practical | Current solver merged locally. Review free-surface setup failures, scene-selected numerical settings and probe scripts. | 2026-12-14 | 2026-12-14 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-12-03 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Shared contracts qualified for one or two stationary boxes; motion next | practical | All-five-entry controls/restart and FP64 surface products/replay pass. FP32 surfaces/wider box queries retain Scene: frame/output dtype differs from execution. Next separate topology/query and execution precision in the boundary API; conditioning and physical guards remain. | 2026-11-13 | 2026-11-13 |
@@ -62,6 +62,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- 14 December 2026: free-surface cases require surface detection. Retain cylinder support for flow past an obstacle. Preserve older work on its branches for review before merging.
 
 - 13 December 2026: the internal solver presentation has a seven-minute limit. Discussion follows separately.
 
