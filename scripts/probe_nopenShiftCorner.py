@@ -107,7 +107,7 @@ st.masses = torch.full((n,), dx * dx, device=dev, dtype=DT)
 st.densities = torch.ones(n, device=dev, dtype=DT)
 
 class C: pass
-cfg = C(); cfg.kernel = KernelFunctions.Wendland2; cfg.dim = 2; cfg.verletScale = 1.0
+cfg = C(); cfg.dx = dx; cfg.kernel = KernelFunctions.Wendland2; cfg.dim = 2; cfg.verletScale = 1.0
 lo = st.positions.min(dim=0).values - 8 * dx
 hi = st.positions.max(dim=0).values + 8 * dx
 cfg.domain = DomainDescription(lo, hi, torch.zeros(2, dtype=torch.bool, device=dev), 2)

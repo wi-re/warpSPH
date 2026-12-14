@@ -115,7 +115,7 @@ def buildState(velDir):
     st.ghostOffsets = torch.tensor(goff, device=dev, dtype=DT)
     st.ghostIndices = ghostIndices
     st.supports = torch.full((n,), support, device=dev, dtype=DT)
-    st.masses = torch.full((n,), dx * dx, device=dev, dtype=DT)   # dp = sqrt(m) = dx
+    st.masses = torch.full((n,), dx * dx, device=dev, dtype=DT)
     st.densities = torch.ones(n, device=dev, dtype=DT)
     return st, samples, fluidStart
 
@@ -142,7 +142,7 @@ for label, vd in VEL_CASES.items():
             kernel=cfg.kernel, operation=WarpOperation.Interpolate,
             supportMode=SupportScheme.Gather,
             operationMode=OperationDirection.BoundaryToFluid),
-        domain=cfg.domain, adjacency=adj,
+        domain=cfg.domain, spacing=dx, adjacency=adj,
         queryOffsets=st.ghostOffsets, queryVelocities=st.velocities)
     shift = raw[0].detach().cpu().numpy()
     count = raw[1].detach().cpu().numpy()

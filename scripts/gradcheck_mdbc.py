@@ -90,14 +90,13 @@ reassignment (contrast Tier 2's shockCapturing `wp.max` finding), and every
 neighbor's contribution is independently computed then summed
 (`out += tempOut`) -- the same linear-accumulation shape Tiers 0/1 already
 confirmed is safe. Only positions/velocities/ghost-offsets feed the
-differentiable output; supports/masses only gate which branch fires
-(`w_ij > 0` via the kernel, `dp_i` via mass) and are included anyway for
-completeness.
+differentiable output; support gates the kernel contribution. This fixture uses a fixed
+particle spacing of one. Mass is included to check its zero derivative.
 
 The hand-picked case below places one fluid query particle between two
 boundary neighbors, chosen (like gradcheck_shockCapturing.py's vsig case)
-with enough margin from every branch threshold (`1.25*dp_i`, `0.75*norm_j`,
-`1.75*dp_i`, `vfc < 0`) that finite-difference perturbation in gradcheck's
+with enough margin from every branch threshold (`1.25*spacing`, `0.75*norm_j`,
+`1.75*spacing`, `vfc < 0`) that finite-difference perturbation in gradcheck's
 numerical Jacobian cannot flip a branch -- one boundary neighbor is placed
 to land in the "closing" (`vfc < 0`, correction applied) branch and the
 other in the "opening" (`vfc > 0`, correction suppressed) branch, so both
@@ -162,7 +161,7 @@ def _run() -> bool:
                 supportMode=SupportScheme.Gather,
                 operationMode=OperationDirection.BoundaryToFluid,
             ),
-            domain=domain,
+            domain=domain, spacing=1.0,
             adjacency=adjacency,
             queryVelocities=vel,
             queryOffsets=offsets,
