@@ -9,6 +9,7 @@ import copy
 import torch
 from warpSPHCore import *
 from warpSPHIntegrators.state import BaseIntegrationSystem, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
+from warpSPHIntegrators.schemes import IntegrationSchemeType
 from warpSPHIntegrators.state.fields import update_component, update_position
 from .identity import ParticleIdentityState
 from ..modules.mdbc.corrections import noPenShift, applyNoPenetration, _meanBoundaryNormal
@@ -152,10 +153,12 @@ class WeaklyCompressibleSystem(BaseIntegrationSystem):
             self.predictedWallDensity = True
         return self
     
-    def drift_fields_enabled(self, schemeConfig=None, **kwargs):
-        """Density as a drift field (warpSPHIntegrators/drift.py): on with
-        `schemeConfig.timeCentredContinuity` (CEILING_STICKING_PLAN.md §3, §6)."""
-        return bool(getattr(schemeConfig, 'timeCentredContinuity', False))
+    def drift_fields_enabled(self, schemeConfig=None, config=None, **kwargs):
+        """The midpoint method uses its stage velocity unless drift centring is requested."""
+        setting = getattr(schemeConfig, 'timeCentredContinuity', False)
+        if setting is None:
+            return config.integrationScheme != IntegrationSchemeType.symplecticEuler
+        return setting
 
     def drift_rates(self, velocities, aux=None, config=None, schemeConfig=None, **kwargs):
         """The continuity rate `-rho div v` at this system's configuration with the

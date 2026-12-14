@@ -168,6 +168,7 @@ def _runOne(nx, c0Ratio, tStar, out, video, plotInterval, scheme,
     import numpy as np
     from warpSPH.cases.freeSurface.dambreak import dambreakCase
     from warpSPH.runner import run
+    from warpSPHIntegrators.state.drift import drift_fields_active
     from _mdbcDensityHook import installMdbcDensityToState
 
     # Wall-band densities re-extrapolated (mDBC) each step so the density field
@@ -271,7 +272,7 @@ def _runOne(nx, c0Ratio, tStar, out, video, plotInterval, scheme,
         # effective noPen placement / density drift field (defaults flipped
         # 2026-09-29, CEILING_STICKING_PLAN.md §7.2), read off the resolved config
         noPenShiftMode=str(getattr(r.ctx.schemeConfig, 'mdbcNoPenShiftMode', '?')),
-        timeCentredContinuity=bool(getattr(r.ctx.schemeConfig, 'timeCentredContinuity', False)),
+        timeCentredContinuity=drift_fields_active(r.state, config=r.ctx.config, schemeConfig=r.ctx.schemeConfig),
         shiftActive=bool(getattr(r.ctx.schemeConfig.shiftProperties, 'active', False)),
         sun2017Eq7Shift=bool(getattr(r.ctx.schemeConfig.shiftProperties, 'sun2017Eq7Shift', False)),
         shiftingArg=str(shifting), cornerOnly=bool(cornerOnly),
@@ -766,9 +767,7 @@ def main(argv=None):
                          "English 2025's analytic-hydrostatic extrapolation). "
                          "BOUNDARY_DENSITY_PLAN.md §5.")
     ap.add_argument('--timeCentredContinuity', action=argparse.BooleanOptionalAction, default=None,
-                    help="density as a drift field under Verlet-family integrators "
-                         "(schemeConfig.timeCentredContinuity, default on since 2026-09-29; "
-                         "CEILING_STICKING_PLAN.md §3/§6). Unset = config default")
+                    help="use drift-centred continuity; omit to use the integrator default")
     args = ap.parse_args(argv)
 
     if args.traceFigure:

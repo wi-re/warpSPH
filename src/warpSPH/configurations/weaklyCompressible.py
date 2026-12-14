@@ -82,7 +82,9 @@ class WeaklyCompressibleSPHConfig:
     #: mass is unchanged, a low density means the parcel is smeared out, and
     #: surface tension would pull it back into a compact blob at rest. Default
     #: off; diagnostic until validated.
-    timeCentredContinuity: bool = field(default=True, metadata={'description': "Default on since 2026-09-29 (CEILING_STICKING_PLAN.md §7.2). Density as a drift field (warpSPHIntegrators/drift.py): under the Verlet-family integrators (symplecticEuler, velocityVerlet, leapFrog, semiImplicitEuler, pefrl, vefrl) the continuity rate -rho div v is advanced with the drifts, i.e. with the velocity the positions move with, instead of alongside the kicks. symplecticEuler then advances rho with (v^n + v^{n+1})/2 instead of the predictor velocity: the (rho, v) pair becomes Stormer-Verlet (|lambda| = 1 for omega dt < 2) instead of explicit midpoint (|lambda|^2 = 1 + (omega dt)^4/4, growth at any dt). RK integrators are unaffected. CEILING_STICKING_PLAN.md sections 3 and 6"})
+    timeCentredContinuity: Optional[bool] = field(default=None, metadata={'description':
+        "Use drift-centred velocity for continuity. By default symplecticEuler uses its predictor "
+        "velocity and the other Verlet integrators use drift-centred velocity."})
     loneDensityReset: bool = field(default=False, metadata={'description': 'rho = rho0 on fluid rows with no fluid neighbour, every step'})
     #: english2025 mDBC: extrapolate the hydrostatic increment ghost -> wall
     #: one-sided, `P_b = P_g + max(0, rho0 (g - a_b) . relPos)` (SPHinXsys,
@@ -201,6 +203,7 @@ class Sun2017DeltaSPHConfig(WeaklyCompressibleSPHConfig):
     The pressure sum, renormalized density diffusion, and shifting follow
     Eqs. (1), (4), and (7). Viscosity uses the no-slip mirror.
     """
+    timeCentredContinuity: bool = True
     freezeDiffusionAcrossStages: bool = True
     pressureForceTerm: PressureForceScheme = PressureForceScheme.nonConservative  # p_j + p_i
     mdbcNoPenShiftMode: str = 'off'
@@ -349,7 +352,7 @@ def dictToWeaklyCompressibleConfig(configDict: Dict[str, Any], *,
     config.freezeDiffusionAcrossStages = bool(configDict.get('freezeDiffusionAcrossStages', False))
     config.freezeSurfaceMaskAcrossStages = bool(configDict.get('freezeSurfaceMaskAcrossStages', False))
     config.surfaceMaskDiagnostics = bool(configDict.get('surfaceMaskDiagnostics', False))
-    config.timeCentredContinuity = bool(configDict.get('timeCentredContinuity', config.timeCentredContinuity))
+    config.timeCentredContinuity = configDict.get('timeCentredContinuity', config.timeCentredContinuity)
     config.elementMirrorPressure = bool(configDict.get('elementMirrorPressure', config.elementMirrorPressure))
     config.loneDensityReset = bool(configDict.get('loneDensityReset', config.loneDensityReset))
     config.mdbcOneSidedHydrostatic = bool(configDict.get('mdbcOneSidedHydrostatic', config.mdbcOneSidedHydrostatic))
