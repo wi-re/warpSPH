@@ -117,6 +117,12 @@ For a stationary flat wall this preserves tangential velocity and reverses
 normal velocity. An explicit wall-velocity Dirichlet condition still takes precedence on its prescribed rows. The base artificial-viscosity coefficient uses
 $\alpha c_0 H/2$, where $H$ is the compact support radius.
 
+In a run configuration, either scheme accepts `solver.fluid.eosType` set to
+`isoThermal` for $p=c_0^2(\rho-\rho_0)$ or `stiffTait` for the power law
+below. Both add the configured background pressure. Selecting the pressure
+law leaves the separately selected density diffusion and its hydrostatic
+correction in place.
+
 ### Comparing base delta-SPH with the DualSPHysics scheme inside warpSPH
 
 For fixed support and the same kernel, both use Core's kernel gradient and periodic displacement. With the midpoint integrator and shifting off they share the fluid half-step predictor, full velocity update and trapezoidal position update. For the accepted density, base delta-SPH applies the drift-based additive update above. The DualSPHysics scheme uses the predictor velocity in the midpoint density rate and the rational corrector below.

@@ -193,6 +193,8 @@ def solverParameters(scheme):
             out['diffusionParams.densityDiffusionTerm'] = P('string', 'DualSPHysics density diffusion.', 'diffusion',
                                                           choices=tuple(mode.name for mode in DualDensityModes))
         if scheme in ('deltaSPH', 'DualSPHysics'):
+            out['fluid.eosType'] = P('string', 'Fluid pressure-density relation.', 'fluid',
+                                     choices=('isoThermal', 'stiffTait'))
             out['elementMirrorPressure'] = P('boolean', 'Reflected element pressure and continuity pair.', 'boundary')
             out['pressureForceTerm'] = choice(PressureForceScheme, 'Fluid pair pressure operator.', 'pressure')
         return out
@@ -459,7 +461,8 @@ def _solverEnums():
     from ..configurations.moduleConfigurations.diffusionParameters import (
         ViscosityTerms, BetaMode, VelocityPairPolicy, RiemannSolver, StateLimiter)
     from ..enumTypes import DensityDiffusionScheme, ViscositySwitch, PESPHVariant, AdaptiveSupportScheme, ViscosityTerm, PressureForceScheme
-    return {'pressureForceTerm': PressureForceScheme, 'diffusionParams.viscosityTerm': ViscosityTerms, 'diffusionParams.thermalConductivityTerm': ViscosityTerms, 'diffusionParams.betaMode': BetaMode,
+    from ..enumTypes import EquationOfState
+    return {'fluid.eosType': EquationOfState, 'pressureForceTerm': PressureForceScheme, 'diffusionParams.viscosityTerm': ViscosityTerms, 'diffusionParams.thermalConductivityTerm': ViscosityTerms, 'diffusionParams.betaMode': BetaMode,
             'diffusionParams.velocityPairPolicy': VelocityPairPolicy, 'diffusionParams.riemannSolver': RiemannSolver,
             'diffusionParams.stateLimiter': StateLimiter, 'diffusionParams.densityDiffusionTerm': DensityDiffusionScheme,
             'diffusionParams.viscousTerm': ViscosityTerm,
