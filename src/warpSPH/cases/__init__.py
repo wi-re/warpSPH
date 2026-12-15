@@ -89,6 +89,7 @@ CASE_MODULES = (
     'wallBounded.lidDrivenCavity',
     'wallBounded.movingObstacle',
     'wallBounded.cylinderWake',
+    'wallBounded.stokesArray',
     'wallBounded.obstaclePair',
     'wallBounded.drivenSquare',
     # boundary treatments

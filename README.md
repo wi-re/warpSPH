@@ -581,12 +581,15 @@ and apply before the interface overturns.
 | `dambreak` | [12-dambreak.py](examples/weaklyCompressible/12-dambreak.py) | dam break with optional obstacle |
 | `openFlow` | [13-open-flow.py](examples/weaklyCompressible/13-open-flow.py) | open channel flow past an obstacle |
 
-**Analytic walls** are parked while warpSPHBoundaries is rebuilt from body
-transforms, adjacency and the interaction pipeline (`../curvatureBoundaries/PLAN.md`).
-Analytic-wall configurations (`wallRepresentation=fluxbridge`, `periodicChannel`,
-`stokesArray`, `taylorCouette`, `cylinderWake`, impact `fixedDiscRadius`) raise one
-documented reason. The previous consumer is in `../curvatureBoundaries/parked/warpSPH-consumer` and at tag
-`pre-park-20261129`.
+**Periodic cylinder array.** `stokesArray` starts a square periodic cell from
+rest with a fixed no-slip cylinder. Select `wallRepresentation=particles`
+for sampled mDBC2 or `wallRepresentation=elements` for an analytic disc.
+The [Sangani–Acrivos comparison](../warpSPHCases/reproductions/sangani1982/specialized/stokes-array/README.md)
+runs both representations with deltaSPH and the warpSPH DualSPHysics scheme.
+
+The former `wallRepresentation=fluxbridge` interface, `periodicChannel`,
+`taylorCouette` and impact `fixedDiscRadius` remain retired. Current element
+cases use the shared rigid-body roster and the boundary interaction pipeline.
 
 ### Incompressible (DFSPH)
 
