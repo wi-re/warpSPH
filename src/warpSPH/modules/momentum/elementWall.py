@@ -19,7 +19,7 @@ from warpSPHCore.wp_type_config import scalar_t
 
 from ...rigidBody.transformation import rigidVelocityAtOffset
 
-__all__ = ['requireContinuityWall', 'requireContinuityDomains', 'continuityWallRate']
+__all__ = ['requireContinuityWall', 'continuityWallRate']
 
 
 @wp.kernel(enable_backward=False)
@@ -54,15 +54,6 @@ def requireContinuityWall(state, config):
     boundary search.
     """
     fb.require_terms(state.rigidBodies, CONTINUITY_TERMS, config.kernel, config.domain)
-
-
-def requireContinuityDomains(boundary, state):
-    """Reject an element outside the continuity term's support domain.
-
-    `boundary` holds the element groups placed for `state`, the state that
-    takes the first step; delta-SPH keeps its supports constant.
-    """
-    fb.require_term_domains(boundary.groups, CONTINUITY_TERMS, state.supports)
 
 
 def continuityWallRate(boundary, state, domain, kernel, *, out=None, mirrored=False):

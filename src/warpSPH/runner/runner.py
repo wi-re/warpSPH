@@ -433,18 +433,16 @@ def _requireElementBodies(ctx, system):
 def _requireElementTerms(ctx, system):
     """Reject element terms the roster cannot evaluate on the first-step state.
 
-    Runs after any checkpoint restore and its case hook; delta-SPH keeps
-    supports constant from there. The terms, kernel and dimension are
-    checked on the host, then the support domains on the placed element
-    groups, before any boundary search. The first step's search builds its
-    lists from those groups.
+    Runs after any checkpoint restore and its case hook. The terms, kernel
+    and dimension are checked on the host before the element groups are
+    placed. The first step's search builds its lists from those groups.
     """
     from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
     if not hasElementBodies(system.state):
         return
     if usesElementWalls(system.state):
         _requireActiveElementWalls(ctx, system.state)
-    from ..modules.momentum.elementWall import requireContinuityDomains, requireContinuityWall
+    from ..modules.momentum.elementWall import requireContinuityWall
     from ..modules.pressure.elementWall import requirePressureWall
     from ..modules.deltaSPH.elementWall import requireViscosityWall
     from ..modules.mdbc.elementWall import requireImpulseWall
@@ -452,11 +450,7 @@ def _requireElementTerms(ctx, system):
     requirePressureWall(system.state, ctx.config, ctx.schemeConfig)
     requireViscosityWall(system.state, ctx.config, ctx.schemeConfig)
     requireImpulseWall(system.state, ctx.config, ctx.schemeConfig)
-    placed = placeElementBodies(system.state)
-    # Continuity and pressure share G's domain check. The disc Laplacian
-    # uses the factored arc integral and has no tube-map radius restriction.
-    requireContinuityDomains(placed, system.state)
-    system.boundaryAdjacency = placed
+    system.boundaryAdjacency = placeElementBodies(system.state)
 
 
 def _requireActiveElementWalls(ctx, state):
