@@ -50,7 +50,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
 | [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
-| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Step 15 containment open | practical | The registered element cylinder fails containment in the matched freestream wake with the impulse off. Keep the wall closure open for review. | 2026-12-06 | 2026-12-03 |
+| [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Step 15 containment open | practical | Registered the [periodic cylinder array](../warpSPHCases/reproductions/sangani1982/specialized/stokes-array/README.md) with sampled and analytic walls. Freestream wake containment remains open. | 2026-12-15 | 2026-12-03 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
 ## Finished plans
@@ -69,6 +69,7 @@ with their examples.
 
 - On 3 December 2026 the user requested restoring the query-density factor for the optional symmetric pressure equation across sampled, analytic and fused ACSPH evaluations.
 - On 14 December 2026 the user agreed to retain drift-based continuity for base midpoint integration. Sampled free-slip continuity uses material wall motion and artificial viscosity uses half support.
+- On 15 December 2026 the user requested sampled and analytic walls for the periodic cylinder array.
 
 - On 13 December 2026 the user clarified that numerical implementation correctness is judged against the discrete equation throughout its supported domain. Scene comparisons measure physical outcomes.
 - On 12 December 2026 the user requested a modular, equation-for-equation DualSPHysics scheme and independent physical and published benchmark comparisons.
