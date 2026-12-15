@@ -209,6 +209,30 @@ the integrated near-wall transverse pressure work over 8–10 s is
 9.347 µJ/kg, compared with 0.3855 µJ/kg from DualSPHysics.
 [Operator qualification and remaining stages](../DUALSPHYSICS_PLAN.md)
 
+### Analytic no-slip walls in the periodic cylinder array
+
+The analytic comparison uses warpSPH's existing mirror boundary with the
+selected fluid scheme. DualSPHysics 5.4 itself uses sampled walls. For a
+stationary disc let $\Omega_b$ be the part of its area inside particle $i$'s
+support, $G_b=\int_{\Omega_b}\nabla_iW\,dA$ and
+$I_b=\int_{\Omega_b}-W'(r)/r\,dA$. The wall contributions at each force
+evaluation are
+
+$$
+\dot\rho_i^{\,b}=2\rho_i v_i\cdot G_b,\qquad
+a_i^{p,b}=-\frac{2p_i}{\rho_i}G_b,\qquad
+a_i^{\nu,b}=-4\nu I_b v_i .
+$$
+
+Mirroring gives $p_b=p_i$, $\rho_b=\rho_i$ and $v_b=-v_i$. Thus the wall
+factor $\rho_i/\rho_b-1$ in mode 1 vanishes pointwise. The fluid sweep
+still computes mode 1 with its original write condition. An extrapolated
+wall pressure cannot use this argument. The analytic viscous term uses
+the Morris integral, without the sampled pair's $0.01h^2$ regularization.
+The DualSPHysics fluid pairs retain the laminar equation above even when
+the element viscosity is Morris. The measured comparison therefore tests
+the whole wall model, including its density and velocity extensions.
+
 ## Structured and derived case parameters
 
 Descriptors support typed vectors and arrays of objects. For example,
