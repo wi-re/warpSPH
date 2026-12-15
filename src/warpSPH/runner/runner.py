@@ -425,7 +425,8 @@ def _requireElementBodies(ctx, system):
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
-    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH):
+    if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH,
+                          WeaklyCompressibleSPHScheme.DualSPHysics):
         raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
 
 
@@ -465,8 +466,9 @@ def _requireActiveElementWalls(ctx, state):
     from ..native import backend
 
     scheme = ctx.schemeConfig
-    if backend() != 'warp' or ctx.scheme != WeaklyCompressibleSPHScheme.deltaSPH:
-        raise NotImplementedError('Active element walls require the Warp delta-SPH scheme')
+    if backend() != 'warp' or ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH,
+                                                 WeaklyCompressibleSPHScheme.DualSPHysics):
+        raise NotImplementedError('Active element walls require Warp delta-SPH or DualSPHysics')
     if stateHasBoundaryParticles(state, ctx.config):
         raise ValueError('An element-only roster cannot own sampled wall rows')
     if scheme.surfaceDetectionConfig.active:
@@ -474,8 +476,14 @@ def _requireActiveElementWalls(ctx, state):
         requireSurfaceWall(state, ctx.config, scheme.surfaceDetectionConfig)
     if scheme.gravityConfig.active and not scheme.elementMirrorPressure:
         raise NotImplementedError('Hydrostatic pressure has no active element-wall closure')
-    if scheme.diffusionParams.densityDiffusionTerm not in (
-            DensityDiffusionScheme.fourtakas2019, DensityDiffusionScheme.densityOnly):
+    mode = scheme.diffusionParams.densityDiffusionTerm
+    # The mirror pairs p_i with itself. The corresponding wall density is
+    # rho_i, so the DDT1 wall factor rho_i/rho_wall - 1 vanishes pointwise.
+    # Keep the ordinary fluid sweep, including its write condition.
+    mirroredDDT1 = scheme.elementMirrorPressure and mode == DensityDiffusionScheme.dualsphysicsDDT1
+    if not mirroredDDT1 and mode not in (
+            DensityDiffusionScheme.fourtakas2019, DensityDiffusionScheme.densityOnly,
+            DensityDiffusionScheme.dualsphysicsNone):
         raise NotImplementedError('This density-diffusion model has no active element-wall coverage')
     if scheme.freezeDiffusionAcrossStages:
         raise NotImplementedError('Freezing element-wall viscosity across stages is unsupported')
