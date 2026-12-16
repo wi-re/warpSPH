@@ -1277,7 +1277,7 @@ The scheme of `ACSPH_PLAN.md` and its dependencies. Added 2026-09-05.
 - **authors:** Daria Nogina and Silvia Sellán
 - **venue:** SIGGRAPH Conference Papers '26 (Special Interest Group on Computer Graphics and Interactive Techniques Conference Conference Papers), July 19-23, 2026, Los Angeles, pp. 1-11
 - **doi:** [10.1145/3799902.3811118](https://doi.org/10.1145/3799902.3811118)
-- **relevance:** Second-order curvature expansion of the smoothed boundary density integral in tubular coordinates; the density-only counterpart of the curvature-aware tier-3 closed forms in curvatureBoundaries.
+- **relevance:** Second-order curvature expansion of the smoothed boundary density integral in tubular coordinates.
 - **abstract from:** the PDF front matter (the DOI record carries no abstract)
 
 > Smoothed Particle Hydrodynamics (SPH) simulations rely on accurately
