@@ -35,10 +35,10 @@ def _completeSupport(rows: fb.InteractionRows, kernel: wp.int32, numberDensity: 
     for j in range(fb.interaction_count(rows, i)):
         hit = fb.element_interaction(rows, i, j)
         if hit.active:
-            mass, direction, occupied = fb.support_integrals(rows, i, hit, kernel)
+            mass, direction, occupied, trace = fb.support_integrals(rows, i, hit, kernel)
             vector += direction
             area += occupied
-            moment += fb.kernel_affine_trace(rows, i, hit, kernel) + wp.identity(n=2, dtype=scalar_t) * mass
+            moment += trace + wp.identity(n=2, dtype=scalar_t) * mass
     cover[i] += numberDensity * vector
     covariance[i] += moment
     wallCount[i] += numberDensity * area
