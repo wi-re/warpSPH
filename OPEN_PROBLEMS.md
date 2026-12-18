@@ -266,7 +266,7 @@ but another criterion catches it). Fixed in the shared detector on branch
 `isolated-surface` (`SurfaceDetectionConfig.flagIsolated`, default on),
 merged into `dev` after the baseline re-runs. **Before/after (2026-09-28):**
 δ-SPH is **bitwise unchanged** — Marrone 3.1 δ⁺ nx67, three jittered
-realisations each with the flag on and off (`scripts/run_isolatedFlagAB.sh`),
+realisations each with the flag on and off ([archived launcher and evidence](../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-18/README.md#isolated-surface-flag)),
 and sloshingTank to t = 7 — as expected, since an isolated row has no pair
 interactions. englishWedge / squarePatch / impact identical too; only DFSPH's
 staticBlob moved (surface min density 0.472 -> 0.454). So this is a
