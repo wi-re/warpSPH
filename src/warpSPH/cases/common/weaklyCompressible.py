@@ -209,16 +209,10 @@ def configureArtificialCompressible(ctx: RunContext) -> None:
     `setupWeaklyCompressibleTimestep` equivalent, because the sound speed that
     procedure back-solves for does not exist in this scheme.
 
-    The integrator **is** overridden here, to `forwardEuler`, and loudly. The
-    ACSPH step owns its whole real advance and returns an exact per-step delta;
-    any multi-stage integrator would run the dual-time solve once per stage and
-    blend the results (`schemes/incompressible/artificialCompressible.py`). The step refuses
-    that outright, so without this override every dual-scheme case would need
-    `--integrationScheme forwardEuler` typed by hand and would otherwise fail at
-    the first step with a stack trace instead of running.
+    Setup has already resolved the scheme's exact-delta outer driver before
+    this case helper sets domain and fluid parameters.
     """
     configureDomain(ctx)
-    _forceForwardEuler(ctx)
 
     schemeConfig = ctx.schemeConfig
     schemeConfig.surfaceDetectionConfig.active = ctx.param('freeSurface')
@@ -241,22 +235,6 @@ def configureArtificialCompressible(ctx: RunContext) -> None:
         schemeConfig.noPenetrationShift = True
 
     _configureGravity(ctx)
-
-
-def _forceForwardEuler(ctx: RunContext) -> None:
-    from warpSPHIntegrators import get_scheme
-    from warpSPHIntegrators.schemes import IntegrationSchemeType
-
-    wanted = IntegrationSchemeType.forwardEuler
-    current = ctx.config.integrationScheme
-    if current is wanted or current is IntegrationSchemeType.explicitEuler:
-        return
-    name = getattr(current, 'name', current)
-    print(f"[warpSPH] artificialCompressible: overriding integrationScheme "
-          f"{name!r} -> 'forwardEuler'. The step returns an exact per-step delta, "
-          f"which only a single-evaluation integrator applies unchanged.")
-    ctx.config.integrationScheme = wanted
-    ctx.integrator = get_scheme(wanted)
 
 
 # -- SDF helpers -------------------------------------------------------------

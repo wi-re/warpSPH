@@ -314,11 +314,15 @@ def run(case: Case, spec: Optional[CaseSpec] = None, *, onVelocityAlarm=None,
     lets it continue, e.g. after switching on closer monitoring
     (`ctx.spec.plotInterval = 1`).
     """
+    legacySpec = spec is not None
     if spec is None:
         spec = CaseSpec(caseName=case.name, scheme=case.scheme, params=dict(case.params))
         spec = spec.merged(**case.defaults)
     if overrides:
         spec = spec.merged(**overrides)
+    if overrides or not legacySpec:
+        from .configuration import resolveSimulationChoices
+        spec = resolveSimulationChoices(case, spec, overrides, legacy=legacySpec)
 
     startedAt = time.perf_counter()
     with quietedWarp(spec.quiet):
@@ -334,11 +338,12 @@ def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
     if (spec.param('wallRepresentation') in ('analytic', 'fluxbridge')
             or spec.param('fixedDiscRadius', 0.)):
         raise NotImplementedError('Analytic walls are parked. Use particle walls.')
+    from .configuration import applySchemeOverrides, resolveSimulationChoices
+    spec = resolveSimulationChoices(case, spec, legacy=True)
     ctx = buildContext(case, spec)
     ctx.config._persistentParticleIDs = spec.particleOrder == 'morton'
     if case.configureScheme is not None:
         case.configureScheme(ctx)
-    from .configuration import applySchemeOverrides
     applySchemeOverrides(ctx)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..caseUtils.projection import validateProjectionOptions

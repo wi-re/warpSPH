@@ -260,7 +260,7 @@ def _artificialCompressible() -> SchemeBundle:
     # Import the dual-time implementation lazily. See
     # `schemes/incompressible/artificialCompressible.py` -- this scheme owns its whole real
     # step (a dual-time solve) and hands the integrator an exact delta, which
-    # is why it pins `forwardEuler` and validates it at step entry.
+    # is why setup selects an exact-delta driver and the step validates it.
     from .incompressible.artificialCompressible import artificialCompressible_step
     from ..systems.artificialCompressible import (ArtificialCompressibleState,
                                                   ArtificialCompressibleSystem,

@@ -5,16 +5,16 @@ delta ``(x^{n+1} - x^n) / dt``. Normal MFM/MFV runs instead use the package-owne
 byte and no integrator needs to know about the scheme. That only holds for a **single-evaluation** integrator: a multi-stage one (RK2, RK4, ...)
 would run the step once per stage and *blend* the results -- a plausible-looking but wrong update. So such a step
 
-* has the runner pin the integrator up front (`pinExactDeltaIntegrator`, so the banner reports what actually runs), and
+* resolves its outer driver during setup (`resolveExactDeltaIntegrator`, so the banner reports what actually runs), and
 * refuses anything else itself at step entry (`requireExactDeltaIntegrator`).
 
 `forwardEuler` and `explicitEuler` are the two integrators that evaluate the right-hand side once and apply it with a unit weight.
-(ACSPH keeps its own copy of this tuple in `configurations/artificialCompressible.py` for now.)
 """
 
 from warpSPHIntegrators.schemes import IntegrationSchemeType
 
-__all__ = ['EXACT_DELTA_INTEGRATORS', 'EXACT_DELTA_INTEGRATOR_NAMES', 'pinExactDeltaIntegrator', 'requireExactDeltaIntegrator']
+__all__ = ['EXACT_DELTA_INTEGRATORS', 'EXACT_DELTA_INTEGRATOR_NAMES', 'pinExactDeltaIntegrator',
+           'resolveExactDeltaIntegrator', 'requireExactDeltaIntegrator']
 
 #: the integrators that evaluate the step exactly once per time step
 EXACT_DELTA_INTEGRATORS = frozenset({IntegrationSchemeType.forwardEuler, IntegrationSchemeType.explicitEuler})
@@ -22,8 +22,23 @@ EXACT_DELTA_INTEGRATOR_NAMES = tuple(sorted(i.name for i in EXACT_DELTA_INTEGRAT
 
 
 def pinExactDeltaIntegrator(requested: str) -> str:
-    """The integrator name a run of an exact-delta scheme uses: `requested` if it is single-evaluation, else `forwardEuler`."""
-    return requested if requested in EXACT_DELTA_INTEGRATOR_NAMES else 'forwardEuler'
+    """Resolve a legacy inherited choice, defaulting to `forwardEuler`."""
+    return resolveExactDeltaIntegrator(requested, 'exact-delta', explicit=False)
+
+
+def resolveExactDeltaIntegrator(requested, schemeName: str, *, explicit: bool) -> str:
+    """Resolve a setup-time outer driver, with a default only for inherited settings."""
+    name = getattr(requested, 'name', requested)
+    if isinstance(name, str):
+        choices = {choice.casefold(): choice for choice in EXACT_DELTA_INTEGRATOR_NAMES}
+        if name.casefold() in choices:
+            return choices[name.casefold()]
+    if not explicit:
+        return 'forwardEuler'
+    raise ValueError(
+        f'integrationScheme: {schemeName} owns its full time step and requires a '
+        f'single-evaluation integrator that applies the exact increment with unit weight '
+        f'({" or ".join(EXACT_DELTA_INTEGRATOR_NAMES)}); got {name!r}.')
 
 
 def requireExactDeltaIntegrator(config, schemeName: str) -> None:
@@ -33,5 +48,6 @@ def requireExactDeltaIntegrator(config, schemeName: str) -> None:
         return
     raise ValueError(
         f'the {schemeName} step owns its full time step and must run under a single-evaluation integrator '
+        f'that applies the exact increment with unit weight '
         f'({" / ".join(EXACT_DELTA_INTEGRATOR_NAMES)}); got {scheme!r}. Set config.integrationScheme to '
         f'IntegrationSchemeType.forwardEuler.')

@@ -43,6 +43,54 @@ def _sameValue(left, right):
     return left == right
 
 
+def resolveSimulationChoices(case, spec, explicit=(), *, legacy=False):
+    """Resolve driver and case defaults while sparse callers still know their keys.
+
+    In a materialized legacy CaseSpec, a value equal to a CaseSpec or case
+    default is treated as inherited. Keyword overrides and versioned
+    selections remain explicit even when their value equals a default.
+    """
+    scheme = spec.scheme or case.scheme
+    schemeName = getattr(scheme, 'name', scheme)
+    exactDelta = str(schemeName).casefold() == 'artificialcompressible'
+    if not exactDelta and case.resolveSimulation is None:
+        return spec
+
+    original = spec
+    explicit = set(explicit)
+    choices = ('kernel', 'integrationScheme', 'cflFactor', 'dt', 'adaptiveDt')
+    if legacy:
+        if spec.configuration is not None:
+            variant = case.variants.get(spec.configuration.get('variant'), {})
+            explicit.update(variant.get('simulation', {}))
+            explicit.update(spec.configuration.get('simulation', {}))
+        defaults = CaseSpec()
+        for name in choices:
+            value = getattr(spec, name)
+            inherited = getattr(defaults, name)
+            if value != inherited and value != case.defaults.get(name, inherited):
+                explicit.add(name)
+
+    if exactDelta:
+        from ..schemes.exactDelta import resolveExactDeltaIntegrator
+        method = resolveExactDeltaIntegrator(spec.integrationScheme, 'artificialCompressible',
+                                             explicit='integrationScheme' in explicit)
+        if method != spec.integrationScheme:
+            spec = spec.merged(integrationScheme=method)
+    if case.resolveSimulation is not None:
+        spec = case.resolveSimulation(spec, explicit)
+
+    if legacy and spec is not original:
+        changed = [name for name in choices
+                   if name not in explicit and getattr(spec, name) != getattr(original, name)]
+        if changed:
+            values = ', '.join(f'{name}={getattr(spec, name)!r}' for name in changed)
+            warnings.warn(f'Legacy CaseSpec inherited defaults resolved to {values}. '
+                          'Pass choices as run() keyword overrides or use RunConfiguration '
+                          'to require a value equal to a default.', stacklevel=2)
+    return spec
+
+
 def parameterApplies(descriptor, spec):
     values = {**spec.params, 'solver.scheme': spec.scheme}
     matches = lambda condition: all(values.get(k) == v for k, v in condition.items())
@@ -434,6 +482,7 @@ class RunConfiguration:
             raise ValueError('simulation.periodic: MFM/MFV currently require a periodic domain')
         if spec.minDt is not None and spec.maxDt is not None and spec.minDt > spec.maxDt:
             raise ValueError('simulation.minDt: must not exceed simulation.maxDt')
+        spec = resolveSimulationChoices(case, spec, simulation)
         if case.validateConfiguration is not None:
             case.validateConfiguration(spec)
         _validateSolver(scheme, solver)

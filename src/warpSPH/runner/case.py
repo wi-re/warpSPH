@@ -10,7 +10,10 @@ to measure while it runs.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Collection, Dict, Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .caseSpec import CaseSpec
 
 try:
     from warpSPHIntegrators.state.history import clockVersion
@@ -187,6 +190,10 @@ class Case:
     #: Exposed liquid in this physical setup, independent of periodic search
     #: and shifting. A geometry predicate may use resolved case parameters.
     requiresSurfaceDetection: bool | Callable[[RunContext], bool] = False
+
+    #: Resolve case-owned simulation defaults or constraints before building
+    #: the configuration. The collection contains explicitly supplied fields.
+    resolveSimulation: Optional[Callable[[CaseSpec, Collection[str]], CaseSpec]] = None
 
 _REGISTRY: Dict[str, Case] = {}
 

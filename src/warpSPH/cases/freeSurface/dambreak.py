@@ -340,23 +340,6 @@ def _configureArtificialCompressibleExtra(ctx: RunContext) -> None:
     if 'accel' in align:
         schemeConfig.dt_accelerationConstraint = False        # D12
 
-    # The ACSPH step owns its whole real-time advance and returns an exact
-    # per-step delta (`schemes/incompressible/artificialCompressible.py`); any multi-stage
-    # integrator would run the dual-time solve once per stage and blend,
-    # which is silently wrong. `configureArtificialCompressible` enforces
-    # this for cases that go through it; this case does not, so it is
-    # enforced here instead, the same way and for the same reason.
-    from warpSPHIntegrators import get_scheme
-    from warpSPHIntegrators.schemes import IntegrationSchemeType
-    wanted = IntegrationSchemeType.forwardEuler
-    current = ctx.config.integrationScheme
-    if current is not wanted and current is not IntegrationSchemeType.explicitEuler:
-        name = getattr(current, 'name', current)
-        print(f"[warpSPH] artificialCompressible: overriding integrationScheme "
-              f"{name!r} -> 'forwardEuler'. The step returns an exact per-step "
-              f"delta, which only a single-evaluation integrator applies unchanged.")
-        ctx.config.integrationScheme = wanted
-        ctx.integrator = get_scheme(wanted)
 
 
 def prepareRegions(ctx: RunContext):

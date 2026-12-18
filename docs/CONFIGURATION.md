@@ -100,6 +100,24 @@ are not advertised as editable until sampling and reference evaluation support
 them. The `sod2d` and `sod3d` contracts describe the existing fixed-length
 periodic slabs, including transverse sampling and equal-mass controls.
 
+## ACSPH outer time integration
+
+Selecting `artificialCompressible` with the outer integration method omitted
+uses `forwardEuler`. An explicit choice can be `forwardEuler` or
+`explicitEuler`. The dual-time step already computes the complete increment
+for one real timestep. Both admitted drivers evaluate it once and apply the
+full increment. The inner pseudo-time Runge–Kutta stages remain controlled by
+`solver.acParams.rkStages`. [Paper equations and implementation mapping](acsph/PAPER_EQUATIONS.md)
+
+Choices explicitly supplied in a versioned document, flat CLI flag or file,
+or as `run(..., integrationScheme=...)` are validated at setup. A prebuilt
+legacy `CaseSpec` represents a complete set of values and cannot distinguish
+an omitted field from a value equal to its default. If its outer driver
+equals a generic or case default, setup can inherit the ACSPH default and
+reports that substitution. An incompatible nondefault is rejected.
+Dam break and sloshing still use the Python and flat configuration interfaces.
+The resolved manifest's `integrator` identifies the actual outer driver.
+
 ## Base delta-SPH midpoint and sampled walls
 
 With `deltaSPH` and `symplecticEuler` (the two-stage midpoint variant),

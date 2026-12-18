@@ -61,7 +61,7 @@ def caseMain(case: Case, argv: Optional[List[str]] = None) -> Optional[RunResult
         if args.saveConfig:
             spec.save(args.saveConfig)
     else:
-        spec = specFromArgs(args, caseParams=case.params, defaults=defaults)
+        spec = specFromArgs(args, caseParams=case.params, defaults=defaults, case=case)
 
     if args.describeConfig:
         _write(args.describeConfig, configurationSchema(case, spec.scheme))

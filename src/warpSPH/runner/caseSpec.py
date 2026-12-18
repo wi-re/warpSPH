@@ -473,7 +473,7 @@ def buildArgumentParser(description: str = 'Run a warpSPH case.',
 
 def specFromArgs(args: argparse.Namespace,
                  caseParams: Optional[Dict[str, Any]] = None,
-                 defaults: Optional[Dict[str, Any]] = None) -> CaseSpec:
+                 defaults: Optional[Dict[str, Any]] = None, *, case=None) -> CaseSpec:
     """Resolve a spec from parsed args.
 
     Precedence, lowest to highest: :class:`CaseSpec` defaults, the case's own
@@ -489,12 +489,14 @@ def specFromArgs(args: argparse.Namespace,
         spec = spec.merged(**{k: v for k, v in defaults.items() if k in known},
                            params={k: v for k, v in defaults.items() if k not in known})
 
+    explicit = set()
     config = getattr(args, 'config', None)
     if config:
         raw = _readMapping(config)
         # Only keys actually present in the file participate; a file that omits
         # `nx` must not clobber a case default with CaseSpec's generic one.
         present = {k: v for k, v in raw.items() if k in known and k != 'params'}
+        explicit.update(present)
         extra = {k: v for k, v in raw.items() if k not in known}
         spec = spec.merged(**present, params={**(raw.get('params') or {}), **extra})
 
@@ -509,6 +511,9 @@ def specFromArgs(args: argparse.Namespace,
             params[name] = value
 
     spec = spec.merged(**overrides, params=params)
+    if case is not None:
+        from .configuration import resolveSimulationChoices
+        spec = resolveSimulationChoices(case, spec, explicit | overrides.keys())
 
     if getattr(args, 'saveConfig', None):
         spec.save(args.saveConfig)

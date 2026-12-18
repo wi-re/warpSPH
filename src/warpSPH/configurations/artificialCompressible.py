@@ -56,12 +56,6 @@ RK_TABLEAUS = {2: 'midpoint', 3: 'SSPRK3', 4: 'RK4'}
 #: `acParams.cflTau` is the knob -- but recorded so a mismatch is visible.
 RECOMMENDED_CFL_TAU = {2: 0.5, 3: 1.0, 4: 1.5}
 
-#: The only integrators whose action on an exact delta is the identity: the step returns
-#: `(u^{n+1} - u^n)/dt`, and a multi-stage integrator would run the dual-time solve once per
-#: stage and blend two converged states -- plausible-looking and wrong.
-EXACT_DELTA_INTEGRATORS = ('forwardEuler', 'explicitEuler')
-
-
 @dataclass
 class ArtificialCompressibilityParams:
     """Every constant the paper fixes for the dual-time solve. Defaults are the
@@ -351,21 +345,12 @@ class ArtificialCompressibleSPHConfig:
     bandwith: float = field(default=10.0, metadata={'description': 'Bandwith for the divergence-free noise sampling module'})
 
     def validate(self, simulationConfig) -> None:
-        """Check this scheme configuration against the run's `SimulationConfig`. Raised,
-        not warned: a multi-stage integrator does not fail visibly (see
-        `EXACT_DELTA_INTEGRATORS`)."""
+        """Check the dual-time configuration and the effective outer driver."""
+        from ..schemes.exactDelta import resolveExactDeltaIntegrator
+
         self.acParams.validate()
-        scheme = getattr(simulationConfig, 'integrationScheme', None)
-        name = getattr(scheme, 'name', scheme)
-        if name not in EXACT_DELTA_INTEGRATORS:
-            raise ValueError(
-                f"artificialCompressible requires integrationScheme=forwardEuler, got "
-                f"{name!r}. The step returns an exact per-step delta (dx/dt = "
-                f"(x^{{n+1}} - x^n)/dt), which only a single-evaluation integrator "
-                f"applies unchanged; a multi-stage one would run the dual-time solve "
-                f"once per stage and blend the results. Set "
-                f"`config.integrationScheme = IntegrationSchemeType.forwardEuler` "
-                f"(CaseSpec: `--integrationScheme forwardEuler`).")
+        resolveExactDeltaIntegrator(getattr(simulationConfig, 'integrationScheme', None),
+                                    'artificialCompressible', explicit=True)
 
 
 def _acParamsToDict(p: ArtificialCompressibilityParams) -> Dict[str, Any]:
