@@ -123,7 +123,7 @@ the clean-archive verification. Matched pipelined runs retained 32 MiB of
 live CUDA allocation on both revisions. Its ownership remains unresolved.
 [Allocation evidence](reports/frontend-stage3-20261218/execution.md#pipelined-live-allocation)
 
-### Stage 4 ready for review on local main
+### Stage 4 verification on local main
 
 On 18 December 2026, the user authorized Stage 4 on local `main` and
 chose “sloshing-tank benchmark” for SPHERIC Test Case 10 in prose.
@@ -138,20 +138,28 @@ retains both original 7-second trajectories and their pressure results.
 The installed-wheel Cases demonstrations covered 0.05 seconds for both
 wall types. The [historical script archive](../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-18/README.md)
 and the [September launcher archive](../warpSPHDevelopment/core/experiments/spheric-tc10/2026-12-18-legacy-benchmark/frontend-script-retirement/README.md)
-preserve retired workflows and their evidence. Review this stage before
-starting scheme and operator cleanup.
+preserve retired workflows and their evidence.
 
-### Stage 5 on local main
+### Stage 5 ready for review on local main
 
 On 18 December 2026, the user directed continuation on local `main` after
-Stage 4 review. Verify the external mechanical work term in the particle
-total-energy rate for Monaghan, GSPH and Inutsuka GSPH and correct confirmed
-issues within their verified scope. Consolidate equivalent DFSPH preparation
-after independent checks, retaining each scheme's histories and post-drift
-rebuilds. Consolidate the lazy native export inventory after verifying public
-names, order, target ownership and import behavior with and without Warp.
-Check callers of retired weakly compressible case setup before considering
-removal. Review the Stage 5 evidence before further cleanup.
+Stage 4 review. The [Stage 5 evidence](reports/frontend-stage5-20261218/README.md)
+records the external work correction for Monaghan, GSPH and Inutsuka GSPH,
+including gradient checks through acceleration overrides. In the forced
+Rayleigh–Taylor CUDA fixture, median stage time rose 1.85–2.46% for GSPH
+and 1.27–1.37% for Inutsuka GSPH across two comparisons. DFSPH now shares
+projection preparation while retaining each order's pressure history and
+post-drift geometry. The sampled cases skip a discarded pass. The lazy API
+preserves ordered names and owners. Flat restart identifies chunked files
+before decoding them. Wave fields and damping use particle precision during
+initialization. Sampling and wall rejection tests exercise the current interfaces.
+
+Two pre-existing FP32 issues remain open. The DFSPH predictor's uniform
+transport error exceeds the unchanged `2e-5` limit on CPU and CUDA.
+Six CPU IISPH tests encounter nonfinite pressure during lattice relaxation
+before they reach the checkpoint or stepping assertions. Both occur in
+periodic fixtures, separate from the [exposed-surface research](SCHEME_CLEANUP_PLAN.md).
+Review Stage 5 before further cleanup.
 
 ### Frontend ownership review
 
