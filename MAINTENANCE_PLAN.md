@@ -33,7 +33,7 @@ evidence](reports/frontend-audit-20261218/execution.md).
 3. **Execution and test contracts.** Qualify accepted-step status, CUDA
    replay, restart and exports on matched CPU/CUDA workloads. Keep the
    baseline and independent numerical checks and record timing scopes.
-4. **TC10 and reviewed transfers.** Keep reusable forcing and its input
+4. **Sloshing-tank benchmark and reviewed transfers.** Keep reusable forcing and its input
    interface in warpSPH, the published protocol and comparisons in
    warpSPHCases, and full-resolution raw data and video with their provenance
    in external evidence. Follow the [Cases reproduction requirements](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md)
@@ -123,7 +123,12 @@ the clean-archive verification. Matched pipelined runs retained 32 MiB of
 live CUDA allocation on both revisions. Its ownership remains unresolved.
 [Allocation evidence](reports/frontend-stage3-20261218/execution.md#pipelined-live-allocation)
 
-Stage 4 awaits review.
+### Stage 4 on local main
+
+On 18 December 2026, the user authorized Stage 4 on local `main`. Use
+sloshing-tank benchmark for SPHERIC Test Case 10 in prose. Verify the installed
+default motion input, forcing parity and Sensor 1 comparison consumers. Review
+each transfer and removal against its consumers and retained provenance.
 
 ### Frontend ownership review
 
