@@ -76,6 +76,20 @@ gallery import, scheduled for Stage 2. Default installed TC10 roll input
 and motion parity remain Stage 4 gates. The local review logs are retained
 under ignored `reports/frontend-stage1-20261218/`.
 
+### Worktree and storage cleanup before Stage 2
+
+On 18 December 2026, the user approved reconciling the frontend's worktrees,
+local branches, stashes and storage before Stage 2. Compare each checkpoint's
+commits with local `main` and review worktree contents, consumers and evidence
+before retiring it. Preserve unpublished commits, dirty work and run evidence
+with their owners. Review the cleanup results before starting Stage 2.
+
+The [post-merge inventory](reports/frontend-audit-20261218/worktrees-post-merge.tsv)
+records the starting state. The [retirement review](reports/frontend-audit-20261218/worktree-retirement.md)
+records decisions and evidence for individual worktrees. Six registrations for
+missing checkouts were pruned after checking their saved indexes and confirming
+that their recorded commits are reachable from `main`.
+
 ### Frontend ownership review
 
 On 18 December 2026, the user deferred ownership of former Core benchmarks
@@ -110,11 +124,10 @@ The retained source at that revision passed four construction checks in
 `tests/test_fluxbridgeBoundary.py`. Review the current element integration
 against its supported source combination.
 
-Worktree and plan handoffs still need reconciliation. Follow unique changes
-in the native-operator, compressible-wall and PESPH checkpoints to their
-owner and last reproducible result. Preserve the
-worktrees and review individual patches before any integration. The PESPH report and
-checksum manifest are filed under `core/experiments/pesph/checkpoint-bd512d7c/`
-in the external development workspace.
+Follow unique changes in the native-operator, compressible-wall and PESPH
+checkpoints to their owner and last reproducible result. Review individual
+patches before integration. The PESPH report and checksum manifest are filed
+under `core/experiments/pesph/checkpoint-bd512d7c/` in the external development
+workspace.
 
 [Plan index](PLANS.md) · [Release checkpoint](RELEASE_0_7_1_PLAN.md)
