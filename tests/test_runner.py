@@ -322,6 +322,71 @@ def test_velocityAlarmCallbackCanStopTheRun():
     assert result.nSteps < 10
 
 
+@pytest.mark.parametrize('pipeline', [
+    False,
+    pytest.param(True, marks=pytest.mark.skipif(not torch.cuda.is_available(),
+                                               reason='CUDA not available')),
+])
+@pytest.mark.parametrize(('fault', 'reason'), [
+    ('nan', 'non-finite velocities'),
+    ('inf', 'non-finite velocities'),
+    ('alarm', 'onVelocityAlarm'),
+    ('warning', None),
+])
+def test_terminal_step_checks_status_before_accepted_outputs(pipeline, fault, reason, tmp_path):
+    from pathlib import Path
+
+    from warpSPH.cases.periodic.tgvWeaklyCompressible import tgvWeaklyCompressibleCase
+    from warpSPH.runner import run
+
+    attempts, observed, completed, alarms = [], [], [], []
+    offset = 7
+
+    def post_step(ctx, state, step):
+        attempts.append(step)
+        if step == offset + 2:
+            state.state.velocities[0, 0] = float(fault) if fault in ('nan', 'inf') else 200.
+
+    def diagnostics(ctx, state):
+        observed.append(ctx.readTime(state))
+        return {}
+
+    def accepted(ctx, state, step):
+        completed.append(step)
+
+    def on_alarm(ctx, state, event):
+        alarms.append((event['kind'], event['step']))
+        return fault == 'alarm'
+
+    case = dataclasses.replace(tgvWeaklyCompressibleCase, postStep=post_step, diagnostics=diagnostics,
+                               acceptedStep=None if pipeline else accepted)
+    result = run(case, nx=16, device='cuda' if pipeline else 'cpu',
+                 nSteps=3 if fault == 'inf' else None, tLimit=.003, params={'shuffleIters': 0},
+                 cudaGraph=pipeline, pipelineOutputs=pipeline, resumeStepOffset=offset,
+                 store=not pipeline, storeMode='states', storeInterval=1, exportRoot=str(tmp_path),
+                 quiet=True, progress=False, plot=False, velocityScale=1., onVelocityAlarm=on_alarm)
+
+    expected = 3 if reason is None else 2
+    assert attempts == [7, 8, 9]
+    assert result.nSteps == expected
+    assert result.diverged == (reason is not None)
+    assert result.stopReason == reason
+    assert [row['step'] for row in result.trajectory] == list(range(offset - 1, offset + expected))
+    assert [row['t'] for row in result.trajectory] == observed
+    assert alarms == ([('raised', offset + 2)] if fault in ('alarm', 'warning') else [])
+    if reason is None:
+        assert observed[-1] == result.ctx.spec.tLimit
+    if pipeline:
+        graph = result.ctx.scratch['stepGraph']
+        assert graph.replays > graph.fallbacks
+    else:
+        assert completed == list(range(offset + 1, offset + expected + 1))
+        states = Path(result.exportPath) / 'trajectory'
+        assert (states / 'state_0008.h5').is_file()
+        assert (states / 'state_0009.h5').exists() == (reason is None)
+        assert (states / 'finalState.h5').exists() == (reason is None)
+
+
 def test_velocityAlarmDefaultScaleAndDisabling():
     """Sod starts at rest: the scale falls back to the initial sound speed, and
     a healthy run raises nothing. `velocityAlarmFactor=None` turns it off."""

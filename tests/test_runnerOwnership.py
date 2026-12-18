@@ -27,7 +27,7 @@ def test_result_follows_accepted_state_and_releases_first_work(monkeypatch,schem
     assert torch.isfinite(value.state.state.internalEnergies).all()
 
 
-def test_early_stop_result_is_latest_accepted_state(monkeypatch):
+def test_early_stop_result_keeps_rejected_attempt_for_inspection(monkeypatch):
     module=importlib.import_module('warpSPH.runner.runner');original=module.RunResult;held={}
     def result(*args,**kwargs):
         value=original(*args,**kwargs);held['result']=weakref.ref(value);return value
@@ -38,7 +38,9 @@ def test_early_stop_result_is_latest_accepted_state(monkeypatch):
     c=RunConfiguration('drivenTurbulence',simulation=dict(device='cpu',nx=12,nSteps=4,maxDt=.001,
         plot=False,video=False,store=False,progress=False,show=False,quiet=True),solver=dict(scheme='CRKSPH'))
     r=c.run(replace(base,postStep=stop))
-    assert r.diverged and r.stopReason=='non-finite velocities' and r.nSteps==1
+    assert r.diverged and r.stopReason=='non-finite velocities' and r.nSteps==0
+    assert len(r.trajectory) == 1  # Only the initial diagnostics were published.
+    assert torch.isnan(r.state.state.velocities).all()
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(),reason='CUDA pipelined graph')

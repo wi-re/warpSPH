@@ -365,7 +365,16 @@ from rest in a case that declares nothing). A case that knows its scale should
 set `ctx.velocityScale` / `ctx.velocityScaleSource` in `initialConditions`.
 
 The check reuses the one `max |v|` read the runner already does for its
-non-finite check, so it adds no GPU sync per step and changes no result.
+non-finite check, so it adds no GPU sync to an ordinary step.
+
+The runner checks a step's clock, speed, watchdogs and alarm reactions before
+publishing it, including at the time or step limit. A rejected attempt sets
+`RunResult.diverged` and `stopReason`. `nSteps` counts accepted steps, while
+`state` may retain the rejected attempt for inspection. Failed runs do not
+write a new `finalState.h5`. To resume, use an accepted checkpoint and the
+restart rules for its format. Use the default timestamped run directories
+to distinguish outputs from different runs. With `WARPSPH_EXPORT_TIMESTAMP=0`,
+files from an earlier run can remain in the reused directory.
 
 **From the command line** — every field above is a `warpsph-run` flag, and a
 `--config` key:

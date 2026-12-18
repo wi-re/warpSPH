@@ -57,7 +57,10 @@ STALL_WINDOW_STEPS = 1000
 
 @dataclass
 class RunResult:
-    """What a run produced. `trajectory` is one dict of diagnostics per step."""
+    """What a run produced, including one diagnostics row per accepted step.
+
+    On a watchdog stop, `state` may hold the rejected attempt for inspection.
+    """
 
     ctx: RunContext
     state: Any
@@ -237,6 +240,28 @@ def _readAccepted(ctx, system, nativeLayout, stepRead):
     return t, vmax
 
 
+def _rejectNonFiniteStep(result, say, absStep, t, vmax):
+    if not math.isfinite(vmax):
+        reason = 'non-finite velocities'
+    elif not math.isfinite(t):
+        reason = 'non-finite simulated time'
+    else:
+        return False
+    say(f'{reason} detected at step {absStep} (t={t:g}); stopping.')
+    result.diverged = True
+    result.stopReason = reason
+    return True
+
+
+def _alarmStopsStep(ctx, state, result, alarm, say, absStep, t, vmax):
+    if not alarm.check(ctx, state, vmax, absStep, t):
+        return False
+    say(f'velocity alarm stops the run at step {absStep} (t={t:g}): {alarm.stopReason}.')
+    result.diverged = True
+    result.stopReason = alarm.stopReason
+    return True
+
+
 class _Timer:
     """CUDA-event timing where available, wall clock otherwise."""
 
@@ -275,6 +300,11 @@ def run(case: Case, spec: Optional[CaseSpec] = None, *, onVelocityAlarm=None,
     Keyword `overrides` are applied on top of `spec` (or on top of the case's
     own defaults when no spec is given), so a test can say
     ``run(tgvCase, nx=32, nSteps=20)``.
+
+    `nSteps` counts accepted steps. If `diverged` is true, `state` may
+    contain the rejected attempt for inspection. A rejected attempt never
+    creates a final checkpoint. For continuation, use a previously written
+    accepted checkpoint and follow the restart requirements for its format.
 
     `onVelocityAlarm(ctx, state, event)` is called whenever the velocity alarm
     (`spec.velocityAlarmFactor`, `runner/velocityAlarm.py`) is raised,
@@ -934,33 +964,16 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         afterHook = None
                     discardSpatialHistory = beforeHook is None or beforeHook != afterHook
         t, vmax = _readAccepted(ctx, runningState, nativeLayout, stepRead)
+        if rowCommunication is None and _rejectNonFiniteStep(result, say, absStep, t, vmax):
+            break
         if case.timestep is not None:
             with record_function("[runner] case timestep hook"):
                 ctx.config.dt = case.timestep(ctx, runningState)
-        if spatialStepper is not None:
-            checkpointHistory=stepResult.history
-            if discardSpatialHistory:
-                from warpSPHIntegrators.state.history import StepHistory
-                checkpointHistory=StepHistory(max(1,ctx.integrator.metadata.history_length))
-            ctx.scratch.update(checkpointHistory=checkpointHistory,
-                checkpointPrior=None if discardSpatialHistory or not stepResult.stages else stepResult.stages[-1],
-                integratorLastDt=step_dt)
         if rowCommunication is not None:
+            # Keep collective state validation ahead of any rank-local exit.
             distributedStepEnd(ctx, runningState, rowCommunication, absStep, t)
-        from ..io.chunkCheckpoint import markCheckpointBoundary
-        markCheckpointBoundary(ctx, runningState, absStep + 1)
-        if case.acceptedStep is not None:
-            case.acceptedStep(ctx, runningState, absStep + 1)
-
-        row = {'step': absStep, 't': t, 'stepTime_ms': timer.elapsed_ms}
-        if spatialStepper is not None:
-            row['coverageRenewals'] = runningState.spatialContext.coverage_renewals
-        if nativeLayout is not None:
-            row.update(layoutGeneration=nativeLayout.generation,layoutSorts=nativeLayout.sorts)
-        if case.diagnostics is not None:
-            with record_function("[runner] case diagnostics"):
-                row.update(case.diagnostics(ctx, runningState))
-        result.trajectory.append(row)
+            if _rejectNonFiniteStep(result, say, absStep, t, vmax):
+                break
 
         # `stallDtSteps` watchdog: a healthy adaptive-dt run should never sit
         # at `minDt` for long. When it does, simulated time is effectively
@@ -997,44 +1010,42 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 result.stopReason = 'stallProgress: simulated time frozen'
                 break
 
+        with record_function("[runner] velocity alarm check"):
+            alarmStops = _alarmStopsStep(ctx, runningState, result, alarm, say, absStep, t, vmax)
+        if alarmStops:
+            break
+
+        if spatialStepper is not None:
+            checkpointHistory=stepResult.history
+            if discardSpatialHistory:
+                from warpSPHIntegrators.state.history import StepHistory
+                checkpointHistory=StepHistory(max(1,ctx.integrator.metadata.history_length))
+            ctx.scratch.update(checkpointHistory=checkpointHistory,
+                checkpointPrior=None if discardSpatialHistory or not stepResult.stages else stepResult.stages[-1],
+                integratorLastDt=step_dt)
+        from ..io.chunkCheckpoint import markCheckpointBoundary
+        markCheckpointBoundary(ctx, runningState, absStep + 1)
+        if case.acceptedStep is not None:
+            case.acceptedStep(ctx, runningState, absStep + 1)
+
+        row = {'step': absStep, 't': t, 'stepTime_ms': timer.elapsed_ms}
+        if spatialStepper is not None:
+            row['coverageRenewals'] = runningState.spatialContext.coverage_renewals
+        if nativeLayout is not None:
+            row.update(layoutGeneration=nativeLayout.generation,layoutSorts=nativeLayout.sorts)
+        if case.diagnostics is not None:
+            with record_function("[runner] case diagnostics"):
+                row.update(case.diagnostics(ctx, runningState))
+        result.trajectory.append(row)
+
+        last = (timeLimited and t >= spec.tLimit) or (not timeLimited and i == nSteps - 1)
         if progress is not None and spatialStepper is None:
             with record_function("[runner] progress bar"):
-                _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit,
-                          force=(timeLimited and t >= spec.tLimit) or (not timeLimited and i == nSteps - 1))
-
-        if timeLimited and t >= spec.tLimit and spatialStepper is None:
-            with record_function("[runner] plot and store"):
-                _plotAndStore(ctx, case, spec, runningState, stepResult, absStep, extraData,
-                              groups, storeSteps, final=True)
-            break
+                _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit, force=last)
 
         with record_function("[runner] plot and store"):
             _plotAndStore(ctx, case, spec, runningState, stepResult, absStep, extraData,
-                          groups, storeSteps, final=(timeLimited and t >= spec.tLimit)
-                          or (not timeLimited and i == nSteps - 1))
-
-        # Read by tag rather than the `velocities` field name: every fluid
-        # scheme's velocity field happens to be named that, but the wave
-        # scheme's is `v` (tagged `'velocity'` so it rides the same
-        # position/velocity integrator machinery under a different name).
-        # `max |v|` propagates NaN *and* inf, so this one host read is both
-        # the non-finite check and the velocity alarm's input. Inf matters:
-        # the dfsphReference late-time failure can collapse into a degenerate
-        # uniform-density state with inf velocities (DFSPH_IMPROVEMENT_PLAN.md
-        # Part 29) where no NaN ever appears.
-        if not math.isfinite(vmax):
-            say(f'non-finite velocities detected at step {absStep}; stopping.')
-            result.diverged = True
-            result.stopReason = 'non-finite velocities'
-            break
-        with record_function("[runner] velocity alarm check"):
-            alarmStops = alarm.check(ctx, runningState, vmax, absStep, t)
-        if alarmStops:
-            say(f'velocity alarm stops the run at step {absStep} (t={t:g}): '
-                f'{alarm.stopReason}.')
-            result.diverged = True
-            result.stopReason = alarm.stopReason
-            break
+                          groups, storeSteps, final=last)
 
         if spatialStepper is not None:
             # Every hook/output above consumed this step in its evaluated input
@@ -1058,11 +1069,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             row['layoutAdoption_ms'] = adoptionTimer.elapsed_ms
             row['stepTime_ms'] += adoptionTimer.elapsed_ms
             if progress is not None:
-                _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit,
-                          force=(timeLimited and t >= spec.tLimit)
-                          or (not timeLimited and i == nSteps - 1))
-            if timeLimited and t >= spec.tLimit:
-                break
+                _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit, force=last)
+        if last:
+            break
 
     _closeProgress(ctx)
     if ctx.scratch.get('renderThread') is not None:
@@ -1075,7 +1084,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     result.velocityAlarms = list(alarm.events)
     alarm.restore(ctx)
 
-    if spec.store and spec.storeMode == 'states' and stepResult is not None:
+    if spec.store and spec.storeMode == 'states' and stepResult is not None and not result.diverged:
         exportSimulationSystem(ctx.exportPath, 'finalState', ctx.scheme, runningState,
                                exportAdjacency=False, stages=stepResult.stages,
                                exportStagesAdjacency=True,
@@ -1117,8 +1126,8 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
 
     Step n's state is a set of clones the replay of step n+1 never writes,
     so every row and frame holds exactly the values the sequential loop
-    produced; a step that ends the run is diagnosed and plotted before the
-    loop stops, as there. Only used with a whole-step graph (no storing).
+    produced, including the accepted terminal step. Rejected steps never
+    enter the output stream. Only used with a whole-step graph (no storing).
     """
     # highest priority: the outputs' many small kernels are what the loop
     # waits on, while the step replaying alongside has slack
@@ -1177,6 +1186,8 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         if case.postStep is not None:
             case.postStep(ctx, runningState, absStep)
         t, vmax = _readAccepted(ctx, runningState, nativeLayout, stepRead)
+        if _rejectNonFiniteStep(result, say, absStep, t, vmax):
+            break
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
         stop = None
@@ -1201,31 +1212,18 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                     f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
                     f'simulated time is effectively frozen.')
                 result.stopReason = 'stallProgress: simulated time frozen'
-        nonFinite = not math.isfinite(vmax)
-        if stop is None and not nonFinite and alarm.check(ctx, runningState, vmax, absStep, t):
-            stop = (f'velocity alarm stops the run at step {absStep} (t={t:g}): '
-                    f'{alarm.stopReason}.')
-            result.stopReason = alarm.stopReason
         if stop is not None:
-            # as the sequential loop: the row is recorded, no frame, then stop
-            row = {'step': absStep, 't': t, 'stepTime_ms': stepMs}
-            if case.diagnostics is not None:
-                row.update(case.diagnostics(ctx, runningState))
-            result.trajectory.append(row)
             say(stop)
             result.diverged = True
             break
+        if _alarmStopsStep(ctx, runningState, result, alarm, say, absStep, t, vmax):
+            break
 
         last = (timeLimited and t >= spec.tLimit) or (not timeLimited and i == nSteps - 1)
-        if last or nonFinite:
+        if last:
             ready = torch.cuda.Event()
             ready.record(torch.cuda.current_stream(ctx.device))
-            outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=last)
-            if nonFinite and not (timeLimited and last):
-                # (the sequential loop stops at tLimit before this check)
-                say(f'non-finite velocities detected at step {absStep}; stopping.')
-                result.diverged = True
-                result.stopReason = 'non-finite velocities'
+            outputs(i, absStep, runningState, stepResult, t, stepMs, ready, final=True)
             break
 
         # step n+1 goes onto the GPU first, then step n's outputs overlap it
