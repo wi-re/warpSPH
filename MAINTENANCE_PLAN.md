@@ -100,7 +100,7 @@ Those bytes remain allocated on the same filesystem after retirement. The
 records the evidence, shared file blocks and independently allocated cleanup
 candidates.
 
-### Stage 2 ready for review
+### Stage 2 on local main
 
 On 18 December 2026, the user authorized Stage 2 on local `main`. It reviewed
 script consumers and corrected terminal status, exposed-liquid setup, tilted
@@ -112,7 +112,14 @@ the configured free-surface detector. Exposed configurations warn and remain
 diagnostic. Whether either method needs explicit classification is an
 [open projection research question](SCHEME_CLEANUP_PLAN.md#open-research-on-exposed-projection-flows).
 Broad script retirement and TC10 ownership transfer await their
-respective consumer and reproduction checks. Stage 3 awaits user review.
+respective consumer and reproduction checks.
+
+### Stage 3 in progress
+
+On 18 December 2026, the user authorized Stage 3 on local `main`. Verify the
+accepted-step, CUDA replay, restart and output contracts. Use matched CPU and
+CUDA controls, and check trajectory cadence and frame counts against stored
+data and decoded video. Review the evidence before Stage 4.
 
 ### Frontend ownership review
 
