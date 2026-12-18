@@ -294,6 +294,15 @@ def checkpointSignature(ctx):
     return json.dumps(signature, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
 
+def restoreCheckpointTimestep(ctx, time, dt):
+    """Keep the saved physical clock and cap the first step for a new endpoint."""
+    ctx.scratch['nextPhysicalDt'] = dt
+    if ctx.spec.nSteps is None:
+        remaining = ctx.spec.tLimit - float(time)
+        dt = torch.clamp(dt, max=remaining) if isinstance(dt, torch.Tensor) else min(dt, remaining)
+    ctx.config.dt = dt
+
+
 def restoreCheckpoint(ctx, system, checkpoint):
     required = ('checkpointVersion', 'checkpointSignature', 'checkpointCompletedSteps', 'initialEnergy', 'initialMass')
     if any(name not in checkpoint.attrs for name in required) or any(name not in checkpoint for name in ('checkpointNextDt', 'dict_forcingCheckpoint')):
@@ -316,8 +325,7 @@ def restoreCheckpoint(ctx, system, checkpoint):
     state = checkpoint['dict_forcingCheckpoint']
     field = FourierOU.from_state_dict(dict(parameters=ctx.scratch['driving'].parameters,
         knots=torch.from_numpy(state['knots'][:]), generator=torch.from_numpy(state['generator'][:])))
-    ctx.scratch.update(driving=field, completedSteps=completed,
-                       nextPhysicalDt=system.state.positions.new_tensor(nextDt))
+    ctx.scratch.update(driving=field, completedSteps=completed)
     field.accelerationBound(system.t, like=system.state.positions)
     system.sourceTerms.acceleration = field
     if not isinstance(ctx.schemeConfig, MeshlessConfig):
@@ -325,10 +333,7 @@ def restoreCheckpoint(ctx, system, checkpoint):
         restoreAdjacency(system, checkpoint, ctx.config)
     system.state.UIDcounter = int(system.state.UIDcounter)
     ctx.spec.resumeStepOffset = completed
-    # Preserve growth history while capping the new endpoint/forcing/cooling.
-    ctx.config.dt = system.state.positions.new_tensor(nextDt)
-    if ctx.spec.nSteps is None:
-        ctx.config.dt = torch.clamp(ctx.config.dt, max=ctx.spec.tLimit-system.t)
+    restoreCheckpointTimestep(ctx, system.t, system.state.positions.new_tensor(nextDt))
 
 
 setupPlot, updatePlot = particlePlot([

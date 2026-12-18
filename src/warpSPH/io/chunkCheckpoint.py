@@ -324,8 +324,9 @@ def restoreChunkedCheckpoint(path,ctx,system):
                 closure_cap=ctx.schemeConfig.closureCap)
             stashGeometry(state.positions, state.supports, system.domain, ctx.config.kernel,
                           ctx.schemeConfig, geometry, owner=state)
-        ctx.config.dt=dt
-        ctx.scratch.update(context,driving=source,completedSteps=completed,nextPhysicalDt=dt,
+        from ..cases.compressible.drivenTurbulence import restoreCheckpointTimestep
+        restoreCheckpointTimestep(ctx, time, dt)
+        ctx.scratch.update(context,driving=source,completedSteps=completed,
                            checkpointSignature=signature,_rowChunkRestartVerified=True)
         ctx.scratch.pop('_rowChunkAccepted',None)
         ctx.spec.resumeStepOffset=completed

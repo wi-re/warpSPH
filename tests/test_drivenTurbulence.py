@@ -439,6 +439,27 @@ def test_time_limited_restart_retains_a_positive_physical_next_timestep(tmp_path
     assert abs(result.trajectory[-1]['relativeEnergyBudgetResidual']) < 2e-6
 
 
+def test_managed_restart_caps_first_step_at_new_endpoint(tmp_path):
+    # Tiny CPU control with a managed checkpoint from two accepted fixed-count steps.
+    from test_chunkedMeshless import chunkedCase
+    from warpSPH.io.chunkCheckpoint import writeChunkedCheckpoint
+
+    case = replace(chunkedCase(), extraData=None)
+    config = RunConfiguration('drivenTurbulence', simulation=dict(device='cpu', nx=8,
+        nSteps=2, maxDt=.0002, execution='eager', integrationScheme='rungeKutta4', quiet=True),
+        params=dict(accelerationRMS=.1, forcingInterval=.00025),
+        solver=dict(scheme='PESPH', variant='PressureEnergy', dissipation=True))
+    prefix = config.run(case)
+    path = writeChunkedCheckpoint(tmp_path / 'accepted.h5', prefix.ctx, prefix.state)
+    target = float(prefix.state.t + prefix.ctx.config.dt * .5)
+    config.simulation.update(nSteps=None, tLimit=target, resumeFrom=str(path))
+    result = config.run(case)
+    assert not result.diverged and result.nSteps == 1
+    assert result.ctx.spec.resumeStepOffset == 2
+    assert result.trajectory[0]['t'] == float(prefix.state.t)
+    assert float(result.state.t) == target
+
+
 def test_restart_rejects_changed_physics_and_incomplete_context(tmp_path):
     import h5py
     from pathlib import Path
