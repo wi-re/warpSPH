@@ -61,6 +61,20 @@ def test_legacy_checkpoint_uses_caller_offset_and_setup_dt(checkpoint, tmp_path)
     assert float(result.ctx.config.dt) == float(torch.tensor(.001, dtype=result.ctx.dtype))
 
 
+@pytest.mark.parametrize('particle_order', ['input', 'morton'])
+@pytest.mark.parametrize(('marker', 'family'), [
+    ('projectionRowChunkCheckpointVersion', 'Projection'),
+    ('deltaRowChunkCheckpointVersion', 'Delta'),
+    ('rowChunkCheckpointVersion', 'Driven SPH'),
+])
+def test_flat_restart_rejects_native_chunk_format_before_state_decode(tmp_path, particle_order, marker, family):
+    path = tmp_path / 'owned-rows.h5'
+    with h5py.File(path, 'w') as file:
+        file.attrs[marker] = 1
+    with pytest.raises(NotImplementedError, match=f'{family} chunk checkpoints require an explicit chunked target'):
+        run(tgvWeaklyCompressibleCase, **options(resumeFrom=str(path), particleOrder=particle_order))
+
+
 @pytest.mark.parametrize(('attr', 'value', 'message'), [
     ('scheme', 'other', 'checkpoint scheme'),
     ('time', -1., 'checkpoint time'),

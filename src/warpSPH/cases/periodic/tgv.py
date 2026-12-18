@@ -81,11 +81,6 @@ def initialConditions(ctx: RunContext, system) -> None:
         -uMag * torch.sin(kTgv * positions[:, 0] + phase) * torch.cos(kTgv * positions[:, 1] + phase))
 
 
-def restoreCheckpoint(ctx, system, checkpoint):
-    if 'projectionRowChunkCheckpointVersion' in checkpoint.attrs:
-        raise NotImplementedError('Projection chunk checkpoints require an explicit chunked target; use the distributed launcher or a neighborhoodFactory.')
-
-
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     particles = state.state
     kinetic = 0.5 * (particles.masses * (particles.velocities ** 2).sum(dim=-1)).sum()
@@ -129,7 +124,6 @@ tgvCase = registerCase(Case(
     configureScheme=configureScheme,
     initialConditions=initialConditions,
     diagnostics=diagnostics,
-    restoreCheckpoint=restoreCheckpoint,
     setupPlot=setupPlot,
     updatePlot=updatePlot,
     extraData=extraData,

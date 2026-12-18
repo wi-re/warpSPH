@@ -645,6 +645,15 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             import h5py
             from ..io.checkpointControl import readCheckpointControl, restoreInputState
             with h5py.File(spec.resumeFrom, 'r') as f:
+                for marker, family in (
+                    ('projectionRowChunkCheckpointVersion', 'Projection'),
+                    ('deltaRowChunkCheckpointVersion', 'Delta'),
+                    ('rowChunkCheckpointVersion', 'Driven SPH'),
+                ):
+                    if marker in f.attrs:
+                        raise NotImplementedError(
+                            f'{family} chunk checkpoints require an explicit chunked target; '
+                            'use the distributed launcher or a neighborhoodFactory.')
                 if spec.particleOrder == 'morton':
                     from ..io.particleLayout import restoreCheckpoint
                     restoreCheckpoint(f,system,ctx.config,ctx.scheme)

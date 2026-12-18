@@ -289,11 +289,6 @@ def initialConditions(ctx: RunContext, system) -> None:
         system.state.densities = rho0 + p / (c0 ** 2)
 
 
-def restoreCheckpoint(ctx, system, checkpoint):
-    if 'deltaRowChunkCheckpointVersion' in checkpoint.attrs:
-        raise NotImplementedError('Delta chunk checkpoints require an explicit chunked target; use the distributed launcher or a neighborhoodFactory.')
-
-
 def tgvTimestep(ctx: RunContext, state) -> float:
     """Per-step dt, dispatched by scheme.
 
@@ -415,7 +410,6 @@ tgvWeaklyCompressibleCase = registerCase(Case(
     updatePlot=updatePlot,
     extraData=paramExtraData,
     timestep=tgvTimestep,
-    restoreCheckpoint=restoreCheckpoint,
     defaults=dict(
         WEAKLY_COMPRESSIBLE_DEFAULTS,
         caseName='05-taylorGreenVortex',
