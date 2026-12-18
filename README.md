@@ -58,54 +58,99 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
 
 ## Install
 
-The four repositories are developed together, so editable installs from a common
-parent directory are the supported setup.
+The stack requires Python 3.11 or newer, following the Integrators package requirement.
+The local source stack below was exercised with Python 3.13.14. These are Git
+revisions of the tested sources. Published package versions use their own release
+and dependency records.
+
+| Dependency checkout | Source revision |
+| --- | --- |
+| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `88890ea56da369599b1638234fb619639fbf3dee` |
+| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `103ecf7b0e990167e1bea791848a81141a4dc59e` |
+| [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d0e30201f78e86d4b94918ba4e7ebc26d613b92d` |
+| [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
+
+With the matching checkouts under a common parent, activate the Python
+environment and install from that directory. The `warp` extra supplies the
+default Warp runtime and its plotting dependencies.
 
 ```bash
-mkdir warp-sph-stack && cd warp-sph-stack
-git clone https://github.com/wi-re/warpSPHCore
-git clone https://github.com/wi-re/warpSPHIntegrators
-git clone https://github.com/wi-re/warpSPHPlotting
-git clone https://github.com/wi-re/warpSPH
-
-conda create -n warp_env python=3.14 && conda activate warp_env
-pip install tqdm seaborn pandas pyglet dill numba scipy scikit-image h5py ipykernel ipympl
-pip install -e "warpSPHCore/[warp]" -e warpSPHIntegrators/ -e warpSPHPlotting/
-pip install -e "warpSPH/[warp]"
+python -m pip install -e "./warpSPHCore[warp]" -e ./warpSPHIntegrators \
+    -e ./warpSPHPlotting -e "./warpSPH[warp]"
 ```
 
-For native execution without Warp, install the `native` extra and select the
-native runtime explicitly. See [native installation and qualification](docs/native_installation.md).
-Warp remains the default runtime; its reference dependencies are in the `warp` extra.
+For development, use `./warpSPH[warp,dev]` for the frontend argument in the same
+command. See the [contributor setup](CONTRIBUTING.md#setting-up), [native installation
+and qualification](docs/native_installation.md), or [container build
+instructions](containers/README.md) for the corresponding workflows.
 
-For a shippable stack with pinned source snapshots and an optional browser-viewer
-companion, see [container build and local Docker use](containers/README.md).
-Linux amd64/CUDA image checks pass locally; ARM64 and Isambard validation remain
-separate gates.
+### Verify an installation
 
-A CUDA device is required for anything beyond imports. `ffmpeg` is optional —
-without it, `--video` is skipped rather than failing a run that already produced
-its frames.
+Build and install local wheels in a fresh environment outside the checkout.
+Set `stack` to the directory containing the pinned source trees.
 
-Contributing, and in particular **committing notebooks**, needs one more step:
-[CONTRIBUTING.md](CONTRIBUTING.md).
+```bash
+stack=/absolute/path/to/warp-sph-stack
+verify_dir=$(mktemp -d)
+python3.13 -m venv "$verify_dir/venv"
+source "$verify_dir/venv/bin/activate"
+unset PYTHONPATH
+cd "$verify_dir"
+python -m pip install "$stack/warpSPHCore[warp]" "$stack/warpSPHIntegrators" \
+    "$stack/warpSPHPlotting" "$stack/warpSPH[warp]"
+python -m pip check
+```
+
+For element-wall setup, install the optional pinned wheel from local source
+with `python -m pip install "$stack/curvatureBoundaries"` and rerun
+`python -m pip check`. Element support depends on the selected scheme and roster.
+
+Check the catalogue and the default and overridden precision in the copied
+[Sod configuration](examples/configuration/sod.yaml) without stepping.
+
+```bash
+cp "$stack/warpSPH/examples/configuration/sod.yaml" ./sod.yaml
+warpsph-run --configurationCatalogue case-catalogue.json
+warpsph-run --config ./sod.yaml --device cpu --checkConfig --saveResolvedConfig sod-resolved.json
+warpsph-run --config ./sod.yaml --device cpu --checkConfig --precision float64 --nx 80 \
+    --saveResolvedConfig sod-override.json
+```
+
+The resolved files should show FP32 with nx 400 and FP64 with nx 80,
+respectively, including the locked Core precision.
+
+On a CUDA host with VisPy and `ffmpeg`, exercise the installed runner and HDF5
+export with this deterministic six-step periodic Taylor–Green fixture.
+
+```bash
+out=$(mktemp -d)
+warpsph-run tgv-wc --device cuda:0 --precision float32 --nx 16 --nSteps 6 \
+    --tLimit 0.006 --targetDt 0.001 --shuffleIters 0 --plot --video --plotBackend vispy \
+    --plotInterval 1 --no-show --progress --store --storeMode trajectory \
+    --exportInterval 0.001 --velocityAlarmPlotInterval 1 --stallProgress 0.001 \
+    --exportRoot "$out"
+```
+
+Check for 256 particles at six increasing frame times through about 0.006 s,
+finite fields in `trajectory.h5` and a VisPy video. These checks cover the named
+CPU setup and CUDA trajectory. The installed `sloshingTank` default still
+depends on the checkout-relative TC10 roll input.
 
 ## Quick start
 
 ```bash
-warpsph-run sod --plot                       # Sod shock tube, live plot
-warpsph-run                                  # list every case, with a description
-warpsph-run kelvinHelmholtz --nx 256 --store # write HDF5 as it goes
+warpsph-run --help                   # list registered cases and exit successfully
+warpsph-run sod --help               # options for the Sod shock tube
+warpsph-run kelvinHelmholtz --help     # options for Kelvin–Helmholtz
 ```
 
-Or run the example script next to its notebook, which pins that example's
-settings:
+Use `--help` for listing: the bare command also prints the catalogue but
+returns status 2 because no case was supplied. The [monitored quick
+verification](#verify-an-installation) shows the normal simulation command.
 
-```bash
-python examples/compressible/12-kelvin-helmholtz.py
-```
-
-Both print what they are about to do, then what they did:
+Example scripts such as [Kelvin–Helmholtz](examples/compressible/12-kelvin-helmholtz.py)
+pin the settings used by their notebooks. A simulation reports its effective
+setup before stepping, followed by the result:
 
 ```
 ------------------------------------------------------------------------------
@@ -843,7 +888,7 @@ datagen/                   dataset generation on top of the same cases
 scripts/                   run_tests.sh (pytest), run_sweep.py (every case,
                            briefly), check_imports.py (imports resolve),
                            render_examples.py (regenerate example media),
-                           gradcheck_*.py (adjoint correctness, 15 of them)
+                           gradcheck_*.py (adjoint correctness)
 tests/                     pytest suite
 ```
 
@@ -853,29 +898,19 @@ tests/                     pytest suite
 scripts/run_tests.sh          # or plain `pytest`
 ```
 
-89 test files, about 20 minutes (measured 2026-10-13: ~19 min wall, warm warp kernel cache);
-a CUDA device is required. A good part of that is the `gradcheck_*.py` scripts, which each
-run in their own subprocess (some start a nested `pytest`, which is why a second `pytest`
-process shows up in `ps` -- it is not a second run). Use `-x` and `-k` for a quick check. The script just wraps pytest, silencing the
-third-party warnings that otherwise bury the result; it forwards any extra
-arguments (`scripts/run_tests.sh -k sod -v`). They assert *properties* rather
-than golden numbers — total-energy conservation for Sod, Taylor-Green decay
-against the analytic rate, density bounds and gravitational work for the dam
-break — plus the runner's own invariants: that every case registers and names
-a resolvable scheme, that the spec round-trips through JSON and YAML, and that
-the banner, report and `--quiet` behave.
+Use `python -m pytest --collect-only` to inspect current selections.
+Device, precision and backend requirements vary by test. The gradcheck
+scripts run in fresh subprocesses so they can select precision before
+importing Core. Use `-x`, `-k` or explicit test paths for focused checks.
 
-To exercise every case rather than the three the physics tests cover, sweep
-them:
+Use `scripts/run_sweep.py --list` to inspect checkout case discovery. For a
+bounded execution check, use the [monitored run](#verify-an-installation).
+A full sweep can run expensive physical cases. Select them and configure
+[progress, video and alarms](#watching-a-run) for the intended workloads.
 
-```bash
-scripts/run_sweep.py                # every case, 5 steps each, ~4 min
-scripts/run_sweep.py --full         # every case to its own tLimit (long)
-scripts/run_sweep.py --cases sod noh
-```
-
-Each case runs in its own process, sequentially — a diverged run exits
-non-zero, and one crashing case must not take the sweep down with it. Logs, a
+Each case runs in its own process, sequentially. The CLI returns a nonzero
+status when the runner reports divergence. The sweep records failures and
+continues through the selection. Logs, a
 per-case export tree and a `summary.json` land in a timestamped
 `sweeps/sweep_<timestamp>/`, and failures are printed with the tail of their
 log. Anything after `--` is forwarded to every case, so the configs in
@@ -889,8 +924,8 @@ scripts/check_imports.py            # every module imports; every import resolve
 
 It imports each module under `warpSPH` for real, then AST-scans every `.py` and
 notebook cell in the repo for `warpSPH*` imports and verifies both the module
-and the imported symbol exist — which catches function-level and notebook
-imports that nothing else executes.
+and the imported symbol exist. The wake path in `scripts/record_solver_gallery.py`
+still references a retired import and is a known scanner failure.
 
 ## Gallery
 

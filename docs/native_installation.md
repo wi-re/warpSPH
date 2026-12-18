@@ -1,16 +1,27 @@
 # Native installation
 
-Warp is an optional reference dependency. The default runtime remains Warp;
-install the `warp` extra when using that runtime or its plotting integration.
-For the declared native matrix, install current matching stack versions and
-select native execution before importing them:
+The default runtime is Warp. For a native source-stack check, use the Core
+and Integrators revisions in the [pinned install guide](../README.md#install)
+and the matching frontend checkout. The stack requires Python 3.11 or newer.
+Use the validation command below to build and verify the wheel combination
+before depending on it as a native installation.
+
+From the parent of the matching checkouts, the native editable installation
+and selectors are:
 
 ```bash
-pip install 'warpSPH[native]'
+python -m pip install -e "./warpSPHCore[native]" -e ./warpSPHIntegrators \
+    -e "./warpSPH[native]"
 export WARPSPHCORE_BACKEND=native
 export WARPSPHCORE_OPERATORS=native
 export WARPSPH_FRONTEND_OPERATORS=native
 ```
+
+Set the selectors before importing the packages. In the Stage 1 source checks
+with Python 3.13.14, the public import probe passed in FP32 and FP64 with
+Warp imports blocked. The native CPU `sod` and `tgv-wc` configuration checks
+also passed with Warp and curvatureBoundaries imports blocked. Use the
+separate wheel validation below to qualify kernel builds and trajectories.
 
 Source/native-JIT wheels include C++/CUDA sources. Their first native operation
 requires a compatible compiler, Ninja and Torch >=2.10; CUDA also requires its
