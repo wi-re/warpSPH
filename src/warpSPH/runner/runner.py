@@ -437,18 +437,20 @@ def _spatialStepper(ctx, spec, system):
     return stepper
 
 
-def _checkpointOptions(ctx,state):
-    """Accepted numerical memory of a Morton-ordered layout."""
+def _checkpointOptions(ctx, state, completedSteps):
+    """Accepted control metadata, with numerical memory for a Morton layout."""
+    from ..io.checkpointControl import checkpointControl
+    options = dict(checkpointControl=checkpointControl(ctx, completedSteps), next_dt=ctx.config.dt)
     if ctx.spec.particleOrder != 'morton':
-        return {}
+        return options
+    options.update(config=ctx.config, schemeConfig=ctx.schemeConfig, integrator=ctx.integrator)
     from ..systems.compSPH import CompSPHSystem
-    if type(state) is not CompSPHSystem:
-        return dict(config=ctx.config,schemeConfig=ctx.schemeConfig,integrator=ctx.integrator,
-                    next_dt=ctx.config.dt)
-    from warpSPHIntegrators.runtime import Continuation
-    return dict(continuation=Continuation(state,ctx.scratch.get('checkpointHistory'),ctx.scratch.get('checkpointPrior')),
-                integrator=ctx.integrator,config=ctx.config,schemeConfig=ctx.schemeConfig,
-                last_dt=ctx.scratch.get('integratorLastDt'),next_dt=ctx.config.dt)
+    if type(state) is CompSPHSystem:
+        from warpSPHIntegrators.runtime import Continuation
+        options.update(continuation=Continuation(state, ctx.scratch.get('checkpointHistory'),
+                                                ctx.scratch.get('checkpointPrior')),
+                       last_dt=ctx.scratch.get('integratorLastDt'))
+    return options
 
 
 def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> RunResult:
@@ -631,29 +633,26 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # context rather than from the local it started with.
     spec = ctx.spec
 
+    restoredDt = False
     if spec.resumeFrom:
-        # Overwrite the t=0 state `case.initialConditions` just built with a
-        # checkpoint's -- domain/config setup above still ran normally, so
-        # this only replaces particle state and simulated time, exactly what
-        # `system.initializeNewState()` (below) reads off `self.state`/`self.t`.
-        # The spec must describe the SAME configuration the checkpoint was
-        # written under (nx, params, scheme, ...); a mismatch loads a state
-        # whose shapes/geometry don't match what the rest of the run expects.
         from warpSPHCore.radiusSearch import ChunkedAdjacency
         if isinstance(system.adjacency, ChunkedAdjacency):
             from ..io.chunkCheckpoint import restoreChunkedCheckpoint
             restoreChunkedCheckpoint(spec.resumeFrom, ctx, system)
+            restoredDt = True
         else:
             import h5py
-            from ..io.hdf5 import loadState
+            from ..io.checkpointControl import readCheckpointControl, restoreInputState
             with h5py.File(spec.resumeFrom, 'r') as f:
                 if spec.particleOrder == 'morton':
                     from ..io.particleLayout import restoreCheckpoint
                     restoreCheckpoint(f,system,ctx.config,ctx.scheme)
+                    readCheckpointControl(f, ctx)
                     from ..systems.compSPH import CompSPHSystem
                     if type(system) is not CompSPHSystem:
                         from ..io.nativeMemory import readNativeMemory
                         ctx.scratch['nativeRestart']=readNativeMemory(f,system,config=ctx.config,schemeConfig=ctx.schemeConfig,integrator=ctx.integrator)
+                        restoredDt = bool(ctx.scratch['nativeRestart'])
                     if 'integration' in f:
                         from ..io.continuation import readContinuation
                         memory,last_dt,next_dt=readContinuation(f['integration'],system,
@@ -661,13 +660,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         ctx.scratch.update(checkpointHistory=memory.history,checkpointPrior=memory.prior_step,
                                            integratorLastDt=last_dt)
                         ctx.config.dt=next_dt
+                        restoredDt = True
                     elif ctx.integrator.metadata.history_length and float(system.t) != 0:
                         raise ValueError('multistep restart requires persisted integrator history')
                 else:
-                    from ..io.particleLayout import withTemplateBodies
-                    system.state = withTemplateBodies(
-                        loadState(f['state'], ctx.config.device, type(system.state)), system.state)
-                    system.t = float(f.attrs['time'])
+                    restoredDt = readCheckpointControl(f, ctx)
+                    restoreInputState(f, system, ctx.config, ctx.scheme)
                 if case.restoreCheckpoint is not None:
                     case.restoreCheckpoint(ctx, system, f)
         _requireElementBodies(ctx, system)
@@ -697,7 +695,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         timestep = case.timestep if system.sourceTerms is not None and case.timestep is not None else pesphTimestep
         case = replace(case, timestep=timestep,
                        extraFields=tuple(dict.fromkeys((*case.extraFields, *CHECKPOINT_FIELDS))))
-        ctx.config.dt = case.timestep(ctx, system)
+        if not restoredDt:
+            ctx.config.dt = case.timestep(ctx, system)
     def capPrescribedStartupTimestep():
         # Re-evaluate safety after a prescribed-state change, preserving an
         # initializer's deliberate step ceiling (e.g. RT's 2/3 startup factor).
@@ -748,7 +747,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             validateSortedExtraData(case.extraData(ctx, runningState) if case.extraData else {})
             if trajectoryOutput:
                 legacyExportStride = _legacyRemoteStride(ctx, requestedExportInterval)
-    if isinstance(ctx.scheme, IncompressibleSPHScheme) and not ctx.scratch.get('_rowChunkRestartVerified'):
+    if isinstance(ctx.scheme, IncompressibleSPHScheme) and not restoredDt:
         # The loop calls the hook only AFTER a step. Cap the first step too,
         # after case initialization (or checkpoint restore) sets the actual
         # velocities, supports and viscosity. Setup dt is only a ceiling.
@@ -835,7 +834,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                exportStagesAdjacency=False,
                                extraData=dict(extraData, frame_num=spec.resumeStepOffset),
                                acceptedTime=ctx.readTime(runningState),
-                               **_checkpointOptions(ctx,runningState))
+                               **_checkpointOptions(ctx, runningState, spec.resumeStepOffset))
         ctx.scratch['stateFilesWritten'] = 1
 
     result = RunResult(ctx=ctx, state=runningState, exportPath=ctx.exportPath)
@@ -1134,7 +1133,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                               **(case.extraData(ctx, runningState) if case.extraData else {}),
                                               frame_num=spec.resumeStepOffset+result.nSteps),
                                acceptedTime=ctx.readTime(runningState),
-                               **_checkpointOptions(ctx,runningState))
+                               **_checkpointOptions(ctx, runningState, spec.resumeStepOffset + result.nSteps))
         ctx.scratch['stateFilesWritten'] += 1
     if outFile is not None:
         outFile.close()
@@ -1590,7 +1589,7 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                                    stages=stepResult.stages,
                                    exportStagesAdjacency=True, extraData=frameExtra,
                                    acceptedTime=ctx.readTime(state),
-                                   **_checkpointOptions(ctx,state))
+                                   **_checkpointOptions(ctx, state, i + 1))
             ctx.scratch['stateFilesWritten'] += 1
 
 

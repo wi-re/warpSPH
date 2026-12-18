@@ -389,6 +389,22 @@ restart rules for its format. Use the default timestamped run directories
 to distinguish outputs from different runs. With `WARPSPH_EXPORT_TIMESTAMP=0`,
 files from an earlier run can remain in the reused directory.
 
+For `storeMode=states`, resume with the same case, scheme, precision,
+integrator, physical parameters, and particle order. Current runner files
+record the completed-step count and the selected next `dt`. Omit
+`resumeStepOffset` to use the saved count. The legacy `frame_num` in
+`state_NNNN.h5` is the zero-based index of the step that just completed, so
+use `frame_num + 1` when resuming an older ordinary file. For `initialState.h5`
+and `finalState.h5`, use `frame_num` itself. Older ordinary files without a
+saved next `dt` initialize it from the supplied case and settings.
+
+Ordinary state files carry the particle fields and clock. Some methods also
+depend on solver history, neighbor-list state or case-owned inputs. Use the
+supported Morton or managed checkpoint format when those histories are
+required. Driven turbulence has its own forcing and budget contract. For a
+matched split, bound the prefix with `nSteps` and count only the additional
+accepted steps in the resumed segment. [Driven turbulence checkpoints](docs/driven_turbulence.md#reproducible-forcing)
+
 **From the command line** — every field above is a `warpsph-run` flag, and a
 `--config` key:
 

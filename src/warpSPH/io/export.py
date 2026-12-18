@@ -16,6 +16,7 @@ from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
                          WeaklyCompressibleSPHScheme, IncompressibleSPHScheme,
                          WaveEquationScheme)
 from ..utils import getCurrentTimestamp
+from .checkpointControl import CONTROL_ATTRS
 from .hdf5 import dumpAdjacency, dumpState, dumpStage, copy_dict_to_h5, _encode_callable
 
 
@@ -79,6 +80,7 @@ def exportSimulationSystem(
     next_dt = None,
     acceptedTime = None,
     nativeNumericalMemory = False,
+    checkpointControl = None,
 ):
     from warpSPHCore.radiusSearch import ChunkedAdjacency
     if isinstance(system.adjacency, ChunkedAdjacency):
@@ -89,6 +91,8 @@ def exportSimulationSystem(
         validateFrame(continuation,system,acceptedTime=time)
         signature(config,schemeConfig)
     uidLayout = getattr(system, 'spatialContext', None) is not None or getattr(system, 'canonicalExport', False)
+    if checkpointControl is not None and CONTROL_ATTRS.intersection(extraData or {}):
+        raise ValueError('extraData cannot replace reserved restart metadata')
     from ..systems.compSPH import CompSPHSystem
     if nativeNumericalMemory and (config is None or schemeConfig is None or integrator is None):
         raise ValueError('native numerical checkpoint memory requires configuration and integrator')
@@ -102,7 +106,8 @@ def exportSimulationSystem(
                                          include_stage_adjacency=exportStagesAdjacency)
     outFolderPath = f'{exportPath}/trajectory/'
     os.makedirs(outFolderPath, exist_ok=True)
-    with _stateFile(f'{exportPath}/trajectory/{tag}.h5',atomic=continuation is not None or nativeMemory) as outFile:
+    with _stateFile(f'{exportPath}/trajectory/{tag}.h5',
+                    atomic=checkpointControl is not None or continuation is not None or nativeMemory) as outFile:
 
         outFile.attrs['scheme'] = schemeAttribute(scheme)
         if uidLayout:
@@ -115,7 +120,18 @@ def exportSimulationSystem(
             dumpAdjacency(system.adjacency, adjacencyGroup)
 
         stateGroup = outFile.create_group('state')
+        savedDt = next_dt
+        positions = system.state.positions
+        if (checkpointControl is not None and not uidLayout and isinstance(next_dt, torch.Tensor)
+                and next_dt.is_cuda and next_dt.device == positions.device and positions.numel()):
+            # The blocking particle copies below already wait on this stream.
+            savedDt = torch.empty_like(next_dt, device='cpu', pin_memory=True)
+            savedDt.copy_(next_dt.detach(), non_blocking=True)
         dumpState(system.state, stateGroup)
+        if checkpointControl is not None:
+            outFile.attrs.update(checkpointControl)
+            if not uidLayout:
+                outFile.attrs['nextDt'] = float(savedDt)
 
         if continuation is not None:
             from .continuation import writeContinuation

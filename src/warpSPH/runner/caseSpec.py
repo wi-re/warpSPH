@@ -161,18 +161,15 @@ class CaseSpec:
     exportRoot: Optional[str] = None
     #: Path to a `storeMode='states'` checkpoint (`.../trajectory/state_NNNN.h5`,
     #: `initialState.h5`, or `finalState.h5`) to resume from, instead of
-    #: `case.initialConditions`' fresh t=0 state. The case/spec must still
-    #: describe the SAME configuration (nx, params, scheme, ...) the
-    #: checkpoint was written under -- this replaces the particle state and
-    #: simulated time only, not domain/config setup, so a mismatched spec
-    #: loads a state whose shapes/geometry don't match what the rest of the
-    #: run expects. `None`: a normal fresh-start run (default).
+    #: `case.initialConditions`' fresh t=0 state. Use the same physical and
+    #: numerical setup. Current files also restore the accepted-step offset
+    #: and next timestep. Scheme or case history requires its own checkpoint
+    #: support. Use None for a fresh run.
     resumeFrom: Optional[str] = None
-    #: The checkpoint's own absolute step number (e.g. 64000 for
-    #: `state_64000.h5`) -- offsets every step number this run reports
-    #: (diagnostics' `step` column, `postStep`'s step arg, stored checkpoint
-    #: filenames) so they read as a continuation of the original run rather
-    #: than restarting from 0. Ignored when `resumeFrom` is unset.
+    #: Completed steps before this segment. Zero adopts the saved count when
+    #: present. For older ordinary files, use `frame_num + 1` for `state_NNNN.h5`
+    #: or `frame_num` for `initialState.h5` and `finalState.h5`. A fresh run can
+    #: also use an explicit offset for diagnostics, hooks and file numbering.
     resumeStepOffset: int = 0
     video: bool = False
     #: `None` means "when a terminal is watching". Redirected to a file, a tqdm
@@ -325,10 +322,8 @@ _FIELD_HELP = {
     'exportInterval': 'simulated-time grid spacing for accepted trajectory frames',
     'exportRoot': "parent directory for run folders; unset uses "
                   "$WARPSPH_EXPORT_ROOT, else 'export'",
-    'resumeFrom': 'path to a storeMode=states checkpoint .h5 to resume from '
-                  '(replaces the state/time case.initialConditions would set)',
-    'resumeStepOffset': "the checkpoint's own absolute step number, so this "
-                        "run's step numbering continues from there",
+    'resumeFrom': 'path to a storeMode=states or supported managed HDF5 checkpoint',
+    'resumeStepOffset': 'completed steps before this run segment; zero uses the saved count when available',
     'video': 'encode the exported frames with ffmpeg; skipped if it is missing',
     'progress': 'show a progress bar; unset means "when a terminal is watching"',
     'verbose': 'print extra detail during setup',
