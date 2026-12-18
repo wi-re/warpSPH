@@ -114,12 +114,16 @@ diagnostic. Whether either method needs explicit classification is an
 Broad script retirement and TC10 ownership transfer await their
 respective consumer and reproduction checks.
 
-### Stage 3 in progress
+### Stage 3 ready for review
 
-On 18 December 2026, the user authorized Stage 3 on local `main`. Verify the
-accepted-step, CUDA replay, restart and output contracts. Use matched CPU and
-CUDA controls, and check trajectory cadence and frame counts against stored
-data and decoded video. Review the evidence before Stage 4.
+On 18 December 2026, the user authorized Stage 3 on local `main`. The
+[Stage 3 evidence](reports/frontend-stage3-20261218/README.md) records the
+accepted-step, CUDA replay, adaptive output and checkpoint controls, plus
+the clean-archive verification. Matched pipelined runs retained 32 MiB of
+live CUDA allocation on both revisions. Its ownership remains unresolved.
+[Allocation evidence](reports/frontend-stage3-20261218/execution.md#pipelined-live-allocation)
+
+Stage 4 awaits review.
 
 ### Frontend ownership review
 
