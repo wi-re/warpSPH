@@ -1,6 +1,6 @@
 # Frontend cleanup and maintenance
 
-## Stage 1 integrated locally
+## Scope and stage order
 
 On 18 December 2026, the user authorized Stage 1 with review before each
 subsequent stage and separate plan, policy and implementation commits. The
@@ -11,7 +11,7 @@ unpublished work on its owning branches.
 
 The audit identified 423 tracked files in `scripts/`, including 86 top-level
 probes. The user identified script size as the main concern, with `src/`
-secondary, and agreed to complete the SPHERIC TC10 ownership migration.
+secondary, and agreed to complete the SPHERIC Test Case 10 ownership migration.
 Review scripts after ownership is clear and address verified correctness
 issues before broad removals. The [audit and proposed gates](reports/frontend-audit-20261218/README.md#proposed-staged-validation)
 identify preexisting edits and record the [bounded Taylor–Green runner
@@ -23,7 +23,7 @@ evidence](reports/frontend-audit-20261218/execution.md).
    supported dependency versions and check the declared Warp and native
    entry points independently. The audit found a Python floor mismatch, a
    missing default sloshing motion input in the wheel, and a native import
-   that requires Warp. Review Stage 1 evidence before starting Stage 2.
+   that requires Warp.
 2. **Scripts, correctness and configuration.** Verify live script consumers
    and specific rule violations. Address terminal failure status, disabled or
    ineffective free-surface detection, and tilted gravity before bulk removal.
@@ -33,11 +33,11 @@ evidence](reports/frontend-audit-20261218/execution.md).
 3. **Execution and test contracts.** Qualify accepted-step status, CUDA
    replay, restart and exports on matched CPU/CUDA workloads. Keep the
    baseline and independent numerical checks and record timing scopes.
-4. **Sloshing-tank benchmark and reviewed transfers.** Keep reusable forcing and its input
-   interface in warpSPH, the published protocol and comparisons in
+4. **Sloshing-tank benchmark and reviewed transfers.** Keep reusable
+   forcing and its input interface in warpSPH, the protocol and comparisons in
    warpSPHCases, and full-resolution raw data and video with their provenance
    in external evidence. Follow the [Cases reproduction requirements](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md)
-   and the [TC10 study](../warpSPHCases/reproductions/soutoiglesias2011/specialized/spheric10/README.md).
+   and the [sloshing-tank study](../warpSPHCases/reproductions/soutoiglesias2011/specialized/spheric10/README.md).
    Preserve the existing roll input until a fresh
    wheel can run the default case and the successor matches roll and
    resulting forcing. Verify Cases and frontend script consumers through
@@ -71,10 +71,10 @@ and restart before claiming installed element support.
   Native kernel and trajectory qualification use the separate
   [native validation path](docs/native_installation.md).
 
-The clean-source import checker still reports the retired cylinder-wake
-gallery import, scheduled for Stage 2. Default installed TC10 roll input
-and motion parity remain Stage 4 gates. The local review logs are retained
-under ignored `reports/frontend-stage1-20261218/`.
+The [Stage 1 evidence](reports/frontend-stage1-20261218/README.md)
+records the original clean-source import findings. Stage 2 addressed the
+retired cylinder-wake gallery import. Stage 4 verified installed
+sloshing-tank motion and forcing parity.
 
 ### Worktree and storage cleanup before Stage 2
 
@@ -111,10 +111,10 @@ The sampled DFSPH and IISPH projection paths still lack a stage consumer for
 the configured free-surface detector. Exposed configurations warn and remain
 diagnostic. Whether either method needs explicit classification is an
 [open projection research question](SCHEME_CLEANUP_PLAN.md#open-research-on-exposed-projection-flows).
-Broad script retirement and TC10 ownership transfer await their
-respective consumer and reproduction checks.
+Stage 4 records the individual script retirements and the sloshing-tank
+benchmark transfer.
 
-### Stage 3 ready for review
+### Stage 3 verification
 
 On 18 December 2026, the user authorized Stage 3 on local `main`. The
 [Stage 3 evidence](reports/frontend-stage3-20261218/README.md) records the
@@ -123,12 +123,23 @@ the clean-archive verification. Matched pipelined runs retained 32 MiB of
 live CUDA allocation on both revisions. Its ownership remains unresolved.
 [Allocation evidence](reports/frontend-stage3-20261218/execution.md#pipelined-live-allocation)
 
-### Stage 4 on local main
+### Stage 4 ready for review on local main
 
-On 18 December 2026, the user authorized Stage 4 on local `main`. Use
-sloshing-tank benchmark for SPHERIC Test Case 10 in prose. Verify the installed
-default motion input, forcing parity and Sensor 1 comparison consumers. Review
-each transfer and removal against its consumers and retained provenance.
+On 18 December 2026, the user authorized Stage 4 on local `main` and
+chose “sloshing-tank benchmark” for SPHERIC Test Case 10 in prose.
+
+The [Stage 4 evidence](reports/frontend-stage4-20261218/README.md) records
+the installed 20 kHz motion input, forcing parity, reproduced Sensor 1
+comparisons and 29 individually reviewed script retirements. The
+[benchmark archive](../warpSPHDevelopment/core/experiments/spheric-tc10/2026-12-18-legacy-benchmark/README.md)
+preserves 28 original assets and a separately inventoried local PDF.
+The [fixed-wall run archive](../warpSPHDevelopment/core/experiments/spheric-tc10/2026-12-15-fixed-walls/README.md)
+retains both original 7-second trajectories and their pressure results.
+The installed-wheel Cases demonstrations covered 0.05 seconds for both
+wall types. The [historical script archive](../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-18/README.md)
+and the [September launcher archive](../warpSPHDevelopment/core/experiments/spheric-tc10/2026-12-18-legacy-benchmark/frontend-script-retirement/README.md)
+preserve retired workflows and their evidence. Review this stage before
+starting scheme and operator cleanup.
 
 ### Frontend ownership review
 
