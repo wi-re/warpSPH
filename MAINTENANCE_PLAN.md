@@ -98,7 +98,16 @@ The complete chunked planner and meshless balance scratch trees retain about
 Those bytes remain allocated on the same filesystem after retirement. The
 [storage review](reports/frontend-audit-20261218/storage-post-merge.md)
 records the evidence, shared file blocks and independently allocated cleanup
-candidates. Review these results before starting Stage 2.
+candidates.
+
+### Stage 2 in progress
+
+On 18 December 2026, the user authorized Stage 2 on local `main`. Verify
+active script consumers before retiring commands. Address confirmed failure
+status, required surface detection and tilted gravity before broad removals.
+Check effective cylinder-wake settings and the supported exact-delta driver
+choices in dam break and sloshing. Review the changes and their evidence
+before starting Stage 3.
 
 ### Frontend ownership review
 
