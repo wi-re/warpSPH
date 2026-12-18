@@ -25,11 +25,14 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 
 import torch
-import warp as wp
+from warpSPHCore._backend import BACKEND
 
-from warpSPHCore.autograd.stream import torchWarpStream
-from warpSPHCore.mfm.wp_multigrid import _segmentSum_Kernel
 from ..math.scatter import segment_sum
+
+if BACKEND == 'warp':
+    import warp as wp
+    from warpSPHCore.autograd.stream import torchWarpStream
+    from warpSPHCore.mfm.wp_multigrid import _segmentSum_Kernel
 
 __all__ = ['BodyLoadChannel', 'StageLoads', 'newStageBodyLoads', 'newStageLoads', 'wallForces',
            'elementLoads', 'accumulateBodyLoads', 'reduceStageLoads']
@@ -110,6 +113,8 @@ def elementLoads(loads, boundary, channel, *, includeTorque=True):
     order and each body's element count.
     """
     if channel not in loads.elements:
+        if BACKEND != 'warp':
+            raise NotImplementedError('Element body loads require the Warp runtime')
         sections = {}
         components = 3 if includeTorque else 2
         for kind in boundary.lists:
@@ -156,15 +161,18 @@ def reduceStageLoads(loads, state, boundary=None):
     """
     if loads is None:
         return loads
-    for channel, sections in loads.elements.items():
-        for kind, values in sections.items():
-            group = boundary.groups[kind]
-            offsets = group.body_offsets
-            target = wp.from_torch(loads.bodies[:, channel, :values.shape[1]])
-            with torchWarpStream(group.device):
-                wp.launch(_segmentSum_Kernel, dim=target.shape,
-                          inputs=[group.element_indices, offsets[:-1], offsets[1:], wp.from_torch(values)],
-                          outputs=[target], device=group.device)
+    if loads.elements:
+        if BACKEND != 'warp':
+            raise NotImplementedError('Element body loads require the Warp runtime')
+        for channel, sections in loads.elements.items():
+            for kind, values in sections.items():
+                group = boundary.groups[kind]
+                offsets = group.body_offsets
+                target = wp.from_torch(loads.bodies[:, channel, :values.shape[1]])
+                with torchWarpStream(group.device):
+                    wp.launch(_segmentSum_Kernel, dim=target.shape,
+                              inputs=[group.element_indices, offsets[:-1], offsets[1:], wp.from_torch(values)],
+                              outputs=[target], device=group.device)
     if not loads.walls:
         return loads
     ownership = state.sampledWallRows

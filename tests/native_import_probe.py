@@ -35,6 +35,25 @@ for name, fn in [('diffusion',d.buildDefaultDiffusionParamsCompressibleSPH),
  try: portable(r)
  except ValueError: pass
  else: raise AssertionError('undeclared checkpoint parameter accepted')
+# These public owners must also be usable in a sampled-wall native process.
+import torch
+from warpSPH.configurations import DualSPHysicsConfig
+from warpSPH.io import SPHDataset, sample_to_state
+from warpSPH.rigidBody import getTransformationMatrix, sampledWallRows, wallForces, withRoster
+from warpSPH.schemes import buildScheme
+
+transform = getTransformationMatrix(torch.tensor([0.25, -0.5, 0.0]))
+torch.testing.assert_close(
+    transform, torch.tensor([[1.0, 0.0, 0.25], [0.0, 1.0, -0.5], [0.0, 0.0, 1.0]])
+)
+assert warpSPH.SPHDataset is SPHDataset
+assert warpSPH.sample_to_state is sample_to_state
+assert warpSPH.DualSPHysicsConfig is DualSPHysicsConfig
+assert warpSPH.sampledWallRows is sampledWallRows
+assert warpSPH.withRoster is withRoster
+assert warpSPH.wallForces is wallForces
+assert buildScheme('deltaSPH').SimulationState is warpSPH.WeaklyCompressibleState
+
 for value in [.123456789,1e-12,123456789.]:
  r=d.DiffusionParameters();r.c_s=value;values[str(value)]=float(r.c_s)
 if os.environ['WARPSPHCORE_BACKEND'] == 'native':

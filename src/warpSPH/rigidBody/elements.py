@@ -9,12 +9,15 @@ poses; nothing here keeps its own roster or pose.
 """
 
 import torch
-import warp as wp
 from warpSPHCore import DomainDescription
+from warpSPHCore._backend import BACKEND
 from warpSPHCore._models import DEFAULT_CAPACITY
 
 from .transformation import getTransformationMatrix
 from ..utils.stepDecisions import StepDecision, pendingStepDecisions, recordingStepDecisions
+
+if BACKEND == 'warp':
+    import warp as wp
 
 __all__ = ['hasElementBodies', 'usesElementWalls', 'placeElementBodies', 'buildBoundaryAdjacency',
            'boundaryGraphKey']
@@ -40,6 +43,8 @@ def _needsRebuild(values):
 
 def _groups(state, prior):
     """The prior's element groups placed at the state's poses, or new groups."""
+    if BACKEND != 'warp':
+        raise NotImplementedError('Element boundary bodies require the Warp runtime')
     from warpSPHBoundaries.fluxbridge import ElementGroups
 
     bodies = state.rigidBodies
@@ -62,10 +67,11 @@ def placeElementBodies(state):
     Setup checks the placed elements before any search. Passed as the first
     search's prior, its groups are reused and every list is built there.
     """
+    groups = _groups(state, None)
     from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
 
     status = torch.zeros(0, dtype=torch.int32, device=state.positions.device)
-    return BoundaryAdjacency(tuple(state.rigidBodies), _groups(state, None), {}, status)
+    return BoundaryAdjacency(tuple(state.rigidBodies), groups, {}, status)
 
 
 def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None, *,
@@ -79,9 +85,9 @@ def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None
     check. During CUDA-graph capture it keeps the lists and submits the flags
     as a `StepDecision`, so a stale list reruns the step eagerly.
     """
+    groups = _groups(state, priorAdjacency)
     from warpSPHBoundaries.fluxbridge import STALE, BoundaryAdjacency, build_adjacency
 
-    groups = _groups(state, priorAdjacency)
     kinds = tuple(groups)
     positions, supports = state.positions, state.supports
     before = {} if priorAdjacency is None else priorAdjacency.lists
