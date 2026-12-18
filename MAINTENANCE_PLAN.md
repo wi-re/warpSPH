@@ -109,7 +109,9 @@ records the configuration, physical and execution checks.
 
 The sampled DFSPH and IISPH projection paths still lack a stage consumer for
 the configured free-surface detector. Exposed configurations warn and remain
-diagnostic. Broad script retirement and TC10 ownership transfer await their
+diagnostic. Whether either method needs explicit classification is an
+[open projection research question](SCHEME_CLEANUP_PLAN.md#open-research-on-exposed-projection-flows).
+Broad script retirement and TC10 ownership transfer await their
 respective consumer and reproduction checks. Stage 3 awaits user review.
 
 ### Frontend ownership review

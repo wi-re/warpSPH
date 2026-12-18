@@ -4,6 +4,24 @@
 > widened 2026-10-14 on the user's instruction to every compressible scheme and delta-SPH ("a similar sweep ... a more sensible basis for the more iterative fluid solvers").
 > Evidence: `docs/microbench/` (audits before / after per scheme, README there), `../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/compsph_step/README.md` (the CompSPH graph route in detail), OPEN_PROBLEMS §33-§35.
 
+### Open research on exposed projection flows
+
+Stage 2 confirmed that the sampled DFSPH variants and IISPH do not evaluate
+the configured detector in their projection stages. Determine whether each
+method's pressure and support handling is sufficient at an exposed surface,
+or whether an explicit classification is needed in a particular divergence,
+density or shift stage. The DFSPH neighbor-count guard is a separate policy.
+[Stage 2 evidence](reports/frontend-stage2-20261218/surface.md)
+
+If resumed, recover the matched sampled hydrostatic tank first under the
+existing gate below. Check each formulation against its published equations
+and pinned reference implementation. Compare one policy at a time with matched
+initial fields, sampling, walls and stage ordering. Include an enclosed or
+fully filled control to distinguish exposure from support deficiency.
+Measure pressure and surface motion, constraint residuals and convergence,
+conservation, dissipation and cost, with timestep and resolution checks.
+The existing deferral of pressure-boundary work still applies.
+
 ### DFSPH follow-up (2026-10-25)
 
 **Current gate (user, 2026-10-25): plain hydrostatic tank first.** The observed
