@@ -16,7 +16,7 @@ import sys
 import tarfile
 import time
 
-from run_fluidMatrix import DEFAULT_ROOT, REPO, write_json
+from run_fluidMatrix import DEFAULT_ROOT, REPO, ROLL_ASSET, write_json
 
 
 def digest(path):
@@ -65,13 +65,22 @@ def verify(archive, inventory):
     return dict(verified_files=checked, verified_bytes=total)
 
 
-def preserve(root, archive):
+def preserve(root, archive, experiment=None):
     if archive.exists() or archive.with_suffix(archive.suffix + '.partial').exists():
         raise FileExistsError('Archive already exists; use another version or --verify')
     queue = json.loads((root / 'queue_status.json').read_text())
     audit = json.loads((root / 'final_audit.json').read_text())
     if queue['state'] != 'finished' or audit['evidence_checks_passed'] != audit['attempts']:
         raise ValueError('Only a completed, fully audited matrix may be frozen')
+    manifest = json.loads((root / 'manifest.json').read_text())
+    if experiment is None and any(row['test'] == 'sloshing' for row in manifest['rows']):
+        raise ValueError('Sloshing preservation requires --experiment with the original Sensor 1 table')
+    if experiment is not None:
+        from inspect import getfile
+        from warpSPHCases.reference import loadTC10LateralWater
+
+        loadTC10LateralWater(experiment)
+        reference_module = Path(getfile(loadTC10LateralWater))
     keep = root / 'preservation'
     keep.mkdir(exist_ok=True)
     chosen = [REPO / 'README.md', REPO / 'pyproject.toml', REPO / 'CLAUDE.md',
@@ -82,13 +91,22 @@ def preserve(root, archive):
         'plot_fluidMatrixRanking.py', 'preserve_fluidMatrix.py',
         'probe_deltaSPHMarrone.py', 'plot_sloshingOverlay.py',
         'probe_englishWedge.py', 'probe_omniEnglishWedge.py', 'probe_taylorCouette.py')]
-    chosen.append(REPO / 'examples/sloshingTank/SPHERIC_TestCase10/data_files/lateral_water_1x.txt')
+    chosen.append(ROLL_ASSET)
     for path in chosen:
         if not path.is_file() or '__pycache__' in path.parts:
             continue
         target = keep / 'repository' / path.relative_to(REPO)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
+    experiment_option = ''
+    if experiment is not None:
+        reference = keep / 'reference' / experiment.name
+        reference.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(experiment, reference)
+        loader = keep / 'repository' / 'warpSPHCases' / reference_module.name
+        loader.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(reference_module, loader)
+        experiment_option = f' --experiment <extracted-root>/preservation/reference/{reference.name}'
     write_json(keep / 'runtime.json', dict(python=sys.version, executable=sys.executable,
         platform=platform.platform(), packages=sorted(
             [{'name': d.metadata['Name'], 'version': d.version} for d in metadata.distributions()],
@@ -114,8 +132,8 @@ def preserve(root, archive):
         '4. Verify every payload file using preserve_fluidMatrix.py --verify with --inventory.\n'
         '   The verifier requires Python and zstd, with no GPU or daemon.\n'
         '   No simulations are needed to inspect the evidence.\n'
-        '5. For analysis regeneration, use preservation/repository/scripts and the copied\n'
-        '   experimental reference; pass --root <extracted-root> explicitly. Runtime versions\n'
+        '5. For analysis regeneration, use preservation/repository/scripts. Pass\n'
+        f'   --root <extracted-root>{experiment_option}. Runtime versions\n'
         '   are in runtime.json. Source Python snapshots for the measured frontend/core/\n'
         '   integrators/boundaries/plotting are in sources.tar.gz and per-run source bundles.\n'
         '   These snapshots are provenance, not a standalone binary wheel/environment.\n\n'
@@ -175,9 +193,13 @@ if __name__ == '__main__':
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--verify', action='store_true')
     parser.add_argument('--inventory', type=Path)
+    parser.add_argument('--experiment', type=Path,
+                        help='original sloshing-tank benchmark Sensor 1 data table')
     args = parser.parse_args()
     if args.verify:
         path = args.inventory or args.archive.with_name(args.archive.name + '.inventory.json')
         print(json.dumps(verify(args.archive, json.loads(path.read_text())), indent=2))
     else:
-        preserve(args.root, args.archive)
+        if args.experiment is not None and not args.experiment.is_file():
+            parser.error('--experiment must point to the original Sensor 1 data table')
+        preserve(args.root, args.archive, args.experiment)

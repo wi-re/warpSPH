@@ -20,7 +20,6 @@ from matplotlib.patches import Patch, Rectangle
 
 from run_fluidMatrix import DEFAULT_ROOT, write_json
 from probe_deltaSPHMarrone import BUCHNER, _rollingMedian
-from plot_sloshingOverlay import smooth, ROLL
 
 
 SCHEMES = ('deltaSPH', 'sun2017DeltaSPH', 'divergenceFree', 'omniIncompressible',
@@ -113,7 +112,9 @@ def loss(root, item, experimental):
     elif test == 'sloshing':
         if 'sensorPressure' not in a:
             return None, 'missing_data'
-        t, p = smooth(a['t'], a['sensorPressure'], .01)
+        from warpSPHCases.reference import gaussianSmooth
+
+        t, p = gaussianSmooth(a['t'], a['sensorPressure'], .01)
         et, ep = experimental
         mask = (t >= et[0]) & (t <= et[-1])
         t, p = t[mask], p[mask]
@@ -167,13 +168,19 @@ def display_layout(manifest):
     return schemes, names, columns
 
 
-def plot(root, destination, metrics=None):
+def plot(root, destination, metrics=None, *, experiment=None):
     manifest=json.loads((root/'manifest.json').read_text())
     schemes, names, columns = display_layout(manifest)
     rows = json.loads((metrics or root / 'comparison_metrics.json').read_text())
     lookup = {r['id']: r for r in rows}
-    raw = np.genfromtxt(ROLL, delimiter='\t', skip_header=1)
-    experimental = smooth(raw[:, 0], raw[:, 1] * 100, .01)
+    experimental = None
+    if any(row['test'] == 'sloshing' for row in manifest['rows']):
+        if experiment is None:
+            raise ValueError('Sloshing rankings require --experiment with the original Sensor 1 table')
+        from warpSPHCases.reference import gaussianSmooth, loadTC10LateralWater
+
+        exp_t, exp_p, _ = loadTC10LateralWater(experiment)
+        experimental = gaussianSmooth(exp_t, exp_p, .01)
     table = []
     agreement, cost = {}, {}
     for j, (test, boundary, _, _) in enumerate(columns):
@@ -320,5 +327,7 @@ if __name__ == '__main__':
     p.add_argument('--root', type=Path, default=DEFAULT_ROOT)
     p.add_argument('--out', type=Path)
     p.add_argument('--metrics', type=Path, help='Explicit merged metrics with per-row source roots and run dates.')
+    p.add_argument('--experiment', type=Path,
+                   help='original sloshing-tank benchmark Sensor 1 data table')
     args = p.parse_args()
-    plot(args.root, args.out or args.root / 'ranking', args.metrics)
+    plot(args.root, args.out or args.root / 'ranking', args.metrics, experiment=args.experiment)

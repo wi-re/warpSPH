@@ -15,7 +15,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 from run_fluidMatrix import DEFAULT_ROOT, REPO, write_json, numeric_series
-from plot_sloshingOverlay import smooth, WINDOWS, ROLL
+from plot_sloshingOverlay import WINDOWS
 
 
 def finite(value):
@@ -60,8 +60,14 @@ def profiles(out, row):
                                 density=float(ri)) for xi, pi, ri in zip(x, p, st['densities'].numpy()[f])])
 
 
-def analyze(root):
+def analyze(root, experiment=None):
     manifest = json.loads((root / 'manifest.json').read_text())
+    if experiment is None and any(row['test'] == 'sloshing' for row in manifest['rows']):
+        raise ValueError('Sloshing analysis requires --experiment with the original Sensor 1 table')
+    if experiment is not None:
+        from warpSPHCases.reference import gaussianSmooth, loadTC10LateralWater
+
+        exp_t, exp_p, _ = loadTC10LateralWater(experiment)
     rows, curves, peaks, html_rows = [], {}, [], []
     for row in manifest['rows']:
         out = root / row['id']
@@ -201,7 +207,7 @@ def analyze(root):
                 for key in ('sensorPressure', 'sensorPressureProbe', 'sensorPressureWall'):
                     if key not in a or len(t) < 3 or not np.isfinite(a[key]).any():
                         continue
-                    grid, sm = smooth(t, a[key], .01)
+                    grid, sm = gaussianSmooth(t, a[key], .01)
                     np.savez_compressed(out / (key + '_smoothed_10ms.npz'), t=grid, pressure=sm)
                     for i, (lo, hi) in enumerate(WINDOWS):
                         mask = (grid >= lo) & (grid < hi) & np.isfinite(sm)
@@ -234,15 +240,14 @@ def analyze(root):
                   'matrixPressureSlopeRatio_tail_median', 'profileAmplitude_tail_median', 'reason')
         html_rows.append('<tr>' + ''.join('<td>' + html.escape(fmt(k)) + '</td>' for k in fields)
                          + '<td>' + ' · '.join(links) + '</td></tr>')
-    # Correct like-for-like experimental pressure comparison, same smoothing.
-    raw = np.genfromtxt(ROLL, delimiter='\t', skip_header=1)
-    gt, gp = smooth(raw[:, 0], raw[:, 1] * 100, .01)
-    for i, (lo, hi) in enumerate(WINDOWS):
-        mask = (gt >= lo) & (gt < hi) & np.isfinite(gp)
-        xx, yy = gt[mask], gp[mask]
-        k = int(np.argmax(yy))
-        peaks.append(dict(id='SPHERIC_measurement', estimator='sensor1_10ms', impact=i + 1,
-                          peak_pa=float(yy[k]), peak_time=float(xx[k])))
+    if experiment is not None:
+        gt, gp = gaussianSmooth(exp_t, exp_p, .01)
+        for i, (lo, hi) in enumerate(WINDOWS):
+            mask = (gt >= lo) & (gt < hi) & np.isfinite(gp)
+            xx, yy = gt[mask], gp[mask]
+            k = int(np.argmax(yy))
+            peaks.append(dict(id='SPHERIC_measurement', estimator='sensor1_10ms', impact=i + 1,
+                              peak_pa=float(yy[k]), peak_time=float(xx[k])))
     csv_write(root / 'comparison_metrics.csv', rows)
     write_json(root / 'comparison_metrics.json', rows)
     csv_write(root / 'sloshing_impact_peaks_10ms.csv', peaks)
@@ -283,7 +288,7 @@ def analyze(root):
                 if test == 'sloshing' and key.startswith('sensor'):
                     if not np.isfinite(y).any() or len(t) < 3:
                         continue
-                    t, y = smooth(t, y, .01)
+                    t, y = gaussianSmooth(t, y, .01)
                 ax.plot(t, y, label=row['scheme'] + '/' + row['boundary'],
                         linestyle='--' if row['boundary'] == 'analytic' else '-', linewidth=1)
                 plotted = True
@@ -309,6 +314,8 @@ def analyze(root):
     header = '<!doctype html><meta charset="utf-8"><title>Fluid matrix comparison</title><style>body{font:14px system-ui;margin:24px}td,th{padding:6px;border-bottom:1px solid #ddd;text-align:left;max-width:320px}img{max-width:100%}table{border-collapse:collapse}</style>'
     short_count = sum(bool(r.get('roundoff_terminal_sample_excluded')) for r in rows)
     corrupt_count = sum(bool(r.get('endpoint_corrupted')) for r in rows)
+    pressure_link = ('<a href="sloshing_impact_peaks_10ms.csv">Sloshing peaks with matched smoothing CSV</a> · '
+                     if peaks else '')
     text = (f'<h1>Classic fluid comparison</h1><p>{time.strftime("%Y-%m-%d %H:%M:%S %Z")}: {html.escape(str(counts))}</p>'
             '<p>Eight schemes; FP32; sequential execution; established case-specific presets. Completion is not an accuracy verdict. '
             'Unsupported pairs are explicit. No solver issues are tuned during this pass. '
@@ -318,7 +325,7 @@ def analyze(root):
             'Pressure slopes and Couette amplitudes should approach 1; raw metrics and profiles are linked. '
             'Band currently omits physical viscosity. Initial lattices, support sizes and some boundary estimators differ by preset.</p>'
             '<p><a href="comparison_metrics.csv">All quantitative metrics CSV</a> · '
-            '<a href="sloshing_impact_peaks_10ms.csv">Sloshing peaks with matched smoothing CSV</a> · '
+            f'{pressure_link}'
             '<a href="manifest.json">Inputs</a> · <a href="index.html">Queue summary</a></p>')
     cols = ('test', 'scheme', 'wall', 'status', 't', 'target', 'N', 'wall ms/step', 'E/E₀',
             'TGV energy error', 'hydrostatic slope', 'Couette amplitude', 'reason', 'evidence')
@@ -333,4 +340,7 @@ def analyze(root):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root', type=Path, default=DEFAULT_ROOT)
-    analyze(p.parse_args().root)
+    p.add_argument('--experiment', type=Path,
+                   help='original sloshing-tank benchmark Sensor 1 data table')
+    args = p.parse_args()
+    analyze(args.root, args.experiment)

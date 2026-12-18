@@ -28,12 +28,20 @@ restart histories.
 
 ## Generate and run a comparison
 
+Install warpSPHCases for offline comparisons and set `experiment` to the
+original full-rate `lateral_water_1x.txt` record. The [sloshing-tank benchmark
+study](../../../warpSPHCases/reproductions/soutoiglesias2011/specialized/spheric10/README.md)
+documents its source and retrieval. The solver uses the roll history
+packaged with warpSPH. A matrix without sloshing rows can be analyzed without
+the reference file or warpSPHCases.
+
 ```bash
+experiment=/path/to/lateral_water_1x.txt
 python scripts/run_fluidMatrix.py plan --root .tmp/fluid-matrix
 python scripts/run_fluidMatrix.py run --root .tmp/fluid-matrix
-python scripts/analyze_fluidMatrix.py --root .tmp/fluid-matrix
+python scripts/analyze_fluidMatrix.py --root .tmp/fluid-matrix --experiment "$experiment"
 python scripts/audit_fluidMatrix.py --root .tmp/fluid-matrix
-python scripts/plot_fluidMatrixRanking.py --root .tmp/fluid-matrix
+python scripts/plot_fluidMatrixRanking.py --root .tmp/fluid-matrix --experiment "$experiment"
 ```
 
 `plan` now defaults to the prepared incompressible profile and the complete
@@ -76,6 +84,7 @@ rows together:
 python scripts/compare_preparedFluidMatrix.py \
   --baseline /path/to/original-full-matrix \
   --prepared .tmp/incompressible-prepared \
+  --experiment "$experiment" \
   --out .tmp/fluid-matrix-prepared-comparison
 ```
 
@@ -105,12 +114,14 @@ units. Keep run identifiers in machine-readable metadata.
 
 ```bash
 python scripts/preserve_fluidMatrix.py --root .tmp/fluid-matrix \
+  --experiment "$experiment" \
   --archive .tmp/archives/fluid-matrix.tar.zst
 ```
 
 The preservation tool checks archive contents and writes receipts beside the
 archive and in the run's preservation directory. It does not write generated
-receipts into `docs/`.
+receipts into `docs/`. When supplied, it archives the measured table and the
+warpSPHCases loader source alongside the run data.
 
 
 ## Prepared incompressible profile
@@ -119,9 +130,9 @@ receipts into `docs/`.
 python scripts/run_fluidMatrix.py plan --profile prepared --scale full \
   --root .tmp/incompressible-prepared
 python scripts/run_fluidMatrix.py run --root .tmp/incompressible-prepared
-python scripts/analyze_fluidMatrix.py --root .tmp/incompressible-prepared
+python scripts/analyze_fluidMatrix.py --root .tmp/incompressible-prepared --experiment "$experiment"
 python scripts/audit_fluidMatrix.py --root .tmp/incompressible-prepared
-python scripts/plot_fluidMatrixRanking.py --root .tmp/incompressible-prepared
+python scripts/plot_fluidMatrixRanking.py --root .tmp/incompressible-prepared --experiment "$experiment"
 ```
 
 The default profile includes native IISPH, native DF-first DFSPH,

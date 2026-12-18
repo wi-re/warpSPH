@@ -208,8 +208,8 @@ def overlays(root, manifest, rows):
                         continue
                     t = arrays['t']
                     if test == 'sloshing':
-                        from plot_sloshingOverlay import smooth
-                        t, y = smooth(t, y, .01)
+                        from warpSPHCases.reference import gaussianSmooth
+                        t, y = gaussianSmooth(t, y, .01)
                     ax.plot(t, y, color=colors[item['scheme']], linewidth=1.1,
                             linestyle='-' if item['status']=='completed' else '--',
                             label=names[item['scheme']])
@@ -313,8 +313,10 @@ def report(root, manifest, rows, images):
     (root/'comparison.html').write_text('\n'.join(body)+ '</table>')
 
 
-def build(baseline, prepared, output, *, native_only=True):
+def build(baseline, prepared, output, *, experiment=None, native_only=True):
     manifest, rows = compose(baseline, prepared, native_only=native_only)
+    if experiment is None and any(row['test'] == 'sloshing' for row in rows):
+        raise ValueError('Sloshing comparisons require --experiment with the original Sensor 1 table')
     output = output.resolve()
     # A separate empty destination prevents any accidental source/report overwrite.
     output.mkdir(parents=True, exist_ok=True)
@@ -325,10 +327,12 @@ def build(baseline, prepared, output, *, native_only=True):
     csv_write(output/'comparison_metrics.csv', rows)
     images = overlays(output, manifest, rows)
     # First render computes rank records for the textual report; second adds its link.
-    plot(output, output/'ranking')
+    plot(output, output/'ranking', experiment=experiment)
     report(output, manifest, rows, images)
-    plot(output, output/'ranking')
+    plot(output, output/'ranking', experiment=experiment)
     source_files = {}
+    if experiment is not None:
+        source_files[str(experiment.resolve())] = digest(experiment)
     for item in rows:
         folder = Path(item['data_root'])/item['id']
         for name in ('series.npz','result.json'):
@@ -351,7 +355,10 @@ if __name__ == '__main__':
     parser.add_argument('--baseline', type=Path, required=True)
     parser.add_argument('--prepared', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--experiment', type=Path,
+                        help='original sloshing-tank benchmark Sensor 1 data table')
     parser.add_argument('--native-only', action='store_true', default=True,
                         help='Select the complete four-method current native cohort; omit historical legacy projections.')
     args = parser.parse_args()
-    build(args.baseline, args.prepared, args.out, native_only=args.native_only)
+    build(args.baseline, args.prepared, args.out, experiment=args.experiment,
+          native_only=args.native_only)

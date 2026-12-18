@@ -25,6 +25,7 @@ import traceback
 PROJECTION = ('dfsph', 'dfsphPredictor', 'dfsphShift', 'iisph')
 SCHEMES = (*PROJECTION, 'deltaSPH', 'sun2017DeltaSPH', 'artificialCompressible')
 REPO = Path(__file__).resolve().parents[1]
+ROLL_ASSET = REPO / 'src/warpSPH/cases/freeSurface/sloshingTankRoll.tsv.xz'
 DEFAULT_ROOT = REPO / '.tmp/fluid-matrix'
 
 
@@ -213,14 +214,19 @@ def addSourceFile(archive, path, relative):
         archive.addfile(entry, content)
 
 
-def snapshot(root):
+def snapshot(root, rows):
     import importlib.util
     roots = [REPO / 'src', REPO / 'scripts' / 'run_fluidMatrix.py',
              REPO / 'scripts' / 'analyze_fluidMatrix.py',
              REPO / 'scripts' / 'prepared_fluidMatrix.py',
              REPO / 'scripts' / 'acsph_reference',
              root / 'manifest.json',
-             REPO / 'examples/sloshingTank/SPHERIC_TestCase10/data_files/lateral_water_1x.txt']
+             root / 'input.json',
+             ROLL_ASSET]
+    for row in rows:
+        if row['case'] == 'sloshingTank' and (motion := row['params'].get('rollDataFile')):
+            motion = Path(motion).resolve(strict=True)
+            roots.append(motion)
     for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHPlotting'):
         package = importlib.util.find_spec(name)
         if package is not None and package.origin:
@@ -284,7 +290,7 @@ def worker(root, row):
     analysis_script = REPO / 'scripts/analyze_fluidMatrix.py'
     if analysis_script.exists():
         (out / 'analysis_harness.py').write_bytes(analysis_script.read_bytes())
-    snapshot(out)
+    snapshot(out, (row,))
     write_json(out / 'environment.json', {k: os.environ.get(k) for k in
                ('WARPSPH_COMPILE_WALLS', 'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS',
                 'WARPSPHCORE_BACKEND','WARPSPHCORE_OPERATORS','WARPSPH_FRONTEND_OPERATORS',
@@ -696,9 +702,9 @@ def execute(root, plan):
     root.mkdir(parents=True, exist_ok=True)
     lock = (root / 'queue.lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    if not (root / 'sources.json').exists():
-        snapshot(root)
     write_json(root / 'manifest.json', plan)
+    if not (root / 'sources.json').exists():
+        snapshot(root, plan['rows'])
     for i, row in enumerate(plan['rows']):
         out = root / row['id']
         if row['skip'] or (out / 'result.json').exists():
