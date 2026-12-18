@@ -360,6 +360,8 @@ def run(case: Case, spec: Optional[CaseSpec] = None, *, onVelocityAlarm=None,
 
 def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
     """Configure/validate a case without sampling particles or advancing time."""
+    if spec.store and spec.storeMode == 'trajectory':
+        _validateExportInterval(spec.exportInterval)
     if spec.particleOrder not in ('input', 'morton'):
         raise ValueError("particleOrder must be 'input' or 'morton'")
     if type(spec.coverageRetries) is not int or spec.coverageRetries < 0:
@@ -730,6 +732,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             'internalEnergies', 'supports', 'boundaryProjectionBudget'))))
     elif getattr(system.state, 'boundaryProjectionBudget', None) is not None:
         case = replace(case, extraFields=tuple(dict.fromkeys((*case.extraFields, 'boundaryProjectionBudget'))))
+    trajectoryOutput = spec.store and spec.storeMode == 'trajectory'
+    requestedExportInterval = spec.exportInterval
+    legacyExportStride = None
     spatialStepper = _spatialStepper(ctx, spec, system)
     runningState = system.initializeNewState()
     nativeLayout=ctx.scratch.get('nativeLayout')
@@ -741,6 +746,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         if spec.store:
             from ..io.export import validateSortedExtraData
             validateSortedExtraData(case.extraData(ctx, runningState) if case.extraData else {})
+            if trajectoryOutput:
+                legacyExportStride = _legacyRemoteStride(ctx, requestedExportInterval)
     if isinstance(ctx.scheme, IncompressibleSPHScheme) and not ctx.scratch.get('_rowChunkRestartVerified'):
         # The loop calls the hook only AFTER a step. Cap the first step too,
         # after case initialization (or checkpoint restore) sets the actual
@@ -771,14 +778,23 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
     extraData = case.extraData(ctx, runningState) if case.extraData is not None else {}
 
-    if spec.store and spec.storeMode == 'trajectory':
+    outputCadence = None
+    if trajectoryOutput:
+        startTime = ctx.readTime(runningState)
+        stride = legacyExportStride or _legacyRemoteStride(ctx, requestedExportInterval)
+        outputCadence = _TrajectoryCadence(spec.exportInterval, startTime, ctx.dtype, stride)
         outFile = createOutFile(ctx.exportPath)
         ctx.scratch['trajectoryFile'] = outFile
+        ctx.scratch['trajectoryFrames'] = 0
         groups = writeInitialData(ctx.exportPath, outFile, ctx.scheme, ctx.config,
                                   ctx.schemeConfig,
                                   SimpleNamespace(exportInterval=spec.exportInterval),
                                   runningState, extraData=extraData,
-                                  extraFields=case.extraFields, acceptedTime=ctx.readTime(runningState))
+                                  extraFields=case.extraFields, acceptedTime=startTime)
+        outFile.attrs['exportCadence'] = 'remote-step-stride' if stride else 'accepted-time'
+        outFile.attrs['initialCompletedStep'] = spec.resumeStepOffset
+        if stride:
+            outFile.attrs['exportStepStride'] = stride
 
     # `config.dt` is only final once the case has configured it -- weakly
     # compressible cases derive it from the sound speed during setup.
@@ -802,8 +818,6 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # precision: represent it the same way, so a step that reaches it
         # compares equal instead of falling short in the last digit.
         spec.tLimit = float(torch.tensor(spec.tLimit, dtype=ctx.dtype))
-    storeSteps = max(1, int(spec.exportInterval / dt)) if spec.storeMode == 'trajectory' \
-        else max(1, spec.storeInterval)
 
     # Resolved before the banner, which reports it; reads the t=0 state.
     alarm = VelocityAlarm(ctx, runningState, callback=onVelocityAlarm,
@@ -906,7 +920,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # and frame are computed (see `_runPipelined`); same values, same rows.
         runningState, stepResult = _runPipelined(
             ctx, case, spec, result, stepGraph, steps, progress, runningState, nSteps,
-            timeLimited, extraData, groups, storeSteps, recentTimes, alarm, say)
+            timeLimited, extraData, groups, outputCadence, recentTimes, alarm, say)
         steps = ()
 
     spatialHistory = ctx.scratch.get('checkpointHistory') if spatialStepper is not None else None
@@ -1070,7 +1084,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
         with record_function("[runner] plot and store"):
             _plotAndStore(ctx, case, spec, runningState, stepResult, absStep, extraData,
-                          groups, storeSteps, final=last)
+                          groups, outputCadence, acceptedTime=t, final=last)
 
         if spatialStepper is not None:
             # Every hook/output above consumed this step in its evaluated input
@@ -1140,7 +1154,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
 
 def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningState, nSteps,
-                  timeLimited, extraData, groups, storeSteps, recentTimes, alarm, say):
+                  timeLimited, extraData, groups, outputCadence, recentTimes, alarm, say):
     """The step loop with the next step overlapped with this step's outputs.
 
     Per iteration, with step n just finished:
@@ -1188,7 +1202,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
                 _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit,
                           force=final)
             _plotAndStore(observed, case, spec, state, stepRes, absStep, extraData,
-                          groups, storeSteps, final=final)
+                          groups, outputCadence, acceptedTime=t, final=final)
         # the next step (default stream) may reuse memory the side stream
         # read from; make the default stream wait for it
         torch.cuda.current_stream(ctx.device).wait_stream(side)
@@ -1471,10 +1485,71 @@ def collectFrameGarbage(ctx: RunContext) -> None:
         ctx.scratch['_frameGcCollections'] = ctx.scratch.get('_frameGcCollections', 0) + 1
 
 
+def _validateExportInterval(interval):
+    if (isinstance(interval, (bool, np.bool_)) or not isinstance(interval, (int, float, np.integer, np.floating))
+            or not math.isfinite(interval) or interval <= 0):
+        raise ValueError('trajectory exportInterval must be finite and positive')
+
+
+def _legacyRemoteStride(ctx, requestedInterval):
+    """The older Remote publisher encodes explicit step cadence in the interval."""
+    stride = ctx.scratch.get('_remote_export_stride')
+    interval = ctx.spec.exportInterval
+    if interval != requestedInterval and type(stride) is int and stride > 0:
+        if interval == math.nextafter(stride * _scalar(ctx.config.dt), math.inf):
+            return stride
+    return None
+
+
+class _TrajectoryCadence:
+    """Select accepted states on an absolute time grid without accumulating drift."""
+
+    def __init__(self, interval, startTime, dtype, legacyStride=None):
+        _validateExportInterval(interval)
+        self.interval = float(interval)
+        self.clockType = {torch.float16: np.float16, torch.float32: np.float32}.get(dtype, float)
+        self.clockMaximum = np.finfo(self.clockType).max
+        self.legacyStride = legacyStride
+        self.lastTime = None
+        self.nextTime = self._nextTarget(startTime) if legacyStride is None else None
+
+    def _nextTarget(self, time):
+        ratio = time / self.interval
+        if math.isfinite(ratio):
+            index = max(1, math.floor(ratio))
+            # Round the target to the accepted clock's precision. A nominal
+            # grid time may round down to the current state, so check the
+            # following target before assuming every clock tick is due.
+            for candidate in (index, index + 1, index + 2):
+                timeTarget = candidate * self.interval
+                if timeTarget > self.clockMaximum:
+                    return math.inf
+                target = float(self.clockType(timeTarget))
+                if target > time:
+                    return target
+        # Two grid targets in one clock tick, or a ratio too large to index.
+        return float(np.nextafter(self.clockType(time), self.clockType(math.inf)))
+
+    def due(self, index, time, *, final):
+        if self.lastTime is not None and time <= self.lastTime:
+            return False
+        if self.legacyStride is not None:
+            if not final and index % self.legacyStride != 0:
+                return False
+        else:
+            reachedTarget = time >= self.nextTime
+            if not (reachedTarget or final or self.lastTime is None):
+                return False
+            if reachedTarget:
+                self.nextTime = self._nextTarget(time)
+        self.lastTime = time
+        return True
+
+
 def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult,
-                  i: int, extraData: Dict[str, Any], groups, storeSteps: int,
-                  final: bool) -> None:
-    """The per-step output side of the loop: plot every N, export every M."""
+                  i: int, extraData: Dict[str, Any], groups, outputCadence,
+                  acceptedTime: float, final: bool) -> None:
+    """Write plots, periodic checkpoints, and selected accepted trajectory frames."""
     if spec.plot and case.updatePlot is not None and i > 0 and \
             (i % spec.plotInterval == 0 or final):
         renderer = ctx.scratch.get('renderThread')
@@ -1484,7 +1559,13 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
             case.updatePlot(ctx, state, ctx.scratch.get('plot'), i)
         collectFrameGarbage(ctx)
 
-    if spec.store and (i % storeSteps == 0 or final):
+    if not spec.store:
+        return
+    if outputCadence is not None:
+        store = outputCadence.due(i, acceptedTime, final=final)
+    else:
+        store = i % max(1, spec.storeInterval) == 0 or final
+    if store:
         frameExtra = dict(extraData,
                           **(case.extraData(ctx, state) if case.extraData else {}),
                           frame_num=i)
@@ -1494,7 +1575,8 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                        uniqueParticles=True, writeStages=False,
                        extraFields=case.extraFields,
                        extraData=case.trajectoryData(ctx, state) if case.trajectoryData else None,
-                       acceptedTime=ctx.readTime(state))
+                       acceptedTime=acceptedTime)
+            ctx.scratch['trajectoryFrames'] += 1
         else:
             exportSimulationSystem(ctx.exportPath, f'state_{i:04d}', ctx.scheme,
                                    state, exportAdjacency=False,

@@ -276,6 +276,16 @@ that layout, so trees written before this change still resolve.
 `--exportRoot` (or `$WARPSPH_EXPORT_ROOT`) moves the whole tree; it defaults to
 `export/`.
 
+When storing a trajectory, `--exportInterval` sets a positive simulated-time
+grid anchored at t=0. The file records the first accepted state of the run or
+resumed segment, the first accepted state at or after each target time, and
+the successful final accepted state. A step that crosses multiple targets
+produces one frame at its actual accepted time. The initial or resume state
+remains in static metadata. Read the `times/` datasets for frame times, and
+keep using absolute step IDs for frame names. Remote's legacy explicit
+every-N-steps override keeps its absolute zero-based modulo schedule. The
+`exportCadence` attribute identifies the schedule used.
+
 ### Plots
 
 `--plot` opens a live, updating window *and* writes the frames. The rendering

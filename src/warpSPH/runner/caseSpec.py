@@ -156,7 +156,7 @@ class CaseSpec:
     #: 'trajectory' writes a single growing trajectory.h5 (the datagen pattern).
     storeMode: str = 'states'
     storeInterval: int = 50
-    #: Simulated-time export interval, used when storeMode == 'trajectory'.
+    #: Absolute simulated-time grid spacing for accepted trajectory frames.
     exportInterval: float = 0.002
     exportRoot: Optional[str] = None
     #: Path to a `storeMode='states'` checkpoint (`.../trajectory/state_NNNN.h5`,
@@ -322,7 +322,7 @@ _FIELD_HELP = {
     'store': 'write simulation state to HDF5',
     'storeMode': 'states = one file per stored step; trajectory = one growing file',
     'storeInterval': 'steps between stored states (storeMode=states)',
-    'exportInterval': 'simulated time between frames (storeMode=trajectory)',
+    'exportInterval': 'simulated-time grid spacing for accepted trajectory frames',
     'exportRoot': "parent directory for run folders; unset uses "
                   "$WARPSPH_EXPORT_ROOT, else 'export'",
     'resumeFrom': 'path to a storeMode=states checkpoint .h5 to resume from '
