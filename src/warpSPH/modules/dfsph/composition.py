@@ -20,36 +20,55 @@ from warpSPH.modules.util import countNeighbors
 from warpSPHIntegrators.drivers.mechanics.projection import kick,drift,symplecticProjection
 
 
-def geometry(system,cfg,sc,*,dt=None):
-    st=system.state
-    adj=buildVerletList(st,cfg.domain,verletScale=cfg.verletScale,supportMode=SupportScheme.SuperSymmetric,
-        priorNeighborhood=system.adjacency,**neighborSearchOptions(cfg))
-    system.adjacency=adj
-    st.densities=computeDensities(st,cfg,sc,adj)
+def prepareAdjacency(system, config):
+    adjacency = buildVerletList(system.state, config.domain,
+        verletScale=config.verletScale, supportMode=SupportScheme.SuperSymmetric,
+        priorNeighborhood=system.adjacency, **neighborSearchOptions(config))
+    system.adjacency = adjacency
+    return adjacency
+
+
+def preparePressureGeometry(state, config, schemeConfig, adjacency):
+    pressureBoundaryGeometry = None
+    if schemeConfig.dfsph.pressureBoundary == 'band2018':
+        from .pressureBoundaries import buildPressureBoundaryGeometry
+        pressureBoundaryGeometry = buildPressureBoundaryGeometry(state, config, schemeConfig, adjacency)
+        zeroGradient = torch.zeros_like(state.positions)
+        args = (pressureBoundaryGeometry.restVolumes, pressureBoundaryGeometry.ratios,
+                zeroGradient, zeroGradient, pressureBoundaryGeometry.diagonal)
+    else:
+        args = computeIISPHProjectionGeometry(state, config, schemeConfig, adjacency)[:5]
+    return NS(adjacency=adjacency, args=args, pressureBoundaryGeometry=pressureBoundaryGeometry)
+
+
+def geometry(system, cfg, sc, *, dt=None):
+    state = system.state
+    adjacency = prepareAdjacency(system, cfg)
+    state.densities = computeDensities(state, cfg, sc, adjacency)
     # Physical-stage coefficients and the sampling gate must see prescribed
     # density, as in IISPH and the standard DF-first step. The post-drift
     # auxiliary shift instead measures density on its new geometry.
     if dt is not None:
-        enforceDirichlet(system,system.t,dt,cfg,sc)
-    pressureBoundaryGeometry=None
-    if sc.dfsph.pressureBoundary=='band2018':
-        from .pressureBoundaries import buildPressureBoundaryGeometry
-        pressureBoundaryGeometry=buildPressureBoundaryGeometry(st,cfg,sc,adj)
-        z=torch.zeros_like(st.positions)
-        out=(pressureBoundaryGeometry.restVolumes,pressureBoundaryGeometry.ratios,z,z,
-             pressureBoundaryGeometry.diagonal)
-    else:
-        out=computeIISPHProjectionGeometry(st,cfg,sc,adj)[:5]
-    return NS(adjacency=adj,args=out,pressureBoundaryGeometry=pressureBoundaryGeometry)
+        enforceDirichlet(system, system.t, dt, cfg, sc)
+    return preparePressureGeometry(state, cfg, sc, adjacency)
 
 
-def solve(st,cfg,sc,dt,g,mode,velocity,history):
-    deficient=None
-    if mode=='divergence' and sc.dfsph.deficiencyGuard and sc.dfsph.divergence.clampPressure:
-        deficient=countNeighbors(st,cfg,sc,g.adjacency)<(7 if cfg.domain.dim==2 else 20)
-    return solveDFSPHProjection(st,cfg,sc,dt,g.adjacency,*g.args,mode=mode,velocity=velocity,
-        pressureImpulse=history,deficient=deficient,
-        pressureBoundaryGeometry=g.pressureBoundaryGeometry)
+def solveProjection(state, config, schemeConfig, dt, geometry, mode, velocity, pressureImpulse, *, previousPressure=None):
+    deficient = None
+    if mode == 'divergence' and schemeConfig.dfsph.deficiencyGuard and schemeConfig.dfsph.divergence.clampPressure:
+        threshold = 7 if config.domain.dim == 2 else 20
+        deficient = countNeighbors(state, config, schemeConfig, geometry.adjacency) < threshold
+    return solveDFSPHProjection(state, config, schemeConfig, dt, geometry.adjacency, *geometry.args,
+        mode=mode, velocity=velocity, pressureImpulse=pressureImpulse,
+        previousPressure=previousPressure, deficient=deficient,
+        pressureBoundaryGeometry=geometry.pressureBoundaryGeometry)
+
+
+def storePressureHistory(state, dt, density, divergence):
+    state.pressures = density.pressure
+    state.divergencePressures = divergence.pressure
+    state.densityPressureImpulse = density.pressure*(dt*dt)
+    state.divergencePressureImpulse = divergence.pressure*dt
 
 
 def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
@@ -65,7 +84,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
     def project_div():
         events.append('divergence')
         before=st.velocities
-        result=solve(st,cfg,sc,dt,g,'divergence',before,st.divergencePressureImpulse)
+        result=solveProjection(st,cfg,sc,dt,g,'divergence',before,st.divergencePressureImpulse)
         after=kick(before,dt,result.acceleration,mask=mask)
         st.velocities=after
         return result
@@ -88,7 +107,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
     if order in ('df_np_cd','np_df_cd'):
         events.append('density_velocity')
         predictor=st.velocities+dt*physical if order=='df_np_cd' else st.velocities
-        density=solve(st,cfg,sc,dt,g,'density',predictor,st.densityPressureImpulse)
+        density=solveProjection(st,cfg,sc,dt,g,'density',predictor,st.densityPressureImpulse)
         total=physical+density.acceleration if order=='df_np_cd' else density.acceleration
         update=assembleIISPHUpdate(st,total,torch.zeros_like(total))
         enforceUpdates(update,system,dt,system.t,cfg,sc);maskIISPHUpdate(update,st.kinds)
@@ -106,7 +125,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
             gshift=geometry(system,cfg,sc)
             # Already drifted: source is 1-rho(x_advected)/rho0, with no second
             # velocity prediction in the shift.
-            density=solve(st,cfg,sc,dt,gshift,'density',torch.zeros_like(st.velocities),
+            density=solveProjection(st,cfg,sc,dt,gshift,'density',torch.zeros_like(st.velocities),
                           st.densityPressureImpulse)
             shift=torch.where(mask,dt*dt*density.acceleration,0)
             gradient=warpOperation(st,OperationProperties(operation=WarpOperation.Gradient,kernel=cfg.kernel,
@@ -117,8 +136,7 @@ def advanceDFSPH(system,dt,cfg,sc,order,*,fluidOnlyViscosity=False):
             st.velocities=st.velocities+torch.where(mask,resample,0)
             events.extend(['density_position','velocity_resample'])
     st.positions = wrapPositions(st.positions, cfg.domain)
-    st.pressures=density.pressure;st.divergencePressures=divergence.pressure
-    st.densityPressureImpulse=density.pressure*(dt*dt);st.divergencePressureImpulse=divergence.pressure*dt
+    storePressureHistory(st, dt, density, divergence)
     update.divergenceResult=divergence;update.densityResult=density
     update.orderAudit={'events':events,'order':order}
     return update,system.adjacency,st,([],[density.error,divergence.error])

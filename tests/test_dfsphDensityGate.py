@@ -135,8 +135,7 @@ def test_allNativeCompositionsUsePrescribedDensityAndSharedRecovery(tmp_path,mon
     st.velocities[fluid]=-.01*st.positions[fluid]
     st.divergencePressureImpulse=torch.ones_like(st.masses)*1.e-4
     assert sc.dfsph.minDivergenceDensityRatio==.9
-    module=dfsph if order=='df_np_cd' else composition
-    original=module.solveDFSPHProjection;calls=[]
+    original=composition.solveDFSPHProjection;calls=[]
     def observe(*args,**kw):
         result=original(*args,**kw);ratio=args[6]
         if kw['mode']=='divergence':
@@ -151,7 +150,7 @@ def test_allNativeCompositionsUsePrescribedDensityAndSharedRecovery(tmp_path,mon
             assert torch.equal(result.pressure,ungated.pressure)
             assert torch.equal(result.acceleration,ungated.acceleration)
         calls.append(kw['mode']);return result
-    monkeypatch.setattr(module,'solveDFSPHProjection',observe)
+    monkeypatch.setattr(composition,'solveDFSPHProjection',observe)
     if order=='df_np_cd':dfsph.dfsph_step(system,.0002,cfg,sc)
     else:composition.advanceDFSPH(system,.0002,cfg,sc,order)
     assert calls==['divergence','density']

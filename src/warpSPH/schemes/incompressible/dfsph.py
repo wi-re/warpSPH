@@ -8,18 +8,17 @@ both constraints. No VD+PS shift or sound-speed pressure carry in this order.
 """
 
 import torch
-from warpSPHCore import SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 from warpSPHIntegrators.drivers.mechanics.projection import kick, symplecticProjection
-from ...configurations.compute import neighborSearchOptions
 from ...modules.boundaryConditions import enforceDirichlet, computeForcing, enforceUpdates
 from ...modules.density import computeDensities
 from ...modules.gravity import computeGravity, computeBodyForce
 from ...modules.deltaSPH import computeVelocityDiffusion
-from ...modules.iisph import computeIISPHProjectionGeometry, assembleIISPHUpdate, maskIISPHUpdate
-from ...modules.dfsph import solveDFSPHProjection
+from ...modules.iisph import assembleIISPHUpdate, maskIISPHUpdate
+from ...modules.dfsph.composition import (
+    prepareAdjacency, preparePressureGeometry, solveProjection, storePressureHistory,
+)
 from ...modules.incompressible.stages import requireProjectedStep
-from ...modules.util import countNeighbors
 
 __all__ = ['dfsph_step']
 
@@ -34,10 +33,7 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
     state = system.state
 
     with record_function('[warpSPH] - [DFSPH - 01] adjacency'):
-        adjacency = buildVerletList(state, config.domain,
-            verletScale=config.verletScale, supportMode=SupportScheme.SuperSymmetric,
-            priorNeighborhood=system.adjacency, verbose=False, **neighborSearchOptions(config))
-        system.adjacency = adjacency
+        adjacency = prepareAdjacency(system, config)
 
     with record_function('[warpSPH] - [DFSPH - 02] density'):
         state.densities = computeDensities(state, config, schemeConfig, adjacency)
@@ -46,27 +42,11 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
         enforceDirichlet(system, system.t, dt, config, schemeConfig)
 
     with record_function('[warpSPH] - [DFSPH - 04] pressure geometry'):
-        pressureBoundaryGeometry = None
-        if schemeConfig.dfsph.pressureBoundary == 'band2018':
-            from ...modules.dfsph.pressureBoundaries import buildPressureBoundaryGeometry
-            pressureBoundaryGeometry = buildPressureBoundaryGeometry(state, config, schemeConfig, adjacency)
-            volumes, ratios = pressureBoundaryGeometry.restVolumes, pressureBoundaryGeometry.ratios
-            wallGradient = gradientSum = torch.zeros_like(state.positions)
-            diagonal = pressureBoundaryGeometry.diagonal
-        else:
-            volumes, ratios, wallGradient, gradientSum, diagonal, _, _ = computeIISPHProjectionGeometry(
-                state, config, schemeConfig, adjacency)
+        geometry = preparePressureGeometry(state, config, schemeConfig, adjacency)
 
     with record_function('[warpSPH] - [DFSPH - 05] divergence projection'):
-        deficient = None
-        if schemeConfig.dfsph.deficiencyGuard and schemeConfig.dfsph.divergence.clampPressure:
-            threshold = 7 if config.domain.dim == 2 else 20
-            deficient = countNeighbors(state, config, schemeConfig, adjacency) < threshold
-        divergence = solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
-            volumes, ratios, wallGradient, gradientSum, diagonal,
-            mode='divergence', velocity=state.velocities,
-            pressureImpulse=state.divergencePressureImpulse, deficient=deficient,
-            pressureBoundaryGeometry=pressureBoundaryGeometry)
+        divergence = solveProjection(state, config, schemeConfig, dt, geometry, 'divergence',
+            state.velocities, state.divergencePressureImpulse)
         state.velocities = kick(state.velocities, dt, divergence.acceleration)
 
     with record_function('[warpSPH] - [DFSPH - 06] gravity and body force'):
@@ -82,11 +62,8 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
 
     with record_function('[warpSPH] - [DFSPH - 09] density projection'):
         predictor = state.velocities + dt*torch.where((state.kinds == 0)[:, None], acceleration, 0)
-        density = solveDFSPHProjection(state, config, schemeConfig, dt, adjacency,
-            volumes, ratios, wallGradient, gradientSum, diagonal,
-            mode='density', velocity=predictor, previousPressure=state.pressures,
-            pressureImpulse=state.densityPressureImpulse,
-            pressureBoundaryGeometry=pressureBoundaryGeometry)
+        density = solveProjection(state, config, schemeConfig, dt, geometry, 'density',
+            predictor, state.densityPressureImpulse, previousPressure=state.pressures)
 
     with record_function('[warpSPH] - [DFSPH - 10] update boundary conditions'):
         update = assembleIISPHUpdate(state, acceleration, density.acceleration)
@@ -96,10 +73,7 @@ def dfsph_step(system, dt, config, schemeConfig, verbose=False):
 
     with record_function('[warpSPH] - [DFSPH - 11] kick and drift'):
         symplecticProjection(state, dt, update.dvdt, mask=(state.kinds == 0)[:, None])
-        state.pressures = density.pressure
-        state.divergencePressures = divergence.pressure
-        state.densityPressureImpulse = density.pressure*(dt*dt)
-        state.divergencePressureImpulse = divergence.pressure*dt
+        storePressureHistory(state, dt, density, divergence)
         if verbose:
             print(f'[dfsph] t={system.t+dt:.6g} '
                   f'DF {divergence.iterations} error={divergence.error:.6g} {divergence.termination}; '

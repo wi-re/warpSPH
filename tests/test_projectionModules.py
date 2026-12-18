@@ -760,6 +760,118 @@ def test_dfsphProjectionsMatchIndependentDenseJacobi(mode, dim, contact, clamp):
         torch.testing.assert_close(getattr(state, name), value, rtol=0, atol=0)
 
 
+@pytest.mark.parametrize('route', ['classic', 'df_np_cd', 'np_df_cd', 'np_df_shift'])
+@pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason='CUDA'))])
+def test_dfsph_full_map_matches_dense_sampled_wall_stages(route, device):
+    from warpSPH.configurations import IncompressibleSPHConfig
+    from warpSPH.configurations.moduleConfigurations.boundaryConditions import BoundaryCondition, BoundaryConditionType
+    from warpSPH.modules.dfsph.composition import advanceDFSPH
+    from warpSPH.schemes.incompressible.dfsph import dfsph_step
+    from warpSPH.systems.incompressible import DFSPHState, DFSPHSystem
+
+    fixture = _nativeIisphFixture(device, 2, False)
+    config = fixture.config
+    config.verletScale = 1.0
+    scheme = IncompressibleSPHConfig()
+    scheme.fluid.restDensity = rho0 = fixture.scheme.fluid.restDensity
+    scheme.gravityConfig.active = False
+    scheme.diffusionParams.viscidNu = 0.0
+    scheme.diffusionParams.inviscid = False
+    scheme.bodyForce = (.35, -.2)
+    for policy in (scheme.dfsph.divergence, scheme.dfsph.density):
+        policy.clampPressure = False
+        policy.minIterations = policy.maxIterations = 4
+        policy.relaxationFactor = .25
+    kinds = fixture.state.kinds
+    st = DFSPHState(**vars(fixture.state), materials=torch.zeros_like(kinds),
+        UIDs=torch.arange(len(kinds), dtype=kinds.dtype, device=device), UIDcounter=len(kinds))
+    system = DFSPHSystem(state=st, domain=config.domain, t=.5)
+    system._projectedStepActive = True
+    dt, old_dt = .01, .02
+    x, fluid, mass = st.positions.clone(), st.kinds == 0, st.masses
+    st.velocities = torch.where(fluid[:, None], -.3 * x, 0)
+    v = st.velocities.clone()
+    st.pressures = torch.where(fluid, torch.linspace(10, 90, len(x), device=device, dtype=x.dtype), 0)
+    st.divergencePressureImpulse = st.pressures * old_dt
+    # A cold density impulse distinguishes the classic pressure fallback from
+    # the prepared matrix's impulse-only starting point.
+    initial_pressure = st.pressures.clone()
+    prescribed_density = .85 * rho0
+
+    def region(positions):
+        return torch.where(positions[:, 0] < -.3, -1., 1.), torch.zeros_like(positions)
+
+    def prescribe_density(current, *_):
+        return torch.full_like(current.densities, prescribed_density)
+
+    scheme.boundaryConditions = [BoundaryCondition(BoundaryConditionType.constant, region,
+        dirichletFunctions={'densities': prescribe_density})]
+
+    def coefficients(positions, prescribed):
+        geometry = NS(positions=positions, supports=st.supports, kinds=st.kinds)
+        weight, gradient = _denseIisphKernels(geometry, config)
+        rho = weight @ mass
+        if prescribed:
+            rho = torch.where(positions[:, 0] < -.3, prescribed_density, rho)
+        dense = NS(state=geometry, config=config, contactPoints=None,
+                   coefficients=NS(restVolumes=mass/rho0, densityRatio=rho/rho0))
+        return rho, gradient, _denseDfsphMatrices(dense)
+
+    def project(source, matrices, scale, previous_pressure):
+        continuity, force = matrices
+        matrix = scale * (continuity @ force)
+        divisor = torch.where(fluid, matrix.diagonal(), 1)
+        q = .5 * previous_pressure / rho0
+        for _ in range(4):
+            q = torch.where(fluid, q + .25 * (source - matrix @ q) / divisor, 0)
+        return q * rho0, (force @ q).reshape_as(x)
+
+    rho, _, matrices = coefficients(x, prescribed=True)
+    external = fluid[:, None] * x.new_tensor(scheme.bodyForce)
+    divergence_first = route in ('classic', 'df_np_cd')
+    pre_div = v if divergence_first else v + dt * external
+    div_source = -(matrices[0] @ pre_div.flatten())
+    div_pressure, div_acc = project(div_source, matrices, dt, st.divergencePressureImpulse/dt)
+    projected = pre_div + dt * div_acc
+    if route == 'np_df_shift':
+        advected = x + dt * projected
+        rho, gradient, matrices = coefficients(advected, prescribed=False)
+        density_source = torch.where(fluid, 1 - rho/rho0, 0)
+        pressure, correction = project(density_source, matrices, dt**2, torch.zeros_like(mass))
+        shift = dt**2 * correction
+        # Difference gradient on advected fluid rows, using the velocity after
+        # the divergence kick and the advected volume in each resampling term.
+        velocity_difference = projected[None] - projected[:, None]
+        resample = torch.einsum('ijv,ijd,id,j->iv', velocity_difference,
+            gradient, shift, fluid * mass/rho)
+        expected_x, expected_v = advected + shift, projected + resample
+        assert resample.norm() > 1.e-4
+    else:
+        predictor = projected + dt * external if divergence_first else projected
+        density_source = torch.where(fluid, 1 - rho/rho0 - dt*(matrices[0] @ predictor.flatten()), 0)
+        previous = initial_pressure if route == 'classic' else torch.zeros_like(mass)
+        pressure, correction = project(density_source, matrices, dt**2, previous)
+        expected_v = predictor + dt * correction
+        expected_x = x + dt * expected_v
+
+    result = (dfsph_step(system, dt, config, scheme) if route == 'classic'
+              else advanceDFSPH(system, dt, config, scheme, route))
+    update = result[0]
+    tolerance = 5.e-5 if x.dtype == torch.float32 else 5.e-12
+    for actual, expected in (
+        (st.densities/rho0, rho/rho0), (st.positions, expected_x), (st.velocities, expected_v),
+        (update.divergenceResult.source, div_source), (update.densityResult.source, density_source),
+        (update.divergenceResult.acceleration, div_acc), (update.densityResult.acceleration, correction),
+        (st.pressures/rho0, pressure/rho0), (st.divergencePressures/rho0, div_pressure/rho0),
+    ):
+        torch.testing.assert_close(actual, expected, rtol=tolerance, atol=tolerance)
+    torch.testing.assert_close(st.densityPressureImpulse, st.pressures*(dt*dt), rtol=0, atol=0)
+    torch.testing.assert_close(st.divergencePressureImpulse, st.divergencePressures*dt, rtol=0, atol=0)
+    assert torch.equal(st.positions[~fluid], x[~fluid])
+    assert torch.count_nonzero(st.velocities[~fluid]) == 0
+
+
 @pytest.mark.parametrize('mode', ['density', 'divergence'])
 def test_dfsphCorrectionAndWarmHistoryAreInvariantUnderDensityUnitsAndDt(mode):
     from warpSPH.configurations import DFSPHConfig
@@ -861,6 +973,7 @@ def test_dfsphDeficientRowsRetainRawSourceAndUpdateButAreExcludedFromStatistic()
 
 def test_dfsphStagesShareGeometryProjectBeforeViscosityAndAdvanceOnce(monkeypatch, tmp_path):
     from warpSPH.schemes.incompressible import dfsph
+    from warpSPH.modules.dfsph import composition
     from warpSPH.systems.incompressible import DFSPHState, DFSPHSystem
     from warpSPH.configurations import DFSPHConfig
     from warpSPH.modules.iisph import IISPHResult
@@ -880,13 +993,13 @@ def test_dfsphStagesShareGeometryProjectBeforeViscosityAndAdvanceOnce(monkeypatc
     config.verletScale = 1.
     system = DFSPHSystem(state=state, domain=config.domain, t=.5, boundarySupport=.8)
     events, histories = [], []
-    originalGeometry = dfsph.computeIISPHProjectionGeometry
+    originalGeometry = composition.computeIISPHProjectionGeometry
 
     def geometry(*args, **kwargs):
         events.append('geometry')
         return originalGeometry(*args, **kwargs)
 
-    monkeypatch.setattr(dfsph, 'computeIISPHProjectionGeometry', geometry)
+    monkeypatch.setattr(composition, 'computeIISPHProjectionGeometry', geometry)
     monkeypatch.setattr(dfsph, 'computeGravity', lambda *a: torch.full_like(state.positions, .7))
     monkeypatch.setattr(dfsph, 'computeBodyForce', lambda *a: torch.zeros_like(state.positions))
 
@@ -907,7 +1020,7 @@ def test_dfsphStagesShareGeometryProjectBeforeViscosityAndAdvanceOnce(monkeypatc
         pressure = torch.where(fluid, torch.full_like(current.masses, 100. if mode == 'divergence' else 200.), 0)
         return IISPHResult(pressure, acceleration, 2, 0., 'converged', torch.zeros_like(pressure))
 
-    monkeypatch.setattr(dfsph, 'solveDFSPHProjection', projection)
+    monkeypatch.setattr(composition, 'solveDFSPHProjection', projection)
     snapshot = {name: value.clone() for name, value in vars(state).items() if torch.is_tensor(value)}
     dt = .01
     expectedProjected = state.velocities[fluid]+dt*.2

@@ -132,7 +132,7 @@ def test_compositions_own_one_drift_and_only_shift_resamples(monkeypatch, order)
 
     monkeypatch.setattr(M, 'requireProjectedStep', lambda *a: None)
     monkeypatch.setattr(M, 'geometry', geometry)
-    monkeypatch.setattr(M, 'solve', solve)
+    monkeypatch.setattr(M, 'solveProjection', solve)
     monkeypatch.setattr(M, 'computeGravity', gravity)
     monkeypatch.setattr(M, 'computeBodyForce', lambda *a: torch.zeros(2, 2))
     monkeypatch.setattr(M, 'computeVelocityDiffusion', lambda *a, **kw: torch.zeros(2, 2))
