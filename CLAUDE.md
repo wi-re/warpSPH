@@ -22,7 +22,9 @@ going on, so it is not optional bookkeeping:
    documentation. Worklogs, run reports, raw output and campaign figures belong
    in external research/evidence or ignored `reports/`; see
    [artifact locations](docs/development-artifacts.md). Update guides in place.
-6. **Branches:** work on `dev`; merge it back into `main` periodically.
+6. **Branches:** work on `dev`; merge it back into `main` periodically. The
+   [frontend cleanup](MAINTENANCE_PLAN.md) continues on local `main` under
+   the user's 18 December 2026 direction.
 
 ## Analytic walls follow the boundary repository's rules
 
