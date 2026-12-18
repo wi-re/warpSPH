@@ -100,14 +100,17 @@ Those bytes remain allocated on the same filesystem after retirement. The
 records the evidence, shared file blocks and independently allocated cleanup
 candidates.
 
-### Stage 2 in progress
+### Stage 2 ready for review
 
-On 18 December 2026, the user authorized Stage 2 on local `main`. Verify
-active script consumers before retiring commands. Address confirmed failure
-status, required surface detection and tilted gravity before broad removals.
-Check effective cylinder-wake settings and the supported exact-delta driver
-choices in dam break and sloshing. Review the changes and their evidence
-before starting Stage 3.
+On 18 December 2026, the user authorized Stage 2 on local `main`. It reviewed
+script consumers and corrected terminal status, exposed-liquid setup, tilted
+gravity, Sun 2017 wake configuration and ACSPH exact-delta driver selection. The [Stage 2 evidence](reports/frontend-stage2-20261218/README.md)
+records the configuration, physical and execution checks.
+
+The sampled DFSPH and IISPH projection paths still lack a stage consumer for
+the configured free-surface detector. Exposed configurations warn and remain
+diagnostic. Broad script retirement and TC10 ownership transfer await their
+respective consumer and reproduction checks. Stage 3 awaits user review.
 
 ### Frontend ownership review
 
