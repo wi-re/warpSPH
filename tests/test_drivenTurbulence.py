@@ -431,7 +431,7 @@ def test_time_limited_restart_retains_a_positive_physical_next_timestep(tmp_path
     first = firstConfig.run()
     path = Path(first.exportPath)/'trajectory/finalState.h5'
     with h5py.File(path) as f:
-        assert f['checkpointNextDt'][()] > 0
+        assert f.attrs['nextDt'] == f['checkpointNextDt'][()] > 0
     cfg = _restartConfiguration(None)
     cfg.simulation.update(tLimit=.08, resumeFrom=str(path))
     result = cfg.run()

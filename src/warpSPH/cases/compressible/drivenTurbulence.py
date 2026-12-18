@@ -251,9 +251,11 @@ def extraData(ctx, system):
         densityOutputPolicy=('acceptedMeshlessGeometry' if isinstance(ctx.schemeConfig, MeshlessConfig) else 'nativeSPHStageDensity'))
     if ctx.spec.storeMode == 'states':
         state = field.state_dict()
+        checkpointDt = torch.as_tensor(ctx.scratch['nextPhysicalDt']).detach().cpu()
+        ctx.scratch['checkpointOutputDt'] = checkpointDt
         data.update(checkpointVersion=1, checkpointSignature=ctx.scratch['checkpointSignature'],
                     checkpointCompletedSteps=ctx.scratch['completedSteps'],
-                    checkpointNextDt=torch.as_tensor(ctx.scratch['nextPhysicalDt']).detach().cpu(),
+                    checkpointNextDt=checkpointDt,
                     forcingCheckpoint=dict(knots=state['knots'], generator=state['generator']))
         if not isinstance(ctx.schemeConfig, MeshlessConfig):
             from ...caseUtils.drivenTurbulence import adjacencyCheckpoint

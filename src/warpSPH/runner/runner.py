@@ -440,7 +440,8 @@ def _spatialStepper(ctx, spec, system):
 def _checkpointOptions(ctx, state, completedSteps):
     """Accepted control metadata, with numerical memory for a Morton layout."""
     from ..io.checkpointControl import checkpointControl
-    options = dict(checkpointControl=checkpointControl(ctx, completedSteps), next_dt=ctx.config.dt)
+    options = dict(checkpointControl=checkpointControl(ctx, completedSteps),
+                   next_dt=ctx.scratch.get('checkpointOutputDt', ctx.config.dt))
     if ctx.spec.particleOrder != 'morton':
         return options
     options.update(config=ctx.config, schemeConfig=ctx.schemeConfig, integrator=ctx.integrator)
