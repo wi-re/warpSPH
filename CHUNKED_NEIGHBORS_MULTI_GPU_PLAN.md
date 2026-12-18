@@ -823,7 +823,12 @@ this compatibility scope.
    early physical multi-GPU detour. Changed merged sources require a fresh image
    and renewed site gates. MPI/ROCm and ACSPH remain deferred/excluded as above.
 
-## Active implementation workspace (2026-10-30)
+## Implementation workspace snapshot (2026-10-30)
+
+The 18 December 2026 archive retains the frontend scratch evidence from
+[`chunked-neighbor-planner/.tmp/`](../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/chunked-neighbor-planner/.tmp/)
+and [`meshless-boundary-balance/.tmp/`](../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/meshless-boundary-balance/.tmp/).
+The tables and command records retain the source paths used at the time.
 
 One paired workspace, used for the full sequential effort:
 

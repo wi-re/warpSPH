@@ -91,9 +91,9 @@ core. Inspect `--help` and the canonical plan for configuration and site templat
 For physical CUDA execution, use one process per visible GPU and `--backend nccl`;
 the launcher selects `LOCAL_RANK`. The local debugging exception uses
 `--shared-gpu`, at most two local processes, a runtime with shared-GPU rank support
-and `NCCL_MULTI_RANK_GPU_ENABLE=1`. The qualified isolated runtime is NCCL 2.32.3,
-under `.tmp/nccl-shared-gpu-20261030/with-nccl-2.32.sh`; it leaves the installed
-Torch/NCCL stack unchanged. This is a correctness/stability fixture on one device.
+and `NCCL_MULTI_RANK_GPU_ENABLE=1`. The isolated NCCL 2.32.3 qualification used
+the [archived runtime wrapper](../../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/chunked-neighbor-planner/.tmp/nccl-shared-gpu-20261030/with-nccl-2.32.sh)
+to leave the installed Torch/NCCL stack unchanged. This is a correctness/stability fixture on one device.
 No multi-GPU speedup or transport-bandwidth conclusion follows from it.
 
 ## Consistency, storage and failures
@@ -295,4 +295,4 @@ FP32/FP64 pressure, 3D maps, empty owners, changed row/rank/local offset layouts
 and dependent-pass/shift allocation recovery. Final import checks are clean.
 Native numerical failures are retained separately from communication/stored-state
 correctness. The full commands, runtime/source pins and limits are in the
-canonical plan and local `.tmp/projection-20261031/` evidence index.
+canonical plan and the [archived projection evidence](../../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/chunked-neighbor-planner/.tmp/projection-20261031/).

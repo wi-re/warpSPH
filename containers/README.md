@@ -25,8 +25,8 @@ The tested base digest is
 `nvcr.io/nvidia/pytorch@sha256:38ed2ecb2c16d10677006d73fb0a150855d6ec81db8fc66e800b5ae92741007e`.
 The local image identity is
 `sha256:9314ee4823a1435efa13c0f831f117c3a0cc747aa244a1e10f077599e6095b45`.
-Evidence, pinned context, inventories and a target-specific constraints export
-are retained in `.tmp/container-packaging-20261102/` in the development checkout.
+The [archived packaging evidence](../../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/chunked-neighbor-planner/.tmp/container-packaging-20261102/)
+includes the pinned context, inventories and a target-specific constraints export.
 The runtime reports Torch2.10.0a0/NVIDIA26.1, CUDA13.1 and NCCL2.29.2; exact versions
 are recorded in the evidence. This NCCL version does not qualify our experimental
 two-rank/same-GPU debug mode; the CUDA check used one rank on one physical GPU.

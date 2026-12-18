@@ -82,7 +82,8 @@ No restart/continuation or further GPU submissions. Existing checkpoints/logs
 are retained. Last inspected state near t2.79 had zero mass drift and positive
 density, pressure and energy; the t10 target was not reached.
 
-Local128³ reference found at /home/lu26029/.codex/worktrees/chunked-neighbor-planner/warpSPH/.tmp/crksph-3d-overnight-20261030/runs/flow-128-t4.
+The [local 128³ reference](../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/chunked-neighbor-planner/.tmp/crksph-3d-overnight-20261030/runs/flow-128-t4)
+is retained in the frontend worktree archive.
 31Oct2026 completed CRKSPH/B7/nh4/seed1234/OU0.3/bath on one RTX PRO6000
 Blackwell Workstation GPU. Exact loop8286.316925955s (2h18m06.3s) to t4,
 4079 accepted steps,2031.46ms/step; build2.27749s. Its history reaches t2.79040
