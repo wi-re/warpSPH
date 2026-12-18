@@ -213,12 +213,15 @@ def update_view(update,order):
         declared[artificial] = {'dxdt','dvdt','dpdt','passive'}
     # Body rates are rows of the roster axis and keep their order.
     roster={'dBodyPoses','dBodyVelocities'}
-    if type(update) not in declared or {f.name for f in fields(update)} != declared[type(update)]|roster:
+    wall_only = {'predictorWallDensity'} if type(update) is WeaklyCompressibleSystemUpdate else set()
+    if type(update) not in declared or {f.name for f in fields(update)} != declared[type(update)]|roster|wall_only:
         raise ValueError('native update needs declared axes')
+    if wall_only and update.predictorWallDensity is not None:
+        raise ValueError('native stage export does not support compact predictor wall density')
     row_extras={'positionStep','positionLow','positionTarget','positionDxdt'}
     global_extras={'pseudoIterations','epsilonV','epsilonP','bdfOrder','exitReason','orderAudit'}
     records={'iisphResult','divergenceResult','densityResult','referenceFields'}
-    if set(vars(update))-declared[type(update)]-roster-row_extras-global_extras-records:
+    if set(vars(update))-declared[type(update)]-roster-wall_only-row_extras-global_extras-records:
         raise ValueError('unknown native update metadata needs an axis adapter')
     result=copy(update)
     for name in declared[type(update)]|row_extras:

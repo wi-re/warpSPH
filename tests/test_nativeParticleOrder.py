@@ -77,6 +77,21 @@ def test_native_checkpoint_preserves_uid_history(scheme,tmp_path):
     close(resumed.state,full.state)
 
 
+def test_sorted_stage_view_does_not_treat_wall_density_as_particle_rows():
+    from warpSPH.evaluation.nativeLayout import update_view
+    from warpSPH.systems.weaklyCompressible import WeaklyCompressibleSystemUpdate
+
+    rate = torch.tensor([1., 2., 3.])
+    stage = WeaklyCompressibleSystemUpdate(rate[:, None], rate[:, None], rate)
+    order = torch.tensor([2, 0, 1])
+    view = update_view(stage, order)
+    assert torch.equal(view.drhodt, torch.tensor([3., 1., 2.]))
+    assert view.predictorWallDensity is None
+    stage.predictorWallDensity = torch.tensor([1.])
+    with pytest.raises(ValueError, match='compact predictor wall density'):
+        update_view(stage, order)
+
+
 @pytest.mark.parametrize('scheme',['deltaSPH','artificialCompressible','iisph','dfsph'])
 def test_native_trajectory_uses_declared_uid_axes(scheme,tmp_path):
     case,opts=fixture(scheme,store=True,storeMode='trajectory',exportInterval=1e-5,
