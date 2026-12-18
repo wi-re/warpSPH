@@ -141,6 +141,18 @@ and the [September launcher archive](../warpSPHDevelopment/core/experiments/sphe
 preserve retired workflows and their evidence. Review this stage before
 starting scheme and operator cleanup.
 
+### Stage 5 on local main
+
+On 18 December 2026, the user directed continuation on local `main` after
+Stage 4 review. Verify the external mechanical work term in the particle
+total-energy rate for Monaghan, GSPH and Inutsuka GSPH and correct confirmed
+issues within their verified scope. Consolidate equivalent DFSPH preparation
+after independent checks, retaining each scheme's histories and post-drift
+rebuilds. Consolidate the lazy native export inventory after verifying public
+names, order, target ownership and import behavior with and without Warp.
+Check callers of retired weakly compressible case setup before considering
+removal. Review the Stage 5 evidence before further cleanup.
+
 ### Frontend ownership review
 
 On 18 December 2026, the user deferred ownership of former Core benchmarks
