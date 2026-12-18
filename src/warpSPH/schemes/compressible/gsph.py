@@ -93,12 +93,13 @@ def compressibleSPH_GSPH(
     with record_function("[warpSPH] - [gsph - 13] divergence"):
         currentState.divergence = -drhodt / currentState.densities
 
-    with record_function("[warpSPH] - [gsph - 14] dE/dt"):
-        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
-
-    with record_function("[warpSPH] - [gsph - 15] forcing"):
+    with record_function("[warpSPH] - [gsph - 14] forcing"):
         forcing = computeForcing(currentSystem, dt, t, config, schemeConfig)
         dvdt += forcing / currentState.masses.view(-1, 1)
+
+    with record_function("[warpSPH] - [gsph - 15] dE/dt"):
+        # Contract with the full acceleration to include external work.
+        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
 
     with record_function("[warpSPH] - [gsph - 16] update"):
         update = CompressibleSystemUpdate(

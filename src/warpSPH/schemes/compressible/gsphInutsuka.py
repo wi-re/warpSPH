@@ -79,12 +79,13 @@ def compressibleSPH_InutsukaGSPH(
         drhodt = torch.zeros_like(currentState.densities)
         currentState.divergence = torch.zeros_like(currentState.densities)
 
-    with record_function("[warpSPH] - [inutsuka - 10] dE/dt"):
-        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
-
-    with record_function("[warpSPH] - [inutsuka - 11] forcing"):
+    with record_function("[warpSPH] - [inutsuka - 10] forcing"):
         forcing = computeForcing(currentSystem, dt, t, config, schemeConfig)
         dvdt += forcing / currentState.masses.view(-1, 1)
+
+    with record_function("[warpSPH] - [inutsuka - 11] dE/dt"):
+        # Contract with the full acceleration to include external work.
+        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
 
     with record_function("[warpSPH] - [inutsuka - 12] update"):
         update = CompressibleSystemUpdate(
