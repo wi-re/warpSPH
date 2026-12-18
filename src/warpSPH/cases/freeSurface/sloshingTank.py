@@ -9,6 +9,10 @@ roll. The SPHERIC Test Case 10 reproduction in warpSPHCases owns the pressure
 comparison.
 
 Ported from diffSPH's ``examples/weaklyCompressible/16_SloshingTank.ipynb``.
+The bundled roll retains the 20 kHz smoothed angle record from the lateral
+water 1x trial by Souto-Iglesias and Botia-Vera (CEHINAV, SPHERIC Test Case 10).
+The experimental setup is described by Souto-Iglesias et al. (2011),
+doi:10.1016/j.oceaneng.2011.09.008.
 
 Tank-fixed frame
 ----------------
