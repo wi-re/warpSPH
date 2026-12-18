@@ -25,6 +25,8 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
+| [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
+| [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod demonstrator implemented | ambitious | Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-03 | 2026-12-03 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | Verified the published viscosity density weight and measured the base pair-force imbalance. Measured wall diffusion at Taylor–Green release. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-14 | 2026-12-14 |
 | [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Open | practical | Current solver merged locally. Review free-surface setup and scene settings. Place published case drivers with their studies and retire debugging scripts. | 2026-12-14 | 2026-12-14 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-12-03 |
@@ -37,19 +39,19 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
 | [Whole-row neighbour chunks and multi-GPU execution](CHUNKED_NEIGHBORS_MULTI_GPU_PLAN.md) | Local integration qualified | ambitious | Core/main and frontend include paired ownership/layout integration and local Gloo/NCCL checks. Native distributed execution and site scaling remain separate. | 2026-11-03 | 2026-11-11 |
-| [Driven compressible turbulence and multiphysics](DRIVEN_TURBULENCE_PLAN.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-11-12 | 2026-11-11 |
+| [Driven compressible turbulence and multiphysics](DRIVEN_TURBULENCE_PLAN.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-11-12 | 2026-12-03 |
 | [RICHTMYER_MESHKOV_PLAN.md](RICHTMYER_MESHKOV_PLAN.md) | Frozen by user | ambitious | Qualitative breakup accepted for current scope despite cold/dense mass-loss discrepancy. No further runs or tuning unless reopened. | 2026-10-21 | 2026-11-11 |
 | [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) | Historical contact work; delta sticking parked | practical | Later ACSPH D3/D5 controls removed the earlier sloshing blow-up; use current ACSPH source-restored baseline. Contact/circulation limits remain owner-plan questions. | 2026-10-13 | 2026-11-11 |
-| [ACSPH_PLAN.md](ACSPH_PLAN.md) | Restored-source row complete; accuracy differences open | practical | Original Lobovsky and all seven FP32 endpoints complete. TGV pressure and wedge residual-motion caveats remain. Retain particle-wall control for analytic integration. | 2026-11-11 | 2026-11-11 |
-| [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md) | Native primal integrated; analytic/AD work next | practical | Preserve arithmetic, convergence, histories and restart while integrating analytic walls. Captured-solve speed is not full-case throughput. | 2026-11-11 | 2026-11-11 |
-| [SCHEME_CLEANUP_PLAN.md](SCHEME_CLEANUP_PLAN.md) | Four projection entries retained; boundary work deferred | practical | Legacy drivers retired with migration errors. IISPH TGV instability and pressure-boundary/load/moving-wall limits remain explicit; no default promotion. | 2026-10-27 | 2026-11-11 |
-| [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) | Open | practical | Issue inventory owns remaining numerical defects and deferred investigations. Do not infer current status from the former duplicated plan-index worklogs. | 2026-10-27 | 2026-11-11 |
-| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Particle walls exist; analytic integration next | ambitious | Planar reflection/piston controls precede curved bow shock. Curved stagnation failure remains; establish scheme-specific support/EOS/flux/energy closures. | 2026-11-11 | 2026-11-11 |
+| [ACSPH_PLAN.md](ACSPH_PLAN.md) | Restored-source row complete; accuracy differences open | practical | Original Lobovsky and all seven FP32 endpoints complete. TGV pressure and wedge residual-motion caveats remain. Retain particle-wall control for analytic integration. | 2026-11-11 | 2026-12-03 |
+| [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md) | Native primal integrated; analytic/AD work next | practical | Preserve arithmetic, convergence, histories and restart while integrating analytic walls. Captured-solve speed is not full-case throughput. | 2026-11-11 | 2026-12-03 |
+| [SCHEME_CLEANUP_PLAN.md](SCHEME_CLEANUP_PLAN.md) | Four projection entries retained; boundary work deferred | practical | Legacy drivers retired with migration errors. IISPH TGV instability and pressure-boundary/load/moving-wall limits remain explicit; no default promotion. | 2026-10-27 | 2026-12-03 |
+| [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) | Open | practical | Issue inventory owns remaining numerical defects and deferred investigations. Do not infer current status from the former duplicated plan-index worklogs. | 2026-10-27 | 2026-12-03 |
+| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Particle walls exist; analytic integration next | ambitious | Planar reflection/piston controls precede curved bow shock. Curved stagnation failure remains; establish scheme-specific support/EOS/flux/energy closures. | 2026-11-11 | 2026-12-03 |
 | [PST_ALE_PLAN.md](PST_ALE_PLAN.md) | Parked by user | ambitious | Michel PST stage A qualified. ALE/Riemann/Parshikov/Vila stages remain on hold pending ACSPH validation. | 2026-09-06 | 2026-11-11 |
-| [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) | Integrated tracks; numerical work remains | ambitious | Dissipation, meshless migration and PESPH work retained. Shock/shear accuracy, remaining Godunov cases and guarded PESPH policies stay explicit. | 2026-10-23 | 2026-11-11 |
-| [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-11-11 |
+| [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) | Integrated tracks; numerical work remains | ambitious | Dissipation, meshless migration and PESPH work retained. Shock/shear accuracy, remaining Godunov cases and guarded PESPH policies stay explicit. | 2026-10-23 | 2026-12-03 |
+| [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-12-03 |
 | [COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md](COUPLED_INCOMPRESSIBLE_NEWTON_PLAN.md) | Waiting on decisions | ambitious | Scoping only; open questions 2 and 3 need decisions before implementation. | 2026-09-04 | 2026-11-11 |
-| [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-11-18 |
+| [CASE_PAGES_PLAN.md](../warpSPHCases/CASE_PAGES_PLAN.md) (in the `warpSPHCases` repo) | First paper suite in progress | ambitious | Reconcile five missing registry mappings and refresh the validation inventory. Acoustic pilot retained. Per-material EOS is scoped; species mixing/chemistry separate. | 2026-11-18 | 2026-12-03 |
 | [Analytic walls](../curvatureBoundaries/PLAN.md) (in the `curvatureBoundaries` repo) | Step 15 containment open | practical | Registered the [periodic cylinder array](../warpSPHCases/reproductions/sangani1982/specialized/stokes-array/README.md) with sampled and analytic walls. Freestream wake containment remains open. | 2026-12-15 | 2026-12-03 |
 | [examples/weaklyCompressible/MIGRATION_PLAN.md](examples/weaklyCompressible/MIGRATION_PLAN.md) | Housekeeping open | practical (low) | Notebook slots 01–12 complete; 13-open-flow remains. | 2026-09-04 | 2026-11-11 |
 
@@ -62,6 +64,30 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- **2026-12-14 — one-frame fit.** Test whether the particle model can fit one SPH transition and examine a rotationally equivariant local frame. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-14 — shear-layer dataset.** Generate and use a periodic SPH double shear layer for the dynamics study. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-14 — SPH scope.** Keep the simulation target and learned rollout on SPH particles throughout. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-14 — raw particles.** Show the particle distribution directly when judging collapse and the effect of explicit shifting. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-14 — vortex structure.** Make the survival and breakdown of the counter-rotating cells visible in the forecast comparison. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-14 — visual report.** Show the training data and example forecast trajectories as videos and replace long tables in the reader with scientific plots. See [the study plan](DENSITY_MEMORY_PLAN.md).
+
+- **2026-12-13 — campaign launch.** Start the twelve-hour Sun δ⁺-SPH and Quartz learning campaign with the resolution-matched viscosity controls.
+- **2026-12-13 — viscosity floor.** For the shifted δ⁺-SPH reference, lower prescribed ν until its equivalent artificial coefficient reaches 0.01. Derive the floor for each resolution from its smoothing length and sound speed. See [the study plan](DENSITY_MEMORY_PLAN.md).
+- **2026-12-13 — research direction.** Plan roughly twelve hours for density/history, particle shifting, attention neighbourhoods and resolution transfer across Taylor–Green and random decaying flow. Use Sol for architecture investigations and Astra for review. See [the study plan](DENSITY_MEMORY_PLAN.md).
+- **2026-12-13 — workshop abstract:** target ERCOFTAC ML4Fluids 2027 in its fixed one-page style, with a figure and references. Rene Winchenbach is the confirmed author; a possible second author is undecided.
+- **2026-12-13 — architecture direction:** use one requested horizon per call and learn spatial correlations with larger, multilayer attention on raw particle fields.
+- **2026-12-13 — density-state comparison:** measure the effect of observed density, an evolved density-rate head and optional history. Document model size and architecture.
+- **2026-12-13 — shifting follow-up:** test explicit delta shifting during forecast feedback and compare training with and without unrolling. See [the study plan](DENSITY_MEMORY_PLAN.md).
+- **2026-12-13 — resolution follow-up:** measure forecast stride versus history length at 128² or 256², including equal-endpoint compositions and total error over 1024 steps. See [the study plan](DENSITY_MEMORY_PLAN.md).
+- **2026-12-13 — user direction:** investigate short density memory and long-horizon forgetting in integrated-density WCSPH with Quartz for a one-page abstract. See [the study plan](DENSITY_MEMORY_PLAN.md).
+- **2026-12-03 — user direction:** define a reference dataset with solver verification cases and varied learning data. Partition training by physics and numerical approach. Use the teaser work as pilot evidence and keep the first internal overview Git-ignored. See [the dataset plan](REFERENCE_DATASET_PLAN.md).
+- **2026-12-03 — dataset sequencing:** establish consistency across eligible compressible schemes without solid walls. Expand literature-backed 2D cases before 3D, qualify driven turbulence separately, and add bow shocks after the relevant wall and flow boundary gates. See [the dataset plan](REFERENCE_DATASET_PLAN.md).
 
 - 14 December 2026: free-surface cases require surface detection. Retain cylinder support for flow past an obstacle. Preserve older work on its branches for review before merging.
 

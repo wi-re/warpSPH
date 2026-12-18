@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run and evaluate one-dimensional warpSPH acoustics and Sod trajectories.">
+  <title>Reference Flow Lab · warpSPH</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="warpSPH Reference Flow Lab">warp<span>SPH</span></a>
+      <div class="header-actions">
+        <a href="#run-panel">Run simulation</a>
+        <button type="button" id="upload-button" class="button outline">Open trajectory</button>
+        <input type="file" id="upload" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <h1>Reference Flow Lab</h1>
+        <p>Explore 1D compressible flow and compare particle trajectories with analytic solutions.</p>
+      </div>
+      <div class="case-tabs" aria-label="Benchmark examples">
+        <button type="button" class="case-tab" data-case="acoustics" aria-pressed="true">Linear acoustics</button>
+        <button type="button" class="case-tab" data-case="sod" aria-pressed="false">Sod shock tube</button>
+      </div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="workspace">
+      <section class="panel plot-panel" aria-labelledby="case-title">
+        <div class="panel-head">
+          <div><h2 id="case-title">Linear acoustics</h2><p id="run-source">Loading the reference trajectory…</p></div>
+          <div class="field-tabs" aria-label="Plotted field">
+            <button type="button" data-field="density" aria-pressed="true">Density</button>
+            <button type="button" data-field="velocity" aria-pressed="false">Velocity</button>
+            <button type="button" data-field="pressure" aria-pressed="false">Pressure</button>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="key particle"></i>Particle data</span>
+          <span><i class="key reference"></i>Analytic solution</span>
+          <span id="field-score"></span>
+          <label><input type="checkbox" id="overlay" checked> Show solution</label>
+        </div>
+        <div class="chart-space">
+          <canvas id="profile" role="img" aria-label="Particle profile and analytic solution"></canvas>
+          <div class="chart-tip" id="chart-tip" hidden></div>
+        </div>
+        <div class="timeline">
+          <button type="button" id="play" class="button quiet" disabled>Play</button>
+          <label class="sr-only" for="time">Trajectory frame</label>
+          <input id="time" type="range" min="0" max="0" value="0" disabled>
+          <output id="time-value" for="time">t = 0</output>
+        </div>
+        <div class="results" aria-label="Current frame metrics">
+          <div><span id="metric-label">Velocity L1 / wave amplitude</span><strong id="metric">—</strong></div>
+          <div><span>Mass drift</span><strong id="mass-drift">—</strong></div>
+          <div><span>Total energy drift</span><strong id="energy-drift">—</strong></div>
+          <div><span>Particle count</span><strong id="particle-count">—</strong></div>
+        </div>
+      </section>
+      <aside class="panel details" aria-labelledby="physics-title">
+        <h2 id="physics-title">The physics</h2>
+        <p id="physics-description"></p>
+        <div class="equation" id="equation"></div>
+        <dl id="initial-values" class="initial-values"></dl>
+        <div class="scoring"><h3>How it is scored</h3><p id="metric-info"></p></div>
+        <a class="download" id="download" hidden>Download trajectory JSON</a>
+      </aside>
+    </div>
+    <section class="panel runner" id="run-panel" aria-labelledby="run-title">
+      <div>
+        <h2 id="run-title">Run a simulation</h2>
+        <p>Accepted frames appear in the viewer as the simulation advances.</p>
+      </div>
+      <form id="run-form" class="run-form">
+        <label>Case<select id="run-case"><option value="acoustics">Linear acoustics</option><option value="sod">Sod shock tube</option></select></label>
+        <label>Scheme<select id="scheme"><option>Monaghan</option><option>CompSPH</option><option selected>CRKSPH</option><option>GSPH</option><option>InutsukaGSPH</option><option>PESPH</option><option>MFM</option><option>MFV</option></select></label>
+        <label>Resolution nx<input id="nx" type="number" min="32" max="2048" value="128" required></label>
+        <label>End time<input id="duration" type="number" min=".001" max="2" step="any" value="1" required></label>
+        <label>Device<select id="device"><option value="cpu">CPU</option><option value="cuda:0">CUDA 0</option></select></label>
+        <label>Precision<select id="precision"><option value="float64">Float64</option><option value="float32">Float32</option></select></label>
+        <button class="button primary" id="launch" type="submit">Launch simulation</button>
+      </form>
+      <div id="progress-box" class="progress-box" hidden>
+        <div class="progress-head">
+          <label for="job-progress" id="job-status" role="status">Starting…</label>
+          <button type="button" class="button quiet" id="view-run" disabled>View run</button>
+        </div>
+        <progress id="job-progress" max="1" value="0"></progress>
+        <details id="log-details"><summary>Run log</summary><pre id="run-log"></pre></details>
+      </div>
+    </section>
+    <section class="commands" aria-labelledby="commands-title">
+      <h2 id="commands-title">Run from the terminal</h2>
+      <p>Generate and evaluate the same versioned JSON format from the repository root.</p>
+      <pre><code id="command"></code></pre>
+    </section>
+  </main>
+</body>
+</html>
