@@ -43,15 +43,15 @@ def genInitial(
     - `uSourceGrid` uses positive ids for sources.
     - `cSourceGrid` uses `-1` for boundary walls and positive ids for obstacles.
     """
-    device = particleState.positions.device
-    n = particleState.positions.shape[0]
-    u = torch.zeros(n, device=device)
-    v = torch.zeros(n, device=device)
-    cGrid = torch.ones(n, device=device)
-    dampGrid = torch.zeros(n, device=device)
+    positions = particleState.positions
+    n = positions.shape[0]
+    u = positions.new_zeros(n)
+    v = positions.new_zeros(n)
+    cGrid = positions.new_ones(n)
+    dampGrid = positions.new_zeros(n)
 
-    uSourceGrid = torch.zeros(n, device=device, dtype=torch.long)
-    cSourceGrid = torch.zeros(n, device=device, dtype=torch.long)
+    uSourceGrid = torch.zeros(n, device=positions.device, dtype=torch.long)
+    cSourceGrid = torch.zeros(n, device=positions.device, dtype=torch.long)
 
     if domainBox:
         box = generateDomainBox(

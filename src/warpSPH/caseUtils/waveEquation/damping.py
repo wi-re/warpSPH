@@ -44,7 +44,7 @@ def sampleDamping(particleState, config, dampingWidth=0.2, dampingStrength=5.0, 
         Typical values: 0.01-0.1 for gentle dissipation
     """
     positions = getPeriodicPositions(particleState.positions, config.domain).cpu()
-    dampGrid = torch.zeros(positions.shape[0], device=positions.device)
+    dampGrid = positions.new_zeros(positions.shape[0])
     
     if periodic_mode:
         # For periodic domains: apply uniform weak damping everywhere
