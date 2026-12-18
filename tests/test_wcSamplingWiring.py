@@ -10,6 +10,7 @@ WCSPH uniform-density stamp kept.
 """
 
 import torch
+from warpSPHCore.type_config import get_torch_precision
 
 from warpSPH.configurations import buildConfig
 from warpSPH.geometry import SamplingScheme
@@ -19,17 +20,16 @@ from warpSPH.utils.domain import buildDomainDescription
 
 
 def _config(samplingScheme, nx=8):
-    # float32: the warp kernels in the relaxation path (radius search,
-    # density) are compiled for the process-global precision, which is
-    # float32 unless warpSPHCore_PRECISION says otherwise.
+    # Radius search and density relaxation use the process-global precision.
+    dtype = get_torch_precision()
     domain = buildDomainDescription(2.0, 2, periodic=True,
                                     device=torch.device('cpu'),
-                                    dtype=torch.float32)
+                                    dtype=dtype)
     config, _integrator = buildConfig(
         domain=domain, dim=2, n_h=4.0,
         samplingScheme=samplingScheme,
         nx=nx, dx=2.0 / nx,
-        device=torch.device('cpu'), dtype=torch.float32)
+        device=torch.device('cpu'), dtype=dtype)
     return config
 
 
