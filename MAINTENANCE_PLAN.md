@@ -1,6 +1,6 @@
 # Frontend cleanup and maintenance
 
-## Stage 1 in progress
+## Stage 1 ready for review
 
 On 18 December 2026 the user authorized Stage 1 of the structured cleanup,
 with review before each subsequent stage and separate plan, policy and
@@ -50,6 +50,27 @@ surfaces require an active detector that the selected scheme uses. Preserve
 cylinder support for the three-dimensional flow study, and keep element-only
 and mixed-probe coverage distinct. Require a short admitted element-wall run
 and restart before claiming installed element support.
+
+### Stage 1 verification
+
+- The frontend metadata now follows the Integrators Python 3.11 floor.
+  Wheel resolution rejected target 3.10 and accepted 3.11. The executed
+  source and wheel checks used Python 3.13.14.
+- The isolated Warp wheel passed dependency checks, catalogue discovery
+  and CPU Sod precision/override setup. The documented CUDA Taylor–Green
+  run completed six steps in the source control with Boundaries and in
+  the installed wheel without it. All 47 numeric HDF5 datasets were finite
+  and exactly equal. The recorded times, positions, velocities and densities
+  also matched the pre-cleanup trajectory. Both videos decoded six frames.
+- The native wheel passed dependency checks, public imports, case help and
+  Sod and Taylor–Green CPU setup with Warp, Plotting and Boundaries absent.
+  Native kernel and trajectory qualification use the separate
+  [native validation path](docs/native_installation.md).
+
+The clean-source import checker still reports the retired cylinder-wake
+gallery import, scheduled for Stage 2. Default installed TC10 roll input
+and motion parity remain Stage 4 gates. The local review logs are retained
+under ignored `reports/frontend-stage1-20261218/`.
 
 ### Frontend ownership review
 
