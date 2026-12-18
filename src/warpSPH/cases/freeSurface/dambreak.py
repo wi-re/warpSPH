@@ -341,7 +341,6 @@ def _configureArtificialCompressibleExtra(ctx: RunContext) -> None:
         schemeConfig.dt_accelerationConstraint = False        # D12
 
 
-
 def prepareRegions(ctx: RunContext):
     """Prepare the clipped fluid and tank wall regions on the case lattice."""
     args = ctx.scratch['args']

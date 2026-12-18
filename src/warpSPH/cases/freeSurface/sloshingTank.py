@@ -268,7 +268,6 @@ def _configureArtificialCompressible(ctx: RunContext) -> None:
         sc.dt_accelerationConstraint = False
 
 
-
 def buildSystem(ctx: RunContext):
     interior = ctx.scratch['interiorDomain']
     halfW = 0.5 * ctx.spec.L

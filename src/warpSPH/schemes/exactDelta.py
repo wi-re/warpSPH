@@ -1,9 +1,12 @@
 """The exact-delta integrator contract, in one place.
 
-Some direct compatibility steps own their whole time step (the legacy MFM / MFV adapter; the ACSPH dual-time step) and hand the integrator the *exact* per-step
-delta ``(x^{n+1} - x^n) / dt``. Normal MFM/MFV runs instead use the package-owned ConservedLagrangian driver. Forward Euler applied to an exact delta is the identity, so the runner reproduces the converged state byte for
-byte and no integrator needs to know about the scheme. That only holds for a **single-evaluation** integrator: a multi-stage one (RK2, RK4, ...)
-would run the step once per stage and *blend* the results -- a plausible-looking but wrong update. So such a step
+The ACSPH dual-time step and the legacy MFM/MFV compatibility adapter own
+their whole time step and hand the integrator the per-step increment as a rate,
+``(x^{n+1} - x^n) / dt``. Normal MFM/MFV runs use the package-owned
+ConservedLagrangian driver. For the compatibility contract, the outer driver
+must evaluate the right-hand side once and apply the full increment with unit
+weight. A multi-stage driver evaluates and blends separate complete advances.
+An exact-delta step therefore
 
 * resolves its outer driver during setup (`resolveExactDeltaIntegrator`, so the banner reports what actually runs), and
 * refuses anything else itself at step entry (`requireExactDeltaIntegrator`).
@@ -42,7 +45,7 @@ def resolveExactDeltaIntegrator(requested, schemeName: str, *, explicit: bool) -
 
 
 def requireExactDeltaIntegrator(config, schemeName: str) -> None:
-    """Refuse any integrator that would run the step more than once per time step."""
+    """Require the configured outer integrator to apply the exact-delta map."""
     scheme = getattr(config, 'integrationScheme', None)
     if scheme in EXACT_DELTA_INTEGRATORS:
         return
