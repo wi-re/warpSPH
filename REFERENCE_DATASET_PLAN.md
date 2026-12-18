@@ -35,7 +35,7 @@ trajectory and an accurate reference are separate milestones.
 | Meshless compressible fluxes | MFM and MFV Sod, Gresho, periodic pressure-equilibrium contact and seeded KH on the shared core. FP64 Noh and planar Kidder remain separate boundary-protocol controls. | Start periodic shock and contact sweeps after verifying conserved-state export and mass semantics. Maintain distinct MFM and MFV cohorts. |
 | Weakly compressible free surface | Sampled-wall hydrostatic column, Marrone dam break and SPHERIC sloshing. Score wet-front/interface motion, pressure where validated, density and penetration. | Vary fill, obstacle position/shape and forcing. Hold out whole geometry families and forcing bands. Record sound speed/Mach, wall closure and shifting. |
 | Low-Mach vortical flow and projection | Taylor–Green and shear decay with analytic velocity fields. Pressure/residual validation per solver and independent gauge-aware metrics. | Seeded periodic random-flow decay and, later, qualified bounded flow. Export δ-SPH, ACSPH and native projection as separate solver cohorts. A bounded-flow extension needs wall and load checks. |
-| Driven compressible turbulence | Matched forcing, thermal and energy budgets, spectra and stationarity checks. | Develop a bounded 2D qualification study. Admit transient windows as a distinct task if they qualify. Stationary production requires ensemble and resolution evidence. [Turbulence plan](docs/roadmap/driven_compressible_turbulence.md) |
+| Driven compressible turbulence | Matched forcing, thermal and energy budgets, spectra and stationarity checks. | Develop a bounded 2D qualification study. Admit transient windows as a distinct task if they qualify. Stationary production requires ensemble and resolution evidence. [Turbulence plan](DRIVEN_TURBULENCE_PLAN.md) |
 
 The exact verification fixtures can be reserved entirely for solver tests. Model
 test examples come from held-out trajectories and parameter or geometry groups
@@ -134,6 +134,12 @@ The [Reference Flow Lab](datagen/reference1d/README.md) demonstrates the two
 explicit initial state and analytic evaluation for uploaded trajectories. The
 CPU Float64 examples reach t=1 for CRKSPH acoustics and t=0.15 for CompSPH Sod.
 They demonstrate the data workflow and establish two recorded sample scores.
+
+On 18 December 2026, both packaged samples passed evaluation, with final
+scores of 0.00716645 for acoustics and 0.00905467 for Sod. All three
+trajectory tests passed. Before regenerating the examples, review the
+[generator](datagen/reference1d/generate.py) against the repository run rules.
+It currently disables video and progress in its runner configuration.
 
 Use the lab's setups to build the core comparison manifest across eligible
 schemes and refinement levels. Add Gresho, pressure-equilibrium contact, seeded
