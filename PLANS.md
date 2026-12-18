@@ -28,7 +28,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod demonstrator implemented | ambitious | Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-03 | 2026-12-03 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | Verified the published viscosity density weight and measured the base pair-force imbalance. Measured wall diffusion at Taylor–Green release. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-14 | 2026-12-14 |
-| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Stage 1 ready for review | practical | Named source and installed-wheel checks recorded on isolated `codex/frontend-cleanup`. Review before Stage 2 script and correctness work. The gallery import and TC10 input remain Stage 2 and 4 gates. | 2026-12-18 | 2026-12-18 |
+| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Stage 1 merged locally | practical | Continue on local `main`. Stage 2 reviews live script consumers and confirms correctness issues before broad removals. The gallery import and installed TC10 input remain Stage 2 and 4 gates. | 2026-12-18 | 2026-12-18 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-12-03 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Shared contracts qualified for one or two stationary boxes; motion next | practical | All-five-entry controls/restart and FP64 surface products/replay pass. FP32 surfaces/wider box queries retain Scene: frame/output dtype differs from execution. Next separate topology/query and execution precision in the boundary API; conditioning and physical guards remain. | 2026-11-13 | 2026-11-13 |
@@ -64,6 +64,10 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- On 18 December 2026, the user directed merging `dev` into local `main` and continuing the [frontend cleanup](MAINTENANCE_PLAN.md) on local `main`.
+
+- On 18 December 2026 the user deferred ownership of former Core benchmarks and diagnostics to the frontend cleanup.
 
 - On 18 December 2026, the user authorized Stage 1 of the frontend cleanup following the audit. Review each stage before starting the next and keep plan and policy commits separate from implementation.
 

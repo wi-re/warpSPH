@@ -1,18 +1,21 @@
 # Frontend cleanup and maintenance
 
-## Stage 1 ready for review
+## Stage 1 integrated locally
 
-On 18 December 2026 the user authorized Stage 1 of the structured cleanup,
-with review before each subsequent stage and separate plan, policy and
-implementation commits. Work starts from integrated `main` at `687eee16` on
-the isolated `codex/frontend-cleanup` branch while `dev` is occupied by the
-reference-dataset worktree. Preserve unpublished work on its owning branches.
+On 18 December 2026, the user authorized Stage 1 with review before each
+subsequent stage and separate plan, policy and implementation commits. The
+user then directed merging `dev` into local `main` and continuing frontend
+cleanup there. Stage 1 was verified on `codex/frontend-cleanup` from main at
+`687eee16` and integrated alongside the `dev` research work. Preserve
+unpublished work on its owning branches.
 
 The audit identified 423 tracked files in `scripts/`, including 86 top-level
 probes. The user identified script size as the main concern, with `src/`
 secondary, and agreed to complete the SPHERIC TC10 ownership migration.
 Review scripts after ownership is clear and address verified correctness
-issues before broad removals.
+issues before broad removals. The [audit and proposed gates](reports/frontend-audit-20261218/README.md#proposed-staged-validation)
+identify preexisting edits and record the [bounded Taylor–Green runner
+evidence](reports/frontend-audit-20261218/execution.md).
 
 1. **Ownership and installed baseline.** Apply the [repository layout and
    transfer policy](docs/development-artifacts.md). Confirm the installed
@@ -33,7 +36,8 @@ issues before broad removals.
 4. **TC10 and reviewed transfers.** Keep reusable forcing and its input
    interface in warpSPH, the published protocol and comparisons in
    warpSPHCases, and full-resolution raw data and video with their provenance
-   in external evidence. Follow the [Cases reproduction requirements](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md).
+   in external evidence. Follow the [Cases reproduction requirements](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md)
+   and the [TC10 study](../warpSPHCases/reproductions/soutoiglesias2011/specialized/spheric10/README.md).
    Preserve the existing roll input until a fresh
    wheel can run the default case and the successor matches roll and
    resulting forcing. Verify Cases and frontend script consumers through
@@ -74,9 +78,11 @@ under ignored `reports/frontend-stage1-20261218/`.
 
 ### Frontend ownership review
 
-The unmerged frontend checkpoint `dcc202e3` retains the previous ownership
-transfer. Review these changes individually against the current
-[performance suite](benchmarks/performance/README.md).
+On 18 December 2026, the user deferred ownership of former Core benchmarks
+and diagnostics to the frontend cleanup. The unmerged frontend checkpoint
+`dcc202e3` retains the previous ownership transfer. Review these changes
+individually using the [external ownership review](../warpSPHDevelopment/core/archives/frontend-ownership-review/README.md)
+and the current [performance suite](benchmarks/performance/README.md).
 
 - **B11, step timing and stage attribution.** warpSPH owns full simulator
   steps and stage costs. Use the maintained `steps` and `rhs` suites.
@@ -105,8 +111,8 @@ The retained source at that revision passed four construction checks in
 against its supported source combination.
 
 Worktree and plan handoffs still need reconciliation. Follow unique changes
-in the native-operator, compressible-wall, PESPH and reference-dataset
-checkpoints to their owner and last reproducible result. Preserve the
+in the native-operator, compressible-wall and PESPH checkpoints to their
+owner and last reproducible result. Preserve the
 worktrees and review individual patches before any integration. The PESPH report and
 checksum manifest are filed under `core/experiments/pesph/checkpoint-bd512d7c/`
 in the external development workspace.
