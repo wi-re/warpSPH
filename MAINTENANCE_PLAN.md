@@ -1,47 +1,114 @@
 # Frontend cleanup and maintenance
 
-## Integrated solver and boundary cleanup
+## Stage 1 ready for review
 
-The 14 December 2026 solver baseline is `5ec9f7c2`. Follow the
-[ordered cleanup in the boundary plan](../curvatureBoundaries/PLAN.md#cleanup-before-further-solver-or-boundary-development)
-for the shared benchmark work. Free-surface cases require active surface
-detection. Runs with the detector disabled have a setup failure. Preserve
-cylinder support and identify its three-dimensional flow-past-obstacle
-consumer in geometry order.
+On 18 December 2026 the user authorized Stage 1 of the structured cleanup,
+with review before each subsequent stage and separate plan, policy and
+implementation commits. Work starts from integrated `main` at `687eee16` on
+the isolated `codex/frontend-cleanup` branch while `dev` is occupied by the
+reference-dataset worktree. Preserve unpublished work on its owning branches.
 
-For the frontend review, start with the public case configuration and the
-runner that applies it. Trace the cylinder-wake kernel, CFL, integration and
-diffusion settings, and the artificial-compressibility integration assignments
-in both dam break and sloshing. Determine which settings describe a published
-numerical method and which merely compensate for another path. Review the
-423 tracked files under `scripts/` by responsibility. A case driver runs
-the physical case, compares it with measurements and produces usable results.
-Keep reusable dynamics in the registered case. Put the end-to-end published
-driver beside its study and measurement provenance in
-[warpSPHCases reproductions](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md).
-Keep solver performance benchmarks in the existing benchmark suite. Review
-the 86 `probe*` files for one-off diagnostics to retire at their historical
-revision. Verify each maintained case command from a clean checkout through
-its comparison output, independently of the debug scripts.
+The audit identified 423 tracked files in `scripts/`, including 86 top-level
+probes. The user identified script size as the main concern, with `src/`
+secondary, and agreed to complete the SPHERIC TC10 ownership migration.
+Review scripts after ownership is clear and address verified correctness
+issues before broad removals.
 
-The historical compressible-wall, native-operator, PESPH and reference-data
-states have local branch checkpoints. Review unique changes against main
-before merging any of them. The preserved PESPH run files and checksum
-manifest are under `warpSPHDevelopment/core/experiments/pesph/checkpoint-bd512d7c/`.
+1. **Ownership and installed baseline.** Apply the [repository layout and
+   transfer policy](docs/development-artifacts.md). Confirm the installed
+   console command and Python runner outside the source checkout. State the
+   supported dependency versions and check the declared Warp and native
+   entry points independently. The audit found a Python floor mismatch, a
+   missing default sloshing motion input in the wheel, and a native import
+   that requires Warp. Review Stage 1 evidence before starting Stage 2.
+2. **Scripts, correctness and configuration.** Verify live script consumers
+   and specific rule violations. Address terminal failure status, disabled or
+   ineffective free-surface detection, and tilted gravity before bulk removal.
+   Verify the effective cylinder-wake settings and the exact-delta driver
+   constraints in dam break and sloshing. Preserve published solver choices
+   unless independently qualified.
+3. **Execution and test contracts.** Qualify accepted-step status, CUDA
+   replay, restart and exports on matched CPU/CUDA workloads. Keep the
+   baseline and independent numerical checks and record timing scopes.
+4. **TC10 and reviewed transfers.** Keep reusable forcing and its input
+   interface in warpSPH, the published protocol and comparisons in
+   warpSPHCases, and full-resolution raw data and video with their provenance
+   in external evidence. Follow the [Cases reproduction requirements](../warpSPHCases/docs/PAPER_REPRODUCTIONS.md).
+   Preserve the existing roll input until a fresh
+   wheel can run the default case and the successor matches roll and
+   resulting forcing. Verify Cases and frontend script consumers through
+   Sensor 1 comparison output before retiring old paths. Review other
+   transfers and removals individually.
+5. **Scheme and operator cleanup.** Consolidate only after equivalent
+   behavior and ownership are demonstrated. Keep independent oracles,
+   physical models and fresh stage evaluations.
 
-## Earlier maintenance items
+For analytic walls, follow curvatureBoundaries' repository rules and its
+[shared benchmark order](../curvatureBoundaries/PLAN.md#cleanup-before-further-solver-or-boundary-development).
+The 14 December integrated boundary baseline was `5ec9f7c2`. Exposed free
+surfaces require an active detector that the selected scheme uses. Preserve
+cylinder support for the three-dimensional flow study, and keep element-only
+and mixed-probe coverage distinct. Require a short admitted element-wall run
+and restart before claiming installed element support.
 
-Open work from the 18 November 2026 survey of `de1ad655`. Run commands from this checkout in the documented Warp environment. The ordinary solver and the optional analytic-wall installation have different prerequisites and can be checked independently.
+### Stage 1 verification
 
-- [ ] **Make the installation instructions reproducible.** Compare `requires-python` and classifiers in [pyproject.toml](pyproject.toml) with the required Integrators 0.7.1 floor of Python 3.11. Align the advertised floor with a tested interpreter. Give the install instructions a table of tested frontend, Core and Integrators revisions or wheel hashes. The 0.7.1 Git tags and the older PyPI distributions are separate installation choices. Verify the chosen source or wheel instructions in a clean environment, outside the checkout, and print the imported paths and versions.
-- [ ] **Resolve the optional analytic-wall installation from the frontend side.** At survey time the `boundaries` extra requested `9a144db54f3cad35faefa5bfb20731d167517a3d`. GitHub rejected a fresh fetch. The locally preserved source at that revision passed four construction checks, while the current sibling API failed collection. Record how to reproduce the working local combination and label its availability in the [port handoff](NATIVE_FRONTEND_PORT_HANDOFF.md). Change the advertised install target only when a fresh environment can obtain it and run `python -m pytest tests/test_fluxbridgeBoundary.py -k explicit_backend_and_box_policy`. Use a short analytic-wall run with restart before claiming solver-level compatibility. This item belongs to the frontend packaging, documentation and tests.
-- [ ] **Keep a boundary-independent runner check.** Run the normal CLI on the supported baseline using the small Sod case below. Open the resulting HDF5 and verify increasing frame times, 80 particles per frame, finite positions and densities, and a final recorded time matching the runner. The survey run wrote three frames. Keep this quick check next to the release smoke instructions.
-- [ ] **Reconcile worktrees and stale status notes.** Compare `git worktree list`, per-worktree status and `git log main..HEAD`. The survey found unpublished work in the analytic-compressible-boundaries, native-frontend-operators and PESPH worktrees. For each, identify the owning plan, intended continuation and any unique patches or diagnostics. Update stale “running” or “next” statements in the relevant handoffs against the latest evidence. Close this item when a maintainer can find the active branch and last reproducible result for each thread. Preserve worktrees containing unique work.
+- The frontend metadata now follows the Integrators Python 3.11 floor.
+  Wheel resolution rejected target 3.10 and accepted 3.11. The executed
+  source and wheel checks used Python 3.13.14.
+- The isolated Warp wheel passed dependency checks, catalogue discovery
+  and CPU Sod precision/override setup. The documented CUDA Taylor–Green
+  run completed six steps in the source control with Boundaries and in
+  the installed wheel without it. All 47 numeric HDF5 datasets were finite
+  and exactly equal. The recorded times, positions, velocities and densities
+  also matched the pre-cleanup trajectory. Both videos decoded six frames.
+- The native wheel passed dependency checks, public imports, case help and
+  Sod and Taylor–Green CPU setup with Warp, Plotting and Boundaries absent.
+  Native kernel and trajectory qualification use the separate
+  [native validation path](docs/native_installation.md).
 
-```sh
-out=$(mktemp -d)
-python -m warpSPHRun sod --device cpu --nx 64 --nSteps 3 --no-show --no-plot --no-video \
-  --store --storeMode trajectory --exportRoot "$out"
-```
+The clean-source import checker still reports the retired cylinder-wake
+gallery import, scheduled for Stage 2. Default installed TC10 roll input
+and motion parity remain Stage 4 gates. The local review logs are retained
+under ignored `reports/frontend-stage1-20261218/`.
 
-Update the [plan index](PLANS.md) as items close. The [release checkpoint](RELEASE_0_7_1_PLAN.md) owns historical 0.7.1 evidence and the [ACSPH plan](ACSPH_PLAN.md) owns numerical follow-up.
+### Frontend ownership review
+
+The unmerged frontend checkpoint `dcc202e3` retains the previous ownership
+transfer. Review these changes individually against the current
+[performance suite](benchmarks/performance/README.md).
+
+- **B11, step timing and stage attribution.** warpSPH owns full simulator
+  steps and stage costs. Use the maintained `steps` and `rhs` suites.
+  Adapt UID-aligned accepted-state comparison and exclusive stage timing
+  only for a named decision, with matched accepted clocks and a separate
+  instrumentation cost check.
+- **B12, live-case search.** warpSPH owns search behavior observed in a
+  registered case. Use the maintained `search` and `steps` suites. Retrieve
+  accepted-state and rebuild comparisons when a topology decision needs
+  them. Keep isolated neighbor-search mechanisms and operator probes in Core.
+- **B13, wave workloads and readbacks.** Retain wave-specific lane and tiled
+  workload code at the checkpoint until a supported consumer needs it.
+  Use `scripts/audit_case.py` for call attribution and Core's operator
+  benchmarks for generic kernel and Krylov measurements. Require a named
+  case and verify its graph and host-read behavior before promotion.
+
+## Historical checks
+
+The release record documents the 0.7.1 packaging checks. The 18 November
+survey at `de1ad655` used a three-step CPU Sod rollout with 80 particles per
+HDF5 frame, increasing frame times, finite positions and densities, and
+exact final time agreement. At `de1ad655`, the former `boundaries` extra
+pinned `9a144db54f3cad35faefa5bfb20731d167517a3d`. A fresh fetch failed.
+The retained source at that revision passed four construction checks in
+`tests/test_fluxbridgeBoundary.py`. Review the current element integration
+against its supported source combination.
+
+Worktree and plan handoffs still need reconciliation. Follow unique changes
+in the native-operator, compressible-wall, PESPH and reference-dataset
+checkpoints to their owner and last reproducible result. Preserve the
+worktrees and review individual patches before any integration. The PESPH report and
+checksum manifest are filed under `core/experiments/pesph/checkpoint-bd512d7c/`
+in the external development workspace.
+
+[Plan index](PLANS.md) · [Release checkpoint](RELEASE_0_7_1_PLAN.md)

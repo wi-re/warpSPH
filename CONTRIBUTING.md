@@ -2,27 +2,16 @@
 
 ## Setting up
 
-The four repositories are developed together, so editable installs from a common
-parent directory are the supported setup. Install `warpSPHCore` before
-`warpSPH` — see [Precision](README.md#precision-and-other-things-that-bite) for
-why the ordering matters at *import* time.
+Follow the [pinned local installation](README.md#install) with Python 3.11
+or newer. Use `./warpSPH[warp,dev]` for the frontend argument so the environment
+installs both the default runtime and the development tools.
+Run the [installation checks](README.md#verify-an-installation) outside the
+checkout before relying on a built wheel.
 
-```bash
-mkdir warp-sph-stack && cd warp-sph-stack
-git clone https://github.com/wi-re/warpSPHCore
-git clone https://github.com/wi-re/warpSPHIntegrators
-git clone https://github.com/wi-re/warpSPHPlotting
-git clone https://github.com/wi-re/warpSPH
-
-conda create -n warp_env python=3.14 && conda activate warp_env
-pip install -e warpSPHCore/ warpSPHIntegrators/ warpSPHPlotting/
-pip install -e "warpSPH/[dev]"
-```
-
-A CUDA device is required for anything beyond imports.
-
-Optionally, for the analytic boundary tests and `--wallRepresentation analytic`, install `warpSPHBoundaries` as well (`git clone https://github.com/wi-re/warpSPHBoundaries`,
-`pip install -e warpSPHBoundaries/`). The `tests/test_analytic*.py` files skip without it, and `check_imports.py` only verifies its imports when it is installed.
+For element-wall work, follow curvatureBoundaries' repository rules and
+use its separately installed package from the pinned checkout. Verify the
+admitted solver and element roster through the current runner before making
+a support claim.
 
 ## Notebooks: set up nbstripout first
 
@@ -41,41 +30,29 @@ nbstripout --status             # should say "installed in repository ..."
 `--install` is per-clone. Run it again in every clone, and after any
 `.git/config` reset.
 
-A handful of notebooks committed before this was set up still carry their
-outputs; the filter is a `clean` filter, so those keep their outputs until the
-file is next staged. That is expected, not a sign the filter is broken.
-
 ## Before committing
 
-There is deliberately **no hosted CI** — the suite and the sweep both need a
-CUDA device, which makes GitHub runners a poor trade. Run the checks locally
-instead.
+Run local checks for the behavior you changed. CUDA, native backend and
+precision requirements vary by selection.
 
 ```bash
-scripts/run_tests.sh                  # 89 tests, ~2 min
-scripts/check_imports.py              # every module imports; every import resolves
+python -m pytest --collect-only
+scripts/run_tests.sh tests/test_caseSpec.py
+scripts/check_imports.py
 ```
 
-`check_imports.py` is the one to run after any rename or refactor: it imports
-each module for real, then AST-scans every `.py` **and notebook cell** in the
-repo for `warpSPH*` imports and verifies both the module and the imported
-symbol exist. Nothing else executes function-level or notebook imports.
-
-For a bigger change, also sweep every case:
-
-```bash
-scripts/run_sweep.py                  # every case, 5 steps each, ~4 min
-scripts/run_sweep.py --cases sod noh  # or just the affected ones
-```
-
-Each case runs in its own process, sequentially, so one crashing case cannot
-take the sweep down with it. Results land in `sweeps/sweep_<timestamp>/`.
+The [import checker](README.md#tests) covers modules, function-local imports
+and notebook cells. Use `scripts/run_sweep.py --list` to inspect registered
+checkout cases. For execution, use the [monitored six-step
+check](README.md#verify-an-installation) or select and monitor the affected
+cases. The sweep records results for each subprocess in
+`sweeps/sweep_<timestamp>/`.
 
 If you touched a `@wp.kernel` or `@wp.func`, the gradcheck scripts are what
 catch silently-wrong gradients that the forward-only physics tests cannot see:
 
 ```bash
-python -m pytest tests/test_gradcheck_scripts.py     # all 15, in subprocesses
+python -m pytest tests/test_gradcheck_scripts.py     # selected scripts run in subprocesses
 python scripts/gradcheck_deltaSPH.py                 # or one, while iterating
 ```
 

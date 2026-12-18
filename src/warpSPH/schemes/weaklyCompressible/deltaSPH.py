@@ -40,12 +40,10 @@ from ...modules.mdbc.velocity import CONTINUITY_WALL_KINDS
 from ...modules.mdbc.original import INTEGRATED_WALL_DENSITY, reconstructOriginalMdbc
 from ...utils.syncFree import cachedKindIndex
 from ...modules.momentum import computeMomentum
-from ...modules.momentum.elementWall import continuityWallRate
 from ...rigidBody.elements import boundaryGraphKey, buildBoundaryAdjacency, hasElementBodies, usesElementWalls
 from ...rigidBody.loads import BodyLoadChannel, newStageLoads, reduceStageLoads
 from ...rigidBody.update import bodyRates, placeBodyParticles, setBodyAccelerations
 from ...modules.pressure import computePressureForceSurfaceAware
-from ...modules.pressure.elementWall import pressureWallAcceleration
 from ...modules.density.gradRhoL import computeGradRhoL
 from ...modules.surfaceDetection import detectFreeSurface
 from warpSPHCore import OperationDirection, SupportScheme, buildVerletList
@@ -215,12 +213,16 @@ def _deltaSPH_rhs(
     with record_function("[warpSPH] - [deltaSPH - 13] continuity"):
         wallRate = None
         if boundary is not None:
+            from ...modules.momentum.elementWall import continuityWallRate
+
             wallRate = continuityWallRate(boundary, currentState, config.domain, config.kernel,
                                           mirrored=schemeConfig.elementMirrorPressure)
 
     with record_function("[warpSPH] - [deltaSPH - 14] pressure force"):
         wallPressure = None
         if boundary is not None:
+            from ...modules.pressure.elementWall import pressureWallAcceleration
+
             pressureGradients = None
             if not schemeConfig.elementMirrorPressure:
                 pressureGradients = computeGradRhoL(currentState, config, schemeConfig, adjacency,

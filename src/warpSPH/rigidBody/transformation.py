@@ -3,20 +3,22 @@ origin, then translation to the centre of mass, as a 3x3 homogeneous matrix.
 """
 
 import torch
-import warp as wp
-from warpSPHCore.wp_type_config import scalar_t
+from warpSPHCore._backend import BACKEND
 
 __all__ = ['getTransformationMatrix']
 
-_vec2 = wp.types.vector(length=2, dtype=scalar_t)
+if BACKEND == 'warp':
+    import warp as wp
+    from warpSPHCore.wp_type_config import scalar_t
 
+    _vec2 = wp.types.vector(length=2, dtype=scalar_t)
 
-@wp.func
-def rigidVelocityAtOffset(velocities: wp.array2d(dtype=scalar_t), body: int,
-                          offset: _vec2) -> _vec2:
-    omega = velocities[body, 2]
-    return _vec2(velocities[body, 0] - omega * offset[1],
-                 velocities[body, 1] + omega * offset[0])
+    @wp.func
+    def rigidVelocityAtOffset(velocities: wp.array2d(dtype=scalar_t), body: int,
+                              offset: _vec2) -> _vec2:
+        omega = velocities[body, 2]
+        return _vec2(velocities[body, 0] - omega * offset[1],
+                     velocities[body, 1] + omega * offset[0])
 
 
 def getTransformationMatrix(pose):
