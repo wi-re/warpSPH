@@ -262,6 +262,35 @@ def _alarmStopsStep(ctx, state, result, alarm, say, absStep, t, vmax):
     return True
 
 
+def _stallWatchdog(ctx, result, say, absStep, t, dtAtFloorStreak, recentTimes):
+    spec = ctx.spec
+    if spec.stallDtSteps is not None and ctx.config.minDt is not None:
+        with record_function("[runner] stall watchdog dt read"):
+            dtAtFloor = _scalar(ctx.config.dt) <= ctx.config.minDt * 1.0001
+        dtAtFloorStreak = dtAtFloorStreak + 1 if dtAtFloor else 0
+        if dtAtFloorStreak >= spec.stallDtSteps:
+            say(f'dt has been pinned at the minDt floor '
+                f'({ctx.config.minDt:g}) for {dtAtFloorStreak} consecutive '
+                f'steps as of step {absStep} (t={t:g}); stopping -- '
+                f'simulated time is effectively frozen.')
+            result.diverged = True
+            result.stopReason = 'stallDtSteps: dt pinned at minDt'
+            return dtAtFloorStreak
+    if spec.stallProgress is not None and spec.tLimit:
+        recentTimes.append(t)
+        if len(recentTimes) == recentTimes.maxlen:
+            advanced = recentTimes[-1] - recentTimes[0]
+            if advanced < spec.stallProgress * spec.tLimit:
+                say(f'simulated time advanced {advanced:.3g} '
+                    f'over the last {STALL_WINDOW_STEPS} steps as of step {absStep} '
+                    f'(t={t:g}), below stallProgress x tLimit = '
+                    f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
+                    f'simulated time is effectively frozen.')
+                result.diverged = True
+                result.stopReason = 'stallProgress: simulated time frozen'
+    return dtAtFloorStreak
+
+
 class _Timer:
     """CUDA-event timing where available, wall clock otherwise."""
 
@@ -980,40 +1009,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             if _rejectNonFiniteStep(result, say, absStep, t, vmax):
                 break
 
-        # `stallDtSteps` watchdog: a healthy adaptive-dt run should never sit
-        # at `minDt` for long. When it does, simulated time is effectively
-        # frozen (a single outlier particle typically pins the global CFL
-        # estimate -- see ACSPH_PLAN.md's dam-break stall) and every further
-        # step burns wall-clock without progress, so stop rather than run out
-        # the clock to tLimit/nSteps at the floor.
-        if spec.stallDtSteps is not None and ctx.config.minDt is not None:
-            with record_function("[runner] stall watchdog dt read"):
-                dtAtFloor = _scalar(ctx.config.dt) <= ctx.config.minDt * 1.0001
-            if dtAtFloor:
-                dtAtFloorStreak += 1
-            else:
-                dtAtFloorStreak = 0
-            if dtAtFloorStreak >= spec.stallDtSteps:
-                say(f'dt has been pinned at the minDt floor '
-                    f'({ctx.config.minDt:g}) for {dtAtFloorStreak} consecutive '
-                    f'steps as of step {absStep} (t={t:g}); stopping -- '
-                    f'simulated time is effectively frozen.')
-                result.diverged = True
-                result.stopReason = 'stallDtSteps: dt pinned at minDt'
-                break
-
-        if spec.stallProgress is not None and spec.tLimit:
-            recentTimes.append(t)
-            if len(recentTimes) == recentTimes.maxlen and \
-                    recentTimes[-1] - recentTimes[0] < spec.stallProgress * spec.tLimit:
-                say(f'simulated time advanced {recentTimes[-1] - recentTimes[0]:.3g} '
-                    f'over the last {STALL_WINDOW_STEPS} steps as of step {absStep} '
-                    f'(t={t:g}), below stallProgress x tLimit = '
-                    f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
-                    f'simulated time is effectively frozen.')
-                result.diverged = True
-                result.stopReason = 'stallProgress: simulated time frozen'
-                break
+        dtAtFloorStreak = _stallWatchdog(ctx, result, say, absStep, t, dtAtFloorStreak, recentTimes)
+        if result.diverged:
+            break
 
         with record_function("[runner] velocity alarm check"):
             alarmStops = _alarmStopsStep(ctx, runningState, result, alarm, say, absStep, t, vmax)
@@ -1195,31 +1193,8 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
             break
         if case.timestep is not None:
             ctx.config.dt = case.timestep(ctx, runningState)
-        stop = None
-        if spec.stallDtSteps is not None and ctx.config.minDt is not None:
-            if _scalar(ctx.config.dt) <= ctx.config.minDt * 1.0001:
-                dtAtFloorStreak += 1
-            else:
-                dtAtFloorStreak = 0
-            if dtAtFloorStreak >= spec.stallDtSteps:
-                stop = (f'dt has been pinned at the minDt floor '
-                    f'({ctx.config.minDt:g}) for {dtAtFloorStreak} consecutive '
-                    f'steps as of step {absStep} (t={t:g}); stopping -- '
-                    f'simulated time is effectively frozen.')
-                result.stopReason = 'stallDtSteps: dt pinned at minDt'
-        if stop is None and spec.stallProgress is not None and spec.tLimit:
-            recentTimes.append(t)
-            if len(recentTimes) == recentTimes.maxlen and \
-                    recentTimes[-1] - recentTimes[0] < spec.stallProgress * spec.tLimit:
-                stop = (f'simulated time advanced {recentTimes[-1] - recentTimes[0]:.3g} '
-                    f'over the last {STALL_WINDOW_STEPS} steps as of step {absStep} '
-                    f'(t={t:g}), below stallProgress x tLimit = '
-                    f'{spec.stallProgress * spec.tLimit:.3g}; stopping -- '
-                    f'simulated time is effectively frozen.')
-                result.stopReason = 'stallProgress: simulated time frozen'
-        if stop is not None:
-            say(stop)
-            result.diverged = True
+        dtAtFloorStreak = _stallWatchdog(ctx, result, say, absStep, t, dtAtFloorStreak, recentTimes)
+        if result.diverged:
             break
         if _alarmStopsStep(ctx, runningState, result, alarm, say, absStep, t, vmax):
             break
