@@ -162,7 +162,7 @@ $\bar\rho_{ij}=(\rho_i+\rho_j)/2$ in place of $\rho_i$. Multiplication
 by $m_i$ then gives unequal opposite force magnitudes at unequal densities,
 even with identical smoothing lengths and antisymmetric kernel gradients.
 For such a pair $|F_{ij}|/|F_{ji}|=\rho_i/\rho_j$ in the base scheme.
-[Marrone et al., Eq. (5)](https://www.sciencedirect.com/science/article/pii/S0045782510003725) · [Sun et al., Eq. (1)](https://www.sciencedirect.com/science/article/pii/S0045782516309112)
+[Marrone et al., Eq. (5)](https://www.sciencedirect.com/science/article/pii/S0045782510003725) · [Sun et al., Eq. (1)](https://doi.org/10.1016/j.cma.2016.10.028)
 
 ## DualSPHysics reference scheme
 
@@ -250,6 +250,26 @@ the Morris integral, without the sampled pair's $0.01h^2$ regularization.
 The DualSPHysics fluid pairs retain the laminar equation above even when
 the element viscosity is Morris. The measured comparison therefore tests
 the whole wall model, including its density and velocity extensions.
+
+## Sun 2017 cylinder wake
+
+The `cylinderWake` case with `sun2017DeltaSPH` defaults to Wendland C2,
+Runge–Kutta 4, frozen diffusion across its stages, and acoustic CFL 1.5.
+Explicitly selecting `symplecticEuler` uses the local alternative with fresh
+diffusion at each stage. Use `deltaSPH` for independently configurable kernel,
+integrator and CFL. The Sun preset applies to the sampled periodic wake. Its
+geometry differs from the open-boundary cylinder in the paper. [Sun et al. (2017)](https://doi.org/10.1016/j.cma.2016.10.028)
+
+Use `params.targetDt` for the startup seed. An explicit `simulation.dt`
+conflicts with this case's initialization. If `soundSpeed` is omitted, the
+case derives the sound speed from the seed and the initialized flow. Adaptive
+timing then applies the Sun timestep constraints and growth limits. Set
+`adaptiveDt=false` to keep the startup timestep. Prescribing `soundSpeed`
+selects the historical fixed-step mode with `targetDt` as the actual step.
+An explicit adaptive request conflicts with that mode. The resolved
+`timestepPolicy` records the sound-speed mode, target and effective
+adaptivity, and the initialized simulation configuration records the actual
+timestep. Fixed steps can exceed the paper's acoustic bound.
 
 ## Structured and derived case parameters
 

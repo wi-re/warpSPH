@@ -4,16 +4,42 @@ from dataclasses import replace
 
 import torch
 from warpSPHCore import KernelFunctions
-from warpSPHIntegrators.schemes import IntegrationSchemeType, get_scheme
+from warpSPHIntegrators.schemes import IntegrationSchemeType
 
 from ...configurations.region import BCType
 from ...enumTypes import WeaklyCompressibleSPHScheme
-from ...runner import Parameter, caseMain, registerCase
+from ...runner import Parameter, caseMain, registerCase, resolveEnum
 from ...sample import sampleShellv2
 from ..common.parameters import WEAKLY_COMPRESSIBLE_PARAMETERS, obstacleParameters
 from ..common.weaklyCompressible import (SHAPE_PRESETS, attachElementObstacles, boundaryRegion,
                                          buildRegionSystem, domainFluidSdf, fluidRegion, paramShapeSdf)
 from .movingObstacle import movingObstacleCase
+
+
+def resolveSimulation(spec, explicit):
+    scheme = getattr(spec.scheme, 'name', spec.scheme)
+    if str(scheme).casefold() != WeaklyCompressibleSPHScheme.sun2017DeltaSPH.name.casefold():
+        return spec
+
+    kernel = KernelFunctions.Wendland2
+    cfl = 1.5
+    method = IntegrationSchemeType.rungeKutta4
+    if 'kernel' in explicit and resolveEnum(KernelFunctions, spec.kernel) != kernel:
+        raise ValueError('simulation.kernel: the Sun 2017 cylinder wake requires Wendland2')
+    if 'cflFactor' in explicit and spec.cflFactor != cfl:
+        raise ValueError('simulation.cflFactor: the Sun 2017 cylinder wake requires 1.5')
+    if 'integrationScheme' in explicit:
+        method = resolveEnum(IntegrationSchemeType, spec.integrationScheme)
+        if method not in (IntegrationSchemeType.rungeKutta4, IntegrationSchemeType.symplecticEuler):
+            raise ValueError('simulation.integrationScheme: the Sun 2017 cylinder wake supports '
+                             'rungeKutta4 with frozen diffusion or symplecticEuler with fresh diffusion')
+    if 'dt' in explicit and spec.dt is not None:
+        raise ValueError('simulation.dt: the Sun 2017 cylinder wake starts from params.targetDt')
+    fixedSoundSpeed = spec.param('soundSpeed') is not None
+    if 'adaptiveDt' in explicit and spec.adaptiveDt and fixedSoundSpeed:
+        raise ValueError('simulation.adaptiveDt: params.soundSpeed selects the fixed params.targetDt step')
+    return replace(spec, kernel=kernel.name, integrationScheme=method.name, cflFactor=cfl,
+                   adaptiveDt=spec.adaptiveDt and not fixedSoundSpeed)
 
 
 def configureScheme(ctx):
@@ -24,16 +50,16 @@ def configureScheme(ctx):
     if ctx.scheme == WeaklyCompressibleSPHScheme.sun2017DeltaSPH:
         if ctx.spec.dim != 2 or ctx.param('obstacleShape') != 'circle':
             raise ValueError('Concentric wall sampling requires a two-dimensional circle')
-        method = IntegrationSchemeType.rungeKutta4
-        if ctx.config.integrationScheme == IntegrationSchemeType.symplecticEuler:
-            method = IntegrationSchemeType.symplecticEuler
-            ctx.schemeConfig.freezeDiffusionAcrossStages = False
-        ctx.config.kernel = KernelFunctions.Wendland2
-        ctx.config.integrationScheme = method
-        ctx.config.cflFactor = 1.5
-        ctx.integrator = get_scheme(method)
-        ctx.spec = replace(ctx.spec, kernel=ctx.config.kernel.name, integrationScheme=method.name,
-                           cflFactor=ctx.config.cflFactor)
+        ctx.schemeConfig.freezeDiffusionAcrossStages = (
+            ctx.config.integrationScheme == IntegrationSchemeType.rungeKutta4
+        )
+        fixedSoundSpeed = ctx.param('soundSpeed') is not None
+        ctx.scratch['timestepPolicy'] = {
+            'startupParameter': 'targetDt',
+            'startupTargetDt': ctx.param('targetDt'),
+            'soundSpeedMode': 'prescribed' if fixedSoundSpeed else 'derived',
+            'adaptiveAfterStartup': ctx.config.adaptiveDt,
+        }
 
 
 def buildSystem(ctx):
@@ -86,6 +112,7 @@ cylinderWakeCase = registerCase(replace(
     name='cylinderWake',
     description='Periodic delta-SPH wake past a stationary no-slip disc.',
     supportedSchemes=('deltaSPH', 'sun2017DeltaSPH'),
+    resolveSimulation=resolveSimulation,
     configureScheme=configureScheme,
     buildSystem=buildSystem,
     initialConditions=initialConditions,

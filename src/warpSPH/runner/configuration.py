@@ -698,6 +698,7 @@ def resolvedConfiguration(ctx):
             'integrator': {'identifier': ctx.integrator.identifier.name, 'name': ctx.integrator.name},
             'solverConfig': ctx.exportFunction(ctx.schemeConfig), 'versions': versions,
             'surfaceDetection': _surfaceDetectionStatus(ctx),
+            **({'timestepPolicy': ctx.scratch['timestepPolicy']} if 'timestepPolicy' in ctx.scratch else {}),
             'stage': 'setup (no particle sampling)' if 'initialParticleCount' not in ctx.scratch else 'initialized'}
 
 
