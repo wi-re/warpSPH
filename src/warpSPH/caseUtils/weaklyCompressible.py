@@ -618,23 +618,7 @@ def buildObstacleSDF(
     raise ValueError(f"Unsupported obstacleType: {obstacleType}")
 
 
-def build_sdfs(config, schemeConfig, band: int, args, domain, interiorDomain, obstacle):
-    fluid_sdf = lambda x: sampleDomainSDF(x, domain, invert=True)
-    union = lambda sdf1, sdf2: operatorDict["union"](sdf1, sdf2)
-
-    fluidW = args.W
-    fluidH = args.L * args.fillRatio
-    box_sdf = lambda points: sampleSDF(
-        points,
-        operatorDict["translate"](
-            lambda x: getSDF("box")["function"](
-                x, torch.tensor([fluidW / 2, fluidH / 2], device=points.device, dtype=points.dtype)
-            ),
-            torch.tensor([0.0, interiorDomain.min[1] + fluidH / 2], device=points.device, dtype=points.dtype),
-        ),
-        invert=False,
-    )
-
+def _build_wall_sdfs(config, schemeConfig, args, interiorDomain, obstacle):
     maxExtent = obstacle["maxExtent"]
     aspectRatio = obstacle["aspectRatio"]
     offsetX = obstacle["offsetX"]
@@ -668,8 +652,27 @@ def build_sdfs(config, schemeConfig, band: int, args, domain, interiorDomain, ob
         )
 
     domain_sdf = lambda x: domainSDF(x, domain_domain, invert=False)
-    merged_sdf = union(domain_sdf, obstacle_sdf) if args.obstacleActive else domain_sdf
-    domain_sdf = lambda x: sampleSDF(x, merged_sdf, invert=False)
+    merged_sdf = operatorDict["union"](domain_sdf, obstacle_sdf) if args.obstacleActive else domain_sdf
+    return lambda x: sampleSDF(x, merged_sdf, invert=False), obstacle_sdf
+
+
+def build_sdfs(config, schemeConfig, band: int, args, domain, interiorDomain, obstacle):
+    fluid_sdf = lambda x: sampleDomainSDF(x, domain, invert=True)
+
+    fluidW = args.W
+    fluidH = args.L * args.fillRatio
+    box_sdf = lambda points: sampleSDF(
+        points,
+        operatorDict["translate"](
+            lambda x: getSDF("box")["function"](
+                x, torch.tensor([fluidW / 2, fluidH / 2], device=points.device, dtype=points.dtype)
+            ),
+            torch.tensor([0.0, interiorDomain.min[1] + fluidH / 2], device=points.device, dtype=points.dtype),
+        ),
+        invert=False,
+    )
+
+    domain_sdf, obstacle_sdf = _build_wall_sdfs(config, schemeConfig, args, interiorDomain, obstacle)
 
     regions = [
         buildRegion(config, schemeConfig, box_sdf, RegionType.Fluid, initialConditions={}, shortEdge=args.W > args.L),
@@ -800,7 +803,7 @@ def alignInteriorDomainToLattice(domain, interiorDomain, dx, periodic=None):
 
 
 def buildRegions(config, schemeConfig, simSetup, args, domain, interiorDomain, obstacle):
-    regions, _, domain_sdf, _ = build_sdfs(config, schemeConfig, args.band, args, domain, interiorDomain, obstacle)
+    domain_sdf, _ = _build_wall_sdfs(config, schemeConfig, args, interiorDomain, obstacle)
 
     fluidW = args.fluidWidth * simSetup.W
     fluidH = args.fillRatio * simSetup.L
