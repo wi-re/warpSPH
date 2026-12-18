@@ -924,8 +924,7 @@ scripts/check_imports.py            # every module imports; every import resolve
 
 It imports each module under `warpSPH` for real, then AST-scans every `.py` and
 notebook cell in the repo for `warpSPH*` imports and verifies both the module
-and the imported symbol exist. The wake path in `scripts/record_solver_gallery.py`
-still references a retired import and is a known scanner failure.
+and the imported symbol exist.
 
 ## Gallery
 
@@ -946,6 +945,13 @@ scripts/render_examples.py --only dambreak ldc
 ```
 
 (For "does every case still run", `scripts/run_sweep.py` is the right tool.)
+
+The November 2026 solver output collection was recorded separately. Its
+historical wake preset used a retired case and can be inspected with
+`git show f3c8bb97:scripts/record_solver_gallery.py`. For the exact retained
+wake window, use `source/wake-followup/record_solver_gallery.py` and the
+matching snapshots listed in `wake-followup-provenance.json` in the original
+`results/solver_gallery_2026-11-03/` evidence bundle.
 
 ### Compressible
 

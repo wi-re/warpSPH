@@ -11,12 +11,38 @@ from dataclasses import replace
 from pathlib import Path
 
 
+def _recording_case(value):
+    if value == 'wake':
+        raise argparse.ArgumentTypeError(
+            'the November 2026 wake is a historical preset. Its bundled recorder '
+            'is available at f3c8bb97:scripts/record_solver_gallery.py. '
+            'See README.md under Gallery for the frozen follow-up recipe.')
+    return value
+
+
+def _case_defaults(name):
+    if name == 'triple':
+        from warpSPH.cases.compressible.triplePoint import triplePointCase as case
+        return case, 128, 5.0
+    if name == 'khh':
+        from warpSPH.cases.compressible.kelvinHelmholtz import kelvinHelmholtzCase as case
+        return case, 256, 4.0
+    if name == 'sloshing':
+        from warpSPH.cases.freeSurface.sloshingTank import sloshingTankCase as case
+        return case, 200, 7.0
+    if name == 'random':
+        from warpSPH.cases.periodic.randomFlow import randomFlowCase as case
+        return case, 128, 6.0
+    if name == 'tgv':
+        from warpSPH.cases.periodic.tgvWeaklyCompressible import tgvWeaklyCompressibleCase as case
+        return case, 512, 1.0
+    raise ValueError(f'Unknown gallery case {name!r}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--case', choices=['triple', 'khh', 'sloshing', 'random', 'tgv', 'wake'], required=True)
-    p.add_argument('--shape', choices=['disk','square'], default='disk')
-    p.add_argument('--wake-length', type=float, default=24.0)
-    p.add_argument('--wake-height', type=float, default=12.0)
+    p.add_argument('--case', type=_recording_case,
+                   choices=['triple', 'khh', 'sloshing', 'random', 'tgv'], required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--duration', type=float)
     p.add_argument('--nx', type=int, help='particles per axis (case default otherwise)')
@@ -26,34 +52,17 @@ def main():
     args = p.parse_args()
     if args.interval <= 0:
         p.error('--interval must be positive')
-    args.output.mkdir(parents=True, exist_ok=False)
     from warpSPHBootstrap import bootstrap
     bootstrap(precision='float32')
     import h5py
     import numpy as np
     from warpSPH.runner import run
-    if args.case == 'triple':
-        from warpSPH.cases.compressible.triplePoint import triplePointCase as case
-        nx, duration = 128, 5.0
-    elif args.case == 'khh':
-        from warpSPH.cases.compressible.kelvinHelmholtz import kelvinHelmholtzCase as case
-        nx, duration = 256, 4.0
-    elif args.case == 'sloshing':
-        from warpSPH.cases.freeSurface.sloshingTank import sloshingTankCase as case
-        nx, duration = 200, 7.0
-    elif args.case == 'tgv':
-        from warpSPH.cases.periodic.tgvWeaklyCompressible import tgvWeaklyCompressibleCase as case
-        nx, duration = 512, 1.0
-    elif args.case == 'wake':
-        from warpSPH.cases.boundaries.cylinderWake import cylinderWakeCase as case
-        nx, duration = 384, 12.0
-    else:
-        from warpSPH.cases.periodic.randomFlow import randomFlowCase as case
-        nx, duration = 128, 6.0
+    case, nx, duration = _case_defaults(args.case)
     nx = args.nx if args.nx is not None else nx
     if nx < 2 or args.viscosity < 0:
         p.error('nx must be >= 2 and viscosity nonnegative')
     duration = args.duration if args.duration is not None else duration
+    args.output.mkdir(parents=True, exist_ok=False)
     old_step = case.postStep
     from warpsph_remote.publisher import SimulationPublisher
     publisher = SimulationPublisher(f'Gallery 2026-11-03 | {args.case} nx={nx}', measurements=True, diagnostic_interval=.1)
@@ -149,9 +158,6 @@ def main():
     elif args.case == 'sloshing':
         # Preserve the reference acoustic timestep / particle-spacing ratio.
         params=dict(targetDt=.0001 * 200 / nx)
-    elif args.case == 'wake':
-        params=dict(shape=args.shape, Re=100.0, Ly=args.wake_height,
-                    xb=args.wake_length / 4, soundSpeed=10.0, targetDt=.001)
     if args.case == 'random':
         output.attrs.update(seed=args.seed, kinematicViscosity=args.viscosity,
                             initialVelocity='tileable divergence-free Perlin potential; max speed 1',
@@ -159,7 +165,6 @@ def main():
     try:
         recorded_case = publisher.bind_case(replace(case, postStep=post_step))
         result = run(recorded_case, nx=nx, tLimit=duration,
-                     **(dict(L=args.wake_length, execution='eager') if args.case=='wake' else {}),
                      plot=True, video=True, plotInterval=100, exportRoot=str(args.output / 'preview'),
                      store=False, show=False, holdPlot=False, progress=True, velocityAlarmPlotInterval=1,
                      device='cuda', params=params, stallDtSteps=500, stallProgress=1e-5)
@@ -177,10 +182,6 @@ def main():
                        seed=args.seed if args.case == 'random' else None,
                        kinematicViscosity=args.viscosity if args.case == 'random' else None,
                        fixedSoundSpeed=float(result.ctx.schemeConfig.fluid.fixedSoundSpeed) if args.case == 'random' else None)
-        if args.case == 'wake':
-            summary.update(domainLength=args.wake_length, domainHeight=args.wake_height,
-                           flowMaintenance='uniform streamwise body acceleration',
-                           streamwiseAcceleration=result.ctx.param('f'))
         output.attrs.update(completed=not result.diverged and result.stopReason is None,
                             steps=result.nSteps, wallSeconds=result.wallTime)
         (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')

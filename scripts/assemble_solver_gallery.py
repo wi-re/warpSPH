@@ -12,10 +12,27 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
+def _freeze_tools(root, scenes):
+    tools = root / 'source/tools'
+    tools.mkdir(exist_ok=True, parents=True)
+    legacy_wake = ((root / 'wake-followup-provenance.json').is_file()
+                   or any((root / 'runs').glob('wake*/summary.json'))
+                   or any(scene['id'].startswith('wake') for scene in scenes))
+    for name in ('prepare_solver_gallery.py', 'render_solver_gallery.mjs',
+                 'record_solver_gallery.py', 'assemble_solver_gallery.py'):
+        # A current recorder cannot reproduce the historical wake. The frozen
+        # recorder, when present, already belongs to the campaign source tree.
+        if legacy_wake and name == 'record_solver_gallery.py':
+            continue
+        destination = tools / name
+        if not destination.exists() and not destination.is_symlink():
+            shutil.copy2(Path(__file__).with_name(name), destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
-    parser.add_argument('--bundle', action='store_true', help='Refresh frozen helper scripts and the verified portable ZIP')
+    parser.add_argument('--bundle', action='store_true', help='Preserve frozen sources and refresh the verified portable ZIP')
     args = parser.parse_args()
     root = args.root.resolve()
     scenes = json.loads((root / 'scenes.json').read_text())
@@ -198,13 +215,7 @@ def main():
 <ul>{notes}</ul><div class="cards">{''.join(cards)}</div></html>'''
     (root / 'index.html').write_text(document)
     if args.bundle:
-        tools = root / 'source/tools'
-        tools.mkdir(exist_ok=True, parents=True)
-        for name in ('prepare_solver_gallery.py', 'render_solver_gallery.mjs',
-                     'record_solver_gallery.py', 'assemble_solver_gallery.py'):
-            source = Path(__file__).parent / name
-            if source.resolve() != (tools / name).resolve():
-                shutil.copy2(source, tools / name)
+        _freeze_tools(root, scenes)
         sources = sorted(p for p in (root / 'source').rglob('*')
                          if p.is_file() and '__pycache__' not in p.parts)
         hashes = {str(p.relative_to(root / 'source')):
