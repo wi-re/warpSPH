@@ -288,6 +288,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
 oscillatingDropletCase = registerCase(Case(
     name='droplet',
     scheme='deltaSPH',
+    requiresSurfaceDetection=True,
     description='Oscillating droplet in a central potential (2D), weakly compressible deltaSPH.',
     buildSystem=buildSystem,
     configureScheme=configureScheme,

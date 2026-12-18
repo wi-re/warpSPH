@@ -164,7 +164,7 @@ def configureScheme(ctx: RunContext) -> None:
     if isIncompressibleScheme(ctx.scheme):
         from ...caseUtils.projection import validateProjectionOptions
         validateProjectionOptions(ctx)
-    sc.surfaceDetectionConfig.active = True
+    sc.surfaceDetectionConfig.active = ctx.param('freeSurface', True)
     sc.gravityConfig.active = True
     sc.gravityConfig.type = GravityType.Directional
     sc.gravityConfig.magnitude = ctx.param('gravityMagnitude')
@@ -476,6 +476,7 @@ def extraData(ctx: RunContext, state) -> Dict[str, Any]:
 sloshingTankCase = registerCase(Case(
     name='sloshingTank',
     scheme='deltaSPH',
+    requiresSurfaceDetection=lambda ctx: ctx.param('fillDepth') < ctx.param('tankHeight'),
     description='Laterally-excited sloshing tank, SPHERIC Test Case 10 (2D free '
                 'surface); gravity rolled in the tank frame, wall Sensor 1 pressure.',
     buildSystem=buildSystem,

@@ -291,6 +291,16 @@ document: reload its `requested` object, or use the saved CaseSpec for legacy
 replay. Uncommitted source changes require their own saved patch; a dirty flag
 alone does not preserve those changes.
 
+Setup rejects a disabled detector when the registered geometry contains
+exposed liquid. A periodic search wrapper or disabled particle shifting does
+not remove that requirement. The resolved manifest's `surfaceDetection`
+section records whether detection is required and enabled. The
+`stage-detector-configured` status identifies the built-in stages that can
+evaluate the detector. A configuration check does not sample particles or
+verify the resulting classifications. `projection-unqualified` identifies
+DFSPH and IISPH diagnostics whose current projection stage does not call
+the configured detector. Setup warns on these exposed cases.
+
 `configurationSchema(case, scheme)` returns JSON Schema with `x-group`, `x-units`,
 `x-applies-when`, `x-applies-when-any`, `x-derived-from` and
 `x-supported-schemes` annotations, plus standard `readOnly`/`deprecated` flags. Structural/type/bounds

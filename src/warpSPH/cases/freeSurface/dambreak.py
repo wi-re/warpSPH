@@ -76,10 +76,14 @@ __all__ = ['dambreakCase', 'caseArgs', 'simulationProperties',
            'DAMBREAK_FIELDS', 'DAMBREAK_FIELDS_DENSITY', 'dambreakFields']
 
 
+def hasFreeSurface(ctx: RunContext) -> bool:
+    return ctx.param('fillRatio') < 1.0 or ctx.param('fluidWidth') < 1.0
+
+
 def freeSurface(ctx: RunContext) -> bool:
-    if ctx.param('fillRatio') < 1.0:
+    if hasFreeSurface(ctx):
         return True
-    return not (ctx.param('semiPeriodic') or ctx.param('fullyPeriodic'))
+    return ctx.param('freeSurface', not (ctx.param('semiPeriodic') or ctx.param('fullyPeriodic')))
 
 
 def caseArgs(ctx: RunContext) -> SimpleNamespace:
@@ -976,6 +980,7 @@ def extraData(ctx: RunContext, state) -> Dict[str, Any]:
 
 dambreakCase = registerCase(Case(
     name='dambreak',
+    requiresSurfaceDetection=hasFreeSurface,
     scheme='deltaSPH',
     description='Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
     buildSystem=buildSystem,

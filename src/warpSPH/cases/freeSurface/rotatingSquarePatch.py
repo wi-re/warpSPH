@@ -213,6 +213,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
 rotatingSquarePatchCase = registerCase(Case(
     name='squarePatch',
     scheme='deltaSPH',
+    requiresSurfaceDetection=True,
     description='Rotating square patch of fluid (2D), weakly compressible or incompressible.',
     buildSystem=buildSystem,
     configureScheme=configureScheme,

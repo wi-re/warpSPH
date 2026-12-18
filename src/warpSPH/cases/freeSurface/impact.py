@@ -366,6 +366,7 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
 impactCase = registerCase(Case(
     name='impact',
     scheme='deltaSPH',
+    requiresSurfaceDetection=True,
     description='Impact of two or more fluid bodies (2D), weakly compressible deltaSPH '
                 '(also runnable under `--scheme divergenceFree`).',
     buildSystem=buildSystem,

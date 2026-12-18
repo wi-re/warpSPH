@@ -184,6 +184,10 @@ class Case:
     #: distributed accepted-state validation. Intended for accepted-state output.
     acceptedStep: Optional[Callable[[RunContext, Any, int], None]] = None
 
+    #: Exposed liquid in this physical setup, independent of periodic search
+    #: and shifting. A geometry predicate may use resolved case parameters.
+    requiresSurfaceDetection: bool | Callable[[RunContext], bool] = False
+
 _REGISTRY: Dict[str, Case] = {}
 
 

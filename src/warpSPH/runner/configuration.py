@@ -14,6 +14,7 @@ import math
 from pathlib import Path
 import subprocess
 from typing import Any, Dict, get_args, get_origin, get_type_hints
+import warnings
 
 from .case import Case
 from .caseSpec import CaseSpec, _FIELD_HELP, _readMapping, enumChoices
@@ -500,6 +501,35 @@ def applySchemeOverrides(ctx):
     switch = getattr(ctx.schemeConfig, 'viscositySwitchParams', None)
     if switch is not None and switch.alpha_min > switch.alpha_max:
         raise ValueError('solver.viscositySwitchParams.alpha_min: must not exceed alpha_max')
+    surface = _surfaceDetectionStatus(ctx)
+    if surface['required']:
+        if not ctx.param('freeSurface', True) or not surface['enabled']:
+            raise ValueError(f'{ctx.case.name}: exposed liquid requires active free-surface detection')
+        if surface['status'] == 'projection-unqualified':
+            warnings.warn(f'{ctx.case.name}: {scheme} does not evaluate the configured '
+                          'free-surface detector in the projection stage. This setup is '
+                          'available for diagnostics and is unqualified for exposed liquid.',
+                          RuntimeWarning, stacklevel=2)
+
+
+def _surfaceDetectionStatus(ctx):
+    from ..enumTypes import (WeaklyCompressibleSPHScheme, isArtificialCompressibleScheme,
+                             isIncompressibleScheme)
+    from ..schemes.builder import buildScheme
+
+    condition = ctx.case.requiresSurfaceDetection
+    required = condition(ctx) if callable(condition) else condition
+    detector = getattr(ctx.schemeConfig, 'surfaceDetectionConfig', None)
+    enabled = detector is not None and bool(detector.active)
+    status = 'disabled'
+    if enabled:
+        status = 'unverified'
+        if ctx.stepFunction is buildScheme(ctx.scheme).stepFunction:
+            if isIncompressibleScheme(ctx.scheme):
+                status = 'projection-unqualified'
+            elif isinstance(ctx.scheme, WeaklyCompressibleSPHScheme) or isArtificialCompressibleScheme(ctx.scheme):
+                status = 'stage-detector-configured'
+    return {'required': required, 'enabled': enabled, 'status': status}
 
 
 def configurationSchema(case, scheme=None):
@@ -618,6 +648,7 @@ def resolvedConfiguration(ctx):
             'spec': ctx.spec.toDict(), 'simulationConfig': configurationToDict(ctx.config),
             'integrator': {'identifier': ctx.integrator.identifier.name, 'name': ctx.integrator.name},
             'solverConfig': ctx.exportFunction(ctx.schemeConfig), 'versions': versions,
+            'surfaceDetection': _surfaceDetectionStatus(ctx),
             'stage': 'setup (no particle sampling)' if 'initialParticleCount' not in ctx.scratch else 'initialized'}
 
 

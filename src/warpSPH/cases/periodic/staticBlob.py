@@ -141,6 +141,13 @@ setupPlot, updatePlot = particlePlot([
 ])
 
 
+def hasFreeSurface(ctx: RunContext) -> bool:
+    periodic = ctx.spec.periodic
+    fullyPeriodic = periodic if isinstance(periodic, bool) else all(periodic)
+    span = ctx.spec.L + 2 * ctx.param('band') * ctx.config.dx
+    return not fullyPeriodic or 2 * ctx.param('blobHalfSize') < span
+
+
 def extraData(ctx: RunContext, state) -> Dict[str, Any]:
     return {k: ctx.param(k) for k in staticBlobCase.params}
 
@@ -148,6 +155,7 @@ def extraData(ctx: RunContext, state) -> Dict[str, Any]:
 staticBlobCase = registerCase(Case(
     name='staticBlob',
     scheme='dfsph',
+    requiresSurfaceDetection=hasFreeSurface,
     description='Static square blob in free space (2D, periodic): nothing should happen.',
     buildSystem=buildSystem,
     configureScheme=configureScheme,
@@ -179,9 +187,8 @@ staticBlobCase = registerCase(Case(
     ),
     params=dict(
         WEAKLY_COMPRESSIBLE_PARAMS,
-        # The blob's surface is the point of the case, so surface detection
-        # runs: `solveIncompressible`'s `minShift` gauge guard reads
-        # `surfaceIndicators` to decide the constant mode is forceless.
+        # The blob's surface is the point of the case. Projection schemes
+        # that do not evaluate the detector remain diagnostic here.
         freeSurface=True,
         # Characteristic half-size of the square, in domain units.
         blobHalfSize=0.25,

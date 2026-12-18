@@ -36,6 +36,7 @@ def channelCase(name: str, description: str, defaults, params) -> Case:
     return registerCase(Case(
         name=name,
         scheme='deltaSPH',
+        requiresSurfaceDetection=dambreakCase.requiresSurfaceDetection,
         description=description,
         buildSystem=buildSystem,
         configureScheme=configureScheme,

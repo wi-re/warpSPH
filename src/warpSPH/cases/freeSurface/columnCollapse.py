@@ -125,6 +125,7 @@ def extraData(ctx: RunContext, state) -> Dict[str, Any]:
 columnCollapseCase = registerCase(Case(
     name='columnCollapse',
     scheme='dfsph',
+    requiresSurfaceDetection=lambda ctx: ctx.param('fillHeight') < 1.0 or ctx.param('blockWidth') < 1.0,
     description='Water-column collapse in a closed tank (2D): a released column '
                'oscillates under gravity.',
     buildSystem=buildSystem,
@@ -159,6 +160,7 @@ columnCollapseCase = registerCase(Case(
     ),
     params=dict(
         WEAKLY_COMPRESSIBLE_PARAMS,
+        freeSurface=True,
         # Fluid block: `blockWidth` of the tank wide, `fillHeight` tall, left-
         # anchored. 0.5 x 0.6 in a unit tank settles to a 0.3-deep flat pool.
         blockWidth=0.5,

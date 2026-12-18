@@ -52,7 +52,7 @@ def configureScheme(ctx: RunContext) -> None:
     configureWeaklyCompressible(ctx)
 
     schemeConfig = ctx.schemeConfig
-    schemeConfig.surfaceDetectionConfig.active = True
+    schemeConfig.surfaceDetectionConfig.active = ctx.param('freeSurface', True)
     # `configureWeaklyCompressible` wires the shared `inviscid`/`alpha`
     # (artificial-viscosity) knobs `deltaSPH` uses; DFSPH has no such term
     # (see `kolmogorovIncompressible`), so this scheme runs with a plain
@@ -97,7 +97,7 @@ def _configureArtificialCompressible(ctx: RunContext) -> None:
     configureArtificialCompressible(ctx)
 
     schemeConfig = ctx.schemeConfig
-    schemeConfig.surfaceDetectionConfig.active = True
+    schemeConfig.surfaceDetectionConfig.active = ctx.param('freeSurface', True)
     schemeConfig.gravityConfig.active = True
     schemeConfig.gravityConfig.type = GravityType.Directional
     schemeConfig.gravityConfig.magnitude = ctx.param('gravityMagnitude')
@@ -278,6 +278,7 @@ def extraData(ctx: RunContext, state) -> Dict[str, Any]:
 hydrostaticColumnCase = registerCase(Case(
     name='hydrostaticColumn',
     scheme='dfsph',
+    requiresSurfaceDetection=lambda ctx: ctx.param('fillRatio') < 1.0,
     description='Hydrostatic column in a walled box (2D): at rest under gravity, '
                 'pressure linear in depth.',
     buildSystem=buildSystem,
@@ -311,6 +312,7 @@ hydrostaticColumnCase = registerCase(Case(
     ),
     params=dict(
         WEAKLY_COMPRESSIBLE_PARAMS,
+        freeSurface=True,
         # The column fills the bottom half of the box: a 0.5-deep column in a
         # 1.0 box, hydrostatic pressure drop rho0 g H = 9.81 * 0.5.
         fillRatio=0.5,
