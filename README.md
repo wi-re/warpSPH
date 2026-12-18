@@ -133,8 +133,11 @@ warpsph-run tgv-wc --device cuda:0 --precision float32 --nx 16 --nSteps 6 \
 
 Check for 256 particles at six increasing frame times through about 0.006 s,
 finite fields in `trajectory.h5` and a VisPy video. These checks cover the named
-CPU setup and CUDA trajectory. The installed `sloshingTank` default still
-depends on the checkout-relative TC10 roll input.
+CPU setup and CUDA trajectory. The installed `sloshingTank` case includes the
+prescribed motion for the sloshing-tank benchmark (SPHERIC Test Case 10).
+`warpsph-run sloshingTank` uses it by default. See the
+[sloshing-tank example](examples/sloshingTank/README.md) for motion overrides,
+Sensor 1 diagnostics and comparison with the measured record.
 
 ## Quick start
 
