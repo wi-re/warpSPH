@@ -63,11 +63,9 @@ def test_extended_signed_jacobi_matches_dense_equations(mode, dt):
     torch.testing.assert_close(result.pressure/f.scheme.fluid.restDensity,q,rtol=8e-6,atol=8e-6)
 
 
-def test_extended_boundary_rejects_analytic_and_moving_samples():
+def test_extended_boundary_rejects_moving_samples():
     from warpSPH.modules.dfsph.pressureBoundaries import buildPressureBoundaryGeometry
     f = _nativeIisphFixture('cpu',2,False)
-    with pytest.raises(ValueError,match='sampled'):
-        buildPressureBoundaryGeometry(f.state,f.config,f.scheme,f.adjacency,analyticProvider=object())
     f.state.velocities[-1]=1
     with pytest.raises(ValueError,match='static'):
         buildPressureBoundaryGeometry(f.state,f.config,f.scheme,f.adjacency)

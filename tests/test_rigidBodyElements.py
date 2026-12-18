@@ -250,6 +250,30 @@ def test_registered_runner_checks_fresh_element_status_before_committing_pose(mo
         assert result.state.t == observed['dt']
 
 
+def test_dfsph_runner_rejects_an_element_wall_during_setup():
+    from warpSPH.cases.periodic.tgv import tgvCase
+    from warpSPH.rigidBody import withRoster
+    from warpSPH.runner import run
+
+    def configure(ctx):
+        tgvCase.configureScheme(ctx)
+        ctx.schemeConfig.dfsph.pressureBoundary = 'band2018'
+
+    def initialize(ctx, system):
+        tgvCase.initialConditions(ctx, system)
+        tensor = system.state.positions.new_tensor
+        body = _body(tensor, 'discs', [[[0, 0]]], radii=[ctx.spec.L/16])
+        poses = tensor([[ctx.spec.L/2, ctx.spec.L/2, 0]])
+        system.state = withRoster(system.state, (body,), bodyPoses=poses,
+            bodyVelocities=torch.zeros_like(poses), bodyAccelerations=torch.zeros_like(poses))
+
+    case = replace(tgvCase, configureScheme=configure, initialConditions=initialize)
+    with pytest.raises(NotImplementedError, match='Non-particle body discretizations are not wired into dfsph'):
+        run(case, scheme='dfsph', device='cpu', nx=8, nSteps=1,
+            precision=str(get_torch_precision()).rsplit('.', 1)[-1],
+            params={**case.params, 'relaxSteps': 0}, plot=False, video=False, progress=True)
+
+
 @pytest.mark.parametrize('invalid', [False, True])
 def test_registered_runner_replays_and_checks_element_body_attempts(invalid):
     from warpSPH.cases import importCase
