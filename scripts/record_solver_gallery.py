@@ -63,7 +63,6 @@ def main():
         p.error('nx must be >= 2 and viscosity nonnegative')
     duration = args.duration if args.duration is not None else duration
     args.output.mkdir(parents=True, exist_ok=False)
-    old_step = case.postStep
     from warpsph_remote.publisher import SimulationPublisher
     publisher = SimulationPublisher(f'Gallery 2026-11-03 | {args.case} nx={nx}', measurements=True, diagnostic_interval=.1)
     (args.output / 'remote.json').write_text(json.dumps(dict(id=publisher.id, endpoint=publisher.info['endpoint']), indent=2))
@@ -79,10 +78,10 @@ def main():
     last_progress = 0.0
     count = 0
     last_t = -1.0
+    last_accepted_time = 0.0
 
-    def capture(ctx, state, force=False):
+    def capture(ctx, state, t, force=False):
         nonlocal next_time, count, last_t
-        t = float(state.t)
         if t <= last_t or (not force and t + 1e-12 < next_time):
             return
         s = state.state
@@ -138,15 +137,23 @@ def main():
         next_time = (int((t + 1e-10) / args.interval) + 1) * args.interval
         output.flush()
 
-    def post_step(ctx, state, step):
-        nonlocal last_progress
-        if old_step:
-            old_step(ctx, state, step)
-        capture(ctx, state)
+    def extra_data(ctx, state):
+        data = case.extraData(ctx, state) if case.extraData else {}
+        publisher.initial_state(ctx, state)
+        return data
+
+    def accepted_step(ctx, state, completed_steps):
+        nonlocal last_accepted_time, last_progress
+        if case.acceptedStep:
+            case.acceptedStep(ctx, state, completed_steps)
+        last_accepted_time = ctx.readTime(state)
+        capture(ctx, state, last_accepted_time)
         now = time.monotonic()
         if now - last_progress > 20:
-            print(json.dumps(dict(case=args.case, step=step, time=float(state.t), frames=count)), flush=True)
+            print(json.dumps(dict(case=args.case, step=completed_steps, time=last_accepted_time,
+                                  frames=count)), flush=True)
             last_progress = now
+        publisher.post_step(ctx, state, completed_steps)
 
     params = dict(seed=args.seed, bounded=False, obstacle=False,
                   inviscid=False, nu=args.viscosity,
@@ -163,17 +170,19 @@ def main():
                             initialVelocity='tileable divergence-free Perlin potential; max speed 1',
                             description='Periodic 2D decaying random WCSPH (deltaSPH), no forcing')
     try:
-        recorded_case = publisher.bind_case(replace(case, postStep=post_step))
+        recorded_case = replace(case, acceptedStep=accepted_step, extraData=extra_data)
         result = run(recorded_case, nx=nx, tLimit=duration,
-                     plot=True, video=True, plotInterval=100, exportRoot=str(args.output / 'preview'),
+                     plot=True, video=True, plotBackend='vispy', plotInterval=100,
+                     exportRoot=str(args.output / 'preview'),
                      store=False, show=False, holdPlot=False, progress=True, velocityAlarmPlotInterval=1,
-                     device='cuda', params=params, stallDtSteps=500, stallProgress=1e-5)
-        capture(result.ctx, result.state, force=True)
-        publisher.finish(result.ctx, result.state, result.nSteps)
-        publisher.close('failed' if result.diverged or result.stopReason else 'completed', result.stopReason or '')
+                     device='cuda', params=params, stallDtSteps=500, stallProgress=1e-3)
+        completed = result.nSteps > 0 and not (result.diverged or result.stopReason)
+        if completed:
+            capture(result.ctx, result.state, last_accepted_time, force=True)
+            publisher.finish(result.ctx, result.state, result.nSteps)
         result.ctx.spec.save(str(args.output / 'caseSpec.json'))
         summary = dict(case=case.name, scheme=str(result.ctx.scheme), nx=nx,
-                       steps=result.nSteps, frames=count, finalTime=float(result.state.t),
+                       steps=result.nSteps, frames=count, finalTime=last_accepted_time,
                        requestedDuration=duration, exportInterval=args.interval,
                        requestedParameters=params,
                        wallSeconds=result.wallTime, diverged=result.diverged,
@@ -182,16 +191,18 @@ def main():
                        seed=args.seed if args.case == 'random' else None,
                        kinematicViscosity=args.viscosity if args.case == 'random' else None,
                        fixedSoundSpeed=float(result.ctx.schemeConfig.fluid.fixedSoundSpeed) if args.case == 'random' else None)
-        output.attrs.update(completed=not result.diverged and result.stopReason is None,
+        output.attrs.update(completed=completed,
                             steps=result.nSteps, wallSeconds=result.wallTime)
         (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
         (args.output / 'diagnostics.json').write_text(json.dumps(result.trajectory) + '\n')
         print(json.dumps(summary), flush=True)
-        if result.diverged or result.stopReason:
-            raise RuntimeError('Simulation stopped early; see summary.json')
+        if not completed:
+            raise RuntimeError(result.stopReason or 'Simulation did not complete; see summary.json')
     except BaseException as error:
         publisher.close('failed', str(error))
         raise
+    else:
+        publisher.close('completed')
     finally:
         output.close()
 
