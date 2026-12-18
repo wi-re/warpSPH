@@ -17,7 +17,7 @@ from ..common.plotting import Field, particlePlot
 from ..common.weaklyCompressible import (WEAKLY_COMPRESSIBLE_DEFAULTS,
                                  WEAKLY_COMPRESSIBLE_PARAMS, shapeSdf,
                                  particleDistributionMetrics,
-                                 calibrateRestDensity)
+                                 calibrateRestDensity, gravityVector)
 
 __all__ = ['columnCollapseCase']
 
@@ -33,13 +33,23 @@ def _fluidSdf(ctx: RunContext):
 
 
 def configureScheme(ctx: RunContext) -> None:
+    if ctx.spec.dim != 2:
+        raise ValueError('columnCollapse requires a two-dimensional tank')
+    try:
+        tilt = math.radians(float(ctx.param('tiltDeg')))
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError('tiltDeg must be finite') from error
+    if not math.isfinite(tilt):
+        raise ValueError('tiltDeg must be finite')
     # `hydrostaticColumn`'s configureScheme, then rotate gravity by `tiltDeg`.
     # It reads `fillRatio`; alias it to our `fillHeight` so its (unused here)
     # pressure-fit normalisation does not divide by zero.
     ctx.spec.params.setdefault('fillRatio', ctx.param('fillHeight'))
     _hcolConfigureScheme(ctx)
-    tilt = math.radians(ctx.param('tiltDeg'))
-    ctx.schemeConfig.gravityConfig.origin = [math.sin(tilt), -math.cos(tilt)]
+    gravity = ctx.schemeConfig.gravityConfig
+    x, y = gravityVector(gravity.direction, 2, directional=True)
+    cos_tilt, sin_tilt = math.cos(tilt), math.sin(tilt)
+    gravity.direction = [cos_tilt * x - sin_tilt * y, sin_tilt * x + cos_tilt * y]
 
 
 def buildSystem(ctx: RunContext):

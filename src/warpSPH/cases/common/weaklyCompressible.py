@@ -36,7 +36,7 @@ from .plotting import Field
 __all__ = [
     'WEAKLY_COMPRESSIBLE_DEFAULTS', 'WEAKLY_COMPRESSIBLE_PARAMS',
     'configureWeaklyCompressible', 'configureArtificialCompressible',
-    'configureDomain', 'domainFluidSdf', 'domainBoundarySdf', 'shapeSdf',
+    'configureDomain', 'gravityVector', 'domainFluidSdf', 'domainBoundarySdf', 'shapeSdf',
     'SHAPE_PRESETS', 'shapeArgs', 'sdfBounds', 'centredShapeSdf',
     'OBSTACLE_PARAMS', 'paramShapeSdf',
     'buildRegionSystem', 'fluidRegion', 'boundaryRegion', 'meanFlowForcingBC', 'attachElementObstacles',
@@ -129,6 +129,54 @@ def configureDomain(ctx: RunContext) -> None:
     ctx.scratch['interiorDomain'] = interior
 
 
+def gravityVector(value, dim: int, *, directional: bool) -> list[float]:
+    """Validate a case's legacy gravityDirection input before force evaluation."""
+    message = f'gravityDirection must contain {dim} finite components'
+    if isinstance(value, (str, bytes, dict)):
+        raise ValueError(message)
+    if isinstance(value, (np.ndarray, torch.Tensor)) and value.ndim != 1:
+        raise ValueError(message)
+    try:
+        components = [float(component) for component in value]
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError(message) from error
+    if len(components) != dim or not all(map(math.isfinite, components)):
+        raise ValueError(message)
+    if directional and not any(components):
+        raise ValueError('gravityDirection must be nonzero for directional gravity')
+    return components
+
+
+def _configureGravity(ctx: RunContext) -> None:
+    gravity = ctx.schemeConfig.gravityConfig
+    gravity.active = bool(ctx.param('gravity', False))
+    if not gravity.active:
+        return
+    gravity.type = resolveEnum(GravityType, ctx.param('gravityType', gravity.type))
+    if gravity.type is None:
+        raise ValueError('gravityType must select Directional, PointSource or PotentialField')
+    try:
+        gravity.magnitude = float(ctx.param('gravityMagnitude', gravity.magnitude))
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError('gravityMagnitude must be finite') from error
+    if not math.isfinite(gravity.magnitude):
+        raise ValueError('gravityMagnitude must be finite')
+
+    directional = gravity.type == GravityType.Directional
+    dim = ctx.spec.dim
+    default = gravity.direction if directional else gravity.origin
+    if len(default) != dim:
+        default = [0.] * dim
+        if directional:
+            default[min(1, dim - 1)] = -1.
+    vector = gravityVector(ctx.param('gravityDirection', default), dim, directional=directional)
+    if directional:
+        gravity.direction = vector
+    else:
+        # Point and potential gravity historically take their origin in this field.
+        gravity.origin = vector
+
+
 def configureWeaklyCompressible(ctx: RunContext) -> None:
     """Domain, resolution and the scheme knobs the examples share."""
     configureDomain(ctx)
@@ -143,22 +191,14 @@ def configureWeaklyCompressible(ctx: RunContext) -> None:
     if not ctx.param('inviscid'):
         schemeConfig.diffusionParams.viscidNu = ctx.param('nu')
 
-    if ctx.param('gravity', False):
-        schemeConfig.gravityConfig.active = True
-        schemeConfig.gravityConfig.type = resolveEnum(GravityType,
-                                                      ctx.param('gravityType'))
-        schemeConfig.gravityConfig.magnitude = ctx.param('gravityMagnitude')
-        schemeConfig.gravityConfig.origin = ctx.param('gravityDirection')
-    else:
-        schemeConfig.gravityConfig.active = False
+    _configureGravity(ctx)
 
 
 def configureArtificialCompressible(ctx: RunContext) -> None:
     """`configureWeaklyCompressible` for the ACSPH config, which has a
     different shape.
 
-    Same domain/resolution/gravity work -- that part is scheme-independent and
-    is shared verbatim via `configureDomain` -- but ACSPH has no
+    The domain, resolution and gravity configuration is shared. ACSPH has no
     `diffusionParams` block (no equation of state, no density diffusion, no
     artificial-viscosity `alpha`), so the viscosity lands in `acParams.nu`
     instead. A case that supports both schemes branches on
@@ -200,14 +240,7 @@ def configureArtificialCompressible(ctx: RunContext) -> None:
     if ctx.param('noPenetrationShift'):
         schemeConfig.noPenetrationShift = True
 
-    if ctx.param('gravity', False):
-        schemeConfig.gravityConfig.active = True
-        schemeConfig.gravityConfig.type = resolveEnum(GravityType,
-                                                      ctx.param('gravityType'))
-        schemeConfig.gravityConfig.magnitude = ctx.param('gravityMagnitude')
-        schemeConfig.gravityConfig.origin = ctx.param('gravityDirection')
-    else:
-        schemeConfig.gravityConfig.active = False
+    _configureGravity(ctx)
 
 
 def _forceForwardEuler(ctx: RunContext) -> None:
