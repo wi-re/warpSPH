@@ -82,13 +82,23 @@ On 18 December 2026, the user approved reconciling the frontend's worktrees,
 local branches, stashes and storage before Stage 2. Compare each checkpoint's
 commits with local `main` and review worktree contents, consumers and evidence
 before retiring it. Preserve unpublished commits, dirty work and run evidence
-with their owners. Review the cleanup results before starting Stage 2.
+with their owners.
 
-The [post-merge inventory](reports/frontend-audit-20261218/worktrees-post-merge.tsv)
-records the starting state. The [retirement review](reports/frontend-audit-20261218/worktree-retirement.md)
-records decisions and evidence for individual worktrees. Six registrations for
-missing checkouts were pruned after checking their saved indexes and confirming
-that their recorded commits are reachable from `main`.
+The [retirement review](reports/frontend-audit-20261218/worktree-retirement.md)
+records six pruned stale registrations and ten retired clean checkouts.
+Seven linked checkouts remain. `dev` holds uncommitted work, native AD has
+external source consumers, and five have commits outside `main`.
+The [branch reconciliation](reports/frontend-audit-20261218/branch-reconciliation.md)
+records the retained checkpoints. The [local recovery bundle](reports/frontend-audit-20261218/recovery/README.md)
+preserves branch and stash history and local changes. The [worktree recovery guide](reports/frontend-audit-20261218/recovery/linked-worktrees.md)
+covers saved metadata and the additional reflog commit.
+
+The complete chunked planner and meshless balance scratch trees retain about
+44.4 GiB in the [external evidence archive](../warpSPHDevelopment/core/archives/frontend-worktrees-20261218/README.md).
+Those bytes remain allocated on the same filesystem after retirement. The
+[storage review](reports/frontend-audit-20261218/storage-post-merge.md)
+records the evidence, shared file blocks and independently allocated cleanup
+candidates. Review these results before starting Stage 2.
 
 ### Frontend ownership review
 
