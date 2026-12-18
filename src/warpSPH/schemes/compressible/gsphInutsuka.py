@@ -16,6 +16,7 @@ from ...modules.adaptiveSupport import solveStageSupport
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
 from ...modules.eos import idealGasEOS
 from ...modules.godunov import computeGaussianDensityWarp, computeInutsukaWarp, godunovReconstruction
+from ...modules.godunov.energy import totalEnergyRate
 from warpSPHCore import OperationProperties, SupportScheme, buildVerletList
 from warpSPHCore.profiling import record_function
 from ...modules.godunov.chunked import checkGodunovChunks,chunkedVerletScale
@@ -85,7 +86,7 @@ def compressibleSPH_InutsukaGSPH(
 
     with record_function("[warpSPH] - [inutsuka - 11] dE/dt"):
         # Contract with the full acceleration to include external work.
-        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
+        dEdt = totalEnergyRate(currentState, dvdt, dudt, schemeConfig.boundaryConditions)
 
     with record_function("[warpSPH] - [inutsuka - 12] update"):
         update = CompressibleSystemUpdate(

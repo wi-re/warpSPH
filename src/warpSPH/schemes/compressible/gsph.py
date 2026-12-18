@@ -6,8 +6,6 @@ no conductivity). Same system / state / update classes as the Monaghan scheme.
 compressible steps; the support solve validates the pair list once (`adaptiveSupport.solveStageSupport`).
 """
 
-import torch
-
 from ...configurations import SimulationConfig
 from ...configurations.gsph import GSPHConfig
 from ...systems import CompressibleSystem, CompressibleSystemUpdate
@@ -17,6 +15,7 @@ from ...modules.compressibleWall import beginCompressibleWall, clampSupportsToVo
 from ...modules.density import computeDensities
 from ...modules.eos import idealGasEOS
 from ...modules.godunov import computeGodunovWarp, godunovReconstruction
+from ...modules.godunov.energy import totalEnergyRate
 from ...modules.momentum import computeMomentumConsistent
 from warpSPHCore import GradHState, OperationProperties, SupportScheme
 from warpSPHCore.profiling import record_function
@@ -99,7 +98,7 @@ def compressibleSPH_GSPH(
 
     with record_function("[warpSPH] - [gsph - 15] dE/dt"):
         # Contract with the full acceleration to include external work.
-        dEdt = currentState.masses * torch.einsum('ij,ij->i', currentState.velocities, dvdt) + currentState.masses * dudt
+        dEdt = totalEnergyRate(currentState, dvdt, dudt, schemeConfig.boundaryConditions)
 
     with record_function("[warpSPH] - [gsph - 16] update"):
         update = CompressibleSystemUpdate(

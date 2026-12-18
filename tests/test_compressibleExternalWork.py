@@ -93,8 +93,8 @@ def test_uniform_body_force_updates_accepted_energy(scheme):
                                expectedSpecificEnergy.expand_as(s.masses), rtol=0, atol=tol)
 
 
-def _maskedSystem(scheme):
-    case = _uniformGas(scheme, masked=True)
+def _preparedSystem(scheme, *, masked):
+    case = _uniformGas(scheme, masked=masked)
     spec = CaseSpec(caseName=case.name, scheme=scheme, params=case.params,
                     precision=str(get_torch_precision()).removeprefix('torch.')).merged(**case.defaults)
     ctx = prepareContext(case, spec)
@@ -103,7 +103,7 @@ def _maskedSystem(scheme):
 
 @pytest.mark.parametrize('scheme', SCHEMES)
 def test_stage_energy_respects_force_mask_and_explicit_override(scheme):
-    ctx, system = _maskedSystem(scheme)
+    ctx, system = _preparedSystem(scheme, masked=True)
     update, _, stage = ctx.stepFunction(system, ctx.config.dt, ctx.config, ctx.schemeConfig)
 
     x = stage.positions[:, 0]
@@ -120,16 +120,20 @@ def test_stage_energy_respects_force_mask_and_explicit_override(scheme):
     torch.testing.assert_close(specificRate[prescribed], torch.full_like(specificRate[prescribed], 0.5), rtol=0, atol=0.0)
 
 
-def test_monaghan_energy_backward_survives_acceleration_override():
-    ctx, system = _maskedSystem('Monaghan')
+@pytest.mark.parametrize('scheme', SCHEMES)
+@pytest.mark.parametrize('masked', [False, True], ids=['no-override', 'acceleration-override'])
+def test_stage_energy_backward(scheme, masked):
+    ctx, system = _preparedSystem(scheme, masked=masked)
     velocities = system.state.velocities.requires_grad_()
     update, _, stage = ctx.stepFunction(system, ctx.config.dt, ctx.config, ctx.schemeConfig)
 
     # A uniform velocity perturbation leaves the hydro rates unchanged. The
     # energy derivative sees the imposed force on rows without a rate override.
     x = stage.positions[:, 0]
-    forced = (-0.25 <= x) & (x < 0.0)
     (gradient,) = torch.autograd.grad(update.dEdt.sum(), velocities)
-    expected = stage.masses[forced].sum() * velocities.new_tensor(ACCELERATION)
+    masses = stage.masses
+    if masked:
+        masses = masses[(-0.25 <= x) & (x < 0.0)]
+    expected = masses.sum() * velocities.new_tensor(ACCELERATION)
     tol = 256 * torch.finfo(velocities.dtype).eps
     torch.testing.assert_close(gradient.sum(0), expected, rtol=0, atol=tol)
