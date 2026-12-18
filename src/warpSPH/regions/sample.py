@@ -23,30 +23,21 @@ def sampleParticles(config, schemeConfig, sdf, nx, filter = True, shortEdge = Tr
     particlesA = sampleRegularParticles(nx, config.domain, config.targetNeighbors, 0.0, 0,
                                         shortEdge = shortEdge, dx = float(dx) if dx is not None else None)
 
-    mask = torch.ones_like(particlesA.masses, dtype = torch.bool)
     distances = particlesA.masses.new_ones(particlesA.masses.shape) * np.inf
     mask = torch.zeros_like(particlesA.masses, dtype = torch.bool)
-        
-    sdfDist, sdfNormal = sdf(particlesA.positions)
-    maskA = sdfDist < 0
-    mask = mask | maskA
+
+    sdfDist, _ = sdf(particlesA.positions)
+    mask = mask | (sdfDist < 0)
     distances = torch.min(distances, sdfDist)
-    if filter:
-        particlesA = ParticleSet(
-            positions = particlesA.positions[mask],
-            supports = particlesA.supports[mask],
-            masses = particlesA.masses[mask],
-            densities = particlesA.densities[mask]            
-        )
-    else:
+    if not filter:
         mask = torch.ones_like(particlesA.masses, dtype = torch.bool)
         distances = particlesA.masses.new_ones(particlesA.masses.shape) * np.inf
-        particlesA = ParticleSet(
-            positions = particlesA.positions[mask],
-            supports = particlesA.supports[mask],
-            masses = particlesA.masses[mask],
-            densities = particlesA.densities[mask]            
-        )
 
-    return particlesA, mask, distances
+    particles = ParticleSet(
+        positions=particlesA.positions[mask],
+        supports=particlesA.supports[mask],
+        masses=particlesA.masses[mask],
+        densities=particlesA.densities[mask],
+    )
+    return particles, mask, distances
 
