@@ -270,8 +270,11 @@ runs = findExportRuns('01-sodShockTube')     # all of them, oldest first
 ```
 
 Set `WARPSPH_EXPORT_TIMESTAMP=0` (or pass `timestamped=False` to `prepExport`)
-for the old flat `export/<caseName>/` layout. `latestExportPath` falls back to
-that layout, so trees written before this change still resolve.
+for the old flat `export/<caseName>/` layout. An occupied flat directory is
+reused with a warning. Video encoding and the completion frame count use the
+frames written by the current run. Existing files can still be overwritten
+at matching names. `latestExportPath` falls back to the flat layout when
+there are no timestamped runs.
 
 `--exportRoot` (or `$WARPSPH_EXPORT_ROOT`) moves the whole tree; it defaults to
 `export/`.

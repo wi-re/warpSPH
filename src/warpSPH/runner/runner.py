@@ -42,7 +42,7 @@ from ..utils.stepDecisions import collectStepDecisions, stepDecisionReadings
 from .case import Case, RunContext
 from .caseSpec import CaseSpec
 from .display import closeWindow, holdWindow
-from .media import encodeFrames
+from .media import encodeFrames, _newFrames, _snapshotFrames
 from .memory import cudaMemorySummary
 from .report import describeRun, quietedWarp, reportRun
 from .recovery import RunAllocationError, captureBoundary, recoverAllocation
@@ -760,6 +760,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # --- output setup -------------------------------------------------------
     outFile = None
     groups = None
+    previousFrames = {}
     resolvedManifest = None
     if spec.store or spec.plot:
         ctx.exportPath = prepExport(spec.caseName, ctx.config, ctx.schemeConfig,
@@ -774,6 +775,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     if spec.plot and case.setupPlot is not None:
         ctx.imagePath = os.path.join(ctx.exportPath, 'images')
         os.makedirs(ctx.imagePath, exist_ok=True)
+        previousFrames = _snapshotFrames(ctx.imagePath)
         ctx.scratch['plot'] = _setupPlot(ctx, case, runningState)
 
     extraData = case.extraData(ctx, runningState) if case.extraData is not None else {}
@@ -834,6 +836,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                extraData=dict(extraData, frame_num=spec.resumeStepOffset),
                                acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
+        ctx.scratch['stateFilesWritten'] = 1
 
     result = RunResult(ctx=ctx, state=runningState, exportPath=ctx.exportPath)
     if case.diagnostics is not None:
@@ -1132,11 +1135,15 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                                               frame_num=spec.resumeStepOffset+result.nSteps),
                                acceptedTime=ctx.readTime(runningState),
                                **_checkpointOptions(ctx,runningState))
+        ctx.scratch['stateFilesWritten'] += 1
     if outFile is not None:
         outFile.close()
 
-    if spec.video and ctx.imagePath is not None:
-        result.videoPath = encodeFrames(ctx.imagePath, ctx.exportPath)
+    if ctx.imagePath is not None:
+        renderedFrames = _newFrames(ctx.imagePath, previousFrames)
+        ctx.scratch['renderedFrames'] = len(renderedFrames)
+        if spec.video:
+            result.videoPath = encodeFrames(ctx.imagePath, ctx.exportPath, frames=renderedFrames)
 
     _teardownPlot(ctx)
 
@@ -1584,6 +1591,7 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                                    exportStagesAdjacency=True, extraData=frameExtra,
                                    acceptedTime=ctx.readTime(state),
                                    **_checkpointOptions(ctx,state))
+            ctx.scratch['stateFilesWritten'] += 1
 
 
 def _showStep(progress, i: int, nSteps: Optional[int], row: Dict[str, float],

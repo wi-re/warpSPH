@@ -3,6 +3,7 @@
 import json
 import os
 from contextlib import contextmanager
+import warnings
 from uuid import uuid4
 from typing import Any
 
@@ -273,6 +274,9 @@ def prepExport(caseName, config, schemeConfig, scheme, export_fn, exportRoot=Non
             exportPath = f'{exportPath}-{suffix}'
     else:
         exportPath = os.path.join(exportRoot, caseName)
+        if os.path.isdir(exportPath) and os.listdir(exportPath):
+            warnings.warn(f'Reusing an occupied flat export directory {exportPath!r}. '
+                          'Use timestamped directories to keep runs separate.', stacklevel=2)
 
     os.makedirs(exportPath, exist_ok=True)
     configPath = os.path.join(exportPath, 'config.json')

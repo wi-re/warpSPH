@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import torch
 
+from .media import _orderedFrames
 from .memory import cudaMemorySummary
 
 __all__ = ['describeRun', 'reportRun', 'formatDuration', 'quietedWarp']
@@ -315,30 +316,23 @@ def _plannedOutput(ctx) -> None:
         print(_row('', ' | '.join(what)))
 
 
-def _countFiles(directory: Optional[str], suffix: str) -> int:
-    if not directory or not os.path.isdir(directory):
-        return 0
-    return sum(1 for name in os.listdir(directory) if name.endswith(suffix))
-
-
 def _writtenOutput(ctx, result) -> None:
-    """What the run actually wrote.
-
-    Counted from disk rather than from the configured intervals: a run that
-    stopped early, or whose store interval never came round, would otherwise
-    be reported as having written files it does not have.
-    """
+    """What the run wrote, independent of files left by previous runs."""
     if ctx.exportPath is None:
         print(_row('output', 'nothing written (pass --store and/or --plot)'))
         return
 
     what = []
-    states = _countFiles(os.path.join(ctx.exportPath, 'trajectory'), '.h5')
+    states = ctx.scratch.get('stateFilesWritten', 0)
     if states:
         what.append(f'{states} state file{"s" if states != 1 else ""}')
-    if os.path.exists(os.path.join(ctx.exportPath, 'trajectory.h5')):
-        what.append('trajectory.h5')
-    frames = _countFiles(ctx.imagePath, '.png')
+    trajectoryFrames = ctx.scratch.get('trajectoryFrames')
+    if trajectoryFrames is not None:
+        suffix = '' if trajectoryFrames == 1 else 's'
+        what.append(f'trajectory.h5 ({trajectoryFrames} frame{suffix})')
+    frames = ctx.scratch.get('renderedFrames')
+    if frames is None:
+        frames = len(_orderedFrames(ctx.imagePath)) if ctx.imagePath and os.path.isdir(ctx.imagePath) else 0
     if frames:
         what.append(f'{frames} frame{"s" if frames != 1 else ""} '
                     f'({ctx.scratch.get("plotBackend", "?")})')
