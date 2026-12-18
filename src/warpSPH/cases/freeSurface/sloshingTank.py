@@ -4,11 +4,11 @@ A shallow layer of water (depth ``h = 0.093 m``) in a rigid rectangular tank
 (``0.900 x 0.508 m``) that is **rolled** harmonically about the centre of its
 floor (amplitude ~+-4 deg, period ~1.7 s, near the first sloshing mode). The
 figure of merit is the pressure history at wall **Sensor 1**, on the left wall
-at the still-water line ``(-0.45, 0.093)``; the measured signal and the
-prescribed motion are in ``examples/sloshingTank/SPHERIC_TestCase10/``.
+at the still-water line ``(-0.45, 0.093)``. The package supplies the prescribed
+roll. The SPHERIC Test Case 10 reproduction in warpSPHCases owns the pressure
+comparison.
 
-Ported from diffSPH's ``examples/weaklyCompressible/16_SloshingTank.ipynb``. See
-``examples/sloshingTank/PLAN.md`` for the full write-up.
+Ported from diffSPH's ``examples/weaklyCompressible/16_SloshingTank.ipynb``.
 
 Tank-fixed frame
 ----------------
@@ -18,8 +18,8 @@ tank and **gravity is rotated** by the roll angle each step::
     g_dir(t) = R(-theta(t)) . (0, -1) = (-sin theta, -cos theta)
 
 ``modules/gravity/directional.py`` re-reads ``gravityConfig.direction`` every
-step, so the ``postStep`` hook below just rewrites it from a spline of the
-tabulated roll angle. This drops the non-inertial Euler and centrifugal terms
+step, so the ``postStep`` hook updates it from the linearly interpolated table
+of smoothed roll angles. This drops the non-inertial Euler and centrifugal terms
 (small at this amplitude/period, and dropped by the diffSPH reference too); an
 ``inertialForces`` extension can add them later.
 
@@ -45,8 +45,11 @@ Runs under two schemes
 
 from __future__ import annotations
 
+from contextlib import ExitStack
+from importlib.resources import files
+import lzma
 import math
-import os
+from pathlib import Path
 from typing import Any, Dict
 
 import numpy as np
@@ -70,44 +73,41 @@ from ..common.weaklyCompressible import (boundaryRegion, buildRegionSystem, flui
 
 __all__ = ['sloshingTankCase']
 
-#: ``.../examples/sloshingTank/SPHERIC_TestCase10`` -- three parents up from
-#: ``src/warpSPH/cases/`` is the repo root.
-_SPHERIC_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__)))))),
-    'examples', 'sloshingTank', 'SPHERIC_TestCase10')
-_DEFAULT_ROLL_FILE = os.path.join(_SPHERIC_DIR, 'data_files', 'lateral_water_1x.txt')
-
 _TAIT_GAMMA = 7.0
 
 
 # -- roll history -----------------------------------------------------------
 
-def loadRollHistory(path: str) -> Dict[str, np.ndarray]:
-    """Read the SPHERIC roll table -> ``{t, theta(rad), pressure(mbar)}``.
+def loadRollHistory(path: str | Path | None = None) -> Dict[str, np.ndarray]:
+    """Load the case roll as time in seconds and angle in radians.
 
-    Columns (tab separated): ``Time[s]  Pressure[mbar]
-    Position_smooth_splines[deg]  Velocity[deg/s]  Acceleration[deg/s2]
-    Position_original[deg]``.
+    The default contains the time and smoothed angle columns from the SPHERIC
+    Test Case 10 lateral water (1x) record. A ``rollDataFile`` override can
+    supply a TSV with the header ``time_s\tangle_deg`` or the original layout
+    (time and smoothed angle in columns one and three, respectively).
+
+    To regenerate ``sloshingTankRoll.tsv.xz``, write that two-column header,
+    copy columns one and three verbatim from each data row of the benchmark's
+    ``data_files/lateral_water_1x.txt``, then compress the TSV with XZ.
     """
-    raw = np.genfromtxt(path, delimiter='\t', skip_header=1)
+    with ExitStack() as stack:
+        if path:
+            path = Path(path).absolute()
+            if not path.exists():
+                raise FileNotFoundError(f'sloshingTank: roll-history file not found: {str(path)!r}')
+            table = stack.enter_context(np.lib.npyio.DataSource().open(str(path), mode='rt', encoding='utf-8'))
+        else:
+            asset = files(__package__).joinpath('sloshingTankRoll.tsv.xz')
+            compressed = stack.enter_context(asset.open('rb'))
+            table = stack.enter_context(lzma.open(compressed, 'rt', encoding='ascii'))
+        columns = (0, 1) if table.readline().strip() == 'time_s\tangle_deg' else (0, 2)
+        time, angle = np.loadtxt(table, delimiter='\t', usecols=columns, unpack=True, ndmin=2)
+    if time.size < 2 or not np.isfinite(time).all() or not np.isfinite(angle).all() or np.any(np.diff(time) <= 0):
+        raise ValueError('sloshingTank: roll history needs at least two finite samples at strictly increasing times')
     return {
-        't': raw[:, 0].astype(np.float64),
-        'pressureMbar': raw[:, 1].astype(np.float64),
-        'theta': np.radians(raw[:, 2].astype(np.float64)),
-        'omega': np.radians(raw[:, 3].astype(np.float64)),
+        't': time,
+        'theta': np.radians(angle),
     }
-
-
-def _rollFilePath(ctx: RunContext) -> str:
-    path = ctx.param('rollDataFile') or _DEFAULT_ROLL_FILE
-    if not os.path.isabs(path):
-        path = os.path.join(os.getcwd(), path)
-    if not os.path.exists(path):
-        raise FileNotFoundError(
-            f'sloshingTank: roll-history file not found: {path!r}. Pass '
-            f'--rollDataFile or check examples/sloshingTank/SPHERIC_TestCase10/.')
-    return path
 
 
 def _rollAngle(ctx: RunContext, t: float) -> float:
@@ -227,7 +227,7 @@ def configureScheme(ctx: RunContext) -> None:
         sc.timeCentredContinuity = bool(ctx.param('timeCentredContinuity'))
 
     from ...math.interpolation import RegularGridInterpolator
-    roll = ctx.scratch['rollHistory'] = loadRollHistory(_rollFilePath(ctx))
+    roll = ctx.scratch['rollHistory'] = loadRollHistory(ctx.param('rollDataFile'))
     ctx.scratch['rollInterpolator'] = RegularGridInterpolator(
         (roll['t'],), roll['theta'], bounds_error=False, fill_value=None).to(ctx.device, ctx.dtype)
 
@@ -564,7 +564,7 @@ sloshingTankCase = registerCase(Case(
         targetDt=1.0e-4,
         soundSpeed=20.0,
         # roll excitation
-        rollDataFile='',                 # '' -> the bundled lateral_water_1x.txt
+        rollDataFile='',                 # '' -> the bundled roll history
         rollStartTime=0.0,
         # sensor 1: left wall at the still-water line
         sensorPos=[-0.45, 0.093],
