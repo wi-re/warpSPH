@@ -55,6 +55,7 @@ def resolveStepMode(ctx, runningState, spec) -> str:
         return 'eager'
     reason = _blocker(ctx, runningState, spec)
     if reason is not None:
+        ctx.scratch['wholeStepGraphBlocker'] = reason
         if requested == 'graph':
             warnings.warn(f"[warpSPH] stepMode='graph' runs eagerly: {reason}", stacklevel=2)
         return 'eager'

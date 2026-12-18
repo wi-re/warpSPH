@@ -73,6 +73,7 @@ def test_graphedStepIsBitwiseEager():
     assert sg.disabled is None, sg.disabled
     assert sg.captures >= 1
     assert sg.replays - sg.fallbacks >= steps // 2
+    assert sg.acceptedReplays == sg.replays - sg.fallbacks
     rhs = getattr(graph.ctx.schemeConfig, '_rhsGraph', None)
     assert rhs is None or rhs.disabled is None, rhs.disabled
 
@@ -95,6 +96,7 @@ def test_pipelinedOutputsMatchSequentialLoop():
     seq = _marrone(24, None, cudaGraph=True, pipelineOutputs=False, tLimit=0.02)
     pipe = _marrone(24, None, cudaGraph=True, pipelineOutputs=True, tLimit=0.02)
     assert pipe.ctx.scratch['stepGraph'].replays > 0
+    assert pipe.ctx.scratch['stepGraph'].acceptedReplays == seq.ctx.scratch['stepGraph'].acceptedReplays
     assert len(seq.trajectory) == len(pipe.trajectory) > 2
     assert seq.trajectory[-1]['t'] >= 0.02
     for name in ('positions', 'velocities', 'densities', 'pressures'):

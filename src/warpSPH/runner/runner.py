@@ -753,6 +753,7 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # --- output setup -------------------------------------------------------
     outFile = None
     groups = None
+    resolvedManifest = None
     if spec.store or spec.plot:
         ctx.exportPath = prepExport(spec.caseName, ctx.config, ctx.schemeConfig,
                                     ctx.scheme, ctx.exportFunction,
@@ -760,7 +761,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         spec.save(os.path.join(ctx.exportPath, 'caseSpec.json'))
         if spec.configuration is not None or spec.schemeOverrides:
             from .configuration import _write, resolvedConfiguration
-            _write(os.path.join(ctx.exportPath, 'resolvedConfiguration.json'), resolvedConfiguration(ctx))
+            resolvedManifest = resolvedConfiguration(ctx)
+            _write(os.path.join(ctx.exportPath, 'resolvedConfiguration.json'), resolvedManifest)
 
     if spec.plot and case.setupPlot is not None:
         ctx.imagePath = os.path.join(ctx.exportPath, 'images')
@@ -857,7 +859,20 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         from ..modules.compSPH.stepMode import resolveStepMode
         ctx.scratch['compSPHStepMode'] = resolveStepMode(ctx, runningState, spec)
         graphWanted = ctx.scratch['compSPHStepMode'] == 'graph'
-    if spatialStepper is None and graphWanted and not spec.store and _stepGraphable(ctx, runningState):
+    wholeStepBlocker = ctx.scratch.get('wholeStepGraphBlocker')
+    if graphWanted:
+        if ctx.device.type != 'cuda':
+            wholeStepBlocker = 'the particles are not on a CUDA device'
+        elif spec.verbose:
+            wholeStepBlocker = 'verbose integration runs the whole step eagerly'
+        elif spec.store:
+            wholeStepBlocker = 'trajectory / state storing requires per-stage output'
+        elif spatialStepper is not None:
+            wholeStepBlocker = 'the spatial-history driver has no whole-step replay route'
+        elif not _stepGraphable(ctx, runningState):
+            wholeStepBlocker = 'the scheme or its configuration has no whole-step replay route'
+    ctx.scratch['wholeStepGraphBlocker'] = wholeStepBlocker
+    if graphWanted and wholeStepBlocker is None:
         from ..utils.cudaGraph import GraphedDiagnostics, GraphedIntegratorStep
         integrate = ctx.integrator.function
         if historyMethod:
@@ -879,7 +894,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # run's precision; the integrators advance `t + dt` without reading it.
     if ctx.config.dt is not None:
         ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
-    if stepGraph is not None and ctx.config.compute.pipelineOutputs:
+    pipelined = stepGraph is not None and ctx.config.compute.pipelineOutputs
+    ctx.scratch['stepTimingScope'] = ('pipelined launch-to-finish (includes overlapped output)' if pipelined
+                                     else 'CUDA integration events' if ctx.device.type == 'cuda'
+                                     else 'CPU integration wall clock')
+    ctx.scratch['assessIntegratorStatus'] = not pipelined and (spatialStepper is not None or nativeLayout is not None)
+    if pipelined:
         if case.acceptedStep is not None:
             raise NotImplementedError('Accepted-step hooks require synchronous output; pipelined graph output is not qualified.')
         # Pipelined loop: step n+1 runs on the GPU while step n's diagnostics
@@ -1018,6 +1038,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         if alarmStops:
             break
 
+        if stepGraph is not None:
+            stepGraph.markAccepted()
         if spatialStepper is not None:
             checkpointHistory=stepResult.history
             if discardSpatialHistory:
@@ -1103,6 +1125,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         result.videoPath = encodeFrames(ctx.imagePath, ctx.exportPath)
 
     _teardownPlot(ctx)
+
+    ctx.scratch['acceptedSteps'] = result.nSteps
+    if resolvedManifest is not None:
+        from .configuration import executionConfiguration
+        resolvedManifest['execution'] = executionConfiguration(ctx)
+        _write(os.path.join(ctx.exportPath, 'resolvedConfiguration.json'), resolvedManifest)
 
     result.wallTime = time.perf_counter() - startedAt
     if not spec.quiet:
@@ -1199,6 +1227,7 @@ def _runPipelined(ctx, case, spec, result, stepGraph, steps, progress, runningSt
         if _alarmStopsStep(ctx, runningState, result, alarm, say, absStep, t, vmax):
             break
 
+        stepGraph.markAccepted()
         last = (timeLimited and t >= spec.tLimit) or (not timeLimited and i == nSteps - 1)
         if last:
             ready = torch.cuda.Event()

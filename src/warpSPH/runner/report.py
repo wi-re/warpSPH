@@ -355,6 +355,8 @@ def _series(trajectory: List[Dict[str, float]], key: str) -> List[float]:
 
 def reportRun(result, wallTime: float) -> None:
     """The post-run report: did it finish, did it stay sane, where did it go."""
+    from .configuration import executionConfiguration
+
     ctx = result.ctx
     trajectory = result.trajectory
 
@@ -377,6 +379,36 @@ def reportRun(result, wallTime: float) -> None:
     print(_row('steps', f'{result.nSteps:,} | t = {finalT:.6g} | '
                         f'final dt {float(ctx.config.dt):.4g}'))
 
+    execution = executionConfiguration(ctx)
+    whole = execution['wholeStep']
+    selected = execution['selected']
+    if selected is not None:
+        auto = execution['autoParticleLimit']
+        sized = f" | {execution['particleCount']:,} particles; auto limit {auto:,}" if auto is not None else ''
+        print(_row('execution', f"requested {execution['requested']} | policy selected {selected}{sized}"))
+    if whole['blockedReason']:
+        print(_row('whole-step graph', whole['blockedReason']))
+    if whole['admitted']:
+        print(_row('whole-step graph', f"{whole['acceptedReplays']} accepted replays / "
+                   f"{whole['replayLaunches']} launches | {whole['captures']} captures | "
+                   f"{whole['warmupSteps']} warmup steps | {whole['fallbacks']} fallbacks"))
+        if whole['fallbackReasons']:
+            print(_row('', ', '.join(f'{reason}: {count}' for reason, count in whole['fallbackReasons'].items())))
+        if whole['disabledReason']:
+            print(_row('', whole['disabledReason']))
+    rhs = execution['rhs']
+    if rhs is not None:
+        print(_row('RHS graph', f"{rhs['replayCalls']} replay calls | {rhs['captures']} captures "
+                   '(current graph instance)'))
+        if rhs['disabledReason']:
+            print(_row('', rhs['disabledReason']))
+    inner = execution['pseudoTime']
+    if inner is not None:
+        if inner['validatedGraphObserved']:
+            print(_row('pseudo-time graph', 'validated inner replay observed'))
+        if inner['disabledReason']:
+            print(_row('pseudo-time graph', inner['disabledReason']))
+
     # Only cases with diagnostics insert an initial row. Count accepted steps
     # rather than dropping the first real step from cases without that row.
     stepRows = trajectory[-result.nSteps:] if result.nSteps else []
@@ -384,11 +416,14 @@ def reportRun(result, wallTime: float) -> None:
     if stepTimes:
         total = sum(stepTimes) / 1000.0
         share = f' ({total / wallTime * 100:.0f}% of wall)' if wallTime > 0 else ''
-        print(_row('integrator', f'mean {total * 1000 / len(stepTimes):.1f} ms | '
+        print(_row('step timing', f'mean {total * 1000 / len(stepTimes):.1f} ms | '
                                 f'min {min(stepTimes):.1f} | max {max(stepTimes):.1f} | '
-                                f'{formatDuration(total)} timed integration{share}'))
+                                f'{formatDuration(total)}{share}'))
+        scope = execution['stepTimingScope']
+        if scope is not None:
+            print(_row('', scope))
         print(_row('other wall', f'{formatDuration(max(0.0, wallTime - total))} '
-                                 f'(setup, hooks, diagnostics, reporting and output)'))
+                                 '(outside the measured step intervals)'))
 
     if ctx.device.type == 'cuda' and torch.cuda.is_available():
         memory = cudaMemorySummary(ctx.device)

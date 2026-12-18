@@ -685,6 +685,9 @@ class GraphedIntegratorStep:
         self._entry = None
         self._validated = False
         self.captures = self.replays = self.fallbacks = 0
+        self.warmupSteps = self.acceptedReplays = 0
+        self.fallbackReasons = {}
+        self._returnedReplay = False
         self.captureSeconds = 0.0
         #: one eager step first: fills the per-run host caches
         #: (`_hasBoundaryParticles`, `_hostDxValue`, device constants, ...)
@@ -731,6 +734,8 @@ class GraphedIntegratorStep:
             return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
         if (self.disabled is not None or verbose or not isinstance(dt, torch.Tensor)
                 or not state.state.positions.is_cuda or not self._warm):
+            if not self._warm and self.disabled is None and not verbose and state.state.positions.is_cuda:
+                self.warmupSteps += 1
             self._warm = True
             return {'result': self._eager(state, dt, config, schemeConfig, verbose)}
         owner = None
@@ -765,10 +770,22 @@ class GraphedIntegratorStep:
 
     def finish(self, handle):
         """Complete a step started by `launch` and return its IntegrationResult."""
+        self._returnedReplay = False
         if 'result' in handle:
             return handle['result']
-        return self._finishReplay(handle['entry'], handle['state'], handle['dt'], handle['config'],
-                                  handle['schemeConfig'], handle['pending'])
+        fallbacks = self.fallbacks
+        result = self._finishReplay(handle['entry'], handle['state'], handle['dt'], handle['config'],
+                                    handle['schemeConfig'], handle['pending'])
+        self._returnedReplay = self.fallbacks == fallbacks
+        return result
+
+    def markAccepted(self):
+        """Count only replay results that passed the runner's acceptance gates."""
+        self.acceptedReplays += int(self._returnedReplay)
+
+    def _recordFallback(self, reason):
+        self.fallbacks += 1
+        self.fallbackReasons[reason] = self.fallbackReasons.get(reason, 0) + 1
 
     def _capture(self, state, dt, config, schemeConfig) -> bool:
         import time
@@ -881,13 +898,14 @@ class GraphedIntegratorStep:
 
         host = pending.cpu().tolist()
         readings = list(stepDecisionReadings(e['decisions'], host[1:]))
-        redo = host[0] != 0.0
+        rebuild = host[0] != 0.0
+        redo = rebuild
         # Check every stage for fatal input, even when one list is stale.
         for decision, values in readings:
             if decision.redo is not None and decision.redo(values):
                 redo = True
         if redo:
-            self.fallbacks += 1
+            self._recordFallback('Verlet rebuild' if rebuild else 'deferred step decision')
             return self._eager(state, dt, config, schemeConfig, False)
         result = self._materialize(e, state)
         if not self._validated:
@@ -906,6 +924,7 @@ class GraphedIntegratorStep:
                     restore()
             bad = self._compare(eager, result)
             if bad:
+                self._recordFallback('eager parity mismatch')
                 self._disable('graph replay differs from the eager step in ' + ', '.join(bad[:8]))
                 if probeDecisions:
                     return self._eager(state, dt, config, schemeConfig, False)

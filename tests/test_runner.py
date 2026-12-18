@@ -379,6 +379,7 @@ def test_terminal_step_checks_status_before_accepted_outputs(pipeline, fault, re
     if pipeline:
         graph = result.ctx.scratch['stepGraph']
         assert graph.replays > graph.fallbacks
+        assert graph.acceptedReplays == graph.replays - graph.fallbacks - int(reason is not None)
     else:
         assert completed == list(range(offset + 1, offset + expected + 1))
         states = Path(result.exportPath) / 'trajectory'

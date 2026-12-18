@@ -100,6 +100,33 @@ are not advertised as editable until sampling and reference evaluation support
 them. The `sod2d` and `sod3d` contracts describe the existing fixed-length
 periodic slabs, including transverse sampling and equal-mass controls.
 
+## Execution reporting
+
+The resolved configuration's `execution` section distinguishes the requested
+policy, the choice after automatic particle-limit selection, and whole-step
+graph admission. For example, `requested: auto`, `selected: graph`, and an
+export-related `wholeStep.blockedReason` mean the size policy selected a
+graph but the selected output required ordinary stage data. Setup-only
+checks have no observed replay or accepted-step outcome.
+
+When a whole-step graph is admitted, `replayLaunches` counts executed replay
+attempts and `acceptedReplays` counts only replay results that passed the
+runner's acceptance checks. A rebuild retry or eager parity mismatch can
+increase `fallbacks` without increasing `acceptedReplays`. A watchdog or
+alarm can reject a replay result even when graph validation succeeded.
+Right-hand-side graph calls and validated ACSPH pseudo-time replay are
+reported separately. Their presence does not establish whole-step replay.
+The RHS counts cover its current graph instance. The runner reports whether
+the selected path enables integrator status assessment in addition to its
+clock, speed and watchdog checks.
+
+Synchronous timing uses CUDA events or a CPU integration wall-clock bracket.
+Pipelined timing spans launch through completion and includes overlapped
+output work from the preceding step. Compare timings within the same scope.
+The run completion output and `--saveResolvedConfig` report observed counts.
+An existing automatically written `resolvedConfiguration.json` is updated on
+completion with the actual execution section.
+
 ## ACSPH outer time integration
 
 Selecting `artificialCompressible` with the outer integration method omitted

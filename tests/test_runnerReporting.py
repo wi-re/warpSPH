@@ -91,16 +91,50 @@ def test_frame_gc_keeps_thresholds_and_refreshes_post_collection_baseline(monkey
 
 
 @pytest.mark.parametrize('initial_row', [False, True])
-def test_report_counts_all_accepted_steps_and_separates_other_wall(capsys, initial_row):
+@pytest.mark.parametrize('timing_scope', ['CPU integration wall clock', 'CUDA integration events',
+                                         'pipelined launch-to-finish (includes overlapped output)'])
+def test_report_counts_all_accepted_steps_and_separates_other_wall(capsys, initial_row, timing_scope):
+    from warpSPH.runner import CaseSpec
     from warpSPH.runner.report import reportRun
     rows = [dict(step=0, t=0.1, stepTime_ms=100),
             dict(step=1, t=0.2, stepTime_ms=300)]
     if initial_row:
         rows.insert(0, dict(step=-1, t=0.0, stepTime_ms=0))
-    ctx = NS(case=NS(name='fixture'), device=torch.device('cpu'), scratch={},
+    ctx = NS(case=NS(name='fixture'), device=torch.device('cpu'), scratch={'stepTimingScope': timing_scope},
+             spec=CaseSpec(), scheme=None, schemeConfig=NS(),
              config=NS(dt=0.1), exportPath=None)
     result = NS(ctx=ctx, trajectory=rows, nSteps=2, diverged=False, videoPath=None)
     reportRun(result, 1.0)
     text = capsys.readouterr().out
-    assert 'mean 200.0 ms' in text and '400ms timed integration (40% of wall)' in text
+    assert 'mean 200.0 ms' in text and '400ms (40% of wall)' in text
+    assert timing_scope in text
     assert 'other wall' in text and '600ms' in text
+
+
+@pytest.mark.parametrize(('steps', 'store'), [(0, False), (1, True)])
+def test_cpu_graph_request_reports_blocker_and_realized_count(steps, store, tmp_path):
+    import json
+    from pathlib import Path
+
+    from warpSPH.runner import RunConfiguration
+    from warpSPH.runner.configuration import executionConfiguration
+
+    config = RunConfiguration('tgv-wc', simulation=dict(
+        nx=16, nSteps=steps, device='cpu', cudaGraph=True, pipelineOutputs=True,
+        store=store, storeMode='trajectory', exportRoot=str(tmp_path), quiet=True))
+    before = executionConfiguration(config.prepare())
+    assert before['requested'] == 'graph'
+    assert before['selected'] is None and before['wholeStep']['admitted'] is None
+    assert before['acceptedSteps'] is None and before['wholeStep']['captures'] is None
+
+    result = config.run()
+    execution = executionConfiguration(result.ctx)
+    assert result.nSteps == execution['acceptedSteps'] == steps
+    assert execution['selected'] == 'graph'
+    assert execution['stepTimingScope'] == 'CPU integration wall clock'
+    assert execution['wholeStep']['admitted'] is False
+    assert 'not on a CUDA device' in execution['wholeStep']['blockedReason']
+    assert execution['wholeStep']['acceptedReplays'] == 0
+    if store:
+        path = Path(result.exportPath) / 'resolvedConfiguration.json'
+        assert json.loads(path.read_text())['execution'] == execution

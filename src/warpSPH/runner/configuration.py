@@ -665,6 +665,49 @@ def parameterReference(case, scheme=None):
     return '\n'.join(lines) + '\n'
 
 
+def executionConfiguration(ctx):
+    """Report observed execution separately from the setup request."""
+    from ..configurations import graphParticleLimit, requestedExecution
+    from ..enumTypes import ArtificialCompressibleSPHScheme
+
+    requested = requestedExecution(ctx.config, ctx.schemeConfig, ctx.spec)
+    accepted = ctx.scratch.get('acceptedSteps')
+    whole = ctx.scratch.get('stepGraph')
+    rhs = getattr(ctx.schemeConfig, '_rhsGraph', None)
+    admissionKnown = 'wholeStepGraphBlocker' in ctx.scratch
+    zero = 0 if admissionKnown else None
+    acceptedReplays = getattr(whole, 'acceptedReplays', zero)
+    return {
+        'requested': requested,
+        'particleCount': ctx.scratch.get('initialParticleCount'),
+        'autoParticleLimit': graphParticleLimit(ctx.config, ctx.scheme, ctx.spec.dim, ctx.schemeConfig)
+        if requested == 'auto' else None,
+        'selected': ctx.scratch.get('execution'),
+        'acceptedSteps': accepted,
+        'stepTimingScope': ctx.scratch.get('stepTimingScope'),
+        'integratorStatusAssessmentEnabled': ctx.scratch.get('assessIntegratorStatus'),
+        'wholeStep': {
+            'admitted': whole is not None if admissionKnown else None,
+            'blockedReason': ctx.scratch.get('wholeStepGraphBlocker'),
+            'disabledReason': getattr(whole, 'disabled', None),
+            'captures': getattr(whole, 'captures', zero),
+            'captureSeconds': getattr(whole, 'captureSeconds', zero),
+            'replayLaunches': getattr(whole, 'replays', zero),
+            'acceptedReplays': acceptedReplays,
+            'acceptedWithoutWholeStepReplay': accepted - acceptedReplays if accepted is not None else None,
+            'warmupSteps': getattr(whole, 'warmupSteps', zero),
+            'fallbacks': getattr(whole, 'fallbacks', zero),
+            'fallbackReasons': dict(getattr(whole, 'fallbackReasons', {})),
+        },
+        'rhs': {'scope': 'current RHS graph instance', 'captures': rhs.captures,
+                'replayCalls': rhs.replays, 'disabledReason': rhs.disabled} if rhs is not None else None,
+        'pseudoTime': {
+            'validatedGraphObserved': getattr(ctx.schemeConfig, '_acsphGraphValidated', False),
+            'disabledReason': getattr(ctx.schemeConfig, '_acsphGraphDisabled', None),
+        } if isinstance(ctx.scheme, ArtificialCompressibleSPHScheme) else None,
+    }
+
+
 def resolvedConfiguration(ctx):
     """Actual setup values (before or after sampling), suitable for a run manifest."""
     from ..configurations import configurationToDict
@@ -697,6 +740,7 @@ def resolvedConfiguration(ctx):
             'spec': ctx.spec.toDict(), 'simulationConfig': configurationToDict(ctx.config),
             'integrator': {'identifier': ctx.integrator.identifier.name, 'name': ctx.integrator.name},
             'solverConfig': ctx.exportFunction(ctx.schemeConfig), 'versions': versions,
+            'execution': executionConfiguration(ctx),
             'surfaceDetection': _surfaceDetectionStatus(ctx),
             **({'timestepPolicy': ctx.scratch['timestepPolicy']} if 'timestepPolicy' in ctx.scratch else {}),
             'stage': 'setup (no particle sampling)' if 'initialParticleCount' not in ctx.scratch else 'initialized'}
