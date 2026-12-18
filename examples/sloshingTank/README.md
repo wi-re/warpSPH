@@ -9,6 +9,10 @@ wall at the initial water level.
 python examples/sloshingTank/run_sloshingTank.py --scheme wcsph --out /tmp/sloshing
 ```
 
+The example's `wcsph` preset enables particle shifting. The registered
+`warpsph-run sloshingTank` case defaults to shifting off. Pass `--no-shift`
+to the example to use the registered case's shifting setting.
+
 The example writes the VisPy video, a time series and a figure of the simulated
 Sensor 1 pressure and applied roll. The [notebook](16-sloshing-tank.ipynb) uses
 the same run command. The packaged roll retains the smoothed angles from the
