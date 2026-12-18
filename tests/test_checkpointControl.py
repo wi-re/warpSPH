@@ -129,6 +129,32 @@ def test_wave_restart_checks_integrated_field_shape(tmp_path):
         run(waveEquationCase, **options(resumeFrom=path))
 
 
+def test_exhausted_adaptive_resume_limit_does_not_advance(checkpoint, tmp_path):
+    path = copyCheckpoint(checkpoint, tmp_path / 'accepted.h5')
+    with h5py.File(path, 'r+') as file:
+        file.attrs['time'] = float(torch.tensor(.003, dtype=torch.float32))
+    for endpoint in (.003, .0025):
+        result = run(tgvWeaklyCompressibleCase, **options(resumeFrom=path, tLimit=endpoint, nSteps=None))
+        assert not result.diverged and result.nSteps == 0
+
+
+def test_fixed_resume_duration_counts_remaining_whole_steps(tmp_path, capsys):
+    # Dyadic times make exact landing distinguishable from ordinary roundoff.
+    dt = .0009765625
+    case = replace(tgvWeaklyCompressibleCase, timestep=None)
+    opts = options(params={'shuffleIters': 0, 'shuffleSeed': 42, 'targetDt': dt})
+    prefix = run(case, **(opts | dict(nSteps=3, store=True, exportRoot=str(tmp_path))))
+    path = str(Path(prefix.exportPath) / 'trajectory/finalState.h5')
+    for target, steps, final in ((6, None, 6), (7.5, None, 7), (3, 1, 4)):
+        result = run(case, **(opts | dict(nSteps=steps, tLimit=target * dt, resumeFrom=path, quiet=False)))
+        assert not result.diverged
+        assert result.nSteps == final - 3
+        assert float(result.state.t) == final * dt
+        duration = next(line for line in capsys.readouterr().out.splitlines() if line.strip().startswith('duration'))
+        assert f'{final - 3} resumed steps' in duration
+        assert ('time limit t =' in duration) is (steps is None)
+
+
 def test_adaptive_input_split_restores_middle_and_final_accepted_state(tmp_path):
     # Tiny deterministic control, with one scalar adaptive policy and no media.
     def nextDt(ctx, state):

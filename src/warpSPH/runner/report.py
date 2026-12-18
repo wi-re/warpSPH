@@ -283,6 +283,11 @@ def describeRun(ctx, state, nSteps: int, timeLimited: bool) -> None:
     if timeLimited:
         print(_row('duration', f'until t = {spec.tLimit:g} '
                                f'(dt is recomputed each step)'))
+    elif spec.resumeFrom:
+        duration = f'{nSteps:,} resumed steps | start t = {ctx.readTime(state):g}'
+        if spec.nSteps is None:
+            duration += f' | time limit t = {spec.tLimit:g}'
+        print(_row('duration', duration))
     else:
         print(_row('duration', f'{nSteps:,} steps to t = '
                                f'{spec.tLimit if spec.nSteps is None else nSteps * dt:g}'))

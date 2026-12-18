@@ -819,6 +819,17 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # precision: represent it the same way, so a step that reaches it
         # compares equal instead of falling short in the last digit.
         spec.tLimit = float(torch.tensor(spec.tLimit, dtype=ctx.dtype))
+    if spec.resumeFrom and spec.nSteps is None:
+        startTime = ctx.readTime(runningState)
+        if startTime >= spec.tLimit:
+            nSteps, timeLimited = 0, False
+        elif not timeLimited:
+            # Keep whole steps only, counting an exact endpoint in the clock's
+            # precision even if host subtraction placed it just below an integer.
+            stepDt = float(torch.tensor(dt, dtype=ctx.dtype))
+            nSteps = int((spec.tLimit - startTime) / stepDt)
+            nextTime = float(torch.tensor(startTime + (nSteps + 1) * stepDt, dtype=ctx.dtype))
+            nSteps += int(nextTime <= spec.tLimit)
 
     # Resolved before the banner, which reports it; reads the t=0 state.
     alarm = VelocityAlarm(ctx, runningState, callback=onVelocityAlarm,
