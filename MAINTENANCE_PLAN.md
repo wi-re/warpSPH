@@ -46,6 +46,11 @@ evidence](reports/frontend-audit-20261218/execution.md).
 5. **Scheme and operator cleanup.** Consolidate only after equivalent
    behavior and ownership are demonstrated. Keep independent oracles,
    physical models and fresh stage evaluations.
+6. **Scripts and research infrastructure.** Inventory every remaining
+   script and its consumers. Preserve independent references and supported
+   commands. Archive historical workflows with their inputs and provenance,
+   verify successors before transfer, and check retained run policies and
+   public commands from a clean checkout.
 
 For analytic walls, follow curvatureBoundaries' repository rules and its
 [shared benchmark order](../curvatureBoundaries/PLAN.md#cleanup-before-further-solver-or-boundary-development).
@@ -140,7 +145,7 @@ wall types. The [historical script archive](../warpSPHDevelopment/core/experimen
 and the [September launcher archive](../warpSPHDevelopment/core/experiments/spheric-tc10/2026-12-18-legacy-benchmark/frontend-script-retirement/README.md)
 preserve retired workflows and their evidence.
 
-### Stage 5 ready for review on local main
+### Stage 5 verification on local main
 
 On 18 December 2026, the user directed continuation on local `main` after
 Stage 4 review. The [Stage 5 evidence](reports/frontend-stage5-20261218/README.md)
@@ -159,7 +164,14 @@ transport error exceeds the unchanged `2e-5` limit on CPU and CUDA.
 Six CPU IISPH tests encounter nonfinite pressure during lattice relaxation
 before they reach the checkpoint or stepping assertions. Both occur in
 periodic fixtures, separate from the [exposed-surface research](SCHEME_CLEANUP_PLAN.md).
-Review Stage 5 before further cleanup.
+
+### Stage 6 on local main
+
+On 19 December 2026, the user approved the script cleanup. Start from
+`f6123213` with 394 tracked files in `scripts/`. Check dynamic consumers,
+research and test ownership, ignored output locations and launch behavior.
+Keep the proposed deeper `src/` changes deferred. Stop for review before
+any further stage or push.
 
 ### Frontend ownership review
 
