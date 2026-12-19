@@ -447,6 +447,73 @@ def test_probeWatchFlags():
     assert set(kw) <= {f.name for f in dataclasses.fields(CaseSpec)}
 
 
+@pytest.mark.parametrize('stop_reason', [None, 'stallProgress'])
+def test_checkout_viewer_defers_registration_and_preserves_hooks(tmp_path, monkeypatch, stop_reason):
+    import json
+    from pathlib import Path
+    import sys
+    from threading import Lock
+    from warpSPH.cases.periodic.tgvWeaklyCompressible import tgvWeaklyCompressibleCase
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    from _runWatch import runWithViewer
+
+    events = []
+
+    class Publisher:
+        id = 'fixture'
+        info = {'endpoint': 'http://127.0.0.1:1234'}
+        lock = Lock()
+        meta = {'status': 'running'}
+
+        def __init__(self, name):
+            events.append(('register', name))
+
+        def bind_case(self, case):
+            def post(ctx, state, step):
+                case.postStep(ctx, state, step)
+                events.append(('publish', step + 1))
+            return dataclasses.replace(case, postStep=post)
+
+        def recording(self, ctx):
+            events.append('recording')
+
+        def finish(self, ctx, state, step):
+            events.append(('finish', step))
+
+        def update(self, **data):
+            events.append(('update', data['step']))
+
+        def close(self, status, message):
+            events.append((status, message))
+
+    monkeypatch.setitem(sys.modules, 'warpsph_remote',
+                        NS(publisher=NS(SimulationPublisher=Publisher, __file__=__file__)))
+    case = dataclasses.replace(tgvWeaklyCompressibleCase, acceptedStep=None,
+                              extraData=lambda ctx, state: {'metadata': state.t},
+                              postStep=lambda ctx, state, step: events.append(('original', step)))
+
+    assert runWithViewer(case, lambda watched: None, tmp_path, name='configuration') is None
+    assert not events and not list(tmp_path.iterdir())
+
+    def launch(watched):
+        assert watched.acceptedStep is case.acceptedStep   # keep the pipelined route available
+        ctx = NS(spec=NS(resumeStepOffset=7), config=NS(dt=0.1), readTime=lambda state: state.t)
+        state = NS(t=0.8, state=NS(positions=torch.zeros(1, 2)))
+        assert watched.extraData(ctx, state) == {'metadata': 0.8}
+        watched.postStep(ctx, state, 7)
+        return NS(ctx=ctx, state=state, nSteps=1, diverged=False, stopReason=stop_reason)
+
+    result = runWithViewer(case, launch, tmp_path, name='full')
+    prefix = [('register', 'full'), ('original', 7), ('publish', 8), 'recording']
+    if stop_reason:
+        assert result.stopReason == stop_reason
+        assert events == prefix + [('failed', stop_reason)]
+    else:
+        assert events == prefix + [('finish', 8), ('update', 8), ('completed', '')]
+    assert json.loads((tmp_path / 'daemon-status.json').read_text())['status'] == events[-1][0]
+
+
 def test_explicitProgressWinsOverQuiet(capsys):
     """The probes pass `quiet=True, progress=True`: no banner or report, but
     the per-step rows must still stream (CLAUDE.md run rule 2)."""

@@ -946,13 +946,17 @@ importing Core. Use `-x`, `-k` or explicit test paths for focused checks.
 
 Use `scripts/run_sweep.py --list` to inspect checkout case discovery. For a
 bounded execution check, use the [monitored run](#verify-an-installation).
-A full sweep can run expensive physical cases. Select them and configure
-[progress, video and alarms](#watching-a-run) for the intended workloads.
+A `scripts/run_sweep.py --full` row streams progress, requires VisPy video
+and registers with warpSPHRemote. Select cases with a VisPy plotting hook.
+Cases with Matplotlib-only profiles, including the 1D shock profiles, are
+unsuitable for a full sweep. A row reports a failure if VisPy cannot start.
+The per-case `--timeout` counts active time and excludes confirmed daemon
+pauses. Use `--no-daemon` to explicitly opt out of registration.
 
 Each case runs in its own process, sequentially. The CLI returns a nonzero
 status when the runner reports divergence. The sweep records failures and
 continues through the selection. Logs, a
-per-case export tree and a `summary.json` land in a timestamped
+per-case export tree, observer receipts and a `summary.json` land in a timestamped
 `sweeps/sweep_<timestamp>/`, and failures are printed with the tail of their
 log. Anything after `--` is forwarded to every case, so the configs in
 `examples/sweeps/` compose with it.

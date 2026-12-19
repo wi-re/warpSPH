@@ -58,6 +58,11 @@ def _listCases() -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    return _main(argv)
+
+
+def _main(argv: Optional[List[str]], *, run_case=None) -> int:
+    """Dispatch using the shared CLI parser or an instrumented checkout launcher."""
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = _buildParser()
     known, rest = parser.parse_known_args(argv)
@@ -122,7 +127,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         rest += ['--config', known.config]
     if known.dim is not None and str(known.dim).lower() not in ('any', 'dynamic'):
         rest += ['--dim', str(known.dim)]
-    result = caseMain(case, rest + ['--precision', precision])
+    launch = caseMain if run_case is None else run_case
+    result = launch(case, rest + ['--precision', precision])
     return 1 if result is not None and result.diverged else 0
 
 

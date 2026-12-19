@@ -16,6 +16,8 @@ Use::
 
 from __future__ import annotations
 
+from contextlib import ExitStack
+from dataclasses import replace
 from typing import Any, Dict
 
 
@@ -74,3 +76,102 @@ def watchOverrides(args) -> Dict[str, Any]:
         if getattr(args, name) is not None:
             overrides[name] = getattr(args, name)
     return overrides
+
+
+def requireVispy(case):
+    """Require the effective video backend before the first step."""
+    setup = case.setupPlot
+
+    def setup_checked(ctx, state):
+        if setup is None:
+            raise RuntimeError(f'{case.name} has no VisPy plotting hook')
+        plotter = setup(ctx, state)
+        ctx.scratch['plot'] = plotter  # runner cleanup owns the created plotter
+        if ctx.scratch.get('plotBackend') != 'vispy':
+            raise RuntimeError(f'{case.name} did not initialize VisPy video')
+        return plotter
+
+    setup_checked.usesWarp = getattr(setup, 'usesWarp', False)
+    return replace(case, setupPlot=setup_checked)
+
+
+def runWithViewer(case, launch, output, *, name):
+    """Register an observed checkout run through the native publisher.
+
+    `launch` consumes a Case and returns the runner result. Configuration
+    queries never call the initial-state hook and need no daemon connection.
+    `output` is the per-run directory used by an optional parent supervisor.
+    """
+    from pathlib import Path
+    from shutil import copy2
+
+    output = Path(output)
+    publisher = None
+    bound_case = None
+    final = None
+    with ExitStack() as receipts:
+        def initial(ctx, state):
+            nonlocal publisher, bound_case, final
+            if publisher is None:
+                try:
+                    from warpsph_remote import publisher as remote
+                    from _runBudget import publisher_receipt
+
+                    for source in (Path(__file__), Path(__file__).with_name('_runBudget.py')):
+                        copy2(source, output / source.name)
+                    copy2(remote.__file__, output / 'publisher.py')
+                    publisher = remote.SimulationPublisher(name)
+                except Exception as error:
+                    raise RuntimeError(f'Could not register {name} with warpSPHRemote: {error}') from error
+                bound_case = publisher.bind_case(case)
+                final = receipts.enter_context(publisher_receipt(publisher, output, name=name))
+                print(f'Remote run registered: {publisher.id} at {publisher.info["endpoint"]}', flush=True)
+            return bound_case.extraData(ctx, state)
+
+        def post(ctx, state, step):
+            bound_case.postStep(ctx, state, step)
+
+        try:
+            result = launch(replace(case, extraData=initial, postStep=post))
+            if publisher is not None:
+                publisher.recording(result.ctx)
+                failed = result.diverged or result.stopReason
+                if not failed:
+                    step = result.ctx.spec.resumeStepOffset + result.nSteps
+                    publisher.finish(result.ctx, result.state, step)
+                    publisher.update(step=step, time=result.ctx.readTime(result.state),
+                                     dt=float(result.ctx.config.dt),
+                                     particles=int(result.state.state.positions.shape[0]))
+                final['status'] = 'failed' if failed else 'completed'
+                publisher.close(final['status'], result.stopReason or '')
+            return result
+        except BaseException as error:
+            if publisher is not None:
+                from warpsph_remote.publisher import SimulationStopped
+
+                status = 'stopped' if isinstance(error, SimulationStopped) else 'failed'
+                if final is not None:
+                    final['status'] = status
+                publisher.close(status, str(error))
+            raise
+
+
+def runObserved(run, case, output, *, name, video, daemon, **settings):
+    """Run a comparison row with the shared visibility and watchdog controls."""
+    options = dict(progress=True, show=False, exportRoot=str(output),
+                   velocityAlarmPlotInterval=PROBE_WATCH_DEFAULTS['velocityAlarmPlotInterval'],
+                   stallProgress=PROBE_WATCH_DEFAULTS['stallProgress'],
+                   plot=video, video=video)
+    if video:
+        case = requireVispy(case)
+        options['plotBackend'] = 'vispy'
+
+    def launch(watched):
+        result = run(watched, **options, **settings)
+        if video and not result.videoPath and not (result.stopReason or result.diverged):
+            result.stopReason = 'Simulation produced no video'
+        return result
+
+    if daemon:
+        return runWithViewer(case, launch, output, name=name)
+    return launch(case)
