@@ -54,6 +54,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
+from pathlib import Path
+from shutil import copy2
+from tempfile import mkdtemp
+
+from _runWatch import runObserved
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--nx', type=int, default=32)
@@ -63,6 +69,14 @@ parser.add_argument('--dtOverDtau', type=float, nargs='+', default=[2.0, 5.0])
 parser.add_argument('--rkStages', type=int, default=3)
 parser.add_argument('--maxDt', type=float, default=1.0,
                      help='config.maxDt -- must exceed every cflT candidate tested, or dt pins here regardless of cflT (see module docstring)')
+parser.add_argument('--no-cudaGraph', dest='cudaGraph', action='store_false',
+                    help='run the explicit eager ACSPH control')
+parser.add_argument('--no-video', dest='video', action='store_false',
+                    help='omit VisPy video for a bounded set of short comparisons')
+parser.add_argument('--no-daemon', dest='daemon', action='store_false',
+                    help='explicitly opt out of viewer registration')
+parser.add_argument('--device', help='simulation device (case default otherwise)')
+parser.add_argument('--out', type=Path, default=Path('reports/acsph-droplet-table1'))
 args = parser.parse_args()
 
 from warpSPHBootstrap import bootstrap
@@ -116,13 +130,35 @@ def _configureAcsph(cflT, dtOverDtau, rkStages):
 
 
 def main():
+    args.out.mkdir(parents=True, exist_ok=True)
+    output = Path(mkdtemp(prefix='comparison-', dir=args.out))
+    copy2(__file__, output)
     print(f"nx={args.nx}, periods={args.periods} (tLimit={TLIMIT:.3f}), "
-          f"RK stages={args.rkStages}")
+          f"RK stages={args.rkStages}, video={args.video}, output={output}", flush=True)
+
+    settings = dict(nx=args.nx, tLimit=TLIMIT, nSteps=None, maxDt=args.maxDt, store=False, quiet=True)
+    if args.device is not None:
+        settings['device'] = args.device
+
+    def runRow(control, tag, **choices):
+        row = output / tag
+        row.mkdir()
+        r = runObserved(run, control, row, name=f'ACSPH droplet | {tag}',
+                        video=args.video, daemon=args.daemon, **settings, **choices)
+        ms = r.wallTime * 1000 / r.nSteps if r.nSteps else float('nan')
+        print(f'{tag}: {r.nSteps} steps, {r.wallTime:.3f} s wall, {ms:.3f} ms/step',
+              flush=True)
+        return r
 
     print("Running delta-SPH reference...", flush=True)
-    ref = run(case, nx=args.nx, tLimit=TLIMIT, nSteps=None, maxDt=args.maxDt,
-              store=False, plot=False, quiet=True, progress=False)
+    ref = runRow(case, 'deltaSPH')
+    if ref.diverged or ref.stopReason or not ref.nSteps:
+        print(f'delta-SPH stopped: {ref.stopReason or "divergence or no accepted step"}', flush=True)
+        return 1
     refIrmseKE, refIrmseA, refW, refE = _measure(ref, DELTA_SPH_RK_STAGES)
+    if any(not np.isfinite(value) or value <= 0 for value in (refIrmseKE, refIrmseA, refW, refE)):
+        print('delta-SPH did not produce finite, positive normalization values', flush=True)
+        return 1
     print(f"  delta-SPH: diverged={ref.diverged} steps={ref.nSteps} "
           f"IRMSE(KE)={refIrmseKE:.4g} IRMSE(a)={refIrmseA:.4g} "
           f"w={refW:.4g}s e={refE:.4g}")
@@ -132,26 +168,27 @@ def main():
     print(hdr)
     print('-' * len(hdr))
 
-    for cflT in args.cflT:
-        for dtOverDtau in args.dtOverDtau:
-            _orig = case.configureScheme
-            case.configureScheme = _configureAcsph(cflT, dtOverDtau, args.rkStages)
-            try:
-                r = run(case, scheme='artificialCompressible', nx=args.nx,
-                        tLimit=TLIMIT, nSteps=None, maxDt=args.maxDt,
-                        store=False, plot=False, quiet=True, progress=False)
-            finally:
-                case.configureScheme = _orig
-
-            if r.trajectory and 'kineticEnergy' in r.trajectory[-1]:
+    failed = False
+    for i, cflT in enumerate(args.cflT):
+        for j, dtOverDtau in enumerate(args.dtOverDtau):
+            control = replace(case, configureScheme=_configureAcsph(cflT, dtOverDtau, args.rkStages))
+            r = runRow(control, f'acsph-{i}-{j}', scheme='artificialCompressible',
+                       cudaGraph=args.cudaGraph)
+            if r.diverged or r.stopReason or not r.nSteps:
+                print(f"{cflT:6.2f} {dtOverDtau:8.1f} stopped: {r.stopReason or 'divergence or no accepted step'}",
+                      flush=True)
+                failed = True
+            elif r.trajectory and 'kineticEnergy' in r.trajectory[-1]:
                 irmseKE, irmseA, w, e = _measure(r, args.rkStages)
                 print(f"{cflT:6.2f} {dtOverDtau:8.1f} {r.nSteps:6d} "
                       f"{('yes' if r.diverged else 'no'):>4}  "
                       f"{irmseKE / refIrmseKE:10.3f} {irmseA / refIrmseA:9.3f}  "
-                      f"{w / refW:9.3f} {e / refE:9.3f}")
+                      f"{w / refW:9.3f} {e / refE:9.3f}", flush=True)
             else:
-                print(f"{cflT:6.2f} {dtOverDtau:8.1f}   (no finite step)")
+                print(f"{cflT:6.2f} {dtOverDtau:8.1f}   (no finite step)", flush=True)
+                failed = True
+    return int(failed)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

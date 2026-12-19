@@ -27,11 +27,23 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
+from pathlib import Path
+from shutil import copy2
+from tempfile import mkdtemp
+
+from _runWatch import runObserved, withPseudoIterationDiagnostics
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--nx', type=int, default=32)
 parser.add_argument('--nSteps', type=int, default=100)
 parser.add_argument('--no-cudaGraph', dest='cudaGraph', action='store_false')
+parser.add_argument('--no-video', dest='video', action='store_false',
+                    help='omit VisPy video for a bounded set of short comparisons')
+parser.add_argument('--no-daemon', dest='daemon', action='store_false',
+                    help='explicitly opt out of viewer registration')
+parser.add_argument('--device', help='simulation device (case default otherwise)')
+parser.add_argument('--out', type=Path, default=Path('reports/acsph-pressure-smoothing'))
 parser.add_argument('--noBounce', action='store_true', help='D5 wall bounce-back off (config default is on)')
 parser.add_argument('--schemes', nargs='+',
                      default=['laplacian', 'renormalizedBiLaplacian', 'biharmonic', 'jst'],
@@ -65,30 +77,50 @@ def _configure(mode):
     return wrapped
 
 
-hdr = (f"{'scheme':>8} {'steps':>6} {'div':>4} {'final t':>8} "
-       f"{'‖v‖ max':>9} {'pSlopeRatio':>11} {'pResidual':>10}")
-print(hdr)
-print('-' * len(hdr))
+def main():
+    args.out.mkdir(parents=True, exist_ok=True)
+    output = Path(mkdtemp(prefix='comparison-', dir=args.out))
+    copy2(__file__, output)
+    print(f'Video={args.video}. Comparison output in {output}', flush=True)
 
-for name in args.schemes:
-    mode = getattr(PressureSmoothingScheme, name)
-    _orig = case.configureScheme
-    case.configureScheme = _configure(mode)
-    try:
-        r = run(case, scheme='artificialCompressible', nx=args.nx, nSteps=args.nSteps,
-                store=False, plot=False, quiet=True, progress=False,
-                cudaGraph=args.cudaGraph)   # bitwise, ~3x: the dual-time loop replays from a graph (OPEN_PROBLEMS §33)
-    finally:
-        case.configureScheme = _orig
+    hdr = (f"{'scheme':>8} {'steps':>6} {'div':>4} {'final t':>8} "
+           f"{'‖v‖ max':>9} {'pSlopeRatio':>11} {'pResidual':>10}")
+    print(hdr, '-' * len(hdr), sep='\n', flush=True)
+    settings = dict(scheme='artificialCompressible', nx=args.nx, nSteps=args.nSteps,
+                    store=False, quiet=True, cudaGraph=args.cudaGraph)
+    if args.device is not None:
+        settings['device'] = args.device
 
-    tr = [row for row in r.trajectory if 'maxVelocity' in row]
-    if not tr:
-        print(f"{_NAMES[name]:>8}   (no finite step)")
-        continue
+    failed = False
+    for index, name in enumerate(args.schemes):
+        row = output / f'{index}-{name}'
+        row.mkdir()
+        mode = getattr(PressureSmoothingScheme, name)
+        control = withPseudoIterationDiagnostics(replace(case, configureScheme=_configure(mode)))
+        r = runObserved(run, control, row, name=f'ACSPH pressure smoothing | {_NAMES[name]}',
+                        video=args.video, daemon=args.daemon, **settings)
 
-    vmax = np.array([row['maxVelocity'] for row in tr])
-    slopeRatio = tr[-1].get('pressureSlopeRatio', float('nan'))
-    residual = tr[-1].get('pressureResidual', float('nan'))
-    print(f"{_NAMES[name]:>8} {len(tr) - 1:6d} {('yes' if r.diverged else 'no'):>4} "
-          f"{tr[-1]['t']:8.3f} {np.nanmax(vmax):9.3g} {slopeRatio:11.4f} {residual:10.4f}",
-          flush=True)
+        tr = [sample for sample in r.trajectory if 'maxVelocity' in sample]
+        valid_fit = False
+        if tr:
+            vmax = np.array([sample['maxVelocity'] for sample in tr])
+            slopeRatio = tr[-1].get('pressureSlopeRatio', float('nan'))
+            residual = tr[-1].get('pressureResidual', float('nan'))
+            valid_fit = np.isfinite(slopeRatio) and np.isfinite(residual)
+            print(f"{_NAMES[name]:>8} {r.nSteps:6d} {('yes' if r.diverged else 'no'):>4} "
+                  f"{tr[-1]['t']:8.3f} {np.nanmax(vmax):9.3g} {slopeRatio:11.4f} {residual:10.4f}",
+                  flush=True)
+        ms = r.wallTime * 1000 / r.nSteps if r.nSteps else float('nan')
+        print(f'{_NAMES[name]}: {r.wallTime:.3f} s wall, {ms:.3f} ms/step', flush=True)
+        if r.diverged or r.stopReason or r.nSteps != args.nSteps:
+            failed = True
+            print(f"{_NAMES[name]} stopped: {r.stopReason or 'divergence or incomplete comparison'}",
+                  flush=True)
+        elif not valid_fit:
+            failed = True
+            print(f"{_NAMES[name]} has no finite bulk pressure fit at nx={args.nx}", flush=True)
+    return int(failed)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
