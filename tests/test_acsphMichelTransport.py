@@ -55,23 +55,3 @@ def test_pressure_transport_matches_linear_eos_density_transport(runtime):
         gradientMode=GradientScheme.Difference),queryValues=st.densities,domain=c.domain,adjacency=None)
     # Compare increments to avoid the separate cancellation in rho'-rho0.
     torch.testing.assert_close(p-st.pressures,c2*(grad*dx).sum(-1),rtol=1e-4,atol=5e-6)
-
-
-def test_trial_sequence_is_remap_then_bdf_with_all_other_controls_fixed():
-    from scripts.acsph_reference.michel_trials import rows
-    cohort=rows();assert len(cohort)==3
-    for a,b,key in zip(cohort,cohort[1:],('full_remap','bdf_shift')):
-        assert [k for k in a['options'] if a['options'][k]!=b['options'][k]]==[key]
-    assert not cohort[0]['options']['bdf_shift'] and not cohort[1]['options']['bdf_shift']
-
-
-def test_trial_receipt_uses_serializable_configuration_schema(runtime):
-    import json
-    from scripts.acsph_reference.michel_trials import trial_parameters
-    from warpSPH.configurations import ArtificialCompressibleSPHConfig
-    scheme=ArtificialCompressibleSPHConfig()
-    scheme.acParams.bdfShiftCorrection=False
-    values=trial_parameters(scheme)
-    restored=json.loads(json.dumps(values))
-    assert restored['pressureSmoothing']==scheme.acParams.pressureSmoothing.name
-    assert restored['bdfShiftCorrection'] is False

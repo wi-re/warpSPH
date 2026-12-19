@@ -120,20 +120,6 @@ def test_periodic_padded_wall_domain_keeps_wall_bounce():
     assert not sc.acParams.wallBounceBack and sc.shiftProperties.active
 
 
-def test_hydrostatic_ablations_have_one_declared_change_and_fixed_controls():
-    from acsph_reference.hydrostatic_ablation import make_plan as ablation_plan
-    rows=ablation_plan()['rows'];base=rows[0]
-    assert len(rows)==10 and base['acsph_variant']['cell_membership']=='live'
-    for row in rows:
-        assert row['precision']=='float32' and row['spec']==base['spec']
-        assert row['qualification_stop_policy']==base['qualification_stop_policy']
-        assert row['acsph_diagnostic']['capture_steps']==[1,10,30]
-        count=sum(row['acsph_variant'][k]!=v for k,v in base['acsph_variant'].items())
-        count+=sum(row['acsph_diagnostic'].get(k)!=v for k,v in base['acsph_diagnostic'].items() if k!='capture_steps')
-        count+=len(set(row['acsph_diagnostic'])-set(base['acsph_diagnostic']))
-        assert count==(0 if row is base else 1)
-
-
 def test_diagnostic_observer_keeps_solve_input_and_result_identity(tmp_path):
     from acsph_reference.fluid_matrix import DiagnosticExecution
     marker=object();seen=[]

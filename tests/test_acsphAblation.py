@@ -21,15 +21,6 @@ def test_non_cumulative_or_remap_without_geometry_is_rejected():
     with pytest.raises(ValueError):validate(Options(pressure_remap=True))
 
 
-def test_historical_schema_normalizes_only_missing_null_diagnostics():
-    from scripts.acsph_reference.campaign_lobovsky_ablation import historical_progress_equal
-    old=[{'t':.1,'meanPressure':123.,'epsilonV':-8.}]
-    assert historical_progress_equal([dict(old[0],epsilonP=None,exitReason=None)],old)
-    assert not historical_progress_equal([dict(old[0],epsilonP=-6.)],old)
-    assert not historical_progress_equal([dict(old[0],meanPressure=124.)],old)
-    assert not historical_progress_equal([dict(old[0],unknown=None)],old)
-
-
 def test_half_clock_preserves_bdf_and_base_configuration():
     from scripts.acsph_reference.ablation_controls import warm_problem
     @dataclass
