@@ -26,6 +26,7 @@ import traceback
 
 from compressible_matrix import (CASES, METHODS, DEFAULT_ROOT, REPO, clean, comparison,
     classify_outcome, complete, digest, identifier, make_plan, now, read_json, select_rows, run_endpoint, snap_endpoint, write_json)
+from _runBudget import terminate_worker as terminate, wait_active
 
 
 def git_info(root):
@@ -47,6 +48,10 @@ def source_paths():
         if spec and spec.origin:
             package = Path(spec.origin).resolve().parent
             roots[name] = package.parent.parent if package.parent.name == 'src' else package.parent
+    spec = importlib.util.find_spec('warpsph_remote')
+    if spec and spec.origin:
+        package = Path(spec.origin).resolve().parent
+        roots['warpsph_remote'] = package.parent
     return roots
 
 
@@ -57,6 +62,8 @@ def source_inventory(roots):
         paths = list(base.rglob('*.py'))
         if name == 'warpSPH':
             paths.extend((root/'scripts').glob('*.py'))
+            paths.extend(root/'scripts'/'acsph_reference'/helper
+                         for helper in ('live_run.py', 'pressure_video.py'))
         for path in sorted(paths):
             if path.is_file():
                 files[name+'/'+str(path.relative_to(root))] = (path, hashlib.sha256(path.read_bytes()).hexdigest())
@@ -378,19 +385,9 @@ def worker(root, row, run_id):
     return 0 if record['status'] in ('completed', 'smoke') else 2
 
 
-def terminate(process):
-    try:
-        os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        return
-    try:
-        process.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
-
-
 def execute(root, plan, rows, rerun=False, timeout=14400):
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError('Worker timeout must be positive and finite')
     lock = root/'.run.lock'
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -417,7 +414,7 @@ def execute(root, plan, rows, rerun=False, timeout=14400):
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 terminal = None
                 try:
-                    process.wait(timeout=timeout)
+                    wait_active(process, directory, timeout=timeout)
                 except subprocess.TimeoutExpired:
                     terminate(process)
                     terminal = 'timeout'
@@ -453,7 +450,8 @@ def main(argv=None):
     parser.add_argument('--device', default='cuda:0', help='Plan only; unavailable CUDA never falls back to CPU.')
     parser.add_argument('--smoke', action='store_true', help='Plan only: three coarse steps, excluded from endpoint rankings.')
     parser.add_argument('--rerun', action='store_true', help='Run: append new attempts even for already selected cells.')
-    parser.add_argument('--timeout', type=float, default=14400, help='Run: maximum seconds per cell (default 4 hours).')
+    parser.add_argument('--timeout', type=float, default=14400,
+                        help='Run: active seconds per cell excluding confirmed daemon pauses (default 4 hours).')
     parser.add_argument('--include', type=Path, nargs='+', default=[], help='Report: additional roots with distinct trial preset IDs.')
     parser.add_argument('--comparison', type=Path, help='Report: regenerate an explicit saved comparison instead of current selection.')
     parser.add_argument('--out', type=Path, help='Report output directory (must be new).')
@@ -494,8 +492,6 @@ def main(argv=None):
         if args.action == 'run':
             if args.presets or args.smoke or args.device != 'cuda:0' or args.precision != 'float32':
                 raise ValueError('Execution uses the saved plan; device, precision, smoke and presets belong to plan.')
-            if not math.isfinite(args.timeout) or args.timeout <= 0:
-                raise ValueError('--timeout must be positive')
             return execute(root, plan, rows, args.rerun, args.timeout)
         if args.action == 'select':
             if len(rows) != 1 or not args.run_id or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', args.run_id):

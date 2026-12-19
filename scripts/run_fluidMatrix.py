@@ -22,6 +22,11 @@ import sys
 import time
 import traceback
 
+try:
+    from scripts._runBudget import publisher_receipt, terminate_worker, wait_active
+except ModuleNotFoundError:
+    from _runBudget import publisher_receipt, terminate_worker, wait_active
+
 PROJECTION = ('dfsph', 'dfsphPredictor', 'dfsphShift', 'iisph')
 SCHEMES = (*PROJECTION, 'deltaSPH', 'sun2017DeltaSPH', 'artificialCompressible')
 REPO = Path(__file__).resolve().parents[1]
@@ -217,6 +222,7 @@ def addSourceFile(archive, path, relative):
 def snapshot(root, rows):
     import importlib.util
     roots = [REPO / 'src', REPO / 'scripts' / 'run_fluidMatrix.py',
+             REPO / 'scripts' / '_runBudget.py',
              REPO / 'scripts' / 'analyze_fluidMatrix.py',
              REPO / 'scripts' / 'prepared_fluidMatrix.py',
              REPO / 'scripts' / 'acsph_reference',
@@ -227,7 +233,7 @@ def snapshot(root, rows):
         if row['case'] == 'sloshingTank' and (motion := row['params'].get('rollDataFile')):
             motion = Path(motion).resolve(strict=True)
             roots.append(motion)
-    for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHPlotting'):
+    for name in ('warpSPHCore', 'warpSPHIntegrators', 'warpSPHPlotting', 'warpsph_remote'):
         package = importlib.util.find_spec(name)
         if package is not None and package.origin:
             roots.append(Path(package.origin).parent)
@@ -312,7 +318,8 @@ def worker(root, row):
     diagnostic_time = [0.0]
     end = row['spec']['tLimit']
     output_policy = dict(row.get('output_policy', {}))
-    publisher = SimulationPublisher('Fluid matrix | ' + row['id'],
+    publisher_name = 'Fluid matrix | ' + row['id']
+    publisher = SimulationPublisher(publisher_name,
                                     measurements=output_policy.get('measurements', True),
                                     export_every_steps=output_policy.get('viewerExportEverySteps', 100),
                                     autostart=False)
@@ -507,7 +514,6 @@ def worker(root, row):
             Field('velocities','speed',mapping='L2Norm'),
             Field('pressures','pressure',colorMap='coolwarm',colorMapKind='diverging')])
         case=replace(case,setupPlot=setup_plot,updatePlot=update_plot)
-    case = publisher.bind_case(case)
     interval = 20 if ac_variant else 50 if inc else 200
     interval = output_policy.get('plotInterval', interval)
     params = dict(row['params'])
@@ -522,89 +528,92 @@ def worker(root, row):
     result = None
     started = time.time()
     def terminate(signum, frame):
-        raise TimeoutError('Matrix wall budget / termination signal; preserve partial evidence.')
+        raise TimeoutError('Matrix active-time budget / termination signal; preserve partial evidence.')
     signal.signal(signal.SIGTERM, terminate)
-    try:
-        result = run(case, scheme=row.get('solver', row['scheme']), params=params, **spec,
-                     **output_options(row, incompressible=inc),
-                     plotBackend='vispy', show=False,
-                     progress=True, quiet=True, exportRoot=str(out / 'recording'),
-                     storeMode=output_policy.get('storeMode', 'trajectory'),
-                     storeInterval=output_policy.get('storeInterval', 50), exportInterval=end / 150,
-                     plotInterval=interval,
-                     velocityAlarmPlotInterval=1, velocityScale=scale,
-                     velocityAlarmFactor=20.0, velocityAlarmStopRatio=20.0,
-                     stallProgress=1e-3, stallDtSteps=100)
-        if ac_variant:
-            ac_matrix.checkpoint(result.ctx,result.state,result.nSteps+int(row['spec'].get('resumeStepOffset',0)),row,out)
-        st = result.state.state
-        final_fields={k:v.detach().cpu() for k,v in vars(st).items() if isinstance(v,torch.Tensor) and not k.startswith('_')}
-        u=result.ctx.scratch.get('lastStageUpdate')
-        if row.get('solver')=='dfsph' and u is not None:
-            final_fields['physicalPressures']=(u.divergenceResult.pressure+(0 if row.get('ordering')=='np_df_shift' else u.densityResult.pressure)).detach().cpu()
+    with publisher_receipt(publisher, out, name=publisher_name) as receipt:
+        try:
+            result = run(publisher.bind_case(case), scheme=row.get('solver', row['scheme']), params=params, **spec,
+                         **output_options(row, incompressible=inc),
+                         plotBackend='vispy', show=False,
+                         progress=True, quiet=True, exportRoot=str(out / 'recording'),
+                         storeMode=output_policy.get('storeMode', 'trajectory'),
+                         storeInterval=output_policy.get('storeInterval', 50), exportInterval=end / 150,
+                         plotInterval=interval,
+                         velocityAlarmPlotInterval=1, velocityScale=scale,
+                         velocityAlarmFactor=20.0, velocityAlarmStopRatio=20.0,
+                         stallProgress=1e-3, stallDtSteps=100)
+            if ac_variant:
+                ac_matrix.checkpoint(result.ctx,result.state,result.nSteps+int(row['spec'].get('resumeStepOffset',0)),row,out)
+            st = result.state.state
+            final_fields={k:v.detach().cpu() for k,v in vars(st).items() if isinstance(v,torch.Tensor) and not k.startswith('_')}
+            u=result.ctx.scratch.get('lastStageUpdate')
+            if row.get('solver')=='dfsph' and u is not None:
+                final_fields['physicalPressures']=(u.divergenceResult.pressure+(0 if row.get('ordering')=='np_df_shift' else u.densityResult.pressure)).detach().cpu()
 
-        torch.save(final_fields,out/'final_state.pt')
-        trajectory = result.trajectory
-        write_json(out / 'trajectory.json', trajectory)
-        keys = sorted(set().union(*(r.keys() for r in trajectory)))
-        with (out / 'diagnostics.csv').open('w', newline='') as handle:
-            writer = csv.DictWriter(handle, keys)
-            writer.writeheader()
-            writer.writerows(trajectory)
-        np.savez_compressed(out / 'series.npz', **numeric_series(trajectory))
-        times = [r['stepTime_ms'] for r in trajectory[11:] if 'stepTime_ms' in r]
-        graph = result.ctx.scratch.get('stepGraph')
-        requested_steps = row['spec'].get('nSteps')
-        # A declared diagnostic prefix completes at its step target; it need
-        # not reach the unchanged physical-time ceiling used by its clock.
-        reached_target = (result.nSteps >= requested_steps if requested_steps is not None
-                          else float(result.state.t) >= end-1e-10*max(1.0, end))
-        complete = not result.diverged and reached_target
-        data = dict(id=row['id'], status='completed' if complete else 'failed',
-                    diverged=bool(result.diverged), stop_reason=result.stopReason,
-                    time=float(result.state.t), target_time=end, target_steps=requested_steps, steps=result.nSteps,
-                    wall_seconds=result.wallTime,
-                    preparation_seconds_this_run=result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
-                    evolution_and_output_seconds=result.wallTime-result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
-                    wall_ms_per_step=1000 * result.wallTime / max(result.nSteps, 1),
-                    integrator_ms_mean=float(np.mean(times)) if times else None,
-                    integrator=result.ctx.integrator.identifier.name,
-                    initial=initial, final=trajectory[-1] if trajectory else {},
-                    velocity_alarms=result.velocityAlarms, video_path=result.videoPath,
-                    export_path=result.ctx.exportPath, daemon_run_id=publisher.id,
-                    graph_replays=getattr(graph, 'replays', None),
-                    output_policy=output_policy,
-                    gpu=torch.cuda.get_device_name(), elapsed_seconds=time.time() - started)
-        data.update(peak_torch_allocated_bytes=torch.cuda.max_memory_allocated(),
-                    peak_torch_reserved_bytes=torch.cuda.max_memory_reserved())
-        write_json(out / 'effective_spec_after_run.json', result.ctx.spec.toDict())
-        publisher.recording(result.ctx)
-        publisher.finish(result.ctx, result.state, result.nSteps)
-        publisher.update(step=result.nSteps, time=float(result.state.t),
-                         dt=float(result.ctx.config.dt), particles=len(st.positions))
-        publisher.close(data['status'], result.stopReason or '')
-        write_json(out / 'result.json', data)
-        print('MATRIX_RESULT ' + json.dumps(data, default=str), flush=True)
-    except BaseException as error:
-        traceback.print_exc()
-        publisher.close('failed', str(error))
-        data = dict(id=row['id'], status='error', error=repr(error),
-                    elapsed_seconds=time.time() - started, daemon_run_id=publisher.id)
-        if ctx_box:
-            ctx = ctx_box[-1]
-            data['export_path'] = ctx.exportPath
-            if ctx.imagePath and Path(ctx.imagePath).exists():
-                try:
-                    from warpSPH.runner.media import encodeFrames
-                    data['video_path'] = encodeFrames(ctx.imagePath, ctx.exportPath)
-                except Exception:
-                    traceback.print_exc()
-        write_json(out / 'result.json', data)
-        raise
-    finally:
-        stream.close()
-        if analysis_script.exists() and output_policy.get('reportEachRun', True):
-            subprocess.run([sys.executable, str(analysis_script), '--root', str(root)], check=False)
+            torch.save(final_fields,out/'final_state.pt')
+            trajectory = result.trajectory
+            write_json(out / 'trajectory.json', trajectory)
+            keys = sorted(set().union(*(r.keys() for r in trajectory)))
+            with (out / 'diagnostics.csv').open('w', newline='') as handle:
+                writer = csv.DictWriter(handle, keys)
+                writer.writeheader()
+                writer.writerows(trajectory)
+            np.savez_compressed(out / 'series.npz', **numeric_series(trajectory))
+            times = [r['stepTime_ms'] for r in trajectory[11:] if 'stepTime_ms' in r]
+            graph = result.ctx.scratch.get('stepGraph')
+            requested_steps = row['spec'].get('nSteps')
+            # A declared diagnostic prefix completes at its step target; it need
+            # not reach the unchanged physical-time ceiling used by its clock.
+            reached_target = (result.nSteps >= requested_steps if requested_steps is not None
+                              else float(result.state.t) >= end-1e-10*max(1.0, end))
+            complete = not result.diverged and reached_target
+            data = dict(id=row['id'], status='completed' if complete else 'failed',
+                        diverged=bool(result.diverged), stop_reason=result.stopReason,
+                        time=float(result.state.t), target_time=end, target_steps=requested_steps, steps=result.nSteps,
+                        wall_seconds=result.wallTime,
+                        preparation_seconds_this_run=result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
+                        evolution_and_output_seconds=result.wallTime-result.ctx.scratch.get('matrixPreparationSecondsThisRun',0.),
+                        wall_ms_per_step=1000 * result.wallTime / max(result.nSteps, 1),
+                        integrator_ms_mean=float(np.mean(times)) if times else None,
+                        integrator=result.ctx.integrator.identifier.name,
+                        initial=initial, final=trajectory[-1] if trajectory else {},
+                        velocity_alarms=result.velocityAlarms, video_path=result.videoPath,
+                        export_path=result.ctx.exportPath, daemon_run_id=publisher.id,
+                        graph_replays=getattr(graph, 'replays', None),
+                        output_policy=output_policy,
+                        gpu=torch.cuda.get_device_name(), elapsed_seconds=time.time() - started)
+            data.update(peak_torch_allocated_bytes=torch.cuda.max_memory_allocated(),
+                        peak_torch_reserved_bytes=torch.cuda.max_memory_reserved())
+            write_json(out / 'effective_spec_after_run.json', result.ctx.spec.toDict())
+            publisher.recording(result.ctx)
+            publisher.finish(result.ctx, result.state, result.nSteps)
+            publisher.update(step=result.nSteps, time=float(result.state.t),
+                             dt=float(result.ctx.config.dt), particles=len(st.positions))
+            receipt['status'] = data['status']
+            publisher.close(data['status'], result.stopReason or '')
+            write_json(out / 'result.json', data)
+            print('MATRIX_RESULT ' + json.dumps(data, default=str), flush=True)
+        except BaseException as error:
+            traceback.print_exc()
+            receipt['status'] = 'failed'
+            publisher.close('failed', str(error))
+            data = dict(id=row['id'], status='error', error=repr(error),
+                        elapsed_seconds=time.time() - started, daemon_run_id=publisher.id)
+            if ctx_box:
+                ctx = ctx_box[-1]
+                data['export_path'] = ctx.exportPath
+                if ctx.imagePath and Path(ctx.imagePath).exists():
+                    try:
+                        from warpSPH.runner.media import encodeFrames
+                        data['video_path'] = encodeFrames(ctx.imagePath, ctx.exportPath)
+                    except Exception:
+                        traceback.print_exc()
+            write_json(out / 'result.json', data)
+            raise
+        finally:
+            stream.close()
+            if analysis_script.exists() and output_policy.get('reportEachRun', True):
+                subprocess.run([sys.executable, str(analysis_script), '--root', str(root)], check=False)
 
 
 def report(root, plan):
@@ -709,6 +718,9 @@ def execute(root, plan):
         out = root / row['id']
         if row['skip'] or (out / 'result.json').exists():
             continue
+        timeout = row['timeout_seconds']
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError(f'{row["id"]} requires a positive finite timeout_seconds')
         out.mkdir(parents=True, exist_ok=True)
         write_json(root / 'queue_status.json', dict(pid=os.getpid(), state='running',
                    current=row['id'], index=i, total=len(plan['rows']), started=time.time()))
@@ -719,17 +731,16 @@ def execute(root, plan):
                 '--root', str(root), '--manifest', str(root / 'manifest.json'), '--row', row['id']],
                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             try:
-                rc = child.wait(timeout=row['timeout_seconds'])
+                rc = wait_active(child, out, timeout=timeout)
             except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGTERM)
-                try:
-                    child.wait(timeout=30)
-                except subprocess.TimeoutExpired:
-                    os.killpg(child.pid, signal.SIGKILL)
-                    child.wait()
-                rc = -signal.SIGTERM
+                rc = terminate_worker(child, grace=30)
                 write_json(out / 'result.json', dict(id=row['id'], status='timeout',
-                    error=f'Exceeded declared {row["timeout_seconds"]} s wall budget; no retry.'))
+                    error=f'Exceeded declared {timeout} s active-time budget; no retry.'))
+            except KeyboardInterrupt:
+                terminate_worker(child, grace=30)
+                write_json(root / 'queue_status.json', dict(pid=os.getpid(), state='interrupted',
+                           current=row['id'], finished=time.time()))
+                raise
             if not (out / 'result.json').exists():
                 write_json(out / 'result.json', dict(id=row['id'], status='error', error=f'Child exit {rc}; see run.log'))
         counts = report(root, plan)

@@ -148,9 +148,10 @@ python scripts/run_compressibleMatrix.py run --cases noh --methods CRKSPH --reru
 Every attempt gets an immutable `runs/<run-id>/` directory. No old attempt is
 deleted. Workers write logs and partial diagnostic history, so failures and
 timeouts retain evidence. The controller continues after a failed cell and
-returns nonzero if a new attempt failed. `--timeout` sets a per-cell limit in
-seconds (default 14400); termination includes child processes. Ctrl-C stops the
-current worker and the queue. A root lock refuses concurrent controllers.
+returns nonzero if a new attempt failed. `--timeout` sets a per-cell active-time
+limit in seconds (default 14400). A live publisher's confirmed pause suspends
+the limit until it resumes. Termination includes child processes. Ctrl-C stops
+the current worker and the queue. A root lock refuses concurrent controllers.
 Inspect the recorded host/PID before manually removing a stale `.run.lock`.
 
 ## Report, rerun and compare parameter trials

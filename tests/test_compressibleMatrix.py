@@ -300,7 +300,11 @@ def test_timeout_retains_progress_and_does_not_remove_previous_attempt(tmp_path,
         record['actualTime'] = .04
         matrix.write_json(path, record)
         class Process:
+            args = command
+            pid = 1
             returncode = -15
+            def poll(self):
+                return None
             def wait(self, timeout):
                 raise runner.subprocess.TimeoutExpired(command, timeout)
         return Process()
@@ -323,6 +327,8 @@ def test_resume_skips_attempts_and_rerun_appends_using_fresh_process(tmp_path, m
         result(tmp_path, row, run_id)
         class Process:
             returncode = 0
+            def poll(self):
+                return self.returncode
             def wait(self, timeout):
                 return 0
         return Process()

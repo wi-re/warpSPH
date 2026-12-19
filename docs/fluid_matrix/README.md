@@ -60,7 +60,8 @@ metrics, particle data and movies remain under the selected output root.
 The runner respects physical timestep limits from the first step. Fixed-step
 requests provide a ceiling. The velocity stop is 20 times the case's declared
 reference scale. Unsupported combinations and failed or partial attempts
-remain visible in the results.
+remain visible in the results. Each row's `timeout_seconds` budgets active work.
+A live publisher's confirmed pause suspends the budget until it resumes.
 
 ## Read the results
 
