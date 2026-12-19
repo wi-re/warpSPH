@@ -10,6 +10,7 @@ nonlocal thermal-energy defect is measured, not silently repaired.
 
 import argparse
 from dataclasses import replace
+from functools import partial
 import hashlib
 import html
 import json
@@ -413,7 +414,7 @@ def worker(root, row):
     from warpSPH.runner.media import encodeFrames
     import importlib
     runnerModule = importlib.import_module('warpSPH.runner.runner')
-    runnerModule.encodeFrames = lambda path, destination: encodeFrames(path, destination, framerate=10, fps=10, gif=False)
+    runnerModule.encodeFrames = partial(encodeFrames, framerate=10, fps=10, gif=False)
     from warpSPH.cases import importAll
     from pyvirtualdisplay import Display
     from vispy import app
