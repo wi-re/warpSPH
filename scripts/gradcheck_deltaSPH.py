@@ -10,19 +10,12 @@ gradchecked so far: a same-array-safe apparent-volume ternary
 non-issue per Tier 0's own findings since the two branches read different arrays)
 and a kernel/kernel-gradient call through `computeKernelGradientCRK`.
 
-`computeDensityDiffusionDeltaSPH` additionally takes `queryGradRho`/`queryGradRhoL`
-(density-gradient fields, both plain and Lagrangian-corrected) as direct
-differentiable inputs -- exercised here across all 5 `DensityDiffusionScheme`
-values, since the scheme enum selects between different linear combinations of
-those two gradient fields (see the module's `Func_i` for the branch table).
-
-Each scheme is checked twice: once diffusing the state's own density, and once
-through the `queryField`/`referenceField` pair (ACSPH_PLAN.md Sec. 4.3, which
-reuses this kernel as a general scalar Laplacian for the pressure). The second
-pass is the one that matters here -- `useField` is a branch inside the neighbour
-loop, so the field's adjoint is the thing that could silently vanish, and the
-field is an extra *scalar* array where every other differentiable extra on this
-operator is a vector one.
+`computeDensityDiffusionDeltaSPH` checks the state's own density and, where
+supported, a separate `queryField`/`referenceField` pair. Both checks include
+the plain and Lagrangian-corrected density-gradient fields as direct inputs.
+The nonzero DualSPHysics modes use a 2-D fluid patch with positive density,
+Tait EOS constants and nonzero gravity. Those modes accept density only, so
+the second pass checks that their entry point rejects a scalar field override.
 
 `computeVelocityDiffusionDeltaSPH` takes `inviscid` (bool) which switches between
 an artificial-viscosity-style term and a physical-viscosity term (`alphaToNu`),
@@ -51,11 +44,12 @@ import sys
 import torch
 import warp as wp
 
-from _gradcheck_common import DEVICE, DTYPE, KERNEL, build_adjacency, compute_densities, line_case, make_domain
+from _gradcheck_common import (DEVICE, DTYPE, KERNEL, build_adjacency, compute_densities,
+                               grid_case_2d, line_case, make_domain)
 from warpSPHCore import OperationProperties, ParticleState
 from warpSPHCore.enumTypes import SupportScheme
 
-from warpSPH.enumTypes import DensityDiffusionScheme
+from warpSPH.enumTypes import DensityDiffusionScheme, DualDensityModes
 from warpSPH.modules.deltaSPH.wp_densityDelta import computeDensityDiffusionDeltaSPH
 from warpSPH.modules.deltaSPH.wp_viscosityDelta import computeVelocityDiffusionDeltaSPH
 
@@ -71,6 +65,17 @@ def _build_case():
     return domain, positions, supports, masses, densities, adjacency, kinds
 
 
+def _build_dualsphysics_case():
+    spacing = 0.01
+    domain = make_domain(dim=2)
+    positions, supports, _ = grid_case_2d(n_per_side=2, spacing=spacing)
+    densities = torch.linspace(997., 1003., positions.shape[0], dtype=DTYPE, device=DEVICE,
+                               requires_grad=True)
+    masses = (densities.detach() * spacing**2).requires_grad_()
+    adjacency, kinds = build_adjacency(positions, supports, masses, domain, mode=SupportScheme.Gather)
+    return domain, positions, supports, masses, densities, adjacency, kinds
+
+
 def _particles(pos, sup, mass, dens, kinds, velocities=None):
     p = ParticleState(positions=pos, supports=sup, masses=mass, densities=dens, kinds=kinds)
     if velocities is not None:
@@ -79,10 +84,17 @@ def _particles(pos, sup, mass, dens, kinds, velocities=None):
 
 
 def _run_density(label, densityScheme, withField=False) -> bool:
-    domain, positions, supports, masses, densities, adjacency, kinds = _build_case()
-    gradRho = torch.randn(N, DIM, dtype=DTYPE, device=DEVICE, requires_grad=True)
-    gradRhoL = torch.randn(N, DIM, dtype=DTYPE, device=DEVICE, requires_grad=True)
-    field = torch.randn(N, dtype=DTYPE, device=DEVICE, requires_grad=True)
+    density_only = (densityScheme in DualDensityModes
+                    and densityScheme != DensityDiffusionScheme.dualsphysicsNone)
+    case = _build_dualsphysics_case() if density_only else _build_case()
+    domain, positions, supports, masses, densities, adjacency, kinds = case
+    parameters = {}
+    if density_only:
+        parameters = dict(rho0=1000., c0=31., gamma=7.,
+                          gravity=torch.tensor([0., -9.81], dtype=DTYPE, device=DEVICE))
+    gradRho = torch.randn_like(positions, requires_grad=True)
+    gradRhoL = torch.randn_like(positions, requires_grad=True)
+    field = torch.randn_like(densities, requires_grad=True)
 
     def f(pos, sup, mass, dens, gRho, gRhoL, fld=None):
         p = _particles(pos, sup, mass, dens, kinds)
@@ -95,12 +107,26 @@ def _run_density(label, densityScheme, withField=False) -> bool:
             queryGradRhoL=gRhoL,
             queryField=fld,
             adjacency=adjacency,
+            **parameters,
         )
 
-    print(f"\n=== computeDensityDiffusionDeltaSPH [{label}]: torch.autograd.gradcheck ===")
     inputs = (positions, supports, masses, densities, gradRho, gradRhoL)
     if withField:
         inputs = inputs + (field,)
+    if density_only and withField:
+        print(f"\n=== computeDensityDiffusionDeltaSPH [{label}]: density-only input contract ===")
+        try:
+            f(*inputs)
+        except ValueError as exc:
+            if "uses particle masses, densities and the uncorrected kernel gradient" in str(exc):
+                print("PASSED (rejected scalar field override)")
+                return True
+            print(f"FAILED: unexpected rejection: {exc}")
+            return False
+        print("FAILED: accepted a scalar field override for a density-only mode")
+        return False
+
+    print(f"\n=== computeDensityDiffusionDeltaSPH [{label}]: torch.autograd.gradcheck ===")
     try:
         ok = torch.autograd.gradcheck(f, inputs, eps=1e-6, atol=1e-5)
         print("PASSED" if ok else "FAILED (gradcheck returned False)")
@@ -163,7 +189,7 @@ def main():
     if ok:
         print("ALL PASSED.")
     else:
-        print("FAILED -- see this script's docstring and docs/historic_plans/CLEANUP_PLAN.md Phase 4.1 Tier 2.")
+        print("FAILED. See the operator diagnostics above.")
     sys.exit(0 if ok else 1)
 
 
