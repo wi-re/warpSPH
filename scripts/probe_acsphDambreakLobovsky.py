@@ -44,6 +44,11 @@ import json
 import os
 import shutil
 import sys
+from pathlib import Path
+from tempfile import mkdtemp
+
+from _runWatch import PROBE_WATCH_DEFAULTS, requireVispy, runWithViewer, withPseudoIterationDiagnostics
+from compressible_matrix import run_endpoint
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(HERE, 'out_acsphDambreakLobovsky')
@@ -77,7 +82,7 @@ PROBE_HEIGHTS = [s['z_mm'] / 1000.0 for s in SENSORS]
 def _runOne(scheme: str, nx: int, tLimit: float, out: str, video: bool,
             plotInterval: int, accelConstraint: bool = True,
             targetDt: float = None, wallPeriodic: bool = False,
-            machTarget: float = 0.1):
+            machTarget: float = 0.1, daemon: bool = True, device: str | None = None):
     from warpSPHBootstrap import bootstrap
     bootstrap(precision='float32')
     import numpy as np
@@ -98,7 +103,7 @@ def _runOne(scheme: str, nx: int, tLimit: float, out: str, video: bool,
         tag += '_dt' + f'{targetDt * 1e4:g}'.replace('.', 'p') + 'e-4'
     else:
         tag += f'_Ma{machTarget:.2f}'.replace('.', 'p')
-    runRoot = os.path.join(out, tag + '_run')
+    runRoot = Path(mkdtemp(prefix=tag + '_', dir=out))
 
     params = dict(
         W=TANK_W, fillRatio=H_FILL / TANK_L, fluidWidth=RES_W / TANK_W,
@@ -112,19 +117,45 @@ def _runOne(scheme: str, nx: int, tLimit: float, out: str, video: bool,
         params['machTarget'] = machTarget
 
     kw = dict(
-        scheme=scheme, L=TANK_L, nx=nx, tLimit=tLimit,
+        scheme=scheme, L=TANK_L, nx=nx, tLimit=tLimit, nSteps=None,
         quiet=True, store=False, progress=True, params=params,
+        exportRoot=str(runRoot), show=False,
+        velocityAlarmPlotInterval=PROBE_WATCH_DEFAULTS['velocityAlarmPlotInterval'],
+        stallProgress=PROBE_WATCH_DEFAULTS['stallProgress'],
     )
+    if device is not None:
+        kw['device'] = device
+    observed = dambreakCase
+    if scheme == 'artificialCompressible':
+        kw['cudaGraph'] = True
+        observed = withPseudoIterationDiagnostics(observed)
     if video:
-        kw.update(plot=True, video=True, plotBackend='matplotlib',
-                  plotInterval=plotInterval, exportRoot=runRoot)
+        kw.update(plot=True, video=True, plotBackend='vispy', plotInterval=plotInterval)
+        observed = requireVispy(observed)
 
-    print(f'[{tag}] running to t={tLimit}s ...', flush=True)
-    r = run(dambreakCase, **kw)
+    def launch(case):
+        result = run(case, **kw)
+        if not result.stopReason and not result.diverged:
+            reached = result.ctx.readTime(result.state)
+            if reached < run_endpoint(tLimit, result.ctx.spec.precision):
+                result.stopReason = f'Simulation ended at t={reached:g} before t={tLimit:g}'
+            elif video and not (result.videoPath and os.path.isfile(result.videoPath)):
+                result.stopReason = 'Simulation produced no video'
+        return result
+
+    print(f'[{tag}] running to t={tLimit}s in {runRoot}', flush=True)
+    if daemon:
+        shutil.copy2(__file__, runRoot)
+        shutil.copy2(Path(__file__).with_name('compressible_matrix.py'), runRoot)
+        r = runWithViewer(observed, launch, runRoot, name=f'Lobovský | {tag}')
+    else:
+        r = launch(observed)
 
     rows = [x for x in r.trajectory if x.get('step', -2) >= -1]
     keys = ['step', 't', 'tStar', 'kineticEnergy', 'maxVelocity',
             'minDensity', 'maxDensity', 'nPenetrating', 'maxPenetrationDx']
+    if scheme == 'artificialCompressible':
+        keys.append('pseudoIterations')
     for k in range(len(SENSORS)):
         keys += [f'pProbe{k}', f'pProbe{k}Star', f'pProbe{k}Nnbr']
     cols = {k: np.array([row.get(k, np.nan) for row in rows], dtype=float)
@@ -133,22 +164,29 @@ def _runOne(scheme: str, nx: int, tLimit: float, out: str, video: bool,
     dx = float(r.ctx.config.dx)
     tReached = float(rows[-1].get('t', 0.0)) if rows else 0.0
     c0 = float(getattr(r.ctx.schemeConfig.fluid, 'fixedSoundSpeed', 0.0) or 0.0)
+    failure = r.stopReason or ('Simulation diverged' if r.diverged else None)
+    msPerStep = 1000 * r.wallTime / r.nSteps if r.nSteps else None
     meta = dict(scheme=scheme, nx=nx, tLimit=tLimit, tReached=tReached,
                 dx=dx, HdxRatio=H_FILL / dx,
                 targetDt=float(targetDt) if targetDt is not None else None,
                 machTarget=float(machTarget) if targetDt is None else None,
                 c0=c0, machAtImpact=(2.0 * G * H_FILL) ** 0.5 / c0 if c0 else None,
                 accelConstraint=bool(accelConstraint), wallPeriodic=bool(wallPeriodic),
-                diverged=bool(r.diverged), nSteps=int(r.nSteps),
-                wallTime_s=float(r.wallTime or 0.0),
+                diverged=bool(r.diverged), stopReason=failure, nSteps=int(r.nSteps),
+                wallTime_s=float(r.wallTime), msPerStep=msPerStep,
+                cudaGraphRequested=r.ctx.spec.cudaGraph,
+                execution=r.ctx.scratch.get('execution'),
                 dtFixed=float(r.ctx.config.dt) if scheme != 'artificialCompressible' else None,
                 sensors=[{k: s[k] for k in ('name', 'z_mm', 'median', 'lo', 'hi')}
                          for s in SENSORS])
 
-    npz = os.path.join(out, tag + '.npz')
+    npz = runRoot / (tag + '.npz') if failure else Path(out, tag + '.npz')
     np.savez(npz, meta=json.dumps(meta), **cols)
     print(f'[{tag}] -> {npz}   diverged={r.diverged}  steps={r.nSteps}  '
-          f'wall={r.wallTime:.1f}s', flush=True)
+          f'wall={r.wallTime:.3f}s  ms/step={msPerStep}', flush=True)
+    if failure:
+        print(f'[{tag}] stopped: {failure}', file=sys.stderr, flush=True)
+        return 1
 
     if video and r.videoPath and os.path.exists(r.videoPath):
         for f in ('output.mp4', 'out.gif'):
@@ -156,6 +194,7 @@ def _runOne(scheme: str, nx: int, tLimit: float, out: str, video: bool,
             if os.path.exists(src):
                 shutil.copy(src, os.path.join(out, f'{tag}_{f}'))
                 print(f'[{tag}] video -> {out}/{tag}_{f}', flush=True)
+    return 0
 
 
 def _rollingMedian(x, w):
@@ -378,6 +417,9 @@ def main():
                          'observable, not just recorded metrics -- pass --no-video '
                          'to opt out')
     ap.add_argument('--plotInterval', type=int, default=20)
+    ap.add_argument('--no-daemon', dest='daemon', action='store_false',
+                    help='explicitly opt out of viewer registration')
+    ap.add_argument('--device', help='simulation device (case default otherwise)')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--report', action='store_true',
                     help='(re)build plots + REPORT.md from existing .npz runs')
@@ -398,11 +440,11 @@ def main():
     if args.report or args.scheme is None:
         _report(args.out)
         return
-    _runOne(args.scheme, args.nx, args.tLimit, args.out, args.video,
-            args.plotInterval, accelConstraint=args.accelConstraint,
-            targetDt=args.targetDt, wallPeriodic=args.wallPeriodic,
-            machTarget=args.machTarget)
+    return _runOne(args.scheme, args.nx, args.tLimit, args.out, args.video,
+                   args.plotInterval, accelConstraint=args.accelConstraint,
+                   targetDt=args.targetDt, wallPeriodic=args.wallPeriodic,
+                   machTarget=args.machTarget, daemon=args.daemon, device=args.device)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

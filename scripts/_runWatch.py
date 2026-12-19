@@ -95,6 +95,19 @@ def requireVispy(case):
     return replace(case, setupPlot=setup_checked)
 
 
+def withPseudoIterationDiagnostics(case):
+    """Expose the existing host-side ACSPH count in probe progress and metrics."""
+    def diagnostics(ctx, state):
+        row = case.diagnostics(ctx, state) if case.diagnostics else {}
+        update = ctx.scratch.get('lastStageUpdate')
+        count = getattr(update, 'pseudoIterations', None)
+        if isinstance(count, int):
+            row['pseudoIterations'] = count
+        return row
+
+    return replace(case, diagnostics=diagnostics)
+
+
 def runWithViewer(case, launch, output, *, name):
     """Register an observed checkout run through the native publisher.
 
