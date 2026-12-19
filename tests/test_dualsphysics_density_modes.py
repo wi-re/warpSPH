@@ -6,9 +6,12 @@ import torch
 
 from warpSPHCore import (KernelFunctions, ParticleState, SupportScheme, buildVerletList,
                          get_torch_precision, setNeighborLanes)
+from warpSPHCore._backend import BACKEND
+from warpSPHCore.enumTypes import OperationDirection
 from warpSPH.configurations.simulationConfig import SimulationConfig
 from warpSPH.enumTypes import DualDensityModes
-from warpSPH.modules.deltaSPH import computeDensityDiffusion
+from warpSPH.modules.deltaSPH import computeDensityDiffusion, computeScalarFieldDiffusion
+from warpSPH.native import backend
 from warpSPH.schemes.builder import buildScheme
 from warpSPH.utils.domain import buildDomainDescription
 
@@ -62,6 +65,89 @@ def test_density_modes_at_sampled_wall(runtime, device_name, lanes, csr):
             tol = 3e-5 if dtype == torch.float32 else 2e-12
             torch.testing.assert_close(actual[0], values(answer), rtol=tol, atol=0.)
             torch.testing.assert_close(actual[2:], values([0.,0.]), rtol=0., atol=0.)
+    finally:
+        setNeighborLanes(None)
+
+
+@pytest.mark.parametrize('device_name,lanes', [('cpu', 1), ('cuda', 1), ('cuda', 32)])
+@pytest.mark.parametrize('mode,original_dbc,wall_blocked', [
+    pytest.param(1, False, False, id='ddt1'),
+    pytest.param(1, True, True, id='ddt1-dbc'),
+    pytest.param(2, False, True, id='ddt2'),
+    pytest.param(3, False, False, id='ddt2full'),
+])
+def test_density_mode_derivatives(runtime, device_name, lanes, mode, original_dbc, wall_blocked):
+    if BACKEND != 'warp' or backend() != 'warp':
+        pytest.skip('DualSPHysics density diffusion requires Warp')
+    if device_name == 'cuda' and not torch.cuda.is_available():
+        pytest.skip('CUDA unavailable')
+    dtype, device = get_torch_precision(), torch.device(device_name)
+
+    def values(v):
+        return torch.tensor(v, dtype=dtype, device=device)
+
+    bundle = buildScheme('DualSPHysics')
+    domain = buildDomainDescription(2., 2, False, device, dtype)
+    config = SimulationConfig(device=device, dtype=dtype, dim=2, kernel=KernelFunctions.Wendland2,
+                              integrationScheme=bundle.integrationMethod, domain=domain)
+    kinds = torch.tensor([0, 0, 0, 0, 1, 2], dtype=torch.int32, device=device)
+    writes = torch.tensor([3, 3, 3, 0, 3, 3], dtype=torch.int32, device=device)
+
+    def particles(positions, supports, masses, densities):
+        return ParticleState(positions=positions, supports=supports, masses=masses,
+                             densities=densities, kinds=kinds)
+
+    inputs = (
+        values([[-.005, .004], [.027, .014], [.055, -.009], [.081, .008], [-.043, .007], [.003, -.016]]),
+        values([.066, .061, .073, .064, .064, .067]),
+        values([.020, .025, .028, .022, .024, .023]),
+        values([998., 1005., 992., 1001., 1014., 953.]),
+    )
+    directions = (
+        values([[.017, -.006], [-.013, .008], [.019, .011], [-.011, -.017], [.008, .012], [-.010, -.013]]),
+        values([.024, -.031, .015, .027, -.018, .019]),
+        values([.012, -.006, .017, -.009, .004, -.003]),
+        values([-18., 29., -13., 17., 8., -21.]),
+    )
+    gravity = values([3., -8.])
+    seed = values([1., -1.5, .65, .8, -.7, 1.2])
+    # The physical wall lies within the first fluid row's support only. The
+    # fourth fluid row has both writes disabled. Freeze topology for the VJP.
+    adjacency = buildVerletList(particles(*inputs), domain, 1., SupportScheme.SuperSymmetric)
+
+    def diffusion(fields):
+        return computeScalarFieldDiffusion(
+            particles(*fields), config, adjacency, DualDensityModes[mode],
+            operationMode=OperationDirection.AllToFluid, rho0=1000., c0=20., gamma=4.,
+            gravity=gravity, originalDBC=original_dbc, sweepWrites=writes,
+        )
+
+    setNeighborLanes(lanes)
+    try:
+        leaves = tuple(field.detach().requires_grad_() for field in inputs)
+        rate = diffusion(leaves)
+        assert bool(rate[0] == 0) == wall_blocked
+        torch.testing.assert_close(rate[3:], torch.zeros_like(rate[3:]), rtol=0., atol=0.)
+        masked_seed = seed.clone()
+        first_active = 1 if wall_blocked else 0
+        masked_seed[first_active:3] = 0.
+        for gradient in torch.autograd.grad(rate, leaves, masked_seed, retain_graph=True):
+            torch.testing.assert_close(gradient, torch.zeros_like(gradient), rtol=0., atol=0.)
+        gradients = torch.autograd.grad(rate, leaves, seed)
+        # Resolving the small hydrostatic density difference needs a larger FP32 step.
+        eps, rtol = (1.2e-2, 2e-3) if dtype == torch.float32 else (1e-6, 2e-7)
+        differences = []
+        with torch.no_grad():
+            for index, direction in enumerate(directions):
+                plus, minus = list(inputs), list(inputs)
+                plus[index] = plus[index] + eps * direction
+                minus[index] = minus[index] - eps * direction
+                differences.append(((diffusion(plus) - diffusion(minus)) @ seed) / (2 * eps))
+        expected = torch.stack(differences)
+        assert torch.all(expected.abs() > .1), expected
+        actual = torch.stack([(gradient * direction).sum() for gradient, direction in zip(gradients, directions)])
+        torch.testing.assert_close(actual, expected, rtol=rtol, atol=0.,
+                                   msg=lambda msg: 'Input order: positions, supports, masses, densities\n' + msg)
     finally:
         setNeighborLanes(None)
 

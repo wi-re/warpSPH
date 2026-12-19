@@ -161,6 +161,9 @@ def computeDensityDiffusionDeltaSPH_Func_i(
     out     = (zero_like_warp(outputValue))
     
     blocked = wp.int32(0)
+    dualsphysics = (densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value)
+                    or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2.value)
+                    or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2Full.value))
     # # Loop over neighbors to compute the gradient contribution from each neighbor    
     for neighborIndex in range(numIndices):
         jj = beginIndex + offset_t(neighborIndex)
@@ -174,6 +177,17 @@ def computeDensityDiffusionDeltaSPH_Func_i(
         
         xj, hj, mj, rhoj, kj = getParticle(referenceState, j)
 
+        x_ij = computeDistanceVec(xi, xj, domainState)
+        if dualsphysics:
+            # Stock CPU commits the DDT contribution and its wall sentinel only
+            # when the corresponding fluid or boundary interaction sweep writes.
+            sweep = wp.int32(2) if kj == wp.static(ParticleType.Boundary.value) else wp.int32(1)
+            if (writes & sweep) == 0:
+                continue
+            rr = wp.dot(x_ij, x_ij)
+            if rr < scalar_t(1e-18) or rr > hi * hi:
+                continue
+
         apparentVolume = mj / rhoj if not useVolume else referenceVolumes[j]
 
         gradw_ij = computeKernelGradientCRK(
@@ -185,19 +199,8 @@ def computeDensityDiffusionDeltaSPH_Func_i(
         if useGradientRenormalization:
             gradw_ij = matmul(Li, gradw_ij)
 
-        
-        x_ij = computeDistanceVec(xi, xj, domainState)
-        if (densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value)
-                or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2.value)
-                or densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT2Full.value)):
-            # Stock CPU commits the DDT contribution and its wall sentinel only
-            # when the corresponding fluid or boundary interaction sweep writes.
-            sweep = wp.int32(2) if kj == wp.static(ParticleType.Boundary.value) else wp.int32(1)
-            if (writes & sweep) == 0:
-                continue
-            rr = wp.dot(x_ij, x_ij)
-            if rr < scalar_t(1e-18) or rr > hi * hi:
-                continue
+        # Let each contributing pair reach the loop tail for the Warp adjoint.
+        if dualsphysics:
             if kj == wp.static(ParticleType.Boundary.value) and blockAtWall:
                 blocked = wp.int32(1)
             elif densityScheme == wp.int32(DensityDiffusionScheme.dualsphysicsDDT1.value):
@@ -206,91 +209,91 @@ def computeDensityDiffusionDeltaSPH_Func_i(
                 # Stock z is the last stored component (x,z in two dimensions).
                 out += ddt2Pair(rhoi, rhoj, apparentVolume, hi, x_ij, gradw_ij,
                                 x_ij[dim - 1], rho0, gamma, gravity_i[dim - 1])
-            continue
-        r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
-        n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
+        else:
+            r_ij = safe_sqrt(wp.dot(x_ij, x_ij))
+            n_ij = x_ij / (r_ij + scalar_t(1.0e-14) * hi)
 
-        # The diffused scalar. Density unless a field pair was supplied; the
-        # volume weight above stays `m_j/rho_j` either way.
-        f_i = rhoi
-        f_j = rhoj
-        if useField != wp.int32(0):
-            f_i = field_i
-            f_j = referenceField[j]
-
-
-        # grad_ij = zero_like_warp(gradw_ij)
-        # rho_ij = scalar_t(0.0)
-        psi_ij = zero_like_warp(gradw_ij)
-        if densityScheme == wp.int32(DensityDiffusionScheme.deltaSPH.value):
-            grad_ij = gradRhoL_i + referenceGradRhoL[j]
-            rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
-            psi_ij = - grad_ij - rho_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.deltaSPH_wrongSign.value):
-            # A/B only -- see the module docstring and Part 4 of
-            # DELTASPH_VALIDATION_PLAN.md. Same terms as `deltaSPH`, gradient
-            # term NOT negated: the two no longer cancel on a linear field.
-            grad_ij = gradRhoL_i + referenceGradRhoL[j]
-            rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
-            psi_ij = grad_ij - rho_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.denormalized.value):
-            grad_ij = gradRho_i + referenceGradRho[j]
-            rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
-            psi_ij = - grad_ij - rho_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.densityOnly.value):
-            grad_ij = zero_like_warp(gradw_ij)
-            rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
-            psi_ij = - rho_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.deltaOnly.value):
-            grad_ij = gradRhoL_i + referenceGradRhoL[j]
-            rho_ij = zero_like_warp(gradw_ij)
-            psi_ij = - grad_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.denormalizedOnly.value):
-            grad_ij = gradRho_i + referenceGradRho[j]
-            rho_ij = zero_like_warp(gradw_ij)
-            psi_ij = - grad_ij
-        elif densityScheme == wp.int32(DensityDiffusionScheme.moltenicolagrossi2009.value):
-            # Molteni & Colagrossi 2009 Eq. (16), literally: a RATIO term
-            # (v = 1/rho, specific volume), not a difference -- see the
-            # module docstring for how this differs from `densityOnly`,
-            # DualSPHysics' C++, and Fourtakas' own citation of it. `eps_h
-            # = 0.01` is the paper's own regularizer (Sec. 4, shared with
-            # its Eq. (14) artificial-viscosity term), a genuine physical
-            # smoothing scale -- distinct from this file's other branches'
-            # `1e-14*h` guard, which exists only to avoid a literal
-            # divide-by-zero. Scaled by `rho0` so psi carries density units
-            # and composes with the caller's density-diffusion prefactor the same
-            # way the difference-based schemes do.
-            epsH = scalar_t(0.01)
-            denom = r_ij * r_ij + epsH * hi * hi
-            ratio = (f_j - f_i) / f_i
-            psi_ij = - scalar_t(2.0) * rho0 * ratio * x_ij / denom
-        elif densityScheme == wp.int32(DensityDiffusionScheme.fourtakas2019.value):
-            # Fourtakas et al. 2019 Eq. (15)-(19): the plain (Molteni-style)
-            # density DIFFERENCE, with the hydrostatic component subtracted
-            # out analytically before diffusing. `rho0*dot(gravity,x_ij)/c0^2`
-            # is the isothermal collapse of the paper's own Tait-EOS
-            # hydrostatic-density-difference correction (Eqs. 17-19 at
-            # gamma -> 1) -- see the module docstring for the derivation and
-            # its cross-check against this codebase's existing
-            # `hydrostaticInit`. With x_ij = x_i - x_j and g the gravity
-            # vector, the hydrostatic difference is rho^H_j - rho^H_i =
-            # -rho0 (g . x_ij)/c0^2 (the deeper particle is denser), and it is
-            # SUBTRACTED. The sign here used to be flipped, which added it:
-            # zero in the bulk (the Laplacian of a linear field), but twice
-            # the plain-difference error on every truncated stencil -- walls,
-            # wedge, free surface (OPEN_PROBLEMS.md §5, 2026-09-28).
-            # `tests/test_fourtakasHydrostatic.py` checks psi_ij == 0 on an exact
-            # hydrostatic field, edge rows included.
-            rhoH_diff = rho0 * wp.dot(gravity_i, x_ij) / (c0 * c0)
-            total_diff = (f_j - f_i) + rhoH_diff
-            psi_ij = - scalar_t(2.0) * total_diff * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
-
-        prod = wp.dot(psi_ij, gradw_ij)
+            # The diffused scalar. Density unless a field pair was supplied; the
+            # volume weight above stays `m_j/rho_j` either way.
+            f_i = rhoi
+            f_j = rhoj
+            if useField != wp.int32(0):
+                f_i = field_i
+                f_j = referenceField[j]
 
 
+            # grad_ij = zero_like_warp(gradw_ij)
+            # rho_ij = scalar_t(0.0)
+            psi_ij = zero_like_warp(gradw_ij)
+            if densityScheme == wp.int32(DensityDiffusionScheme.deltaSPH.value):
+                grad_ij = gradRhoL_i + referenceGradRhoL[j]
+                rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
+                psi_ij = - grad_ij - rho_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.deltaSPH_wrongSign.value):
+                # A/B only -- see the module docstring and Part 4 of
+                # DELTASPH_VALIDATION_PLAN.md. Same terms as `deltaSPH`, gradient
+                # term NOT negated: the two no longer cancel on a linear field.
+                grad_ij = gradRhoL_i + referenceGradRhoL[j]
+                rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
+                psi_ij = grad_ij - rho_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.denormalized.value):
+                grad_ij = gradRho_i + referenceGradRho[j]
+                rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
+                psi_ij = - grad_ij - rho_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.densityOnly.value):
+                grad_ij = zero_like_warp(gradw_ij)
+                rho_ij = scalar_t(2.0) * (f_j - f_i) * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
+                psi_ij = - rho_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.deltaOnly.value):
+                grad_ij = gradRhoL_i + referenceGradRhoL[j]
+                rho_ij = zero_like_warp(gradw_ij)
+                psi_ij = - grad_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.denormalizedOnly.value):
+                grad_ij = gradRho_i + referenceGradRho[j]
+                rho_ij = zero_like_warp(gradw_ij)
+                psi_ij = - grad_ij
+            elif densityScheme == wp.int32(DensityDiffusionScheme.moltenicolagrossi2009.value):
+                # Molteni & Colagrossi 2009 Eq. (16), literally: a RATIO term
+                # (v = 1/rho, specific volume), not a difference -- see the
+                # module docstring for how this differs from `densityOnly`,
+                # DualSPHysics' C++, and Fourtakas' own citation of it. `eps_h
+                # = 0.01` is the paper's own regularizer (Sec. 4, shared with
+                # its Eq. (14) artificial-viscosity term), a genuine physical
+                # smoothing scale -- distinct from this file's other branches'
+                # `1e-14*h` guard, which exists only to avoid a literal
+                # divide-by-zero. Scaled by `rho0` so psi carries density units
+                # and composes with the caller's density-diffusion prefactor the same
+                # way the difference-based schemes do.
+                epsH = scalar_t(0.01)
+                denom = r_ij * r_ij + epsH * hi * hi
+                ratio = (f_j - f_i) / f_i
+                psi_ij = - scalar_t(2.0) * rho0 * ratio * x_ij / denom
+            elif densityScheme == wp.int32(DensityDiffusionScheme.fourtakas2019.value):
+                # Fourtakas et al. 2019 Eq. (15)-(19): the plain (Molteni-style)
+                # density DIFFERENCE, with the hydrostatic component subtracted
+                # out analytically before diffusing. `rho0*dot(gravity,x_ij)/c0^2`
+                # is the isothermal collapse of the paper's own Tait-EOS
+                # hydrostatic-density-difference correction (Eqs. 17-19 at
+                # gamma -> 1) -- see the module docstring for the derivation and
+                # its cross-check against this codebase's existing
+                # `hydrostaticInit`. With x_ij = x_i - x_j and g the gravity
+                # vector, the hydrostatic difference is rho^H_j - rho^H_i =
+                # -rho0 (g . x_ij)/c0^2 (the deeper particle is denser), and it is
+                # SUBTRACTED. The sign here used to be flipped, which added it:
+                # zero in the bulk (the Laplacian of a linear field), but twice
+                # the plain-difference error on every truncated stencil -- walls,
+                # wedge, free surface (OPEN_PROBLEMS.md §5, 2026-09-28).
+                # `tests/test_fourtakasHydrostatic.py` checks psi_ij == 0 on an exact
+                # hydrostatic field, edge rows included.
+                rhoH_diff = rho0 * wp.dot(gravity_i, x_ij) / (c0 * c0)
+                total_diff = (f_j - f_i) + rhoH_diff
+                psi_ij = - scalar_t(2.0) * total_diff * n_ij / (r_ij + scalar_t(1.0e-14) * hi)
 
-        out += (apparentVolume * prod)
+            prod = wp.dot(psi_ij, gradw_ij)
+
+
+
+            out += (apparentVolume * prod)
         
     return out, blocked
 
