@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from types import SimpleNamespace
@@ -403,7 +404,7 @@ def metrics(ctx, result, initial):
     return m
 
 
-def worker(root, row):
+def worker(root, row, *, publish=None, receipt=None):
     from warpSPHBootstrap import bootstrap
     bootstrap('float64')
     import torch
@@ -447,6 +448,8 @@ def worker(root, row):
             treeSHA256=hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest())
     dump(directory/'environment.json', dependencies)
     manifest = json.loads((root/'manifest.json').read_text())
+    if publish is None:
+        publish = not manifest.get('quick', False)
     dump(directory/'sourceHashes.json', {name: hashlib.sha256((REPO/name).read_bytes()).hexdigest()
                                         for name in manifest['sources']})
     config = RunConfiguration.fromDict(row['configuration'])
@@ -504,7 +507,15 @@ def worker(root, row):
     with Display(visible=False, size=(1200, 480)):
         app.use_app('glfw')
         try:
-            result = config.run(visual)
+            if publish:
+                from acsph_reference.live_run import run_published
+                from run_compressibleMatrix import capture_sources, source_paths
+                receipt = receipt or Path(tempfile.mkdtemp(prefix='viewer-', dir=directory))
+                capture_sources(receipt, source_paths())
+                record['viewerReceipt'] = str((receipt/'daemon-run.json').relative_to(directory))
+                result = run_published(config.run, visual, name=f'PESPH comparison | {row["id"]}', out=receipt)
+            else:
+                result = config.run(visual)
             record.update(status='failed' if result.diverged or result.stopReason else 'complete',
                           stopReason=result.stopReason, metrics=metrics(result.ctx, result, result.ctx.scratch['evalInitial']),
                           exportPath=result.exportPath, videoPath=result.videoPath)
@@ -514,8 +525,10 @@ def worker(root, row):
                 callAudit.writeReport(str(directory/'callAudit.txt'))
                 callAudit.disable()
             dump(directory/'result.json', record)
-        except Exception:
-            record.update(status='error', error=traceback.format_exc(), wallSeconds=time.perf_counter()-started)
+        except Exception as error:
+            stopped = type(error).__name__ == 'SimulationStopped'
+            record.update(status='stopped' if stopped else 'error', error=traceback.format_exc(),
+                          wallSeconds=time.perf_counter()-started)
             dump(directory/'history.json', history)
             from warpSPH.runner.media import encodeFrames
             for imageDir in (directory/'run').glob('*/images'):
@@ -526,7 +539,7 @@ def worker(root, row):
             app.quit()
             import glfw
             glfw.terminate()
-    return 0 if record['status'] == 'complete' else 2
+    return {'complete': 0, 'stopped': 130}.get(record['status'], 2)
 
 
 def busy(pattern):
@@ -540,39 +553,72 @@ def busy(pattern):
     return active
 
 
-def run_suite(root, manifest, wait_pattern, retry=False):
+def run_suite(root, manifest, wait_pattern, retry=False, publish=None):
+    from _runBudget import terminate_worker, wait_active
+
+    failed = False
     for i, row in enumerate(manifest['rows']):
         directory = root/row['id']
         directory.mkdir(parents=True, exist_ok=True)
         saved = directory/'result.json'
-        if saved.exists() and json.loads(saved.read_text()).get('status') != 'running' and not retry:
+        previous_status = json.loads(saved.read_text()).get('status') if saved.exists() else None
+        if previous_status and previous_status != 'running' and not retry:
+            failed |= previous_status != 'complete'
             continue
         if wait_pattern:
             while work := busy(wait_pattern):
                 print(f'[PESPH queue] waiting for {wait_pattern}: {len(work)} process(es); {time.strftime("%H:%M:%S")}', flush=True)
                 time.sleep(30)
         print(f'[PESPH suite] {i+1}/{len(manifest["rows"])} {row["id"]}', flush=True)
-        with (directory/'log.txt').open('w') as log:
-            process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), 'worker', '--root', str(root), '--row', row['id']],
-                                       cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED='1'))
+        receipt = Path(tempfile.mkdtemp(prefix='viewer-', dir=directory))
+        command = [sys.executable, str(Path(__file__).resolve()), 'worker', '--root', str(root),
+                   '--row', row['id'], '--receipt', str(receipt)]
+        if publish is not None:
+            command.append('--publish' if publish else '--no-publish')
+        log_path = directory/'log.txt'
+        if saved.exists():
+            saved.replace(receipt/'previous-result.json')
+        if log_path.exists():
+            log_path.replace(receipt/'previous-log.txt')
+        with log_path.open('w') as log:
+            process = subprocess.Popen(command,
+                                       cwd=REPO, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                                       env=dict(os.environ, PYTHONUNBUFFERED='1'))
             started = time.monotonic()
-            while process.poll() is None:
-                time.sleep(5)
-                content = (directory/'log.txt').read_text(errors='replace')[-2500:].replace('\r', '\n').splitlines()
-                print(f'[PESPH suite] {row["id"]} {time.monotonic()-started:.0f}s | '+(content[-1][-420:] if content else 'initializing'), flush=True)
-                if time.monotonic()-started > 1800:
-                    process.terminate()
-                    try:
-                        process.wait(timeout=15)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
+            last_report = started
+
+            def show_progress():
+                nonlocal last_report
+                now = time.monotonic()
+                if now-last_report < 5:
+                    return
+                last_report = now
+                with log_path.open('rb') as recent:
+                    recent.seek(max(0, log_path.stat().st_size-2500))
+                    content = recent.read().decode(errors='replace').splitlines()
+                print(f'[PESPH suite] {row["id"]} {now-started:.0f}s | '+(content[-1][-420:] if content else 'initializing'), flush=True)
+
+            try:
+                code = wait_active(process, receipt, timeout=1800, on_poll=show_progress)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+                code = terminate_worker(process)
+                if isinstance(error, subprocess.TimeoutExpired):
                     dump(saved, dict(id=row['id'], case=row['case'], name=row['name'], scheme=row['scheme'],
-                                     status='timeout', error='1800 s row watchdog; partial frames/log retained'))
-            if not saved.exists() or json.loads(saved.read_text()).get('status') == 'running':
+                                     status='timeout', error='1800 active seconds; partial frames/log retained'))
+                else:
+                    raise
+            status = json.loads(saved.read_text()).get('status') if saved.exists() else None
+            if status in (None, 'running') or (code and status == 'complete'):
                 dump(saved, dict(id=row['id'], case=row['case'], name=row['name'], scheme=row['scheme'],
                                  status='error', error=f'Worker exited {process.returncode}; inspect log.txt'))
+                status = 'error'
         collect(root, manifest)
+        if code == 130 or status == 'stopped':
+            report(root, manifest)
+            return 130
+        failed |= code != 0 or status != 'complete'
     report(root, manifest)
+    return 2 if failed else 0
 
 
 def profile_context(root, record):
@@ -1077,14 +1123,17 @@ def main():
     p.add_argument('--row')
     p.add_argument('--retry', action='store_true')
     p.add_argument('--wait-pattern')
+    p.add_argument('--publish', action=argparse.BooleanOptionalAction,
+                   help='Register trajectories with the viewer daemon (default on for full rows)')
+    p.add_argument('--receipt', type=Path, help=argparse.SUPPRESS)
     a = p.parse_args()
     root = a.root.resolve()
     manifest = (json.loads((root/'manifest.json').read_text()) if (root/'manifest.json').exists() and a.action != 'plan'
                 else make_plan(root, a.cases, a.quick, a.device))
     if a.action == 'worker':
-        return worker(root, next(r for r in manifest['rows'] if r['id'] == a.row))
+        return worker(root, next(r for r in manifest['rows'] if r['id'] == a.row), publish=a.publish, receipt=a.receipt)
     if a.action == 'run':
-        run_suite(root, manifest, a.wait_pattern, a.retry)
+        return run_suite(root, manifest, a.wait_pattern, a.retry, a.publish)
     elif a.action == 'report':
         report(root, manifest)
     elif a.action == 'replay':
