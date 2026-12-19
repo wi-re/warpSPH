@@ -101,8 +101,7 @@ python scripts/acsph_reference/viscosity_diagnostics.py /path/to/input_values.da
   --dx 0.01 --warp-nu 1e-6 --require-match
 ```
 
-The Lobovsky comparison already mapped the effective coefficient correctly;
-it now also writes `viscosity-inputs.json`. No numerical default changes.
+The archived Lobovsky comparison records this mapping in `viscosity-inputs.json`.
 
 
 ## Runs, output and interpretation
@@ -141,7 +140,15 @@ startup checks, not evidence of a well-resolved transient or long-time stability
 Local receipts: `.tmp/dyngpusph-reference-2026-10-27/` (preserve with `KEEP`).
 The original 20-step impact smoke advanced to t=0.00224026 with unchanged KE
 2.015025 and then failed during CUDA teardown; that failed run is retained.
-The corrected four-case samples are recorded separately below once complete.
+The corrected four-case sample outcomes are in `sample-suite.json` beside the
+local receipts. These startup runs record the build flags and input hashes.
+
+`observe_accepted.py --base BUILD_ROOT --out NEW_ROOT` builds a separate
+Lobovsky observer for `run.py --accepted-probes`. It records fluid-only pressure
+probes after shifting at every accepted step. `audit_reference.py` creates a
+separate instrumented build for compiled RK-stage operator dumps. Use the
+matching controls from the [archived comparison campaigns](../../../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-19/frontend/scripts/acsph_reference/)
+when interpreting those diagnostics.
 
 Before promoting this to a quantitative reference, extend the relevant case
 through its discriminating event, verify convergence/cap behavior, and compare
