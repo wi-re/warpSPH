@@ -28,9 +28,8 @@ That segfault turned out to be a real, unrelated, pre-existing bug --
 fallback `referenceVelocities` already had, so a standalone call (like this
 script's, or any gradcheck-shaped call) reached the kernel launch with
 `referenceEnergies=None` regardless of the dt work. Root-caused and fixed in
-`modules/compSPH/balance.py` (see docs/historic_plans/CLEANUP_PLAN.md Phase 4.2 for the full
-fallback-chain trace and `scripts/troubleshoot_balanceTerm_segfault.py` for
-the harness that found it). With that fixed, the dt integration -- `dt:
+`modules/compSPH/balance.py` (see docs/LESSONS_LEARNED.md for the
+investigation and its frozen harness). With that fixed, the dt integration -- `dt:
 wp.array(dtype=scalar_t)` on the top-level `@wp.kernel`, read once via
 `dt[0]`, forwarded as a plain `scalar_t` into the nested `@wp.func` layers,
 `asScalarArg` at the Python call site -- was re-applied and works cleanly:

@@ -122,7 +122,7 @@ def baseCluster(shape, distDx):
 
 def buildState(fluidPositions, fieldNoise=None):
     """Identical construction to probe_boundaryExtrapolationSwitchDiscontinuity.py
-    (ghost-mirror sign corrected relative to probe_mdbcSparseFluid.py)."""
+    (with the ghost-mirror sign corrected from the archived sparse-fluid probe)."""
     pos, vel, kinds, goff = [], [], [], []
     nSpan = int(np.ceil((6 * support) / dx)) + 4
     for k in range(args.layers):

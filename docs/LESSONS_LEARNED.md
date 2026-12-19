@@ -48,8 +48,8 @@ needed; the last version is `git show 0739275:PORTING_EXAMPLES.md`.)
 
 - **A minimal reproduction can be the bug.** The above cost weeks in the worst
   possible shape: `computeCompSPHBalanceTermWarp` segfaulted in a hand-built
-  minimal case, and the investigation
-  (`scripts/troubleshoot_balanceTerm_segfault.py`) eliminated the arithmetic, the
+  minimal case. The [frozen investigation](../../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-19/frontend/scripts/troubleshoot_balanceTerm_segfault.py)
+  eliminated the arithmetic, the
   `wp.static` dispatch, the CSR shapes, the domain size, the dimension, the warp
   version and the adjacency construction — every one of them a property of the
   *product*. It concluded the most likely lead was an out-of-bounds read that a

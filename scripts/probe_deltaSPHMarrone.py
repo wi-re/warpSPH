@@ -488,7 +488,7 @@ def _score(col):
         # Non-extrapolating companions, informational only (not a check, so
         # the pass counts stay comparable with every earlier report): the
         # at-wall MLS extrapolates the fitted gradient over the last ~dx, which
-        # a disordered near-wall layer inflates (probe_marrone31P1Field.py).
+        # a disordered near-wall layer inflates (archived Marrone P1-field probe).
         for reading in ('In1', 'Shep'):
             if f'pProbe0{reading}Star' in col and np.isfinite(col[f'pProbe0{reading}Star']).any():
                 tr, _raw, pr, nr = _trace(col, 0, reading=reading)

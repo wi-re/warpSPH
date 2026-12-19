@@ -143,8 +143,8 @@ def _params(scheme, cornerOnly=False, shifting='off', Re=None):
         pressureProbeHeights=[],
         # Marrone Fig. 19's P1-P9 on the 45deg edge / roof / fillet arc, queried
         # exactly on the wall point (inset 0 -- the first-order MLS fit handles
-        # the one-sided stencil; validated on a hydrostatic column by
-        # `scripts/probe_hydrostaticPressureProbe.py`). `dambreak.diagnostics`
+        # the one-sided stencil; checked in the archived hydrostatic pressure
+        # probe). `dambreak.diagnostics`
         # emits `pSurf{k}` (Pa) + `pSurf{k}Nnbr` + `pSurf{k}WC` (MLS vs Shepard).
         surfacePressureProbes=[list(p) for p in _SURF_PROBES],
         surfacePressureProbeInset=0.0,

@@ -156,8 +156,8 @@ def compute_densities(positions: torch.Tensor, supports: torch.Tensor, masses: t
 # `queryParticles` via `hasattr(...)` duck-typing, which a bare ParticleState
 # doesn't carry. Real call sites pass a full CompSPHState/CompressibleState
 # (see systems/compSPH.py, systems/compressibleMonaghan.py); both declare the
-# same required fields; CompressibleState is used here since it's already
-# what scripts/troubleshoot_balanceTerm_segfault.py proved works standalone.
+# same required fields. The standalone balance-term investigation verified
+# CompressibleState for these fixtures (see docs/LESSONS_LEARNED.md).
 # --------------------------------------------------------------------------
 
 def make_compressible_state(positions, supports, masses, densities, velocities, internalEnergies, *, pressures=None, soundspeeds=None, alphas=None, kinds=None):
