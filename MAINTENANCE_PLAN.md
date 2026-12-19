@@ -183,8 +183,12 @@ in warpSPH's DDT1, DDT2 and DDT2Full. The [repair](reports/ddt-ad-20261219/READM
 passes all 30 delta-SPH gradient checks and the targeted CPU and CUDA
 derivative tests. DDT calls were faster on the test lattice. Ordinary
 delta-SPH took about 5% longer on the FP64 32-lane grid path.
-The separate unrenormalized delta-SPH cancellation test
-still gives 0.222 against a 0.2 limit on FP32 CPU, unchanged from `20514166`.
+The separate unrenormalized delta-SPH cancellation test generates different
+particle positions on CPU and CUDA. On [matched positions](reports/ddt-ad-20261219/cancellation-matched-fixtures-fp32.log)
+both devices give 0.222 for the CPU layout and 0.173 for the CUDA layout
+against a 0.2 limit. The failing layout also gives 0.222 in [FP64](reports/ddt-ad-20261219/cancellation-matched-fixtures-fp64.log).
+The renormalized operator passes on both layouts. The plain gradient's
+expected accuracy on irregular layouts remains open.
 Three thermal restart tests fail the UID check at both Stage 6 revisions.
 Four Spheral comparisons require external inputs and pass with the pinned source.
 
