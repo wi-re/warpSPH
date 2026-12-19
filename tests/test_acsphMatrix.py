@@ -23,13 +23,38 @@ def test_periodic_image_change_preserves_both_bdf_displacements():
     assert torch.equal(system.state.positions[1],x[1])
 
 
-def test_matrix_keeps_full_endpoints_and_marks_unsupported_adapters():
+def test_matrix_keeps_full_endpoints_and_boundary_representations():
     plan=make_plan(classic_plan)
-    assert len(plan['rows'])==15
+    expected = {
+        ('tgv', 'periodic'): (256, 5.0),
+        ('decayingVortices', 'periodic'): (192, 5.0),
+        ('shearDecay', 'periodic'): (192, 2.0),
+        ('boundedVortices', 'particles'): (128, 3.0),
+        ('marrone31', 'particles'): (100, 2.45),
+        ('sloshing', 'particles'): (200, 7.0),
+        ('hydrostatic', 'particles'): (128, 4.0),
+        ('englishWedge', 'particles'): (120, 4.0),
+    }
+    assert len(plan['rows']) == len(expected)
+    assert len({r['id'] for r in plan['rows']}) == len(expected)
+    assert {(r['test'], r['boundary']): (r['spec']['nx'], r['spec']['tLimit'])
+            for r in plan['rows']} == expected
     assert all(r['scheme']=='artificialCompressible' and r['precision']=='float32' for r in plan['rows'])
-    assert next(r for r in plan['rows'] if r['test']=='tgv')['spec']['nx']==256
-    assert next(r for r in plan['rows'] if r['test']=='sloshing')['spec']['tLimit']==7.
-    assert all(r['skip'] for r in plan['rows'] if r['boundary']=='analytic')
+
+
+def test_variant_marks_a_supplied_analytic_row_unsupported():
+    def plan_with_analytic_row(schemes):
+        plan = classic_plan(schemes)
+        row = next(r for r in plan['rows'] if r['test'] == 'marrone31')
+        plan['rows'] = [dict(row, boundary='analytic', skip=None)]
+        return plan
+
+    [row] = make_plan(plan_with_analytic_row)['rows']
+    assert row['boundary'] == 'analytic'
+    assert 'no qualified analytic-wall' in row['skip']
+
+
+def test_periodic_reference_requires_live_neighbors_without_compaction():
     with pytest.raises(ValueError,match='live physical'):
         ExecutionOptions(Path('/tmp'),allow_periodic=True)
     with pytest.raises(ValueError,match='compaction'):
