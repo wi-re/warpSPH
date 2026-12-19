@@ -89,14 +89,16 @@ def _measure(r, rkStages: int):
     t = r.series('t')
     ke = r.series('kineticEnergy')
     a = r.series('semiAxisA')
-    stepTimeMs = r.series('stepTime_ms')
-    pseudoIters = r.series('pseudoIterations')
+    accepted = [row for row in r.trajectory
+                if row['step'] >= r.ctx.spec.resumeStepOffset]
+    if len(accepted) != r.nSteps:
+        raise ValueError('The step-work estimate requires diagnostics at every accepted step')
 
     aAnalytic, _, keAnalytic = analyticSolution(t)
     irmseKE = _irmse(ke, keAnalytic)
     irmseA = _irmse(a, aAnalytic)
-    w = float(np.nansum(stepTimeMs)) / 1000.0  # seconds
-    e = float(np.nansum(pseudoIters)) * rkStages
+    w = sum(row['stepTime_ms'] for row in accepted) / 1000.0
+    e = sum(row['pseudoIterations'] for row in accepted) * rkStages
     return irmseKE, irmseA, w, e
 
 
