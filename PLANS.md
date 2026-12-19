@@ -27,8 +27,8 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 |---|---|---|---|---|---|
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
-| [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | Verified the published viscosity density weight and measured the base pair-force imbalance. Measured wall diffusion at Taylor–Green release. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-14 | 2026-12-14 |
-| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Stage 6 ready for review on local main | practical | 190 script paths remain. Review the DDT adjoints and thermal restart failures before pushing. Deeper source changes deferred. | 2026-12-19 | 2026-12-18 |
+| [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
+| [Frontend cleanup and maintenance](MAINTENANCE_PLAN.md) | Stage 6 complete on local main | practical | DDT gradients fixed. Baseline FP32 CPU delta-SPH cancellation and thermal restart failures remain open. Review before Stage 7 or push. | 2026-12-19 | 2026-12-18 |
 | [Native inverse-simulation validation](NATIVE_INVERSE_VALIDATION_PLAN.md) | Local AD qualified; long/physical limits open | practical | Square forward Warp/native FP64 parity retained; FP32 sensitivity and particle-band failures remain. Short polygon products do not qualify long objectives. I7/I9 blockers persist; no optimizer queued. | 2026-11-11 | 2026-12-03 |
 | [Native meshless and solve AD](NATIVE_MESHLESS_SOLVE_AD_PLAN.md) | Integrated; supported scope qualified | ambitious | Fixed-CSR meshless and declared solve AD supported; full ACSPH spatial, projected/chunked meshless and automatic timestep AD remain extensions. | 2026-11-11 | 2026-11-11 |
 | [Native frontend operator port](NATIVE_FRONTEND_PORT_PLAN.md) | Shared contracts qualified for one or two stationary boxes; motion next | practical | All-five-entry controls/restart and FP64 surface products/replay pass. FP32 surfaces/wider box queries retain Scene: frame/output dtype differs from execution. Next separate topology/query and execution precision in the boundary API; conditioning and physical guards remain. | 2026-11-13 | 2026-11-13 |
@@ -64,6 +64,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- On 19 December 2026, the user requested a targeted repair of warpSPH's gradients for the DualSPHysics density-diffusion modes.
 
 - On 19 December 2026, the user approved Stage 6 of the frontend cleanup on local `main`. Defer the proposed deeper Stage 7 changes and review the accumulated work before pushing.
 

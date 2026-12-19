@@ -13,6 +13,13 @@ Target the single-phase DualSPHysics 5.4.355 Symplectic implementation, starting
 
 ## Current review point
 
+On 19 December 2026 the user requested a fix for warpSPH's zero derivatives
+in DDT1, DDT2 and DDT2Full. In `2c947fa4`, contributing pairs now reach the
+Warp loop adjoint. Position, support, mass and density derivatives agree with
+finite differences on CPU and CUDA. The forward equations are unchanged.
+Six of 3,264 sampled rates differed by one rounding increment, all in CUDA
+DDT1 with original mDBC. See the [gradient and timing checks](reports/ddt-ad-20261219/README.md).
+
 The inventory and measurements are in the companion curvatureBoundaries repository, `docs/dualsphysics-equation-audit.md`. The registered scheme now supplies the Tait EOS, summed pressure with the cubic tensile term, stock artificial and laminar viscosity and their wall coefficient, original mDBC predictor reconstruction, and the DBC/original-mDBC symplectic wall-density update. Density-diffusion modes 0–3 have their discrete pair equations and wall rules. For each particle, the named scheme applies the stock CPU write condition separately to the fluid and boundary sweeps. Stock GPU tests the two sweeps together. The companion comparison drivers read these choices from the DualSPHysics case input. See the [equations and configuration](docs/CONFIGURATION.md#dualsphysics-reference-scheme).
 
 For both mDBC2 slip modes, continuity reads the material wall velocity. For viscosity the wet no-slip wall reflects the ghost velocity about wall motion before taking the tangential projection. On 188 rotating Taylor–Couette rows at 0.1008 s, the RMS viscous velocity discrepancy fell from 8.07e-5 to 8.82e-9 m/s on identical particle states. The companion benchmark results are under `results/free-slip-velocity/`. Remaining mDBC2 differences include sparse density reconstructions, effective mass on inactive rows and the accepted wall state. Then resolve moving-wall kinematics and stock timestep selection, including predictor/corrector viscous-rate maxima. Sampled-wall contact now uses the configured spacing for both distance cutoffs. The velocity ramp, component averaging and evaluation stage still differ. Low-density exclusion, enabled stock shifting/contact, time-dependent viscosity/diffusion, SPS and advanced transport/cleaning remain open. Stock's tabulated Wendland coefficients and Core's coefficients differ. Precision and summation-order differences are recorded separately in the source audit.

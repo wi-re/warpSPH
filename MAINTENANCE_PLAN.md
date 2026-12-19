@@ -178,12 +178,15 @@ Full sweeps and the updated research drivers use the existing runner and
 viewer. Full sweeps require VisPy. The historical 1D wall comparison still
 uses Matplotlib profiles.
 
-The [gradient check](reports/frontend-stage6-20261219/gradcheck-ddt.md)
-exposes zero Warp derivatives in DDT1, DDT2 and DDT2Full on CPU and CUDA
-despite nonzero finite differences. Forward checks pass. Three thermal
-restart tests fail the UID check at both revisions. Four Spheral comparisons
-require external reference inputs and pass with the pinned source.
-Keep these limits visible during review.
+The user requested a follow-up for the [zero gradients](reports/frontend-stage6-20261219/gradcheck-ddt.md)
+in warpSPH's DDT1, DDT2 and DDT2Full. The [repair](reports/ddt-ad-20261219/README.md)
+passes all 30 delta-SPH gradient checks and the targeted CPU and CUDA
+derivative tests. DDT calls were faster on the test lattice. Ordinary
+delta-SPH took about 5% longer on the FP64 32-lane grid path.
+The separate unrenormalized delta-SPH cancellation test
+still gives 0.222 against a 0.2 limit on FP32 CPU, unchanged from `20514166`.
+Three thermal restart tests fail the UID check at both Stage 6 revisions.
+Four Spheral comparisons require external inputs and pass with the pinned source.
 
 ### Frontend ownership review
 
