@@ -8,6 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import tempfile
 
 from warpSPHBootstrap import bootstrap
 
@@ -26,7 +27,8 @@ def main():
     parser.add_argument('--switch', choices=('NoneSwitch', 'CullenDehnen2010'), default='NoneSwitch')
     parser.add_argument('--cfl', type=float, default=.15)
     parser.add_argument('--densityPolicy', '--density-policy', choices=('legacy', 'sameMaterial', 'massReplacement'), default='legacy')
-    parser.add_argument('--live', action='store_true', help='Register with the resident Remote companion for live monitoring and controls.')
+    parser.add_argument('--live', action=argparse.BooleanOptionalAction, default=True,
+                        help='Register with the viewer daemon (on by default)')
     parser.add_argument('--name', help='Name displayed in the Remote simulation list.')
     parser.add_argument('--xLeft', type=float, default=-4.)
     parser.add_argument('--xRight', type=float, default=6.)
@@ -42,35 +44,38 @@ def main():
     params = dict(amplitude=args.amplitude if args.mode == 'rm' else 0.,
                   mach=1. if args.mode == 'contact' else args.mach, xLeft=args.xLeft, xRight=args.xRight,
                   boost=args.boost, viscositySwitch=args.switch)
-    publisher = None
+    options = dict(scheme=args.scheme, nx=args.nx, tLimit=args.time,
+        schemeOverrides={'crkDensityPolicy': args.densityPolicy} if args.scheme == 'CRKSPH' else {},
+        cflFactor=args.cfl, execution=args.execution, params=params, plot=True, video=True,
+        plotBackend='vispy', progress=True, plotInterval=50, store=args.execution != 'graph',
+        storeMode='trajectory', storeInterval=50, holdPlot=False, show=False, exportRoot=args.output,
+        stallProgress=1e-3, velocityAlarmPlotInterval=1)
+    remote = {}
     case = richtmyerMeshkovCase
     if args.live:
-        from warpsph_remote.publisher import SimulationPublisher
-        publisher = SimulationPublisher(args.name or f'RM {args.mode} nx={args.nx} {args.switch}',
-                                        measurements=True, diagnostic_interval=.05)
-        case = publisher.bind_case(case)
-        print(f'Remote run registered: {publisher.id} ({publisher.name})', flush=True)
-    try:
-        result = run(case, scheme=args.scheme, nx=args.nx, tLimit=args.time,
-            schemeOverrides={'crkDensityPolicy': args.densityPolicy} if args.scheme == 'CRKSPH' else {},
-            cflFactor=args.cfl, execution=args.execution, params=params, plot=True, video=True, progress=True,
-            plotInterval=50, store=args.execution != 'graph', storeMode='trajectory', storeInterval=50,
-            holdPlot=False, show=False, exportRoot=args.output, stallProgress=1e-3,
-            velocityAlarmPlotInterval=1)
-        if publisher is not None:
-            publisher.recording(result.ctx)
-            publisher.finish(result.ctx, result.state, result.nSteps)
-            publisher.update(step=result.nSteps, time=float(result.state.t), dt=float(result.ctx.config.dt),
-                             particles=int(result.state.state.positions.shape[0]))
-            publisher.close('failed' if result.diverged or result.stopReason else 'completed', result.stopReason or '')
-    except BaseException as error:
-        if publisher is not None:
-            from warpsph_remote.publisher import SimulationStopped
-            publisher.close('stopped' if isinstance(error, SimulationStopped) else 'failed', str(error))
-            if isinstance(error, SimulationStopped):
-                print('Stopped through Remote; remaining study runs must be launched explicitly.', flush=True)
-                return 130
-        raise
+        from acsph_reference.live_run import run_published
+        from run_compressibleMatrix import capture_sources, source_paths
+        from warpsph_remote.publisher import SimulationPublisher, SimulationStopped
+
+        root = Path(args.output).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        receipt = Path(tempfile.mkdtemp(prefix='viewer-', dir=root))
+        capture_sources(receipt, source_paths())
+        name = args.name or f'RM {args.mode} nx={args.nx} {args.switch}'
+
+        def make_publisher(name, **unused_options):
+            publisher = SimulationPublisher(name, measurements=True, diagnostic_interval=.05)
+            print(f'Remote run registered: {publisher.id} ({publisher.name})', flush=True)
+            return publisher
+
+        try:
+            result = run_published(run, case, name=name, out=receipt, publisher_factory=make_publisher, **options)
+        except SimulationStopped:
+            print('Stopped through Remote; remaining study runs must be launched explicitly.', flush=True)
+            return 130
+        remote = json.loads((receipt/'daemon-run.json').read_text())
+    else:
+        result = run(case, **options)
     ctx, state = result.ctx, result.state.state
     central = (state.positions[:, 0] - args.boost * float(result.state.t)).abs() < .5
     peculiar = state.velocities.clone()
@@ -80,7 +85,7 @@ def main():
     summary = dict(mode=args.mode, nx=args.nx, precision=args.precision, scheme=args.scheme,
         execution=args.execution, viscositySwitch=args.switch, cfl=args.cfl,
         densityPolicy=getattr(ctx.schemeConfig, 'crkDensityPolicy', None),
-        remoteRunID=publisher.id if publisher is not None else None,
+        remoteRunID=remote.get('id'), remoteEndpoint=remote.get('endpoint'),
         steps=result.nSteps, time=float(result.state.t),
         effectiveExecution=ctx.scratch.get('compSPHStepMode', 'eager'),
         initialAmplitude=float(result.series('interfaceCosAmplitude')[0]),
