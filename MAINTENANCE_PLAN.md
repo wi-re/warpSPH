@@ -167,11 +167,23 @@ periodic fixtures, separate from the [exposed-surface research](SCHEME_CLEANUP_P
 
 ### Stage 6 on local main
 
-On 19 December 2026, the user approved the script cleanup. Start from
-`f6123213` with 394 tracked files in `scripts/`. Check dynamic consumers,
-research and test ownership, ignored output locations and launch behavior.
-Keep the proposed deeper `src/` changes deferred. Stop for review before
-any further stage or push.
+On 19 December 2026, the user approved Stage 6 and deferred deeper source
+changes. Review the accumulated local work before any further stage or push.
+
+The [script review](reports/frontend-stage6-20261219/README.md) covers all
+394 paths at `f6123213`. The [external archive](../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-19/README.md)
+preserves 205 retired scripts, 68 scratchpad files and a campaign-only test.
+The checkout retains 189 original script paths and one shared timeout helper.
+Full sweeps and the updated research drivers use the existing runner and
+viewer. Full sweeps require VisPy. The historical 1D wall comparison still
+uses Matplotlib profiles.
+
+The [gradient check](reports/frontend-stage6-20261219/gradcheck-ddt.md)
+exposes zero Warp derivatives in DDT1, DDT2 and DDT2Full on CPU and CUDA
+despite nonzero finite differences. Forward checks pass. Three thermal
+restart tests fail the UID check at both revisions. Four Spheral comparisons
+require external reference inputs and pass with the pinned source.
+Keep these limits visible during review.
 
 ### Frontend ownership review
 

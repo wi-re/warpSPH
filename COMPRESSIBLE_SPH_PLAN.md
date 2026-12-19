@@ -34,19 +34,29 @@ a comparison matrix every scheme reports into (§2).
 
 ## 2. The organising deliverable: one comparison matrix
 
-AV_PLAN's Phase 7 rule was "a new idea reports into the same table or it does not enter the production path". That rule
-now covers every scheme, and the table is the plan's single acceptance artefact.
+AV_PLAN's Phase 7 acceptance rule applies to every scheme. A numerical change
+needs an explicit matched comparison and a recorded verdict before it enters
+the production path. Use `scripts/run_compressibleMatrix.py` to plan, execute
+and report the current registered scheme and case matrix. The guide documents
+its available cells, measurements, smoke mode, and evidence output. Apply the
+existing video, source freeze and sequential-run rules. [Compressible matrix guide](docs/compressible_matrix/README.md)
 
-- **Rows** (scheme + configuration, each a named `AVConfig` in `scripts/av_report.py`): the 13 bake-off rows (Monaghan),
-  CompSPH ×4, CRKSPH (`av_crk3_*`), the three Phase 7b `riemann*` rows (built, never run as an addendum), the `godunov` /
-  `godunovL3` rows (already runnable: `av_sweep_overnight.py --godunov`), PESPH-A / PESPH-E when they exist, MFM and MFV.
-- **Cases:** the 12 bake-off cases + KH nx 256 + Gresho nx 64 / 96 + triple point; **new:** blob, Wengen KH, the Cha 2010
-  density-jump force test (exists as a probe), and a disordered-IC variant of the battery (X4).
-- **Metrics and gates:** Part 0 of the archived AV_PLAN ([`../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/av/av_baseline_2026-09-30.md`](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/av/av_baseline_2026-09-30.md) holds the table).
-- **Output:** `docs/compressible/comparison_<date>/` with the verdict README, per-row notes, report.md, frames.
-- **Rules carried over** (user decisions): build first, sweep once; refactors must be bit-identical against the smoke
-  `--compare` (the reference is `results/av_smoke_ref_M0g`); never edit `src/` while a sweep runs (use a worktree and
-  `PYTHONPATH=<wt>/src`); video on, one run at a time (CLAUDE.md).
+The October bake-off used 13 Monaghan rows, four CompSPH rows, the CRKSPH
+`av_crk3_*` controls, the Phase 7b `riemann*` proposals, and the `godunov` and
+`godunovL3` controls. Additional intended rows covered PESPH-A/E, MFM and MFV.
+The original cases covered the 12 bake-off cases, KH nx 256, Gresho nx 64/96 and
+triple point. Later planned cases included blob, Wengen KH, the Cha 2010
+density-jump probe and the disordered ICs in X4. Exact options, thresholds and
+failed controls remain with the frozen `av_report.py` and
+`av_sweep_overnight.py` bundle. Outputs include the local
+`results/av_bakeoff_2026-10-09/`, `results/av_foundation/` and
+`results/av_sweep_2026-10-07_17-30/` trees. [Historical comparison table](../warpSPHDevelopment/core/archives/documentation-cleanup-20261112/frontend/docs/av/av_baseline_2026-09-30.md), [Frozen frontend scripts](../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-19/README.md)
+
+The October protocol called for build first, one sweep, and bitwise smoke
+comparison for refactors against `results/av_smoke_ref_M0g`. The current
+matrix smoke checks its documented configuration and execution. A repeat of
+the October acceptance comparison requires the frozen command and its
+original baseline.
 
 ## 3. Tracks
 
@@ -293,7 +303,7 @@ carrying a reflected-state Riemann flux, with no wall particles and no lattice g
 
 | # | Item | Worth | Note |
 |---|---|---|---|
-| X0 | **The matrix harness** (§2): add the `riemann*`, GSPH, MFM / MFV (and later PESPH) rows and the new cases to `scripts/av_report.py`; one overnight sweep | H | Smoke pre-flight once per day after src changes (memory `bakeoff-smoke-once-per-day`) |
+| X0 | **The matrix harness** (§2): use the maintained compressible matrix; record matched settings and a verdict for each new scheme decision. | H | The October overnight sweep and once-daily smoke preflight after source changes remain recorded with their frozen commands. Repeat historical gates with their original inputs and tolerances. |
 | X1 | **One Riemann library.** Frontend `modules/riemann` (Acoustic / PVRS / TRRS / TSRS / Adaptive / HLLC, HLLC on PVRS speeds, `tests/test_riemann.py` against Toro's five problems, `gradcheck_riemann.py`) and the core `mfm` (HLLC with the Gaburov → Roe → PVRS → Rusanov chain, star-pressure validity retry, MFV bound) overlap. Both saw HLLC's star state inexact for strong waves (Sod: P\* 0.198 vs 0.303 exact, S\* 0.68 vs 0.927 with Roe speeds; 0.61 with PVRS) | H | Add `Gaburov`, `Roe`, Puri's speeds and the retry chain to `modules/riemann`; keep AD-safe (adjoints must not divide before the guard). Used by 7b, GSPH, InutsukaGSPH and E3. Prerequisite for E3 and C2 |
 | X2 | **Matrix-inversion gradients for the SPH schemes** (PESPH_PLAN §7.5, "MAGMA2-style") | M | Helps Monaghan / CompSPH / GSPH / PESPH and is the meshless gradient already; `computeVelocityJacobian(corrected=…)` and OPEN §22's fix are the start. Test whether the core's `mfmGradientsWarp` as the L1 gradient improves GSPH L2 / L3 |
 | X3 | Number-density support + `totalEnergies` integrated + `finalize` copy rule | H | Shared by D and E (see Track D) |
