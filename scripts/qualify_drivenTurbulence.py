@@ -47,7 +47,7 @@ from warpSPH.runner import RunConfiguration, resolvedConfiguration
 from warpSPH.utils.turbulenceBudget import AcceptedSampleClock
 from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase as case
 from run_compressibleMatrix import capture_sources, source_inventory, source_paths, git_info
-from compressible_matrix import write_json, clean
+from compressible_matrix import write_json, clean, run_endpoint
 configuration = dict(
     schemaVersion=1, case='drivenTurbulence',
     simulation=dict(
@@ -195,8 +195,9 @@ try:
     write_json(root/'performance.json', wallClock)
     positive = all((r['minEnergy'] > 0 and r['minDensity'] > 0 and (r['minPressure'] > 0) and all((np.isfinite(r[k]) for k in ['totalEnergy', 'rmsMachMass', 'maxVelocity', 'relativeEnergyBudgetResidual'])) for r in history))
     after = {k: v[1] for k, v in source_inventory(roots).items()}
-    good = not result.diverged and (not result.stopReason) and positive and (stats['bad'] == 0) and (float(result.state.t) == args.time) and (before == after)
-    record = dict(status='completed' if good else 'failed', extraRHS=stats['count']-2*result.nSteps, scheme=args.scheme, actualTime=float(result.state.t), targetTime=args.time, nSteps=result.nSteps, particles=len(result.state.state.Q), stageChecks=stats, acceptedPositiveFinite=positive, sourcesStable=before == after, final=final, maxAbsoluteEnergyBudgetResidual=max((abs(r['relativeEnergyBudgetResidual']) for r in history)), maxMach=max((r['rmsMachMass'] for r in history)), loopWallSeconds=elapsed, peakTorchAllocatedBytes=torch.cuda.max_memory_allocated() if args.device.startswith('cuda') else None, peakTorchReservedBytes=torch.cuda.max_memory_reserved() if args.device.startswith('cuda') else None, stopReason=result.stopReason)
+    target = run_endpoint(args.time, configuration['simulation']['precision'])
+    good = not result.diverged and (not result.stopReason) and positive and (stats['bad'] == 0) and (float(result.state.t) == target) and (before == after)
+    record = dict(status='completed' if good else 'failed', extraRHS=stats['count']-2*result.nSteps, scheme=args.scheme, actualTime=float(result.state.t), targetTime=target, requestedTime=args.time, nSteps=result.nSteps, particles=len(result.state.state.Q), stageChecks=stats, acceptedPositiveFinite=positive, sourcesStable=before == after, final=final, maxAbsoluteEnergyBudgetResidual=max((abs(r['relativeEnergyBudgetResidual']) for r in history)), maxMach=max((r['rmsMachMass'] for r in history)), loopWallSeconds=elapsed, peakTorchAllocatedBytes=torch.cuda.max_memory_allocated() if args.device.startswith('cuda') else None, peakTorchReservedBytes=torch.cuda.max_memory_reserved() if args.device.startswith('cuda') else None, stopReason=result.stopReason)
     assert stats['count'] >= 2 * result.nSteps
     if args.scheme in ('MFM','MFV'):
         assert stats['count'] == 2 * result.nSteps
