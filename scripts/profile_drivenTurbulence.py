@@ -53,7 +53,7 @@ configuration = dict(schemaVersion=1, case='drivenTurbulence', simulation=dict(
     device=a.device, precision='float32', nx=a.nx, dim=2, L=1., periodic=True,
     kernel='B7', n_h=4., nSteps=a.warmup+a.steps, tLimit=100.,
     plot=False, video=False, store=False, show=False, quiet=True, progress=False,
-    cudaGraph=False, execution='eager'), params=dict(gamma=5/3, rho0=1., soundSpeed=1.,
+    exportRoot=str(a.out), cudaGraph=False, execution='eager'), params=dict(gamma=5/3, rho0=1., soundSpeed=1.,
     seed=1234, accelerationRMS=a.acceleration, correlationTime=.5, forcingInterval=.05,
     kMin=1, kMax=2, solenoidalWeight=1., removeMeanAcceleration=True,
     thermalModel='relaxation', coolingTime=.2), solver=dict(
@@ -133,8 +133,8 @@ def diagnostics(ctx, system):
         record['elapsed'] = time.perf_counter()-record['start']
         if prof: prof.disable()
         if trace: trace.stop()
-    if step % 25 == 0:
-        print(f'PROFILE step={step} t={float(system.t):.9g}', flush=True)
+    if step % 25 == 0 or step == a.warmup+a.steps:
+        print(f'PROFILE step={step} t={float(system.t):.9g} dt={float(ctx.config.dt):.9g}', flush=True)
     return row
 
 result = RunConfiguration.fromDict(configuration).run(replace(base, buildSystem=build, postStep=post, diagnostics=diagnostics))

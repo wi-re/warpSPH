@@ -26,6 +26,7 @@ p.add_argument('--k-min', type=int, default=1)
 p.add_argument('--k-max', type=int, default=2)
 p.add_argument('--sample-interval', type=float, default=.1, help='Requested physical sampling interval; observe accepted states without changing dt')
 p.add_argument('--instantaneous-power', action='store_true', help='Record accepted-state source power without changing the physical timestep')
+p.add_argument('--no-publish', action='store_true', help='Run without registering with the viewer daemon')
 p.add_argument('--root', type=Path, required=True)
 p.add_argument('--device', default='cuda:0')
 args = p.parse_args()
@@ -56,7 +57,7 @@ configuration = dict(
         plot=True, video=True, store=False, show=False, quiet=True, progress=True,
         plotBackend='vispy', plotBackendOptions={'app_backend':'egl', 'jupyter_backend':'image'},
         plotInterval=args.plot_interval, maxDt=args.max_dt, exportRoot=str(root/'exports'),
-        cudaGraph=False, execution='eager', velocityAlarmStopRatio=20.,
+        cudaGraph=False, execution='eager', velocityAlarmStopRatio=20., velocityAlarmPlotInterval=1,
         stallProgress=1e-3),
     params=dict(
         gamma=5/3, rho0=1., soundSpeed=1., seed=args.seed,
@@ -82,9 +83,10 @@ shutil.copy2(__file__, root / 'driver.py')
 roots = source_paths()
 before = capture_sources(root, roots)
 write_json(root / 'provenance.json', dict(repositories={k: git_info(v) for k, v in roots.items()}, sourceSHA256=hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), device=torch.cuda.get_device_name(torch.device(args.device)) if args.device.startswith('cuda') else args.device, torch=torch.__version__, driverSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()))
-# Independent ten-step warmup: omit video, then rebuild the fluid and OU process.
+# Independent ten-step compilation warmup, followed by a fresh fluid and OU process.
+print('Warming up ten steps without recording', flush=True)
 warm = RunConfiguration.fromDict(configuration)
-warm.simulation.update(nSteps=10, plot=False, video=False, progress=False, store=False)
+warm.simulation.update(nSteps=10, plot=False, video=False, store=False)
 w = warm.run()
 assert not w.diverged
 del w
@@ -173,7 +175,13 @@ def diagnostics(ctx, system):
     return row
 record = dict(status='running')
 try:
-    result = RunConfiguration.fromDict(configuration).run(replace(case, buildSystem=build, diagnostics=diagnostics))
+    run = RunConfiguration.fromDict(configuration).run
+    observed_case = replace(case, buildSystem=build, diagnostics=diagnostics)
+    if args.no_publish:
+        result = run(observed_case)
+    else:
+        from acsph_reference.live_run import run_published
+        result = run_published(run, observed_case, name=f'Driven turbulence | {args.scheme} nx={args.nx} seed={args.seed}', out=root)
     if args.device.startswith('cuda'):
         torch.cuda.synchronize()
     elapsed = time.perf_counter() - latest['start']
@@ -185,6 +193,7 @@ try:
     final = history[-1]
     stepArray = np.asarray(stepTimings)
     wallClock = dict(loopWallSeconds=elapsed, setupWallSeconds=latest['setupWallSeconds'],
+        elapsedIncludesViewerPauses=not args.no_publish,
         acceptedIntervals=len(stepTimings), wallStepQuantilesSeconds=np.quantile(stepArray, [0., .5, .9, .99, 1.]).tolist() if len(stepArray) else [],
         secondsPerSimulatedUnit=elapsed/float(result.state.t),
         dtQuantiles=np.quantile(np.diff([r['t'] for r in history]), [0., .5, .9, 1.]).tolist(),

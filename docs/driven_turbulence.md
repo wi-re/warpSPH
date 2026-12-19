@@ -295,10 +295,15 @@ python scripts/analyze_drivenTurbulence.py .tmp/driven-qualification-new/weak64-
 The harness refuses an existing output directory, archives source/input/driver
 provenance, checks every RHS, logs every accepted state, and retains observations
 at fixed physical thresholds and the final forcing checkpoint. VisPy video and
-live progress are enabled; its ten-step independent warmup omits video. Run the
-other seeds and resolutions as separately named attempts. It reports Torch
+live progress are enabled. Its ten-step compilation warmup streams progress
+without recording. The observed run registers with the viewer daemon by default
+and saves `daemon-run.json` with the run ID and endpoint. Use `--no-publish` for
+a run without the daemon. Progress includes accepted time, timestep and invalid
+RHS counts. Run the other seeds and resolutions as separately named attempts. It reports Torch
 allocator peaks, which exclude context/graphics/other-process memory and do not
-qualify total device capacity. Wall time includes observation/video overhead.
+qualify total device capacity. `performance.json` records elapsed wall time,
+including observation, video overhead and any viewer pause. Compare the
+bounded profiling windows below for timing with those effects excluded.
 The original cohort drivers are archived unchanged with their runs; those runs
 retained snapshots for software-VisPy replay instead of drawing during stepping.
 
@@ -330,5 +335,7 @@ summation order, so cached continuations/restarts may differ at roundoff and
 late chaotic trajectories need statistical comparison. Baseline skin=1 keeps
 the existing bitwise restart contract. Short shared-GPU A/Bs improved observed
 wall time, but uncontended throughput and long cached-flow statistics remain
-unqualified. `scripts/profile_drivenTurbulence.py` separates timing, full
-diagnostics and per-RHS observation modes.
+unqualified. `scripts/profile_drivenTurbulence.py` offers timing, full
+diagnostics and per-RHS observation modes for bounded profiling windows. It
+streams step, time and timestep, skips video and viewer publication, and times
+the measured interval after warmup.
