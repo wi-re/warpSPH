@@ -250,8 +250,8 @@ results/
 # (DELTASPH_VALIDATION_PLAN.md 5.7); ~34 GB of PNG frames and .npz.
 /scripts/old/
 
-# scratchpad/: the diagnostic probe scripts ARE tracked (several are cited by
-# DELTASPH_VALIDATION_PLAN.md), their output directories are not.
+# Keep local output from the retired scratchpad out of the checkout.
+# The frozen sources and retrieval instructions are in docs/development-artifacts.md.
 /scratchpad/*/
 benchmarks/marrone31/out/
 

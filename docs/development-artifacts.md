@@ -52,3 +52,11 @@ is in the same workspace.
 Its manifest lists original paths, sizes and SHA-256 values for frontend
 `c031b2d4a5179c861049c4d0ebd405457f486679`. Git at that revision retains the
 formerly tracked files. Current owner plans define active work.
+
+The [December 19 frontend script archive](../../warpSPHDevelopment/core/experiments/frontend-script-retirements/2026-12-19/)
+preserves the retired `scripts/` and `scratchpad/` sources under their original
+paths in its `frontend/` directory. Retrieve one file from the archive, or use
+`git show f6123213:<original-path>` to read the exact tracked version. Use the
+archived revision and original relative paths to recover a multi-script
+experiment. Store new one-off probes and their output in ignored `reports/`
+or the external research workspace.
