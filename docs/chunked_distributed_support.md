@@ -254,10 +254,10 @@ RHS and post-step shifting allocation failures preserve the accepted input and
 publish an atomic checkpoint. Wall-only no-penetration statistics with no
 samples are JSON null in launcher diagnostics.
 
-The existing CPU `test_theUnrenormalizedVariantCancelsToo` threshold fails with
-RMS ratio 0.2218983918428421 against 0.2 on both pre-port and current source.
-This numerical validation issue is recorded in the canonical plan; the formula
-and tolerance were left unchanged. New storage/stage/restart controls pass.
+The former CPU cancellation test measured an RMS ratio of 0.222 against a 0.2
+limit on both pre-port and ported source. Commit `2627c3a7` replaced that check
+with direct particle sums for the plain scalar gradient and diffusion rate.
+The numerical model is unchanged. New storage/stage/restart controls pass.
 The broader wall/free-surface/other-shift/AD/graph and case-adapter gates remain.
 
 ## Native incompressible projections
