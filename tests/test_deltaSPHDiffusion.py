@@ -1,5 +1,4 @@
-"""`modules/deltaSPH/wp_densityDelta.py`'s `psi_ij`: what the corrected
-delta-SPH diffusion operator must annihilate.
+"""Cancellation and discrete consistency of the delta-SPH diffusion operator.
 
 Antuono et al. 2010/2012's correction to the Molteni-Colagrossi density
 Laplacian exists to make the diffusive term a *bi*-Laplacian, so that it damps
@@ -18,10 +17,9 @@ This is a regression test, not a discovery: through 2026-09-05 the gradient
 term entered `psi` with the wrong sign, so the two terms *added* instead of
 cancelling and `deltaSPH` was numerically `2 x densityOnly` on any smooth
 field -- a second-order diffusion twice as strong as the uncorrected one,
-rather than the fourth-order one it is meant to be. It never blew up (the sign
-was still diffusive), which is exactly why a property test is the thing that
-catches it. `scripts/probe_deltaSPHPsiProjection.py` has the full write-up and
-checks the operator against an independent `O(N^2)` torch reference.
+rather than the fourth-order one it is meant to be. A separate reference checks
+the unrenormalized variant against its discrete formula, including the
+nonzero residual from the plain gradient's quadrature error.
 
 The same property is ACSPH's acceptance criterion for AC-2L (De Courcy et al.
 2024 Eq. 33 == this operator with the pressure in place of the density): its
@@ -29,12 +27,14 @@ Sec. 4.1.1 separates AC-2L from AC-2 precisely by whether the operator can hold
 a hydrostatic -- i.e. linear -- pressure gradient.
 """
 
+import numpy as np
 import pytest
 import torch
 
-from warpSPHCore import (OperationDirection, OperationProperties, ParticleState,
-                         SupportScheme, WarpOperation,
-                         computeRenormalizationMatrices)
+from warpSPHCore import (GradientScheme, KernelFunctions, OperationDirection,
+                         OperationProperties, ParticleState, SupportScheme,
+                         WarpOperation, computeRenormalizationMatrices,
+                         get_torch_precision, warpOperation)
 from warpSPH.configurations.simulationConfig import SimulationConfig
 from warpSPH.enumTypes import DensityDiffusionScheme
 from warpSPH.modules.deltaSPH import computeScalarFieldDiffusion
@@ -51,17 +51,19 @@ def lattice(runtime):
     perfect lattice several of these cancel by symmetry alone, which would let
     a broken operator pass."""
     device = torch.device('cuda:0') if torch.cuda.is_available() else torch.device('cpu')
-    dtype = torch.float32
+    dtype = get_torch_precision()
     dx = 1.0 / N_PER_SIDE
-    xs = (torch.arange(N_PER_SIDE, device=device, dtype=dtype) + 0.5) * dx
+    # Preserve the original CPU sample in both precisions and on both devices.
+    xs = (torch.arange(N_PER_SIDE, device='cpu', dtype=torch.float32) + 0.5) * dx
     gx, gy = torch.meshgrid(xs, xs, indexing='ij')
     positions = torch.stack([gx.reshape(-1), gy.reshape(-1)], -1).contiguous()
-    torch.manual_seed(0)
-    positions = positions + JITTER * dx * torch.randn_like(positions)
+    generator = torch.Generator(device='cpu').manual_seed(0)
+    jitter = torch.randn(positions.shape, dtype=positions.dtype, generator=generator)
+    positions = (positions + JITTER * dx * jitter).to(device=device, dtype=dtype)
     n = positions.shape[0]
 
     config = SimulationConfig(
-        device=device, dtype=dtype, dim=2,
+        device=device, dtype=dtype, dim=2, kernel=KernelFunctions.Wendland2,
         domain=buildDomainDescription(l=4.0, dim=2, periodic=False,
                                       device=device, dtype=dtype))
     h = config.n_h * dx
@@ -146,16 +148,52 @@ def test_theGradientTermDoesNotSimplyDoubleTheDifferenceTerm(lattice):
     assert float((gradientTerm - differenceTerm).abs().max()) > 0.5 * scale
 
 
-def test_theUnrenormalizedVariantCancelsToo(lattice):
-    """`denormalized` is the same combination with the plain (un-`L`) gradient.
-    The cancellation is a property of the *forms*, so it must hold there too --
-    only to the accuracy of the uncorrected gradient, which is why this is a
-    loose bound and the renormalized one is machine zero."""
-    state, config, _, interior = lattice
-    from warpSPHCore import GradientScheme, warpOperation
+def plainGradientDiffusionReference(state, field):
+    """Dense FP64 quadrature on a nonperiodic, uniform-support 2D cloud."""
+    positions = state.positions.cpu().double().numpy()
+    values = field.cpu().double().numpy()
+    volumes = (state.masses.cpu().double() / state.densities.cpu().double()).numpy()
+    h = state.supports[0].item()
+    displacement = positions[:, None, :] - positions[None, :, :]
+    r = np.linalg.norm(displacement, axis=-1)
+    # Differentiate W = 7/(pi h^2) (1-r/h)^4 (1+4r/h) and divide by r.
+    # Using W'(r)/r also gives zero vector gradient at self pairs.
+    weightedRadial = (-140 / (np.pi * h**4)) * np.maximum(1 - r / h, 0)**3
+    weightedRadial *= volumes[None, :]
+    weightedGradient = weightedRadial[..., None] * displacement
+
+    difference = values[None, :] - values[:, None]
+    plainGradient = np.einsum('ij,ijd->id', difference, weightedGradient)
+
+    # Project the density difference and the endpoint gradients separately.
+    # The ratio accounts for the operator's zero-separation guard.
+    differenceRate = -2 * difference * weightedRadial * (r / (r + 1e-14 * h))**2
+    gradientRate = -np.einsum('ijd,ijd->ij',
+                              plainGradient[:, None, :] + plainGradient[None, :, :],
+                              weightedGradient)
+    rate = (differenceRate + gradientRate).sum(axis=1)
+    rateScale = (np.abs(differenceRate) + np.abs(gradientRate)).sum(axis=1).max()
+    return plainGradient, rate, rateScale
+
+
+@pytest.mark.parametrize('perforated', [False, True], ids=['jittered', 'perforated'])
+def test_unrenormalizedDiffusionMatchesDiscreteReference(lattice, perforated):
+    state, config, _, _ = lattice
+    if perforated:
+        indices = torch.arange(len(state.positions), device=state.positions.device)
+        keep = indices % 7 != 0
+        factors = 0.8 + 0.1 * (indices[keep] % 5)
+        state = ParticleState(positions=state.positions[keep], supports=state.supports[keep],
+                              masses=state.masses[keep], densities=state.densities[keep] * factors,
+                              kinds=state.kinds[keep])
     a = torch.tensor([0.7, -1.3], device=state.positions.device,
                      dtype=state.positions.dtype)
     field = state.positions @ a + 2.0
+    expectedGradient, expectedRate, rateScale = plainGradientDiffusionReference(state, field)
+
+    # Allow rounding of the weighted pair sums, using the separate terms to
+    # set the absolute scale where the resulting rate is near zero.
+    roundoff = 64 * torch.finfo(state.positions.dtype).eps
     gradPlain = warpOperation(
         state,
         OperationProperties(kernel=config.kernel, operation=WarpOperation.Gradient,
@@ -163,10 +201,12 @@ def test_theUnrenormalizedVariantCancelsToo(lattice):
                             operationMode=OperationDirection.AllToAll,
                             gradientMode=GradientScheme.Difference),
         queryValues=field, domain=config.domain)
+    torch.testing.assert_close(gradPlain.cpu().double(), torch.from_numpy(expectedGradient),
+                               rtol=roundoff, atol=roundoff * np.abs(expectedGradient).max())
+
+    # The exact affine gradient makes a wrong choice of gradient input visible.
     corrected = computeScalarFieldDiffusion(
         state, config, None, DensityDiffusionScheme.denormalized,
-        gradField=gradPlain, field=field)[interior]
-    uncorrected = diffusion(lattice, DensityDiffusionScheme.densityOnly, field)
-
-    ratio = float(corrected.pow(2).mean().sqrt() / uncorrected.pow(2).mean().sqrt())
-    assert ratio < 0.2, f'corrected/uncorrected rms = {ratio:.3g}'
+        gradField=gradPlain, gradFieldL=a.expand_as(gradPlain).contiguous(), field=field)
+    torch.testing.assert_close(corrected.cpu().double(), torch.from_numpy(expectedRate),
+                               rtol=roundoff, atol=roundoff * rateScale)
