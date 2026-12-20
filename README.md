@@ -58,9 +58,11 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
 
 ## Install
 
-The stack requires Python 3.11 or newer and PyTorch 2.10 or newer. Once the
-0.8.0 distributions are available on your package index, install the Warp
-runtime and plotting dependencies with `python -m pip install "warpSPH[warp]==0.8.0"`.
+The stack requires Python 3.11 or newer and PyTorch 2.10 or newer.
+Install the Warp runtime and plotting dependencies with
+`python -m pip install "warpSPH[warp]==0.8.0" "warpSPHCore>=0.8.1"`.
+The Core patch fixes an import error on Python 3.11. If you already have
+the 0.8.0 stack, run `python -m pip install "warpSPHCore>=0.8.1"`.
 
 To install the 0.8.0 frontend from source, use the matching dependency
 revisions below. Put the checkouts under a common parent, activate the Python
@@ -68,9 +70,9 @@ environment and install from that directory.
 
 | Dependency checkout | Source revision |
 | --- | --- |
-| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `9ac5d9e8d88215770c20bdbb8de6ceca2b9c0114` |
-| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `75652809dc8b26bc93a30a1589f3822514873e71` |
-| [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `811204abedbc2f5edd0bde260be451a2284a755d` |
+| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `16e463ebd23e40fa1a4c68d7eebfd93f750afce4` |
+| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `e9787f3ce72c6fdbdf402bdf8f65aeee4675fd3a` |
+| [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d491b4fa91e56db6cded35e5eaaa4e0cfd4cd3d9` |
 | [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
 
 ```bash

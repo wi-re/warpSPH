@@ -215,6 +215,20 @@ Plotting `811204a` and warpSPH `4622b59a`. Public downloads match the
 dependency checks, CLI configuration and 1D Sod sampling in both precisions.
 See the [installation guide](README.md#install) for the coordinated requirements.
 
+On 20 December the user selected a Core-only 0.8.1 patch and GitHub fixes
+for the release workflow failures. The original local installation checks
+used Python 3.13 and missed a Core import error on Python 3.10 and 3.11.
+Published [Core 0.8.1](https://pypi.org/project/warpSPHCore/0.8.1/) from
+`16e463e` and verified the public wheel against the tested artifact.
+The [installed checks](reports/release-0.8.0/actions/README.md) cover
+Plotting on Python 3.10, the four wheels on 3.11 and both backends on 3.13.
+The [Core](https://github.com/wi-re/warpSPHCore/actions/runs/50690955027)
+and [Integrators](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50691038916)
+test fixes preserve solver behavior and accuracy thresholds. Integrators
+[deployed its documentation](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50691038933).
+[Plotting](https://github.com/wi-re/warpSPHPlotting/actions/runs/50691854249)
+and frontend source installs now require Core 0.8.1 or later.
+
 ### Frontend ownership review
 
 On 18 December 2026, the user deferred ownership of former Core benchmarks

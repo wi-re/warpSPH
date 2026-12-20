@@ -29,7 +29,7 @@ dependencies = [
     "torch>=2.10",
     "numpy",
     "pyyaml>=6",
-    "warpSPHCore>=0.8.0",
+    "warpSPHCore>=0.8.1",
     "warpSPHIntegrators>=0.8.0",
     "vispy",
     "jupyter_rfb",
@@ -42,8 +42,8 @@ Repository = "https://github.com/wi-re/warpSPH"
 Issues = "https://github.com/wi-re/warpSPH"
 
 [project.optional-dependencies]
-warp = ["warp-lang>=1.17.0", "warpSPHPlotting>=0.8.0", "warpSPHCore[warp]>=0.8.0"]
-native = ["ninja", "warpSPHCore[native]>=0.8.0"]
+warp = ["warp-lang>=1.17.0", "warpSPHPlotting>=0.8.0", "warpSPHCore[warp]>=0.8.1"]
+native = ["ninja", "warpSPHCore[native]>=0.8.1"]
 notebooks = [
     "matplotlib",
     "ipympl",
