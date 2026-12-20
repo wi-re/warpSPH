@@ -23,6 +23,12 @@ Warp imports blocked. The native CPU `sod` and `tgv-wc` configuration checks
 also passed with Warp and curvatureBoundaries imports blocked. Use the
 separate wheel validation below to qualify kernel builds and trajectories.
 
+When sampling the Sod initial state without Warp, set
+`simulation.neighborBackend` to `native` or pass `--neighborBackend native`
+on the CLI. The value `auto` follows the Core operator backend and also
+selects native search with the selectors above. Leaving the value unset or
+`null` selects Warp search even with native operators.
+
 Source/native-JIT wheels include C++/CUDA sources. Their first native operation
 requires a compatible compiler, Ninja and Torch >=2.10; CUDA also requires its
 matching toolkit. `WARPSPHCORE_NATIVE_BUILD=cpu` selects a CPU-only build;

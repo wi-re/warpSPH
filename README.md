@@ -59,9 +59,11 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
 ## Install
 
 The stack requires Python 3.11 or newer, following the Integrators package requirement.
-The local source stack below was exercised with Python 3.13.14. These are Git
-revisions of the tested sources. Published package versions use their own release
-and dependency records.
+The Stage 1 wheel checks used the local source revisions below with Python
+3.13.14. On 20 December 2026, neither the advertised branches nor tags
+contained the tested Integrators and Plotting commits. Reproducing this
+setup requires access to those exact revisions. Published packages follow
+their own release and dependency records.
 
 | Dependency checkout | Source revision |
 | --- | --- |
@@ -69,6 +71,10 @@ and dependency records.
 | [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `103ecf7b0e990167e1bea791848a81141a4dc59e` |
 | [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d0e30201f78e86d4b94918ba4e7ebc26d613b92d` |
 | [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
+
+The frontend closeout used Core `631bae9ceba33c37e48e3e57653e68d694f9e160`
+for the final installed-wheel checks, integrated test suite and CUDA
+allocation check.
 
 With the matching checkouts under a common parent, activate the Python
 environment and install from that directory. The `warp` extra supplies the
