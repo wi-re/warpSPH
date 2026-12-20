@@ -1,8 +1,9 @@
 # Native installation
 
-The default runtime is Warp. For a native source-stack check, use the Core
-and Integrators revisions in the [pinned install guide](../README.md#install)
-and the matching frontend checkout. The stack requires Python 3.11 or newer.
+The default runtime is Warp. For a native source-stack check, use matching
+Core, Integrators and frontend release checkouts as in the
+[source installation guide](../README.md#install). The stack requires Python
+3.11 or newer and PyTorch 2.10 or newer.
 Use the validation command below to build and verify the wheel combination
 before depending on it as a native installation.
 

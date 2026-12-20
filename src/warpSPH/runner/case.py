@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 try:
     from warpSPHIntegrators.state.history import clockVersion
 except ImportError as error:
-    raise ImportError('This warpSPH runner requires warpSPHIntegrators 0.8.0.dev0 or newer for device time') from error
+    raise ImportError('This warpSPH runner requires warpSPHIntegrators 0.8.0 or newer for device time') from error
 
 __all__ = ['Case', 'RunContext', 'registerCase', 'getCase', 'listCases']
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0 — 2026-12-20
+
+Coordinated source release with warpSPHCore, warpSPHIntegrators and
+warpSPHPlotting 0.8.0.
+
+- Keep integrator stage clocks on device and use accepted clock observations
+  in the runner.
+- Repair density-diffusion derivatives for the DualSPHysics DDT1, DDT2 and
+  DDT2Full modes. Check plain scalar diffusion against independent particle sums.
+- Assign unique particle IDs across both sides of Sod so native thermal
+  checkpoints can restart.
+- Consolidate frontend configuration, case and runner code. Retire superseded
+  research drivers and retain the maintained reproduction entry points.
+- Require PyTorch 2.10 or newer, with 0.8.0 minimums for the coordinated packages.
+
 ## 0.7.1 — 2026-11-03
 
 Coordinated GitHub checkpoint with warpSPHCore and warpSPHIntegrators 0.7.1.

@@ -58,27 +58,20 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
 
 ## Install
 
-The stack requires Python 3.11 or newer, following the Integrators package requirement.
-The Stage 1 wheel checks used the local source revisions below with Python
-3.13.14. On 20 December 2026, neither the advertised branches nor tags
-contained the tested Integrators and Plotting commits. Reproducing this
-setup requires access to those exact revisions. Published packages follow
-their own release and dependency records.
+The stack requires Python 3.11 or newer and PyTorch 2.10 or newer. Once the
+0.8.0 distributions are available on your package index, install the Warp
+runtime and plotting dependencies with `python -m pip install "warpSPH[warp]==0.8.0"`.
+
+To install the 0.8.0 frontend from source, use the matching dependency
+revisions below. Put the checkouts under a common parent, activate the Python
+environment and install from that directory.
 
 | Dependency checkout | Source revision |
 | --- | --- |
-| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `88890ea56da369599b1638234fb619639fbf3dee` |
-| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `103ecf7b0e990167e1bea791848a81141a4dc59e` |
-| [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d0e30201f78e86d4b94918ba4e7ebc26d613b92d` |
+| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `9ac5d9e8d88215770c20bdbb8de6ceca2b9c0114` |
+| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `75652809dc8b26bc93a30a1589f3822514873e71` |
+| [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `811204abedbc2f5edd0bde260be451a2284a755d` |
 | [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
-
-The frontend closeout used Core `631bae9ceba33c37e48e3e57653e68d694f9e160`
-for the final installed-wheel checks, integrated test suite and CUDA
-allocation check.
-
-With the matching checkouts under a common parent, activate the Python
-environment and install from that directory. The `warp` extra supplies the
-default Warp runtime and its plotting dependencies.
 
 ```bash
 python -m pip install -e "./warpSPHCore[warp]" -e ./warpSPHIntegrators \
@@ -93,7 +86,7 @@ instructions](containers/README.md) for the corresponding workflows.
 ### Verify an installation
 
 Build and install local wheels in a fresh environment outside the checkout.
-Set `stack` to the directory containing the pinned source trees.
+Set `stack` to the directory containing the matching release checkouts.
 
 ```bash
 stack=/absolute/path/to/warp-sph-stack
