@@ -71,7 +71,7 @@ environment and install from that directory.
 | Dependency checkout | Source revision |
 | --- | --- |
 | [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `16e463ebd23e40fa1a4c68d7eebfd93f750afce4` |
-| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `e9787f3ce72c6fdbdf402bdf8f65aeee4675fd3a` |
+| [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `151a5d95f9a23a2cd9f7591de46eee7de5193bf1` |
 | [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d491b4fa91e56db6cded35e5eaaa4e0cfd4cd3d9` |
 | [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
 

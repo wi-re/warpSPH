@@ -223,11 +223,15 @@ Published [Core 0.8.1](https://pypi.org/project/warpSPHCore/0.8.1/) from
 The [installed checks](reports/release-0.8.0/actions/README.md) cover
 Plotting on Python 3.10, the four wheels on 3.11 and both backends on 3.13.
 The [Core](https://github.com/wi-re/warpSPHCore/actions/runs/50690955027)
-and [Integrators](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50691038916)
-test fixes preserve solver behavior and accuracy thresholds. Integrators
-[deployed its documentation](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50691038933).
+and [Integrators](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50692667955)
+test suites passed with unchanged solver behavior and accuracy thresholds.
+The Integrators follow-up at `151a5d9` uses a deterministic spatial probe
+for the Rosenbrock gradient check. Integrators
+[deployed its documentation](https://github.com/wi-re/warpSPHIntegrators/actions/runs/50692667949).
 [Plotting](https://github.com/wi-re/warpSPHPlotting/actions/runs/50691854249)
 and frontend source installs now require Core 0.8.1 or later.
+Both original Plotting release workflows passed on rerun with the public
+patch, including the [0.8.0 tag](https://github.com/wi-re/warpSPHPlotting/actions/runs/50672251483).
 
 ### Frontend ownership review
 
