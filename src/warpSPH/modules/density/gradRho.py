@@ -1,8 +1,8 @@
 """SPH density gradient (unrenormalized).
 
-Computes the naive (non-renormalized) SPH gradient of density via an
-all-to-all, super-symmetric difference-form gradient operation. See
-`gradRhoL.py` for the gradient-renormalization-corrected variant.
+The all-to-all, super-symmetric `GradientScheme.Naive` operation weights
+each pair's kernel gradient by the neighbor density `rho_j` and its volume.
+`gradRhoL.py` uses the difference `rho_j - rho_i` and renormalizes the gradient.
 """
 
 from typing import Any
