@@ -99,8 +99,8 @@ def test_sod_solver_specific_contracts_can_prepare(scheme):
 @pytest.mark.parametrize('scheme', ['CompSPH', 'MFM'])
 def test_sod_sampler_assigns_one_uid_range_across_both_states(scheme):
     nx, ratio = 16, 3
-    ctx = RunConfiguration('sod', simulation={'device': 'cpu', 'nx': nx},
-                              params={'samplingRatio': ratio}, solver={'scheme': scheme}).prepare(sodCase)
+    ctx = RunConfiguration('sod', simulation={'device': 'cpu', 'nx': nx, 'neighborBackend': 'auto'},
+                           params={'samplingRatio': ratio}, solver={'scheme': scheme}).prepare(sodCase)
     state = sodCase.buildSystem(ctx).state
     count = nx + nx // ratio
     assert state.emitters.tolist() == [0] * nx + [1] * (nx // ratio)
