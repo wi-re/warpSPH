@@ -96,6 +96,18 @@ def test_sod_solver_specific_contracts_can_prepare(scheme):
         assert 'temporalScheme' in schema['properties']['solver']['properties']
 
 
+@pytest.mark.parametrize('scheme', ['CompSPH', 'MFM'])
+def test_sod_sampler_assigns_one_uid_range_across_both_states(scheme):
+    nx, ratio = 16, 3
+    ctx = RunConfiguration('sod', simulation={'device': 'cpu', 'nx': nx},
+                              params={'samplingRatio': ratio}, solver={'scheme': scheme}).prepare(sodCase)
+    state = sodCase.buildSystem(ctx).state
+    count = nx + nx // ratio
+    assert state.emitters.tolist() == [0] * nx + [1] * (nx // ratio)
+    assert torch.equal(state.UIDs, torch.arange(count, dtype=state.UIDs.dtype, device=state.UIDs.device))
+    assert state.UIDcounter == count
+
+
 def test_wc_uses_its_own_diffusion_and_shared_parameter_definitions():
     config = RunConfiguration('tgv-wc', params={'alpha': 0.02, 'inviscid': True},
                               solver={'diffusionParams': {'densityDelta': 0.05}})

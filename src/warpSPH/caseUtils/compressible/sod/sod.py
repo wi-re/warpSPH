@@ -82,9 +82,7 @@ def buildSod1D(
     combinedVelocities = torch.where(tags[:, None] == 0, float(leftState.v), float(rightState.v)).to(combinedPositions.dtype)
     combinedKinds = torch.zeros_like(tags)
     combinedMaterials = torch.zeros_like(tags)
-    combinedUIDs = torch.cat([
-        torch.arange(particles_l.positions.shape[0], dtype = torch.int32, device = particles_l.positions.device),
-        torch.arange(particles_r.positions.shape[0], dtype = torch.int32, device = particles_r.positions.device)], dim = 0)
+    combinedUIDs = torch.arange(combinedPositions.shape[0], dtype=torch.int32, device=combinedPositions.device)
 
 
     particleState = SimulationState(
@@ -98,7 +96,7 @@ def buildSod1D(
         materials = combinedMaterials,
         emitters = tags,
         UIDs = combinedUIDs,
-        UIDcounter=combinedUIDs.max() + 1,
+        UIDcounter=combinedPositions.shape[0],
 
         internalEnergies=None,
         totalEnergies=None,
@@ -301,9 +299,7 @@ def buildSod1DMeshless(
     combinedPressures = torch.where(tags == 0, float(leftState.p), float(rightState.p)).to(combinedPositions.dtype)
     combinedKinds = torch.zeros_like(tags)
     combinedMaterials = torch.zeros_like(tags)
-    combinedUIDs = torch.cat([
-        torch.arange(particles_l.positions.shape[0], dtype = torch.int32, device = particles_l.positions.device),
-        torch.arange(particles_r.positions.shape[0], dtype = torch.int32, device = particles_r.positions.device)], dim = 0)
+    combinedUIDs = torch.arange(combinedPositions.shape[0], dtype=torch.int32, device=combinedPositions.device)
 
     particleState = buildMeshlessState(
         combinedPositions, combinedSupports, combinedMasses,

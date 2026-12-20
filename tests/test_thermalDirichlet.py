@@ -203,6 +203,8 @@ def test_native_restart_continues_thermal_constraint_and_exchange_budget(scheme,
     resumed=config(5,resumeFrom=str(path)).run(case)
     tolerance=2e-10 if DOUBLE else 4e-6
     assert float(full.state.t)==float(resumed.state.t)
+    assert torch.equal(resumed.state.state.UIDs,full.state.state.UIDs)
+    assert resumed.state.state.UIDcounter==full.state.state.UIDcounter
     for name in ['positions','velocities','internalEnergies','boundaryProjectionBudget']:
         torch.testing.assert_close(getattr(resumed.state.state,name),getattr(full.state.state,name),rtol=tolerance,atol=tolerance)
 
