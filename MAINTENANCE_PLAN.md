@@ -197,10 +197,23 @@ as particle disorder varies remains a research question.
 
 The [integrated review](reports/frontend-closeout-20261219/README.md)
 covered 1,020 distinct tests. Three needed unavailable Spheral captures.
-Both installed backends passed the Sod checks. The tested Integrators
-and Plotting revisions were absent from their advertised branches and
-tags on 20 December. Coordinate those dependencies before publication.
-Stage 7 and the push remain deferred.
+Both installed backends passed the Sod checks. Stage 7 remains deferred.
+
+### Coordinated 0.8.0 release
+
+On 20 December 2026 the user requested a dependency-first GitHub checkpoint,
+synchronized versions and requirements, publication of eligible wheels and
+a second push. Verified the first main branches at Core `631bae9`,
+Integrators `ae6e47d`, Plotting `d0e3020` and warpSPH `f4b82a86`.
+The Integrators and Plotting revisions used by the pre-push review are now
+reachable on GitHub.
+
+Published the four 0.8.0 wheels from Core `9ac5d9e`, Integrators `7565280`,
+Plotting `811204a` and warpSPH `4622b59a`. Public downloads match the
+[validated wheel hashes](reports/release-0.8.0/SHA256SUMS). Both
+[installed stacks](reports/release-0.8.0/installed-stack.md) passed
+dependency checks, CLI configuration and 1D Sod sampling in both precisions.
+See the [installation guide](README.md#install) for the coordinated requirements.
 
 ### Frontend ownership review
 
