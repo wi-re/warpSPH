@@ -23,7 +23,8 @@ __all__ = ['solveStageSupport']
 
 
 def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = False, rebuildSlack: float = 0.0,
-                      computeDensity: bool = False, listBuilder=None, numberDensitySums=None) -> None:
+                      computeDensity: bool = False, listBuilder=None, numberDensitySums=None,
+                      owenContinuation=None) -> None:
     """Solve for the stage's supports; sets `state.supports` / `state.densities` (and, in list mode, `system.adjacency`).
     `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h).
     `numberDensitySums` optionally supplies the constraint's own (n, dn/dh)
@@ -36,7 +37,8 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
         info = {}
         rho, h, *_ = evaluateOptimalSupport(
             state, config, schemeConfig, SupportScheme.Gather, None, computeDensity=computeDensity,
-            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius, info=info)
+            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius, info=info,
+            owenContinuation=owenContinuation)
         noteOutgrown(holder, info)
         state.supports, state.densities = h, rho
         return
@@ -49,5 +51,5 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
     rho, h, system.adjacency, *_ = evaluateOptimalSupport(
         state, config, schemeConfig, SupportScheme.Gather, system.adjacency,
         validateOnce=True, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
-        numberDensitySums=numberDensitySums)
+        numberDensitySums=numberDensitySums, owenContinuation=owenContinuation)
     state.supports, state.densities = h, rho

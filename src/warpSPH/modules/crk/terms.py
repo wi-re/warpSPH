@@ -28,7 +28,8 @@ if BACKEND == "warp":
 __all__ = ['computeCRKTerms', 'crkFactors']
 
 
-def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports):
+def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs, supports,
+                    *, status=None, invalid_bit=0):
     """Return `(A, B, gradA, gradB)` with the selected backend's AD path."""
     from ...native import backend
     if backend() == 'native':
@@ -48,26 +49,40 @@ def computeCRKTerms(m_0, m_1, m_2, dm_0dgamma, dm_1dgamma, dm_2dgamma, num_nbrs,
         wp.launch(_crkTermsKernel, dim=n, device=wp.device_from_torch(m_0.device),
                   inputs=[w(m_0), w(m_1), w(m_2, (n, dim * dim)), w(dm_0dgamma), w(dm_1dgamma, (n, dim * dim)),
                           w(dm_2dgamma, (n, dim ** 3)), w(nn), dim, dim * torch.finfo(m_0.dtype).eps,
+                          w(status) if status is not None else None, invalid_bit,
                           w(A), w(B), w(gradA), w(gradB.view(n, dim * dim))])
     return A, B, gradA, gradB
 
 
-def crkFactors(queryParticles, domain, kernel, adjacency=None, *, densityPolicy='legacy', volumes=None, computeDensity=True):
+def crkFactors(queryParticles, domain, kernel, adjacency=None, *, densityPolicy='legacy', volumes=None, computeDensity=True,
+               continuation=None):
     """`warpSPHCore.crk.computeCRKFactors` with the terms from the kernel: `(apparentVolume, crkDensity, CRKState)`."""
     from warpSPHCore import CRKState, OperationDirection, OperationProperties, SupportScheme
     from warpSPHCore.crk import (_computeCRKDensity_stateBackend,
         _computeCRKMoments_stateBackend, _computeCRKVolume_stateBackend)
     mode = OperationDirection.AllToAll
-    apparentArea = volumes if volumes is not None else _computeCRKVolume_stateBackend(
-        queryParticles, OperationProperties(kernel=kernel, supportMode=SupportScheme.Gather, operationMode=mode), domain,
-        adjacency=adjacency, referenceParticles=None)
+    if continuation is not None:
+        from warpSPHBoundaries.fluxbridge import INVALID
+        from .analytic import completedVolumes, completeMoments, completedDensity
+        apparentArea = completedVolumes(queryParticles, domain, kernel, adjacency, continuation)
+    else:
+        apparentArea = volumes if volumes is not None else _computeCRKVolume_stateBackend(
+            queryParticles, OperationProperties(kernel=kernel, supportMode=SupportScheme.Gather, operationMode=mode), domain,
+            adjacency=adjacency, referenceParticles=None)
     m_0, m_1, m_2, dm_0, dm_1, dm_2, numNeighbors = _computeCRKMoments_stateBackend(
         queryParticles, OperationProperties(kernel=kernel, supportMode=SupportScheme.Scatter, operationMode=mode), domain,
         queryVolumes=apparentArea, referenceVolumes=apparentArea, adjacency=adjacency, referenceParticles=None)
-    A, B, gradA, gradB = computeCRKTerms(m_0, m_1, m_2, dm_0, dm_1, dm_2, numNeighbors, queryParticles.supports)
+    moments = (m_0, m_1, m_2, dm_0, dm_1, dm_2)
+    fit_args = {}
+    if continuation is not None:
+        completeMoments(queryParticles, domain, continuation, moments)
+        fit_args = dict(status=continuation.status, invalid_bit=INVALID)
+    A, B, gradA, gradB = computeCRKTerms(*moments, numNeighbors, queryParticles.supports, **fit_args)
     state = CRKState(A=A, B=B, gradA=gradA, gradB=gradB)
     if not computeDensity:
         crkDensity = queryParticles.densities
+    elif continuation is not None:
+        crkDensity = completedDensity(queryParticles, domain, kernel, adjacency, apparentArea, state, continuation)
     elif densityPolicy == 'legacy':
         crkDensity = _computeCRKDensity_stateBackend(
             queryParticles, OperationProperties(kernel=kernel, supportMode=SupportScheme.Scatter, operationMode=mode), domain,

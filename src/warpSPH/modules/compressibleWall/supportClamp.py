@@ -22,7 +22,7 @@ from ...utils.support import nH_to_n_h
 __all__ = ['clampSupportsToVolume']
 
 
-def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool = False):
+def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool = False, continuation=None):
     """The clamped supports (``state.supports`` itself when the clamp does not apply); with ``returnDensity`` also the
     summation density at the CLAMPED supports, for a caller that wants to overwrite its density after the change.
 
@@ -31,12 +31,19 @@ def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool
     mode = getattr(config, 'supportVolumeClamp', 'walls')
     if mode not in ('always', 'walls', 'off'):
         raise ValueError(f"supportVolumeClamp must be 'always', 'walls' or 'off', got {mode!r}")
-    applies = mode == 'always' or (mode == 'walls' and wall is not None)
+    applies = mode == 'always' or (mode == 'walls' and (wall is not None or continuation is not None))
     if not applies:
         return (state.supports, None) if returnDensity else state.supports
     with record_function("[warpSPH] - clampSupportsToVolume"):
         props = OperationProperties(kernel=config.kernel, operation=WarpOperation.Density, supportMode=SupportScheme.Gather)
-        density = warpOperation(state, props, domain=config.domain, adjacency=adjacency)
+        def gather_density():
+            density = warpOperation(state, props, domain=config.domain, adjacency=adjacency)
+            if continuation is not None:
+                from ..crk.analytic import completeGather
+                completeGather(state, config.domain, continuation, density, mass_weighted=True)
+            return density
+
+        density = gather_density()
         dim = config.domain.dim
         bound = nH_to_n_h(config.targetNeighbors, dim) * (state.masses / density.clamp_min(1e-12)) ** (1.0 / dim)
         clamped = torch.where(state.kinds == 0, torch.minimum(state.supports, bound), state.supports)
@@ -45,6 +52,6 @@ def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool
         original = state.supports
         state.supports = clamped
         try:
-            return clamped, warpOperation(state, props, domain=config.domain, adjacency=adjacency)
+            return clamped, gather_density()
         finally:
             state.supports = original

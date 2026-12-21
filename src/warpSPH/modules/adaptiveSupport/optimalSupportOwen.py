@@ -94,6 +94,7 @@ def evaluateOptimalSupportOwen(
         gridRadius: Optional[float] = None,
         info: Optional[dict] = None,
         listBuilder = None,
+        owenContinuation = None,
         ):
     """`validateOnce=False` (default): the neighbour list is validated, and rebuilt if needed, at the start of
     every iteration. `validateOnce=True`: the iterations run on the incoming list without a check (the particles do
@@ -187,6 +188,9 @@ def evaluateOptimalSupportOwen(
                 domain = config.domain,
                 adjacency = adjacency_, **psiOptions
             )
+            if owenContinuation is not None:
+                from ..crk.analytic import completeOwen
+                completeOwen(particles, config.domain, owenContinuation, psi_0, psi_0_H)
             if verbose:
                 print(f'Psi: {psi_0_H.min()} | {psi_0_H.max()} | {psi_0_H.mean()}')
                 
