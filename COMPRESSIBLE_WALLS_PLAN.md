@@ -32,12 +32,14 @@ The [pressure compatibility analysis](docs/crk-pressure-compatibility.md)
 and [local rest calculation](docs/crk-rest-local.md) identify the
 limitations of a wall correction at fixed interior stress.
 
-**Review stop.** The requested joint δ-SPH and CRKSPH
+The requested joint δ-SPH and CRKSPH
 [weak pressure comparison](docs/crk-analytic-wall-model.md#what-survives-the-weak-pressure-and-work-comparison)
 finds that a consistent solid contribution to all three sums improves
 the stationary box. The reflection controls constrain approach, force
-and work. Review the variable-support solid extension before choosing
-a physical closure. Retain sampled controls, current admission checks
+and work. On 21 December the user requested the next
+1D analytic continuation study. Check the local gas extension in
+adaptive support, the volume count, the scatter fit and the density
+ratio on the registered controls before selecting a live closure. Retain sampled controls, current admission checks
 and the shared Warp primal path. Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
