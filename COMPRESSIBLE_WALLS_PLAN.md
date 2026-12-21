@@ -30,8 +30,12 @@ are ready for review. A local correction can preserve constant pressure
 on the nominal geometric lattice. Exact affine balance with the same
 trace and volumes would require changes across every interior section.
 The sampled controls also show that the signed fit can reverse the
-incoming velocity. Decide the required pressure consistency before
-selecting a closure. Keep the current admission checks and sampled
+incoming velocity. On 21 December the user agreed to prioritize
+constant-pressure equilibrium, conservative traction and compatible
+work while preserving the interior CRK force. Measure affine errors.
+Check whether a local wall correction can satisfy these requirements
+before selecting a closure. Fluid-only consistency research runs in a
+separate worktree. Keep the current admission checks and sampled
 controls. Require the shared Warp primal path for later integration.
 Native and derivative work remain deferred.
 
