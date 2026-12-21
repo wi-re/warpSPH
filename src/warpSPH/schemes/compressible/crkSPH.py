@@ -100,15 +100,16 @@ def crkSPH_step(
 
     prepared = prepareCompressibleStage(currentSystem, config, schemeConfig, stageIndex, label='crkSPH')
     wall, adjacency = prepared.wall, prepared.adjacency
+    continuation = prepared.continuation
 
     with record_function("[warpSPH] - [crkSPH - 03] support clamp"):
         # only reduces h, so the list stays valid; wall cases only (modules/compressibleWall/supportClamp.py)
-        currentState.supports = clampSupportsToVolume(currentState, config, adjacency, wall)
+        currentState.supports = clampSupportsToVolume(currentState, config, adjacency, wall, continuation=continuation)
 
     with record_function("[warpSPH] - [crkSPH - 04] CRK factors"):
         apparentVolume, currentState.densities, crkState = crkFactors(currentState, config.domain, config.kernel, adjacency=adjacency,
             densityPolicy=schemeConfig.crkDensityPolicy, volumes=currentState.crkVolumes,
-            computeDensity=schemeConfig.crkEvolution == 'summation')
+            computeDensity=schemeConfig.crkEvolution == 'summation', continuation=continuation)
 
     if wall is not None:
         with record_function("[warpSPH] - [crkSPH - 05] wall closure"):
@@ -152,6 +153,9 @@ def crkSPH_step(
             queryVolumes = apparentVolume,
             crkState= crkState,
         ).mT
+        if continuation is not None:
+            from ...modules.crk.analytic import completeVelocityGradient
+            completeVelocityGradient(velocityGradient, currentState, config.domain, crkState, continuation)
 
     with record_function("[warpSPH] - [crkSPH - 10] drho/dt"):
         drhodt = -torch.einsum('...ii->...', velocityGradient) * currentState.densities
@@ -179,6 +183,19 @@ def crkSPH_step(
 
     with record_function("[warpSPH] - [crkSPH - 13] dudt"):
         dudt = computeCRKdudt(currentState, config, schemeConfig, adjacency, stage, gradHState)
+
+    if continuation is not None:
+        from ...modules.compressibleWall.crkTraction import evaluateCRKWallTraction
+        from ...rigidBody.loads import BodyLoadChannel, elementLoads, newStageLoads, reduceStageLoads
+        wallAcceleration, wallHeating, reaction = evaluateCRKWallTraction(
+            currentState, config, schemeConfig, adjacency, stage, continuation)
+        dvdt = dvdt + wallAcceleration
+        dudt = dudt + wallHeating
+        boundary = currentSystem.boundaryAdjacency
+        loads = newStageLoads(currentState)
+        elements = elementLoads(loads, boundary, BodyLoadChannel.pressure, includeTorque=False)
+        elements['intervals'][:, 0].copy_(reaction)
+        reduceStageLoads(loads, currentState, boundary)
 
     with record_function("[warpSPH] - [crkSPH - 14] viscosity-switch update"):
         # Advance the switch's stored alpha0 (mirrors the Monaghan / compSPH wiring). AV_PLAN S2 had this call deleted; but
@@ -250,4 +267,8 @@ def crkSPH_step(
             # the pair arrays now live in the running sum: do not keep one set per stage on the returned state
             currentState.ap_ij = currentState.av_ij = currentState.f_ij = None
 
+    if continuation is not None:
+        from ...modules.compSPH.pairWork import accumulateWallWork
+        accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration)
+        return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState

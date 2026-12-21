@@ -83,6 +83,13 @@ class CompSPHState(ParticleIdentityState):
     # Accepted prescribed-state projection: thermal and kinetic energy exchange.
     boundaryProjectionBudget: Optional[torch.Tensor] = constant(default=None)
 
+    # A stationary element roster has no integrated body rates.
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    sampledWallRows: object = constant(default=None)
+    bodyPoses: Optional[torch.Tensor] = constant(default=None, tags=('body_pose',))
+    bodyVelocities: Optional[torch.Tensor] = constant(default=None, tags=('body_velocity',))
+    bodyAccelerations: Optional[torch.Tensor] = constant(default=None, tags=('body_acceleration',))
+
 
 # from .compressibleMonaghan import CompressibleSystemUpdate
 # from ..configurations.compSPHConfig import CompSPHConfig
@@ -125,6 +132,8 @@ class CompSPHSystem(BaseIntegrationSystem):
     #: Opt-in continuation adapters retain raw derivatives needed by Adams
     #: history; the legacy path keeps its step-average diagnostic replacement.
     retainStageDerivatives: bool = False
+    boundaryAdjacency: object = None
+    stageLoads: object = None
 
     def initialize(self, dt, *args, stageWeights=None, rerun=None, **kwargs):
         # A plain driver can safely leave the optional adapter: public adjacency
@@ -160,7 +169,8 @@ class CompSPHSystem(BaseIntegrationSystem):
         if verbose:   # self.t may be a device tensor: format it only when printing
             print(f'Initializing new state [t={self.t}]')
         return CompSPHSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain,
-                             pairWork=self.pairWork, supportGrid=self.supportGrid, listGrid=self.listGrid, sourceTerms=self.sourceTerms, spatialContext=self.spatialContext, canonicalExport=self.canonicalExport, retainStageDerivatives=self.retainStageDerivatives)
+                             pairWork=self.pairWork, supportGrid=self.supportGrid, listGrid=self.listGrid, sourceTerms=self.sourceTerms, spatialContext=self.spatialContext, canonicalExport=self.canonicalExport, retainStageDerivatives=self.retainStageDerivatives,
+                             boundaryAdjacency=self.boundaryAdjacency)
     
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         return update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
@@ -210,7 +220,9 @@ class CompSPHSystem(BaseIntegrationSystem):
         """What else a captured step is bound to: the grids whose static buffers it reads (a new grid is a recapture, as is a
         pending request for a larger support grid, which the capture makes)."""
         support, pairs = self.supportGrid, self.listGrid
-        return (id(support.build) if support else None, id(pairs.build) if pairs else None,
+        from ..rigidBody.elements import boundaryGraphKey
+        elements = None if self.boundaryAdjacency is None else boundaryGraphKey(self.boundaryAdjacency, self.domain)
+        return (elements, id(support.build) if support else None, id(pairs.build) if pairs else None,
                 bool(support and support.radius < support.minRadius))
 
     def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig) -> StepDecision:
@@ -260,6 +272,8 @@ class CompSPHSystem(BaseIntegrationSystem):
                 raise ValueError('endpoint-only finalization requires compatibleEnergy=False')
             returnValues, updateValues = [returnValues], [updateValues]
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
+        if self.boundaryAdjacency is not None:
+            self.boundaryAdjacency, self.stageLoads = returnValues[-1][2:4]
         # Copy the last substeps values into the current state to ensure the final state is correct
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         # General attributes

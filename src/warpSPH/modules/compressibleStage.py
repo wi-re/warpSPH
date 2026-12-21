@@ -22,6 +22,7 @@ _ACTIVE = ContextVar('warpsph_compressible_preparation', default=None)
 class PreparedCompressibleStage:
     wall: object
     adjacency: object
+    continuation: object = None
 
 
 def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=None):
@@ -30,14 +31,19 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
     slack = stageRebuildSlack(system, stageIndex)
     supportLabel, pairLabel = ('02', '02b') if label == 'crkSPH' else ('02', '03')
     with record_function(f'[warpSPH] - [{label} - 01] wall'):
+        continuation = None
+        if getattr(system, 'boundaryAdjacency', None) is not None:
+            from .compressibleWall.crkIncident import prepareCRKIntervals
+            continuation = prepareCRKIntervals(system, config)
         wall = beginCompressibleWall(state, config)
         startStage(system, state, config, stageIndex)
     with record_function(f'[warpSPH] - [{label} - {supportLabel}] optimal support'):
         options = {} if listBuilder is None else dict(listBuilder=listBuilder)
-        solveStageSupport(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack, **options)
+        solveStageSupport(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack,
+                          owenContinuation=continuation, **options)
     with record_function(f'[warpSPH] - [{label} - {pairLabel}] adjacency'):
         adjacency = stagePairList(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack)
-    return PreparedCompressibleStage(wall, adjacency)
+    return PreparedCompressibleStage(wall, adjacency, continuation)
 
 
 def prepareCompressibleStage(system, config, schemeConfig, stageIndex=None, *, label='compSPH'):

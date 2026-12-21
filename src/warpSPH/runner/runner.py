@@ -494,6 +494,12 @@ def _requireElementBodies(ctx, system):
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
+    if ctx.scheme is CompressibleSPHScheme.CRKSPH:
+        if _runtime_backend != 'warp':
+            raise NotImplementedError('Analytic CRK walls require Warp')
+        from ..modules.compressibleWall.crkIncident import requireCRKIntervals
+        requireCRKIntervals(system.state, ctx.config, ctx.schemeConfig)
+        return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH,
                           WeaklyCompressibleSPHScheme.DualSPHysics):
         raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
@@ -508,6 +514,9 @@ def _requireElementTerms(ctx, system):
     """
     from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
     if not hasElementBodies(system.state):
+        return
+    if ctx.scheme is CompressibleSPHScheme.CRKSPH:
+        system.boundaryAdjacency = placeElementBodies(system.state)
         return
     if usesElementWalls(system.state):
         _requireActiveElementWalls(ctx, system.state)

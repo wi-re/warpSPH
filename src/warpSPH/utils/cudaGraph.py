@@ -890,6 +890,9 @@ class GraphedIntegratorStep:
         stages = [StageResult(aux=self._cloneStageAux(stage.aux, final.state),
                               update=self._cloneUpdate(stage.update))
                   for stage in e['stages']]
+        if getattr(final, 'stageLoads', None) is not None:
+            # The final stage already owns a fresh clone, validated by _compare.
+            out.stageLoads = stages[-1].aux[-1]
         res = IntegrationResult(state=out, stages=stages)
         return res
 

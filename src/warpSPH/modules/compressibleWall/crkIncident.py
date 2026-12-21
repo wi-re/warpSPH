@@ -1,0 +1,104 @@
+"""Frozen incident gas for stationary 1D CRK interval walls."""
+
+import warp as wp
+from warpSPHCore import KernelFunctions, SupportScheme
+from warpSPHCore.kernels.kernel import sphKernel_
+from warpSPHCore.wp_type_config import scalar_t
+from warpSPHBoundaries import fluxbridge as fb
+
+from ...enumTypes import AdaptiveSupportScheme, EnergyScheme
+from ...rigidBody.elements import buildBoundaryAdjacency
+from ..crk.analytic import CRKContinuation
+
+
+def requireCRKIntervals(state, config, scheme):
+    """The two directed bounding faces of one nonperiodic ideal-gas column."""
+    fb.require_terms(state.rigidBodies, {fb.Term.CRK_MOMENTS}, config.kernel, config.domain)
+    if (config.domain.dim != 1 or config.kernel != KernelFunctions.B7
+            or config.supportMode != SupportScheme.KernelMeanSymmetric
+            or bool(config.domain.periodic.any())):
+        raise NotImplementedError('CRK intervals require nonperiodic 1D B7 and KernelMeanSymmetric')
+    if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
+            or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights
+            or scheme.adaptiveSupportCorrections or config.supportVolumeClamp == 'off'):
+        raise NotImplementedError('CRK intervals require one unweighted lattice Owen iteration and volume clamp')
+    if (scheme.crkDensityPolicy != 'legacy' or scheme.crkEvolution != 'summation'
+            or scheme.materials is not None or scheme.crkViscosityGradient != 'current'
+            or scheme.crkEnergyPartition != 'native' or scheme.crkEnergyPredictor != 'raw'
+            or not scheme.compatibleEnergy or scheme.energyScheme != EnergyScheme.CRK
+            or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip'
+            or scheme.wallLatticeSupport is not None):
+        raise NotImplementedError('CRK intervals require legacy summation, compatible CRK work and a reflecting ideal gas')
+    if (len(state.rigidBodies) != 2 or any(
+            body.discretization is None or body.discretization.kind != 'intervals'
+            or body.discretization.points.shape != (1, 2) or body.dynamic
+            or body.prescribedAcceleration is not None for body in state.rigidBodies)
+            or state.bodyPoses is None or state.bodyPoses.shape != (2, 1)
+            or state.bodyVelocities is None or bool(state.bodyVelocities.any())
+            or bool(state.kinds.any())):
+        raise NotImplementedError('CRK intervals require a stationary pair of single-face bodies and gas rows only')
+
+
+@wp.kernel
+def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
+              velocities: wp.array2d(dtype=scalar_t), kernel: int,
+              radius: wp.array(dtype=scalar_t), number: wp.array(dtype=scalar_t),
+              mass: wp.array(dtype=scalar_t), velocity: wp.array(dtype=scalar_t)):
+    b = wp.tid()
+    if rows.status[0] != 0:
+        return
+    face = rows.points[b, 0]
+    normal = wp.sign(rows.points[b, 1][0] - face[0])
+    total = scalar_t(0.0)
+    moment = scalar_t(0.0)
+    for i in range(rows.positions.shape[0]):
+        for k in range(fb.interaction_count(rows, i)):
+            hit = fb.element_interaction(rows, i, k)
+            if int(hit.element) == b:
+                r = face - hit.query
+                if r[0] * normal < scalar_t(0.0):
+                    wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+                    return
+                h = rows.supports[i]
+                weight = sphKernel_(r, h, kernel)
+                total += weight
+                moment += weight * h
+    if not (total > scalar_t(0.0) and wp.isfinite(moment)):
+        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        return
+    h_face = moment / total
+    count = scalar_t(0.0)
+    rho = scalar_t(0.0)
+    speed = scalar_t(0.0)
+    for i in range(rows.positions.shape[0]):
+        for k in range(fb.interaction_count(rows, i)):
+            hit = fb.element_interaction(rows, i, k)
+            if int(hit.element) == b:
+                g = sphKernel_(face - hit.query, h_face, kernel)
+                count += g
+                rho += masses[i] * g
+                speed += velocities[i, 0] * g
+    if not (count > scalar_t(0.0) and rho > scalar_t(0.0) and wp.isfinite(speed)):
+        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        return
+    radius[b] = h_face
+    number[b] = scalar_t(2.0) * count
+    mass[b] = rho / count
+    velocity[b] = -speed / count
+
+
+def prepareCRKIntervals(system, config):
+    state = system.state
+    # One lattice Owen update is capped at four times the incoming maximum.
+    # The volume clamp can only shrink it. The scatter mean is convex.
+    envelope = (4 * state.supports.amax()).expand_as(state.supports).contiguous()
+    boundary = buildBoundaryAdjacency(state, config.domain, system.boundaryAdjacency,
+                                      verletScale=config.verletScale, searchSupports=envelope)
+    system.boundaryAdjacency = boundary
+    size = len(boundary.groups['intervals'])
+    fields = [state.supports.new_zeros(size) for _ in range(4)]
+    fb.evaluate(boundary.lists, state.positions, state.supports, config.domain,
+                operation={'intervals': _incident}, status=boundary.status, by_element=True,
+                inputs=[wp.from_torch(state.masses), wp.from_torch(state.velocities), config.kernel.value],
+                outputs=[wp.from_torch(field) for field in fields])
+    return CRKContinuation(boundary.lists, boundary.status, *fields)

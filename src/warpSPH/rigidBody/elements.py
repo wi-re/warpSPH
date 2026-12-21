@@ -76,7 +76,7 @@ def placeElementBodies(state):
 
 def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None, *,
                            verletScale: float = 1.0, capacity=DEFAULT_CAPACITY,
-                           orderingKey: int | None = None):
+                           orderingKey: int | None = None, searchSupports=None):
     """Build or reuse the particle-to-element lists of the state's element bodies.
 
     `priorAdjacency` is the boundary adjacency carried from the previous stage.
@@ -89,7 +89,8 @@ def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None
     from warpSPHBoundaries.fluxbridge import STALE, BoundaryAdjacency, build_adjacency
 
     kinds = tuple(groups)
-    positions, supports = state.positions, state.supports
+    positions = state.positions
+    supports = state.supports if searchSupports is None else searchSupports
     before = {} if priorAdjacency is None else priorAdjacency.lists
 
     def validity():
