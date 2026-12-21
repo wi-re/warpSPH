@@ -4,8 +4,9 @@ Derivation for review, based on warpSPH `745cef1c`, warpSPHCore `16e463e`
 and Spheral `116c71f2e`. The first model is a single ideal gas in a 1D
 interval with reflecting ends. It separates the pressure flux through a
 physical wall, reconstruction of its gas-side state, and the behavior of
-the truncated CRK stencil. Solver admission and physical qualification
-remain open.
+the truncated CRK stencil. The [live 1D experiment](#live-stationary-intervals) is opt-in
+on the separate CRK branches. Its stationary box loses equilibrium.
+Keep sampled walls as the default.
 
 **Review finding.** The most promising 1D calculation supplies the
 missing solid measure to all three CRK sums and keeps the physical
@@ -128,17 +129,90 @@ box retained a peak error of 0.502% of the physical load after the
 ideal-gas update. The replay reinitializes every measurement from an
 archived state. It cannot demonstrate long-time rest or shock accuracy.
 
-For live review, keep pressure and approach coupled as derived above.
-The existing [Owen stage](../src/warpSPH/modules/adaptiveSupport/optimalSupportOwen.py)
-and [mass-density bound](../src/warpSPH/modules/compressibleWall/supportClamp.py)
-lack the two solid inputs. The sampled wall object currently controls
-whether that bound is applied. The [Owen lookup](../src/warpSPH/modules/adaptiveSupport/owenLUT.py)
-also uses FP64 interpolation internally. The
-[CRK factor preparation](../src/warpSPH/modules/crk/terms.py) must
-consume the completed inputs before their nonlinear reductions.
-No solver entry point has been changed. The boundary branch documents
-the derivation in `docs/derivations/crk-continuation.md` and the
-reproduction in `docs/derivations/crk-adaptive-replay.md`.
+## Live stationary intervals
+
+The two registered columns use `--wallRepresentation intervals` to
+replace the sampled layers with fixed bodies occupying the same solid
+length. The first endpoint faces the gas. The second fixes the solid
+extent and the sign $n$ pointing out of the gas. Unit area makes pressure
+and the magnitude of the endpoint load numerically equal. Positions,
+kernel normalization and integration measure are one-dimensional.
+
+At each fresh RHS, [incident reconstruction](../src/warpSPH/modules/compressibleWall/crkIncident.py)
+uses the two directed intervals and the gas input to that stage. The
+one-iteration lattice update bounds the trial support by four times the
+incoming maximum. The face support is a convex mean and the subsequent
+mass bound can only shrink the trial. Use this common upper bound for
+candidate coverage. A gather uses the live gas support. Scatter clips
+each candidate at $H_b$ even when the gather misses it. The half-kernel
+count assumes a positive incident sum and $0<H_b\leq$ the distance between
+faces. A missing trace, an incident query inside the solid or an invalid
+normalization raises device status. There is no model for detachment
+into an unresolved void.
+
+The [solid terms](../src/warpSPH/modules/crk/analytic.py) enter the
+[Owen statistics](../src/warpSPH/modules/adaptiveSupport/optimalSupportOwen.py),
+[mass bound](../src/warpSPH/modules/compressibleWall/supportClamp.py),
+volume, raw moments, density ratio and velocity difference as derived
+above. The two Owen additions are $n_b H_i I_0$ and $n_b H_i^2 U$.
+Core supplies the gas interpolation sums and raw moments. The existing
+fit retains its discrete gas neighbor count. The reconstructed solid
+contributes no pressure pairs. The [Owen lookup](../src/warpSPH/modules/adaptiveSupport/owenLUT.py)
+interpolates internally in FP64 even for FP32 inputs. This inherited
+dependency leaves full FP32 qualification open.
+
+### Normalized force and work
+
+[Traction](../src/warpSPH/modules/compressibleWall/crkTraction.py) uses
+one extra evaluation of the existing gas acceleration at unit pressure,
+zero velocity and zero reconstruction gradient. For donors with gas-side
+gap in $[0,H_i)$, put $d_i=n m_i a_i^{(1)}$, $z_i=d_i-\max_j d_j$.
+The Euclidean projection onto the nonnegative unit simplex has
+$w_i=(z_i-\tau)_+$ by stationarity with one sum constraint. Solve
+$\sum_i w_i=1$ locally. Start at $\tau=-1$, where the maximum alone
+contributes one. For $A=\{i:z_i>\tau\}$, update
+
+$$
+ \tau'=\frac{\sum_{i\in A} z_i-1}{|A|}.
+$$
+
+While the sum is at least one, $\tau'\ge\tau$. Removing terms that
+become nonpositive can only increase the new sum above its linear
+prediction of one. The active set therefore only shrinks. A stable
+count confirms convergence. With $k$ donors, at most $k-1$ removals
+and two checks are needed. Use $\max(\tau,\tau')$ in floating point
+to prevent rounding from readmitting a donor. Divide by the actual
+final sum for both the approach and the force.
+
+With $b_i=w_i/\sum w_j$, pass $\sum b_i n v_i$ and the $g_j$-weighted
+gas means of pressure and density to the existing
+[reflecting Riemann solve](../src/warpSPH/modules/compressibleWall/wall.py).
+Each gas force is $-n p^* b_i$. The body receives $n p^*$ through the
+pressure channel. This gives the sign and incremental work properties
+above. The stage heating rate is $-v_i a_{i,w}$. For accepted RK
+weights $\beta_s$, [compatible work](../src/warpSPH/modules/compSPH/pairWork.py)
+adds the specific energy increment
+
+$$
+ \Delta u_{i,w}=-\Delta t\,\frac{v_i^{n+1}+v_i^n}{2}
+                    \sum_s\beta_s a_{i,w}^{(s)} .
+$$
+
+The mean velocity includes **all** impulses, since multiplication by
+the total velocity change gives the exact kinetic energy difference.
+The same identity holds on the conservative repeat of a step. The
+accumulator holds one weighted acceleration per gas row for the attempt.
+Stationary boundaries do zero net mechanical work.
+
+The two face reductions scan the existing particle CSR by face. Each pass
+visits the column and stores only face scalars. This is an experiment
+for two faces. Its cost cannot be extrapolated to a surface mesh. The
+registered runs retained positive states, containment and compatible
+energy. The reflected plateau was close to the exact state, with a
+persistent local pressure overshoot. Rest drift persisted under timestep
+halving. Neither exact rest nor general hydrostatic balance follows from
+normalizing the face force. See `docs/derivations/crk-live.md` and
+`results/crk-live-20261221/README.md` in curvatureBoundaries.
 
 ## The surface term in CRKSPH
 
@@ -632,29 +706,14 @@ by global pressure balance or a globally conservative work ledger.
   flux above. [Spheral reflection](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Boundary/ReflectingBoundary.cc) ·
   [Spheral CRKSPH pair forces](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/CRKSPH/CRKSPH.cc) ·
   [Compatible thermal-energy policy](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Hydro/SpecificThermalEnergyPolicy.cc)
-- The runner rejects non-particle CRK bodies. The active boundary
-  discretizations and shared requests have no typed 1D endpoint or B7
-  occupancy implementation for this consumer. Adding such a
-  discretization or a request needs review against the active geometry
-  order and the current shared interface. The current planar pose
-  builder produces a 3 × 3 matrix. One-dimensional placement expects
-  2 × 2. The overlap predicate and live interaction rows also assume
-  planar coordinates. Candidate search and live overlap must agree on
-  support and the orientation of each face. Padding the problem to 2D
-  would change the measure and the kernel normalization. The fixed-$H$
-  reference integrals are in
-  `curvatureBoundaries/docs/derivations/crk-intervals.md`.
-  Existing Core search,
-  precision, point kernels, CRK operations and reductions, the solver's
-  body state, step/replay handling and physical assembly, and existing
-  plotting/export remain their owners. Boundary geometry and exact
-  kernel integrals belong in the analytic library. Further
-  implementation requires proving that the endpoint trace, volume
-  choice, limited gradient and pressure operator are usable through
-  the real preparation and accepted-step path. Capture-safe validation,
-  runtime storage and CUDA throughput in FP32/FP64 qualify operation
-  coverage when an operator exists.
-  [Runner admission](../src/warpSPH/runner/runner.py)
+- [Runner admission](../src/warpSPH/runner/runner.py) on this branch
+  is limited to a gas-only 1D nonperiodic B7 column between two
+  stationary interval bodies with symmetric kernel means, one
+  unweighted lattice Owen update, the volume bound, legacy summation
+  density and compatible CRK work. The [admission checks](../src/warpSPH/modules/compressibleWall/crkIncident.py)
+  list the remaining configuration restrictions. The sampled path
+  remains available. Moving walls, other geometries and mixed rosters
+  have no analytic CRK closure here.
 
 A later GSPH wall can use the same sign convention and physical flux.
 Its reconstruction, pair Riemann star velocities, volume/continuity
@@ -702,9 +761,37 @@ run_crk_wall_control shockReflection float32 "$out/dense32" 1e-8 --tLimit 0.32
 
 For the dense export, check that the saved step numbers cover every
 accepted step before interpreting consecutive states. The trajectory
-contains the evolved gas fields and supports. An exported interface
-force or wall impulse is unavailable. The boundary repository's
+contains the evolved gas fields and supports. The sampled control has no exported
+wall impulse. The boundary repository's
 `docs/derivations/crk-reflection-trace.md` describes replay of the
 incident gas fits on these states. Its one-sided signed extrapolation
 can turn compression into recession even when pressure and density
 are both positive.
+
+## Reproducing the live experiment
+
+Use the same shell function, a fresh `out` and the matching boundary
+checkout in `boundary`. Use the same Core precision throughout each
+process. The test `tests/test_crkIntervalWall.py` exercises a standalone
+stage, including the signed reactions and the gas power balance.
+
+```bash
+for precision in float32 float64; do
+    rest="$out/dense-closedBox-$precision-2"
+    shock="$out/dense-shockReflection-$precision-0.42"
+    run_crk_wall_control closedBox "$precision" "$rest" 1e-8 --wallRepresentation intervals
+    run_crk_wall_control shockReflection "$precision" "$shock" 1e-8 --wallRepresentation intervals --tLimit 0.42
+    for folder in "$rest" "$shock"; do
+        python "$boundary/scripts/report_crk_live.py" "$folder" > "$folder/measure.json"
+    done
+done
+```
+
+For the timestep check use FP64 with `--cflFactor 0.15`, stopping the box at
+`--tLimit 0.05` and reflection at `--tLimit 0.42`. For the separate graph
+check replace the storage flags with `--no-store --execution graph` and
+inspect the replay and fallback counts in `resolved.json`. The dense
+trajectory exports gas masses at solver precision, the weighted wall
+acceleration and the last stage's signed body forces. The latter equal
+the weighted forces for the registered midpoint tableau $(0,1)$ only
+in this comparison. The report uses the first saved step as its origin.
