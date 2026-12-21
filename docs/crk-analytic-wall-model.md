@@ -12,7 +12,8 @@ total wall load while accelerating individual rows of gas at rest. The
 closed-box calculation below places part of this error outside the wall
 support. Resolve the compatibility of the bulk and surface forces before
 selecting a pressure closure. The two alternatives here are mathematical
-candidates only.
+candidates only. The [pressure compatibility analysis](crk-pressure-compatibility.md)
+identifies which conditions a local correction can meet.
 
 ## The surface term in CRKSPH
 
