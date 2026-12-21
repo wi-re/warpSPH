@@ -32,10 +32,16 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
     supportLabel, pairLabel = ('02', '02b') if label == 'crkSPH' else ('02', '03')
     with record_function(f'[warpSPH] - [{label} - 01] wall'):
         continuation = None
-        if getattr(system, 'boundaryAdjacency', None) is not None:
-            from .compressibleWall.crkIncident import prepareCRKIntervals
-            continuation = prepareCRKIntervals(system, config)
-        wall = beginCompressibleWall(state, config)
+        if getattr(state, 'rigidBodies', ()):
+            from ..rigidBody.elements import hasElementBodies
+            if hasElementBodies(state):
+                if label != 'crkSPH':
+                    raise NotImplementedError('Compressible element walls require CRKSPH')
+                from .compressibleWall.crkIncident import prepareCRKIntervals, requireCRKIntervals
+                if system.boundaryAdjacency is None:
+                    requireCRKIntervals(state, config, schemeConfig)
+                continuation = prepareCRKIntervals(system, config)
+        wall = beginCompressibleWall(state, config) if continuation is None else None
         startStage(system, state, config, stageIndex)
     with record_function(f'[warpSPH] - [{label} - {supportLabel}] optimal support'):
         options = {} if listBuilder is None else dict(listBuilder=listBuilder)

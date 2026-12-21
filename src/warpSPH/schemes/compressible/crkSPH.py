@@ -269,6 +269,7 @@ def crkSPH_step(
 
     if continuation is not None:
         from ...modules.compSPH.pairWork import accumulateWallWork
-        accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration)
+        if currentSystem.pairWork is not None:
+            accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration)
         return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState

@@ -272,7 +272,7 @@ class CompSPHSystem(BaseIntegrationSystem):
                 raise ValueError('endpoint-only finalization requires compatibleEnergy=False')
             returnValues, updateValues = [returnValues], [updateValues]
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
-        if self.boundaryAdjacency is not None:
+        if len(returnValues[-1]) >= 4 and self.state.rigidBodies:
             self.boundaryAdjacency, self.stageLoads = returnValues[-1][2:4]
         # Copy the last substeps values into the current state to ensure the final state is correct
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function

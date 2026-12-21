@@ -6,7 +6,7 @@ from warpSPHCore.kernels.kernel import sphKernel_
 from warpSPHCore.wp_type_config import scalar_t
 from warpSPHBoundaries import fluxbridge as fb
 
-from ...enumTypes import AdaptiveSupportScheme, EnergyScheme
+from ...enumTypes import AdaptiveSupportScheme, EnergyScheme, ViscositySwitch
 from ...rigidBody.elements import buildBoundaryAdjacency
 from ..crk.analytic import CRKContinuation
 
@@ -16,14 +16,17 @@ def requireCRKIntervals(state, config, scheme):
     fb.require_terms(state.rigidBodies, {fb.Term.CRK_MOMENTS}, config.kernel, config.domain)
     if (config.domain.dim != 1 or config.kernel != KernelFunctions.B7
             or config.supportMode != SupportScheme.KernelMeanSymmetric
+            or config.calibrateNormalization or config.densityCorrection.enabled
             or bool(config.domain.periodic.any())):
-        raise NotImplementedError('CRK intervals require nonperiodic 1D B7 and KernelMeanSymmetric')
+        raise NotImplementedError('CRK intervals require nonperiodic 1D B7 without lattice corrections and KernelMeanSymmetric')
     if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
             or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights
             or scheme.adaptiveSupportCorrections or config.supportVolumeClamp == 'off'):
         raise NotImplementedError('CRK intervals require one unweighted lattice Owen iteration and volume clamp')
     if (scheme.crkDensityPolicy != 'legacy' or scheme.crkEvolution != 'summation'
             or scheme.materials is not None or scheme.crkViscosityGradient != 'current'
+            or scheme.viscositySwitchParams.scheme != ViscositySwitch.NoneSwitch
+            or scheme.backgroundPressure != 0 or scheme.boundaryConditions
             or scheme.crkEnergyPartition != 'native' or scheme.crkEnergyPredictor != 'raw'
             or not scheme.compatibleEnergy or scheme.energyScheme != EnergyScheme.CRK
             or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip'
@@ -48,7 +51,11 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
     if rows.status[0] != 0:
         return
     face = rows.points[b, 0]
-    normal = wp.sign(rows.points[b, 1][0] - face[0])
+    extent = rows.points[b, 1][0] - face[0]
+    if extent == scalar_t(0):
+        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        return
+    normal = wp.sign(extent)
     total = scalar_t(0.0)
     moment = scalar_t(0.0)
     for i in range(rows.positions.shape[0]):
@@ -67,6 +74,12 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
         wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
         return
     h_face = moment / total
+    # The factor two below integrates the occupied half-kernel. The
+    # opposite gas endpoint must be outside that support.
+    width = normal * (face[0] - rows.points[1 - b, 0][0])
+    if not (h_face > scalar_t(0.0) and h_face <= width):
+        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        return
     count = scalar_t(0.0)
     rho = scalar_t(0.0)
     speed = scalar_t(0.0)
