@@ -24,29 +24,21 @@ warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
 Godunov for later and leave MFM and MFV out of this pass. Follow the
 boundary repository's active plan and review stops on both branches.
 
-The [wall model](docs/crk-analytic-wall-model.md) and
-[pressure compatibility analysis](docs/crk-pressure-compatibility.md)
-are ready for review. A local correction can preserve constant pressure
-on the nominal geometric lattice. Exact affine balance with the same
-trace and volumes would require changes across every interior section.
-The sampled controls also show that the signed fit can reverse the
-incoming velocity. On 21 December the user agreed to prioritize
-constant-pressure equilibrium, conservative traction and compatible
-work while preserving the interior CRK force. Measure affine errors.
-The [local rest calculation](docs/crk-rest-local.md) balances the
-nominal geometric lattice with five adjusted pairs at each wall.
-At prescribed uniform pressure the apparent volumes leave a section
-mismatch. With the frozen ideal gas pressure update the total load
-balances, while gas-only rows beyond the endpoint still accelerate. On 21 December the user excluded changing the fluid
-discretization from wall treatment. Preserve the existing CRK volume,
-density and interior pressure laws. On 21 December the user requested a joint weak-form
-comparison with δ-SPH. Compare support completion, conservative
-traction and pressure work, including the effect of different gas and
-force traces on the registered reflection states. Measure equilibrium
-error and keep the sampled control. Geometric fluid volumes are a separate research
-question. Keep the current admission checks and sampled
-controls. Require the shared Warp primal path for later integration.
-Native and derivative work remain deferred.
+On 21 December the user agreed to prioritize constant-pressure
+equilibrium, conservative traction and compatible work, measure
+affine errors and exclude changes to the fluid discretization.
+Preserve the existing volume, density and interior pressure laws.
+The [pressure compatibility analysis](docs/crk-pressure-compatibility.md)
+and [local rest calculation](docs/crk-rest-local.md) identify the
+limitations of a wall correction at fixed interior stress.
+
+**Review stop.** The requested joint δ-SPH and CRKSPH
+[weak pressure comparison](docs/crk-analytic-wall-model.md#what-survives-the-weak-pressure-and-work-comparison)
+finds that a consistent solid contribution to all three sums improves
+the stationary box. The reflection controls constrain approach, force
+and work. Review the variable-support solid extension before choosing
+a physical closure. Retain sampled controls, current admission checks
+and the shared Warp primal path. Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
