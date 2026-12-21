@@ -35,11 +35,15 @@ constant-pressure equilibrium, conservative traction and compatible
 work while preserving the interior CRK force. Measure affine errors.
 The [local rest calculation](docs/crk-rest-local.md) balances the
 nominal geometric lattice with five adjusted pairs at each wall.
-The apparent-volume options leave a section mismatch at fixed physical
-traction. On 21 December the user excluded changing the fluid
+At prescribed uniform pressure the apparent volumes leave a section
+mismatch. With the frozen ideal gas pressure update the total load
+balances, while gas-only rows beyond the endpoint still accelerate. On 21 December the user excluded changing the fluid
 discretization from wall treatment. Preserve the existing CRK volume,
-density and interior pressure laws. Review the residual against the
-sampled control. Geometric fluid volumes are a separate research
+density and interior pressure laws. On 21 December the user requested a joint weak-form
+comparison with δ-SPH. Compare support completion, conservative
+traction and pressure work, including the effect of different gas and
+force traces on the registered reflection states. Measure equilibrium
+error and keep the sampled control. Geometric fluid volumes are a separate research
 question. Keep the current admission checks and sampled
 controls. Require the shared Warp primal path for later integration.
 Native and derivative work remain deferred.
