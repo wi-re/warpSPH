@@ -363,8 +363,10 @@ def writeInitialData(
     for r, rigidBody in enumerate(getattr(state, 'rigidBodies', ())):
         cGroup = rigidBodyGroup.create_group(f'rigidBody_{r:02d}')
         _writeBodyPose(cGroup.attrs, '', state, r)
-        cGroup.attrs['mass'] = rigidBody.mass.cpu().numpy()
-        cGroup.attrs['inertia'] = rigidBody.inertia.cpu().numpy()
+        if rigidBody.mass is not None:
+            cGroup.attrs['mass'] = rigidBody.mass.cpu().numpy()
+        if rigidBody.inertia is not None:
+            cGroup.attrs['inertia'] = rigidBody.inertia.cpu().numpy()
         cGroup.attrs['bodyID'] = rigidBody.bodyID
         cGroup.attrs['kind'] = rigidBody.kind.value
         if rigidBody.discretization is not None:
@@ -481,9 +483,10 @@ def writeInitialData(
 def _writeBodyPose(attrs, prefix, state, row):
     pose, velocity = state.bodyPoses[row].cpu().numpy(), state.bodyVelocities[row].cpu().numpy()
     attrs[prefix + 'centerOfMass'] = pose[:2]
-    attrs[prefix + 'orientation'] = pose[2]
     attrs[prefix + 'linearVelocity'] = velocity[:2]
-    attrs[prefix + 'angularVelocity'] = velocity[2]
+    if pose.shape[0] == 3:
+        attrs[prefix + 'orientation'] = pose[2]
+        attrs[prefix + 'angularVelocity'] = velocity[2]
 
 
 def _writeFrameData(group, values):
@@ -542,8 +545,10 @@ def writeFrame(groups, i, state, stages, config, schemeConfig, uniqueParticles=T
     rbg = rigidBodyGroup.create_group(f'frame_{i:05d}')
     for r, rigidBody in enumerate(getattr(state.state, 'rigidBodies', ())):
         _writeBodyPose(rbg.attrs, f'rigidBody_{r:02d}_', state.state, r)
-        rbg.attrs[f'rigidBody_{r:02d}_mass'] = rigidBody.mass.cpu().numpy()
-        rbg.attrs[f'rigidBody_{r:02d}_inertia'] = rigidBody.inertia.cpu().numpy()
+        if rigidBody.mass is not None:
+            rbg.attrs[f'rigidBody_{r:02d}_mass'] = rigidBody.mass.cpu().numpy()
+        if rigidBody.inertia is not None:
+            rbg.attrs[f'rigidBody_{r:02d}_inertia'] = rigidBody.inertia.cpu().numpy()
 
 
 __all__ = [
