@@ -153,6 +153,7 @@ shockReflectionCase = registerCase(Case(
         p0=1.0,
         mach=2.0,
         shockStart=0.2,
+        wallRepresentation='sampled',
         **WALL_PARAMS,
     ),
 ))

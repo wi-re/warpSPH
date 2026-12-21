@@ -43,17 +43,35 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
     dx = ctx.spec.L / nx
 
     x = (torch.arange(gaps[0], nx - gaps[1], device=config.device, dtype=config.dtype) + 0.5) * dx - 0.5 * ctx.spec.L
+    representation = ctx.param('wallRepresentation', 'sampled')
+    if representation not in ('sampled', 'intervals'):
+        raise ValueError("wallRepresentation must be 'sampled' or 'intervals'")
+    intervals = representation == 'intervals'
+    if intervals:
+        from ...enumTypes import CompressibleSPHScheme
+        if ctx.scheme is not CompressibleSPHScheme.CRKSPH or wallVelocity != (0.0, 0.0):
+            raise NotImplementedError('Interval walls require stationary 1D CRKSPH')
+        if nw < 1 or 2 * nw >= x.numel():
+            raise ValueError('A walled interval needs two solid layers and a nonempty gas region')
+        # Cell boundaries on the same device lattice as the gas rows.
+        edges = torch.arange(nx + 1, device=x.device, dtype=x.dtype) * dx - 0.5 * ctx.spec.L
+        obstacles = [('interval', (outer - face) * 0.5, (face + outer) * 0.5)
+                     for face, outer in ((edges[nw], edges[0]), (edges[-nw-1], edges[-1]))]
+        x = x[nw:-nw].contiguous()
     nx = x.numel()
     kinds = torch.zeros(nx, dtype=torch.int32, device=config.device)
-    kinds[:nw] = 1
-    kinds[nx - nw:] = 1
-    rho, p, v = stateAt(x.clamp(x[nw], x[nx - nw - 1]))
-    v = v.clone()
-    v[:nw] = wallVelocity[0]
-    v[nx - nw:] = wallVelocity[1]
     normals = torch.zeros(nx, 1, device=config.device, dtype=config.dtype)
-    normals[:nw] = -1.0
-    normals[nx - nw:] = 1.0
+    if intervals:
+        rho, p, v = stateAt(x)
+    else:
+        kinds[:nw] = 1
+        kinds[nx - nw:] = 1
+        rho, p, v = stateAt(x.clamp(x[nw], x[nx - nw - 1]))
+        v = v.clone()
+        v[:nw] = wallVelocity[0]
+        v[nx - nw:] = wallVelocity[1]
+        normals[:nw] = -1.0
+        normals[nx - nw:] = 1.0
 
     pos = x.unsqueeze(-1)
     A, u, P, c = idealGasEOS(A=None, u=None, P=p, rho=rho, gamma=schemeConfig.gamma)
@@ -75,6 +93,10 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
                                   adaptiveSupportScheme=AdaptiveSupportScheme.NoScheme)
     rhoOpt, h, *_ = evaluateOptimalSupport(state, config, supportScheme=SupportScheme.Gather, compParams=adapt)
     state.supports, state.densities = h, rhoOpt
+    if intervals:
+        from ..common.weaklyCompressible import attachElementObstacles
+        from ...configurations.rigidBody import BCType
+        state = attachElementObstacles(state, obstacles, wallKind=BCType.freeSlip)
 
     system = ctx.SimulationSystem(state=state, adjacency=None, domain=config.domain)
     config.dx = dx

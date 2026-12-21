@@ -500,7 +500,7 @@ def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None
 
 
 def attachElementObstacles(state, obstacles, *, wallKind):
-    """Attach fixed discs and square obstacles to the integrated rigid-body roster."""
+    """Attach fixed element obstacles to the rigid-body roster."""
     from warpSPHBoundaries.fluxbridge import Discretization
     from ...configurations.rigidBody import RigidBody
     from ...rigidBody import withRoster
@@ -508,7 +508,10 @@ def attachElementObstacles(state, obstacles, *, wallKind):
     bodies, poses = [], []
     like = state.positions
     for row, (shape, halfSize, centre) in enumerate(obstacles):
-        if shape == 'circle':
+        if shape == 'interval':
+            # Signed half length orients the first endpoint toward the gas.
+            geometry = Discretization('intervals', torch.stack((-halfSize, halfSize)).reshape(1, 2, 1))
+        elif shape == 'circle':
             geometry = Discretization('discs', like.new_zeros((1, 1, 2)), like.new_tensor([halfSize]))
         elif shape == 'box':
             corners = like.new_tensor([[-halfSize, -halfSize], [halfSize, -halfSize],
@@ -518,13 +521,13 @@ def attachElementObstacles(state, obstacles, *, wallKind):
             raise ValueError(f'Unsupported element obstacle shape: {shape!r}')
         bodies.append(RigidBody(
             mass=None, inertia=None, bodyID=row, kind=wallKind, discretization=geometry,
-            sdf=shapeSdf(shape, args=shapeArgs(shape, halfSize), offset=centre),
+            sdf=None if shape == 'interval' else shapeSdf(shape, args=shapeArgs(shape, halfSize), offset=centre),
             particlePositions=None, particleVelocities=None, particleMasses=None, particleUIDs=None,
             particleIndices=None, particleBoundaryDistances=None, particleBoundaryNormals=None,
             ghostParticlePositions=None, ghostParticleIndices=None, ghostParticleUIDs=None,
             ghostParticleBoundaryDistances=None, ghostParticleBoundaryNormals=None,
         ))
-        poses.append(like.new_tensor((*centre, 0.0)))
+        poses.append(centre.reshape(1) if shape == 'interval' else like.new_tensor((*centre, 0.0)))
     poses = torch.stack(poses)
     return withRoster(state, bodies, bodyPoses=poses, bodyVelocities=torch.zeros_like(poses),
                       bodyAccelerations=torch.zeros_like(poses))

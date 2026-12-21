@@ -35,13 +35,21 @@ def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
     kinetic = 0.5 * (m * (v ** 2).sum(-1)).sum()
     thermal = (m * s.internalEnergies[fluid]).sum()
     rho0, p0 = ctx.param('rho0'), ctx.param('p0')
-    near = nearWallRows(ctx, s)
+    if getattr(state, 'boundaryAdjacency', None) is not None:
+        from ...rigidBody import BodyLoadChannel
+        # A single endpoint per body has unit area. Before the first RHS
+        # there is no pressure load measurement.
+        loads = state.stageLoads
+        wallError = ((loads.bodies[:, BodyLoadChannel.pressure, 0].abs() - p0).abs().max() / p0
+                     if loads is not None else m.new_full((), float('nan')))
+    else:
+        wallError = (s.pressures[nearWallRows(ctx, s)] - p0).abs().max() / p0
     out = dict(
         kineticEnergy=kinetic, thermalEnergy=thermal, totalEnergy=kinetic + thermal,
         maxVelocity=v.abs().max(),
         densityError=((s.densities[fluid] - rho0).abs().max() / rho0),
         pressureError=((s.pressures[fluid] - p0).abs().max() / p0),
-        wallPressureError=((s.pressures[near] - p0).abs().max() / p0),
+        wallPressureError=wallError,
     )
     return {k: t.detach().cpu().item() for k, t in out.items()}
 
@@ -84,6 +92,7 @@ closedBoxCase = registerCase(Case(
         COMPRESSIBLE_PARAMS,
         rho0=1.0,
         p0=1.0,
+        wallRepresentation='sampled',
         **WALL_PARAMS,
     ),
 ))

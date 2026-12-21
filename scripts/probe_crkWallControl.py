@@ -1,7 +1,7 @@
-"""Run a registered sampled gas control with the existing 1D VisPy strip.
+"""Run a registered 1D gas control with the existing 1D VisPy strip.
 
 Use the normal warpSPHRun flags, including --plot --video --plotBackend vispy.
-Only the two plotting functions change. See docs/crk-analytic-wall-model.md.
+Store interval loads through the trajectory hook when present. See docs/crk-analytic-wall-model.md.
 """
 
 from dataclasses import replace
@@ -35,7 +35,16 @@ def launch(case, args):
         display_ctx, view = plotView(ctx, system)
         update_strip(display_ctx, view, handle, step)
 
-    return caseMain(replace(case, setupPlot=setup, updatePlot=update), args)
+    def trajectory_data(ctx, system):
+        from warpSPH.rigidBody import BodyLoadChannel
+        data = case.trajectoryData(ctx, system) if case.trajectoryData else {}
+        if getattr(system, "stageLoads", None) is not None:
+            data = dict(data, lastStageReaction=system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0],
+                        meanWallAcceleration=system.pairWork.wallAcceleration[:, 0],
+                        gasMass=system.state.masses)
+        return data or None
+
+    return caseMain(replace(case, setupPlot=setup, updatePlot=update, trajectoryData=trajectory_data), args)
 
 
 if __name__ == "__main__":
