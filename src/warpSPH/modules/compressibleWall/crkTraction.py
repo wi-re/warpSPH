@@ -1,0 +1,203 @@
+"""Live normal traction for the stationary 1D analytic CRK experiment."""
+
+import torch
+import warp as wp
+from warpSPHBoundaries import fluxbridge as fb
+from warpSPHCore.kernels.kernel import sphKernel_
+from warpSPHCore.wp_type_config import offset_t, scalar_t
+
+from ..crk.accel import computeCrkSPHAccelWarp
+from ..crk.operators import _common
+from .wall import wallRiemannState
+
+
+_vec1 = wp.types.vector(length=1, dtype=scalar_t)
+
+
+@wp.func
+def _face_normal(rows: fb.InteractionRows1D, face: int) -> scalar_t:
+    return wp.sign(rows.points[face, 1][0] - rows.points[face, 0][0])
+
+
+@wp.func
+def _face_gap(rows: fb.InteractionRows1D, particle: int, face: int, normal: scalar_t) -> scalar_t:
+    """Gas-side distance if this face is in the existing candidate row."""
+    start = rows.csr.neighborOffsets[particle]
+    for candidate in range(rows.csr.numNeighbors[particle]):
+        if int(rows.csr.neighborList[start + offset_t(candidate)]) == face:
+            hit = fb.element_interaction(rows, particle, candidate)
+            return normal * (rows.points[face, 0][0] - hit.query[0])
+    return scalar_t(wp.inf)
+
+
+@wp.kernel(enable_backward=False)
+def _project_face(
+    rows: fb.InteractionRows1D,
+    unit_force: wp.array(dtype=scalar_t),
+    velocities: wp.array(dtype=scalar_t),
+    pressures: wp.array(dtype=scalar_t),
+    densities: wp.array(dtype=scalar_t),
+    face_radii: wp.array(dtype=scalar_t),
+    kernel: int,
+    demand_peak: wp.array(dtype=scalar_t),
+    cutoff: wp.array(dtype=scalar_t),
+    projected_sum: wp.array(dtype=scalar_t),
+    face_pressure: wp.array(dtype=scalar_t),
+    face_density: wp.array(dtype=scalar_t),
+    face_approach: wp.array(dtype=scalar_t),
+    face_normal: wp.array(dtype=scalar_t),
+):
+    face = wp.tid()
+    demand_peak[face] = scalar_t(0)
+    cutoff[face] = scalar_t(0)
+    projected_sum[face] = scalar_t(0)
+    face_pressure[face] = scalar_t(0)
+    face_density[face] = scalar_t(0)
+    face_approach[face] = scalar_t(0)
+    face_normal[face] = scalar_t(0)
+    if rows.status[0] != 0:
+        return
+
+    normal = _face_normal(rows, face)
+    radius = face_radii[face]
+    if not wp.isfinite(radius) or radius <= scalar_t(0):
+        wp.atomic_or(rows.status, 0, fb.INVALID)
+        return
+
+    peak = scalar_t(-wp.inf)
+    incidence = int(0)
+    profile_sum = scalar_t(0)
+    pressure_sum = scalar_t(0)
+    density_sum = scalar_t(0)
+    for i in range(rows.positions.shape[0]):
+        gap = _face_gap(rows, i, face, normal)
+        if gap >= scalar_t(0) and gap < rows.supports[i]:
+            demand = normal * unit_force[i]
+            if not wp.isfinite(demand):
+                wp.atomic_or(rows.status, 0, fb.INVALID)
+                return
+            peak = wp.max(peak, demand)
+            incidence += 1
+        if gap >= scalar_t(0) and gap < radius:
+            profile = sphKernel_(_vec1(gap), radius, kernel)
+            profile_sum += profile
+            pressure_sum += profile * pressures[i]
+            density_sum += profile * densities[i]
+
+    if (incidence == 0 or profile_sum <= scalar_t(0) or not wp.isfinite(profile_sum)
+            or not wp.isfinite(pressure_sum) or not wp.isfinite(density_sum)
+            or density_sum <= scalar_t(0)):
+        wp.atomic_or(rows.status, 0, fb.INVALID)
+        return
+
+    # The centered maximum is zero. A threshold of -1 already gives
+    # that donor unit weight, so the simplex threshold can only be higher.
+    # Each update removes active donors or reaches the final active set.
+    threshold = scalar_t(-1)
+    previous_count = int(0)
+    while True:
+        total = scalar_t(0)
+        count = int(0)
+        weight_total = scalar_t(0)
+        approach_total = scalar_t(0)
+        for i in range(rows.positions.shape[0]):
+            gap = _face_gap(rows, i, face, normal)
+            if gap >= scalar_t(0) and gap < rows.supports[i]:
+                demand = normal * unit_force[i] - peak
+                weight = demand - threshold
+                if weight > scalar_t(0):
+                    total += demand
+                    count += 1
+                    weight_total += weight
+                    approach_total += weight * normal * velocities[i]
+        if count == 0 or not wp.isfinite(total):
+            wp.atomic_or(rows.status, 0, fb.INVALID)
+            return
+        if count == previous_count:
+            if (weight_total <= scalar_t(0) or not wp.isfinite(weight_total)
+                    or not wp.isfinite(approach_total)):
+                wp.atomic_or(rows.status, 0, fb.INVALID)
+                return
+            demand_peak[face] = peak
+            cutoff[face] = threshold
+            projected_sum[face] = weight_total
+            face_pressure[face] = pressure_sum / profile_sum
+            face_density[face] = density_sum / profile_sum
+            face_approach[face] = approach_total / weight_total
+            face_normal[face] = normal
+            return
+        threshold = (total - scalar_t(1)) / scalar_t(count)
+        previous_count = count
+
+
+@wp.kernel(enable_backward=False)
+def _apply_traction(
+    rows: fb.InteractionRows1D,
+    unit_force: wp.array(dtype=scalar_t),
+    masses: wp.array(dtype=scalar_t),
+    velocities: wp.array(dtype=scalar_t),
+    demand_peak: wp.array(dtype=scalar_t),
+    cutoff: wp.array(dtype=scalar_t),
+    projected_sum: wp.array(dtype=scalar_t),
+    star_pressure: wp.array(dtype=scalar_t),
+    face_normal: wp.array(dtype=scalar_t),
+    acceleration: wp.array(dtype=scalar_t),
+    heating: wp.array(dtype=scalar_t),
+):
+    i = wp.tid()
+    force = scalar_t(0)
+    for candidate in range(fb.interaction_count(rows, i)):
+        hit = fb.element_interaction(rows, i, candidate)
+        face = int(hit.element)
+        normal = face_normal[face]
+        gap = normal * (rows.points[face, 0][0] - hit.query[0])
+        if gap >= scalar_t(0) and gap < rows.supports[i]:
+            weight = wp.max(scalar_t(0), (normal * unit_force[i] - demand_peak[face]) - cutoff[face])
+            if not wp.isfinite(star_pressure[face]):
+                wp.atomic_or(rows.status, 0, fb.INVALID)
+            else:
+                force -= normal * star_pressure[face] * (weight / projected_sum[face])
+    acceleration[i] = force / masses[i]
+    heating[i] = -velocities[i] * acceleration[i]
+
+
+def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, continuation, *, gradH=None):
+    """Return row acceleration, specific heating and signed wall reaction.
+
+    The existing gas force operator supplies each row's constant unit-pressure
+    response with zero pair velocity and zero reconstruction gradient.
+    """
+    arguments = _common(state, config, schemeConfig, adjacency, stage, gradH)
+    arguments.update(queryPressures=torch.ones_like(state.pressures),
+                     queryVelocities=torch.zeros_like(state.velocities),
+                     queryVelocityTensor=torch.zeros_like(stage.velocityGradient))
+    unit_acceleration, _, _ = computeCrkSPHAccelWarp(**arguments, retainPairs=False)
+    unit_force = unit_acceleration[:, 0] * state.masses
+
+    face_radii = continuation.radii
+    demand_peak, cutoff, projected_sum, p, rho, approach, normal = (
+        torch.empty_like(face_radii) for _ in range(7)
+    )
+    velocities = wp.from_torch(state.velocities.reshape(-1))
+    force = wp.from_torch(unit_force)
+    projection = tuple(wp.from_torch(t) for t in (demand_peak, cutoff, projected_sum))
+    fb.evaluate(
+        continuation.adjacencies, state.positions, state.supports, config.domain,
+        operation={"intervals": _project_face}, status=continuation.status, by_element=True,
+        inputs=(force, velocities, wp.from_torch(state.pressures), wp.from_torch(state.densities),
+                wp.from_torch(face_radii), config.kernel.value),
+        outputs=(*projection, *(wp.from_torch(t) for t in (p, rho, approach, normal))),
+    )
+    _, star_pressure = wallRiemannState(rho, p, approach, schemeConfig.gamma)
+
+    acceleration = torch.empty_like(state.velocities)
+    heating = torch.empty_like(state.internalEnergies)
+    fb.evaluate(
+        continuation.adjacencies, state.positions, state.supports, config.domain,
+        operation={"intervals": _apply_traction}, status=continuation.status,
+        inputs=(force, wp.from_torch(state.masses), velocities, *projection,
+                wp.from_torch(star_pressure), wp.from_torch(normal)),
+        outputs=(wp.from_torch(acceleration.reshape(-1)), wp.from_torch(heating)),
+    )
+    reaction = torch.where(continuation.status == 0, normal * star_pressure, 0.0)
+    return acceleration, heating, reaction
