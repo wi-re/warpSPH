@@ -33,8 +33,11 @@ The sampled controls also show that the signed fit can reverse the
 incoming velocity. On 21 December the user agreed to prioritize
 constant-pressure equilibrium, conservative traction and compatible
 work while preserving the interior CRK force. Measure affine errors.
-Check whether a local wall correction can satisfy these requirements
-before selecting a closure. Fluid-only consistency research runs in a
+The [local rest calculation](docs/crk-rest-local.md) balances the
+nominal geometric lattice with five adjusted pairs at each wall.
+The apparent-volume options leave a section mismatch at fixed physical
+traction. Review the force volume and its relation to density before
+selecting a closure. Fluid-only consistency research runs in a
 separate worktree. Keep the current admission checks and sampled
 controls. Require the shared Warp primal path for later integration.
 Native and derivative work remain deferred.
