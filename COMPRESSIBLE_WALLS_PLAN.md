@@ -24,12 +24,15 @@ warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
 Godunov for later and leave MFM and MFV out of this pass. Follow the
 boundary repository's active plan and review stops on both branches.
 
-Derive the wall contribution to the conservative CRK equations and
-compatible work. Check the endpoint trace on the configured 1D gas
-problems. Establish the support, volume and EOS assumptions and report
-any missing shared capabilities before choosing a wall model. The runner
-still rejects compressible element bodies. Keep the existing sampled
-controls and require the shared Warp primal path for later integration.
+The [wall model](docs/crk-analytic-wall-model.md) and
+[pressure compatibility analysis](docs/crk-pressure-compatibility.md)
+are ready for review. A local correction can preserve constant pressure
+on the nominal geometric lattice. Exact affine balance with the same
+trace and volumes would require changes across every interior section.
+The sampled controls also show that the signed fit can reverse the
+incoming velocity. Decide the required pressure consistency before
+selecting a closure. Keep the current admission checks and sampled
+controls. Require the shared Warp primal path for later integration.
 Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
