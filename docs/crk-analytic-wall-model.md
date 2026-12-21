@@ -7,13 +7,77 @@ physical wall, reconstruction of its gas-side state, and the behavior of
 the truncated CRK stencil. Solver admission and physical qualification
 remain open.
 
-**Review finding.** A gas-only linear fit can distribute the correct
-total wall load while accelerating individual rows of gas at rest. The
-closed-box calculation below places part of this error outside the wall
-support. Resolve the compatibility of the bulk and surface forces before
-selecting a pressure closure. The two alternatives here are mathematical
-candidates only. The [pressure compatibility analysis](crk-pressure-compatibility.md)
-identifies which conditions a local correction can meet.
+**Review finding.** The most promising 1D calculation supplies the
+missing solid measure to all three CRK sums and keeps the physical
+traction separate. A gas-only endpoint correction cannot recover
+rest outside its support. Signed pressure weights can reverse a
+unanimous approach during reflection. The [pressure compatibility
+analysis](crk-pressure-compatibility.md) identifies which conditions
+a local correction can meet.
+
+## What survives the weak pressure and work comparison
+
+Use the outward normal $n$ and normalize forces by the prescribed
+wall pressure times area. For the linear response to uniform pressure,
+let $d_i$ be the outward gas force on each row reaching the face.
+A distribution $b_i$ of the inward wall load leaves residual $d_i-b_i$.
+The sum of the demands equals the interior cut force. Imposing
+$\sum b_i=1$ fixes the residual sum on that patch. Rows outside the
+patch retain their errors. This same restriction limits hydrostatic
+balance on the periodic δ-SPH floor, where gravity also enters the
+required load. A local wall can distribute that mismatch. It cannot
+alter the force through a remote cut.
+
+Three independent constraints guide the next comparison.
+
+1. **Complete the support before distributing pressure.** In the
+   frozen uniform box, inserting the analytic solid contributions in
+   the kernel count, differentiated fit and legacy density ratio brings
+   the peak density bias from 27.05% to 0.686%. The gas formulas are
+   unchanged. The diagnostic supplies uniform number density, mass
+   and volume at the configured initial spacing. Projecting the
+   unit-pressure demands onto unit sum gives positive weights there.
+   Applying them unchanged after the EOS update leaves peak row force
+   0.490% of the prescribed load. A positive kernel split leaves 2.014%.
+   The pressure trace is still a separate source of error. Inferring it
+   from the positive gas mean raises the total load by 0.6775%.
+2. **Match approach and force.** Let $a_r$ be the gas approach used by
+   the reflected pressure solve and $a_t$ the approach contracted with
+   the incremental force weights. The mechanical power removed per
+   unit area by the pressure increment is $(p^*-p_r)a_t$. Since the
+   increment follows the sign of $a_r$, nonnegative removal for all
+   velocities requires identical normalized fixed linear weights.
+   Repulsive loads on every row down to vacuum further require the base
+   pressure distribution to match these weights. Nonnegative weights
+   preserve unanimous direction. These conditions allow the pressure
+   and density estimators to be considered separately. Accepted impulse
+   work and positivity of the resulting internal energies still need
+   their own tests.
+3. **Measure concentration.** Among nonnegative weights summing to one,
+   $b_i=\max(0,d_i-\tau)$ with $\tau$ set by the sum minimizes both the
+   largest and the total absolute force residual. On the dense saved
+   reflection states with a gas-only fit, 1,988 of 2,118 faces require
+   a single row to carry the full load to attain that peak minimum.
+   With sampled donors in the volume and fit, none do. Both controls
+   use only gas pressure pairs for the demand. This does not test a
+   variable-support analytic solid continuation.
+
+The solid extension during compression remains open. The uniform extension
+defines a stationary reference. A moving, compressed gas would need a
+consistent source of solid-side number density, mass, volume, support
+and their entry into the Owen iteration. Using the initial extension
+unchanged would assume an undeformed donor population through the
+shock. No such assumption was made in the saved-state replay. Keep the
+signed direct split below as a diagnostic. It fails the approach and
+repulsive contact requirements when used as a general closure.
+
+The boundary repository on the same branch contains the derivations
+in `docs/derivations/`. See `weak-traction-review.md` for the patch and
+work constraints, `floor-weak-balance.md` for the gravity comparison,
+`crk-wall-options.md` for the closed box, `crk-shock-weights.md` for
+the concentration bound and `crk-reflection-trace.md` for the power
+calculation. The saved-state measurements are under
+`results/crk-weak-20261221/` there.
 
 ## The surface term in CRKSPH
 
@@ -254,7 +318,7 @@ rows central to the surface derivation.
 Even at a well-conditioned endpoint, first-order consistency generally
 requires signed $\psi_i(x_b)$ because a convex combination of points strictly
 inside an interval cannot have their endpoint as barycenter. For the
-direct split candidate use `α_ib=ψ_i(x_b)` to distribute wall force,
+direct split diagnostic use `α_ib=ψ_i(x_b)` to distribute wall force,
 so that the force and power on gas row $i$ from endpoint $b$ are
 
 $$
