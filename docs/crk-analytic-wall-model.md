@@ -537,3 +537,49 @@ closure and accepted energy update need their own derivation. The existing sampl
 path prepares a wall row before pair solves. Applying the wall
 interfacial pressure as a new flux would require accounting for that
 existing shock response. [GSPH step](../src/warpSPH/schemes/compressible/gsph.py)
+
+## Reproducing the sampled controls
+
+[The control driver](../scripts/probe_crkWallControl.py) uses the
+registered cases and their normal command-line parser. It replaces
+their profile plots with the existing 1D VisPy display copy. The
+extra coordinate exists only for rendering. The case initializer,
+evolution and diagnostic functions stay in place.
+
+From this checkout, set `out` to a fresh results directory under
+`curvatureBoundaries/results/`. Run these bounded controls sequentially
+in the Warp environment with CUDA. Keep the video, progress and
+watchdog options. The flags explicitly select CRKSPH and its symmetric
+support mode. The reflection run stops after reflection, before the
+left rarefaction can reach the reflected front.
+
+```bash
+set -euo pipefail
+export WARPSPHCORE_BACKEND=warp WARPSPHCORE_OPERATORS=warp
+run_crk_wall_control() {
+    local name=$1 precision=$2 dest=$3 cadence=$4
+    shift 4
+    mkdir -p "$dest"
+    python -u scripts/probe_crkWallControl.py "$name" --device cuda:0 \
+        --precision "$precision" --scheme CRKSPH --supportMode KernelMeanSymmetric \
+        --plot --video --plotBackend vispy --no-asyncPlot --no-show --progress \
+        --velocityAlarmPlotInterval 1 --stallProgress 0.001 --stallDtSteps 200 \
+        --exportRoot "$dest" --store --storeMode trajectory --exportInterval "$cadence" \
+        --saveResolvedConfig "$dest/resolved.json" "$@" 2>&1 | stdbuf -oL tr '\r' '\n' | \
+        tee "$dest/run.log" >(grep -E --line-buffered 'VELOCITY ALARM|stopping|stops the run|non-finite|Traceback' > "$dest/alarms.log" || true)
+}
+for precision in float32 float64; do
+    run_crk_wall_control closedBox "$precision" "$out/rest/$precision" 0.01
+    run_crk_wall_control shockReflection "$precision" "$out/reflection/$precision" 0.01 --tLimit 0.42
+done
+run_crk_wall_control shockReflection float32 "$out/dense32" 1e-8 --tLimit 0.32
+```
+
+For the dense export, check that the saved step numbers cover every
+accepted step before interpreting consecutive states. The trajectory
+contains the evolved gas fields and supports. An exported interface
+force or wall impulse is unavailable. The boundary repository's
+`docs/derivations/crk-reflection-trace.md` describes replay of the
+incident gas fits on these states. Its one-sided signed extrapolation
+can turn compression into recession even when pressure and density
+are both positive.
