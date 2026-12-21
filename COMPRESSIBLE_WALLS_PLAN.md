@@ -38,9 +38,14 @@ motivated the 1D continuation requested on 21 December. The
 favors the incident gas count for the support solve. Force
 concentration during recession and a residual at rest remain.
 
-**Review stop.** Review this candidate before any live experiment.
-Retain the sampled controls, current admission checks and shared Warp
-primal path. Native and derivative work remain deferred.
+On 21 December the user approved the live 1D experiment on the separate
+branches. Check the stationary box first, then shock reflection. Compare
+the local gas count and matched approach and force weights with the
+sampled controls. Require positive gas states, containment and compatible
+energy, and measure rest drift and reflected plateau error against the
+registered solutions. Keep sampled defaults and the shared Warp primal
+path. Stop for review before expanding scope. Native and derivative work
+remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
