@@ -1,10 +1,10 @@
 # Compressible walls — current plan
 
-Updated 11 November 2026. Index: [PLANS.md](PLANS.md).
+Updated 21 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
-Particle-wall support exists for Monaghan, CompSPH and CRKSPH. Closed gas,
+Monaghan, CompSPH, CRKSPH and GSPH call the sampled wall closure. Closed gas,
 1D piston push/withdraw, shock reflection and Woodward–Colella controls were
 completed; flat 2D walls hold in the recorded cases. Forward-step and bow-shock
 cases have run. **Curved-wall stagnation gives way under approximately 10×
@@ -17,21 +17,25 @@ The near-wall support-volume clamp is wall-only; do not silently change general
 support policy. Earlier plan statements that no compressible scheme reads wall
 rows described the pre-implementation survey and are obsolete.
 
-## Next: analytic geometry and AD
+## CRKSPH analytic wall review
 
-User requests [fast analytic integration across schemes](NATIVE_FRONTEND_PORT_PLAN.md#next-phase),
-including compressible wall cases such as bow shocks. The runner currently
-rejects analytic-wall representations for compressible schemes. Reusing a fast
-geometry integral is only part of the work: audit each actual SPH/CRK/meshless
-consumer and establish its density/support, pressure or Riemann flux, EOS and
-energy/thermal wall conditions from published and applicable reference code.
-The old memory-only Spheral description is not a verified source contract.
+On 21 December 2026 the user requested work on separate branches in
+warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
+Godunov for later and leave MFM and MFV out of this pass. Follow the
+boundary repository's active plan and review stops on both branches.
 
-Start with stationary impermeable planar walls; qualify moving-wall work after
-that, then curved stagnation. Keep current particle-wall and exact/mirror
-controls. Complete primal, VJP and JVP contracts per changed operator, with live
-query/support and geometry/pose. Do not apply incompressible pressure extrapolation
-to shocks by assumption or add an unreferenced stabilizing force/filter.
+Derive the wall contribution to the conservative CRK equations and
+compatible work. Check the endpoint trace on the configured 1D gas
+problems. Establish the support, volume and EOS assumptions and report
+any missing shared capabilities before choosing a wall model. The runner
+still rejects compressible element bodies. Keep the existing sampled
+controls and require the shared Warp primal path for later integration.
+Native and derivative work remain deferred.
+
+Check the stationary adiabatic wall before piston work and then curved
+stagnation. Verify each change against the published equations and
+applicable reference code. Do not assume an incompressible pressure
+extrapolation or introduce an unreferenced stabilizer.
 
 | Check | What it establishes |
 |---|---|
