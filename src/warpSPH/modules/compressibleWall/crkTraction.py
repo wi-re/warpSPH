@@ -95,7 +95,10 @@ def _project_face(
     # Each update removes active donors or reaches the final active set.
     threshold = scalar_t(-1)
     previous_count = int(0)
-    while True:
+    # At most incidence - 1 removals, one initial sum and one final
+    # check. Keep the cutoff monotone even when a donor is within an
+    # ulp of it, so a rounded-down mean cannot re-admit that donor.
+    for iteration in range(incidence + 1):
         total = scalar_t(0)
         count = int(0)
         weight_total = scalar_t(0)
@@ -126,8 +129,9 @@ def _project_face(
             face_approach[face] = approach_total / weight_total
             face_normal[face] = normal
             return
-        threshold = (total - scalar_t(1)) / scalar_t(count)
+        threshold = wp.max(threshold, (total - scalar_t(1)) / scalar_t(count))
         previous_count = count
+    wp.atomic_or(rows.status, 0, fb.INVALID)
 
 
 @wp.kernel(enable_backward=False)
