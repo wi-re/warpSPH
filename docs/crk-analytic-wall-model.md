@@ -1,0 +1,538 @@
+# CRKSPH at an impermeable analytic wall
+
+Derivation for review, based on warpSPH `745cef1c`, warpSPHCore `16e463e`
+and Spheral `116c71f2e`. The first model is a single ideal gas in a 1D
+interval with reflecting ends. It separates the pressure flux through a
+physical wall, reconstruction of its gas-side state, and the behavior of
+the truncated CRK stencil. Solver admission and physical qualification
+remain open.
+
+**Review finding.** A gas-only linear fit can distribute the correct
+total wall load while accelerating individual rows of gas at rest. The
+closed-box calculation below places part of this error outside the wall
+support. Resolve the compatibility of the bulk and surface forces before
+selecting a pressure closure. The two alternatives here are mathematical
+candidates only.
+
+## The surface term in CRKSPH
+
+Use `n` pointing out of the gas into the solid, `w` the prescribed
+velocity of the wall at the surface, and `dS` the physical surface
+measure. Define `U = (v, e)`, where `e = u + |v|²/2` is specific total
+energy. Use the CRK paper's **stress-flux convention**
+`ρ DU/Dt = ∇·F`, with `F = (−pI, −pv)` for an ideal inviscid gas.
+Pressure pushes the gas along `−n`. Let `ψ_j(x)` be a gas
+interpolant, with `Σ_j ψ_j = 1` throughout the integration domain and on
+its trace. Let `F_h = Σ_j ψ_j F_j`. At this point the basis and all
+spatial integrals are exact. The mass-lumped left-hand side
+`m_i dU_i/dt` uses the paper's Eq. 28 approximation. Equations 24–38
+give the following derivation. [Frontiere, Raskin & Owen (2017), §3.1](https://arxiv.org/pdf/1605.00725#page=6)
+
+For a physical gas domain Ω, define
+
+$$
+C_{ij} = \int_\Omega \psi_i\nabla\psi_j\,dV,\qquad
+S_{ij} = \int_{\partial\Omega}\psi_i\psi_j n\,dS,\qquad
+D_{ij}=C_{ij}-C_{ji}.
+$$
+
+Integration by parts gives `C_ij = S_ij − C_ji`, with the plus sign on
+the outward boundary term. The partition of unity gives
+`Σ_j C_ij = 0`. Averaging the strong projection
+`Σ_j F_j C_ij` with its integrated-by-parts form, and adding the
+zero obtained by substituting `F_i` for `F_j`, gives Eq. 33.
+
+$$
+m_i\dot U_i
+= \tfrac12\sum_j (F_i+F_j) D_{ij}
+ + \underbrace{\tfrac12\int_{\partial\Omega}
+                 \psi_i(F_i+F_h)n\,dS}_{T_i^{\rm trace}}.
+$$
+
+The volume term is antisymmetric in a pair. The surface integrand
+`S_ij` is symmetric in the labels. Summing the trace term over rows
+gives `∫ F_h n dS`. For a constant state, writing
+`a_i = ∫ ψ_i n dS`, the exact row sum is
+`Σ_j D_ij = −a_i`. The volume term is then `−F_i a_i` and the trace is
+`F_i a_i`. Periodic faces cancel in the periodic chart. The terms below
+concern physical wall faces.
+
+### Replacing the flux
+
+For an impermeable adiabatic free-slip wall the gas-side interfacial
+normal velocity relative to the wall is zero. In a control volume moving
+with the wall, the advective mass, momentum and total-energy terms carry
+the factor `(v*−w)·n = 0`. In the stress-flux convention the applied
+flux into the gas is
+
+$$
+f^* = F^*n = \left(-p^* n,\,-p^* w\cdot n\right),
+\qquad f^*_{\rm mass}=0.
+$$
+
+There are two distinct discrete equations to consider.
+
+1. Replace the physical flux in the weak equation underlying the strong
+   projection, while retaining its volume discretization. The
+   mass-lumped correction to the old right-hand side is
+   `∫ ψ_i (f* − F_h n) dS`. Hence the complete term paired with
+   `½ Σ_j (F_i+F_j)D_ij` is
+
+   $$
+   T_i^{\rm weak}
+      = \int_{\partial\Omega}\psi_i f^*\,dS
+         + \tfrac12\int_{\partial\Omega}\psi_i(F_i-F_h)n\,dS.
+   $$
+
+   The second term sums to zero over the gas rows. It redistributes
+   momentum and energy in the boundary stencil, so its row-energy
+   contribution need not equal the local wall power of its row force.
+   The equation recovers the unmodified projection when `f*=F_h n`.
+
+2. Prescribe the physical numerical flux as the entire boundary term of
+   the split scheme, `T_i = ∫ ψ_i f* dS`. The summed flux is also
+   `∫ f* dS`. At a constant state respecting the wall, both equations
+   agree. Away from that state this is a separate discretization, whose
+   row force and wall power are conjugate at each surface location.
+   It provides a simple comparison for the endpoint residual below.
+
+The factor of one half in Eq. 33 applies to the **two** interior traces
+in `T_i^trace`. Substituting `f*` just for `F_h n` in that average
+would give total `½ ∫ (F_h n+f*) dS`, which generally changes the
+prescribed flux. Adding a full wall flux to `T_i^trace` would count both
+fluxes. The physical choice of `p*` and the row distribution must both
+be checked.
+
+### What collocation changes
+
+In the default product-volume pair rule from Eq. 38, the implemented
+vector in the pressure force is
+
+$$
+D^{\rm col}_{ij}
+= V_iV_j\big[\nabla_i W^R_{ij}-\nabla_j W^R_{ji}\big].
+$$
+
+The corresponding force is `−½(P_i+P_j)D_ij^col`. The actual pair helper computes
+each corrected gradient with its source radius, using neighbor and reverse
+query corrections, and includes the corresponding limited viscous
+pressure term. A symmetric eligible pair set and consistent pair
+coefficients are required to retain global cancellation. The public
+`KernelMeanSymmetric` CRK configuration and the `Scatter` setting
+for building RK factors play different roles. `Gather` in a case's
+general support mode does not make those RK factor sums query-supported.
+[warpSPH pair rule](../src/warpSPH/modules/crk/_warp_accel.py) · [CRK step and support warning](../src/warpSPH/schemes/compressible/crkSPH.py)
+
+The row identity for exact $D$ need not survive the one-point volume
+approximation in $D^{\rm col}$. With the direct numerical flux,
+a positive constant pressure $p_0$ at rest has a momentum residual
+
+$$
+R_i^{(0)}=-p_0\left(\sum_jD^{\rm col}_{ij}+a_i\right)
+$$
+
+even with exact wall integration and an exact reproducing basis. An
+occupied support moment or a one-sided corrected gradient with zero
+constant response does not imply this identity for the antisymmetric
+operator. Measure the two contributions separately and report the
+absolute residual relative to the local pressure load scale. A nonzero
+residual can also occur with both wall terms outside the support, for
+example on unequal-volume or disordered stencils. An endpoint cannot
+supply a traction to a nonincident row.
+
+For an affine manufactured pressure `P(x)=P_i+g·(x−x_i)`, with matching
+wall pressure and the constant identity satisfied, the direct flux also
+requires the following tensor identity to yield the collocated force
+`−V_i g`.
+
+$$
+\tfrac12\sum_j D^{\rm col}_{ij}(x_j-x_i)^\mathsf{T}
+ + \int_{\partial\Omega}\psi_i n(x-x_i)^\mathsf{T}\,dS
+ = V_i I.
+$$
+
+For exact $D$ and a linearly reproducing basis, integration by parts
+gives
+`Σ_j D_ij (x_j−x_i)^T = 2(∫ ψ_i dV) I − ∫ ψ_i n(x−x_i)^T dS`.
+Thus the direct flux difference from the exact projected affine
+gradient includes half the boundary moment, even before collocation.
+The weak replacement carries the half-moment correction when
+`F*=F_h n`. This manufactured derivative is a consistency diagnostic,
+independent of a hydrostatic or flowing model. It does not imply that
+the direct route is affine-exact at a physical wall. The CRK paper
+reports a consistency loss for the antisymmetrized interior force as
+well. [Frontiere, Raskin & Owen, Appendix B](https://arxiv.org/pdf/1605.00725#page=48)
+
+For example, in the unit interval, interpolants $3/2-5x/2$ and
+$-1/2+5x/2$ reproduce points at $1/5$ and $3/5$, with integrated
+volumes $1/4$ and $3/4$. For $P=1+2x$ the direct split gives forces
+$(0,-2)$ and the weak form gives the exact projected forces
+$(-1/2,-3/2)$. Both sum to the same applied endpoint traction. This
+checks the row difference in exact arithmetic, independently of an
+SPH case or kernel.
+
+Both local balance and endpoint normalization matter. In 1D for an
+isolated left-wall stencil, forcing row balance by replacing each weight
+with `−Σ_j D_ij^col / n_left` need not produce weights that sum to one,
+and need not give positive or compactly supported values.
+A section sum in a long uniform lattice makes the distinction explicit.
+Write `Δx` for the spacing, `V` for the common apparent particle
+length, and `g_k = ∂_i W^R_ij` for an interior pair at source offset
+`k Δx > 0`. A cut far from both walls has exactly `k` pairs crossing it
+at each positive offset. Pair antisymmetry collapses the cumulative row
+sum left of the cut to `2V² Σ_{k>0} k g_k`. Interior linear gradient
+reproduction gives `2VΔx Σ_{k>0} k g_k = 1`, so the cumulative row sum is `V/Δx`. Even in this favorable lattice example, replacing
+the endpoint weights by the row sums would give the wrong total force
+if `V ≠ Δx`. Endpoint normalization does not cure a row-balance
+error. This study calls for measuring each residual against the
+established particle stencil before choosing any change to that stencil.
+
+### A rest state that fails locally
+
+For the nominal `closedBox` lattice at its configured resolution,
+freeze the initial supports at four spacings and take the exact
+geometric gas volumes $V=\Delta x=m/\rho$. For this diagnostic both
+surface choices agree. At the left end the bulk and surface forces on
+the second gas row are $+0.35271415$ and $-0.36937638$ in units of
+pressure times cross section. Their difference from balance is
+$-0.01666223$. The fifth row has a smaller residual of $-0.00001425$
+and receives no direct wall force. Neighbours in its bulk force still
+have truncated fits. Each end balances exactly when summed to an
+interior cut.
+
+These values follow from an exact differentiation of the normalized
+B7 interpolant in `curvatureBoundaries/maple/79_crk_rest_balance.mpl`.
+They isolate a spatial error under idealized volumes. They do not
+measure the sampled solver or include its Owen iteration. Fitting
+another common wall pressure cannot balance rows outside the support.
+
+## Candidate 1D endpoint model
+
+Take Ω = `(x_L,x_R)`. The endpoints have normals `−1,+1`. The
+codimension-one measure is counting measure (equivalently a tube of unit
+cross section). Start on frozen registered-case snapshots with their
+actual wall locations, gas particle centers, masses, kernel and effective
+supports. The initial diagnostic assumes static ends, one material,
+the existing product volume and interior limited dissipation, and zero
+wall heat flux. Retain the configured adaptive controls in solver
+comparisons. `NoScheme` skips the iterative support solve, while the
+sampled CRK caller still applies its separate clamp when configured to
+do so. It does not by itself match supports in the two representations.
+[Support dispatch](../src/warpSPH/modules/adaptiveSupport/optimalSupport.py) ·
+[Sampled support clamp](../src/warpSPH/modules/compressibleWall/supportClamp.py)
+
+For the first check, use the **gas-only** source volumes and supports
+in the RK partition. At a query point $x$, let
+$r_j=x-x_j$, $\omega_j=V_jW(r_j,H_j)$ and
+$M_k=\sum_j\omega_j r_j^k$ for $k=0,1,2$. For a nonsingular
+weighted affine fit,
+
+$$
+B=-M_1/M_2,\qquad
+A=(M_0-M_1^2/M_2)^{-1},\qquad
+\psi_j(x)=\omega_j A(1+B r_j).
+$$
+
+The moments give `Σ_j ψ_j=1` and `Σ_j ψ_j x_j=x`. The endpoint $b$
+uses these formulas at $x_b$, with `ω_i = 0` when $|x_b-x_i| \ge H_i$.
+Distinct source locations with positive weights are required for
+`M_0 M_2 − M_1² > 0`. A singular or empty stencil cannot supply this
+trace. Check the scale and conditioning of the same moment solve
+used in the bulk. A fallback correction that drops reproduction must
+be accounted for in the consistency checks. Core's
+`crk/crk_wrapper.py` exposes a distinct `referenceState` for the
+gas population. Internally the moment operation takes
+`referenceParticles` and `referenceVolumes` separately.
+The wrapper estimates its own reference volumes and, when passed a
+distinct population, may build a separate reference grid. That behavior
+needs checking against the typed wall interaction lifetime and the same
+live gas volumes used in its bulk force. Including continuum solid basis
+weight in the RK normalization would remove the unit partition over gas
+rows central to the surface derivation.
+
+Even at a well-conditioned endpoint, first-order consistency generally
+requires signed $\psi_i(x_b)$ because a convex combination of points strictly
+inside an interval cannot have their endpoint as barycenter. For the
+direct split candidate use `α_ib=ψ_i(x_b)` to distribute wall force,
+so that the force and power on gas row $i$ from endpoint $b$ are
+
+$$
+f_{ib}=-\alpha_{ib} p_b^* n_b,\qquad q_{ib}=f_{ib} w_b.
+$$
+
+The endpoint traction is exactly `−p_b* n_b` after summation when the
+weights sum to one, including in a constant state. This row-distribution
+choice can assign a force pointing out of the gas to rows with negative
+weights. The sign is a modeling issue for penetration, rarefaction and
+positive energy. Choosing convex distribution instead would change
+the first moment of the traction and would require recomputing the
+constant/affine residuals. No endpoint pressure model by itself resolves
+this tradeoff.
+
+Use a distinct, admissible gas state for the Riemann solve. A concrete
+first-order model to check is a single common endpoint state formed
+by a normalized, nonnegative kernel blend of actual gas primitive
+states.
+
+$$
+\theta_{ib}=\omega_i(x_b)/M_0(x_b),\qquad
+(\rho_b,p_b,v_b)=\sum_i\theta_{ib}(\rho_i,p_i,v_i).
+$$
+
+For positive incident density and pressure and nonempty support the
+blend is positive, preserves constants and is first-order accurate for
+resolved smooth data. In particular, for a Lipschitz field, the error is
+bounded by its Lipschitz constant times the largest distance of a
+contributing source from the endpoint. The blend does not recover a
+shock trace until the incident data resolve the corresponding state. An affine-exact signed extrapolation
+of primitive variables can violate the EOS domain and warrants separate
+analysis. For a continuous one-sided B7 fit the signed extrapolation
+can already reach zero pressure at a worst-case contrast of 5.36477.
+The derivation and its limits are in
+`curvatureBoundaries/docs/derivations/crk-endpoint-trace.md`.
+This bound supplies no particle threshold. The convex gas-state model and signed traction distribution
+have separate roles. An empty stencil supplies neither and must register
+as a failure of the modeled domain.
+
+Use the existing ideal-gas wall Riemann pressure law with
+`a=(v_b−w_b)n_b` positive for approach. For valid gas data,
+`c=√(γp_b/ρ_b)`, `A_R=2/((γ+1)ρ_b)` and
+`B_R=(γ−1)p_b/(γ+1)`. The reflected shock branch solves
+`(p*−p_b)√(A_R/(p*+B_R))=a`. The recession branch is
+`p*=p_b[max(0,1+(γ−1)a/(2c))]^(2γ/(γ−1))`.
+At rest `p*=p_b`. Recession can reach zero-traction vacuum.
+Compression is already present in this flux. The model uses this one
+pressure and the same wall velocity for its force and power, with the
+existing interior CRK dissipation still active. An additional wall
+artificial pressure would require a different derivation and control.
+The sampled helper computes the same local Riemann law for wall-row
+state preparation using device Torch tensors. A reusable interaction-local
+Warp entry to that particular law, with the same domain and policy,
+remains to be established.
+[Sampled wall pressure law](../src/warpSPH/modules/compressibleWall/wall.py) ·
+[Gas-law checks](../tests/test_compressibleWallState.py)
+
+### Volume, density and limited reconstruction
+
+The default preparation calls the stage support solver, builds/reuses the
+particle adjacency, applies the sampled support clamp, evaluates CRK
+factors/density, and repeats the factors after sampled wall-state
+updates. On the Warp path, Core computes apparent volume from unweighted
+query-supported kernel sums, computes moments and their gradients from
+source-supported volume-weighted sums, and evaluates the legacy
+mass-over-volume density using the corrected source-supported kernel.
+In the units of the 1D model $V_i$ has length units, and its
+thermodynamic density is the ratio
+
+$$
+\rho_i^{\rm legacy}
+ = \frac{\sum_j m_j V_j W^R_{ij}}{\sum_j V_j^2 W^R_{ij}}.
+$$
+
+Thus `m_j/V_j=ρ_0` for all contributing $j$ suffices for constant
+density, subject to a resolved denominator. A wall force evaluation
+does not define those volumes or that ratio. The velocity-gradient
+operator uses Scatter, CRK factors and apparent volumes to form both
+the continuity diagnostic and the limiter input. A gas-only one-sided
+fit is the candidate for the frozen gradient diagnostic, with separate
+checks of constant and affine fields.
+Sampled momentum and energy partition remain the independent legacy
+control. [CRK factors](../src/warpSPH/modules/crk/terms.py) ·
+[Shared compressible stage preparation](../src/warpSPH/modules/compressibleStage.py)
+
+For an apparent-volume candidate on a frozen support snapshot, let
+`N_i = Σ_j W(x_i−x_j,H_i)` and
+`λ_i = ∫_(solid) W(x_i−y,H_i)dy`. The continuum identity for a
+locally uniform gas number density is `N_i ≃ (1−λ_i)n_i`, which
+motivates `V_i=(1−λ_i)/N_i` with positive gas occupancy and a
+resolved kernel sum. In 1D `λ_i` is a finite piecewise
+kernel antiderivative from the support-clipped intervals outside the
+ends, with dimensionless output. Its query gradient is
+$G_i=\sum_b W(x_i-x_b,H_i)n_b$, by taking the solid outward normal to
+be $-n_b$. This uses an uncorrected kernel and has inverse-length
+units. The dimensionless trace vector $a_i=\sum_b\psi_i(x_b)n_b$
+contains wall-point correction factors and the source volume. It is
+a separate quantity even at fixed support. The particle sum and continuum
+occupancy generally have different lattice errors, so this model need
+not give the geometric length `Δx` or a constant legacy density on
+the sampled rest lattice. Compare these quantities explicitly against
+the matched full lattice, exact reflecting image control and the
+registered physical state. A separate pure geometry moment would not
+establish a thermodynamic closure. A precomputed volume input exists
+in warpSPH's CRK factors. Whether this volume model qualifies is open.
+
+The gas-only RK partition can use each source support at its live value. A proposal to replace the support, density or
+gradient contributions of a virtual source medium by an analytic
+integral would additionally need a specified extension $H(y)$, density,
+and, where used, velocity and its derivatives. With Scatter, frozen
+query support does not integrate variable $H(y)$. The current
+`numberDensitySums` entry in stage support serves the corresponding
+constraint on particle lists and does not complete the Owen `ψ_0` or
+the graph path. The Owen statistic, every support iteration and its
+bounds, the final volume and density, and the accepted configuration
+all need a common model before an adaptive wall trajectory qualifies.
+[Adaptive support entry](../src/warpSPH/modules/adaptiveSupport/stage.py)
+
+## Compatible mechanical work
+
+The continuous specific internal-energy rate from the direct endpoint
+model is
+
+$$
+m_i \dot u_i|_{\rm wall}
+ = \sum_b \big(q_{ib}-v_i\cdot f_{ib}\big)
+ = \sum_b f_{ib}\cdot(w_b-v_i).
+$$
+
+Use the same force in momentum, energy and the reaction. On a static
+wall the wall's external power is zero. For example, compression
+into a stationary left endpoint gives an inward gas force and positive
+instantaneous internal-energy production for an approaching row with
+positive weight. On a translating left piston the same inward force
+has positive external power if the piston moves into the gas.
+The body reaction is `−Σ_i f_ib`. In higher dimensions its torque
+uses the surface point as the moment arm and the same traction under
+the integral. If the weak replacement is chosen instead, the remainder
+in $T_i^{\rm weak}$ requires its own conjugate row energy rate
+$T_i^{E,\rm rem}-v_i\cdot T_i^{p,\rm rem}$ with zero **total**
+external energy contribution from this internal redistribution.
+
+For an accepted fixed-mass Runge–Kutta step with weights $b_s$ and
+timestep `Δt`, define
+
+$$
+U_i^p=\Delta t\sum_s b_s\sum_b f_{ib}^{(s)},\qquad
+U_i^E=\Delta t\sum_s b_s\sum_b
+  f_{ib}^{(s)}\cdot w_b^{(s)},\qquad
+\bar v_i=(v_i^n+v_i^{n+1})/2.
+$$
+
+Here $U_i^p$ denotes wall impulse and $U_i^E$ is external wall work.
+The exact finite-step update associated with this impulse is
+
+$$
+m_i\Delta u_i|_{\rm wall}=U_i^E-\bar v_i\cdot U_i^p .
+$$
+
+The kinetic-energy difference is
+$K_i^{n+1}-K_i^n=\bar v_i\cdot m_i(v_i^{n+1}-v_i^n)$.
+The velocity average uses the accepted increment from all impulses. Using an average built from the wall impulse alone misses the
+cross terms in kinetic energy. A stage velocity generally differs
+from the required accepted velocity average. Other force
+and contact/Dirichlet impulses, if present, require their own work
+accounting. For a gas pair, the corresponding total thermal work
+from an impulse $I_{ij}=-I_{ji}$ is
+`(v̄_j−v̄_i)·I_ij`, with complementary shares. Summation then
+gives the accepted gas energy change $\sum_i U_i^E$ for the closed
+gas plus a prescribed wall, with no other energy transfers.
+[Frontiere, Raskin & Owen, §3.3](https://arxiv.org/pdf/1605.00725#page=11)
+
+The instantaneous wall energy rate belongs in the predictor and the
+finite-step identity belongs in the accepted compatible update. In
+current warpSPH, `CompSPHSystem.finalize` overwrites the predicted
+energy from `PairWork.energyIncrement`. Its weighted bulk sum uses the
+accepted velocity average, and can rerun the step when stage pair
+lists differ. Sampled walls force the fluid to take the fluid–wall
+share and suppress the reservoir-row update. A sampled
+`wall is None` test alone does not establish that the faster
+recomputed fluid pair path accounts for an analytic wall. The endpoint
+identity only needs weighted row impulse and work for an attempt, since
+the same `v̄_i` contracts all its stages. There is no need to store
+every query–endpoint pair or every stage just for energy. Determine
+whether the existing stage output/reduction and acceptance path can
+supply these quantities. Shifting all gas and wall velocities by the
+same constant leaves $U_i^E-\bar v_i\cdot U_i^p$ invariant and adds
+the expected frame-dependent impulse work to $U_i^E$. A replay or rejection must discard and
+recompute attempt work and produce the same accepted loads. The
+endpoint incidence can be reduced in each stage if the accepted row
+and body ownership is preserved.
+[Pair-work lifetime](../src/warpSPH/modules/compSPH/pairWork.py) ·
+[Compatible finalization](../src/warpSPH/systems/compSPH.py) ·
+[Expanded/recomputed routing](../src/warpSPH/modules/crk/storage.py)
+
+No energy-conservation identity guarantees per-row positivity.
+With signed weights, even approaching gas can get a negative row
+thermal increment. With positive weights and acceleration into the
+gas, an explicit finite-step $\bar v_i$ can still move past the wall
+velocity, or a physically withdrawing wall can cool the gas. As a
+one-row example, a static wall with impulse $I$ gives
+$\Delta u=-v^n I/m-I^2/(2m^2)$. An approaching row with $v^n<0$
+and $I>0$ heats for $0<I<-2mv^n$ and cools for larger impulses.
+For the positive-pressure gas controls, check positive density and
+thermal energy at each EOS evaluation and in the accepted state.
+Positivity of `p*` alone gives no such bound. Any timestep restriction
+or energy repartition would need a physical derivation and evidence
+on the configured cases, including severe compression and withdrawal.
+An unaccounted energy floor changes the budget. No acceptance is implied
+by global pressure balance or a globally conservative work ledger.
+
+## Primal evidence and open dependencies
+
+- Start at the registered `closedBox` resolution (`nx=200`).
+  Record the configured B7 profile, particle spacing, wall positions,
+  mass, pressure, gamma, timestep policy and effective support. The
+  registered default scheme is Monaghan and the general support mode is
+  Gather. Use deliberate, matched CRK configurations with its documented
+  symmetric mode for the comparison. Freeze snapshots for the initial diagnostics and compare solver
+  trajectories using their configured Owen support. Compare
+  exact single-endpoint traction and sign as well as both-end total
+  force, per-row pressure residuals, density/EOS residuals, linear
+  reconstruction and minimum clearance. A zero total force across
+  equal-pressure endpoints can hide an incorrect factor or sign at
+  each end. Use independent Maple evaluations on the representable inputs
+  for the B7 occupancy or any analytic moments, signed weights and
+  row contractions. [Registered case](../src/warpSPH/cases/compressibleWalls/closedBox.py)
+- Test the existing `shockReflection` case (`nx=400`) at its wall
+  position against its Rankine–Hugoniot states and reflected-front
+  trajectory, with matched sampled/mirror controls using the same
+  kernel, support settings and timestep policy. Carry the test through
+  the reflected shock and report individual impulses, pressure
+  plateaus, min `ρ,u,p`, entropy through the shock, energy residual
+  and any penetration. Validate the stationary closure before its
+  moving-wall work on the registered `piston` case (`nx=400`), whose
+  exact compression/withdrawal solution supplies wave speeds and face
+  states. The `woodwardColellaWalls` CRKSPH case (`nx=1032`) is a
+  later strong reflected-interaction check. It uses B7 and different
+  pressure regions. Record its effective support and retain the configured controls. [Reflection](../src/warpSPH/cases/compressibleWalls/shockReflection.py) ·
+  [Piston](../src/warpSPH/cases/compressibleWalls/piston.py) ·
+  [Blast waves](../src/warpSPH/cases/compressibleWalls/woodwardColellaWalls.py)
+- A planar image reference mirrors every incident source about the
+  endpoint, preserves scalar gas variables, mass and support, and
+  reverses normal velocity relative to the wall. CRK vector/tensor
+  fields and RK coefficients transform under reflection. Spheral's
+  implementation uses planar ghost reflection and compatible pair
+  accelerations. Those are reference pathways for discrete symmetry
+  and work accounting. They do not implement the analytic endpoint
+  flux above. [Spheral reflection](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Boundary/ReflectingBoundary.cc) ·
+  [Spheral CRKSPH pair forces](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/CRKSPH/CRKSPH.cc) ·
+  [Compatible thermal-energy policy](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Hydro/SpecificThermalEnergyPolicy.cc)
+- The runner rejects non-particle CRK bodies. The active boundary
+  discretizations and shared requests have no typed 1D endpoint or B7
+  occupancy implementation for this consumer. Adding such a
+  discretization or a request needs review against the active geometry
+  order and the current shared interface. The current planar pose
+  builder produces a 3 × 3 matrix. One-dimensional placement expects
+  2 × 2. The overlap predicate and live interaction rows also assume
+  planar coordinates. Candidate search and live overlap must agree on
+  support and the orientation of each face. Padding the problem to 2D
+  would change the measure and the kernel normalization. The fixed-$H$
+  reference integrals are in
+  `curvatureBoundaries/docs/derivations/crk-intervals.md`.
+  Existing Core search,
+  precision, point kernels, CRK operations and reductions, the solver's
+  body state, step/replay handling and physical assembly, and existing
+  plotting/export remain their owners. Boundary geometry and exact
+  kernel integrals belong in the analytic library. Further
+  implementation requires proving that the endpoint trace, volume
+  choice, limited gradient and pressure operator are usable through
+  the real preparation and accepted-step path. Capture-safe validation,
+  runtime storage and CUDA throughput in FP32/FP64 qualify operation
+  coverage when an operator exists.
+  [Runner admission](../src/warpSPH/runner/runner.py)
+
+A later GSPH wall can use the same sign convention and physical flux.
+Its reconstruction, pair Riemann star velocities, volume/continuity
+closure and accepted energy update need their own derivation. The existing sampled GSPH
+path prepares a wall row before pair solves. Applying the wall
+interfacial pressure as a new flux would require accounting for that
+existing shock response. [GSPH step](../src/warpSPH/schemes/compressible/gsph.py)
