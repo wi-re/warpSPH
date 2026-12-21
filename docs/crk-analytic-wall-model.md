@@ -62,14 +62,10 @@ Three independent constraints guide the next comparison.
    use only gas pressure pairs for the demand. This does not test a
    variable-support analytic solid continuation.
 
-The solid extension during compression remains open. The uniform extension
-defines a stationary reference. A moving, compressed gas would need a
-consistent source of solid-side number density, mass, volume, support
-and their entry into the Owen iteration. Using the initial extension
-unchanged would assume an undeformed donor population through the
-shock. No such assumption was made in the saved-state replay. Keep the
-signed direct split below as a diagnostic. It fails the approach and
-repulsive contact requirements when used as a general closure.
+Keep the signed direct split below as a diagnostic. It fails the
+approach and repulsive contact requirements when used as a general
+closure. The [adaptive continuation study](#adaptive-support-from-the-incident-gas)
+tests what happens when the missing measure follows the gas.
 
 The boundary repository on the same branch contains the derivations
 in `docs/derivations/`. See `weak-traction-review.md` for the patch and
@@ -78,6 +74,71 @@ work constraints, `floor-weak-balance.md` for the gravity comparison,
 the concentration bound and `crk-reflection-trace.md` for the power
 calculation. The saved-state measurements are under
 `results/crk-weak-20261221/` there.
+
+## Adaptive support from the incident gas
+
+The local count is the leading candidate for an isolated planar wall
+in one dimension. Estimate the solid source support $H_b$ once at
+the start of a stage by averaging incident supports $H_j$ with weights
+$W(b-x_j,H_j)$. Form $g_j=W(b-x_j,H_b)$. For half of the face kernel
+occupied by gas, use
+
+$$
+ n_b=2\sum_j g_j,\quad
+ m_b=\frac{\sum_j m_jg_j}{\sum_j g_j},\quad
+ V_b=1/n_b,\quad \rho_b=m_bn_b .
+$$
+
+Reflect the mean gas velocity about the prescribed wall velocity.
+Freeze this tuple for the evaluation, including any retries of the
+support solve. Independent gas masses avoid a circular dependence
+on the density being estimated. This construction assumes a
+resolved positive scatter and gather trace. It supplies no closure
+for vacuum or two competing walls in one support.
+
+For each trial $H_i$, add $n_b H_i^2\int_{S_b}|\partial_x W_i|$
+before the Owen lookup. At the updated radius add
+$\rho_b\int_{S_b}W_i$ to the mass-density gather for the wall bound.
+At the retained radius add $n_b\int_{S_b}W_i$ to the number sum before
+inversion. The scatter uses the independent source radius $H_b$ and
+includes the derivative of the displacement basis. If $Q_{ib}$ is
+the integral of the corrected shape over the solid, add $m_b Q_{ib}$
+and $V_b Q_{ib}$ to the legacy numerator and denominator before division.
+The solid contribution to the difference velocity gradient uses
+$(2w_b-\bar v_b-v_i)\partial_x Q_{ib}$.
+
+These are local continuous extensions of the inputs to the existing
+particle laws. The published [CRKSPH formulation](https://arxiv.org/pdf/1605.00725)
+motivates the reproducing moments and conservative pressure pairs.
+Spheral's [smoothing scale](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/SmoothingScale/SPHSmoothingScale.cc#L192-L272)
+uses discrete node moments, and its
+[planar reflection](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Boundary/ReflectingBoundary.cc)
+uses image nodes. The homogeneous solid trace and its combination with
+warpSPH's one-iteration lattice update are local modeling proposals.
+
+The replay retained the same registered gas states across four choices
+of number density. In the dense FP32 reflection control the count
+had the smallest maximum support discrepancy from discrete reflection
+on both sides. The largest was 3.16%. The support-scale alternative
+$4/H_b$ had a lower mean peak unit-pressure residual, but reached a
+12.55% radius discrepancy at the compressed wall. Neither model
+required one particle to carry the whole load in the saved states.
+The count still put 98.98% on one row during recession. The stationary
+box retained a peak error of 0.502% of the physical load after the
+ideal-gas update. The replay reinitializes every measurement from an
+archived state. It cannot demonstrate long-time rest or shock accuracy.
+
+For live review, keep pressure and approach coupled as derived above.
+The existing [Owen stage](../src/warpSPH/modules/adaptiveSupport/optimalSupportOwen.py)
+and [mass-density bound](../src/warpSPH/modules/compressibleWall/supportClamp.py)
+lack the two solid inputs. The sampled wall object currently controls
+whether that bound is applied. The [Owen lookup](../src/warpSPH/modules/adaptiveSupport/owenLUT.py)
+also uses FP64 interpolation internally. The
+[CRK factor preparation](../src/warpSPH/modules/crk/terms.py) must
+consume the completed inputs before their nonlinear reductions.
+No solver entry point has been changed. The boundary branch documents
+the derivation in `docs/derivations/crk-continuation.md` and the
+reproduction in `docs/derivations/crk-adaptive-replay.md`.
 
 ## The surface term in CRKSPH
 
