@@ -3,6 +3,8 @@
 Core supplies all kernel derivatives, periodic images and neighbor reductions.
 The only spatial components of a 3-vector are its first domain.dim entries.
 """
+from typing import NamedTuple
+
 import torch
 from warpSPHCore import (GradientScheme, OperationProperties, SupportScheme,
                          WarpOperation, buildVerletList, warpOperation)
@@ -11,12 +13,27 @@ from ...configurations.compute import neighborSearchOptions
 from ..density import computeDensities
 
 
-def refreshDensity(system, config):
+class VolumeConstraint(NamedTuple):
+    densityScale: torch.Tensor
+    weights: torch.Tensor
+
+
+def refreshDensity(system, config, *, volumeDensity=None):
     state = system.state
     system.adjacency = buildVerletList(
         state, config.domain, config.verletScale, SupportScheme.SuperSymmetric,
         system.adjacency, **neighborSearchOptions(config))
-    state.densities = computeDensities(state, config, None, system.adjacency)
+    density = computeDensities(state, config, None, system.adjacency)
+    if volumeDensity is None:
+        state.densities = density
+        return None
+    # Scale raw densities by Σw / V*, where w_i=m_i/ρraw_i and V*=Σm/ρmean.
+    # Normalized raw volume weights are also the constrained volume fractions.
+    rawVolume = state.masses / density
+    totalVolume = rawVolume.sum()
+    densityScale = totalVolume * volumeDensity / state.masses.sum()
+    state.densities = density * densityScale
+    return VolumeConstraint(densityScale, rawVolume / totalVolume)
 
 
 def fastBound(state, sound, mu):
@@ -46,7 +63,8 @@ def fieldPerturbation(field, referenceField):
                         zip(field.unbind(1), referenceField)], dim=1)
 
 
-def stressAcceleration(system, config, pressure, mu, *, referencePressure=0., referenceField=(0., 0., 0.)):
+def stressAcceleration(system, config, pressure, mu, *, referencePressure=0.,
+                       referenceField=(0., 0., 0.), volumeConstraint=None):
     """Tricco (2023) eqs. 36–37, with an optional energy-paired uniform reference.
 
     The local reference formulation uses (B-B0) ⊗ B and pressure
@@ -63,6 +81,9 @@ def stressAcceleration(system, config, pressure, mu, *, referencePressure=0., re
     else:
         deltaB = b
         magneticPressure = b.square().sum(1) / (2 * mu)
+    if volumeConstraint is not None:
+        # Adjoint of subtracting the mean dilation while retaining raw B induction.
+        pressure = pressure - (volumeConstraint.weights * (pressure - magneticPressure)).sum()
     isotropic = pressure + magneticPressure
     stress = deltaB[:, :, None] * b[:, None, :config.dim] / mu
     stress.diagonal(dim1=1, dim2=2).sub_(isotropic[:, None])
@@ -70,7 +91,12 @@ def stressAcceleration(system, config, pressure, mu, *, referencePressure=0., re
     # Each physical row is a spatial vector even when the tensor is rectangular.
     rows = [_derivative(system, config, row, WarpOperation.Divergence,
                         GradientScheme.Symmetric).reshape(-1) for row in stress.unbind(1)]
-    return torch.stack(rows, dim=1) / s.densities[:, None]
+    acceleration = torch.stack(rows, dim=1) / s.densities[:, None]
+    if volumeConstraint is not None:
+        # dV/dx differentiates raw summation density. The symmetric Core
+        # operator uses normalized densities twice, so restore one scale.
+        acceleration = acceleration * volumeConstraint.densityScale
+    return acceleration
 
 
 def tensileAcceleration(system, config, model):
@@ -79,7 +105,7 @@ def tensileAcceleration(system, config, model):
     return -(model.tensileCorrection / model.mu) * system.state.fieldOverDensity * div[:, None]
 
 
-def induction(system, config):
+def induction(system, config, *, volumeConstraint=None):
     """Return D(B/rho)/Dt and div v from the same mass-weighted gradient."""
     s = system.state
     # Core's Difference weight is normally m_j/rho_j. Supply m_j explicitly,
@@ -87,8 +113,16 @@ def induction(system, config):
     gradient = _derivative(system, config, s.velocities, WarpOperation.Gradient,
                            GradientScheme.Difference, referenceVolumes=s.masses)
     gradient = gradient / s.densities[:, None, None]
-    return ((gradient * s.fieldOverDensity[:, None, :config.dim]).sum(2),
-            gradient.diagonal(dim1=1, dim2=2).sum(1))
+    dq = (gradient * s.fieldOverDensity[:, None, :config.dim]).sum(2)
+    divV = gradient.diagonal(dim1=1, dim2=2).sum(1)
+    if volumeConstraint is not None:
+        rawDivV = divV * volumeConstraint.densityScale
+        meanDilation = (volumeConstraint.weights * rawDivV).sum()
+        # Since B=ρq, the global dilation cancels in dB/dt. It only changes
+        # the discrete volume rate, continuity and the corresponding work.
+        dq = dq * volumeConstraint.densityScale - meanDilation * s.fieldOverDensity
+        divV = rawDivV - meanDilation
+    return dq, divV
 
 
 def clean(system, config, speed, divV, sigma):

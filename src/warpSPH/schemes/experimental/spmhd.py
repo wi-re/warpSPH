@@ -12,16 +12,16 @@ from ...systems.spmhd import SPMHDUpdate
 def spmhdStep(system, dt, config, schemeConfig, verbose=False):
     s = system.state
     with record_function('[warpSPH] - [SPMHD] summation and EOS'):
-        refreshDensity(system, config)
+        volume = refreshDensity(system, config, volumeDensity=schemeConfig.volumeDensity)
         _, _, pressure, sound = idealGasEOS(None, s.internalEnergies, None,
                                             s.densities, schemeConfig.gamma)
     with record_function('[warpSPH] - [SPMHD] stress and induction'):
         dv = stressAcceleration(system, config, pressure, schemeConfig.mu,
                                 referencePressure=schemeConfig.referencePressure,
-                                referenceField=schemeConfig.referenceField)
+                                referenceField=schemeConfig.referenceField, volumeConstraint=volume)
         if schemeConfig.tensileCorrection:
             dv = dv + tensileAcceleration(system, config, schemeConfig)
-        dq, divV = induction(system, config)
+        dq, divV = induction(system, config, volumeConstraint=volume)
         du = -pressure * divV / s.densities
     dphi = torch.zeros_like(s.cleaning)
     dissipative = schemeConfig.alphaViscosity or schemeConfig.alphaResistivity

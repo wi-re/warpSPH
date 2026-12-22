@@ -20,6 +20,8 @@ class SPMHDConfig:
     referencePressure: float = 0.
     referenceField: tuple[float, float, float] = (0., 0., 0.)
     alphaConductivity: float = 0.
+    # Optional mean density in the fixed-volume periodic control, V*=sum(m)/rhoMean.
+    volumeDensity: float | None = None
 
     @property
     def usesReferenceStress(self):
@@ -49,3 +51,9 @@ class SPMHDConfig:
             raise ValueError('referenceField must be a tuple of three finite components')
         if self.usesReferenceStress and self.tensileCorrection != 0:
             raise ValueError('Reference stress requires zero tensileCorrection to preserve linear momentum and shifted energy')
+        if self.volumeDensity is not None:
+            if not math.isfinite(self.volumeDensity) or self.volumeDensity <= 0:
+                raise ValueError('volumeDensity must be finite and positive')
+            if (self.usesReferenceStress or self.tensileCorrection or self.cleaningSigma is not None
+                    or self.alphaViscosity or self.alphaResistivity or self.alphaConductivity):
+                raise ValueError('volumeDensity requires ideal periodic SPMHD without reference stress or tensile subtraction')

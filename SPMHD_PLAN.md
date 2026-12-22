@@ -409,9 +409,11 @@ to distinguish an early local crossing from later growth.
 The pressure reference trades physical energy for the volume term P₀ Σm/ρ.
 Test a local research variant of the variational SPH pairing for a periodic
 box. Preserve the initial calibrated volume exactly by a common density
-rescaling and subtract the volume-weighted mean velocity gradient and
-the adjoint mean stress. This is a new hypothesis, not an equation from
-the surveyed papers. Compare with both cubic vortex controls above at
+rescaling. Subtract the volume-weighted mean expansion and pair it with
+the mean of gas minus magnetic pressure. This scalar version leaves the
+physical B rate unchanged at fixed geometry and physical state. A full
+tensor projection would also change the shear response, so defer it.
+This is a new hypothesis beyond the surveyed papers. Compare with both cubic vortex controls above at
 unchanged initial physical state, gas EOS and support. Do not combine it
 with any reference, tensile subtraction, cleaning or dissipation. Use the
 same profile, positivity, momentum, physical energy and entropy gates.
@@ -420,3 +422,11 @@ volume rate below 1e-10 on a nonuniform state. Check the density rate by
 finite differences, an aligned guide field, gradients and whole-step replay.
 Record reductions and timing. Any drift of the volume-weighted magnetic
 mean or local divergence remains a cost to measure.
+
+### Shared stepper timing check
+
+The first warm repeat of the 64² magnetic-reference slow wave was slower
+after extraction of the shared stepper. Compare two more alternating pairs
+of frozen before/after versions with video, equal steps, graph counts and
+identical endpoint metrics. Keep the observations separate from cold
+compilation time and from the physics gates.

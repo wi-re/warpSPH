@@ -43,6 +43,7 @@ class SPMHDSystem(BaseSystem):
         # Never use the last predictor's density for accepted-state B or energy.
         from ..modules.spmhd import refreshDensity
         self.adjacency = returnValues[-1][0]
-        refreshDensity(self, kwargs['config'])
+        model = kwargs.get('schemeConfig')
+        refreshDensity(self, kwargs['config'], volumeDensity=model.volumeDensity if model is not None else None)
         return BaseIntegrationSystem.finalize(self, initialState, dt, returnValues,
                                               updateValues, weights, *args, **kwargs)
