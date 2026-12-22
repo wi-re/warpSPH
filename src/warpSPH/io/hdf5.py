@@ -30,10 +30,10 @@ def dumpAdjacency(adjacency, adjacencyGroup):
     adjacencyGroup.attrs['numRows'] = adjacency.numRows
     adjacencyGroup.attrs['numCols'] = adjacency.numCols
 
-def dumpState(state, stateGroup):
+def dumpState(state, stateGroup, *, exclude_fields=()):
     for fieldName in state.__dict__.keys():
         # Restore rebuilds the body descriptions and their row ownership from the case.
-        if fieldName.startswith('_') or fieldName in ('rigidBodies', 'sampledWallRows'):
+        if fieldName.startswith('_') or fieldName in ('rigidBodies', 'sampledWallRows') or fieldName in exclude_fields:
             continue
         fieldValue = getattr(state, fieldName)
         # print(f'Dumping field {fieldName}... -> {type(fieldValue)}')

@@ -33,14 +33,18 @@ def validate_permutation(order, n, device):
 
 
 def validate_state_schema(state):
+    from .boundaryLayout import BODY_FIELDS
     from ..systems.compSPH import CompSPHState
     from ..caseUtils.drivenTurbulence import DrivenCompSPHState
     if type(state) not in (CompSPHState, DrivenCompSPHState):
         raise TypeError('particle layout currently requires the audited CompSPHState schema')
     names = {f.name for f in fields(state)}
     extra = {'sourceEnergyBudget'} if type(state) is DrivenCompSPHState else set()
-    if names != PARTICLE_FIELDS | GLOBAL_FIELDS | EDGE_FIELDS | extra or set(vars(state)) != names:
+    if names != PARTICLE_FIELDS | GLOBAL_FIELDS | EDGE_FIELDS | BODY_FIELDS | extra or set(vars(state)) != names:
         raise TypeError('particle fields changed: declare particle/global/edge axes before sorting')
+    if (type(state.rigidBodies) is not tuple or state.rigidBodies
+            or any(getattr(state, name) is not None for name in BODY_FIELDS - {'rigidBodies'})):
+        raise ValueError('compressible particle layout requires an empty rigid-body roster')
     if extra and (not isinstance(state.sourceEnergyBudget, torch.Tensor) or state.sourceEnergyBudget.shape != (2,)):
         raise ValueError('sourceEnergyBudget must be the global work/heat vector')
     n = state.positions.shape[0]
