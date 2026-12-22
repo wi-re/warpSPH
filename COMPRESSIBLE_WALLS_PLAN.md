@@ -50,9 +50,14 @@ endpoint forces alone cannot restore equilibrium at the measured state.
 See `curvatureBoundaries/results/crk-rest-20261222/README.md` for the
 bounds and `curvatureBoundaries/results/crk-live-20261221/README.md`
 for the coupled runs.
-Compare the missing kernel measure across the count, support and
-differentiated fit, including the observed spacing at impact and recession.
-Keep the physical model fixed. Native and derivative work remain deferred.
+
+On 22 December 2026 the user approved testing reflection of actual
+gas neighbours for the missing support, volume and fit terms on flat
+1D walls. The continuous solid and uniform lattice comparisons do
+not transfer to every measured shock stencil. Keep the analytic face,
+current pressure and work laws and sampled defaults. Check the
+stationary box before shock reflection. Native and derivative work
+remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
