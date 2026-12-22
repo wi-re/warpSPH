@@ -285,6 +285,34 @@ gas row during compression becomes small and the withdrawal load can
 concentrate on one row. See `curvatureBoundaries/docs/derivations/crk-piston.md`
 for the independent exact states and the limits of this comparison.
 
+## Circular wall feasibility
+
+The registered [bow shock](../src/warpSPH/cases/compressibleWalls/bowShock.py)
+still uses sampled walls. Its static setup demonstrates why a direct
+port of the 1D mirror needs more work. Two actual gas pairs outside
+the common support have radial images inside it. A fresh Core Verlet
+list contains both. For the initial support-to-radius ratio of 0.26,
+coverage of all such images can consume up to 27.06% of the default
+Verlet margin. The ordinary gas list validity check need not reserve
+that margin during reuse. The adaptive trial grid is a separate check.
+
+For a donor at distance $d$ outside radius $R$ the radial image map
+has tangential derivative $(R-d)/(R+d)$. It changes the area and
+tangential speed of a moving image. Free-slip reflection of a gas
+field preserves tangential speed. A curved continuation must specify
+which data represent an area measure, which are gas field values
+and how the support and volume sums use each.
+
+The [pressure test](../tests/test_compressibleWallState.py) covers
+five angles of incidence on the uniform initial gas. Maple integrates
+the exact same pointwise pressure law over the entire circumference.
+This supplies a force and work reference before the gas develops
+a nonuniform trace. It leaves the evolving arc pressure and gas-row
+load distribution open. The derivation, exact witnesses and commands
+are in `curvatureBoundaries/docs/derivations/crk-disc-reach.md`.
+See `curvatureBoundaries/results/crk-disc-20261222/README.md` for
+the paired CUDA and Maple checks.
+
 ## The surface term in CRKSPH
 
 Use `n` pointing out of the gas into the solid, `w` the prescribed
