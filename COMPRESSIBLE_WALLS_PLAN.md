@@ -58,12 +58,13 @@ Force concentration increases and the late shock overshoot tracks
 the initial particle mass jump. See
 `curvatureBoundaries/results/crk-reflected-20261222/README.md`.
 
-On 22 December the user approved extending reflected gas to the
-registered 1D piston push and withdrawal. Keep sampled defaults
-and the existing pressure solve in the wall frame. Verify the
-prescribed trajectory, wall impulse, gas energy against measured
-piston work and wave states against the exact solution. Keep the
-stationary controls. Native and derivative work remain deferred.
+The approved [1D piston experiment](docs/crk-analytic-wall-model.md#translating-interval-piston)
+closes against signed work in both directions. Small startup gaps,
+load concentration and local entropy decreases limit the result.
+Keep sampled defaults. See `curvatureBoundaries/results/crk-piston-20261222/README.md`.
+The [static disc analysis](docs/crk-analytic-wall-model.md#circular-wall-feasibility)
+covers candidate reach and uniform startup pressure. The evolving
+curved-wall model remains open. Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
