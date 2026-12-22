@@ -12,7 +12,7 @@ import numpy as np
 END = 0.1
 MAE_LIMITS = dict(rho=0.08, vx=0.16, vy=0.25, p=0.10, Bx=0.05, By=0.20)
 MODEL = ('dtype', 'gamma', 'mu', 'cleaningSigma', 'tensileCorrection',
-         'alphaViscosity', 'alphaResistivity')
+         'alphaViscosity', 'alphaResistivity', 'resistivitySignal')
 REFERENCE = ('referencePath', 'referencePointCount')
 
 
@@ -27,6 +27,10 @@ def load(directory):
     if (not isinstance(row['referencePath'], str) or not row['referencePath'].strip()
             or not isinstance(row['referencePointCount'], int) or row['referencePointCount'] < 32):
         raise ValueError(f'{metrics} must identify a named comparison reference and grid size')
+    # The archived schema predates the selectable signal and used fast.
+    row.setdefault('resistivitySignal', 'fast')
+    if row['resistivitySignal'] not in ('fast', 'transverse'):
+        raise ValueError(f'{metrics} contains an unknown resistivity signal')
     return row
 
 

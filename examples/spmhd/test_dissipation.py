@@ -14,10 +14,13 @@ from warpSPH.schemes.experimental.spmhd import spmhdStep
 from warpSPH.systems.spmhd import SPMHDState, SPMHDSystem
 
 
-def pair():
-    _, config, _ = periodicSPMHD('uniform', 16)
+def pair(dim=1):
+    _, config, _ = periodicSPMHD('uniform', 16, dim=dim)
     options = {'dtype': config.domain.min.dtype}
-    x = torch.tensor([[0.43], [-0.43]], **options)
+    x = torch.zeros((2, dim), **options)
+    x[:, 0] = x.new_tensor([0.43, -0.43])
+    if dim == 2:
+        x[:, 1] = x.new_tensor([0.01, -0.03])
     v = torch.tensor([[0.55, 0.2, 0.1], [-0.15, -0.4, 0.4]], **options)
     b = torch.tensor([[0.2, 0.6, 0.8], [-0.4, 0.1, -0.3]], **options)
     ids = torch.arange(2, dtype=torch.int32)
@@ -124,12 +127,114 @@ def test_large_coefficient_limits_timestep(name):
             SPMHDConfig(**{name: invalid})
 
 
-def test_shock_dissipation_gradcheck():
+def test_transverse_pair_rate_energy_and_flux():
     system, config = pair()
+    s = system.state
+    model = SPMHDConfig(alphaResistivity=1.2, mu=2.1, resistivitySignal='transverse')
+    speed = signal(s, model)
+    result = shockDissipation(s, config, model, system.adjacency, speed)
+
+    # The independent gradient and transverse speed for this 1D pair.
+    h = 0.125
+    minusGradient = 0.5 / h**2 * (2 - 0.14 / h)**2
+    transverseSpeed = s.positions.new_tensor(0.6**2 + 0.3**2).sqrt()
+    row = model.alphaResistivity * s.masses.flip(0) * minusGradient * transverseSpeed / s.densities.mean().square()
+    jump = s.magneticField.flip(0) - s.magneticField
+    torch.testing.assert_close(result.induction, row[:, None] * jump)
+    torch.testing.assert_close(result.resistiveHeating, 0.5 / model.mu * row * jump.square().sum(1))
+    torch.testing.assert_close(shockDampingRate(s, config, model, system.adjacency, speed),
+                               2 * s.densities * row)
+    power = (s.magneticField * result.induction).sum(1) / model.mu
+    balance = (s.masses * (power + result.resistiveHeating)).sum()
+    torch.testing.assert_close(balance, balance.new_zeros(()))
+    fluxRate = (s.masses[:, None] * result.induction).sum(0)
+    torch.testing.assert_close(fluxRate, torch.zeros_like(fluxRate))
+    capModel = replace(model, alphaResistivity=40.)
+    cap = timestepLimit(s, config, capModel, adjacency=system.adjacency)
+    torch.testing.assert_close(cap, config.cflFactor / (2 * s.densities * row * (40 / 1.2)).amax())
+
+
+@pytest.mark.parametrize('moving', [False, True])
+def test_transverse_signal_requires_transverse_motion_at_magnetic_jump(moving):
+    system, config = pair()
+    s = system.state
+    s.velocities[:, 1:] = 0
+    if not moving:
+        s.velocities[:, 0] = 0
+    model = SPMHDConfig(alphaResistivity=1., resistivitySignal='transverse')
+    speed = signal(s, model)
+    state = shockDissipation(s, config, model, system.adjacency, speed)
+    fast = shockDissipation(s, config, replace(model, resistivitySignal='fast'), system.adjacency, speed)
+    assert torch.count_nonzero(state.induction) == 0
+    assert torch.count_nonzero(state.resistiveHeating) == 0
+    assert torch.count_nonzero(shockDampingRate(s, config, model, system.adjacency, speed)) == 0
+    assert torch.all(fast.resistiveHeating > 0)
+
+
+def test_transverse_signal_rotates_and_ignores_bulk_velocity():
+    system, config = pair(2)
+    s = system.state
+    # Unwrap the local pair before rotating it in the periodic square.
+    s.positions[:, 0] = s.positions.new_tensor([-0.07, 0.07])
+    refreshDensity(system, config)
+    model = SPMHDConfig(alphaResistivity=1., resistivitySignal='transverse')
+    original = shockDissipation(s, config, model, system.adjacency, signal(s, model))
+
+    rotation = s.positions.new_tensor([[0.8, -0.6, 0.], [0.6, 0.8, 0.], [0., 0., 1.]])
+    boost = s.positions.new_tensor([0.7, -0.3, 1.2])
+    changed = replace(s, positions=s.positions @ rotation[:2, :2].T,
+                      velocities=s.velocities @ rotation.T + boost,
+                      fieldOverDensity=s.fieldOverDensity @ rotation.T)
+    rotated = SPMHDSystem(state=changed, domain=config.domain)
+    refreshDensity(rotated, config)
+    result = shockDissipation(changed, config, model, rotated.adjacency, signal(changed, model))
+    torch.testing.assert_close(result.induction, original.induction @ rotation.T)
+    torch.testing.assert_close(result.resistiveHeating, original.resistiveHeating)
+    torch.testing.assert_close(shockDampingRate(changed, config, model, rotated.adjacency, signal(changed, model)),
+                               shockDampingRate(s, config, model, system.adjacency, signal(s, model)))
+
+
+def test_transverse_signal_reduces_smooth_alfven_damping():
+    model = SPMHDConfig(alphaResistivity=1., resistivitySignal='transverse')
+    fastModel = replace(model, resistivitySignal='fast')
+    waveHeat = []
+    for nx in (32, 64):
+        system, config, _ = periodicSPMHD('alfven', nx, model=model)
+        s = system.state
+        speed = signal(s, model)
+        selected = shockDissipation(s, config, model, system.adjacency, speed)
+        fast = shockDissipation(s, config, fastModel, system.adjacency, speed)
+        power = (s.magneticField * selected.induction).sum(1) / model.mu
+        torch.testing.assert_close(power + selected.resistiveHeating, torch.zeros_like(power))
+        assert torch.all(selected.resistiveHeating > 0)
+        heat = (s.masses * selected.resistiveHeating).sum()
+        assert heat < 0.05 * (s.masses * fast.resistiveHeating).sum()
+        waveHeat.append(heat)
+    # The transverse signal supplies another factor of the particle spacing.
+    assert 0.2 < waveHeat[1] / waveHeat[0] < 0.3
+
+
+def test_selecting_transverse_with_zero_resistivity_is_bitwise_inactive():
+    system, config = pair()
+    model = SPMHDConfig(alphaViscosity=1.)
+    inactive = replace(model, resistivitySignal='transverse')
+    fast, _ = spmhdStep(system, 0.001, config, model)
+    transverse, _ = spmhdStep(system, 0.001, config, inactive)
+    for name in ('dxdt', 'dvdt', 'dudt', 'dqdt', 'dphidt'):
+        assert torch.equal(getattr(fast, name), getattr(transverse, name))
+    assert torch.equal(timestepLimit(system.state, config, model, adjacency=system.adjacency),
+                       timestepLimit(system.state, config, inactive, adjacency=system.adjacency))
+
+
+@pytest.mark.parametrize('resistivitySignal, dim', [('fast', 1), ('transverse', 2)])
+def test_shock_dissipation_gradcheck(resistivitySignal, dim):
+    system, config = pair(dim)
     s = system.state
     if s.positions.dtype != torch.float64:
         pytest.skip('gradcheck requires a fresh FP64 process')
-    model = SPMHDConfig(alphaViscosity=1.3, alphaResistivity=0.8, mu=2.1)
+    model = SPMHDConfig(alphaViscosity=1.3, alphaResistivity=0.8, mu=2.1,
+                        resistivitySignal=resistivitySignal)
+    magneticOnly = replace(model, alphaViscosity=0.)
     names = ('positions', 'supports', 'masses', 'densities', 'velocities', 'fieldOverDensity')
     values = (*(getattr(s, field) for field in names), signal(s, model))
     inputs = tuple(value.detach().requires_grad_() for value in values)
@@ -137,6 +242,7 @@ def test_shock_dissipation_gradcheck():
     def evaluate(*args):
         state = replace(s, **dict(zip(names, args[:-1], strict=True)))
         dissipation = shockDissipation(state, config, model, system.adjacency, args[-1])
-        return tuple(dissipation)
+        rate = shockDampingRate(state, config, magneticOnly, system.adjacency, args[-1])
+        return (*dissipation, rate)
 
     assert torch.autograd.gradcheck(evaluate, inputs)

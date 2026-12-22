@@ -3,6 +3,9 @@ from dataclasses import dataclass
 import math
 
 
+RESISTIVITY_SIGNALS = ('fast', 'transverse')
+
+
 @dataclass(frozen=True)
 class SPMHDConfig:
     gamma: float = 5 / 3
@@ -12,8 +15,18 @@ class SPMHDConfig:
     tensileCorrection: float = 0.
     alphaViscosity: float = 0.
     alphaResistivity: float = 0.
+    resistivitySignal: str = 'fast'
+    # Fixed uniform references for the perturbation stress and its paired budget.
+    referencePressure: float = 0.
+    referenceField: tuple[float, float, float] = (0., 0., 0.)
+
+    @property
+    def usesReferenceStress(self):
+        return self.referencePressure != 0 or any(self.referenceField)
 
     def __post_init__(self):
+        if self.resistivitySignal not in RESISTIVITY_SIGNALS:
+            raise ValueError('resistivitySignal must be fast or transverse')
         if self.tensileCorrection not in (0., 0.5, 1.):
             raise ValueError('tensileCorrection must be 0, 0.5 or 1')
         if not math.isfinite(self.gamma) or self.gamma <= 1:
@@ -27,3 +40,11 @@ class SPMHDConfig:
             coefficient = getattr(self, name)
             if not math.isfinite(coefficient) or coefficient < 0:
                 raise ValueError(f'{name} must be finite and nonnegative')
+
+        if not math.isfinite(self.referencePressure) or self.referencePressure < 0:
+            raise ValueError('referencePressure must be finite and nonnegative')
+        if (not isinstance(self.referenceField, tuple) or len(self.referenceField) != 3
+                or not all(math.isfinite(component) for component in self.referenceField)):
+            raise ValueError('referenceField must be a tuple of three finite components')
+        if self.usesReferenceStress and self.tensileCorrection != 0:
+            raise ValueError('Reference stress requires zero tensileCorrection to preserve linear momentum and shifted energy')

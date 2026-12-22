@@ -1,8 +1,9 @@
 """Fixed-support shock terms with positive pair heating.
 
 Price & Monaghan (2005), eqs. 27, 34, 36 and 38, and Tricco & Price (2013),
-eq. 6. Both terms use the same perpendicular fast speed bound as the
-baseline timestep. Only the viscosity signal includes pair approach speed.
+eq. 6. The transverse resistivity option changes only the pair signal to
+the relative transverse speed from Price et al. (2018), eq. 185. It retains
+the local arithmetic-mean density weight and paired heating.
 """
 
 from typing import Any, NamedTuple
@@ -49,7 +50,7 @@ def _dissipationKernel(
     corrections: Any, properties: kernelState,
     velocities: wp.array(dtype=_vec3), fieldOverDensity: wp.array(dtype=_vec3),
     speed: wp.array(dtype=scalar_t), alphaV: scalar_t, alphaB: scalar_t,
-    inverseMu: scalar_t, ratesOnly: wp.bool,
+    inverseMu: scalar_t, transverseSignal: wp.bool, ratesOnly: wp.bool,
     acceleration: wp.array(dtype=_vec3), induction: wp.array(dtype=_vec3),
     viscousHeating: wp.array(dtype=scalar_t), resistiveHeating: wp.array(dtype=scalar_t),
     dampingRate: wp.array(dtype=scalar_t),
@@ -94,7 +95,12 @@ def _dissipationKernel(
                     dv += force * direction
                     heatV += half * force * approach
             if alphaB > zero:
-                resistivity = alphaB * radialWeight * pairSpeed / rhoMean
+                if transverseSignal:
+                    # Zero for uniform translation and relative normal motion.
+                    magneticSpeed = wp.length(wp.cross(vi - velocities[j], _physicalDirection(rhat)))
+                else:
+                    magneticSpeed = pairSpeed
+                resistivity = alphaB * radialWeight * magneticSpeed / rhoMean
                 if ratesOnly:
                     # B = rho q. Density is frozen for the diffusion bound.
                     rateB += rhoi * resistivity
@@ -116,7 +122,7 @@ _SPEC = OperatorSpec(
     outputs=(OutputSpec(dtype=_vec3), OutputSpec(dtype=_vec3),
              OutputSpec(dtype=scalar_t), OutputSpec(dtype=scalar_t), OutputSpec(dtype=scalar_t)),
     extras=tuple(ExtraSpec(name, ExtraKind.TENSOR) for name in ('velocities', 'fieldOverDensity', 'speed'))
-           + tuple(ExtraSpec(name, ExtraKind.SCALAR) for name in ('alphaV', 'alphaB', 'inverseMu', 'ratesOnly')),
+           + tuple(ExtraSpec(name, ExtraKind.SCALAR) for name in ('alphaV', 'alphaB', 'inverseMu', 'transverseSignal', 'ratesOnly')),
 )
 
 
@@ -136,7 +142,9 @@ def _evaluate(state, config, model, adjacency, speed, *, ratesOnly):
     return launchOperator(_SPEC, context, velocities=state.velocities,
                           fieldOverDensity=state.fieldOverDensity, speed=speed,
                           alphaV=scalar_t(model.alphaViscosity), alphaB=scalar_t(model.alphaResistivity),
-                          inverseMu=scalar_t(1 / model.mu), ratesOnly=wp.bool(ratesOnly))
+                          inverseMu=scalar_t(1 / model.mu),
+                          transverseSignal=wp.bool(model.resistivitySignal == 'transverse'),
+                          ratesOnly=wp.bool(ratesOnly))
 
 
 def shockDissipation(state, config, model, adjacency, speed):

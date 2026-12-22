@@ -12,7 +12,7 @@ from periodic import snapshot
 from validate_brio_wu import END, MAE_LIMITS
 from _mhdReference import wave_speeds
 
-from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.configurations.spmhd import RESISTIVITY_SIGNALS, SPMHDConfig
 from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
@@ -23,7 +23,7 @@ FIELDS = ('rho', 'vx', 'vy', 'p', 'Bx', 'By')
 
 
 def profile(state, pressure):
-    x = (state.positions[:, 0].numpy() + 1) % 2 - 1
+    x = wrapX(state.positions[:, 0].numpy())
     order = np.argsort(x)
     b, v = state.magneticField.numpy(), state.velocities.numpy()
     arrays = (state.densities.numpy(), v[:, 0], v[:, 1], pressure.numpy(), b[:, 0], b[:, 1])
@@ -123,6 +123,74 @@ def positiveState(state, model, t):
     return p, minima
 
 
+def wrapX(x):
+    """Coordinates and signed minimum-image differences in the length-two tube."""
+    return (x + 1) % 2 - 1
+
+
+class ParticleOrder:
+    """Measure original neighbors in cyclic UID order at accepted CPU states."""
+    def __init__(self, state, pressure, dx, t):
+        self.dx = dx
+        self.uids = state.UIDs.numpy().copy()
+        self.initialX = state.positions[:, 0].numpy().copy()
+        self.initialMasses = state.masses.numpy().copy()
+        self.minGap = math.inf
+        self.minimumGap = None
+        self.firstOrderViolation = None
+        self.previous = None
+        self.observe(state, pressure, 0, t)
+
+    def describe(self, index, sample):
+        step, time, values, gaps = sample
+        count = len(self.uids)
+        following = (index + 1) % count
+        i0, i1 = self.initialX[[index, following]]
+        initialMidpoint = wrapX(i0 + wrapX(i1 - i0) / 2)
+        midpoint = wrapX(values[index, 0] + gaps[index] / 2)
+        neighbors = (np.arange(index - 1, index + 3) % count)
+        neighborhood = []
+        for i in neighbors:
+            x, rho, p, vx, vy, vz, by = values[i]
+            neighborhood.append(dict(uid=int(self.uids[i]), initialX=float(self.initialX[i]),
+                                     initialMass=float(self.initialMasses[i]), x=float(wrapX(x)),
+                                     rho=float(rho), p=float(p), velocity=[float(vx), float(vy), float(vz)],
+                                     By=float(by)))
+        return dict(step=step, time=time, pairUIDs=self.uids[[index, following]].tolist(),
+                    gapOverDx=float(gaps[index]) / self.dx, x=float(midpoint),
+                    initialMidpointX=float(initialMidpoint),
+                    initialTransition='center' if abs(initialMidpoint) < 0.5 else 'periodicSeam',
+                    spansInitialMassJump=bool(self.initialMasses[index] != self.initialMasses[following]),
+                    xFromCentralJump=float(midpoint), xFromSeamJump=float(wrapX(midpoint - 1.)),
+                    neighborhood=neighborhood)
+
+    def observe(self, state, pressure, step, t):
+        if not np.array_equal(state.UIDs.numpy(), self.uids):
+            raise ValueError('Brio–Wu particle identities changed slot order')
+        x, rho = state.positions[:, 0].numpy(), state.densities.numpy()
+        gaps = wrapX(np.diff(x, append=x[:1]))
+        values = np.column_stack((x, rho, pressure.numpy(), state.velocities.numpy(),
+                                  rho * state.fieldOverDensity[:, 1].numpy()))
+        sample = (step, t, values, gaps)
+        index = int(gaps.argmin())
+        if gaps[index] < self.minGap:
+            self.minGap = float(gaps[index])
+            self.minimumGap = self.describe(index, sample)
+        if self.firstOrderViolation is None and gaps[index] <= 0:
+            violations = np.flatnonzero(gaps <= 0)
+            first = int(violations[0])
+            self.firstOrderViolation = self.describe(first, sample)
+            following = (violations + 1) % len(self.uids)
+            self.firstOrderViolation['sameStepPairUIDs'] = self.uids[np.column_stack((violations, following))].tolist()
+            if self.previous is not None:
+                self.firstOrderViolation['previousAccepted'] = self.describe(first, self.previous)
+        self.previous = sample
+
+    def metrics(self):
+        return dict(minGapOverDx=self.minGap / self.dx, minimumGap=self.minimumGap,
+                    firstOrderViolation=self.firstOrderViolation)
+
+
 def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=True, video=True,
               progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if video and not plot:
@@ -135,7 +203,8 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
     path.mkdir(parents=True, exist_ok=False)
     initial = snapshot(system, config, model)
     pressure, minima = positiveState(system.state, model, system.t)
-    step, nextFrame, minGap = 0, END / 40, config.dx
+    step, nextFrame = 0, END / 40
+    order = ParticleOrder(system.state, pressure, config.dx, system.t)
     frames = None
     if plot:
         from brio_wu_plot import BrioWuProfiles
@@ -168,9 +237,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
                 raise RuntimeError(f'stopping on clock stall at t={system.t:.9g}')
             pressure, currentMinima = positiveState(state, model, system.t)
             minima = tuple(min(a, b) for a, b in zip(minima, currentMinima))
-            x = state.positions[:, 0].numpy()
-            gaps = (np.diff(x, append=x[:1]) + 1) % 2 - 1
-            minGap = min(minGap, float(gaps.min()))
+            order.observe(state, pressure, step, system.t)
             alarm = vmax > 100
             if alarm:
                 print('[warpSPH] VELOCITY ALARM', flush=True)
@@ -194,9 +261,10 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
                            seconds=wall, msPerStep=rate, minDt=minDt if step else None,
                            maxDt=maxDt if step else None, cleaningSigma=model.cleaningSigma,
                            tensileCorrection=model.tensileCorrection, alphaViscosity=model.alphaViscosity,
-                           alphaResistivity=model.alphaResistivity, error=type(failure).__name__,
+                           alphaResistivity=model.alphaResistivity, resistivitySignal=model.resistivitySignal,
+                           error=type(failure).__name__,
                            reason=str(failure), minima=dict(zip(('rho', 'u', 'p'), minima)),
-                           minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)))
+                           minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)), **order.metrics())
             (path / 'aborted_metrics.json').write_text(json.dumps(aborted, indent=2, allow_nan=False) + '\n')
         except Exception as exc:
             print(f'Failed to save aborted metrics: {exc}', flush=True)
@@ -228,16 +296,17 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
                   transverseMotion=float(np.max(np.abs(data['vy'][measured]))) > 0.1,
                   normalField=maxBxError < 0.15,
                   energy=abs(energyDrift) < 0.02,
-                  particleOrder=minGap > 0)
+                  particleOrder=order.minGap > 0)
     result = dict(case='brio-wu', nx=nx, particles=len(data['x']), time=system.t, steps=step, seconds=wall,
                   msPerStep=1000 * wall / step, dtype=str(config.dtype), gamma=model.gamma, mu=model.mu,
                   cleaningSigma=model.cleaningSigma, tensileCorrection=model.tensileCorrection,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
+                  resistivitySignal=model.resistivitySignal,
                   firstDt=firstDt, minDt=minDt, maxDt=maxDt, dtMax=dtMax, initial=initial, final=final,
                   energyDrift=energyDrift, entropyProxyDrift=final['entropyProxy'] / initial['entropyProxy'] - 1,
                   momentumChange=math.dist(initial['momentum'], final['momentum']), maxBxError=maxBxError,
-                  minGapOverDx=minGap / config.dx, minima=dict(zip(('rho', 'u', 'p'), minima)),
-                  exactFastHeads=heads, quietPlateauErrors=plateaus, checks=checks)
+                  minima=dict(zip(('rho', 'u', 'p'), minima)),
+                  exactFastHeads=heads, quietPlateauErrors=plateaus, checks=checks, **order.metrics())
     if reference is not None:
         errors = profileErrors(data, reference)
         result.update(referencePath=str(referencePath), referencePointCount=len(reference['x']),
@@ -259,6 +328,7 @@ def parseArgs(argv=None):
     cleaning.add_argument('--no-cleaning', action='store_const', const=None, dest='sigma')
     parser.add_argument('--alpha-viscosity', type=float, default=1.)
     parser.add_argument('--alpha-resistivity', type=float, default=1.)
+    parser.add_argument('--resistivity-signal', choices=RESISTIVITY_SIGNALS, default='fast')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--reference', type=Path,
                         help='Single-block Athena++ primitive .tab or NPZ with time, x, rho, vx, vy, p, Bx and By')
@@ -269,6 +339,7 @@ def parseArgs(argv=None):
 if __name__ == '__main__':
     args = parseArgs()
     model = SPMHDConfig(gamma=2., cleaningSigma=args.sigma, tensileCorrection=args.xi,
-                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity)
+                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
+                        resistivitySignal=args.resistivity_signal)
     runBrioWu(args.nx, model, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
               plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

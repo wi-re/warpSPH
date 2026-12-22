@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from brio_wu import END, loadReference, parseArgs, positiveState, profileErrors, runBrioWu
+from brio_wu import END, ParticleOrder, loadReference, parseArgs, positiveState, profileErrors, runBrioWu
 from warpSPH.configurations.spmhd import SPMHDConfig
 from warpSPH.sample.brioWuSPMHD import brioWuSPMHD
 
@@ -121,3 +121,62 @@ def test_brio_wu_rejects_incompatible_athena_tables(tmp_path, time, tableOptions
 def test_brio_wu_video_requires_plotting(tmp_path):
     with pytest.raises(ValueError, match='Video requires plot=True'):
         runBrioWu(64, SPMHDConfig(gamma=2.), exportRoot=tmp_path, plot=False, video=True)
+
+
+
+@pytest.mark.parametrize(('pair', 'location', 'midpoint'), (
+    ((63, 64), 'center', 0.),
+    ((127, 0), 'periodicSeam', -1.),
+))
+def test_brio_wu_records_first_crossing_and_later_minimum(pair, location, midpoint):
+    model = SPMHDConfig(gamma=2.)
+    system, config, _ = brioWuSPMHD(64, model=model)
+    state = system.state
+    pressure, _ = positiveState(state, model, 0.)
+    probe = ParticleOrder(state, pressure, config.dx, 0.)
+    first, following = pair
+    before = state.positions[:, 0].clone()
+
+    # A particle moving through the seam must still have positive cyclic
+    # neighbor gaps. This state is manually constructed without solver steps.
+    state.positions[:, 0] = (before + 0.01 + 1) % 2 - 1
+    probe.observe(state, pressure, 1, 0.01)
+    assert probe.firstOrderViolation is None
+
+    state.positions[:, 0] = before
+    delta = config.dx / 4
+    state.positions[first, 0] = midpoint + delta
+    state.positions[following, 0] = midpoint - delta
+    state.velocities[first, 1] = 0.25
+    state.densities[following] = 0.4
+    pressure[following] = 0.2
+    state.fieldOverDensity[following, 1] = 0.5
+    probe.observe(state, pressure, 2, 0.02)
+
+    event = probe.firstOrderViolation
+    assert event['step'] == 2 and event['time'] == 0.02
+    assert event['pairUIDs'] == list(pair) and event['sameStepPairUIDs'] == [list(pair)]
+    assert event['gapOverDx'] == pytest.approx(-0.5)
+    assert event['initialTransition'] == location and event['spansInitialMassJump']
+    assert event['x'] == pytest.approx(midpoint)
+    assert event['xFromCentralJump'] == pytest.approx(midpoint)
+    assert event['xFromSeamJump'] == pytest.approx(-1. if midpoint == 0 else 0.)
+    assert [row['uid'] for row in event['neighborhood']] == [(first + k) % 128 for k in (-1, 0, 1, 2)]
+    a, b = event['neighborhood'][1:3]
+    assert a['velocity'] == [0., 0.25, 0.]
+    assert a['initialMass'] == pytest.approx(float(state.masses[first]))
+    assert b['initialMass'] == pytest.approx(float(state.masses[following]))
+    assert (b['rho'], b['p'], b['By']) == pytest.approx((0.4, 0.2, 0.2))
+    prior = event['previousAccepted']
+    assert prior['step'] == 1 and prior['time'] == 0.01
+    assert prior['pairUIDs'] == list(pair) and prior['gapOverDx'] == pytest.approx(1., abs=2e-5)
+    assert prior['neighborhood'][1]['velocity'] == [0., 0., 0.]
+    assert prior['neighborhood'][2]['p'] != b['p']
+
+    state.positions[first, 0] += delta
+    state.positions[following, 0] -= delta
+    probe.observe(state, pressure, 3, 0.03)
+    metrics = probe.metrics()
+    assert metrics['minGapOverDx'] == pytest.approx(-1.)
+    assert metrics['minimumGap']['step'] == 3 and metrics['minimumGap']['pairUIDs'] == list(pair)
+    assert metrics['firstOrderViolation'] == event

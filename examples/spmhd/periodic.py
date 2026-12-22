@@ -11,7 +11,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from _mhdReference import circular_alfven
 
-from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.configurations.spmhd import RESISTIVITY_SIGNALS, SPMHDConfig
 from warpSPH.modules.diagnostics.spmhd import budgets
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
@@ -83,6 +83,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
     result = dict(case=case, nx=nx, mu=model.mu, gamma=model.gamma,
                   tensileCorrection=model.tensileCorrection, cleaningSigma=model.cleaningSigma, time=system.t, steps=step,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
+                  resistivitySignal=model.resistivitySignal,
                   dtMax=dtMax, dtype=str(config.dtype), firstDt=firstDt, seconds=wall, msPerStep=1000 * wall / step,
                   initial=initial, final=final,
                   energyDrift=final['total'] / initial['total'] - 1,
@@ -124,11 +125,14 @@ if __name__ == '__main__':
     parser.add_argument('--sigma', type=float, help='Omit for ideal, 0 for wave transport, 0.2 for damping')
     parser.add_argument('--alpha-viscosity', type=float, default=0., help='Compression-only shock viscosity')
     parser.add_argument('--alpha-resistivity', type=float, default=0., help='Full-field artificial resistivity')
+    parser.add_argument('--resistivity-signal', choices=RESISTIVITY_SIGNALS, default='fast',
+                        help='Use the fast-wave bound or the transverse relative pair speed')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     args = parser.parse_args()
     model = SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi,
-                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity)
+                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
+                        resistivitySignal=args.resistivity_signal)
     runControl(args.case, args.nx, model,
                dtMax=args.dt_max, exportRoot=args.export_root, plot=True, video=True,
                progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

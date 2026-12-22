@@ -315,3 +315,32 @@ and implementation. No production promotion.
    heat identity, nonnegative coefficients, timestep and derivative replay.
    Reject a switch that merely turns off at the initial discontinuity if
    it cannot control the evolved jump.
+
+### GPU refinement and perturbation controls
+
+Use the existing GraphedIntegratorStep for the short oblique benchmark.
+Match the CPU wave, keep the device timestep live, and join accepted-state
+bounds and progress to the deferred validity read. Require eager parity
+and zero disabled captures. Compare endpoint RMS and phase against CPU
+at 32² or 64² to 1e-7 absolute for stable FP64 flows, then extend the
+same one-period control to 128² and higher to check spatial convergence.
+Record warmup, fallback, accepted replay counts and elapsed cost.
+
+At t=0, compare subtracting the entire constant stress with a perturbation
+energy formulation, both at xi=0. Isolate the reference pressure and
+magnetic pieces. An explicitly prescribed uniform reference can be used
+only for a test with that background. Require positive states, the earlier
+RMS, amplitude, phase and drift limits, and the corresponding instantaneous
+energy and momentum identities before retaining such a variant. Check
+physical energy separately from any modified invariant.
+
+The original first paired-dissipation crossing is between the second and
+third light particles at both resolutions. To check sensitivity to the
+kernel, compare Core Wendland C2 with cubic at identical compact support,
+same mass ratio, recalibrated lattice masses and unchanged initial P and B.
+Use the same Brio–Wu limits with fixed unit viscosity, xi=1 and sigma=0.2.
+Compare each signal against its own cubic row. Require positive spacing
+throughout, decreasing profile errors on refinement (except Bx near zero)
+and the existing budgets. The [Dehnen & Aly analysis](https://arxiv.org/abs/1204.2471)
+motivates a sensitivity test. Its three-dimensional pairing results do
+not diagnose this one-dimensional shock.

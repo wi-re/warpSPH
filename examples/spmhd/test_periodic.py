@@ -109,7 +109,7 @@ def test_seed_transport_and_timestep():
 
 
 @pytest.mark.parametrize('kwargs', [{'tensileCorrection': 2}, {'mu': 0}, {'gamma': 1}, {'cleaningSigma': -1},
-                                    {'mu': float('nan')}, {'cleaningSigma': float('inf')}])
+                                    {'mu': float('nan')}, {'cleaningSigma': float('inf')}, {'resistivitySignal': 'unknown'}])
 def test_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
         SPMHDConfig(**kwargs)
@@ -148,13 +148,13 @@ def test_nonuniform_correction_has_momentum_and_work_costs():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')
-@pytest.mark.parametrize('dissipation', [False, True])
-def test_cuda_stage_replay(dissipation):
+@pytest.mark.parametrize('resistivitySignal', [None, 'fast', 'transverse'])
+def test_cuda_stage_replay(resistivitySignal):
     """Capture only the RHS on a valid list. Reject any deferred stale result."""
     from warpSPHCore.radiusSearch import deferVerletChecks
     model = SPMHDConfig(mu=1.7, cleaningSigma=0.2, tensileCorrection=0.5)
-    if dissipation:
-        model = replace(model, alphaViscosity=1., alphaResistivity=1.)
+    if resistivitySignal is not None:
+        model = replace(model, alphaViscosity=1., alphaResistivity=1., resistivitySignal=resistivitySignal)
     cpu, cfg = distorted(2, model)
     target, _ = spmhdStep(cpu, 0.001, cfg, model)
     expectedLimit = timestepLimit(cpu.state, cfg, model, adjacency=cpu.adjacency)

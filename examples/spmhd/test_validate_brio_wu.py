@@ -32,8 +32,8 @@ def saved(root, name, nx=128, dt=0.00025, errors=1., **changes):
 
 def test_passes_matched_pair_and_coarse_half_timestep(tmp_path, capsys):
     coarse = saved(tmp_path, 'coarse')
-    fine = saved(tmp_path, 'fine', nx=256, dt=0.000125, errors=0.8)
-    half = saved(tmp_path, 'half', dt=0.000125)
+    fine = saved(tmp_path, 'fine', nx=256, dt=0.000125, errors=0.8, resistivitySignal='fast')
+    half = saved(tmp_path, 'half', dt=0.000125, resistivitySignal='fast')
     assert main([str(coarse), str(fine), '--half-dt', str(half)]) == 0
     output = capsys.readouterr().out
     assert 'Fine minus coarse MAE changes' in output
@@ -46,6 +46,7 @@ def test_passes_matched_pair_and_coarse_half_timestep(tmp_path, capsys):
     ({'minima': {'rho': 0.125, 'u': float('nan'), 'p': 0.1}}, 'FAIL  positive density'),
     ({'referencePath': 'another.npz'}, 'matching model settings, reference name and grid size'),
     ({'referencePointCount': 2048}, 'matching model settings, reference name and grid size'),
+    ({'resistivitySignal': 'transverse'}, 'matching model settings, reference name and grid size'),
 ])
 def test_rejects_bad_refinement_evidence(tmp_path, capsys, changes, message):
     coarse = saved(tmp_path, 'coarse')
@@ -66,6 +67,7 @@ def test_recomputes_motion_from_profile(tmp_path, capsys):
 @pytest.mark.parametrize('changes, message', [
     ({'dt': 0.0002}, 'FAIL  measured coarse initial timestep halved'),
     ({'alphaResistivity': 0.}, 'half-timestep run to match the coarse'),
+    ({'resistivitySignal': 'transverse'}, 'half-timestep run to match the coarse'),
 ])
 def test_verifies_half_timestep_and_settings(tmp_path, capsys, changes, message):
     coarse = saved(tmp_path, 'coarse')
