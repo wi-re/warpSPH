@@ -690,3 +690,61 @@ to 1e-10 from the prior two runs. Compare the components around t=0.6,
 0.8 and 1. Deformation prevents interpreting a material wavenumber as
 a fixed physical wavelength. A large short-scale contribution cannot
 identify an eigenmode or establish a unique cause.
+
+**Shock force balance.** The rerun (37.89 s / 23.67 ms per step,
+previously 40.49 s / 25.29 ms) reproduces the endpoint profiles bitwise.
+The [snapshot](reports/spmhd/force-switch/crossing512/crossing.npz)
+at step 810 has gap 1.4391e-6 and relative velocity −0.023655.
+Both mirrored pairs cross on step 811. The [full force audit](reports/spmhd/force-switch/crossing-force512.json)
+reproduces the stored density, pressure and field exactly. The independent
+neighbor sums and restaged forces agree to 3.88e-13. For the two light
+particles 512 and 513, positive relative acceleration opens the gap.
+
+| Contribution to relative acceleration along x | Value |
+| --- | ---: |
+| Gas pressure | +1.34534 |
+| Magnetic pressure | −13.45320 |
+| Tension | +0.04372 |
+| Tensile correction | −0.04372 |
+| Artificial viscosity | +11.88846 |
+| Net | −0.21940 |
+
+The pair itself contributes +0.54064. Neighbor 511 contributes −27.4019,
+mostly magnetic pressure, countered by other light neighbors. Direct
+viscous repulsion contributes only +0.00499. This diagnoses the final
+instant of closure. Earlier velocities and the time-integrated work
+could have different origins. Increasing the direct viscosity coefficient
+on this evidence alone is unjustified.
+
+**Vortex spectrum.** The [two repeats](reports/spmhd/force-switch/spectra-comparison.txt)
+reproduce all prior endpoint profile metrics exactly. Full and partial
+constraint timings are 68.35 s / 52.66 ms and 67.63 s / 52.92 ms per
+step, versus 68.53 s / 52.80 ms and 68.56 s / 53.65 ms. Parseval
+residuals stay below 2.2e-19. The high band contains wavelengths up to
+four initial particle spacings in material coordinates.
+
+| Time | Full high RMS / share of squared error | Partial high RMS / share |
+| --- | --- | --- |
+| ≈0.6 | 2.21e-4 / 4.62% | 1.45e-5 / 0.018% |
+| ≈0.8 | 0.00688 / 33.2% | 0.000796 / 10.7% |
+| 1.0 | 0.01525 / 45.7% | 0.00344 / 45.9% |
+
+The endpoint shares are similar even though both short- and long-scale
+absolute errors are much smaller for χ=0.96. In the full case, the two
+exact axis bins together account for 0.042% of the high-band power.
+The checkerboard amplitude is below 6e-9. A single coherent Nyquist
+pattern does not explain the observed error. Localized and sheared
+patterns remain possible. The frozen uniform-lattice result is a
+screen for poor choices, not a sufficient stability criterion.
+
+**Verification.** Focused SPMHD and continuum reference tests pass 235
+in FP64 including CUDA, and 218 in CPU FP32 with 17 precision/device
+skips. Warp warns about non-leaf gradient access in two direction tests.
+Both derivatives agree with finite differences. The import audit,
+13,658-test collection, seven case-spec checks and the shared dissipation
+gradient script passed. The full repository suite was not executed.
+The [local index](reports/spmhd/force-switch/README.md) covers 70 movies
+and 2,850 decoded frames for this phase. It retains the failed trajectory
+checks, timings, frozen source hashes and evidence checksums. The
+solver remains experimental pending a convergent contact treatment and
+a nonlinear formulation that meets both profile and conservation gates.

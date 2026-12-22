@@ -242,6 +242,18 @@ kernel in a resolution comparison. In 2D `--kernel wendland2` uses
 The standard-deviation widths differ at equal support (Dehnen & Aly,
 Table 1). Each kernel gets its own lattice mass calibration.
 
+Each saved vortex sample also reports a spectrum of the velocity error
+on the **initial particle labels**. Subtract the exact velocity at current
+positions, restore original UID order and transform on the original square
+lattice. `labelHighErrorFraction` is the share of squared error at radial
+wavenumber ≥ nx/4 cycles per box. This corresponds to at most four initial
+spacings. `labelHighErrorRMS` and `labelSmoothErrorRMS` are absolute
+amplitudes with equal mass weights. The two Nyquist axes and checkerboard
+are individual bins within the high band for even nx. The Parseval residual
+compares total spectral power to the mean squared error in particle space.
+These label coordinates follow the fluid. They do not measure a physical
+wavelength on the deformed cloud.
+
 ### Fixed-volume experiment
 
 This local extension of the [variational SPH work pairing](https://arxiv.org/abs/astro-ph/0310790)
@@ -393,6 +405,17 @@ particle IDs and masses, positions relative to both transitions, and a
 four-particle neighborhood. The first violation includes the preceding
 accepted sample and all tied pairs. The event is bracketed between accepted
 states. A sorted profile alone cannot identify a crossing.
+
+Pass `--save-crossing` to write `crossing.npz` in the export directory
+if a crossing occurs. It contains all particles at the **preceding**
+accepted step, the simultaneous crossing labels and the model inputs.
+Use the same precision for the offline force comparison.
+
+```sh
+python examples/spmhd/brio_wu.py --nx 512 --dt-max 0.0000625 --alpha-conductivity 1 \
+    --resistivity-signal transverse --save-crossing --export-root reports/first-crossing
+python examples/spmhd/brio_wu_crossing.py reports/first-crossing/crossing.npz
+```
 
 For a kernel sensitivity check, `--kernel wendland2` selects Core's
 one-dimensional Wendland C2 instead of `cubic`. Both use R = 4 dx and
