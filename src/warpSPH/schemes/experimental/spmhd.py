@@ -5,7 +5,7 @@ from warpSPHCore.profiling import record_function
 from ...modules.eos import idealGasEOS
 from ...modules.spmhd import (clean, fastBound, induction, refreshDensity,
                               stressAcceleration, tensileAcceleration)
-from ...modules.spmhd.dissipation import shockDissipation
+from ...modules.spmhd.dissipation import shockDissipation, thermalConduction
 from ...systems.spmhd import SPMHDUpdate
 
 
@@ -33,6 +33,9 @@ def spmhdStep(system, dt, config, schemeConfig, verbose=False):
             dv = dv + shock.acceleration
             dq = dq + shock.induction
             du = du + shock.viscousHeating + shock.resistiveHeating
+    if schemeConfig.alphaConductivity:
+        with record_function('[warpSPH] - [SPMHD] thermal conduction'):
+            du = du + thermalConduction(s, config, schemeConfig, system.adjacency, pressure)
     if schemeConfig.cleaningSigma is not None:
         with record_function('[warpSPH] - [SPMHD] constrained cleaning'):
             correction, dphi = clean(system, config, speed, divV, schemeConfig.cleaningSigma)

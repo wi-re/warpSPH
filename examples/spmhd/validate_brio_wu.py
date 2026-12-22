@@ -12,7 +12,7 @@ import numpy as np
 END = 0.1
 MAE_LIMITS = dict(rho=0.08, vx=0.16, vy=0.25, p=0.10, Bx=0.05, By=0.20)
 MODEL = ('dtype', 'gamma', 'mu', 'cleaningSigma', 'tensileCorrection',
-         'alphaViscosity', 'alphaResistivity', 'resistivitySignal', 'kernel')
+         'alphaViscosity', 'alphaResistivity', 'alphaConductivity', 'resistivitySignal', 'kernel')
 REFERENCE = ('referencePath', 'referencePointCount')
 
 
@@ -29,6 +29,7 @@ def load(directory):
         raise ValueError(f'{metrics} must identify a named comparison reference and grid size')
     # Archived runs used the cubic spline and fast signal.
     row.setdefault('kernel', 'cubic')
+    row.setdefault('alphaConductivity', 0.)
     row.setdefault('resistivitySignal', 'fast')
     if row['kernel'] not in ('cubic', 'wendland2'):
         raise ValueError(f'{metrics} contains an unknown kernel')

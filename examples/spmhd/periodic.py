@@ -103,7 +103,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
     result = dict(case=case, nx=nx, mu=model.mu, gamma=model.gamma,
                   tensileCorrection=model.tensileCorrection, cleaningSigma=model.cleaningSigma, time=system.t, steps=step,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
-                  resistivitySignal=model.resistivitySignal,
+                  resistivitySignal=model.resistivitySignal, alphaConductivity=model.alphaConductivity,
                   dtMax=dtMax, dtype=str(config.dtype), firstDt=firstDt, seconds=wall, msPerStep=1000 * wall / step,
                   initial=initial, final=final,
                   energyDrift=final['total'] / initial['total'] - 1,
@@ -146,6 +146,8 @@ if __name__ == '__main__':
     parser.add_argument('--sigma', type=float, help='Omit for ideal, 0 for wave transport, 0.2 for damping')
     parser.add_argument('--alpha-viscosity', type=float, default=0., help='Compression-only shock viscosity')
     parser.add_argument('--alpha-resistivity', type=float, default=0., help='Full-field artificial resistivity')
+    parser.add_argument('--alpha-conductivity', type=float, default=0.,
+                        help='Price thermal diffusion driven by gas-pressure jumps')
     parser.add_argument('--resistivity-signal', choices=RESISTIVITY_SIGNALS, default='fast',
                         help='Use the fast-wave bound or the transverse relative pair speed')
     parser.add_argument('--reference-stress', choices=REFERENCE_CHOICES, default='none')
@@ -154,7 +156,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     model = SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi,
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
-                        resistivitySignal=args.resistivity_signal)
+                        resistivitySignal=args.resistivity_signal, alphaConductivity=args.alpha_conductivity)
     bx = {'guide': 4., 'alfven': 1.}.get(args.case, 0.)
     if not bx and args.reference_stress in ('magnetic', 'full'):
         parser.error('Only the guide and alfven cases prescribe a nonzero background field')

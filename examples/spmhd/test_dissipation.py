@@ -6,8 +6,9 @@ import pytest
 import torch
 
 from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.spmhd import fastBound, refreshDensity
-from warpSPH.modules.spmhd.dissipation import shockDampingRate, shockDissipation
+from warpSPH.modules.spmhd.dissipation import shockDampingRate, shockDissipation, thermalConduction
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.sample.spmhd import periodicSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
@@ -108,7 +109,7 @@ def test_resistivity_handles_unequal_density_and_separating_motion():
     torch.testing.assert_close(power, power.new_zeros(()))
 
 
-@pytest.mark.parametrize('name', ['alphaViscosity', 'alphaResistivity'])
+@pytest.mark.parametrize('name', ['alphaViscosity', 'alphaResistivity', 'alphaConductivity'])
 def test_large_coefficient_limits_timestep(name):
     system, config = pair()
     s = system.state
@@ -246,3 +247,85 @@ def test_shock_dissipation_gradcheck(resistivitySignal, dim):
         return (*dissipation, rate)
 
     assert torch.autograd.gradcheck(evaluate, inputs)
+
+
+
+def test_price_conduction_matches_unequal_mass_pair_and_frozen_bound():
+    system, config = pair()
+    s = system.state
+    model = SPMHDConfig(alphaConductivity=1.2)
+    _, u, p, _ = idealGasEOS(None, s.internalEnergies, None, s.densities, model.gamma)
+    heat = thermalConduction(s, config, model, system.adjacency, p)
+    # Price (2008), equations 28 and 33, with the independent cubic gradient.
+    h = 0.125
+    minusGradient = 0.5 / h**2 * (2 - 0.14 / h)**2
+    rhoMean = s.densities.mean()
+    pressureSpeed = ((p[1] - p[0]).abs() / rhoMean).sqrt()
+    row = model.alphaConductivity * s.masses.flip(0) * pressureSpeed * minusGradient / rhoMean
+    torch.testing.assert_close(heat, row * (u.flip(0) - u))
+    torch.testing.assert_close(shockDampingRate(s, config, model, system.adjacency, signal(s, model)),
+                               2 * row)
+    integratedPower = s.masses @ heat
+    assert abs(float(integratedPower)) < max(1e-10, torch.finfo(heat.dtype).eps)
+    assert heat[0] > 0 and heat[1] < 0 and s.masses @ (heat / u) > 0
+
+
+def test_price_conduction_sensor_uses_gas_pressure_at_magnetized_contacts():
+    system, config = pair()
+    s = system.state
+    model = SPMHDConfig(alphaConductivity=1.)
+    b = s.positions.new_tensor([[0.75, 0.8, 0.], [0.75, 0.2, 0.]])
+    s.fieldOverDensity = b / s.densities[:, None]
+    pressure = s.densities.new_ones(2)
+    s.internalEnergies = pressure / ((model.gamma - 1) * s.densities)
+    assert s.internalEnergies[0] != s.internalEnergies[1]
+    assert torch.count_nonzero(thermalConduction(s, config, model, system.adjacency, pressure)) == 0
+    rate = shockDampingRate(s, config, model, system.adjacency, signal(s, model), pressure=pressure)
+    assert torch.count_nonzero(rate) == 0
+
+    # Total pressure can balance even when the gas-pressure sensor conducts.
+    magneticPressure = b.square().sum(1) / (2 * model.mu)
+    pressure = 1. - magneticPressure
+    s.internalEnergies = pressure / ((model.gamma - 1) * s.densities)
+    heat = thermalConduction(s, config, model, system.adjacency, pressure)
+    assert torch.count_nonzero(heat) == 2
+    torch.testing.assert_close(s.masses @ heat, heat.new_zeros(()))
+
+
+def test_price_conduction_stage_changes_only_thermal_rate(monkeypatch):
+    system, config = pair()
+    model = SPMHDConfig(alphaViscosity=1., alphaResistivity=1., alphaConductivity=1.)
+
+    def disabledConduction(*args):
+        pytest.fail('The disabled conductivity branch must not launch its operator')
+
+    with monkeypatch.context() as patch:
+        patch.setattr('warpSPH.schemes.experimental.spmhd.thermalConduction', disabledConduction)
+        off, _ = spmhdStep(system, 0.001, config, replace(model, alphaConductivity=0.))
+    on, _ = spmhdStep(system, 0.001, config, model)
+    s = system.state
+    pressure = idealGasEOS(None, s.internalEnergies, None, s.densities, model.gamma)[2]
+    heat = thermalConduction(s, config, model, system.adjacency, pressure)
+    assert torch.count_nonzero(heat) == 2
+    for key in ('dxdt', 'dvdt', 'dqdt', 'dphidt'):
+        assert torch.equal(getattr(on, key), getattr(off, key))
+    torch.testing.assert_close(on.dudt, off.dudt + heat)
+
+
+def test_price_conduction_gradcheck():
+    system, config = pair(2)
+    s = system.state
+    if s.positions.dtype != torch.float64:
+        pytest.skip('gradcheck requires a fresh FP64 process')
+    model = SPMHDConfig(alphaConductivity=0.9)
+    names = ('positions', 'supports', 'masses', 'densities', 'internalEnergies')
+    args = tuple(getattr(s, key).detach().requires_grad_() for key in names)
+
+    def rates(*values):
+        state = replace(s, **dict(zip(names, values, strict=True)))
+        pressure = idealGasEOS(None, state.internalEnergies, None, state.densities, model.gamma)[2]
+        heat = thermalConduction(state, config, model, system.adjacency, pressure)
+        bound = shockDampingRate(state, config, model, system.adjacency, signal(state, model), pressure=pressure)
+        return heat, bound
+
+    assert torch.autograd.gradcheck(rates, args)

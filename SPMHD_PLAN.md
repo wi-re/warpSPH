@@ -364,3 +364,59 @@ relative energy and entropy drift <1e-5, and report normalized divergence.
 Repeat the better control at half dt and with zero bulk velocity to
 separate timestep and frame effects. Keep errors relative to rotational
 motion after subtracting the prescribed boost.
+
+### Pressure jump at the first crossing
+
+The two low-mass pairs close slowly with large thermal pressure variations
+among their immediate neighbors. At the previous accepted step, 2w/c̄ is
+0.0062 for fast resistivity and 0.0342 for the transverse signal. Test
+[Price (2008), eqs. 28–33](https://arxiv.org/abs/0709.2772) artificial
+thermal conduction, reusing the existing explicit-pressure operator at
+unit coefficient. Compare against zero with cubic, xi=1, sigma=0.2 and
+both existing dissipation coefficients 1. Change only conductivity within
+each signal choice. This is a gas-pressure sensor, so test separately a
+uniform gas pressure contact, unequal masses and heat flow from larger u
+to smaller u. Require zero integrated thermal work to 1e-10, dissipative
+sign, timestep limiting, unchanged magnetic and momentum derivatives,
+and the original refinement, positivity, order and accuracy gates. Check
+a pressure-balanced magnetic discontinuity to quantify false conduction.
+
+### Vortex kernel and replay sensitivity
+
+At 128² the unshifted cubic vortex conserves physical energy yet loses
+profile accuracy under refinement. P₀=1 reduces profile errors and fails
+the physical energy gate. Keep the gates. Vary only the compact kernel
+using Core Wendland C2 and calibrated masses, at R=4 dx, for the same
+boosted controls. Measure both energy budgets and the change in volume
+sum that accompanies a constant pressure shift. Check sensitivity to the
+Verlet buffer separately. The current boosted vortex rebuilds about every
+second step. Compare 1.2 and 2.0 at 64² with the same kernel, require
+identical steps, no hidden disabled graph and profile RMS changes below
+1e-6. Count accepted replays, rebuilds and end-to-end cost with video.
+No change to the default buffer follows from a single timing.
+
+### Order beyond the first refinement
+
+A positive coarse gap can change sign at the next resolution. If either
+conductive signal passes the 128 and 256 checks, retain the same coefficient
+and try 512 with dt capped at 0.0000625. Repeat the 128 case with half
+the timestep. Use the same reference grid and the same six MAE, positivity,
+ordering and energy gates. Report any first failing time in units of dx
+to distinguish an early local crossing from later growth.
+
+### Periodic volume constraint
+
+The pressure reference trades physical energy for the volume term P₀ Σm/ρ.
+Test a local research variant of the variational SPH pairing for a periodic
+box. Preserve the initial calibrated volume exactly by a common density
+rescaling and subtract the volume-weighted mean velocity gradient and
+the adjoint mean stress. This is a new hypothesis, not an equation from
+the surveyed papers. Compare with both cubic vortex controls above at
+unchanged initial physical state, gas EOS and support. Do not combine it
+with any reference, tensile subtraction, cleaning or dissipation. Use the
+same profile, positivity, momentum, physical energy and entropy gates.
+In FP64 require instantaneous physical power, linear momentum rate and
+volume rate below 1e-10 on a nonuniform state. Check the density rate by
+finite differences, an aligned guide field, gradients and whole-step replay.
+Record reductions and timing. Any drift of the volume-weighted magnetic
+mean or local divergence remains a cost to measure.

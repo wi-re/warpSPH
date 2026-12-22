@@ -13,7 +13,7 @@ def load(directory, case, nx, *, sigma=None, xi=0.):
         if row[key] != value:
             raise ValueError(f'{directory}: expected {key}={value}, received {row[key]}')
     # Older records predate the optional shock operators and imply zero.
-    if any(row.get(key, 0.) != 0. for key in ('alphaViscosity', 'alphaResistivity')):
+    if any(row.get(key, 0.) != 0. for key in ('alphaViscosity', 'alphaResistivity', 'alphaConductivity')):
         raise ValueError(f'{directory}: smooth controls require disabled shock dissipation')
     if row.get('referencePressure', 0.) or any(row.get('referenceField', ())):
         raise ValueError(f'{directory}: baseline controls require unshifted stress')

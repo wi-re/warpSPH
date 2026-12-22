@@ -67,6 +67,7 @@ def test_recomputes_motion_from_profile(tmp_path, capsys):
 
 @pytest.mark.parametrize('changes, message', [
     ({'dt': 0.0002}, 'FAIL  measured coarse initial timestep halved'),
+    ({'alphaConductivity': 1.}, 'half-timestep run to match the coarse'),
     ({'alphaResistivity': 0.}, 'half-timestep run to match the coarse'),
     ({'resistivitySignal': 'transverse'}, 'half-timestep run to match the coarse'),
     ({'kernel': 'wendland2'}, 'half-timestep run to match the coarse'),

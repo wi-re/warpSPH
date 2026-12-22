@@ -195,6 +195,8 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
               progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if video and not plot:
         raise ValueError('Video requires plot=True')
+    if model.usesReferenceStress:
+        raise ValueError('The Brio–Wu control uses unshifted stress')
     if kernel not in BRIO_WU_KERNELS:
         raise ValueError('kernel must be cubic or wendland2')
     if dtMax is not None and (not math.isfinite(dtMax) or dtMax <= 0):
@@ -264,7 +266,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
                            maxDt=maxDt if step else None, cleaningSigma=model.cleaningSigma,
                            tensileCorrection=model.tensileCorrection, alphaViscosity=model.alphaViscosity,
                            alphaResistivity=model.alphaResistivity, resistivitySignal=model.resistivitySignal,
-                           error=type(failure).__name__,
+                           alphaConductivity=model.alphaConductivity, error=type(failure).__name__,
                            reason=str(failure), minima=dict(zip(('rho', 'u', 'p'), minima)),
                            minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)), **order.metrics())
             (path / 'aborted_metrics.json').write_text(json.dumps(aborted, indent=2, allow_nan=False) + '\n')
@@ -303,7 +305,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
                   msPerStep=1000 * wall / step, dtype=str(config.dtype), gamma=model.gamma, mu=model.mu,
                   cleaningSigma=model.cleaningSigma, tensileCorrection=model.tensileCorrection,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
-                  resistivitySignal=model.resistivitySignal,
+                  resistivitySignal=model.resistivitySignal, alphaConductivity=model.alphaConductivity,
                   firstDt=firstDt, minDt=minDt, maxDt=maxDt, dtMax=dtMax, initial=initial, final=final,
                   energyDrift=energyDrift, entropyProxyDrift=final['entropyProxy'] / initial['entropyProxy'] - 1,
                   momentumChange=math.dist(initial['momentum'], final['momentum']), maxBxError=maxBxError,
@@ -331,6 +333,8 @@ def parseArgs(argv=None):
     cleaning.add_argument('--no-cleaning', action='store_const', const=None, dest='sigma')
     parser.add_argument('--alpha-viscosity', type=float, default=1.)
     parser.add_argument('--alpha-resistivity', type=float, default=1.)
+    parser.add_argument('--alpha-conductivity', type=float, default=0.,
+                        help='Price thermal diffusion driven by gas-pressure jumps')
     parser.add_argument('--resistivity-signal', choices=RESISTIVITY_SIGNALS, default='fast')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--reference', type=Path,
@@ -343,6 +347,6 @@ if __name__ == '__main__':
     args = parseArgs()
     model = SPMHDConfig(gamma=2., cleaningSigma=args.sigma, tensileCorrection=args.xi,
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
-                        resistivitySignal=args.resistivity_signal)
+                        resistivitySignal=args.resistivity_signal, alphaConductivity=args.alpha_conductivity)
     runBrioWu(args.nx, model, kernel=args.kernel, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
               plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

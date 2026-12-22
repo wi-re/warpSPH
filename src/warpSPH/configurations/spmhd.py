@@ -19,6 +19,7 @@ class SPMHDConfig:
     # Fixed uniform references for the perturbation stress and its paired budget.
     referencePressure: float = 0.
     referenceField: tuple[float, float, float] = (0., 0., 0.)
+    alphaConductivity: float = 0.
 
     @property
     def usesReferenceStress(self):
@@ -36,7 +37,7 @@ class SPMHDConfig:
         sigma = self.cleaningSigma
         if sigma is not None and (not math.isfinite(sigma) or sigma < 0):
             raise ValueError('cleaningSigma must be finite and nonnegative')
-        for name in ('alphaViscosity', 'alphaResistivity'):
+        for name in ('alphaViscosity', 'alphaResistivity', 'alphaConductivity'):
             coefficient = getattr(self, name)
             if not math.isfinite(coefficient) or coefficient < 0:
                 raise ValueError(f'{name} must be finite and nonnegative')
