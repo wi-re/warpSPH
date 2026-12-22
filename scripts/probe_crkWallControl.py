@@ -17,6 +17,7 @@ def launch(case, args):
     density, pressure, velocity = {
         "closedBox": ((0.9, 1.1), (0.9, 1.1), (-0.05, 0.05)),
         "shockReflection": ((0, 6), (0, 15), (-1, 2)),
+        "piston": ((0, 3), (0, 4), (-1.5, 1.5)),
     }[case.name]
     setup_strip, update_strip = particlePlot([
         Field("densities", "Density", vMin=density[0], vMax=density[1]),
@@ -42,6 +43,22 @@ def launch(case, args):
             data = dict(data, lastStageReaction=system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0],
                         meanWallAcceleration=system.pairWork.wallAcceleration[:, 0],
                         gasMass=system.state.masses)
+            if case.name == "piston":
+                import torch
+                import warp as wp
+                # Accepted poses, since the last search holds midpoint geometry.
+                state = system.state
+                offsets = torch.stack([wp.to_torch(b.discretization.points)[0, 0, 0] for b in state.rigidBodies])
+                data["facePositions"] = state.bodyPoses[:, 0] + offsets
+        elif case.name == "piston":
+            import torch
+            # The registered sampled layers stay in input order.
+            nw = ctx.param("wallLayers")
+            half = ctx.spec.L / (2 * ctx.spec.nx)
+            state = system.state
+            x = state.positions[:, 0]
+            data = dict(data, gasMass=state.masses[nw:-nw],
+                        facePositions=torch.stack((x[nw - 1] + half, x[-nw] - half)))
         return data or None
 
     return caseMain(replace(case, setupPlot=setup, updatePlot=update, trajectoryData=trajectory_data), args)

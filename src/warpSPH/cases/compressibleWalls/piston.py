@@ -164,6 +164,7 @@ pistonCase = registerCase(Case(
         rho0=1.0,
         p0=1.0,
         pistonSpeed=1.0,
+        wallRepresentation='sampled',
         **WALL_PARAMS,
     ),
 ))

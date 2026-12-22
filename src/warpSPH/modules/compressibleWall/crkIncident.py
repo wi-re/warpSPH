@@ -1,4 +1,4 @@
-"""Frozen incident gas for stationary 1D CRK interval walls."""
+"""Incident gas at one stage of the 1D CRK interval walls."""
 
 import warp as wp
 from warpSPHCore import KernelFunctions, SupportScheme
@@ -37,9 +37,12 @@ def requireCRKIntervals(state, config, scheme):
             or body.discretization.points.shape != (1, 2) or body.dynamic
             or body.prescribedAcceleration is not None for body in state.rigidBodies)
             or state.bodyPoses is None or state.bodyPoses.shape != (2, 1)
-            or state.bodyVelocities is None or bool(state.bodyVelocities.any())
+            or state.bodyVelocities is None or state.bodyVelocities.shape != (2, 1)
+            or (state.bodyAccelerations is not None and bool(state.bodyAccelerations.any()))
             or bool(state.kinds.any())):
-        raise NotImplementedError('CRK intervals require a stationary pair of single-face bodies and gas rows only')
+        raise NotImplementedError('CRK intervals require two constant-velocity single-face bodies and gas rows only')
+    if not scheme.crkReflectGas and bool(state.bodyVelocities.any()):
+        raise NotImplementedError('Translating intervals require the reflected gas prescription')
 
 
 @wp.kernel

@@ -42,7 +42,7 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
                     requireCRKIntervals(state, config, schemeConfig)
                 continuation = prepareCRKIntervals(system, config, reflected=schemeConfig.crkReflectGas)
         if continuation is None and getattr(schemeConfig, 'crkReflectGas', False):
-            raise NotImplementedError('Reflected CRK gas requires stationary interval bodies')
+            raise NotImplementedError('Reflected CRK gas requires interval bodies')
         wall = beginCompressibleWall(state, config) if continuation is None else None
         startStage(system, state, config, stageIndex)
     with record_function(f'[warpSPH] - [{label} - {supportLabel}] optimal support'):

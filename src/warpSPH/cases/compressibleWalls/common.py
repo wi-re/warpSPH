@@ -49,13 +49,15 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
     intervals = representation in ('intervals', 'reflected')
     if intervals:
         from ...enumTypes import CompressibleSPHScheme
-        if ctx.scheme is not CompressibleSPHScheme.CRKSPH or wallVelocity != (0.0, 0.0):
-            raise NotImplementedError('Interval walls require stationary 1D CRKSPH')
+        if ctx.scheme is not CompressibleSPHScheme.CRKSPH:
+            raise NotImplementedError('Interval walls require 1D CRKSPH')
+        if wallVelocity != (0.0, 0.0) and representation != 'reflected':
+            raise NotImplementedError('Translating intervals require the reflected gas prescription')
         schemeConfig.crkReflectGas = representation == 'reflected'
         if nw < 1 or 2 * nw >= x.numel():
             raise ValueError('A walled interval needs two solid layers and a nonempty gas region')
         # Cell boundaries on the same device lattice as the gas rows.
-        edges = torch.arange(nx + 1, device=x.device, dtype=x.dtype) * dx - 0.5 * ctx.spec.L
+        edges = torch.arange(gaps[0], nx - gaps[1] + 1, device=x.device, dtype=x.dtype) * dx - 0.5 * ctx.spec.L
         obstacles = [('interval', (outer - face) * 0.5, (face + outer) * 0.5)
                      for face, outer in ((edges[nw], edges[0]), (edges[-nw-1], edges[-1]))]
         x = x[nw:-nw].contiguous()
@@ -98,6 +100,8 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
         from ..common.weaklyCompressible import attachElementObstacles
         from ...configurations.rigidBody import BCType
         state = attachElementObstacles(state, obstacles, wallKind=BCType.freeSlip)
+        for row, speed in enumerate(wallVelocity):
+            state.bodyVelocities[row, 0] = speed
 
     system = ctx.SimulationSystem(state=state, adjacency=None, domain=config.domain)
     config.dx = dx
