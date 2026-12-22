@@ -30,7 +30,12 @@ going on, so it is not optional bookkeeping:
 
 Code that consumes analytic walls (`modules/analyticBoundary/`, the wall call
 sites in schemes, systems, rigid bodies and cases, and their tests) follows
+`AGENTS.md` in the matching curvatureBoundaries checkout, normally
 `../curvatureBoundaries/AGENTS.md`. Those rules take precedence over any plan.
+In a separate worktree or on a dedicated experimental branch, review each
+step and continue clear in-scope follow-ups, including investigating
+failures. Keep the user updated. Pause for user-requested stops, decisions,
+required approvals or actual blockers. Acceptance criteria still apply.
 Use the existing warpSPHCore or warpSPH implementation for search,
 periodicity, precision, status, reductions, linear algebra, kernel evaluation,
 lattice factors and body state, and enter each wall term through the scheme
