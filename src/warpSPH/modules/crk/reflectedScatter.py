@@ -92,7 +92,8 @@ def _complete_density(
 @wp.kernel(enable_backward=False)
 def _complete_velocity_gradient(
     rows: fb.InteractionRows1D, gas: adjacencyData, kernel: int,
-    velocities: wp.array(dtype=scalar_t), volumes: wp.array(dtype=scalar_t),
+    velocities: wp.array(dtype=scalar_t), body_velocities: wp.array2d(dtype=scalar_t),
+    volumes: wp.array(dtype=scalar_t),
     a: wp.array(dtype=scalar_t), b: wp.array(dtype=scalar_t),
     da: wp.array(dtype=scalar_t), db: wp.array(dtype=scalar_t),
     gradient: wp.array(dtype=scalar_t),
@@ -114,7 +115,10 @@ def _complete_velocity_gradient(
                 weight = sphKernel_(separation, support, kernel)
                 derivative = sphGradient_(separation, support, kernel)
                 corrected = correctGradientCRK(weight, derivative, separation, ai, bi, dai, dbi, 1)
-                total += (-velocities[j] - velocity) * volume * corrected[0]
+                wall_velocity = body_velocities[rows.body_rows[face], 0]
+                # The image and query relative velocities in the wall frame.
+                difference = (wall_velocity - velocities[j]) + (wall_velocity - velocity)
+                total += difference * volume * corrected[0]
     if not wp.isfinite(total):
         wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
     gradient[i] = total
@@ -137,7 +141,7 @@ def completeDensity(state, domain, kernel, volumes, crk, continuation, numerator
 def completeVelocityGradient(gradient, state, domain, kernel, volumes, crk, continuation):
     _, gas, _, _ = continuation.gasViews
     continuation.evaluate(state, domain, _complete_velocity_gradient,
-                          (gas, kernel.value, state.velocities.view(-1), volumes,
+                          (gas, kernel.value, state.velocities.view(-1), state.bodyVelocities, volumes,
                            crk.A, crk.B.view(-1), crk.gradA.view(-1), crk.gradB.view(-1)),
                           (gradient.view(-1),))
     return gradient

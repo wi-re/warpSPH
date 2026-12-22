@@ -1,4 +1,4 @@
-"""Live normal traction for the stationary 1D analytic CRK experiment."""
+"""Live normal traction for the 1D analytic CRK wall experiment."""
 
 import torch
 import warp as wp
@@ -35,6 +35,7 @@ def _project_face(
     rows: fb.InteractionRows1D,
     unit_force: wp.array(dtype=scalar_t),
     velocities: wp.array(dtype=scalar_t),
+    body_velocities: wp.array2d(dtype=scalar_t),
     pressures: wp.array(dtype=scalar_t),
     densities: wp.array(dtype=scalar_t),
     face_radii: wp.array(dtype=scalar_t),
@@ -59,6 +60,7 @@ def _project_face(
         return
 
     normal = _face_normal(rows, face)
+    wall_velocity = body_velocities[rows.body_rows[face], 0]
     radius = face_radii[face]
     if not wp.isfinite(radius) or radius <= scalar_t(0):
         wp.atomic_or(rows.status, 0, fb.INVALID)
@@ -112,7 +114,7 @@ def _project_face(
                     total += demand
                     count += 1
                     weight_total += weight
-                    approach_total += weight * normal * velocities[i]
+                    approach_total += weight * normal * (velocities[i] - wall_velocity)
         if count == 0 or not wp.isfinite(total):
             wp.atomic_or(rows.status, 0, fb.INVALID)
             return
@@ -140,6 +142,7 @@ def _apply_traction(
     unit_force: wp.array(dtype=scalar_t),
     masses: wp.array(dtype=scalar_t),
     velocities: wp.array(dtype=scalar_t),
+    body_velocities: wp.array2d(dtype=scalar_t),
     demand_peak: wp.array(dtype=scalar_t),
     cutoff: wp.array(dtype=scalar_t),
     projected_sum: wp.array(dtype=scalar_t),
@@ -147,9 +150,11 @@ def _apply_traction(
     face_normal: wp.array(dtype=scalar_t),
     acceleration: wp.array(dtype=scalar_t),
     heating: wp.array(dtype=scalar_t),
+    wall_power: wp.array(dtype=scalar_t),
 ):
     i = wp.tid()
     force = scalar_t(0)
+    power = scalar_t(0)
     for candidate in range(fb.interaction_count(rows, i)):
         hit = fb.element_interaction(rows, i, candidate)
         face = int(hit.element)
@@ -160,13 +165,18 @@ def _apply_traction(
             if not wp.isfinite(star_pressure[face]):
                 wp.atomic_or(rows.status, 0, fb.INVALID)
             else:
-                force -= normal * star_pressure[face] * (weight / projected_sum[face])
-    acceleration[i] = force / masses[i]
-    heating[i] = -velocities[i] * acceleration[i]
+                face_force = -normal * star_pressure[face] * (weight / projected_sum[face])
+                force += face_force
+                power += face_force * body_velocities[hit.body, 0]
+    row_acceleration = force / masses[i]
+    row_power = power / masses[i]
+    acceleration[i] = row_acceleration
+    heating[i] = row_power - velocities[i] * row_acceleration
+    wall_power[i] = row_power
 
 
 def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, continuation, *, gradH=None):
-    """Return row acceleration, specific heating and signed wall reaction.
+    """Return row acceleration, specific heating, reaction and specific external power.
 
     The existing gas force operator supplies each row's constant unit-pressure
     response with zero pair velocity and zero reconstruction gradient.
@@ -183,12 +193,14 @@ def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, conti
         torch.empty_like(face_radii) for _ in range(7)
     )
     velocities = wp.from_torch(state.velocities.reshape(-1))
+    body_velocities = wp.from_torch(state.bodyVelocities)
     force = wp.from_torch(unit_force)
     projection = tuple(wp.from_torch(t) for t in (demand_peak, cutoff, projected_sum))
     fb.evaluate(
         continuation.adjacencies, state.positions, state.supports, config.domain,
         operation={"intervals": _project_face}, status=continuation.status, by_element=True,
-        inputs=(force, velocities, wp.from_torch(state.pressures), wp.from_torch(state.densities),
+        inputs=(force, velocities, body_velocities, wp.from_torch(state.pressures),
+                wp.from_torch(state.densities),
                 wp.from_torch(face_radii), config.kernel.value),
         outputs=(*projection, *(wp.from_torch(t) for t in (p, rho, approach, normal))),
     )
@@ -196,12 +208,13 @@ def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, conti
 
     acceleration = torch.empty_like(state.velocities)
     heating = torch.empty_like(state.internalEnergies)
+    wall_power = torch.empty_like(state.internalEnergies)
     fb.evaluate(
         continuation.adjacencies, state.positions, state.supports, config.domain,
         operation={"intervals": _apply_traction}, status=continuation.status,
-        inputs=(force, wp.from_torch(state.masses), velocities, *projection,
+        inputs=(force, wp.from_torch(state.masses), velocities, body_velocities, *projection,
                 wp.from_torch(star_pressure), wp.from_torch(normal)),
-        outputs=(wp.from_torch(acceleration.reshape(-1)), wp.from_torch(heating)),
+        outputs=(wp.from_torch(acceleration.reshape(-1)), wp.from_torch(heating), wp.from_torch(wall_power)),
     )
     reaction = torch.where(continuation.status == 0, normal * star_pressure, 0.0)
-    return acceleration, heating, reaction
+    return acceleration, heating, reaction, wall_power

@@ -20,19 +20,28 @@ from ...modules.eos import refreshEOS
 from ...modules.momentum import computeMomentumConsistent
 from ...modules.reconstruction import requireRawPairVelocity
 from ...modules.shockCapturing import computeViscositySwitchTerms, updateViscositySwitch
+from ...rigidBody.update import bodyRates
 from ...configurations.compSPHConfig import CompSPHConfig
 from ...configurations.crkSPH import resolveCRKLimiter
 from ...configurations.simulationConfig import SimulationConfig
 from ...systems.compSPH import CompSPHSystem
 from ...systems.compressibleMonaghan import CompressibleSystemUpdate
 
+from dataclasses import dataclass
 import warnings
 
 from warpSPHCore import GradientScheme, OperationProperties, SupportScheme, WarpOperation, warpOperation
 from warpSPHCore.profiling import record_function
+from warpSPHIntegrators.state import tagged
 import torch
 
 __all__ = ['crkSPH_step']
+
+
+@dataclass
+class _CRKIntervalUpdate(CompressibleSystemUpdate):
+    dBodyPoses: torch.Tensor | None = tagged(tags=('body_pose_derivative',), default=None)
+    dBodyVelocities: torch.Tensor | None = tagged(tags=('body_velocity_derivative',), default=None)
 
 # CRKSPH is formulated with the kernel-mean pair kernel
 # W_ij = [W_i(x_ij, h_i) + W_j(x_ij, h_j)] / 2 (Frontiere et al. 2017, Eq. 8);
@@ -188,7 +197,7 @@ def crkSPH_step(
     if continuation is not None:
         from ...modules.compressibleWall.crkTraction import evaluateCRKWallTraction
         from ...rigidBody.loads import BodyLoadChannel, elementLoads, newStageLoads, reduceStageLoads
-        wallAcceleration, wallHeating, reaction = evaluateCRKWallTraction(
+        wallAcceleration, wallHeating, reaction, wallPower = evaluateCRKWallTraction(
             currentState, config, schemeConfig, adjacency, stage, continuation)
         dvdt = dvdt + wallAcceleration
         dudt = dudt + wallHeating
@@ -221,7 +230,8 @@ def crkSPH_step(
         dvdt += forcing / currentState.masses.view(-1,1)
 
     with record_function("[warpSPH] - [crkSPH - 18] update"):
-        update = CompressibleSystemUpdate(
+        updateType = _CRKIntervalUpdate if continuation is not None else CompressibleSystemUpdate
+        update = updateType(
             dxdt = currentState.velocities.clone(),
             dvdt = dvdt,
             dudt = dudt,
@@ -229,6 +239,8 @@ def crkSPH_step(
             dEdt = dEdt,
             passive = torch.zeros(currentState.densities.shape, device=currentState.densities.device, dtype=torch.bool)
         )
+        if continuation is not None:
+            update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
         if currentState.crkVolumes is not None:
             update.dVdt = -currentState.masses / currentState.densities.square() * drhodt
         enforceUpdates(update, currentSystem, dt, t, config, schemeConfig)
@@ -271,6 +283,6 @@ def crkSPH_step(
     if continuation is not None:
         from ...modules.compSPH.pairWork import accumulateWallWork
         if currentSystem.pairWork is not None:
-            accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration)
+            accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration, wallPower)
         return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState

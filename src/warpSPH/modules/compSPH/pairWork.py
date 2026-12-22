@@ -66,8 +66,9 @@ class PairWork:
     consistent: bool = True
     #: second pass: the running per-particle increment
     deltaU: Optional[torch.Tensor] = None
-    #: RK-weighted acceleration from a stationary wall, indexed by gas row.
+    #: RK-weighted wall acceleration and specific external power, indexed by gas row.
     wallAcceleration: Optional[torch.Tensor] = None
+    wallPower: Optional[torch.Tensor] = None
     #: the pair list the previous stage of this step ended on: the next stage starts from it (every stage system
     #: is copied from the step's initial state, which still has the list of the previous step)
     latest: Any = None
@@ -157,8 +158,9 @@ def accumulateStage(pairWork: PairWork, stageIndex: Optional[int], adjacency, st
             pairWork.consistent, pairWork.work = False, None
 
 
-def accumulateWallWork(pairWork: PairWork, stageIndex: int, acceleration: torch.Tensor) -> None:
-    """Keep one row sum of the wall acceleration over this attempt's stages."""
+def accumulateWallWork(pairWork: PairWork, stageIndex: int,
+                       acceleration: torch.Tensor, power: torch.Tensor) -> None:
+    """Accumulate the row wall acceleration and specific power for this attempt."""
     if pairWork.weights is None or stageIndex is None:
         raise RuntimeError("Compatible wall work requires the integrator's stage weights and index.")
     weight = pairWork.weights[stageIndex]
@@ -166,16 +168,17 @@ def accumulateWallWork(pairWork: PairWork, stageIndex: int, acceleration: torch.
         return
     if pairWork.wallAcceleration is None:
         pairWork.wallAcceleration = weight * acceleration
+        pairWork.wallPower = weight * power
     else:
         pairWork.wallAcceleration.add_(acceleration, alpha=weight)
+        pairWork.wallPower.add_(power, alpha=weight)
 
 
 def _withWallWork(pairWork: PairWork, halfVelocity: torch.Tensor, rate: torch.Tensor) -> torch.Tensor:
     if pairWork.wallAcceleration is None:
         return rate
-    # Stationary wall power is zero. Internal work cancels the kinetic work
-    # of the wall acceleration against the accepted mean gas velocity.
-    return rate - (halfVelocity * pairWork.wallAcceleration).sum(dim=-1)
+    # Remove the wall impulse's kinetic work from the imposed external work.
+    return rate - (halfVelocity * pairWork.wallAcceleration).sum(dim=-1) + pairWork.wallPower
 
 
 def energyIncrement(pairWork: PairWork, initialState, updates: List[Any], weights, dt) -> Tuple[Optional[torch.Tensor], Optional[torch.Tensor]]:

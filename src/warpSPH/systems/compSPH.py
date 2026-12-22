@@ -16,6 +16,8 @@ CompressibleSystemUpdate` instead (its commented-out draft below is dead).
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from .identity import ParticleIdentityState
+from ..rigidBody.elements import usesElementWalls
+from ..rigidBody.update import updateBodyPoses, updateBodyVelocities
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state
 from warpSPHIntegrators.state.fields import update_component, update_position
 from dataclasses import dataclass
@@ -83,11 +85,10 @@ class CompSPHState(ParticleIdentityState):
     # Accepted prescribed-state projection: thermal and kinetic energy exchange.
     boundaryProjectionBudget: Optional[torch.Tensor] = constant(default=None)
 
-    # A stationary element roster has no integrated body rates.
     rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
     sampledWallRows: object = constant(default=None)
-    bodyPoses: Optional[torch.Tensor] = constant(default=None, tags=('body_pose',))
-    bodyVelocities: Optional[torch.Tensor] = constant(default=None, tags=('body_velocity',))
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', default=None, tags=('body_pose',))
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', default=None, tags=('body_velocity',))
     bodyAccelerations: Optional[torch.Tensor] = constant(default=None, tags=('body_acceleration',))
 
 
@@ -173,16 +174,16 @@ class CompSPHSystem(BaseIntegrationSystem):
                              boundaryAdjacency=self.boundaryAdjacency)
     
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
-        return update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyPoses(self, update, spec)
+        return self
+
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
-        return update_component(self, update, spec, 'velocity', 'velocity_derivative')
-        # Passive particles only drift with the velocity update, they do not get accelerated
-        # if hasattr(update, 'passive') and update.passive is not None:
-            # if hasattr(update, 'dxdt') and update.dxdt is not None:
-            # self.state.velocities[update.passive] = update.dxdt[update.passive]
-            # else:
-                # updated.state.velocities[update.passive] = self.state.velocities[update.passive]
-        return updated
+        update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyVelocities(self, update, spec)
+        return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         updatedsystem = update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
