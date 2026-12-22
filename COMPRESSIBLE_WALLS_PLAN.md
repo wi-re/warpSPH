@@ -44,9 +44,12 @@ The [live 1D experiment](docs/crk-analytic-wall-model.md#live-stationary-interva
 approved on 21 December is complete on the separate branches. Both
 registered columns retain positive states, containment and compatible
 energy. The stationary box loses equilibrium and the reflected shock
-has a local pressure overshoot. Keep sampled defaults. Isolate the
-stationary density, pressure and force errors identified in
-`curvatureBoundaries/results/crk-live-20261221/README.md`.
+has a local pressure overshoot. Keep sampled defaults. The initial
+density error comes mainly through the gas apparent volumes. Repulsive
+endpoint forces alone cannot restore equilibrium at the measured state.
+See `curvatureBoundaries/results/crk-rest-20261222/README.md` for the
+bounds and `curvatureBoundaries/results/crk-live-20261221/README.md`
+for the coupled runs.
 Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
