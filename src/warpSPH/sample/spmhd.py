@@ -38,6 +38,10 @@ def periodicSPMHD(case, nx=64, *, dim=1, model=SPMHDConfig(), device='cpu'):
         v[:, 1:] = -b[:, 1:] / math.sqrt(model.mu)
     elif case == 'divergence':
         b[:, 0] = 0.01 * (4 * math.pi * x[:, 0]).sin()
+    elif case in ('sound', 'guide'):
+        v[:, 0] = 0.001 * (8 * math.pi * x[:, 0]).sin()
+        if case == 'guide':
+            b[:, 0] = 4.
     elif case == 'uniform':
         b[:] = x.new_tensor([0.5, 0.25, -0.125])
         v[:] = x.new_tensor([0.25, -0.125, 0.5])

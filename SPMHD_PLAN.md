@@ -76,3 +76,74 @@ and absolute momentum changes below 1e-6. Check that the half correction
 cancels the spurious guide-field acceleration on a distorted line to 1e-10
 in FP64. Measure the momentum and work costs separately on a nonuniform
 magnetic state. A passing aligned case alone cannot select a default.
+
+## First results and decisions, 22 December 2026
+
+[Equations and reproduction](docs/mhd_scaffolding.md) · [operator checks](examples/spmhd/test_periodic.py)
+· [trajectory checks](examples/spmhd/validate.py) · [local evidence](reports/spmhd/README.md).
+The evidence directory is ignored. Timings below include progress and VisPy
+drawing, excluding setup and encoding. All trajectories were short serial CPU
+FP64 fixtures. No pre-existing particle MHD times. Core 16e463e, Integrators
+103ecf7, Plotting d491b4f, Warp 1.17.0. The current experiment uses one
+Core velocity-gradient call for three components. The previous scalar-call
+version gave identical wave and seed results. The 64-particle wave went
+from 2.481 s / 11.12 ms per step to 2.234 s / 10.02 ms per step, including
+rendering. Treat these as observations, not isolated kernel benchmarks.
+
+**Keep for smooth controls.** The calibrated density, hydro recovery,
+semidiscrete energy, entropy work and momentum checks pass in 1D, 2D and
+3D, including compression with variable cleaning speed. At nx=64 the
+Alfvén field and velocity both have 4.026% relative error after one period,
+down from 15.95% at 32. Phase lag is 0.04026 rad and relative amplitude loss
+7.6e-10. Halving dt changes field error by 3.03e-8. Pressure stays 1, u 1.5,
+entropy proxy unchanged, divergence zero. The error is predominantly spatial.
+
+| Control | Steps | Wall s | ms/step | Relative energy change | Observable |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Alfvén 32 | 112 | 1.309 | 11.68 | −2.15e-10 | 0.159505 field error |
+| Alfvén 64 | 223 | 2.234 | 10.02 | −7.54e-12 | 0.04025595 |
+| Alfvén 64 half dt | 445 | 3.714 | 8.35 | −2.35e-13 | 0.04025592 |
+| Seed off | 65 | 0.990 | 15.24 | −1.33e-15 | RMS / max 0.08660 / 0.12188 |
+| Seed wave only | 65 | 1.140 | 17.54 | −1.14e-11 | 0.08550 / 0.12034 |
+| Seed sigma 0.2 | 65 | 1.108 | 17.04 | −1.61e-5 | 0.01456 / 0.02050 |
+
+**Keep constrained cleaning as an option.** At half a sound crossing
+the damped mode reduces difference RMS 5.95-fold versus off. Symmetric
+RMS agrees to the shown digits on this near-lattice case only. Damping removes
+energy without heating. Magnetic plus cleaning energy falls from 2.5e-5 to
+8.52e-7. The instantaneous loss equals the predicted damping power within
+the FP64 gate. Across the seed endpoints P > 0.99996, u > 1.4999, entropy
+proxy change below 2e-14, absolute momentum below 3e-17. Sigma is a local test
+choice. A single mode at one resolution does not establish an optimal value.
+
+**Reject uncorrected stress for low beta. Retain half subtraction as an
+experiment.** Relative longitudinal velocity errors at half a wave period
+follow. Every cell gives error, wall seconds and ms/step. The two timestep
+caps are 0.0018 and 0.0009. The first cold sound control took 2.919 s /
+54.06 ms per step with compilation. The table uses its warm repeat.
+
+| Field and xi | 64, 54 steps | 64 half dt, 108 steps | 128, 108 steps unless marked |
+| --- | --- | --- | --- |
+| No field | 0.005616, 0.896, 16.59 | — | 0.000816, 1.321, 12.23 |
+| Guide 0 | 6.885, 0.868, 16.07 | 6.887, 1.323, 12.25 | 2510, 2.122, 17.11 (124 steps) |
+| Guide 0.5 | 0.005616, 0.937, 17.36 | 0.005616, 1.351, 12.51 | 0.000816, 1.445, 13.38 |
+| Guide 1 | 0.6255, 0.990, 18.33 | 0.6255, 1.377, 12.75 | 0.06971, 1.465, 13.56 |
+
+At 64 the uncorrected energy drift is only −1.63e-10 while symmetric
+divergence RMS reaches 0.410 and difference RMS stays below 1e-9. At 128
+the alarm starts at step 74, t=0.0666. Particle order breaks (minimum signed
+gap −4.83 dx), P falls to 0.602 and u to 1.224 at the endpoint. Energy and
+entropy proxy change by −1.60e-6 and +3.03e-6. This failed control is retained.
+Half subtraction matches gas-only motion, minimum gap > 0.999 dx, endpoint
+P > 0.9998 and u > 1.4998. Energy drift stays below 3.1e-10, entropy change
+below 3e-15 and absolute momentum below 5e-17. Full subtraction fails the
+coarse accuracy gate despite passing at 128. On the distorted 2D fixture
+half subtraction itself adds net force (1.53e-5, ~0, −0.002454) and work
+rate −0.002399. No universal correction or new default is justified.
+
+**Scope.** 50 CPU checks pass separately in FP32 and FP64, plus the FP64
+CUDA graph replay of a single 2D derivative with Core deferred validity checks
+(51 passed on the host). Eight saved-trajectory checks pass. No whole-step
+graph, long-run GPU cost, native backend, restart, shock or turbulent-flow
+qualification. Next compare oblique low-beta propagation and momentum drift,
+then add paired shock dissipation with independent Brio–Wu reference data.

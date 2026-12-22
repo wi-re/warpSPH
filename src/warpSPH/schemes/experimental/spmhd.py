@@ -3,7 +3,8 @@ import torch
 from warpSPHCore.profiling import record_function
 
 from ...modules.eos import idealGasEOS
-from ...modules.spmhd import clean, fastBound, induction, refreshDensity, stressAcceleration
+from ...modules.spmhd import (clean, fastBound, induction, refreshDensity,
+                              stressAcceleration, tensileAcceleration)
 from ...systems.spmhd import SPMHDUpdate
 
 
@@ -15,6 +16,8 @@ def spmhdStep(system, dt, config, schemeConfig, verbose=False):
                                             s.densities, schemeConfig.gamma)
     with record_function('[warpSPH] - [SPMHD] stress and induction'):
         dv = stressAcceleration(system, config, pressure, schemeConfig.mu)
+        if schemeConfig.tensileCorrection:
+            dv = dv + tensileAcceleration(system, config, schemeConfig)
         dq, divV = induction(system, config)
         du = -pressure * divV / s.densities
     dphi = torch.zeros_like(s.cleaning)

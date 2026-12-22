@@ -9,8 +9,11 @@ class SPMHDConfig:
     mu: float = 1.0
     # None disables the whole cleaning subsystem. Zero retains wave transport.
     cleaningSigma: float | None = None
+    tensileCorrection: float = 0.
 
     def __post_init__(self):
+        if self.tensileCorrection not in (0., 0.5, 1.):
+            raise ValueError('tensileCorrection must be 0, 0.5 or 1')
         if not math.isfinite(self.gamma) or self.gamma <= 1:
             raise ValueError('gamma must be finite and greater than one')
         if not math.isfinite(self.mu) or self.mu <= 0:

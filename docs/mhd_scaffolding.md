@@ -1,17 +1,95 @@
 # MHD scaffolding and implementation contracts
 
-Plan index: [driven compressible turbulence and multiphysics](../PLANS.md).
+The [SPMHD investigation](../SPMHD_PLAN.md) owns the experimental particle
+formulation and its validation gates. The [driven turbulence plan](../DRIVEN_TURBULENCE_PLAN.md)
+owns magnetic extensions to meshless fluxes and forcing. Both can use the
+[independent continuum references](../scripts/_mhdReference.py).
 
-2026-10-27: independent CPU reference scaffolding is implemented in
-[scripts/_mhdReference.py](../scripts/_mhdReference.py). No production magnetic
-state, magnetic numerical flux, divergence cleaning or MHD case is implemented.
-Thermal transport and longer turbulence campaigns retain their existing status.
+## Running the periodic SPMHD examples
+
+Use a checkout install of this branch, the Warp backend, VisPy and ffmpeg.
+From the repository root, set precision before the first import. For a headless
+machine prefix each movie command with `xvfb-run -a`. Choose fresh output
+directories. The scripts deliberately refuse to mix old and new frames.
+
+```sh
+export warpSPHCore_PRECISION=float64
+python -m pytest examples/spmhd/test_periodic.py tests/test_mhdReference.py
+python examples/spmhd/periodic.py alfven --nx 64 --export-root reports/alfven
+python examples/spmhd/periodic.py divergence --sigma 0.2 --export-root reports/clean
+python examples/spmhd/periodic.py sound --dt-max 0.0018 --export-root reports/acoustic
+python examples/spmhd/periodic.py guide --dt-max 0.0018 --xi 0.5 --export-root reports/guide
+```
+
+For the full acceptance check, run four companion controls and pass all eight
+directories in the order below. Each argument names a directory with a saved
+metrics file. The checker verifies the case settings, endpoint times and
+numerical targets. The uncorrected and full-correction guide-field cases are
+diagnostics and are deliberately excluded from this acceptance set.
+
+```sh
+python examples/spmhd/periodic.py alfven --nx 32 --export-root reports/coarse
+python examples/spmhd/periodic.py alfven --dt-max 0.00225007640465 --export-root reports/half
+python examples/spmhd/periodic.py divergence --export-root reports/off
+python examples/spmhd/periodic.py divergence --sigma 0 --export-root reports/wave
+python examples/spmhd/validate.py reports/coarse reports/alfven reports/half reports/off \
+    reports/wave reports/clean reports/acoustic reports/guide
+```
+
+These short CPU controls use the Integrators RK4 driver directly, like the
+experimental acoustic core. They are outside the registered solver roster.
+Each emits step, time, timestep and maximum speed, a VisPy movie and
+`metrics.json` with initial and final budgets. Runtime covers the stepping
+loop including progress and drawing, excluding setup and final encoding.
+Use `--dt-max` to lower the CFL ceiling. The solver recomputes the bound
+on the initial and every accepted state. A captured CUDA derivative on a
+known valid neighbor list is a separate test from whole-step GPU replay.
+
+| Unit periodic box, rho = P = mu = 1, gamma = 5/3 | Comparison |
+| --- | --- |
+| `alfven` | B = (1, 0.1 cos(2πx), 0.1 sin(2πx)), v = (0, −By, −Bz). At one crossing compare both transverse components with the exact wave. Separate relative RMS error, signed phase offset and amplitude ratio. |
+| `divergence` | Bx = 0.01 sin(4πx), other fields at rest. Compare omitted `--sigma`, zero and 0.2 at half a sound crossing. The deliberately non-solenoidal seed exercises the coupled equations. Check both divergence estimators and the cleaning reservoir. |
+| `sound`, `guide` | Initially vx = 0.001 sin(8πx), Bx = 0 or 4. Compare velocity at particle labels with the linear standing wave after half a period. Vary `--xi` between 0, 0.5 and 1 on the magnetized case. Check the smallest signed neighboring gap in units of dx. |
+
+### Discrete equations and scope
+
+The [sampler](../src/warpSPH/sample/spmhd.py) uses the Core lattice factor
+once on mass with the raw cubic spline, common compact radius R = 4 dx and
+smoothing length h = R/2. Positions have d components. Velocity and magnetic
+field have three. Only the first d components advect positions. The
+[state](../src/warpSPH/systems/spmhd.py) stages x, v, thermal u, q = B/rho
+and phi = psi/c_h. Summation density and B = rho q are refreshed at each
+stage and at the accepted positions. The [scheme](../src/warpSPH/schemes/experimental/spmhd.py)
+combines the ideal gas EOS with [particle operators](../src/warpSPH/modules/spmhd/operators.py).
+For fixed h, write G_ij = grad_i W_ij and L_i = sum_j m_j (v_j − v_i) ⊗ G_ij / rho_i.
+
+- Dq/Dt = L q and Du/Dt = −P trace(L)/rho. Only spatial columns enter L q.
+- S = B ⊗ B / mu − (P + |B|²/(2 mu)) I. Acceleration is
+  sum_j m_j (S_i/rho_i² + S_j/rho_j²) G_ij.
+- Optional tensile subtraction adds −xi q D_sym(B)/mu, where D_sym(B)
+  is rho_i times the same symmetric sum with B dotted into G. This changes
+  momentum and mechanical work. The default coefficient is zero.
+- Difference divergence D(B) = sum_j m_j (B_j − B_i) · G_ij / rho_i drives
+  cleaning. Dphi/Dt = −c_h D(B) − phi trace(L)/2 − sigma c_h phi/h.
+  The companion term in Dq/Dt is −sum_j m_j (psi_i/rho_i² + psi_j/rho_j²) G_ij.
+  The [speed bound](../src/warpSPH/modules/timestep/spmhd.py) uses
+  c_h² = gamma P/rho + |B|²/(mu rho) and limits the damping rate as well.
+- Total specific energy is u + |v|²/2 + (|B|² + phi²)/(2 mu rho).
+  Damping removes sigma c_h phi²/(h mu rho) per unit mass per unit time.
+  No compensating heat is added. The entropy proxy is mass-averaged P/rho^gamma.
+  Divergence RMS is volume weighted and dimensional. Signed means alone can
+  hide large local errors.
+
+See [Tricco (2023), eqs. 16, 36 and 39](https://arxiv.org/abs/2311.13666)
+and [Tricco, Price & Bate (2016), §§2.3–2.5](https://arxiv.org/abs/1607.02394).
+These controls cover smooth periodic motion only. They lack shock dissipation,
+adaptive h, magnetic boundary conditions, restart and external source coupling.
+Do not use them for shocks or a production dynamo calculation.
 
 ## Existing core and integration constraints
 
 The local audit found hydro MFM/MFV infrastructure for moving geometry,
-reconstruction, pair fluxes, conserved staging, source work and restart. It did
-not find an existing magnetic implementation in src/tests. These are useful
+reconstruction, pair fluxes, conserved staging, source work and restart. These are useful
 foundations, but do not automatically provide MHD support for any scheme.
 
 In particular, [MeshlessSystem.conserved_velocity](../src/warpSPH/systems/meshless.py),
@@ -29,7 +107,7 @@ reconstruction, source, boundary and output audit. Two-component magnetic fields
 alone cannot represent the circularly polarized wave supplied here. A 2D test
 also does not establish a 3D turbulent dynamo or saturation result.
 
-Start the first magnetic implementation on MFM/MFV. Other SPH schemes need their
+The meshless branch starts with MFM/MFV. Other SPH schemes need their
 own consistent induction, magnetic stress, energy/entropy updates and stability
 analysis; their working thermal/source adapters are not magnetic adapters.
 
@@ -136,7 +214,7 @@ modification of convection; separate face heat and Poynting fluxes and the full
 energy budget. Low magnetic Reynolds cases and fully evolving induction must be
 named separately if both are supported. Chaotic magnetoconvection comes later.
 
-## Validation and stopping point
+## Independent reference checks
 
 [tests/test_mhdReference.py](../tests/test_mhdReference.py): 26 CPU checks pass.
 The final combined MHD/thermal reference suite passes all 48 checks in 0.16 s
@@ -153,8 +231,7 @@ WARP_CACHE_PATH=/tmp/warpsph-warp-cache \
     tests/test_mhdReference.py
 ```
 
-**Keep:** the independent references and measurement contracts. **Open:** every
-production MHD path, cleaning/wall/source adapter and solver benchmark. No scheme
-has been MHD-qualified by these oracle checks. The next magnetic work is a small
-state/geometry/energy integration slice and zero-field recovery, followed by
-waves, divergence controls and shocks, before driven magnetic flows.
+The references alone qualify no solver. See the [SPMHD plan](../SPMHD_PLAN.md)
+for the measured scope of the particle controls. The separate meshless effort
+still requires magnetic state, geometry, energy and zero-field recovery before
+waves, divergence controls and shocks.

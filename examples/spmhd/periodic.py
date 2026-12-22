@@ -13,7 +13,7 @@ from _mhdReference import circular_alfven
 
 from warpSPH.configurations.spmhd import SPMHDConfig
 from warpSPH.modules.diagnostics.spmhd import budgets
-from warpSPH.modules.spmhd import timestepLimit
+from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
 from warpSPH.sample.spmhd import periodicSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
@@ -33,6 +33,11 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
 
     system, config, driver = periodicSPMHD(case, nx, model=model)
     end = math.sqrt(model.mu) if case == 'alfven' else 0.5 / math.sqrt(model.gamma)
+    acoustic = case in ('sound', 'guide')
+    if acoustic:
+        end /= 4
+        initialX = system.state.positions[:, 0].clone()
+        minGap = config.dx
     path = Path(exportRoot)
     path.mkdir(parents=True, exist_ok=False)
     initial = snapshot(system, config, model)
@@ -54,6 +59,10 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
         step += 1
         s = system.state
         vmax = float(s.velocities.norm(dim=1).amax())
+        if acoustic:
+            x = s.positions[:, 0]
+            # Particle order is fixed. Include the seam in the unit periodic interval.
+            minGap = min(minGap, float(torch.diff(x, append=x[:1] + 1).amin()))
         if progress:
             print(f'step={step} | t={system.t:.9g} | dt={dt:.5g} | maxVelocity={vmax:.6g}', flush=True)
         if not system.t > before or not all(torch.isfinite(a).all() for a in
@@ -61,7 +70,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
             raise RuntimeError('stopping on non-finite state or clock stall')
         if s.internalEnergies.min() <= 0 or s.densities.min() <= 0:
             raise RuntimeError('stopping on loss of positivity')
-        alarm = vmax > 100 * (0.1 if case == 'alfven' else 0.01)
+        alarm = vmax > 100 * (0.001 if acoustic else 0.1 if case == 'alfven' else 0.01)
         if alarm:
             print('[warpSPH] VELOCITY ALARM', flush=True)
         if frames and (system.t >= nextFrame or system.t >= end or
@@ -72,7 +81,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
     wall = time.perf_counter() - start
     final = snapshot(system, config, model)
     result = dict(case=case, nx=nx, mu=model.mu, gamma=model.gamma,
-                  cleaningSigma=model.cleaningSigma, time=system.t, steps=step,
+                  tensileCorrection=model.tensileCorrection, cleaningSigma=model.cleaningSigma, time=system.t, steps=step,
                   dtMax=dtMax, dtype=str(config.dtype), firstDt=firstDt, seconds=wall, msPerStep=1000 * wall / step,
                   initial=initial, final=final,
                   energyDrift=final['total'] / initial['total'] - 1,
@@ -90,6 +99,12 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
                       amplitude=float(field.norm() / exact.norm()),
                       phaseError=float(torch.atan2((field * torch.stack((-phase.sin(), phase.cos()), 1)).sum(),
                                                    (field * exact).sum())))
+    if acoustic:
+        # Half-period of a standing acoustic wave, compared at particle labels.
+        exact = -0.001 * (8 * math.pi * initialX).sin()
+        result.update(velocityError=float((s.velocities[:, 0] - exact).norm() / exact.norm()),
+                      minGapOverDx=minGap / config.dx,
+                      maxFieldChange=float((s.magneticField[:, 0] - (4 if case == 'guide' else 0)).abs().max()))
     (path / 'metrics.json').write_text(json.dumps(result, indent=2) + '\n')
     if frames:
         frames.close()
@@ -101,12 +116,14 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('case', choices=('alfven', 'divergence'))
+    parser.add_argument('case', choices=('alfven', 'divergence', 'sound', 'guide'))
     parser.add_argument('--nx', type=int, default=64)
+    parser.add_argument('--xi', type=float, choices=(0., 0.5, 1.), default=0.,
+                        help='Fraction of the symmetric monopole force subtracted')
     parser.add_argument('--sigma', type=float, help='Omit for ideal, 0 for wave transport, 0.2 for damping')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     args = parser.parse_args()
-    runControl(args.case, args.nx, SPMHDConfig(cleaningSigma=args.sigma),
+    runControl(args.case, args.nx, SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi),
                dtMax=args.dt_max, exportRoot=args.export_root, plot=True, video=True,
                progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

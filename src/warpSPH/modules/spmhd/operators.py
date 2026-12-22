@@ -9,7 +9,6 @@ from warpSPHCore import (GradientScheme, OperationProperties, SupportScheme,
 
 from ...configurations.compute import neighborSearchOptions
 from ..density import computeDensities
-from ..eos import idealGasEOS
 
 
 def refreshDensity(system, config):
@@ -23,17 +22,6 @@ def refreshDensity(system, config):
 def fastBound(state, sound, mu):
     """Perpendicular fast speed bounds all propagation directions."""
     return (sound.square() + state.magneticField.square().sum(1) / (mu * state.densities)).sqrt()
-
-
-def timestepLimit(state, config, model):
-    """Smooth-flow bound, including cleaning transport and explicit damping."""
-    sound = idealGasEOS(None, state.internalEnergies, None, state.densities, model.gamma)[3]
-    speed = fastBound(state, sound, model.mu)
-    h = state.supports / 2  # cubic spline compact radius = 2h
-    rate = (speed + state.velocities.norm(dim=1)) / h
-    if model.cleaningSigma is not None:
-        rate = torch.maximum(rate, model.cleaningSigma * speed / h)
-    return config.cflFactor / rate.amax()
 
 
 def _derivative(system, config, values, operation, mode, **kwargs):
@@ -59,9 +47,17 @@ def stressAcceleration(system, config, pressure, mu):
     isotropic = pressure + b.square().sum(1) / (2 * mu)
     stress = b[:, :, None] * b[:, None, :config.dim] / mu
     stress.diagonal(dim1=1, dim2=2).sub_(isotropic[:, None])
+    # Core contracts only the first entry for a tensor divergence in 1D.
+    # Each physical row is a spatial vector even when the tensor is rectangular.
     rows = [_derivative(system, config, row, WarpOperation.Divergence,
                         GradientScheme.Symmetric).reshape(-1) for row in stress.unbind(1)]
     return torch.stack(rows, dim=1) / s.densities[:, None]
+
+
+def tensileAcceleration(system, config, model):
+    """Iwasaki (2015), eq. 2. Nonconservative, using the force divergence."""
+    div = divergenceB(system, config, symmetric=True)
+    return -(model.tensileCorrection / model.mu) * system.state.fieldOverDensity * div[:, None]
 
 
 def induction(system, config):
@@ -69,11 +65,9 @@ def induction(system, config):
     s = system.state
     # Core's Difference weight is normally m_j/rho_j. Supply m_j explicitly,
     # then divide by rho_i to match the derivative of summation density.
-    gradient = torch.stack([
-        _derivative(system, config, component, WarpOperation.Gradient,
-                    GradientScheme.Difference, referenceVolumes=s.masses).reshape(-1, config.dim)
-        for component in s.velocities.unbind(1)
-    ], dim=1) / s.densities[:, None, None]
+    gradient = _derivative(system, config, s.velocities, WarpOperation.Gradient,
+                           GradientScheme.Difference, referenceVolumes=s.masses)
+    gradient = gradient / s.densities[:, None, None]
     return ((gradient * s.fieldOverDensity[:, None, :config.dim]).sum(2),
             gradient.diagonal(dim1=1, dim2=2).sum(1))
 

@@ -10,7 +10,8 @@ from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.internalEnergy import computeDudtMonaghan
 from warpSPH.modules.momentum import computeMomentumConsistent
 from warpSPH.modules.pressure import computePressureForceSymmetric
-from warpSPH.modules.spmhd import divergenceB, fastBound, timestepLimit
+from warpSPH.modules.spmhd import divergenceB, fastBound
+from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.sample.spmhd import periodicSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
 
@@ -107,8 +108,62 @@ def test_seed_transport_and_timestep():
     assert timestepLimit(s, config, model) < base / 2
 
 
-@pytest.mark.parametrize('kwargs', [{'mu': 0}, {'gamma': 1}, {'cleaningSigma': -1},
+@pytest.mark.parametrize('kwargs', [{'tensileCorrection': 2}, {'mu': 0}, {'gamma': 1}, {'cleaningSigma': -1},
                                     {'mu': float('nan')}, {'cleaningSigma': float('inf')}])
 def test_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
         SPMHDConfig(**kwargs)
+
+
+def test_half_subtraction_recovers_aligned_gas_force():
+    model = SPMHDConfig(tensileCorrection=0.5)
+    system, config = distorted(1, model)
+    s = system.state
+    from warpSPH.modules.spmhd import refreshDensity
+    refreshDensity(system, config)
+    s.fieldOverDensity.zero_()
+    s.fieldOverDensity[:, 0] = 4 / s.densities
+    s.cleaning.zero_()
+    corrected, adj = spmhdStep(system, 0.001, config, model)
+    gas = computePressureForceSymmetric(hydroView(s, config, model), config, config.supportMode, adj)
+    torch.testing.assert_close(corrected.dvdt[:, :1], gas, atol=5 * tolerance(s), rtol=0)
+    raw, _ = spmhdStep(system, 0.001, config, replace(model, tensileCorrection=0.))
+    assert (raw.dvdt[:, :1] - gas).abs().max() > 0.1
+
+
+def test_nonuniform_correction_has_momentum_and_work_costs():
+    model = SPMHDConfig(mu=1.7)
+    system, config = distorted(2, model)
+    s = system.state
+    s.cleaning.zero_()
+    raw, _ = spmhdStep(system, 0.001, config, model)
+    half, _ = spmhdStep(system, 0.001, config, replace(model, tensileCorrection=0.5))
+    force = s.masses[:, None] * (half.dvdt - raw.dvdt)
+    power = (force * s.velocities).sum()
+    assert force.sum(0).norm() > 1e-5
+    assert power.abs() > 1e-5
+    torch.testing.assert_close(half.dqdt, raw.dqdt)
+    torch.testing.assert_close(half.dudt, raw.dudt)
+    print(f'Half subtraction: net force {force.sum(0).tolist()}, power {float(power):.9g}')
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')
+def test_cuda_stage_replay():
+    """Capture only the RHS on a valid list. Reject any deferred stale result."""
+    from warpSPHCore.radiusSearch import deferVerletChecks
+    model = SPMHDConfig(mu=1.7, cleaningSigma=0.2, tensileCorrection=0.5)
+    cpu, cfg = distorted(2, model)
+    target, _ = spmhdStep(cpu, 0.001, cfg, model)
+    gpu, cfg = distorted(2, model, device='cuda')
+    stream = torch.cuda.Stream()
+    stream.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(stream):
+        spmhdStep(gpu, 0.001, cfg, model)
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph, stream=stream), deferVerletChecks() as flags:
+            update, _ = spmhdStep(gpu, 0.001, cfg, model)
+        graph.replay()
+        assert flags and not torch.stack(flags).any()
+        for name in ('dvdt', 'dudt', 'dqdt', 'dphidt'):
+            torch.testing.assert_close(getattr(update, name).cpu(), getattr(target, name),
+                                       atol=tolerance(cpu.state), rtol=tolerance(cpu.state))
