@@ -8,9 +8,24 @@ owns magnetic extensions to meshless fluxes and forcing. Both can use the
 ## Running the periodic SPMHD examples
 
 Use a checkout install of this branch, the Warp backend, VisPy and ffmpeg.
+If a shared Python environment has an editable install from another
+worktree, check `python -c 'import warpSPH; print(warpSPH.__file__)'`
+first. The path must point into the checkout containing the examples.
 From the repository root, set precision before the first import. For a headless
 machine prefix each movie command with `xvfb-run -a`. Choose fresh output
 directories. The scripts deliberately refuse to mix old and new frames.
+
+| Question | Example | Check after the run |
+| --- | --- | --- |
+| Does the ideal solver propagate a transverse wave and damp a divergence seed? | [Periodic line](../examples/spmhd/periodic.py) | [Matched eight-run suite](../examples/spmhd/validate.py) |
+| Can a prescribed background field support low-beta waves? | [Oblique fast and slow waves](#oblique-propagation) | [Amplitude, phase, drift and device parity](../examples/spmhd/validate_oblique.py) |
+| Does a rotating equilibrium survive transport? | [Compact vortex](#transported-magnetic-vortex) | [Profile, volume and energy checks](../examples/spmhd/validate_vortex.py) |
+| Do particles retain order across a shock fan? | [Brio–Wu tube](#briowu-shock-tube) | [Reference errors and minimum signed gap](../examples/spmhd/validate_brio_wu.py) |
+
+The validators return a nonzero exit code on missed thresholds. Some
+commands below deliberately reproduce failure controls. The
+[plan](../SPMHD_PLAN.md) lists the expected results by formulation and
+resolution.
 
 ```sh
 export warpSPHCore_PRECISION=float64
@@ -36,14 +51,13 @@ python examples/spmhd/validate.py reports/coarse reports/alfven reports/half rep
     reports/wave reports/clean reports/acoustic reports/guide
 ```
 
-These short CPU controls use the Integrators RK4 driver directly, like the
+By default these short CPU controls use the Integrators RK4 driver directly, like the
 experimental acoustic core. They are outside the registered solver roster.
 Each emits step, time, timestep and maximum speed, a VisPy movie and
 `metrics.json` with initial and final budgets. Runtime covers the stepping
 loop including progress and drawing, excluding setup and final encoding.
 Use `--dt-max` to lower the CFL ceiling. The solver recomputes the bound
-on the initial and every accepted state. A captured CUDA derivative on a
-known valid neighbor list is a separate test from whole-step GPU replay.
+on the initial and every accepted state. The two-dimensional examples also support whole-step CUDA replay.
 
 | Unit periodic box, rho = P = mu = 1, gamma = 5/3 | Comparison |
 | --- | --- |
@@ -132,6 +146,166 @@ optional `--half-dt` directory in the oblique checker. The slow mode at
 64² is a known failure. An uncorrected slow wave can trigger the velocity
 alarm while conserving total energy.
 
+### Equilibrium reference and energy
+
+A uniform background stress has zero continuum divergence. Its symmetric
+particle sum need not vanish when particles move off a lattice. The
+[initial force comparison](../examples/spmhd/oblique_stage.py) holds
+positions and densities fixed and splits pressure, magnetic pressure,
+tension and monopole subtraction into the displaced uniform background
+and perturbation contributions. It also compares a constant tensor shift
+and geometric weights at that instant. Use `--aligned-stiffness` for an
+independent centered displacement derivative along a guide field.
+
+[Price & Monaghan III §4.1](https://arxiv.org/abs/astro-ph/0509083)
+discuss subtraction of a constant magnetic dyad. The following experimental
+variant instead pairs the existing induction and thermal work with a
+modified energy. Prescribe spatially and temporally constant P₀ and B₀.
+Let b = B − B₀ and define the specific energy and stress by
+
+```text
+e' = |v|²/2 + u + P₀/rho + (|b|² + phi²)/(2 mu rho)
+S' = b ⊗ B / mu − [P − P₀ + b·(B − b/2)/mu] I.
+```
+
+To check the pairing, use Dρ/Dt = −ρ trace(L) and DB/Dt = L B − B trace(L)
+for ideal motion. Differentiating u + P₀/ρ + |b|²/(2 mu ρ) gives S':L/ρ.
+The symmetric stress sum cancels that work in the mass-weighted kinetic
+energy rate. For uniform references the continuum divergence differs from
+the original by −B₀ div(B)/mu, which vanishes for a solenoidal field.
+The dyad is generally asymmetric. Linear momentum is paired, but no
+angular-momentum guarantee follows. Discrete physical and modified energies
+can drift differently. Always compare both, including the cleaning reservoir
+and damping loss when present. Zero references recover the original equations.
+
+Use `--reference-stress magnetic` for the prescribed uniform field,
+`gas` for P₀ = 1, `full` for both and `none` for the baseline. The experiment
+requires xi = 0 with a nonzero reference. Reference values are fixed from
+the problem definition before stepping. Do not estimate B₀ or P₀ from a
+moving distribution. Removing the entire pressure background can weaken
+restoring forces at short wavelengths. This option is for controlled
+equilibria with a known background.
+
+```sh
+python examples/spmhd/oblique.py slow --nx 64 --reference-stress magnetic --cuda-graph --export-root reports/mag64
+python examples/spmhd/oblique.py slow --nx 128 --reference-stress magnetic --cuda-graph --export-root reports/mag128
+python examples/spmhd/validate_oblique.py reports/mag64 reports/mag128
+```
+
+The optional CUDA path uses the repository's
+[GraphedIntegratorStep](../src/warpSPH/utils/cudaGraph.py). Each attempted
+replay covers four fresh RK4 stages and the accepted-state density refresh.
+The live device timestep, extrema and finite-state flag share the deferred
+Verlet decision read. A stale list causes a discarded replay and eager
+retry. The first valid replay is compared bitwise to the eager step. Check
+`cudaGraph` counts and capture cost, including fallback steps. To compare
+a CUDA directory against a matched CPU run, pass the CUDA directory first
+to `validate_oblique.py` with `--compare-cpu CPU_DIRECTORY`. Use a fixed
+model throughout a capture.
+
+### Transported magnetic vortex
+
+The [vortex sampler](../src/warpSPH/sample/spmhdVortex.py) uses the radial
+balance of [Balsara, §VI](https://arxiv.org/abs/astro-ph/0308249). The paper's
+Gaussian is replaced by compact rotation on a periodic unit square.
+Measure (x,y) from the moving center with minimum-image wrapping and put
+
+```text
+w = A max(1 − r²/R², 0)⁴ (−y, x, 0)
+B = w,   v = (boost, 0, 0) + w,   P = 1 − |B|²/2.
+```
+
+Here rho = mu = 1 and gamma = 5/3. The peak speed is 0.2 at R/3 with R = 0.3.
+The divergence of w is zero, pressure plus magnetic pressure is constant,
+and tension supplies the centripetal acceleration. The initial profile
+therefore translates without changing shape. The reference at t = 1 uses
+the current positions. The velocity and field errors are volume-weighted
+RMS relative to the exact swirl and field, after removing the imposed
+boost. Both divergence diagnostics use half the kernel support and the
+continuum peak field so the normalization is finite outside the vortex.
+
+```sh
+python examples/spmhd/vortex.py --nx 64 --cuda-graph --export-root reports/v64
+python examples/spmhd/vortex.py --nx 128 --cuda-graph --export-root reports/v128
+python examples/spmhd/vortex.py --nx 64 --cuda-graph --verlet-scale 2 --export-root reports/wider
+python examples/spmhd/validate_vortex.py reports/v64 reports/v128 --buffer reports/wider
+```
+
+The unmodified scheme is a failure control. Repeat both resolutions with
+`--reference-stress gas` or `--fixed-volume` and fresh directories.
+For independent time and frame checks pass `--dt-max` equal to half the
+fine run's `firstDt`, then run a separate `--boost 0` case with the
+original cap. Supply these directories to the validator with `--half-dt`
+and `--rest`. Omit `--cuda-graph` throughout for CPU. Use the same
+kernel in a resolution comparison. In 2D `--kernel wendland2` uses
+7(1−q)⁴(1+4q)/(πH²) inside the compact radius H = 4 dx, q = r/H.
+The standard-deviation widths differ at equal support (Dehnen & Aly,
+Table 1). Each kernel gets its own lattice mass calibration.
+
+### Fixed-volume experiment
+
+This local extension of the [variational SPH work pairing](https://arxiv.org/abs/astro-ph/0310790)
+is restricted to ideal periodic motion. In ordinary summation SPH, subtracting
+constant pressure P₀ from the force changes the conserved energy by
+P₀ Σm/ρ. Test whether a constant volume sum avoids that cost.
+With raw summation density rᵢ, raw volumes wᵢ = mᵢ/rᵢ and prescribed mean
+density `volumeDensity`, set V* = Σm / volumeDensity. Define
+
+```text
+a = Σw / V*,    ρᵢ = a rᵢ,    Vᵢ = wᵢ / a,    <f> = Σwᵢ fᵢ / Σw.
+```
+
+Recompute a at every stage and on the accepted state. Use mean density
+one for the vortex to preserve its initial calibrated volume. The raw
+velocity gradient L is the mass-weighted difference sum divided by rᵢ.
+Write d = trace(L), D = d − <d>, M = |B|²/(2 mu). Then
+
+```text
+ρ̇ = −ρ D,     u̇ = −P D/ρ,     q̇ = L q − <d> q,
+Ḃ = L B − d B,               S_eff = S + <P − M> I.
+```
+
+The physical field derivative is unchanged at fixed geometry and B.
+Differentiating the internal and magnetic energies gives the global rate
+Σ Vᵢ [Sᵢ:Lᵢ + (Pᵢ − Mᵢ)<d>] = Σ Vᵢ S_eff,ᵢ:Lᵢ. Multiply the symmetric
+acceleration evaluated with normalized densities by a to cancel this
+work, since L has the raw density denominator. Pair momentum and ideal
+entropy are retained. This nonlocal constraint does not impose a
+partition of unity near each particle or eliminate divergence error.
+The mean field, both divergence estimates, volume sum and physical energy
+remain separate checks. This mode cannot be combined with a prescribed
+stress reference, tensile subtraction, cleaning or dissipation.
+
+For a partial constraint, `--volume-exponent 0.96` sets χ = 0.96.
+Replace a by (Σw / V*)^χ and multiply both mean subtractions by χ.
+Thus ΣV = (Σw)^(1−χ) (V*)^χ. Differentiating this scale gives the
+same induction cancellation and physical work pairing. Only the full
+constraint (χ = 1) conserves the volume sum by construction. Omit all
+three switches for the baseline.
+
+To check the fine-resolution trend, add a matched 256² directory via
+`--refined` to the 64² and 128² vortex comparison. To test the local
+lattice mechanism separately, run the static FP64 diagnostic.
+
+```sh
+python examples/spmhd/vortex_lattice.py --nx 64 128 256 --output reports/nyquist.jsonl
+```
+
+It samples the two axial Nyquist modes and the checkerboard, each with two
+in-plane displacements. At exact alternating parity, the odd gradient
+cancels in the first-order density and induction sums. For a uniform
+unit-density patch with peak field along x, the restoring matrix is
+
+    K = −S_eff D,     D = 2 Σ_j m_j [1 − cos(k·r_ij)] Hessian(W_ij).
+
+The code compares an independent radial Hessian sum with the measured
+change of the actual stage force. A negative eigenvalue of K predicts
+exponential growth of that frozen mode. The pressure offset is taken from
+the full vortex at startup. These samples do not test intermediate angles,
+a deformed lattice, the full spectrum or stability of the evolving vortex.
+For the distinction between attractive stress and kernel pairing see
+[Dehnen & Aly](https://arxiv.org/abs/1204.2471).
+
 ### Artificial viscosity and resistivity
 
 The [pair operator](../src/warpSPH/modules/spmhd/dissipation.py) implements
@@ -159,6 +333,38 @@ diffusivity. To measure damping, repeat the Alfvén example with a common
 `--dt-max 0.0015`, adding `--alpha-viscosity 1` or `--alpha-resistivity 1`
 separately.
 
+Set `--resistivity-signal transverse` to replace c̄ **only in K** with
+|(v_i − v_j) × e|. The same signal enters the heat and frozen damping
+bound. This is the signal from [Price et al., eq. 185](https://users.monash.edu.au/~dprice/pubs/preprints/phantom-accepted.pdf#page=23).
+The local operator retains 1/ρ̄² to isolate this change. The Phantom form
+in [Wurster et al., eq. 7](https://arxiv.org/abs/1706.07721) instead
+averages two density-weighted gradients. The transverse signal reduces
+dissipation in smooth flow but vanishes for a stationary magnetic jump
+and for purely normal relative motion. `fast` selects the original signal.
+
+### Artificial thermal conductivity
+
+Set `--alpha-conductivity 1` on the tube to add [Price (2008), eqs.
+28–33](https://arxiv.org/abs/0709.2772). The default is zero. The existing
+[conductivity operator](../src/warpSPH/modules/dissipation/wp_conductivity.py)
+uses the current stage's gas pressure. Up to the shared denominator
+regularizations the contribution to Du_i/Dt is
+
+    sum_j αU R sqrt(|P_i − P_j|/ρ̄) (u_j − u_i).
+
+The wrapper doubles the public coefficient to cancel the shared operator's
+factor of 1/2. This exchange conserves mass-weighted thermal energy on
+reciprocal lists. It leaves acceleration and induction unchanged at fixed
+state. Include twice the row sum of the positive coefficients above in
+the frozen timestep bound. This bound drops the positive regularizations
+and does not bound derivatives of the signal speed. The three damping
+row sums are reduced on device.
+
+The switch responds to **gas** pressure. It can transfer heat even when a
+magnetic jump balances the gas pressure and total pressure is uniform.
+A test of a purely hydrodynamic contact cannot rule out this failure mode.
+There is no physical heat diffusivity or field-aligned transport here.
+
 ### Brio–Wu shock tube
 
 The [sampler](../src/warpSPH/sample/brioWuSPMHD.py) uses the left/right
@@ -175,12 +381,36 @@ density sum to preserve the specified P and B near both jumps.
 python examples/spmhd/brio_wu.py --nx 128 --dt-max 0.00025 --export-root reports/tube
 ```
 
-The example selects xi = 1, sigma = 0.2 and both coefficients = 1 for a
-stress test. Use `--no-cleaning` to remove the cleaning subsystem.
-Set both coefficients to zero for the comparison without pair dissipation,
-then enable viscosity alone, then both. The script saves the sorted final
+The example selects xi = 1, sigma = 0.2, unit viscosity and resistivity,
+and zero artificial thermal conductivity. Use `--no-cleaning` to remove
+the cleaning subsystem. Set viscosity and resistivity to zero to remove
+pair dissipation, then enable viscosity alone, then both. The script saves the sorted final
 profile in `profile.npz`. It measures the minimum signed spacing in original
 particle order throughout the trajectory, before sorting.
+
+The tube records `firstOrderViolation` and `minimumGap` with the initial
+particle IDs and masses, positions relative to both transitions, and a
+four-particle neighborhood. The first violation includes the preceding
+accepted sample and all tied pairs. The event is bracketed between accepted
+states. A sorted profile alone cannot identify a crossing.
+
+For a kernel sensitivity check, `--kernel wendland2` selects Core's
+one-dimensional Wendland C2 instead of `cubic`. Both use R = 4 dx and
+the same timestep conventions. The variance and lattice calibration
+differ. For q = |r|/R < 1 the C2 weight is 5 (1−q)³ (1+3q)/(4R),
+as in [Dehnen & Aly, Table 1](https://arxiv.org/abs/1204.2471) and
+Spheral's `WendlandC2KernelInline.hh`. Its 1D mass factor at this R
+is 1024/1025. The validator rejects mismatched kernels or signals.
+
+To separate support sampling from time resolution, the tube accepts
+`--support-dx` (default 4). A [joint-limit](https://arxiv.org/abs/1410.4222)
+control uses R/dx = 4 sqrt(nx/256). At nx = 512 pass
+`--support-dx 5.656854249492381` and compare with the 256 run using
+`validate_brio_wu.py COARSE FINE --sqrt-support`. The option enforces
+successive doublings along that path. The ordinary validator requires
+matching support in dx. Check the minimum over **all** signed gaps as
+well as the first two light particles near the central and periodic jumps.
+The closing pair can change when support changes.
 
 For a numerical comparator, build [Athena++ at 5756e631](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145)
 with `python configure.py -b --prob=shock_tube --flux=hlld` and `make`.
@@ -198,6 +428,11 @@ python examples/spmhd/brio_wu.py --nx 256 --dt-max 0.000125 --reference "$ref" -
 python examples/spmhd/brio_wu.py --nx 128 --dt-max 0.000125 --reference "$ref" --export-root reports/bw128half
 python examples/spmhd/validate_brio_wu.py reports/bw128 reports/bw256 --half-dt reports/bw128half
 ```
+
+To probe heat exchange at the contact, add `--alpha-conductivity 1`
+and optionally `--resistivity-signal transverse` to each run. Repeat with
+`--nx 512 --dt-max 0.0000625` and compare 256 with 512 as well. The first
+crossing can occur after the 256 run ends in units of the initial spacing.
 
 These are periodic experimental controls. Adaptive h, magnetic boundaries,
 restart, physical resistivity and external sources remain open. Neither the

@@ -2,6 +2,14 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
+**Current scope.** The isolated solver covers periodic, fixed-support
+ideal SPMHD, constrained cleaning and optional shock terms. Known-field
+wave tests pass. Particle crossings in Brio–Wu and late vortex overshoot
+prevent production qualification. Keep the registered solver roster and
+defaults unchanged. See the [example commands and equations](docs/mhd_scaffolding.md),
+[measured decisions](#force-shock-and-vortex-decisions-22-december-2026)
+and [latest diagnostic comparison](#diagnostic-comparison-at-the-observed-instability-scale).
+
 ## Survey and selection, 22 December 2026
 
 The question here is which **particle** discretization can carry magnetic forces,
@@ -430,3 +438,255 @@ after extraction of the shared stepper. Compare two more alternating pairs
 of frozen before/after versions with video, equal steps, graph counts and
 identical endpoint metrics. Keep the observations separate from cold
 compilation time and from the physics gates.
+
+### Shock resolution and support
+
+The conductive transverse 256 case reaches t/dx = 25.6. At 512 the
+two light particles nearest the jump cross at 25.952. The 256 endpoint
+therefore does not establish robustness. Compare the cubic 512 control
+with R/dx = 4√2, recalibrating masses and using the actual density sum
+to preserve physical P and B. This tests the direction of the joint
+limit in [Zhu, Hernquist & Li](https://arxiv.org/abs/1410.4222) using a
+local one-dimensional R proportional to √dx anchored at nx=256.
+Keep signal, all coefficients, dt cap, endpoint and acceptance criteria.
+Record motion of the first two light particles, including any closing
+speed at the endpoint. Require positive order and the original gates at
+least through t/R = 9.05. R/dx = 8 at 512 would stop at 6.4, before the
+original event in support units. If the 512 case succeeds, try the next
+refinement along the same path before considering it robust.
+
+### Nonlinear refinement beyond the acceptance pair
+
+The fixed-volume vortex at 128² meets the 64² to 128² targets, with
+the peak swirl only one percentage point inside its tolerance. Check
+256² with unchanged cubic support ratio and buffer. Retain all gates
+and require both relative profile errors to keep falling. Report peak
+and both normalized divergence estimates, and watch for loss of accuracy
+at late time even if the energy and sampled volume remain constant.
+
+## Force, shock and vortex decisions, 22 December 2026
+
+[Equations and commands](docs/mhd_scaffolding.md) · [local evidence and
+timings](reports/spmhd/force-switch/README.md). Short serial FP64 fixtures
+include progress and VisPy drawing, excluding setup and final encoding.
+All model changes are opt-in. The accepted-state order test stays strict.
+
+**Known uniform field — keep the magnetic reference for smooth controls.**
+The initial acceleration split closes within 4.2e-13. Symmetric differentiation
+of constant stress on displaced particles dominates the slow-wave residual.
+Geometric weights change little at this amplitude. Subtracting the magnetic
+dyad alone leaves a large normal residual. The energy-paired reference
+reaches an instantaneous modified power residual of 3.5e-17 on the distorted
+fixture, versus 0.00124 with direct constant tensor subtraction. Physical
+power for the paired variant is still 0.00756. See [Price & Monaghan III,
+§4.1](https://arxiv.org/abs/astro-ph/0509083) for the distinct published
+dyad subtraction. Local Spheral 116c71f2e has conventional P/ρ² in SPH.cc,
+no matching magnetic correction.
+
+| One period, field RMS at 32² → 64² → 128² | Verdict |
+| --- | --- |
+| Slow, magnetic reference, 0.359 → 0.0892 → 0.0291 | Pass at 64² and 128². Halving dt at 64² changes RMS by 2.1e-7. |
+| Fast, magnetic reference, 0.690 → 0.186 → 0.0499 | Pass at 64² and 128². Maximum 64² phase error 0.197 rad is close to the 0.20 limit. |
+| Slow, half tensile correction, 0.707 at 64² → 0.350 at 128² | Reject. Velocity RMS grows from 0.142 to 2.12. |
+| Full pressure and magnetic reference | Both modes exceed 0.20 rad at 64² and pass at 128². Retain as a comparison. |
+
+Aligned magnetic-reference velocity RMS is 0.00562 → 0.000816 at 64 → 128.
+The circular wave has 0.0403 field error at 64. There is no general choice
+of B₀ for a wound or nonuniform field.
+
+**Replay — retain as an explicit example path.** Matched CPU and CUDA
+endpoint RMS and phase agree within 1.3e-12. The warm half-correction
+slow wave at 64² took 3.62 s / 13.34 ms per step on CUDA versus 75.82 s /
+279.79 ms on CPU. Cold fast 32² cost 8.66 s / 288.60 ms on CUDA versus
+4.42 s / 147 ms on CPU. Alternating the original and extracted stepper
+for the magnetic 64² slow wave gave 14.54 → 14.65 and 14.72 → 13.75 ms
+per step, identical histories and 270 accepted replays out of 270.
+The boosted cubic 64² vortex rebuilt on 162 of 324 steps. Increasing
+Verlet scale alone from 1.2 to 2 cut this to 36 and reduced cost from
+8.04 s / 24.82 ms to 6.63 s / 20.47 ms. Maximum RMS difference was
+2.0e-14. The larger list also costs memory. Leave the default unchanged.
+
+**Shock order — reject a pass based on the coarse endpoint.** Instrumented
+repeats reproduce the earlier profiles exactly. Unit viscosity and fast
+resistivity first cross the second and third light particles on step 274
+at both resolutions, t = 0.0685 and 0.03425. Without resistivity the
+256 case crosses at 0.05525. Wendland C2 worsens minimum gaps to −0.489
+and −0.673 dx. The transverse signal alone changes the first crossing
+to step 222, minimum gap −0.533 dx, insensitive to halving dt. Wendland
+with this signal reaches −0.836 dx. The transverse switch improves the
+64-particle wave amplitude from 0.627 to 0.994, but the entropy proxy
+rises 7.95e-5, still 2.01e-5 at 128. Keep it as a diagnostic only.
+
+At unit thermal conductivity the fast signal yields minimum gap +0.0259
+→ −0.0105 dx. With transverse resistivity, 128 and 256 pass, including
+a half-step check at 128. At 512, mean errors continue falling (By
+0.0490 → 0.0293 → 0.0176), all states stay positive, relative energy
+drift falls to 0.00079 and entropy proxy growth to 0.0971, yet minimum
+gap changes from +0.0201 → +0.00826 → −0.192 dx. The first two light
+particles cross at step 811, t/dx = 25.952. The 256 run ends after
+800 steps at 25.6. Extrapolating the mirrored pair’s last gap and
+velocity predicts t = 0.101385 at 256, within 1.4e-5 of the rescaled
+512 crossing. The failure is delayed and local. At 256 the added
+conductivity costs 16.24 s / 20.31 ms versus 14.09 s / 17.62 ms.
+The existing gas-pressure sensor also conducts across a magnetically
+balanced jump. Spheral's ArtificialConduction.cc supplies a hydrodynamic
+comparison only. No heat switch is selected as a default.
+
+**Nonlinear rotation — retain the volume experiment as a diagnostic.**
+Cubic velocity/field RMS worsens from 0.587/0.278 to 0.652/0.291.
+Wendland improves the unshifted 128² result to 0.295/0.202, still outside
+the gates. The cubic gas reference reaches 0.0936/0.0447, but physical
+energy rises 2.66e-4 relative while the shifted energy stays within
+7e-13. The volume change accounts for this difference. Wendland with
+the gas reference also misses the profile limits.
+
+The scalar fixed-volume variant retains physical magnetic induction.
+This differs from distributing kinetic work with the half-step velocity
+as in [Owen](https://arxiv.org/abs/0906.3029) and Spheral's
+CompatibleDifferenceSpecificThermalEnergyPolicy.cc. On a distorted
+unequal-mass state, physical power, momentum rate and volume rate are
+below 5.3e-17. The integrated magnetic flux rate there is
+(0.0370, 0.0150, 0.0135). The constraint supplies no flux invariant.
+It adds four scalar reductions per stage and two at finalization, all
+on device. The 128² crossing cost 20.91 s / 32.67 ms per step versus
+19.54 s / 30.53 ms with the gas shift. Relative physical energy drift
+is 1.39e-13, entropy drift 8.93e-14 and maximum sampled volume change
+6.67e-16. Half dt and zero boost each change velocity and field RMS by
+less than 8e-10. The two normalized divergence RMS values are 0.00355
+and 0.0155. Symmetry suppresses the mean field drift in this case.
+
+**Refinement reverses the profile verdict.** At 256², velocity and field
+RMS rise to 0.377 and 0.216 while the physical energy drift is −4.52e-12.
+Peak swirl reaches 1.889 times the target. Total pressure RMS 0.01065
+also fails and the divergence RMS values rise to 0.0181 and 0.0575.
+The run took 89.61 s / 69.14 ms per step. Retain this as a failure
+control. There is no evidence of robust nonlinear convergence.
+
+### Late vortex growth
+
+Repeat the failing 256² case with half the initial timestep cap and all
+other settings frozen. Compare RMS histories before and after t=0.6,
+including peak rotational speed. Check the sign and resolution scaling
+of the highest-frequency longitudinal and transverse response on the
+local uniform lattice using the field and pressure at peak rotation.
+Account for the actual volume-weighted pressure offset. Compare with
+the unshifted and P₀=1 controls. Require the existing 1e-10 instantaneous
+identities, and report unstable modes and their limits. A frozen lattice
+is a mechanism check, not a measurement of the vortex growth rate.
+
+The half-step 256² run took 135.55 s / 53.07 ms per step. At t ≈ 0.6,
+0.8, 1, velocity RMS is 0.0134, 0.200 and 0.377 in both runs. Halving
+dt changes final velocity and field RMS by −9.75e-6 and −1.31e-6, and
+peak swirl ratio by −0.000125. This rejects timestep truncation as the
+main cause of the late growth.
+
+**More shock neighbors move the failure.** The larger support at 512
+keeps the first light pair at +0.606 dx, but labels 515 and 516 cross
+on step 596, t = 0.03725. Minimum gap −0.120 dx, energy drift +0.00238,
+entropy change +0.105. The run cost 45.43 s / 28.37 ms versus 40.49 s /
+25.29 ms at 4 dx. All six MAEs pass. Reject this remedy and stop this
+support path at the failed gate.
+
+### Retaining compressive stress at the vortex peak
+
+A uniform-lattice analysis at the analytic peak predicts incompatible
+stiffness signs for axial and checkerboard modes with cubic. Wendland
+C2 has positive Hessian sums for both. Test a single physical choice
+for this kernel. With total pressure one, peak B²/mu = 0.04, retain a
+fraction 0.04 of the pressure background to avoid positive longitudinal
+stress at startup. Use χ = 1 − 0.04 = 0.96 without fitting a run.
+Interpolate the density rescaling geometrically by raising it to χ.
+Then replace mean dilation and mean effective pressure subtractions by
+χ times their original values. Keep the same physical B rate, adiabatic
+work and physical energy. The volume sum is no longer prescribed. Check
+the algebra, gradients, initial stiffness, positivity, volume, flux and
+both divergence estimates. This is an experimental model developed here.
+
+Compare χ=0 (ordinary), χ=1 (fixed volume) and χ=0.96 on Wendland C2
+at 64² and 128². Retain the existing gates except the constant-volume
+requirement specific to χ=1. Go to 256² for a passing pair. Keep cubic
+as a separate prior control. Do not tune χ after seeing the result.
+
+**The Wendland pair misses the velocity gate.** At 128², χ=1 gives
+0.143 velocity RMS and a 1.290 peak ratio. χ=0.96 gives 0.120 and 1.087.
+The latter passes the peak gate but misses the velocity limit. Neither
+qualifies for acceptance. Do not adjust the limit or the exponent.
+
+### Diagnostic comparison at the observed instability scale
+
+The instability of the cubic reference was visible only at 256². To
+test the frozen-mode prediction at that scale despite the failed 128²
+accuracy gate, compare the two Wendland exponents there strictly as a
+diagnostic. Hold support, kernel, timestep policy, boost and all initial
+data fixed. Look for growth of velocity RMS and peak speed over the
+last 40% of the crossing. Report both refined validators including the
+earlier failed gates. A later improvement cannot erase a failed pair.
+
+**Frozen response.** The [static probe](examples/spmhd/vortex_lattice.py)
+assesses the pressure-offset hypothesis using the linear stability method
+of [Iwasaki](https://arxiv.org/abs/1509.04369) and [Dehnen & Aly,
+§3](https://arxiv.org/abs/1204.2471). The Core stage agrees with the
+independent Hessian sums to 6.9e-9 in dx² K. The maximum instantaneous
+energy, momentum or volume residual is 1.93e-17. Cubic has opposite
+axial and checkerboard Hessian signs, so a scalar shift cannot stabilize
+every sampled mode at nonzero field. At 256² the largest frozen growth
+rates with full volume constraint are 9.45 for cubic and 25.53 for
+Wendland C2. Spheral's negative gas pressure correction in SPH.cc has
+no equivalent magnetic threshold. The separate [measurements and costs](reports/spmhd/force-switch/vortex-nyquist.md)
+include both polarizations and the residuals at each resolution.
+
+For χ=0.96 the initial offset is 0.95721424. Peak longitudinal stress
+changes from +0.03710 to −0.00279. All six sampled Wendland polarizations
+are restoring, with minimum dx² K of 5.11e-6. A field increase of only
+3.4% at fixed total pressure and offset would remove this margin. Physical
+power and linear momentum residuals on the distorted state are below 3e-17.
+The volume rate agrees with the predicted −2.705e-5. The magnetic flux
+rate is still nonzero. Extra work is a device power per density refresh
+and two scalar multiplies per stage, with no additional global reduction.
+
+**Dynamic test — the partial constraint reduces late growth but fails
+qualification.** On the same Wendland lattice at 256², the full and
+partial constraints gave these volume-weighted relative errors.
+
+| Time | Full v / B | Partial v / B | Full / partial peak speed divided by 0.2 |
+| --- | --- | --- | --- |
+| ≈0.6 | 0.0192 / 0.0138 | 0.0201 / 0.0155 | 1.033 / 1.011 |
+| ≈0.8 | 0.225 / 0.112 | 0.0452 / 0.0362 | 1.533 / 1.030 |
+| 1.0 | 0.433 / 0.272 | 0.0944 / 0.0635 | 1.834 / 1.113 |
+
+At χ=0.96 all reported states remain positive. Physical energy and entropy
+drift stay below 3e-14, absolute momentum drift below 4e-16, and mean B
+drift below 7e-14. Maximum volume change is 2.13e-5. Difference and
+symmetric normalized divergence RMS are 0.00241 and 0.00887, down from
+0.0252 and 0.0743. Full and partial cases took 68.53 s / 52.80 ms
+and 68.56 s / 53.65 ms per step, with 648 and 638 eager rebuilds.
+The late growth is consistent with the frozen comparison but the modes
+do not establish causality. The 128² velocity and 256² peak-speed
+requirements still fail. No coefficient or tolerance change follows.
+
+The next discriminating measurements are a full neighbor force budget
+at the first shock crossing and a spectrum on the deformed vortex before
+peak growth. Keep the tube and vortex as failure controls. Do not move
+to a production registration, magnetic walls or turbulent flow on this
+evidence.
+
+### Mechanism checks on the failed trajectories
+
+Reproduce the 512 conductive transverse shock and save the accepted
+state immediately before the crossing, including all interacting
+neighbors of both light particles. Separate pressure, magnetic pressure,
+tension, monopole subtraction and viscosity. Require the sum to reproduce
+the fixed-state Core stage to 1e-9 absolute and the original first event
+to the same step. Distinguish the direct pair from external neighbors
+and instantaneous acceleration from the preceding approach velocity.
+This is a diagnosis, with no model change.
+
+On the 256² Wendland vortex compare both exponents on the same initial
+lattice. At the existing output times, project the velocity error from
+the moving exact solution onto Fourier modes of the original material
+labels. Separate axis and checkerboard parity from the wider high-mode
+band. Verify Parseval on known inputs, and unchanged endpoint profiles
+to 1e-10 from the prior two runs. Compare the components around t=0.6,
+0.8 and 1. Deformation prevents interpreting a material wavenumber as
+a fixed physical wavelength. A large short-scale contribution cannot
+identify an eigenmode or establish a unique cause.
