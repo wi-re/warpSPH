@@ -8,13 +8,14 @@ import torch
 
 from periodic import withReference
 from periodic_stepper import periodicDevice, runPeriodic, savePeriodic
+from vortex_spectrum import LabelVelocitySpectrum
 from warpSPH.configurations.spmhd import SPMHDConfig
 from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.spmhd import divergenceB
 from warpSPH.sample.spmhdVortex import VORTEX_KERNELS, vortexSPMHD
 
 
-def vortexMetrics(system, time, config, model, vortex):
+def vortexMetrics(system, time, config, model, vortex, *, spectrum=None):
     s = system.state
     reference = vortex.reference(s.positions, time)
     pressure = idealGasEOS(None, s.internalEnergies, None, s.densities, model.gamma)[2]
@@ -24,13 +25,14 @@ def vortexMetrics(system, time, config, model, vortex):
     boost = s.positions.new_tensor([vortex.boost, 0., 0.])
     swirl = s.velocities - boost
     exactSwirl = reference['velocity'] - boost
+    velocityError = swirl - exactSwirl
 
     def rms(values):
         squared = values.reshape((len(volume), -1)).square().sum(1)
         return ((volume * squared).sum() / volumeSum).sqrt()
 
     totalPressure = pressure + field.square().sum(1) / (2 * model.mu)
-    metrics = dict(velocityRMS=rms(swirl - exactSwirl) / rms(exactSwirl),
+    metrics = dict(velocityRMS=rms(velocityError) / rms(exactSwirl),
                    fieldRMS=rms(field - reference['field']) / rms(reference['field']),
                    densityRMS=rms(s.densities - reference['density']),
                    gasPressureRMS=rms(pressure - reference['pressure']),
@@ -45,6 +47,9 @@ def vortexMetrics(system, time, config, model, vortex):
         div = scale * divergenceB(system, config, symmetric=symmetric)
         metrics.update({f'normalized{name}DivBRMS': rms(div),
                         f'normalized{name}DivBMax': div.abs().amax()})
+    if spectrum is None:
+        spectrum = LabelVelocitySpectrum(config.nx, s.positions.device)
+    metrics.update(spectrum.metrics(velocityError, s.UIDs))
     return dict(zip(metrics, torch.stack(tuple(metrics.values())).tolist(), strict=True))
 
 
@@ -86,6 +91,7 @@ def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress=
         model = withReference(model, referenceStress, (0., 0., 0.))
     system, config, driver, vortex = vortexSPMHD(
         nx, model=model, device=device, boost=boost, kernel=VORTEX_KERNELS[kernel], verletScale=verletScale)
+    spectrum = LabelVelocitySpectrum(nx, system.state.positions.device)
     makeFrames = None
     if plot:
         from vortex_plot import VortexFrames
@@ -93,8 +99,11 @@ def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress=
         def makeFrames(path):
             return VortexFrames(path, nx, vortex, model)
 
+    def sample(state, time):
+        return vortexMetrics(state, time, config, model, vortex, spectrum=spectrum)
+
     common = runPeriodic(system, config, driver, model, end=1., dtMax=dtMax, exportRoot=exportRoot,
-                         label='vortex SPMHD', sample=lambda state, time: vortexMetrics(state, time, config, model, vortex),
+                         label='vortex SPMHD', sample=sample,
                          makeFrames=makeFrames, alarmSpeed=100 * (vortex.boost + vortex.peakSpeed),
                          cudaGraph=cudaGraph, progress=progress,
                          velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
@@ -105,7 +114,8 @@ def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress=
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
                   alphaConductivity=model.alphaConductivity, volumeDensity=model.volumeDensity,
                   volumeExponent=0. if exponent is None else exponent,
-                  verletScale=config.verletScale, vortex=common['history'][-1])
+                  verletScale=config.verletScale, labelHighMinWavenumber=nx / 4,
+                  vortex=common['history'][-1])
     result.update(common, **vortexBudgetMetrics(common, model))
     savePeriodic(Path(exportRoot), result, video=video)
     return result
