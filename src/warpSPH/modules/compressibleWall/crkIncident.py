@@ -80,6 +80,11 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
     if not (h_face > scalar_t(0.0) and h_face <= width):
         wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
         return
+    radius[b] = h_face
+    # The endpoint pressure still uses the common face radius. Reflected
+    # sums take mass, velocity, volume and source support from each donor.
+    if not number:
+        return
     count = scalar_t(0.0)
     rho = scalar_t(0.0)
     speed = scalar_t(0.0)
@@ -94,13 +99,12 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
     if not (count > scalar_t(0.0) and rho > scalar_t(0.0) and wp.isfinite(speed)):
         wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
         return
-    radius[b] = h_face
     number[b] = scalar_t(2.0) * count
     mass[b] = rho / count
     velocity[b] = -speed / count
 
 
-def prepareCRKIntervals(system, config):
+def prepareCRKIntervals(system, config, *, reflected):
     state = system.state
     # One lattice Owen update is capped at four times the incoming maximum.
     # The volume clamp can only shrink it. The scatter mean is convex.
@@ -109,9 +113,10 @@ def prepareCRKIntervals(system, config):
                                       verletScale=config.verletScale, searchSupports=envelope)
     system.boundaryAdjacency = boundary
     size = len(boundary.groups['intervals'])
-    fields = [state.supports.new_zeros(size) for _ in range(4)]
+    fields = [state.supports.new_zeros(size)]
+    fields.extend([None] * 3 if reflected else [state.supports.new_zeros(size) for _ in range(3)])
     fb.evaluate(boundary.lists, state.positions, state.supports, config.domain,
                 operation={'intervals': _incident}, status=boundary.status, by_element=True,
                 inputs=[wp.from_torch(state.masses), wp.from_torch(state.velocities), config.kernel.value],
-                outputs=[wp.from_torch(field) for field in fields])
+                outputs=[wp.from_torch(field) if field is not None else None for field in fields])
     return CRKContinuation(boundary.lists, boundary.status, *fields)

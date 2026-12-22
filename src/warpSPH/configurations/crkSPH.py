@@ -127,6 +127,8 @@ class CRKSPHConfig(CompressibleSPHConfig):
     schemeName: str = field(default='CRKSPH', metadata={'description': 'Name of the CRK SPH scheme to use'})
     
     compatibleEnergy: bool = field(default=True, metadata={'description': 'Whether to use a compatible energy discretization (e.g. evolve total energy and compute internal energy from it) or not (e.g. evolve internal energy directly)'})
+    # Derived from the registered wallRepresentation during column setup.
+    crkReflectGas: bool = False
     crkDensityPolicy: str = field(default='legacy', metadata={'description': 'Opt-in CRK material density rule: legacy, sameMaterial (Spheral raw-kernel sum), or massReplacement (paper corrected-kernel mass rule). Volumes/moments retain all neighbours.'})
     crkEvolution: str = field(default='summation', metadata={'description': 'Default summation: density/volume every RHS. Experimental spheral: m/rho reset, same-material density, bounded continuity volume. Experimental paper: Eq76 reset once/step, continuity density, geometric Eq75 volume every RHS. Stage modes require midpoint.'})
     crkPairStorage: str = field(default='recompute', metadata={'description': 'Recompute shared pair physics directly into X6 work by default on native eager single-gas steps; expanded selects reference storage and unsupported contexts fall back automatically.'})
@@ -177,6 +179,7 @@ def crkSPHConfigToDict(config: CRKSPHConfig) -> Dict[str, Any]:
     baseDict.update({
         'energyScheme': config.energyScheme.name,
         'compatibleEnergy': config.compatibleEnergy,
+        'crkReflectGas': config.crkReflectGas,
         'crkDensityPolicy': config.crkDensityPolicy,
         'crkEvolution': config.crkEvolution,
         'crkViscosityGradient': config.crkViscosityGradient,
@@ -204,6 +207,7 @@ def dictToCRKSPHConfig(configDict: Dict[str, Any]) -> CRKSPHConfig:
     crkSPHConfig = CRKSPHConfig(**compressibleConfig.__dict__)
     crkSPHConfig.energyScheme = EnergyScheme[configDict['energyScheme']] if isinstance(configDict['energyScheme'], str) else configDict['energyScheme']
     crkSPHConfig.compatibleEnergy = configDict['compatibleEnergy']
+    crkSPHConfig.crkReflectGas = configDict.get('crkReflectGas', False)
     crkSPHConfig.crkDensityPolicy = configDict.get('crkDensityPolicy', 'legacy')
     crkSPHConfig.crkEvolution = configDict.get('crkEvolution', 'summation')
     crkSPHConfig.crkViscosityGradient = configDict.get('crkViscosityGradient', 'current')

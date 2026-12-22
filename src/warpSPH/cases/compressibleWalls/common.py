@@ -44,13 +44,14 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
 
     x = (torch.arange(gaps[0], nx - gaps[1], device=config.device, dtype=config.dtype) + 0.5) * dx - 0.5 * ctx.spec.L
     representation = ctx.param('wallRepresentation', 'sampled')
-    if representation not in ('sampled', 'intervals'):
-        raise ValueError("wallRepresentation must be 'sampled' or 'intervals'")
-    intervals = representation == 'intervals'
+    if representation not in ('sampled', 'intervals', 'reflected'):
+        raise ValueError("wallRepresentation must be 'sampled', 'intervals' or 'reflected'")
+    intervals = representation in ('intervals', 'reflected')
     if intervals:
         from ...enumTypes import CompressibleSPHScheme
         if ctx.scheme is not CompressibleSPHScheme.CRKSPH or wallVelocity != (0.0, 0.0):
             raise NotImplementedError('Interval walls require stationary 1D CRKSPH')
+        schemeConfig.crkReflectGas = representation == 'reflected'
         if nw < 1 or 2 * nw >= x.numel():
             raise ValueError('A walled interval needs two solid layers and a nonempty gas region')
         # Cell boundaries on the same device lattice as the gas rows.
