@@ -1,0 +1,274 @@
+"""Run the periodic Brio–Wu SPMHD example and save its measured wave fan."""
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+import time
+
+import numpy as np
+
+from periodic import snapshot
+from validate_brio_wu import END, MAE_LIMITS
+from _mhdReference import wave_speeds
+
+from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.modules.eos import idealGasEOS
+from warpSPH.modules.timestep.spmhd import timestepLimit
+from warpSPH.runner.media import encodeFrames
+from warpSPH.sample.brioWuSPMHD import brioWuSPMHD
+from warpSPH.schemes.experimental.spmhd import spmhdStep
+
+FIELDS = ('rho', 'vx', 'vy', 'p', 'Bx', 'By')
+
+
+def profile(state, pressure):
+    x = (state.positions[:, 0].numpy() + 1) % 2 - 1
+    order = np.argsort(x)
+    b, v = state.magneticField.numpy(), state.velocities.numpy()
+    arrays = (state.densities.numpy(), v[:, 0], v[:, 1], pressure.numpy(), b[:, 0], b[:, 1])
+    return dict(x=x[order], **{key: values[order] for key, values in zip(FIELDS, arrays)})
+
+
+def loadAthenaTable(path):
+    """Read the 1D primitive schema emitted for one Athena++ MeshBlock."""
+    columns = ('i', 'x1v', 'rho', 'press', 'vel1', 'vel2', 'vel3', 'Bcc1', 'Bcc2', 'Bcc3')
+    with path.open(encoding='ascii') as stream:
+        header = re.fullmatch(r'#\s+Athena\+\+ data at time=(\S+)\s+cycle=\d+\s+variables=prim\s*',
+                              stream.readline())
+        if header is None or tuple(stream.readline().removeprefix('#').split()) != columns:
+            raise ValueError('Expected the Athena++ 1D primitive .tab schema')
+        t = float(header[1])
+        values = np.loadtxt(stream, ndmin=2)
+    if values.shape[1] != len(columns) or not np.isfinite(values).all():
+        raise ValueError('Expected finite rows in the Athena++ 1D primitive .tab schema')
+    index = values[:, 0]
+    if np.any(index != np.floor(index)) or np.any(np.diff(index) != 1):
+        raise ValueError('Expected consecutive cell indices from a single Athena++ MeshBlock')
+    data = {key: values[:, col] for key, col in zip(('x', 'rho', 'p', 'vx', 'vy', 'Bx', 'By'),
+                                                  (1, 2, 3, 4, 5, 7, 8))}
+    return np.asarray(t), data
+
+
+def loadReference(path):
+    """Read a uniform cell-centered NPZ or Athena++ .tab reference at t=0.1."""
+    path = Path(path)
+    if path.suffix.lower() == '.tab':
+        t, data = loadAthenaTable(path)
+    else:
+        with np.load(path, allow_pickle=False) as source:
+            t = source['time']
+            for key, expected in (('gamma', 2.), ('mu', 1.)):
+                if key in source and (source[key].size != 1 or float(source[key].item()) != expected):
+                    raise ValueError(f'The reference must have {key}={expected:g}')
+            data = {key: np.asarray(source[key], dtype=float) for key in ('x', *FIELDS)}
+    if t.size != 1 or not math.isclose(float(t.item()), END, rel_tol=1e-7):
+        raise ValueError('The reference must be at t=0.1')
+    x = data['x']
+    if x.ndim != 1 or any(v.shape != x.shape or not np.isfinite(v).all() for v in data.values()):
+        raise ValueError('Reference coordinates and fields must be finite matching 1D arrays')
+    if np.any(data['rho'] <= 0) or np.any(data['p'] <= 0):
+        raise ValueError('Reference density and gas pressure must be positive')
+    order = np.argsort(x)
+    visible = order[np.abs(x[order]) <= 0.5]
+    data = {key: values[visible] for key, values in data.items()}
+    x = data['x']
+    dx = np.diff(x)
+    if (len(x) < 32 or dx[0] <= 0 or not np.allclose(dx, dx[0], rtol=1e-3, atol=1e-8)
+            or x[0] + 0.5 > dx[0] or 0.5 - x[-1] > dx[0]):
+        raise ValueError('Reference must cover the central unit interval on a uniform grid')
+    _, plateaus = plateauErrors(data)
+    if any(errors is None or max(errors.values()) > 0.005 for errors in plateaus.values()):
+        raise ValueError('Reference outer plateaus must match the Brio–Wu initial states')
+    return data
+
+
+def profileErrors(data, reference):
+    if np.any(np.diff(data['x']) <= 0):
+        raise ValueError('Particle profile contains repeated coordinates')
+    if data['x'][0] > reference['x'][0] or data['x'][-1] < reference['x'][-1]:
+        raise ValueError('The particle profile must span the reference coordinates')
+    errors = {}
+    for key in FIELDS:
+        difference = np.interp(reference['x'], data['x'], data[key]) - reference[key]
+        errors[key] = dict(mae=float(np.mean(np.abs(difference))),
+                           rms=float(np.sqrt(np.mean(difference**2))))
+    return errors
+
+
+def plateauErrors(data):
+    """The leading fast rarefactions leave these outer bands undisturbed."""
+    states = ((1., 0., 0., 1., 0.75, 1.), (0.125, 0., 0., 0.1, 0.75, -1.))
+    errors, heads = {}, {}
+    for side, sign, state in zip(('left', 'right'), (-1, 1), states):
+        expected = dict(zip(FIELDS, state))
+        speed = wave_speeds(density=expected['rho'], pressure=expected['p'], gamma=2.,
+                            field=[expected['Bx'], expected['By'], 0.], normal=[1., 0., 0.], mu=1.)[2]
+        heads[side] = float(sign * speed * END)
+        distance = sign * data['x']
+        quiet = (0.45 <= distance) & (distance <= 0.5)
+        errors[side] = ({key: float(np.max(np.abs(data[key][quiet] - value))) / (abs(value) or 1.)
+                         for key, value in expected.items()} if quiet.any() else None)
+    return heads, errors
+
+
+def positiveState(state, model, t):
+    _, u, p, _ = idealGasEOS(None, state.internalEnergies, None, state.densities, model.gamma)
+    arrays = (state.positions, state.velocities, state.magneticField, state.cleaning, u, p, state.densities)
+    if any(not np.isfinite(a.numpy()).all() for a in arrays):
+        raise RuntimeError(f'stopping on non-finite state at t={t:.9g}')
+    minima = (float(state.densities.min()), float(u.min()), float(p.min()))
+    if min(minima) <= 0:
+        raise RuntimeError(f'stopping on loss of positivity at t={t:.9g}')
+    return p, minima
+
+
+def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=True, video=True,
+              progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
+    if video and not plot:
+        raise ValueError('Video requires plot=True')
+    if dtMax is not None and (not math.isfinite(dtMax) or dtMax <= 0):
+        raise ValueError('dtMax must be finite and positive')
+    reference = loadReference(referencePath) if referencePath else None
+    system, config, driver = brioWuSPMHD(nx, model=model)
+    path = Path(exportRoot)
+    path.mkdir(parents=True, exist_ok=False)
+    initial = snapshot(system, config, model)
+    pressure, minima = positiveState(system.state, model, system.t)
+    step, nextFrame, minGap = 0, END / 40, config.dx
+    frames = None
+    if plot:
+        from brio_wu_plot import BrioWuProfiles
+        frames = BrioWuProfiles(path, reference)
+
+    start = time.perf_counter()
+    minDt, maxDt = math.inf, 0.
+    try:
+        if frames:
+            frames.draw(profile(system.state, pressure), system.t, 0)
+        start = time.perf_counter()
+        while system.t < END:
+            limit = float(timestepLimit(system.state, config, model, adjacency=system.adjacency))
+            remaining = END - system.t
+            dt = min(limit, config.maxDt, dtMax if dtMax is not None else limit, remaining)
+            if step == 0:
+                firstDt = dt
+            if not math.isfinite(dt) or dt <= 0 or (dt < stallProgress * firstDt and dt < remaining):
+                raise RuntimeError(f'stopping at t={system.t:.9g}, invalid or stalled dt={dt}')
+            before = system.t
+            system = driver(state=system, f=spmhdStep, dt=dt, config=config,
+                            schemeConfig=model, verbose=False).state
+            step += 1
+            minDt, maxDt = min(minDt, dt), max(maxDt, dt)
+            state = system.state
+            vmax = float(state.velocities.norm(dim=1).amax())
+            if progress:
+                print(f'step={step} | t={system.t:.9g} | dt={dt:.5g} | maxVelocity={vmax:.6g}', flush=True)
+            if not system.t > before:
+                raise RuntimeError(f'stopping on clock stall at t={system.t:.9g}')
+            pressure, currentMinima = positiveState(state, model, system.t)
+            minima = tuple(min(a, b) for a, b in zip(minima, currentMinima))
+            x = state.positions[:, 0].numpy()
+            gaps = (np.diff(x, append=x[:1]) + 1) % 2 - 1
+            minGap = min(minGap, float(gaps.min()))
+            alarm = vmax > 100
+            if alarm:
+                print('[warpSPH] VELOCITY ALARM', flush=True)
+            if frames and (system.t >= nextFrame or system.t >= END or
+                           (alarm and step % velocityAlarmPlotInterval == 0)):
+                frames.draw(profile(state, pressure), system.t, step, final=system.t >= END)
+                while nextFrame <= system.t:
+                    nextFrame += END / 40
+        wall = time.perf_counter() - start
+    except (Exception, KeyboardInterrupt) as failure:
+        wall = time.perf_counter() - start
+        rate = 1000 * wall / step if step else None
+        timing = f', {rate:.3f} ms/step' if rate is not None else ''
+        print(f'Brio–Wu stopping after {step} steps at t={system.t:.9g}, {wall:.3f} s{timing}', flush=True)
+        try:
+            state = system.state
+            _, u, p, _ = idealGasEOS(None, state.internalEnergies, None, state.densities, model.gamma)
+            stopped = (float(state.densities.min()), float(u.min()), float(p.min()))
+            stopped = [value if math.isfinite(value) else None for value in stopped]
+            aborted = dict(case='brio-wu', nx=nx, time=system.t, targetTime=END, steps=step,
+                           seconds=wall, msPerStep=rate, minDt=minDt if step else None,
+                           maxDt=maxDt if step else None, cleaningSigma=model.cleaningSigma,
+                           tensileCorrection=model.tensileCorrection, alphaViscosity=model.alphaViscosity,
+                           alphaResistivity=model.alphaResistivity, error=type(failure).__name__,
+                           reason=str(failure), minima=dict(zip(('rho', 'u', 'p'), minima)),
+                           minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)))
+            (path / 'aborted_metrics.json').write_text(json.dumps(aborted, indent=2, allow_nan=False) + '\n')
+        except Exception as exc:
+            print(f'Failed to save aborted metrics: {exc}', flush=True)
+        if frames:
+            try:
+                frames.close()
+                if video:
+                    encodeFrames(str(path), framerate=12, gif=False)
+            except Exception as exc:
+                print(f'Failed to finish partial movie: {exc}', flush=True)
+        raise
+    if frames:
+        frames.close()
+
+    if not math.isclose(system.t, END, rel_tol=0., abs_tol=1e-12):
+        raise RuntimeError(f'stopping at incorrect endpoint t={system.t:.9g}')
+    final = snapshot(system, config, model)
+    data = profile(system.state, pressure)
+    np.savez(path / 'profile.npz', **data, time=system.t, domain=[-1., 1.], comparisonWindow=[-0.5, 0.5],
+             interface=0., gamma=model.gamma, mu=model.mu)
+    measured = np.abs(data['x']) <= 0.5
+    heads, plateaus = plateauErrors(data)
+    maxBxError = float(np.max(np.abs(data['Bx'][measured] - 0.75)))
+    energyDrift = final['total'] / initial['total'] - 1
+    # The positive-state and endpoint guards apply even when numerical gates fail.
+    checks = dict(quietPlateaus=all(errors is not None and max(errors.values()) < 0.10
+                                    for errors in plateaus.values()),
+                  longitudinalMotion=float(np.max(np.abs(data['vx'][measured]))) > 0.1,
+                  transverseMotion=float(np.max(np.abs(data['vy'][measured]))) > 0.1,
+                  normalField=maxBxError < 0.15,
+                  energy=abs(energyDrift) < 0.02,
+                  particleOrder=minGap > 0)
+    result = dict(case='brio-wu', nx=nx, particles=len(data['x']), time=system.t, steps=step, seconds=wall,
+                  msPerStep=1000 * wall / step, dtype=str(config.dtype), gamma=model.gamma, mu=model.mu,
+                  cleaningSigma=model.cleaningSigma, tensileCorrection=model.tensileCorrection,
+                  alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
+                  firstDt=firstDt, minDt=minDt, maxDt=maxDt, dtMax=dtMax, initial=initial, final=final,
+                  energyDrift=energyDrift, entropyProxyDrift=final['entropyProxy'] / initial['entropyProxy'] - 1,
+                  momentumChange=math.dist(initial['momentum'], final['momentum']), maxBxError=maxBxError,
+                  minGapOverDx=minGap / config.dx, minima=dict(zip(('rho', 'u', 'p'), minima)),
+                  exactFastHeads=heads, quietPlateauErrors=plateaus, checks=checks)
+    if reference is not None:
+        errors = profileErrors(data, reference)
+        result.update(referencePath=str(referencePath), referencePointCount=len(reference['x']),
+                      referenceErrors=errors, referenceMAELimits=MAE_LIMITS)
+        checks['referenceMAE'] = all(errors[key]['mae'] < MAE_LIMITS[key] for key in FIELDS)
+    (path / 'metrics.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
+    if frames and video and not encodeFrames(str(path), framerate=12, gif=False):
+        raise RuntimeError('Failed to create the VisPy movie')
+    print(json.dumps(result, allow_nan=False), flush=True)
+    return result
+
+
+def parseArgs(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--nx', type=int, default=128, help='Particles per unit length')
+    parser.add_argument('--xi', type=float, choices=(0., 0.5, 1.), default=1.)
+    cleaning = parser.add_mutually_exclusive_group()
+    cleaning.add_argument('--sigma', type=float, default=0.2, help='Cleaning damping (default 0.2)')
+    cleaning.add_argument('--no-cleaning', action='store_const', const=None, dest='sigma')
+    parser.add_argument('--alpha-viscosity', type=float, default=1.)
+    parser.add_argument('--alpha-resistivity', type=float, default=1.)
+    parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
+    parser.add_argument('--reference', type=Path,
+                        help='Single-block Athena++ primitive .tab or NPZ with time, x, rho, vx, vy, p, Bx and By')
+    parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
+    return parser.parse_args(argv)
+
+
+if __name__ == '__main__':
+    args = parseArgs()
+    model = SPMHDConfig(gamma=2., cleaningSigma=args.sigma, tensileCorrection=args.xi,
+                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity)
+    runBrioWu(args.nx, model, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
+              plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)
