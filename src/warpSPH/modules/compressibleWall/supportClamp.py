@@ -39,8 +39,13 @@ def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool
         def gather_density():
             density = warpOperation(state, props, domain=config.domain, adjacency=adjacency)
             if continuation is not None:
-                from ..crk.analytic import completeGather
-                completeGather(state, config.domain, continuation, density, mass_weighted=True)
+                if continuation.reflected:
+                    from ..crk.reflected import completeReflectedGather
+                    completeReflectedGather(state, config.domain, config.kernel, adjacency,
+                                            continuation, density, mass_weighted=True)
+                else:
+                    from ..crk.analytic import completeGather
+                    completeGather(state, config.domain, continuation, density, mass_weighted=True)
             return density
 
         density = gather_density()

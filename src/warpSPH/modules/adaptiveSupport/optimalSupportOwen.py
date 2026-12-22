@@ -189,8 +189,13 @@ def evaluateOptimalSupportOwen(
                 adjacency = adjacency_, **psiOptions
             )
             if owenContinuation is not None:
-                from ..crk.analytic import completeOwen
-                completeOwen(particles, config.domain, owenContinuation, psi_0, psi_0_H)
+                if owenContinuation.reflected:
+                    from ..crk.reflected import completeReflectedOwen
+                    completeReflectedOwen(particles, config.domain, config.kernel, adjacency_,
+                                          owenContinuation, psi_0, psi_0_H)
+                else:
+                    from ..crk.analytic import completeOwen
+                    completeOwen(particles, config.domain, owenContinuation, psi_0, psi_0_H)
             if verbose:
                 print(f'Psi: {psi_0_H.min()} | {psi_0_H.max()} | {psi_0_H.mean()}')
                 
