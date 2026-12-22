@@ -7,7 +7,8 @@ physical wall, reconstruction of its gas-side state, and the behavior of
 the truncated CRK stencil. The [live 1D experiment](#live-stationary-intervals) is opt-in
 on the separate CRK branches. The homogeneous continuation loses
 equilibrium in the stationary box. [Reflected gas](#reflected-gas-at-stationary-intervals)
-substantially reduces this drift. Keep sampled walls as the default.
+substantially reduces this drift. The [moving piston](#translating-interval-piston)
+also checks the signed work on the gas. Keep sampled walls as the default.
 
 **Review finding.** The most promising 1D calculation supplies the
 missing solid measure to all three CRK sums and keeps the physical
@@ -248,10 +249,41 @@ derivation and the independent fixed-basis check are in
 The box drift falls close to sampled levels. The shock plateau
 remains accurate, with more concentrated endpoint forces and a
 persistent local overshoot at the initial particle mass jump.
-Neither result establishes exact hydrostatic balance. Restrict
-this option to the two stationary 1D controls. See
+Neither result establishes exact hydrostatic balance. See
 `curvatureBoundaries/results/crk-reflected-20261222/README.md`
 for the matched timestep, resolution and execution checks.
+
+## Translating interval piston
+
+The registered [piston](../src/warpSPH/cases/compressibleWalls/piston.py)
+also accepts `--wallRepresentation reflected`. Both endpoints use
+the existing body rates and stage poses. The column contains gas rows
+only. A donor reflected across the moving face at $b$ has position
+$2b-x_j$ and velocity $2w-v_j$. The latter follows by differentiation
+along the donor trajectory. The spatial fit still holds each image
+fixed. [Traction](../src/warpSPH/modules/compressibleWall/crkTraction.py)
+uses the projected shares for both the normal approach relative to $w$
+and the pressure force. The pressure and density trace and the Riemann
+solve are unchanged. Images have no independent momentum equation.
+
+For the left piston the pressure reaction on the body is negative.
+The gas receives power $-w R_L$, positive during a push and negative
+during withdrawal. The fixed right endpoint also contributes impulse.
+[PairWork](../src/warpSPH/modules/compSPH/pairWork.py) accumulates
+the specific power beside the wall acceleration for the current
+attempt. This adds one scalar per gas row, four or eight bytes,
+and no per-image history. Both ordinary and replayed compatible
+updates use the [accepted velocity average](#compatible-mechanical-work).
+The [solver](../src/warpSPH/schemes/compressible/crkSPH.py)
+also includes the instantaneous thermal rate in its predictor.
+
+The midpoint tests compare the stage face and accepted pose at different
+times, check the signed loads and compare gas energy changes with the
+work of the recorded reaction. On the registered CUDA columns the
+measured work closes in both directions. The initial gap to the nearest
+gas row during compression becomes small and the withdrawal load can
+concentrate on one row. See `curvatureBoundaries/docs/derivations/crk-piston.md`
+for the independent exact states and the limits of this comparison.
 
 ## The surface term in CRKSPH
 
@@ -677,9 +709,8 @@ share and suppress the reservoir-row update. A sampled
 recomputed fluid pair path accounts for an analytic wall. The endpoint
 identity only needs weighted row impulse and work for an attempt, since
 the same `v̄_i` contracts all its stages. There is no need to store
-every query–endpoint pair or every stage just for energy. Determine
-whether the existing stage output/reduction and acceptance path can
-supply these quantities. Shifting all gas and wall velocities by the
+every query–endpoint pair or every stage just for energy. The reflected endpoint path supplies these quantities through
+the stage update and the existing attempt-local pair work. Shifting all gas and wall velocities by the
 same constant leaves $U_i^E-\bar v_i\cdot U_i^p$ invariant and adds
 the expected frame-dependent impulse work to $U_i^E$. A replay or rejection must discard and
 recompute attempt work and produce the same accepted loads. The
@@ -747,12 +778,13 @@ by global pressure balance or a globally conservative work ledger.
   [Compatible thermal-energy policy](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Hydro/SpecificThermalEnergyPolicy.cc)
 - [Runner admission](../src/warpSPH/runner/runner.py) on this branch
   is limited to a gas-only 1D nonperiodic B7 column between two
-  stationary interval bodies with symmetric kernel means, one
+  interval bodies with symmetric kernel means, one
   unweighted lattice Owen update, the volume bound, legacy summation
   density and compatible CRK work. The [admission checks](../src/warpSPH/modules/compressibleWall/crkIncident.py)
   list the remaining configuration restrictions. The sampled path
-  remains available. Moving walls, other geometries and mixed rosters
-  have no analytic CRK closure here.
+  remains available. Only reflected gas supports prescribed translation
+  at constant velocity. Accelerated bodies, other geometries and mixed
+  rosters have no analytic CRK closure here.
 
 A later GSPH wall can use the same sign convention and physical flux.
 Its reconstruction, pair Riemann star velocities, volume/continuity
@@ -844,3 +876,40 @@ adjacent to the shock, the maximum on directly loaded rows and
 the column thermal energy above the exact reflected pressure at
 the measured densities. Use the same graph flags as above with
 storage off.
+
+
+## Reproducing the piston comparison
+
+Use the same `run_crk_wall_control` function and a fresh results folder.
+Set `boundary` to the paired curvatureBoundaries checkout. Run each
+report with this solver checkout on the import path. It needs a dense
+trajectory and the completed runner log.
+
+```bash
+piston_control() {
+    local precision=$1 speed=$2 model=$3 tag=$4 end=$5
+    local folder="$out/$tag-$model-$speed-$precision"
+    shift 5
+    run_crk_wall_control piston "$precision" "$folder" 1e-8 \
+        --pistonSpeed "$speed" --wallRepresentation "$model" --tLimit "$end" "$@"
+    python "$boundary/scripts/report_crk_piston.py" "$folder" > "$folder/measure.json"
+}
+for precision in float32 float64; do
+    for speed in 1 -1; do
+        for model in sampled reflected; do
+            piston_control "$precision" "$speed" "$model" dense 0.6
+        done
+    done
+done
+for speed in 1 -1; do
+    piston_control float64 "$speed" reflected half 0.6 --cflFactor 0.15
+done
+piston_control float64 1 reflected fine 0.6 --nx 800 --wallLayers 32
+piston_control float64 -1 reflected fine 0.61 --nx 800 --wallLayers 32
+```
+
+Withdrawal reserves the piston travel and four empty cells. At twice
+the resolution a horizon of 0.61 preserves the initial face at −0.30
+and the original gas mass. Compare at the actual saved times. For
+graph execution use the no-storage flags above and omit the archive
+report. The graph run checks execution and the case diagnostics only.
