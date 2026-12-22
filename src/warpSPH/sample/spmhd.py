@@ -14,17 +14,20 @@ from ..utils.domain import buildDomainDescription
 from .regular import sampleRegularParticles
 
 
-def periodicSPMHD(case, nx=64, *, dim=1, model=SPMHDConfig(), device='cpu'):
+def periodicSPMHD(case, nx=64, *, dim=1, model=SPMHDConfig(), device='cpu',
+                  kernel=KernelFunctions.CubicSpline, verletScale=1.2):
     """Return a system, simulation config and RK4 driver. All lengths in box units."""
     if nx < 16 or dim not in (1, 2, 3):
         raise ValueError('Use nx >= 16 and one, two or three spatial dimensions')
+    if not math.isfinite(verletScale) or verletScale < 1.:
+        raise ValueError('verletScale must be finite and at least 1')
     device = torch.device(device)
     dtype = get_torch_precision()
     domain = buildDomainDescription(1., dim, True, device, dtype)
     config, driver = buildConfig(
         nx=nx, dx=1 / nx, n_h=4., dim=dim, domain=domain, device=device, dtype=dtype,
-        kernel=KernelFunctions.CubicSpline, calibrateNormalization=False,
-        integrationScheme=IntegrationSchemeType.rungeKutta4, cflFactor=0.25, verletScale=1.2)
+        kernel=kernel, calibrateNormalization=False,
+        integrationScheme=IntegrationSchemeType.rungeKutta4, cflFactor=0.25, verletScale=verletScale)
     particles = sampleRegularParticles(nx, domain, config.targetNeighbors, dx=config.dx)
     x = particles.positions
     n = len(x)
@@ -55,7 +58,7 @@ def periodicSPMHD(case, nx=64, *, dim=1, model=SPMHDConfig(), device='cpu'):
         fieldOverDensity=b, cleaning=x.new_zeros(n), kinds=torch.zeros_like(ids),
         materials=torch.zeros_like(ids), UIDs=ids, UIDcounter=n)
     system = SPMHDSystem(state=state, domain=domain)
-    refreshDensity(system, config)
+    refreshDensity(system, config, volumeDensity=model.volumeDensity)
     torch.testing.assert_close(state.densities, torch.ones_like(state.densities))
     state.fieldOverDensity = b / state.densities[:, None]
     return system, config, driver
