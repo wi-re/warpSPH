@@ -14,7 +14,7 @@ directories. The scripts deliberately refuse to mix old and new frames.
 
 ```sh
 export warpSPHCore_PRECISION=float64
-python -m pytest examples/spmhd/test_periodic.py tests/test_mhdReference.py
+python -m pytest examples/spmhd tests/test_mhdReference.py
 python examples/spmhd/periodic.py alfven --nx 64 --export-root reports/alfven
 python examples/spmhd/periodic.py divergence --sigma 0.2 --export-root reports/clean
 python examples/spmhd/periodic.py sound --dt-max 0.0018 --export-root reports/acoustic
@@ -82,9 +82,126 @@ For fixed h, write G_ij = grad_i W_ij and L_i = sum_j m_j (v_j − v_i) ⊗ G_ij
 
 See [Tricco (2023), eqs. 16, 36 and 39](https://arxiv.org/abs/2311.13666)
 and [Tricco, Price & Bate (2016), §§2.3–2.5](https://arxiv.org/abs/1607.02394).
-These controls cover smooth periodic motion only. They lack shock dissipation,
-adaptive h, magnetic boundary conditions, restart and external source coupling.
-Do not use them for shocks or a production dynamo calculation.
+
+### Oblique propagation
+
+The [oblique sampler](../src/warpSPH/sample/spmhdOblique.py) rotates the
+linearized ideal MHD eigenproblem in [Stone et al. (2008), Appendix A
+and §8.6](https://arxiv.org/abs/0804.0402) into a periodic square. This
+local test uses k = 2π(1,2), n = k/|k| and a transverse unit vector t with
+components 0.6 along the in-plane tangent and 0.8 along z. With rho = P = 1,
+Bn = Bt = sqrt(8 mu), beta = 1/8. For a right-moving mode of speed c,
+continuity and induction give vn = c δrho and δBt = (Bt vn − Bn vt)/c.
+Substitution into the two momentum equations gives
+
+```text
+c² [vn] = [ gamma + Bt²/mu    −Bn Bt/mu ] [vn]
+   [vt]   [ −Bn Bt/mu          Bn²/mu   ] [vt].
+```
+
+Use the small or large eigenvalue for the slow or fast family. Displace
+equal masses longitudinally to seed δrho = 0.001 cos(k·x) to first order.
+Set pressure from the measured density via P = rho^gamma, and normalize
+the prescribed magnetic field by that same density. The linear reference
+uses current particle positions. The fit includes a constant, a sine and
+a cosine, retaining the sign of the slow-mode transverse field. The mode
+diagnostic projects pressure and transverse field onto the two polarizations.
+It estimates what the measured initial seed alone would produce under linear
+evolution. The stored longitudinal velocity alone cannot separate all four
+propagation directions at later times.
+
+```sh
+python examples/spmhd/oblique.py fast --nx 32 --xi 0.5 --export-root reports/fast32
+python examples/spmhd/oblique.py fast --nx 64 --xi 0.5 --export-root reports/fast64
+python examples/spmhd/validate_oblique.py reports/fast32 reports/fast64
+python examples/spmhd/oblique.py slow --nx 64 --xi 0.5 --export-root reports/slow64
+python examples/spmhd/oblique_modes.py reports/slow64
+python examples/spmhd/oblique_stage.py --nx 32 64 --xi 0.5
+```
+
+The stage diagnostic evaluates the initial derivative without advancing time.
+Using adiabatic work, it infers dρ/dt = ρ² (du/dt)/P and reconstructs
+dB/dt = ρ (dq/dt) + q (dρ/dt). It compares with the linear prediction
+for the measured seed. Both velocity projections are available at this stage,
+so the diagnostic separates forward and backward polarizations. Complex pairs
+give cosine and negative sine coefficients. Modal rates are in units of
+|k| c δrho.
+
+Use a second run with half the fine run's `firstDt` as `--dt-max` for the
+optional `--half-dt` directory in the oblique checker. The slow mode at
+64² is a known failure. An uncorrected slow wave can trigger the velocity
+alarm while conserving total energy.
+
+### Artificial viscosity and resistivity
+
+The [pair operator](../src/warpSPH/modules/spmhd/dissipation.py) implements
+a fixed-support variant of [Price & Monaghan (2005), eqs. 27–38](https://arxiv.org/abs/astro-ph/0509083)
+and [Tricco & Price (2013), eqs. 4 and 6](https://arxiv.org/abs/1309.5437).
+Both coefficients default to zero in the scheme. The local signal speed
+uses the arithmetic mean c̄ of the perpendicular fast bounds. Set
+e = (x_i − x_j)/|x_i − x_j| with periodic wrapping, w = max(0, −v_ij·e),
+ρ̄ = (rho_i + rho_j)/2 and R = −m_j G_ij·e/ρ̄. For each noncoincident pair,
+
+- A = αV R (c̄ + 2w) w contributes A e to acceleration and A w/2 to Du/Dt.
+  Viscosity acts only on approaching radial motion.
+- K = αB R c̄/ρ̄ contributes K (B_j − B_i) to Dq/Dt and
+  K |B_j − B_i|²/(2 mu) to Du/Dt, including separating pairs.
+  This smooths all field components.
+
+The mass-weighted pair sums return the lost kinetic and magnetic energy
+to heat. This identity excludes tensile subtraction and cleaning damping.
+For frozen density and signal speed, twice the larger of
+sum_j αV R (c̄ + 4w) and sum_j rho_i K bounds the two damping rates.
+The timestep uses the maximum over particles alongside the existing
+wave and cleaning limits. Enabled terms need a current Verlet list.
+The constant coefficients are experimental and specify no physical
+diffusivity. To measure damping, repeat the Alfvén example with a common
+`--dt-max 0.0015`, adding `--alpha-viscosity 1` or `--alpha-resistivity 1`
+separately.
+
+### Brio–Wu shock tube
+
+The [sampler](../src/warpSPH/sample/brioWuSPMHD.py) uses the left/right
+states (rho, P, By) = (1, 1, 1) and (0.125, 0.1, −1) with Bx = 0.75,
+gamma = 2, mu = 1 and zero initial velocity. The jump is at x = 0.
+A second transition at the periodic seam ±1 keeps the measured interval
+[−0.5, 0.5] clear of that wave fan at t = 0.1. Check both outer plateaus.
+Unlike the equal-mass variable-resolution setup in [Price & Monaghan II,
+§6.2](https://arxiv.org/abs/astro-ph/0310790), this test uses 2 nx equally
+spaced particles of unequal mass and common h. Set u and q using the actual
+density sum to preserve the specified P and B near both jumps.
+
+```sh
+python examples/spmhd/brio_wu.py --nx 128 --dt-max 0.00025 --export-root reports/tube
+```
+
+The example selects xi = 1, sigma = 0.2 and both coefficients = 1 for a
+stress test. Use `--no-cleaning` to remove the cleaning subsystem.
+Set both coefficients to zero for the comparison without pair dissipation,
+then enable viscosity alone, then both. The script saves the sorted final
+profile in `profile.npz`. It measures the minimum signed spacing in original
+particle order throughout the trajectory, before sorting.
+
+For a numerical comparator, build [Athena++ at 5756e631](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145)
+with `python configure.py -b --prob=shock_tube --flux=hlld` and `make`.
+Use the stock [Brio–Wu input](https://github.com/PrincetonUniversity/athena/blob/5756e631ad52016aa6b8a27995c7cd955963a145/inputs/mhd/athinput.bw)
+with `mesh/nx1=4096 output1/data_format=%24.16e`. Supply the single-block
+primitive table at t = 0.1. Alternatively pass a uniform cell-centered NPZ
+with scalar `time` and vectors `x, rho, vx, vy, p, Bx, By`. The comparison
+interpolates the particle solution to the reference grid. These commands
+reproduce the **known particle-order failure** despite small mean errors.
+
+```sh
+ref=/path/to/Brio-Wu.block0.out1.00040.tab
+python examples/spmhd/brio_wu.py --nx 128 --dt-max 0.00025 --reference "$ref" --export-root reports/bw128
+python examples/spmhd/brio_wu.py --nx 256 --dt-max 0.000125 --reference "$ref" --export-root reports/bw256
+python examples/spmhd/brio_wu.py --nx 128 --dt-max 0.000125 --reference "$ref" --export-root reports/bw128half
+python examples/spmhd/validate_brio_wu.py reports/bw128 reports/bw256 --half-dt reports/bw128half
+```
+
+These are periodic experimental controls. Adaptive h, magnetic boundaries,
+restart, physical resistivity and external sources remain open. Neither the
+shock tube nor the oblique slow wave qualifies the solver for production.
 
 ## Existing core and integration constraints
 

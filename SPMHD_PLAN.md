@@ -182,3 +182,110 @@ preserve counterexamples. No decisions to change defaults.
   and 0.05 respectively. Check crossing, entropy, momentum, timestep and
   refinement independently. Passing broad screening limits is insufficient
   to qualify a shock scheme.
+
+For smooth transport cost, compare the circular wave at nx=64 after one
+period with both coefficients off, viscosity alone and resistivity alone,
+each coefficient 1 when enabled. Keep the previous 1% amplitude-loss,
+5% RMS and 1e-5 energy/entropy limits. This probes whether a constant shock
+coefficient is acceptable away from shocks. It does not fit a switch.
+For Brio–Wu use fixed xi=1 and sigma=0.2 as one trial, measure viscosity
+first against no pair dissipation, then add resistivity at fixed viscosity.
+Keep these local example settings distinct from solver defaults.
+
+At fixed xi=1 and sigma=0.2, repeat the viscosity-only row at half dt and
+at nx=256. The gap must stay positive under refinement even if all six
+profile errors pass. For the oblique field error, separate the initial
+projection from the evolved result. Project the initial derivative onto
+the continuum polarizations and check for decreasing transverse field and
+acceleration errors between 32² and 64² at xi=0.5. These diagnostics change
+no evolution equations.
+
+## Oblique waves and shock results, 22 December 2026
+
+[Reproduction and equations](docs/mhd_scaffolding.md#oblique-propagation) ·
+[local measurements, timings and movies for all 24 runs](reports/spmhd/oblique-shock/README.md).
+All new trajectories were short serial FP64 CPU controls. These trials
+retain the same fixed support, calibrated masses, fresh RK4 stages and
+three-component physics. The shock tube has two particle masses.
+
+**Keep the oblique fast wave as a regression. Slow-wave accuracy remains
+unresolved.** With half tensile correction and no dissipation or cleaning,
+the fast mode passes the 32² to 64² comparison. At 64² the worst relative
+RMS is 0.129, phase lag 0.132 rad and amplitude error 0.74%. The slow
+mode's magnetic RMS falls from 1.578 to 0.707, but the transverse amplitude
+still overshoots by 69.5%. Halving the initial timestep at 32² changes
+the fast and slow magnetic RMS by less than 0.00018. At 32² the slow
+magnetic RMS with xi=1 is 2.346. With xi=0 it reaches 7192 after a velocity
+alarm at step 106, despite absolute relative energy change below 6e-9.
+All three fast runs at 32² exceed the RMS limit.
+
+For both 64² half-correction runs, rho and P stay above 0.998 and u above
+1.498. Absolute energy and entropy drifts are below 1.1e-10 and 4e-13,
+and normalized momentum change below 1.3e-6. Difference and symmetric
+divergence RMS are 8.05e-7 and 0.00192 for fast, 4.63e-8 and 0.00179 for
+slow. The fast run took 17.673 s (299.55 ms/step), the slow run 75.824 s
+(279.79 ms/step). No previous 2D baseline.
+
+[Propagating the measured seed](examples/spmhd/oblique_modes.py) in the
+linear continuum predicts a relative slow transverse fundamental error
+of 0.051 at 64², versus 0.707 measured. The [initial derivative](examples/spmhd/oblique_stage.py)
+already mixes the two polarizations. After accounting for the measured
+seed, normal and transverse acceleration residuals at 32² are 131% and
+113% of the respective ideal rates, including a reversed transverse sign.
+At 64² they are 43.5% and 37.3%, versus 3.11% for transverse induction.
+The undisturbed control stays below 7.4e-14. Next isolate the discrete
+stress, pressure and tensile terms at fixed seed before changing integrators
+or introducing a new pressure gradient.
+
+**Keep shock terms opt-in. Reject constant unit resistivity for smooth
+transport.** The [pair discretization](docs/mhd_scaffolding.md#artificial-viscosity-and-resistivity)
+uses [Price & Monaghan III](https://arxiv.org/abs/astro-ph/0509083) and
+[Tricco & Price](https://arxiv.org/abs/1309.5437) with a local fast upper
+bound and constant coefficients. Spheral 116c71f2e SPH/SPH.cc pairs
+viscosity with work but has no magnetic counterpart. GIZMO 519be7dc
+hydro/hydro_core_sph.h uses different signal speeds and switches. On
+distorted 1D–3D controls the extra material energy rate cancels within
+1.4e-17. Disabled derivatives and timestep limits agree bitwise with the
+previous implementation. No new stage synchronization or launch when off.
+
+At nx=64 and dt capped at 0.0015 (667 steps), viscosity alone matches
+the disabled Alfvén result, field error 0.04026 and unchanged entropy.
+Resistivity alone leaves 62.7% of the amplitude, field error 0.376 and
+entropy proxy change +0.00407 despite energy drift below 5e-13. Timings
+off / viscosity / resistivity were 5.465 / 6.455 / 6.331 s or 8.19 /
+9.68 / 9.49 ms per step. The enabled cost includes another pair traversal
+per stage and a timestep estimate. These are single runs with drawing.
+
+**Reject both tested shock prescriptions for general use.** The
+[Athena++ input](https://github.com/PrincetonUniversity/athena/blob/5756e631ad52016aa6b8a27995c7cd955963a145/inputs/mhd/athinput.bw)
+with VL2, HLLD and outflow boundaries gives a numerical comparator.
+Restricting 4096 to 2048 cells gives MAE below 0.001 in all six fields
+against a separate 2048 run. The native table and NPZ agree exactly.
+The particle comparison uses the 4096-cell grid. Each row below passed
+the broad profile and positivity gates. A negative signed gap indicates
+that some particles exchanged order during evolution.
+
+| nx | αV | αB | MAE rho | MAE P | MAE vx | MAE vy | MAE By | Min gap / dx | ΔE/E | Δentropy proxy | Wall s | ms/step |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 0 | 0 | .0186 | .0303 | .1071 | .1505 | .0756 | −13.07 | .00245 | 1.66e-7 | 6.288 | 15.72 |
+| 128 | 1 | 0 | .0154 | .0259 | .0586 | .1063 | .0685 | +.0949 | .00446 | .0705 | 6.743 | 16.86 |
+| 128 | 1 | 1 | .0266 | .0462 | .0689 | .1033 | .0519 | −.0573 | .00185 | .2148 | 6.910 | 17.27 |
+| 256 | 1 | 0 | .0146 | .0260 | .0526 | .0953 | .0439 | −1.951 | .00296 | .0823 | 14.231 | 17.79 |
+| 256 | 1 | 1 | .0201 | .0320 | .0480 | .0683 | .0343 | −.2651 | .00079 | .1648 | 13.977 | 17.47 |
+
+Maximum Bx error stayed below 5.6e-6, absolute momentum change below
+3e-15 across the symmetric two-jump domain. Halving dt at 128 changes
+each dissipative minimum gap by less than 0.00003 dx. Viscosity alone
+loses order at 256 and pressure MAE increases slightly. Adding resistivity
+improves By and vy while increasing the density and pressure errors versus
+viscosity alone. The tighter five-field refinement comparison in the saved
+validator is a diagnostic added after the first runs. Both variants fail
+the independent order check. Next locate the first crossing relative to the
+mass jump and compare a switched magnetic term against the same smooth
+and discontinuous controls. No default change.
+
+The combined SPMHD and reference suite passes 89 FP64 checks, including
+reverse-mode differentiation at fixed adjacency and CUDA graph replay of
+the 2D stage and timestep with each pair option jointly off and on. CPU FP32
+passes 86 with the two CUDA checks and FP64 gradcheck skipped. Whole-step
+GPU replay, production shock handling and 3D flow validation remain open.
