@@ -47,7 +47,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
     step, nextFrame = 0, end / 40
     start = time.perf_counter()
     while system.t < end:
-        limit = float(timestepLimit(system.state, config, model))
+        limit = float(timestepLimit(system.state, config, model, adjacency=system.adjacency))
         dt = min(limit, config.maxDt, dtMax if dtMax is not None else limit, end - system.t)
         if step == 0:
             firstDt = dt
@@ -82,6 +82,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
     final = snapshot(system, config, model)
     result = dict(case=case, nx=nx, mu=model.mu, gamma=model.gamma,
                   tensileCorrection=model.tensileCorrection, cleaningSigma=model.cleaningSigma, time=system.t, steps=step,
+                  alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
                   dtMax=dtMax, dtype=str(config.dtype), firstDt=firstDt, seconds=wall, msPerStep=1000 * wall / step,
                   initial=initial, final=final,
                   energyDrift=final['total'] / initial['total'] - 1,
@@ -121,9 +122,13 @@ if __name__ == '__main__':
     parser.add_argument('--xi', type=float, choices=(0., 0.5, 1.), default=0.,
                         help='Fraction of the symmetric monopole force subtracted')
     parser.add_argument('--sigma', type=float, help='Omit for ideal, 0 for wave transport, 0.2 for damping')
+    parser.add_argument('--alpha-viscosity', type=float, default=0., help='Compression-only shock viscosity')
+    parser.add_argument('--alpha-resistivity', type=float, default=0., help='Full-field artificial resistivity')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     args = parser.parse_args()
-    runControl(args.case, args.nx, SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi),
+    model = SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi,
+                        alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity)
+    runControl(args.case, args.nx, model,
                dtMax=args.dt_max, exportRoot=args.export_root, plot=True, video=True,
                progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

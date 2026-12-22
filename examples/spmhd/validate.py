@@ -12,6 +12,9 @@ def load(directory, case, nx, *, sigma=None, xi=0.):
     for key, value in expected.items():
         if row[key] != value:
             raise ValueError(f'{directory}: expected {key}={value}, received {row[key]}')
+    # Older records predate the optional shock operators and imply zero.
+    if any(row.get(key, 0.) != 0. for key in ('alphaViscosity', 'alphaResistivity')):
+        raise ValueError(f'{directory}: smooth controls require disabled shock dissipation')
     end = {'alfven': 1., 'divergence': 0.5, 'guide': 0.125, 'sound': 0.125}[case]
     if case != 'alfven':
         end /= math.sqrt(row['gamma'])

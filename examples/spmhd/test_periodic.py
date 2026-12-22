@@ -148,21 +148,28 @@ def test_nonuniform_correction_has_momentum_and_work_costs():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')
-def test_cuda_stage_replay():
+@pytest.mark.parametrize('dissipation', [False, True])
+def test_cuda_stage_replay(dissipation):
     """Capture only the RHS on a valid list. Reject any deferred stale result."""
     from warpSPHCore.radiusSearch import deferVerletChecks
     model = SPMHDConfig(mu=1.7, cleaningSigma=0.2, tensileCorrection=0.5)
+    if dissipation:
+        model = replace(model, alphaViscosity=1., alphaResistivity=1.)
     cpu, cfg = distorted(2, model)
     target, _ = spmhdStep(cpu, 0.001, cfg, model)
+    expectedLimit = timestepLimit(cpu.state, cfg, model, adjacency=cpu.adjacency)
     gpu, cfg = distorted(2, model, device='cuda')
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
         spmhdStep(gpu, 0.001, cfg, model)
+        timestepLimit(gpu.state, cfg, model, adjacency=gpu.adjacency)
         graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(graph, stream=stream), deferVerletChecks() as flags:
             update, _ = spmhdStep(gpu, 0.001, cfg, model)
+            limit = timestepLimit(gpu.state, cfg, model, adjacency=gpu.adjacency)
         graph.replay()
+        torch.testing.assert_close(limit.cpu(), expectedLimit)
         assert flags and not torch.stack(flags).any()
         for name in ('dvdt', 'dudt', 'dqdt', 'dphidt'):
             torch.testing.assert_close(getattr(update, name).cpu(), getattr(target, name),

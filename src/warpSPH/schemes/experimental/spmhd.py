@@ -1,10 +1,11 @@
-"""Periodic smooth-flow SPMHD stage for explicit Butcher integration."""
+"""Periodic fixed-support SPMHD stage for explicit Butcher integration."""
 import torch
 from warpSPHCore.profiling import record_function
 
 from ...modules.eos import idealGasEOS
 from ...modules.spmhd import (clean, fastBound, induction, refreshDensity,
                               stressAcceleration, tensileAcceleration)
+from ...modules.spmhd.dissipation import shockDissipation
 from ...systems.spmhd import SPMHDUpdate
 
 
@@ -21,9 +22,17 @@ def spmhdStep(system, dt, config, schemeConfig, verbose=False):
         dq, divV = induction(system, config)
         du = -pressure * divV / s.densities
     dphi = torch.zeros_like(s.cleaning)
+    dissipative = schemeConfig.alphaViscosity or schemeConfig.alphaResistivity
+    if dissipative or schemeConfig.cleaningSigma is not None:
+        speed = fastBound(s, sound, schemeConfig.mu)
+    if dissipative:
+        with record_function('[warpSPH] - [SPMHD] shock dissipation'):
+            shock = shockDissipation(s, config, schemeConfig, system.adjacency, speed)
+            dv = dv + shock.acceleration
+            dq = dq + shock.induction
+            du = du + shock.viscousHeating + shock.resistiveHeating
     if schemeConfig.cleaningSigma is not None:
         with record_function('[warpSPH] - [SPMHD] constrained cleaning'):
-            correction, dphi = clean(system, config, fastBound(s, sound, schemeConfig.mu),
-                                     divV, schemeConfig.cleaningSigma)
+            correction, dphi = clean(system, config, speed, divV, schemeConfig.cleaningSigma)
             dq = dq + correction
     return SPMHDUpdate(s.velocities[:, :config.dim], dv, du, dq, dphi), system.adjacency

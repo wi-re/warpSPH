@@ -10,6 +10,8 @@ class SPMHDConfig:
     # None disables the whole cleaning subsystem. Zero retains wave transport.
     cleaningSigma: float | None = None
     tensileCorrection: float = 0.
+    alphaViscosity: float = 0.
+    alphaResistivity: float = 0.
 
     def __post_init__(self):
         if self.tensileCorrection not in (0., 0.5, 1.):
@@ -21,3 +23,7 @@ class SPMHDConfig:
         sigma = self.cleaningSigma
         if sigma is not None and (not math.isfinite(sigma) or sigma < 0):
             raise ValueError('cleaningSigma must be finite and nonnegative')
+        for name in ('alphaViscosity', 'alphaResistivity'):
+            coefficient = getattr(self, name)
+            if not math.isfinite(coefficient) or coefficient < 0:
+                raise ValueError(f'{name} must be finite and nonnegative')
