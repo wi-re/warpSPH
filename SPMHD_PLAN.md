@@ -56,3 +56,23 @@ also keep experimental hypotheses beside the experiment.
    tube against an independent reference, then rotor, Orszag–Tang, field-loop
    advection, strongly magnetized disorder and 3D convergence. Adaptive support,
    restart, boundaries, CUDA graphs and performance need their own gates.
+
+## Strong-field extension, 22 December 2026
+
+Test the symmetric force-divergence correction in [Iwasaki 2015,
+eq. 2](https://arxiv.org/abs/1509.04369) and Tricco eq. 39. GIZMO's
+hydro_toplevel.cc lines 676–679 also contain a normal-field subtraction with
+other source terms. Our variant varies only the force coefficient xi = 0,
+1/2 or 1. Do not insert this in the thermal work or induction update.
+The nonconservative work and momentum defect are genuine costs.
+
+For longitudinal motions along a constant field the magnetic force vanishes
+in the continuum. Use a standing sound wave, Bx=4, rho=P=mu=1 (beta=1/8),
+v_x=0.001 sin(8 pi x), half a wave period. Hold cleaning off, common dt cap,
+support and integrator fixed. Compare each with identical unmagnetized SPH
+and with the linear acoustic solution. Require positive pressure, no particle
+crossings, final velocity RMS error below 10% of initial RMS, relative energy
+and absolute momentum changes below 1e-6. Check that the half correction
+cancels the spurious guide-field acceleration on a distorted line to 1e-10
+in FP64. Measure the momentum and work costs separately on a nonuniform
+magnetic state. A passing aligned case alone cannot select a default.

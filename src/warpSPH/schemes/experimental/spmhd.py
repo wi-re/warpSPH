@@ -1,0 +1,26 @@
+"""Periodic smooth-flow SPMHD stage for explicit Butcher integration."""
+import torch
+from warpSPHCore.profiling import record_function
+
+from ...modules.eos import idealGasEOS
+from ...modules.spmhd import clean, fastBound, induction, refreshDensity, stressAcceleration
+from ...systems.spmhd import SPMHDUpdate
+
+
+def spmhdStep(system, dt, config, schemeConfig, verbose=False):
+    s = system.state
+    with record_function('[warpSPH] - [SPMHD] summation and EOS'):
+        refreshDensity(system, config)
+        _, _, pressure, sound = idealGasEOS(None, s.internalEnergies, None,
+                                            s.densities, schemeConfig.gamma)
+    with record_function('[warpSPH] - [SPMHD] stress and induction'):
+        dv = stressAcceleration(system, config, pressure, schemeConfig.mu)
+        dq, divV = induction(system, config)
+        du = -pressure * divV / s.densities
+    dphi = torch.zeros_like(s.cleaning)
+    if schemeConfig.cleaningSigma is not None:
+        with record_function('[warpSPH] - [SPMHD] constrained cleaning'):
+            correction, dphi = clean(system, config, fastBound(s, sound, schemeConfig.mu),
+                                     divV, schemeConfig.cleaningSigma)
+            dq = dq + correction
+    return SPMHDUpdate(s.velocities[:, :config.dim], dv, du, dq, dphi), system.adjacency
