@@ -65,7 +65,7 @@ def _gap(ctx: RunContext) -> int:
 
 def _faceStart(ctx: RunContext) -> float:
     dx = ctx.spec.L / ctx.spec.nx
-    return -0.5 * ctx.spec.L + (_gap(ctx) + ctx.param('wallLayers')) * dx
+    return -0.5 * ctx.spec.L + (ctx.scratch['pistonGap'] + ctx.param('wallLayers')) * dx
 
 
 def _face(ctx: RunContext, t: float) -> float:
@@ -74,9 +74,12 @@ def _face(ctx: RunContext, t: float) -> float:
 
 def buildSystem(ctx: RunContext):
     rho0, p0 = ctx.param('rho0'), ctx.param('p0')
+    # The runner rounds tLimit to the device clock after setup. Repeating
+    # ceil(travel / dx) with that value can move the diagnostic face a cell.
+    gap = ctx.scratch['pistonGap'] = _gap(ctx)
     return buildWalledSystem(
         ctx, lambda x: (rho0 * torch.ones_like(x), p0 * torch.ones_like(x), torch.zeros_like(x)),
-        wallVelocity=(ctx.param('pistonSpeed'), 0.0), gaps=(_gap(ctx), 0))
+        wallVelocity=(ctx.param('pistonSpeed'), 0.0), gaps=(gap, 0))
 
 
 def _lines(ctx: RunContext, state):
