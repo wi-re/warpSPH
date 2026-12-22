@@ -16,7 +16,9 @@ def spmhdStep(system, dt, config, schemeConfig, verbose=False):
         _, _, pressure, sound = idealGasEOS(None, s.internalEnergies, None,
                                             s.densities, schemeConfig.gamma)
     with record_function('[warpSPH] - [SPMHD] stress and induction'):
-        dv = stressAcceleration(system, config, pressure, schemeConfig.mu)
+        dv = stressAcceleration(system, config, pressure, schemeConfig.mu,
+                                referencePressure=schemeConfig.referencePressure,
+                                referenceField=schemeConfig.referenceField)
         if schemeConfig.tensileCorrection:
             dv = dv + tensileAcceleration(system, config, schemeConfig)
         dq, divV = induction(system, config)

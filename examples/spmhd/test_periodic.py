@@ -6,11 +6,12 @@ import pytest
 import torch
 
 from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.modules.diagnostics.spmhd import budgets
 from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.internalEnergy import computeDudtMonaghan
 from warpSPH.modules.momentum import computeMomentumConsistent
 from warpSPH.modules.pressure import computePressureForceSymmetric
-from warpSPH.modules.spmhd import divergenceB, fastBound
+from warpSPH.modules.spmhd import divergenceB, fastBound, refreshDensity
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.sample.spmhd import periodicSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
@@ -119,7 +120,6 @@ def test_half_subtraction_recovers_aligned_gas_force():
     model = SPMHDConfig(tensileCorrection=0.5)
     system, config = distorted(1, model)
     s = system.state
-    from warpSPH.modules.spmhd import refreshDensity
     refreshDensity(system, config)
     s.fieldOverDensity.zero_()
     s.fieldOverDensity[:, 0] = 4 / s.densities
@@ -148,13 +148,15 @@ def test_nonuniform_correction_has_momentum_and_work_costs():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')
-@pytest.mark.parametrize('resistivitySignal', [None, 'fast', 'transverse'])
-def test_cuda_stage_replay(resistivitySignal):
+@pytest.mark.parametrize('variant', [None, 'fast', 'transverse', 'reference'])
+def test_cuda_stage_replay(variant):
     """Capture only the RHS on a valid list. Reject any deferred stale result."""
     from warpSPHCore.radiusSearch import deferVerletChecks
     model = SPMHDConfig(mu=1.7, cleaningSigma=0.2, tensileCorrection=0.5)
-    if resistivitySignal is not None:
-        model = replace(model, alphaViscosity=1., alphaResistivity=1., resistivitySignal=resistivitySignal)
+    if variant in ('fast', 'transverse'):
+        model = replace(model, alphaViscosity=1., alphaResistivity=1., resistivitySignal=variant)
+    if variant == 'reference':
+        model = replace(model, tensileCorrection=0., referencePressure=1., referenceField=(0.7, -0.25, 0.4))
     cpu, cfg = distorted(2, model)
     target, _ = spmhdStep(cpu, 0.001, cfg, model)
     expectedLimit = timestepLimit(cpu.state, cfg, model, adjacency=cpu.adjacency)
@@ -174,3 +176,127 @@ def test_cuda_stage_replay(resistivitySignal):
         for name in ('dvdt', 'dudt', 'dqdt', 'dphidt'):
             torch.testing.assert_close(getattr(update, name).cpu(), getattr(target, name),
                                        atol=tolerance(cpu.state), rtol=tolerance(cpu.state))
+
+
+@pytest.mark.parametrize('settings', [
+    {'referencePressure': -1.}, {'referencePressure': float('nan')},
+    {'referenceField': (0., 1.)}, {'referenceField': (0., 1., float('inf'))},
+    {'referencePressure': 1., 'tensileCorrection': 0.5},
+    {'referenceField': (1., 0., 0.), 'tensileCorrection': 1.},
+])
+def test_invalid_reference_settings(settings):
+    with pytest.raises(ValueError):
+        SPMHDConfig(**settings)
+
+
+@pytest.mark.parametrize('transport', [False, True])
+def test_reference_stress_budget_on_distorted_state(transport):
+    from oblique_stage import compareForces, stressForce
+
+    model = SPMHDConfig(mu=1.7, referencePressure=1., referenceField=(0.7, -0.25, 0.4))
+    if transport:
+        model = replace(model, cleaningSigma=0.2, alphaViscosity=0.7, alphaResistivity=0.8)
+    system, config = distorted(2, model)
+    s = system.state
+    if not transport:
+        s.cleaning.zero_()
+    update, adjacency = spmhdStep(system, 0., config, model)
+    rho, b, phi = s.densities, s.magneticField, s.cleaning
+    b0 = b.new_tensor(model.referenceField)
+    delta = b - b0
+    drho = computeMomentumConsistent(hydroView(s, config, model), config, None, adjacency)
+    db = rho[:, None] * update.dqdt + drho[:, None] * s.fieldOverDensity
+    mechanical = update.dudt + (s.velocities * update.dvdt).sum(1)
+    fieldRate = (delta * db).sum(1) / rho - delta.square().sum(1) * drho / (2 * rho.square())
+    cleaningRate = phi * update.dphidt / rho - phi.square() * drho / (2 * rho.square())
+    power = (s.masses * (mechanical - model.referencePressure * drho / rho.square()
+                         + (fieldRate + cleaningRate) / model.mu)).sum()
+    sound = idealGasEOS(None, s.internalEnergies, None, rho, model.gamma)[3]
+    decay = (model.cleaningSigma or 0) * fastBound(s, sound, model.mu) * 2 / s.supports
+    expectedLoss = (s.masses * decay * phi.square() / (model.mu * rho)).sum()
+    assert abs(power + expectedLoss) < tolerance(s)
+    assert (s.masses[:, None] * update.dvdt).sum(0).norm() < tolerance(s)
+
+    baseline = replace(model, referencePressure=0., referenceField=(0., 0., 0.))
+    original, _ = spmhdStep(system, 0., config, baseline)
+    for name in ('dxdt', 'dudt', 'dqdt', 'dphidt'):
+        assert torch.equal(getattr(update, name), getattr(original, name))
+    originalBudget = budgets(system, config, baseline)
+    shiftedBudget = budgets(system, config, model)
+    assert all(torch.equal(shiftedBudget[key], value) for key, value in originalBudget.items())
+    expected = ((s.masses / rho) * (model.referencePressure + delta.square().sum(1) / (2 * model.mu))).sum()
+    expected += shiftedBudget['kinetic'] + shiftedBudget['thermal'] + shiftedBudget['cleaning']
+    torch.testing.assert_close(shiftedBudget['shiftedTotal'], expected)
+
+    if not transport:
+        pressure = idealGasEOS(None, s.internalEnergies, None, rho, model.gamma)[2]
+        _, _, _, alternatives, _ = compareForces(system, config, pressure, b0, model)
+        paired = alternatives['energyPairedShift']
+        constant = alternatives['constantTensorShift']
+        torch.testing.assert_close(update.dvdt, paired, rtol=0, atol=tolerance(s))
+        assert (paired - constant).abs().amax() > 1e-3
+        fluxMetric = stressForce(system, config, b0[None, :, None] * delta[:, None, :2] / model.mu)
+        torch.testing.assert_close(constant - paired, fluxMetric, rtol=0, atol=tolerance(s))
+        assert (s.masses[:, None] * s.velocities * (constant - paired)).sum().abs() > 1e-5
+
+
+def test_reference_pressure_and_field_are_independent():
+    base = SPMHDConfig()
+    system, config = distorted(1, base)
+    s = system.state
+    refreshDensity(system, config)
+    field = (4., 0., 0.)
+    s.velocities[:, 1:].zero_()
+    s.fieldOverDensity = s.magneticField.new_tensor(field) / s.densities[:, None]
+    model = SPMHDConfig(referenceField=field)
+    update, adjacency = spmhdStep(system, 0., config, model)
+    gasState = hydroView(s, config, model)
+    gas = computePressureForceSymmetric(gasState, config, config.supportMode, adjacency)
+    torch.testing.assert_close(update.dvdt[:, :1], gas, rtol=0, atol=tolerance(s))
+    drho = computeMomentumConsistent(gasState, config, None, adjacency)
+    db = s.densities[:, None] * update.dqdt + drho[:, None] * s.fieldOverDensity
+    assert db.abs().max() < tolerance(s)
+
+    shifted = replace(model, referencePressure=1.)
+    updateShift, _ = spmhdStep(system, 0., config, shifted)
+    gasState.pressures -= shifted.referencePressure
+    gasShift = computePressureForceSymmetric(gasState, config, config.supportMode, adjacency)
+    torch.testing.assert_close(updateShift.dvdt[:, :1], gasShift, rtol=0, atol=tolerance(s))
+    assert (gas - gasShift).abs().max() > 1e-2
+
+    s.fieldOverDensity.zero_()
+    pressureOnly = SPMHDConfig(referencePressure=1.)
+    pressureUpdate, _ = spmhdStep(system, 0., config, pressureOnly)
+    torch.testing.assert_close(pressureUpdate.dvdt, updateShift.dvdt, rtol=0, atol=tolerance(s))
+
+
+def test_reference_equilibrium_on_disordered_particles():
+    model = SPMHDConfig(referencePressure=1., referenceField=(2., 2.5, -1.1))
+    system, config = distorted(2, model)
+    s = system.state
+    refreshDensity(system, config)
+    s.internalEnergies = model.referencePressure / ((model.gamma - 1) * s.densities)
+    s.fieldOverDensity = s.positions.new_tensor(model.referenceField) / s.densities[:, None]
+    s.velocities.zero_()
+    update, _ = spmhdStep(system, 0., config, model)
+    baseline, _ = spmhdStep(system, 0., config, SPMHDConfig())
+    assert update.dvdt.abs().max() < tolerance(s)
+    assert baseline.dvdt.abs().max() > 1e-2
+
+
+def test_reference_stress_directional_autograd():
+    model = SPMHDConfig(referencePressure=1., referenceField=(0.7, -0.25, 0.4))
+    system, config = distorted(2, model)
+    s = system.state
+    if s.positions.dtype != torch.float64:
+        pytest.skip('finite-difference gradient check requires FP64')
+    base = s.fieldOverDensity.clone()
+    seed = s.velocities.roll(1, dims=0).contiguous()
+
+    def force(scale):
+        s.fieldOverDensity = base + scale * seed
+        update, _ = spmhdStep(system, 0., config, model)
+        return (update.dvdt * s.velocities).sum()
+
+    scale = s.positions.new_tensor(0.02, requires_grad=True)
+    assert torch.autograd.gradcheck(force, (scale,), atol=2e-7, rtol=1e-4)

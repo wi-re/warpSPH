@@ -40,12 +40,31 @@ def divergenceB(system, config, *, symmetric=False):
                        consistentDivergence=not symmetric).reshape(-1)
 
 
-def stressAcceleration(system, config, pressure, mu):
-    """Tricco (2023), eqs. 36–37. No nonconservative tensile correction."""
+def fieldPerturbation(field, referenceField):
+    """Subtract fixed scalar components without constructing a host tensor in a stage."""
+    return torch.stack([component - reference for component, reference in
+                        zip(field.unbind(1), referenceField)], dim=1)
+
+
+def stressAcceleration(system, config, pressure, mu, *, referencePressure=0., referenceField=(0., 0., 0.)):
+    """Tricco (2023) eqs. 36–37, with an optional energy-paired uniform reference.
+
+    The local reference formulation uses (B-B0) ⊗ B and pressure
+    P-P0 + (|B|²-|B0|²)/(2μ). The induction and thermal equations stay
+    unchanged. They pair with u + P0/ρ + |B-B0|²/(2μρ) in the energy budget.
+    """
     s = system.state
     b = s.magneticField
-    isotropic = pressure + b.square().sum(1) / (2 * mu)
-    stress = b[:, :, None] * b[:, None, :config.dim] / mu
+    if referencePressure:
+        pressure = pressure - referencePressure
+    if any(referenceField):
+        deltaB = fieldPerturbation(b, referenceField)
+        magneticPressure = (deltaB * (b - 0.5 * deltaB)).sum(1) / mu
+    else:
+        deltaB = b
+        magneticPressure = b.square().sum(1) / (2 * mu)
+    isotropic = pressure + magneticPressure
+    stress = deltaB[:, :, None] * b[:, None, :config.dim] / mu
     stress.diagonal(dim1=1, dim2=2).sub_(isotropic[:, None])
     # Core contracts only the first entry for a tensor divergence in 1D.
     # Each physical row is a spatial vector even when the tensor is rectangular.

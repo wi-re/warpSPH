@@ -1,6 +1,7 @@
 """Accepted-state budgets for the periodic particle MHD controls."""
 from ..eos import idealGasEOS
 from ..spmhd import divergenceB
+from ..spmhd.operators import fieldPerturbation
 
 
 def budgets(system, config, model):
@@ -19,6 +20,12 @@ def budgets(system, config, model):
                   entropyProxy=(mass * entropy).sum() / mass.sum(),
                   momentum=(mass[:, None] * s.velocities).sum(0),
                   meanField=(volume[:, None] * b).sum(0) / volume.sum())
+    if model.usesReferenceStress:
+        referenceWork = volume.sum() * model.referencePressure
+        perturbation = fieldPerturbation(b, model.referenceField)
+        perturbationMagnetic = (volume * perturbation.square().sum(1)).sum() / (2 * model.mu)
+        result.update(referencePressureEnergy=referenceWork, perturbationMagnetic=perturbationMagnetic,
+                      shiftedTotal=kinetic + thermal + referenceWork + perturbationMagnetic + cleaning)
     for symmetric, name in ((False, 'difference'), (True, 'symmetric')):
         div = divergenceB(system, config, symmetric=symmetric)
         result[name + 'RMS'] = ((volume * div.square()).sum() / volume.sum()).sqrt()

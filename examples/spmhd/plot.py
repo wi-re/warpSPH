@@ -54,6 +54,8 @@ class Profiles:
         else:
             name += '   |   ' + ('off' if self.model.cleaningSigma is None
                                  else f'sigma = {self.model.cleaningSigma:g}')
+        if self.model.usesReferenceStress:
+            name += '   |   shifted stress'
         self.title.text = f'{name}     |     t = {system.t:.4f}     |     N = {len(s.positions)}'
         b = s.magneticField
         series = (b[:, 1], b[:, 2]) if wave else (b[:, 0], s.cleaning)

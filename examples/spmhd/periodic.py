@@ -1,5 +1,6 @@
 """Run a short, periodic SPMHD control with CPU RK4 and a VisPy movie."""
 import argparse
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -17,6 +18,25 @@ from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
 from warpSPH.sample.spmhd import periodicSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
+
+
+REFERENCE_CHOICES = ('none', 'gas', 'magnetic', 'full')
+
+
+def withReference(model, choice, background):
+    """Select only the prescribed equilibrium constants, never a mean from live particles."""
+    if choice == 'none':
+        return model
+    if choice not in REFERENCE_CHOICES or model.usesReferenceStress:
+        raise ValueError('Select a single reference stress')
+    return replace(model, referencePressure=1. if choice in ('gas', 'full') else 0.,
+                   referenceField=tuple(background) if choice in ('magnetic', 'full') else (0., 0., 0.))
+
+
+def referenceMetrics(result, model):
+    result.update(referenceField=model.referenceField, referencePressure=model.referencePressure)
+    if model.usesReferenceStress:
+        result['shiftedEnergyDrift'] = result['final']['shiftedTotal'] / result['initial']['shiftedTotal'] - 1
 
 
 def snapshot(system, config, model):
@@ -107,6 +127,7 @@ def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True
         result.update(velocityError=float((s.velocities[:, 0] - exact).norm() / exact.norm()),
                       minGapOverDx=minGap / config.dx,
                       maxFieldChange=float((s.magneticField[:, 0] - (4 if case == 'guide' else 0)).abs().max()))
+    referenceMetrics(result, model)
     (path / 'metrics.json').write_text(json.dumps(result, indent=2) + '\n')
     if frames:
         frames.close()
@@ -127,12 +148,17 @@ if __name__ == '__main__':
     parser.add_argument('--alpha-resistivity', type=float, default=0., help='Full-field artificial resistivity')
     parser.add_argument('--resistivity-signal', choices=RESISTIVITY_SIGNALS, default='fast',
                         help='Use the fast-wave bound or the transverse relative pair speed')
+    parser.add_argument('--reference-stress', choices=REFERENCE_CHOICES, default='none')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     args = parser.parse_args()
     model = SPMHDConfig(cleaningSigma=args.sigma, tensileCorrection=args.xi,
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
                         resistivitySignal=args.resistivity_signal)
+    bx = {'guide': 4., 'alfven': 1.}.get(args.case, 0.)
+    if not bx and args.reference_stress in ('magnetic', 'full'):
+        parser.error('Only the guide and alfven cases prescribe a nonzero background field')
+    model = withReference(model, args.reference_stress, (bx, 0., 0.))
     runControl(args.case, args.nx, model,
                dtMax=args.dt_max, exportRoot=args.export_root, plot=True, video=True,
                progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)
