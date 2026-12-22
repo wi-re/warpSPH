@@ -5,18 +5,21 @@ import torch
 
 from brio_wu import END, ParticleOrder, loadReference, parseArgs, positiveState, profileErrors, runBrioWu
 from warpSPH.configurations.spmhd import SPMHDConfig
-from warpSPH.sample.brioWuSPMHD import brioWuSPMHD
+from warpSPH.sample.brioWuSPMHD import BRIO_WU_KERNELS, brioWuSPMHD
 
 
-def test_brio_wu_starts_from_summed_density():
+@pytest.mark.parametrize(('kernel', 'massFactor'), [('cubic', 1.), ('wendland2', 1024 / 1025)])
+def test_brio_wu_starts_from_summed_density(kernel, massFactor):
     nx = 64
     model = SPMHDConfig(gamma=2.)
-    system, config, _ = brioWuSPMHD(nx, model=model)
+    system, config, _ = brioWuSPMHD(nx, model=model, kernel=BRIO_WU_KERNELS[kernel])
     state = system.state
     x = state.positions[:, 0]
     assert system.adjacency is not None and system.t == 0
     torch.testing.assert_close(x, (torch.arange(2 * nx).to(x) + 0.5) / nx - 1)
     torch.testing.assert_close(state.supports, x.new_full(x.shape, 4 * config.dx))
+    assert config.kernel == BRIO_WU_KERNELS[kernel] and not config.calibrateNormalization
+    torch.testing.assert_close(state.masses[:nx], x.new_full((nx,), config.dx * massFactor))
     torch.testing.assert_close(state.masses[:nx], 8 * state.masses[nx:])
     # In each plateau, reflection takes the central transition to the seam.
     rho = state.densities.reshape(2, nx)
@@ -74,11 +77,13 @@ def test_brio_wu_reference_rejects_incompatible_inputs(tmp_path, key, value, mes
         loadReference(path)
 
 
-def test_brio_wu_cleaning_flags():
+def test_brio_wu_cleaning_and_kernel_flags():
     required = ('--export-root', 'fixture')
     assert parseArgs(required).sigma == 0.2
     assert parseArgs((*required, '--sigma', '0')).sigma == 0.
     assert parseArgs((*required, '--no-cleaning')).sigma is None
+    assert parseArgs(required).kernel == 'cubic'
+    assert parseArgs((*required, '--kernel', 'wendland2')).kernel == 'wendland2'
 
 
 

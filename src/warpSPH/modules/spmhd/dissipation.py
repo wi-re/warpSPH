@@ -78,7 +78,7 @@ def _dissipationKernel(
         if zero < distanceSquared and distanceSquared < radius * radius:
             rhat = r / wp.sqrt(distanceSquared)
             gradient = sphKernelGradient_ij(r, hi, hj, properties, domain)
-            # For a common-support cubic spline, -grad W dot rhat is nonnegative.
+            # Both cubic spline and Wendland C2 decrease with separation.
             rhoMean = half * (rhoi + rhoj)
             radialWeight = -mj * wp.dot(gradient, rhat) / rhoMean
             pairSpeed = half * (speed[i] + speed[j])

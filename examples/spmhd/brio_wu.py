@@ -16,7 +16,7 @@ from warpSPH.configurations.spmhd import RESISTIVITY_SIGNALS, SPMHDConfig
 from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
-from warpSPH.sample.brioWuSPMHD import brioWuSPMHD
+from warpSPH.sample.brioWuSPMHD import BRIO_WU_KERNELS, brioWuSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
 
 FIELDS = ('rho', 'vx', 'vy', 'p', 'Bx', 'By')
@@ -191,14 +191,16 @@ class ParticleOrder:
                     firstOrderViolation=self.firstOrderViolation)
 
 
-def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=True, video=True,
+def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='cubic', plot=True, video=True,
               progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if video and not plot:
         raise ValueError('Video requires plot=True')
+    if kernel not in BRIO_WU_KERNELS:
+        raise ValueError('kernel must be cubic or wendland2')
     if dtMax is not None and (not math.isfinite(dtMax) or dtMax <= 0):
         raise ValueError('dtMax must be finite and positive')
     reference = loadReference(referencePath) if referencePath else None
-    system, config, driver = brioWuSPMHD(nx, model=model)
+    system, config, driver = brioWuSPMHD(nx, model=model, kernel=BRIO_WU_KERNELS[kernel])
     path = Path(exportRoot)
     path.mkdir(parents=True, exist_ok=False)
     initial = snapshot(system, config, model)
@@ -257,7 +259,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
             _, u, p, _ = idealGasEOS(None, state.internalEnergies, None, state.densities, model.gamma)
             stopped = (float(state.densities.min()), float(u.min()), float(p.min()))
             stopped = [value if math.isfinite(value) else None for value in stopped]
-            aborted = dict(case='brio-wu', nx=nx, time=system.t, targetTime=END, steps=step,
+            aborted = dict(case='brio-wu', kernel=kernel, nx=nx, time=system.t, targetTime=END, steps=step,
                            seconds=wall, msPerStep=rate, minDt=minDt if step else None,
                            maxDt=maxDt if step else None, cleaningSigma=model.cleaningSigma,
                            tensileCorrection=model.tensileCorrection, alphaViscosity=model.alphaViscosity,
@@ -284,7 +286,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
     final = snapshot(system, config, model)
     data = profile(system.state, pressure)
     np.savez(path / 'profile.npz', **data, time=system.t, domain=[-1., 1.], comparisonWindow=[-0.5, 0.5],
-             interface=0., gamma=model.gamma, mu=model.mu)
+             interface=0., gamma=model.gamma, mu=model.mu, kernel=kernel)
     measured = np.abs(data['x']) <= 0.5
     heads, plateaus = plateauErrors(data)
     maxBxError = float(np.max(np.abs(data['Bx'][measured] - 0.75)))
@@ -297,7 +299,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
                   normalField=maxBxError < 0.15,
                   energy=abs(energyDrift) < 0.02,
                   particleOrder=order.minGap > 0)
-    result = dict(case='brio-wu', nx=nx, particles=len(data['x']), time=system.t, steps=step, seconds=wall,
+    result = dict(case='brio-wu', kernel=kernel, nx=nx, particles=len(data['x']), time=system.t, steps=step, seconds=wall,
                   msPerStep=1000 * wall / step, dtype=str(config.dtype), gamma=model.gamma, mu=model.mu,
                   cleaningSigma=model.cleaningSigma, tensileCorrection=model.tensileCorrection,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
@@ -321,6 +323,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, plot=Tru
 
 def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--kernel', choices=BRIO_WU_KERNELS, default='cubic', help='Kernel at the same compact support')
     parser.add_argument('--nx', type=int, default=128, help='Particles per unit length')
     parser.add_argument('--xi', type=float, choices=(0., 0.5, 1.), default=1.)
     cleaning = parser.add_mutually_exclusive_group()
@@ -341,5 +344,5 @@ if __name__ == '__main__':
     model = SPMHDConfig(gamma=2., cleaningSigma=args.sigma, tensileCorrection=args.xi,
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
                         resistivitySignal=args.resistivity_signal)
-    runBrioWu(args.nx, model, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
+    runBrioWu(args.nx, model, kernel=args.kernel, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
               plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)
