@@ -43,3 +43,21 @@ def test_withdrawing_piston_state(runtime):
     c_face = math.sqrt(gamma * p_face / rho_face)
     c0 = math.sqrt(gamma * gas['p0'] / gas['rho0'])
     assert 2 * (c_face - c0) / (gamma - 1) == pytest.approx(speed, rel=tol)
+
+
+def test_initial_bow_shock_normal_pressure(runtime):
+    """Uniform incoming gas on the cylinder. This checks only the local pressure law."""
+    from warpSPH.cases.compressibleWalls.bowShock import bowShockCase
+
+    gas = bowShockCase.params
+    gamma = gas['gamma']
+    speed = gas['mach'] * math.sqrt(gamma * gas['p0'] / gas['rho0'])
+    cosine = torch.tensor([1, 0.5, 0, -0.5, -1], device=runtime.device, dtype=runtime.dtype)
+    rho = torch.full_like(cosine, gas['rho0'])
+    pressure = torch.full_like(cosine, gas['p0'])
+    _, star = wallRiemannState(rho, pressure, speed * cosine, gamma)
+    # Maple 110 evaluates the advancing shock and receding isentropic fan.
+    # The smallest base is 0.4 before its seventh power, which amplifies
+    # roundoff. Check each pressure on its own scale, including the tail.
+    expected = [17.2083293184290803, 5.71526104988547917, 1.0, 0.0823543, 0.0016384]
+    assert star.tolist() == pytest.approx(expected, rel=32 * torch.finfo(runtime.dtype).eps, abs=0)
