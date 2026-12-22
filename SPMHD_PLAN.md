@@ -289,3 +289,29 @@ reverse-mode differentiation at fixed adjacency and CUDA graph replay of
 the 2D stage and timestep with each pair option jointly off and on. CPU FP32
 passes 86 with the two CUDA checks and FP64 gradcheck skipped. Whole-step
 GPU replay, production shock handling and 3D flow validation remain open.
+
+## Force balance and selective dissipation, 22 December 2026
+
+The user authorized continued investigation on the isolated experimental
+worktree without pausing for review between steps. Preserve the controlled
+comparisons above, including failures. Continue to use Sol for derivations
+and implementation. No production promotion.
+
+1. Split the t=0 slow-wave residual into gas pressure, magnetic pressure,
+   tension and monopole subtraction. Reassemble to 1e-10 in FP64 and
+   compare signed coefficients to the measured-seed continuum prediction.
+   Test a matched alternative stress and induction if indicated. Use the
+   existing aligned, fast and slow criteria at unchanged support, xi and
+   timestep policy. Check conservation and zero-field behavior explicitly.
+2. Record the first signed Brio–Wu order violation, original particle
+   labels and masses, location relative to the contact, and neighboring
+   states. Reproduce the prior 128 and 256 results to 1e-6 in gap/dx,
+   without changing dynamics. Keep the existing six profile limits,
+   strict positive spacing and refinement checks.
+3. Compare selective magnetic dissipation with both off and constant
+   unit resistivity at fixed viscosity. Measure the identical circular
+   wave (nx=64, cap 0.0015) and tube (nx=128 and 256). Preserve previous
+   amplitude, entropy, accuracy, timestep and ordering gates. Verify the
+   heat identity, nonnegative coefficients, timestep and derivative replay.
+   Reject a switch that merely turns off at the initial discontinuity if
+   it cannot control the evolved jump.
