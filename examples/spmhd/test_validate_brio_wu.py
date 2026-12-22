@@ -1,6 +1,7 @@
 """Standalone checks for the saved Brio–Wu validation gates."""
 
 import json
+import math
 
 import numpy as np
 import pytest
@@ -79,3 +80,27 @@ def test_verifies_half_timestep_and_settings(tmp_path, capsys, changes, message)
     assert main([str(coarse), str(fine), '--half-dt', str(half)]) == 1
     output = capsys.readouterr()
     assert message in output.out + output.err
+
+
+
+def test_saved_sqrt_support_requires_the_explicit_mode_and_successive_radii(tmp_path, capsys):
+    seed = saved(tmp_path, 'seed', nx=256)
+    middle = saved(tmp_path, 'middle', nx=512, supportDx=4 * math.sqrt(2), errors=0.8)
+    fine = saved(tmp_path, 'fine', nx=1024, supportDx=8., errors=0.6)
+    assert main([str(seed), str(middle)]) == 1
+    assert 'use --sqrt-support' in capsys.readouterr().err
+    assert main([str(seed), str(middle), '--sqrt-support']) == 0
+    assert 't/R=9.05097' in capsys.readouterr().out
+    assert main([str(middle), str(fine), '--sqrt-support']) == 0
+    assert main([str(seed), str(fine), '--sqrt-support']) == 1
+    assert 'successive doublings' in capsys.readouterr().err
+    wrong = saved(tmp_path, 'wrong', nx=512, supportDx=8., errors=0.7)
+    assert main([str(seed), str(wrong), '--sqrt-support']) == 1
+
+
+def test_saved_half_timestep_requires_same_support(tmp_path, capsys):
+    coarse = saved(tmp_path, 'coarse', nx=256)
+    fine = saved(tmp_path, 'fine', nx=512, supportDx=4 * math.sqrt(2), errors=0.8)
+    half = saved(tmp_path, 'half', nx=256, dt=0.000125, supportDx=4.1)
+    assert main([str(coarse), str(fine), '--sqrt-support', '--half-dt', str(half)]) == 1
+    assert 'model, support and reference' in capsys.readouterr().err

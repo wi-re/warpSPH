@@ -110,7 +110,11 @@ def bufferGates(coarse, buffered):
     return passed
 
 
-def validate(coarse, fine, half_dt=None, rest=None, buffer=None):
+def profileImproves(coarse, fine):
+    return all(fine['vortex'][key] < coarse['vortex'][key] for key in ('velocityRMS', 'fieldRMS'))
+
+
+def validate(coarse, fine, half_dt=None, rest=None, buffer=None, refined=None):
     coarse, fine = load(coarse), load(fine)
     if ((coarse['nx'], fine['nx']) != (64, 128) or coarse['boost'] != 1 or fine['boost'] != 1
             or not sameSettings(coarse, fine, MATCH_SETTINGS + ('dtMax',))):
@@ -119,8 +123,16 @@ def validate(coarse, fine, half_dt=None, rest=None, buffer=None):
     report('Coarse', coarse)
     report('Fine', fine)
     passed = gates('Coarse', coarse, profile=False) + gates('Fine', fine)
-    passed.append(check('velocity and field RMS decrease on refinement',
-                        all(fine['vortex'][key] < coarse['vortex'][key] for key in ('velocityRMS', 'fieldRMS'))))
+    passed.append(check('velocity and field RMS decrease on refinement', profileImproves(coarse, fine)))
+    if refined is not None:
+        row = load(refined)
+        if (row['nx'] != 256 or row['boost'] != fine['boost']
+                or not sameSettings(fine, row, MATCH_SETTINGS + ('dtMax',))):
+            raise ValueError('The refined run must be a boosted 256² vortex with the same kernel, device, '
+                             'Verlet scale, timestep cap and model choices as the 128² run')
+        report('Refined', row)
+        passed += gates('Refined', row)
+        passed.append(check('velocity and field RMS decrease from 128² to 256²', profileImproves(fine, row)))
     for label, directory, boost in (('Half timestep', half_dt, 1.), ('Rest frame', rest, 0.)):
         if directory is None:
             continue
@@ -148,4 +160,5 @@ if __name__ == '__main__':
     parser.add_argument('--half-dt', type=Path)
     parser.add_argument('--rest', type=Path)
     parser.add_argument('--buffer', type=Path, help='Optional coarse run with a wider Verlet buffer')
+    parser.add_argument('--refined', type=Path, help='Optional matched 256² vortex refinement')
     raise SystemExit(0 if validate(**vars(parser.parse_args())) else 1)

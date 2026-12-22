@@ -16,7 +16,7 @@ from warpSPH.configurations.spmhd import RESISTIVITY_SIGNALS, SPMHDConfig
 from warpSPH.modules.eos import idealGasEOS
 from warpSPH.modules.timestep.spmhd import timestepLimit
 from warpSPH.runner.media import encodeFrames
-from warpSPH.sample.brioWuSPMHD import BRIO_WU_KERNELS, brioWuSPMHD
+from warpSPH.sample.brioWuSPMHD import BRIO_WU_KERNELS, DEFAULT_SUPPORT_DX, brioWuSPMHD
 from warpSPH.schemes.experimental.spmhd import spmhdStep
 
 FIELDS = ('rho', 'vx', 'vy', 'p', 'Bx', 'By')
@@ -139,6 +139,10 @@ class ParticleOrder:
         self.minimumGap = None
         self.firstOrderViolation = None
         self.previous = None
+        # In initial slot order, the central pair is the first two light
+        # particles and the reflected pair is the last two light particles.
+        self.lightPairs = dict(center=len(self.uids) // 2, periodicSeam=len(self.uids) - 2)
+        self.lightMinima = {}
         self.observe(state, pressure, 0, t)
 
     def describe(self, index, sample):
@@ -184,15 +188,30 @@ class ParticleOrder:
             self.firstOrderViolation['sameStepPairUIDs'] = self.uids[np.column_stack((violations, following))].tolist()
             if self.previous is not None:
                 self.firstOrderViolation['previousAccepted'] = self.describe(first, self.previous)
+        for side, pair in self.lightPairs.items():
+            priorMinimum = self.lightMinima.get(side)
+            if priorMinimum is None or gaps[pair] < priorMinimum[3][pair]:
+                self.lightMinima[side] = sample
         self.previous = sample
 
+    def lightPairAt(self, index, sample):
+        step, time, values, gaps = sample
+        return dict(step=step, time=time, gapOverDx=float(gaps[index]) / self.dx,
+                    relativeVx=float(values[index + 1, 3] - values[index, 3]),
+                    x=float(wrapX(values[index, 0] + gaps[index] / 2)))
+
     def metrics(self):
+        light = {side: dict(pairUIDs=self.uids[index:index + 2].tolist(),
+                            endpoint=self.lightPairAt(index, self.previous),
+                            minimumGap=self.lightPairAt(index, self.lightMinima[side]))
+                 for side, index in self.lightPairs.items()}
         return dict(minGapOverDx=self.minGap / self.dx, minimumGap=self.minimumGap,
-                    firstOrderViolation=self.firstOrderViolation)
+                    firstOrderViolation=self.firstOrderViolation, firstLightPairs=light)
 
 
-def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='cubic', plot=True, video=True,
-              progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
+def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='cubic',
+              supportDx=DEFAULT_SUPPORT_DX, plot=True, video=True, progress=True,
+              velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if video and not plot:
         raise ValueError('Video requires plot=True')
     if model.usesReferenceStress:
@@ -202,7 +221,10 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
     if dtMax is not None and (not math.isfinite(dtMax) or dtMax <= 0):
         raise ValueError('dtMax must be finite and positive')
     reference = loadReference(referencePath) if referencePath else None
-    system, config, driver = brioWuSPMHD(nx, model=model, kernel=BRIO_WU_KERNELS[kernel])
+    system, config, driver = brioWuSPMHD(nx, model=model, kernel=BRIO_WU_KERNELS[kernel], supportDx=supportDx)
+    support = float(system.state.supports[0])
+    supportMetadata = dict(supportDx=support / config.dx, supportRadius=support,
+                           latticeMassFactor=float(system.state.masses[0]) / config.dx)
     path = Path(exportRoot)
     path.mkdir(parents=True, exist_ok=False)
     initial = snapshot(system, config, model)
@@ -268,7 +290,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
                            alphaResistivity=model.alphaResistivity, resistivitySignal=model.resistivitySignal,
                            alphaConductivity=model.alphaConductivity, error=type(failure).__name__,
                            reason=str(failure), minima=dict(zip(('rho', 'u', 'p'), minima)),
-                           minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)), **order.metrics())
+                           minimaAtStop=dict(zip(('rho', 'u', 'p'), stopped)), **supportMetadata, **order.metrics())
             (path / 'aborted_metrics.json').write_text(json.dumps(aborted, indent=2, allow_nan=False) + '\n')
         except Exception as exc:
             print(f'Failed to save aborted metrics: {exc}', flush=True)
@@ -288,7 +310,7 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
     final = snapshot(system, config, model)
     data = profile(system.state, pressure)
     np.savez(path / 'profile.npz', **data, time=system.t, domain=[-1., 1.], comparisonWindow=[-0.5, 0.5],
-             interface=0., gamma=model.gamma, mu=model.mu, kernel=kernel)
+             interface=0., gamma=model.gamma, mu=model.mu, kernel=kernel, **supportMetadata)
     measured = np.abs(data['x']) <= 0.5
     heads, plateaus = plateauErrors(data)
     maxBxError = float(np.max(np.abs(data['Bx'][measured] - 0.75)))
@@ -310,7 +332,8 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
                   energyDrift=energyDrift, entropyProxyDrift=final['entropyProxy'] / initial['entropyProxy'] - 1,
                   momentumChange=math.dist(initial['momentum'], final['momentum']), maxBxError=maxBxError,
                   minima=dict(zip(('rho', 'u', 'p'), minima)),
-                  exactFastHeads=heads, quietPlateauErrors=plateaus, checks=checks, **order.metrics())
+                  exactFastHeads=heads, quietPlateauErrors=plateaus, checks=checks,
+                  **supportMetadata, **order.metrics())
     if reference is not None:
         errors = profileErrors(data, reference)
         result.update(referencePath=str(referencePath), referencePointCount=len(reference['x']),
@@ -327,6 +350,8 @@ def parseArgs(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--kernel', choices=BRIO_WU_KERNELS, default='cubic', help='Kernel at the same compact support')
     parser.add_argument('--nx', type=int, default=128, help='Particles per unit length')
+    parser.add_argument('--support-dx', type=float, default=DEFAULT_SUPPORT_DX,
+                        help='Compact support radius in initial particle spacings (default 4)')
     parser.add_argument('--xi', type=float, choices=(0., 0.5, 1.), default=1.)
     cleaning = parser.add_mutually_exclusive_group()
     cleaning.add_argument('--sigma', type=float, default=0.2, help='Cleaning damping (default 0.2)')
@@ -348,5 +373,6 @@ if __name__ == '__main__':
     model = SPMHDConfig(gamma=2., cleaningSigma=args.sigma, tensileCorrection=args.xi,
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
                         resistivitySignal=args.resistivity_signal, alphaConductivity=args.alpha_conductivity)
-    runBrioWu(args.nx, model, kernel=args.kernel, dtMax=args.dt_max, exportRoot=args.export_root, referencePath=args.reference,
-              plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)
+    runBrioWu(args.nx, model, kernel=args.kernel, supportDx=args.support_dx, dtMax=args.dt_max,
+              exportRoot=args.export_root, referencePath=args.reference, plot=True, video=True,
+              progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

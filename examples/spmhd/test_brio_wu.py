@@ -1,4 +1,6 @@
 """Static checks for the Brio–Wu initializer and the spatial comparison."""
+import math
+
 import numpy as np
 import pytest
 import torch
@@ -84,7 +86,8 @@ def test_brio_wu_cleaning_and_kernel_flags():
     assert parseArgs((*required, '--no-cleaning')).sigma is None
     assert parseArgs(required).kernel == 'cubic'
     assert parseArgs((*required, '--kernel', 'wendland2')).kernel == 'wendland2'
-
+    assert parseArgs(required).support_dx == 4.
+    assert parseArgs((*required, '--support-dx', '5.656854249492381')).support_dx == 4 * math.sqrt(2)
 
 
 def writeAthenaTable(path, data, *, columns='i x1v rho press vel1 vel2 vel3 Bcc1 Bcc2 Bcc3', indices=None):
@@ -126,7 +129,6 @@ def test_brio_wu_rejects_incompatible_athena_tables(tmp_path, time, tableOptions
 def test_brio_wu_video_requires_plotting(tmp_path):
     with pytest.raises(ValueError, match='Video requires plot=True'):
         runBrioWu(64, SPMHDConfig(gamma=2.), exportRoot=tmp_path, plot=False, video=True)
-
 
 
 @pytest.mark.parametrize(('pair', 'location', 'midpoint'), (
@@ -185,3 +187,55 @@ def test_brio_wu_records_first_crossing_and_later_minimum(pair, location, midpoi
     assert metrics['minGapOverDx'] == pytest.approx(-1.)
     assert metrics['minimumGap']['step'] == 3 and metrics['minimumGap']['pairUIDs'] == list(pair)
     assert metrics['firstOrderViolation'] == event
+
+
+
+@pytest.mark.parametrize(('nx', 'supportDx'), [(512, 4 * math.sqrt(2)), (1024, 8.)])
+def test_sqrt_support_uses_measured_density_and_calibrated_cubic_mass(nx, supportDx):
+    model = SPMHDConfig(gamma=2.)
+    system, config, _ = brioWuSPMHD(nx, model=model, supportDx=supportDx)
+    state = system.state
+    x = state.positions[:, 0]
+    assert config.n_h == supportDx
+    torch.testing.assert_close(state.supports, x.new_full(x.shape, supportDx / nx))
+
+    # Independent 1D cubic sum on a uniform, unit-density calibration lattice.
+    q = np.abs(np.arange(-math.ceil(supportDx), math.ceil(supportDx) + 1)) / supportDx
+    normalizedSum = (8 / (3 * supportDx)) * np.sum(np.maximum(1 - q, 0.)**3
+                                                  - 4 * np.maximum(0.5 - q, 0.)**3)
+    torch.testing.assert_close(state.masses[:nx], x.new_full((nx,), config.dx / normalizedSum))
+    torch.testing.assert_close(state.masses[:nx], 8 * state.masses[nx:])
+
+    plateau = (x.abs() > state.supports) & (1 - x.abs() > state.supports)
+    densityTarget = torch.where(x < 0, 1., 0.125).to(x)
+    torch.testing.assert_close(state.densities[plateau], densityTarget[plateau])
+    assert torch.any((state.densities - densityTarget).abs() > 0.01)
+    p, _ = positiveState(state, model, system.t)
+    torch.testing.assert_close(p, torch.where(x < 0, 1., 0.1).to(x))
+    field = state.magneticField
+    torch.testing.assert_close(field[:, 0], x.new_full(x.shape, 0.75))
+    torch.testing.assert_close(field[:, 1], torch.where(x < 0, 1., -1.).to(x))
+
+
+def test_brio_wu_tracks_first_light_pairs_through_endpoint():
+    nx = 64
+    system, config, _ = brioWuSPMHD(nx, model=SPMHDConfig(gamma=2.))
+    state = system.state
+    probe = ParticleOrder(state, state.densities, config.dx, 0.)
+    for step, fraction, speed in ((1, 0.25, -0.5), (2, 0.5, 0.125)):
+        state.positions[nx + 1, 0] = state.positions[nx, 0] + fraction * config.dx
+        state.positions[-2, 0] = 1 - state.positions[nx + 1, 0]
+        state.velocities[nx + 1, 0] = speed
+        state.velocities[-2, 0] = -speed
+        probe.observe(state, state.densities, step, 0.05 * step)
+
+    events = probe.metrics()['firstLightPairs']
+    assert events['center']['pairUIDs'] == [64, 65]
+    assert events['periodicSeam']['pairUIDs'] == [126, 127]
+    for pair in events.values():
+        assert pair['endpoint']['time'] == pytest.approx(0.1)
+        assert pair['endpoint']['gapOverDx'] == pytest.approx(0.5)
+        assert pair['endpoint']['relativeVx'] == pytest.approx(0.125)
+        assert pair['minimumGap']['time'] == pytest.approx(0.05)
+        assert pair['minimumGap']['gapOverDx'] == pytest.approx(0.25)
+        assert pair['minimumGap']['relativeVx'] == pytest.approx(-0.5)

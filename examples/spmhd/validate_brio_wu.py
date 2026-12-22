@@ -27,10 +27,13 @@ def load(directory):
     if (not isinstance(row['referencePath'], str) or not row['referencePath'].strip()
             or not isinstance(row['referencePointCount'], int) or row['referencePointCount'] < 32):
         raise ValueError(f'{metrics} must identify a named comparison reference and grid size')
-    # Archived runs used the cubic spline and fast signal.
+    # Older archives predate explicit kernel, support and dissipation metadata.
     row.setdefault('kernel', 'cubic')
     row.setdefault('alphaConductivity', 0.)
     row.setdefault('resistivitySignal', 'fast')
+    row.setdefault('supportDx', 4.)
+    if not math.isfinite(row['supportDx']) or not 0 < row['supportDx'] < row['nx'] / 2:
+        raise ValueError(f'{metrics} contains an invalid support radius in dx')
     if row['kernel'] not in ('cubic', 'wendland2'):
         raise ValueError(f'{metrics} contains an unknown kernel')
     if row['resistivitySignal'] not in ('fast', 'transverse'):
@@ -79,8 +82,15 @@ def runGates(label, directory, row):
     timestep = 0 < low <= first <= high <= END and (cap is None or math.isfinite(cap) and high <= cap)
     errors = maes(row)
 
-    print(f'{label} kernel={row["kernel"]}, nx={row["nx"]}, {row["steps"]} steps, {seconds:.3f} s, '
-          f'{1000 * seconds / row["steps"]:.3f} ms/step')
+    supportTime = row['time'] * row['nx'] / row['supportDx']
+    print(f'{label} kernel={row["kernel"]}, nx={row["nx"]}, R/dx={row["supportDx"]:.9g}, t/R={supportTime:.5f}, '
+          f'{row["steps"]} steps, {seconds:.3f} s, {1000 * seconds / row["steps"]:.3f} ms/step')
+    if minimum := row.get('minimumGap'):
+        print(f'  minimum signed gap {gap:+.6g} dx at t={minimum["time"]:.6g} (step {minimum["step"]})')
+    for side, pair in row.get('firstLightPairs', {}).items():
+        atEnd, minimum = pair['endpoint'], pair['minimumGap']
+        print(f'  {side} first light pair {pair["pairUIDs"]}: endpoint {atEnd["gapOverDx"]:+.6g} dx, '
+              f'dvx={atEnd["relativeVx"]:+.6g}; minimum {minimum["gapOverDx"]:+.6g} dx at t={minimum["time"]:.6g}')
     print(f'  MAE {errors}')
     print(f'  entropy proxy change {entropy:+.6g}, momentum change {momentum:.6g}, '
           f'initial timestep {first:.6g}, observed range [{low:.6g}, {high:.6g}]')
@@ -109,13 +119,21 @@ def compareMAE(label, first, second):
     return change
 
 
-def validate(coarse, fine, half_dt=None):
+def validate(coarse, fine, half_dt=None, sqrt_support=False):
     baseline, refined = load(coarse), load(fine)
     if baseline['nx'] >= refined['nx'] or not matched(baseline, refined):
         raise ValueError('Expected increasing nx with matching model settings, reference name and grid size')
+    if sqrt_support:
+        if refined['nx'] != 2 * baseline['nx'] or any(
+                not math.isclose(row['supportDx'], 4 * math.sqrt(row['nx'] / 256), rel_tol=1e-7)
+                for row in (baseline, refined)):
+            raise ValueError('Expected successive doublings with R/dx = 4 sqrt(nx/256)')
+    elif not math.isclose(baseline['supportDx'], refined['supportDx'], rel_tol=1e-7):
+        raise ValueError('Expected matched support in dx; use --sqrt-support for the prescribed support sequence')
     reduced = None if half_dt is None else load(half_dt)
-    if reduced is not None and (reduced['nx'] != baseline['nx'] or not matched(baseline, reduced)):
-        raise ValueError('Expected the half-timestep run to match the coarse resolution, model and reference')
+    if reduced is not None and (reduced['nx'] != baseline['nx'] or not matched(baseline, reduced)
+                                or not math.isclose(reduced['supportDx'], baseline['supportDx'], rel_tol=1e-7)):
+        raise ValueError('Expected the half-timestep run to match the coarse resolution, model, support and reference')
 
     print(f'Reference {baseline["referencePath"]} ({baseline["referencePointCount"]} points)')
     gates = runGates('Coarse', coarse, baseline) + runGates('Fine', fine, refined)
@@ -136,6 +154,8 @@ def main(argv=None):
     parser.add_argument('coarse', type=Path)
     parser.add_argument('fine', type=Path)
     parser.add_argument('--half-dt', type=Path, help='Optional coarse run with half the initial timestep')
+    parser.add_argument('--sqrt-support', action='store_true',
+                        help='Require successive doublings with compact R/dx = 4 sqrt(nx/256)')
     try:
         return 0 if validate(**vars(parser.parse_args(argv))) else 1
     except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as exc:

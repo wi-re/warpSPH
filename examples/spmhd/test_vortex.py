@@ -269,3 +269,45 @@ def test_vortex_validation_rejects_fixed_volume_with_reference(tmp_path):
     fine = savedVortex(tmp_path / 'fine', 128, volumeDensity=1., referencePressure=1.)
     with pytest.raises(ValueError, match='fixed-volume or reference-stress'):
         validate(coarse, fine)
+
+
+def savedFineVortices(tmp_path, *, nx=256, **settings):
+    options = dict(volumeDensity=1., history=[dict(volumeSum=1., time=0.), dict(volumeSum=1., time=1.)])
+    coarse = savedVortex(tmp_path / 'coarse', 64, **options)
+    fine = savedVortex(tmp_path / 'fine', 128, **options)
+    third = savedVortex(tmp_path / 'refined', nx, **(options | settings))
+    saved = third / 'metrics.json'
+    row = json.loads(saved.read_text())
+    row['vortex'].update(velocityRMS=0.005, fieldRMS=0.009)
+    saved.write_text(json.dumps(row))
+    return coarse, fine, third
+
+
+@pytest.mark.parametrize(('profile', 'drift', 'expected'), (
+    ({}, 0., True),
+    ({'velocityRMS': 0.0101}, 0., False),
+    ({'fieldRMS': 0.02}, 0., False),
+    ({'peakSwirlRatio': 1.11}, 0., False),
+    ({}, 2e-10, False),
+))
+def test_vortex_validator_applies_refined_profile_and_volume_gates(tmp_path, capsys, profile, drift, expected):
+    history = [dict(volumeSum=1., time=0.), dict(volumeSum=1. + drift, time=1.)]
+    coarse, fine, refined = savedFineVortices(tmp_path, history=history)
+    saved = refined / 'metrics.json'
+    row = json.loads(saved.read_text())
+    row['vortex'].update(profile)
+    saved.write_text(json.dumps(row))
+    assert validate(coarse, fine, refined=refined) is expected
+    output = capsys.readouterr().out
+    assert 'Refined nx=256' in output
+    assert 'normalizedSymmetricDivBRMS' in output
+
+
+@pytest.mark.parametrize('settings', (
+    {'nx': 192}, {'boost': 0.}, {'dtMax': 0.001}, {'kernel': 'wendland2'},
+    {'verletScale': 2.}, {'volumeDensity': None}, {'device': 'cuda', 'cudaGraph': graphRecord(500, 250)},
+))
+def test_vortex_validator_requires_matched_256_refinement(tmp_path, settings):
+    coarse, fine, refined = savedFineVortices(tmp_path, **settings)
+    with pytest.raises(ValueError, match='refined run must be a boosted 256'):
+        validate(coarse, fine, refined=refined)
