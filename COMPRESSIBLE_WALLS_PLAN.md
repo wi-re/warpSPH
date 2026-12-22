@@ -51,13 +51,19 @@ See `curvatureBoundaries/results/crk-rest-20261222/README.md` for the
 bounds and `curvatureBoundaries/results/crk-live-20261221/README.md`
 for the coupled runs.
 
-On 22 December 2026 the user approved testing reflection of actual
-gas neighbours for the missing support, volume and fit terms on flat
-1D walls. The continuous solid and uniform lattice comparisons do
-not transfer to every measured shock stencil. Keep the analytic face,
-current pressure and work laws and sampled defaults. Check the
-stationary box before shock reflection. Native and derivative work
-remain deferred.
+The [reflected gas experiment](docs/crk-analytic-wall-model.md#reflected-gas-at-stationary-intervals)
+approved on 22 December is complete on the two stationary controls.
+It brings rest drift near sampled levels and retains compatible work.
+Force concentration increases and the late shock overshoot tracks
+the initial particle mass jump. See
+`curvatureBoundaries/results/crk-reflected-20261222/README.md`.
+
+On 22 December the user approved extending reflected gas to the
+registered 1D piston push and withdrawal. Keep sampled defaults
+and the existing pressure solve in the wall frame. Verify the
+prescribed trajectory, wall impulse, gas energy against measured
+piston work and wave states against the exact solution. Keep the
+stationary controls. Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
