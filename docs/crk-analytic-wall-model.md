@@ -5,8 +5,9 @@ and Spheral `116c71f2e`. The first model is a single ideal gas in a 1D
 interval with reflecting ends. It separates the pressure flux through a
 physical wall, reconstruction of its gas-side state, and the behavior of
 the truncated CRK stencil. The [live 1D experiment](#live-stationary-intervals) is opt-in
-on the separate CRK branches. Its stationary box loses equilibrium.
-Keep sampled walls as the default.
+on the separate CRK branches. The homogeneous continuation loses
+equilibrium in the stationary box. [Reflected gas](#reflected-gas-at-stationary-intervals)
+substantially reduces this drift. Keep sampled walls as the default.
 
 **Review finding.** The most promising 1D calculation supplies the
 missing solid measure to all three CRK sums and keeps the physical
@@ -213,6 +214,44 @@ persistent local pressure overshoot. Rest drift persisted under timestep
 halving. Neither exact rest nor general hydrostatic balance follows from
 normalizing the face force. See `docs/derivations/crk-live.md` and
 `results/crk-live-20261221/README.md` in curvatureBoundaries.
+
+## Reflected gas at stationary intervals
+
+The approved alternative for `closedBox` and `shockReflection` is
+`--wallRepresentation reflected`. At face $b$, the image of donor $j$
+lies at $2b-x_j$. It retains its gas mass, volume and support, and
+its normal velocity changes sign. For two gas points on the same side,
+$|x_i+x_j-2b|$ is at least $|x_i-x_j|$. The current gas search
+therefore covers every contributing image, including the self image.
+The directed interval still fixes the physical face and available depth.
+
+[Gather](../src/warpSPH/modules/crk/reflected.py) uses the query
+radius for Owen, the mass bound and the inverse apparent volume.
+[Scatter](../src/warpSPH/modules/crk/reflectedScatter.py) uses each
+donor radius for the moments and their derivatives, legacy density
+and velocity gradient. Each active image counts in the fit. Its
+position is held fixed under the spatial derivative. The derivative
+of the reflected donor's trajectory is a different quantity. The
+[stage](../src/warpSPH/modules/compressibleStage.py) packs the final
+Core gas views once after the support solve. The trial Owen search
+can use its own grid. The reflected terms require no extra particle
+list or persistent gas workspace.
+
+The face radius still sets the pressure and density trace. The
+[normalized force and work](#normalized-force-and-work) are unchanged.
+Images supply discrete missing gas data and exert no additional
+pressure force. This differs from both a continuous solid integral
+and evolving a ghost roster with gas pressure pairs. The full
+derivation and the independent fixed-basis check are in
+`curvatureBoundaries/docs/derivations/crk-reflected-live.md`.
+
+The box drift falls close to sampled levels. The shock plateau
+remains accurate, with more concentrated endpoint forces and a
+persistent local overshoot at the initial particle mass jump.
+Neither result establishes exact hydrostatic balance. Restrict
+this option to the two stationary 1D controls. See
+`curvatureBoundaries/results/crk-reflected-20261222/README.md`
+for the matched timestep, resolution and execution checks.
 
 ## The surface term in CRKSPH
 
@@ -795,3 +834,13 @@ trajectory exports gas masses at solver precision, the weighted wall
 acceleration and the last stage's signed body forces. The latter equal
 the weighted forces for the registered midpoint tableau $(0,1)$ only
 in this comparison. The report uses the first saved step as its origin.
+
+For the reflected comparison rerun the two dense commands with
+`--wallRepresentation reflected` and a fresh output directory.
+Repeat the FP64 shock separately with `--cflFactor 0.15` and with
+`--nx 800 --wallLayers 32`. Doubling both counts keeps the faces
+at $\pm0.92$. The report checks the initially heavier particle
+adjacent to the shock, the maximum on directly loaded rows and
+the column thermal energy above the exact reflected pressure at
+the measured densities. Use the same graph flags as above with
+storage off.
