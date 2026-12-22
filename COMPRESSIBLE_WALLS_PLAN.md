@@ -1,6 +1,6 @@
 # Compressible walls — current plan
 
-Updated 21 December 2026. Index: [PLANS.md](PLANS.md).
+Updated 22 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
@@ -22,7 +22,9 @@ rows described the pre-implementation survey and are obsolete.
 On 21 December 2026 the user requested work on separate branches in
 warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
 Godunov for later and leave MFM and MFV out of this pass. Follow the
-boundary repository's active plan and review stops on both branches.
+boundary repository's active plan on both branches. On 22 December the
+user directed that separate worktrees and dedicated experimental branches
+continue clear follow-ups after each review, including investigating failures.
 
 On 21 December the user agreed to prioritize constant-pressure
 equilibrium, conservative traction and compatible work, measure
@@ -38,13 +40,14 @@ motivated the 1D continuation requested on 21 December. The
 favors the incident gas count for the support solve. Force
 concentration during recession and a residual at rest remain.
 
-**Review stop.** The [live 1D experiment](docs/crk-analytic-wall-model.md#live-stationary-intervals)
+The [live 1D experiment](docs/crk-analytic-wall-model.md#live-stationary-intervals)
 approved on 21 December is complete on the separate branches. Both
 registered columns retain positive states, containment and compatible
 energy. The stationary box loses equilibrium and the reflected shock
-has a local pressure overshoot. Keep sampled defaults and review the
-measurements in `curvatureBoundaries/results/crk-live-20261221/README.md`
-before any extension. Native and derivative work remain deferred.
+has a local pressure overshoot. Keep sampled defaults. Isolate the
+stationary density, pressure and force errors identified in
+`curvatureBoundaries/results/crk-live-20261221/README.md`.
+Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
