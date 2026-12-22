@@ -97,7 +97,7 @@ def completeReflectedOwen(state, domain, kernel, adjacency, continuation, value,
     continuation.evaluate(state, domain, _complete_owen, inputs, (value, gradient))
 
 
-def completeReflectedGather(state, domain, kernel, adjacency, continuation, result, *, mass_weighted=False):
-    inputs = (kernel.value, *gasAdjacency(adjacency, domain), state.masses, mass_weighted)
+def completeReflectedGather(state, domain, kernel, continuation, result, *, mass_weighted=False):
+    inputs = (kernel.value, *continuation.gasViews, state.masses, mass_weighted)
     continuation.evaluate(state, domain, _complete_gather, inputs, (result,))
     return result

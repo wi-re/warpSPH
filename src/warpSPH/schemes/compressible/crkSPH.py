@@ -156,7 +156,7 @@ def crkSPH_step(
         if continuation is not None:
             from ...modules.crk.analytic import completeVelocityGradient
             completeVelocityGradient(velocityGradient, currentState, config.domain, config.kernel,
-                                     adjacency, apparentVolume, crkState, continuation)
+                                     apparentVolume, crkState, continuation)
 
     with record_function("[warpSPH] - [crkSPH - 10] drho/dt"):
         drhodt = -torch.einsum('...ii->...', velocityGradient) * currentState.densities

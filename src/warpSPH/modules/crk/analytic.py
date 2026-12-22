@@ -16,6 +16,7 @@ class CRKContinuation:
     number: torch.Tensor | None
     mass: torch.Tensor | None
     velocity: torch.Tensor | None
+    gasViews: tuple | None = None
 
     @property
     def reflected(self):
@@ -80,7 +81,7 @@ def completedVolumes(state, domain, kernel, adjacency, continuation):
     count = warpOperation(state, props, domain=domain, adjacency=adjacency, queryValues=unit, queryVolumes=unit)
     if continuation.reflected:
         from .reflected import completeReflectedGather
-        return completeReflectedGather(state, domain, kernel, adjacency, continuation, count).reciprocal_()
+        return completeReflectedGather(state, domain, kernel, continuation, count).reciprocal_()
     return completeGather(state, domain, continuation, count).reciprocal_()
 
 
@@ -112,10 +113,10 @@ def _complete_moments(rows: fb.InteractionRows1D, radii: wp.array(dtype=scalar_t
     d2[i] = di2
 
 
-def completeMoments(state, domain, kernel, adjacency, continuation, volumes, moments, numNeighbors):
+def completeMoments(state, domain, kernel, continuation, volumes, moments, numNeighbors):
     if continuation.reflected:
         from . import reflectedScatter
-        return reflectedScatter.completeMoments(state, domain, kernel, adjacency, continuation,
+        return reflectedScatter.completeMoments(state, domain, kernel, continuation,
                                                volumes, moments, numNeighbors)
     continuation.evaluate(state, domain, _complete_moments, (continuation.radii,),
                           [value.view(-1) for value in moments])
@@ -165,7 +166,7 @@ def completedDensity(state, domain, kernel, adjacency, volumes, crk, continuatio
                                 queryValues=volumes, queryVolumes=volumes, crkState=crk)
     if continuation.reflected:
         from . import reflectedScatter
-        return reflectedScatter.completeDensity(state, domain, kernel, adjacency, volumes, crk,
+        return reflectedScatter.completeDensity(state, domain, kernel, volumes, crk,
                                                continuation, numerator, denominator)
     continuation.evaluate(state, domain, _complete_density,
                           (continuation.radii, continuation.number, continuation.mass, crk.A, crk.B.flatten()),
@@ -193,10 +194,10 @@ def _complete_velocity_gradient(rows: fb.InteractionRows1D, radii: wp.array(dtyp
     gradient[i] = result
 
 
-def completeVelocityGradient(gradient, state, domain, kernel, adjacency, volumes, crk, continuation):
+def completeVelocityGradient(gradient, state, domain, kernel, volumes, crk, continuation):
     if continuation.reflected:
         from . import reflectedScatter
-        return reflectedScatter.completeVelocityGradient(gradient, state, domain, kernel, adjacency,
+        return reflectedScatter.completeVelocityGradient(gradient, state, domain, kernel,
                                                         volumes, crk, continuation)
     continuation.evaluate(state, domain, _complete_velocity_gradient,
                           (continuation.radii, continuation.velocity, state.velocities.flatten(),

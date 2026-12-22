@@ -75,7 +75,7 @@ def crkFactors(queryParticles, domain, kernel, adjacency=None, *, densityPolicy=
     moments = (m_0, m_1, m_2, dm_0, dm_1, dm_2)
     fit_args = {}
     if continuation is not None:
-        completeMoments(queryParticles, domain, kernel, adjacency, continuation, apparentArea, moments, numNeighbors)
+        completeMoments(queryParticles, domain, kernel, continuation, apparentArea, moments, numNeighbors)
         fit_args = dict(status=continuation.status, invalid_bit=INVALID)
     A, B, gradA, gradB = computeCRKTerms(*moments, numNeighbors, queryParticles.supports, **fit_args)
     state = CRKState(A=A, B=B, gradA=gradA, gradB=gradB)

@@ -5,7 +5,7 @@ runs it in ``CompSPHSystem.preprocess`` and hands that same result to the RHS.
 No supports or equation values are reused between numerical evaluations.
 """
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from warpSPHCore.profiling import record_function
 
@@ -51,6 +51,11 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
                           owenContinuation=continuation, **options)
     with record_function(f'[warpSPH] - [{label} - {pairLabel}] adjacency'):
         adjacency = stagePairList(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack)
+        if continuation is not None and continuation.reflected:
+            # Owen may use a different grid. Only the five post-solve sums
+            # share these Core views of the final, stage-local pair list.
+            from .crk.reflected import gasAdjacency
+            continuation = replace(continuation, gasViews=gasAdjacency(adjacency, config.domain))
     return PreparedCompressibleStage(wall, adjacency, continuation)
 
 

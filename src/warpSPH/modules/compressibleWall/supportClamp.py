@@ -41,7 +41,7 @@ def clampSupportsToVolume(state, config, adjacency, wall, *, returnDensity: bool
             if continuation is not None:
                 if continuation.reflected:
                     from ..crk.reflected import completeReflectedGather
-                    completeReflectedGather(state, config.domain, config.kernel, adjacency,
+                    completeReflectedGather(state, config.domain, config.kernel,
                                             continuation, density, mass_weighted=True)
                 else:
                     from ..crk.analytic import completeGather

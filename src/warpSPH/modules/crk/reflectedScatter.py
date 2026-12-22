@@ -10,7 +10,7 @@ from warpSPHCore.kernels.kernel import sphKernel_
 from warpSPHCore.wp_type_config import offset_t, scalar_t
 
 from .analytic import storeDensity
-from .reflected import gasAdjacency, reflectedSeparation
+from .reflected import reflectedSeparation
 
 
 _mat11 = wp.types.matrix(shape=(1, 1), dtype=scalar_t)
@@ -120,22 +120,22 @@ def _complete_velocity_gradient(
     gradient[i] = total
 
 
-def completeMoments(state, domain, kernel, adjacency, continuation, volumes, moments, numNeighbors):
-    _, gas, _, _ = gasAdjacency(adjacency, domain)
+def completeMoments(state, domain, kernel, continuation, volumes, moments, numNeighbors):
+    _, gas, _, _ = continuation.gasViews
     continuation.evaluate(state, domain, _complete_moments, (gas, kernel.value, volumes),
                           (*[value.view(-1) for value in moments], numNeighbors))
 
 
-def completeDensity(state, domain, kernel, adjacency, volumes, crk, continuation, numerator, denominator):
-    _, gas, _, _ = gasAdjacency(adjacency, domain)
+def completeDensity(state, domain, kernel, volumes, crk, continuation, numerator, denominator):
+    _, gas, _, _ = continuation.gasViews
     continuation.evaluate(state, domain, _complete_density,
                           (gas, kernel.value, state.masses, volumes, crk.A, crk.B.view(-1)),
                           (numerator, denominator))
     return numerator
 
 
-def completeVelocityGradient(gradient, state, domain, kernel, adjacency, volumes, crk, continuation):
-    _, gas, _, _ = gasAdjacency(adjacency, domain)
+def completeVelocityGradient(gradient, state, domain, kernel, volumes, crk, continuation):
+    _, gas, _, _ = continuation.gasViews
     continuation.evaluate(state, domain, _complete_velocity_gradient,
                           (gas, kernel.value, state.velocities.view(-1), volumes,
                            crk.A, crk.B.view(-1), crk.gradA.view(-1), crk.gradB.view(-1)),
