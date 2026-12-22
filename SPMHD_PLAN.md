@@ -147,3 +147,38 @@ CUDA graph replay of a single 2D derivative with Core deferred validity checks
 graph, long-run GPU cost, native backend, restart, shock or turbulent-flow
 qualification. Next compare oblique low-beta propagation and momentum drift,
 then add paired shock dissipation with independent Brio–Wu reference data.
+
+## Oblique and shock gates, 22 December 2026
+
+User direction on 22 December 2026 assigns the main implementation and
+derivations to Sol subagents. This work stays on the existing SPMHD branch.
+Keep xi, viscosity and magnetic dissipation as separate comparisons and
+preserve counterexamples. No decisions to change defaults.
+
+- **Oblique modes.** In a periodic square use k = 2π(1,2), equal normal and
+  transverse background field strengths and a transverse vector with in-plane
+  and out-of-plane components, beta = 1/8. Compare the slow and fast
+  magnetosonic modes, xi = 0, 0.5, 1 with cleaning and dissipation off.
+  Require positive rho, P and u, absolute phase error below 0.20 rad, mode
+  amplitude within 15%, normalized perturbation RMS errors below 0.25
+  (rho, v, B and P) on refinement and decreasing. Require absolute relative
+  energy and entropy drift below 1e-6 and momentum change below 1% of
+  the initial wave RMS momentum scale. Check spurious modes and both
+  divergences. Change resolution and cap dt independently.
+- **Shock dissipation.** Check zero coefficients, uniform fields, compression
+  versus expansion, magnetic damping, pair momentum, positive heating and
+  energy transfer separately before interpreting the tube. Follow the
+  original fixed-support scope. Match initial thermal pressure using actual
+  summation density. Measure in-plane and transverse dynamics and minimum
+  spacing. Do not infer a physical resistivity.
+- **Brio–Wu.** Primary jump x=0, companion at the periodic seam ±1.
+  Measure the central unit interval at t=0.1, gamma=2 and mu=1. Reference
+  from the [Athena++ Brio–Wu input](https://github.com/PrincetonUniversity/athena/blob/5756e631ad52016aa6b8a27995c7cd955963a145/inputs/mhd/athinput.bw)
+  and HLLD, with a reference grid refinement check. This is a numerical
+  comparator. Require positivity, undisturbed far states (normalized max
+  residual <0.10 on 0.45≤|x|≤0.5), resolved vx and vy, maximum Bx error
+  below 0.15, absolute relative energy change below 0.02, and uniform-grid
+  MAE for rho, P, vx, vy, By and Bx below 0.08, 0.10, 0.16, 0.25, 0.20
+  and 0.05 respectively. Check crossing, entropy, momentum, timestep and
+  refinement independently. Passing broad screening limits is insufficient
+  to qualify a shock scheme.
