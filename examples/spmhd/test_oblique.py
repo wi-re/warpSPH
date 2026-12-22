@@ -1,10 +1,12 @@
 """Check the continuum reference and periodic particle seed without advancing a trajectory."""
+import json
 import math
 
 import pytest
 import torch
 
 from oblique import waveMetrics
+from periodic_stepper import PeriodicGraph
 from _mhdReference import wave_speeds
 from warpSPH.configurations.spmhd import SPMHDConfig
 from warpSPH.modules.eos import idealGasEOS
@@ -152,3 +154,115 @@ def test_oblique_rejects_explicit_dissipation(coefficient, tmp_path):
 
     with pytest.raises(ValueError, match='zero viscosity and resistivity'):
         runOblique('fast', 32, SPMHDConfig(**{coefficient: 1.}), exportRoot=tmp_path / 'unused')
+
+
+
+@pytest.mark.parametrize('capFactor', [0.5, 2.])
+def test_oblique_graph_packs_live_accepted_observation(capFactor):
+    from warpSPH.modules.timestep.spmhd import timestepLimit
+    from warpSPH.utils.stepDecisions import collectStepDecisions, stepDecisionReadings
+
+    def noAdvance(**kwargs):
+        pytest.fail('Observation must not advance the integrator')
+
+    model = SPMHDConfig()
+    system, config, _, mode = obliqueSPMHD('fast', 16, model=model)
+    s = system.state
+    limit = float(timestepLimit(s, config, model))
+    cap = limit * capFactor
+    graph = PeriodicGraph(system, noAdvance, config, model, mode.period, cap, label='oblique SPMHD')
+    t, dt, remaining, vmax, finite, minRho, minP, minU = graph.reading
+    assert t == 0. and remaining == pytest.approx(mode.period)
+    assert dt == pytest.approx(min(cap, config.maxDt, limit)) and float(graph.nextDt) == dt
+    _, _, p, _ = idealGasEOS(None, s.internalEnergies, None, s.densities, model.gamma)
+    expected = (float(s.velocities.norm(dim=1).max()), 1., float(s.densities.min()),
+                float(p.min()), float(s.internalEnergies.min()))
+    assert (vmax, finite, minRho, minP, minU) == pytest.approx(expected)
+
+    system.t.copy_(graph.end - min(cap, limit) / 4)
+    with collectStepDecisions() as decisions:
+        graph.record(system, config)
+    decision, = decisions
+    reading = decision.values.tolist()
+    assert reading[0] == float(system.t)
+    assert reading[1] == reading[2] == float(graph.end - system.t)
+    for item, values in stepDecisionReadings(decisions, reading):
+        item.apply(values, system)
+    assert graph.reading == reading and graph.nextDt.data_ptr() == decision.values[1].data_ptr()
+    assert graph.statistics()['replays'] == 0
+
+    s.cleaning[0] = float('nan')
+    s.internalEnergies[0] = -1
+    faulty = graph.observe(system, config)
+    assert float(faulty[4]) == 0. and float(faulty[6]) < 0 and float(faulty[7]) == -1.
+
+
+def savedOblique(nx=32, *, gpu=False):
+    from validate_oblique import ERRORS, FOURIER
+
+    wave = dict(relativeRMS=dict.fromkeys(ERRORS, 0.05), phaseLag=dict.fromkeys(FOURIER, 0.1),
+                amplitudeRatio=dict.fromkeys(FOURIER, 1.), nonFundamentalRMS=dict.fromkeys(FOURIER, 0.))
+    budget = dict(differenceRMS=0., symmetricRMS=0.)
+    row = dict(case='fast', nx=nx, dtype='torch.float64', dim=2, plasmaBeta=1 / 8, mu=1., gamma=5 / 3,
+               wavevector=[2 * math.pi, 4 * math.pi], field=[0., 4., 0.], densityAmplitude=1e-3,
+               tensileCorrection=0., cleaningSigma=None, periods=1., time=0.1, period=0.1,
+               steps=10, firstDt=0.01, dtMax=None, seconds=1., msPerStep=100., wave=wave,
+               initial=budget, final=budget, minima=dict(minPressure=1., minDensity=1., minU=1.),
+               energyDrift=0., entropyDrift=0., scaledMomentumDrift=0.)
+    if gpu:
+        row.update(device='cuda', cudaGraph=dict(captures=1, warmupSteps=1, replays=9, acceptedReplays=8,
+                                                 fallbackSteps=1, disabled=None, bitwiseEagerParity=True))
+    return row
+
+
+def saveOblique(path, row):
+    path.mkdir(exist_ok=True)
+    (path / 'metrics.json').write_text(json.dumps(row))
+    return path
+
+
+def test_saved_oblique_comparison_requires_matching_device_and_model(tmp_path):
+    from validate_oblique import load, validate
+
+    archived = saveOblique(tmp_path / 'cpu', savedOblique())
+    assert load(archived)['device'] == 'cpu'
+    assert load(archived)['referenceField'] == [0., 0., 0.]
+    gpu = saveOblique(tmp_path / 'gpu', savedOblique(gpu=True))
+    assert validate(gpu, compare_cpu=archived)
+    with pytest.raises(ValueError, match='matched model and device'):
+        validate(archived, saveOblique(tmp_path / 'wide', savedOblique(64, gpu=True)))
+
+    variant = savedOblique(gpu=True)
+    variant.update(referencePressure=1., referenceField=variant['field'], shiftedEnergyDrift=0.)
+    saveOblique(gpu, variant)
+    with pytest.raises(ValueError, match='matched CPU and CUDA models'):
+        validate(gpu, compare_cpu=archived)
+
+
+@pytest.mark.parametrize(('metadata', 'message'), (
+    (dict(disabled='capture failed'), 'enabled CUDA replay'),
+    (dict(bitwiseEagerParity=False), 'bitwise eager parity'),
+    (dict(acceptedReplays=0), 'accepted CUDA replays'),
+    (dict(fallbackSteps=0), 'inconsistent CUDA step counts'),
+))
+def test_saved_oblique_rejects_invalid_cuda_accounting(tmp_path, metadata, message):
+    from validate_oblique import load
+
+    row = savedOblique(gpu=True)
+    row['cudaGraph'].update(metadata)
+    with pytest.raises(ValueError, match=message):
+        load(saveOblique(tmp_path, row))
+
+
+def test_saved_oblique_checks_both_energy_budgets(tmp_path):
+    from validate_oblique import budgetGates, load
+
+    row = savedOblique()
+    row.update(referencePressure=1., referenceField=row['field'])
+    with pytest.raises(ValueError, match='shifted-energy budget'):
+        load(saveOblique(tmp_path, row))
+    row.update(energyDrift=1e-6, shiftedEnergyDrift=-1e-6)
+    assert all(budgetGates('Balanced', load(saveOblique(tmp_path, row))))
+    for key in ('energyDrift', 'shiftedEnergyDrift'):
+        failed = row | {key: 1.01e-6}
+        assert not all(budgetGates(key, load(saveOblique(tmp_path, failed))))
